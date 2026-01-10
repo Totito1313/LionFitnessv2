@@ -27,6 +27,7 @@ val LocalRadius = staticCompositionLocalOf { Radius }
 val LocalElevation = staticCompositionLocalOf { Elevation }
 val LocalIconSize = staticCompositionLocalOf { IconSize }
 val LocalComponentSize = staticCompositionLocalOf { ComponentSize }
+val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
 
 @Composable
 fun LionFitnessTheme(

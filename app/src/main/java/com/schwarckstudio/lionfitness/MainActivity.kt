@@ -25,6 +25,9 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+    
+    @javax.inject.Inject
+    lateinit var settingsRepository: com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -39,6 +42,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by viewModel.themeMode.collectAsState(initial = "system")
             val isSystemDark = isSystemInDarkTheme()
+            val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
             
             val darkTheme = when (themeMode) {
                 "light" -> false
@@ -46,12 +50,16 @@ class MainActivity : ComponentActivity() {
                 else -> isSystemDark
             }
 
-            LionFitnessTheme(darkTheme = darkTheme) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = LionTheme.colors.Background
-                ) {
-                    LionFitnessNavHost()
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled
+            ) {
+                LionFitnessTheme(darkTheme = darkTheme) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = LionTheme.colors.Background
+                    ) {
+                        LionFitnessNavHost()
+                    }
                 }
             }
         }

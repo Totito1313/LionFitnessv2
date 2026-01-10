@@ -1339,11 +1339,10 @@ fun Modifier.bounceClick(
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
     )
     val haptic = LocalHapticFeedback.current
+    val isHapticEnabled = com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled.current
 
     LaunchedEffect(isPressed) {
-        if (isPressed) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress) 
-        }
+        // Removed haptic on press to avoid double vibration
     }
 
     return this
@@ -1355,7 +1354,9 @@ fun Modifier.bounceClick(
             interactionSource = interactionSource,
             indication = LocalIndication.current, 
             onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) 
+                if (isHapticEnabled) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) 
+                }
                 onClick()
             }
         )
