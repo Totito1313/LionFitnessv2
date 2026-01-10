@@ -1,0 +1,23 @@
+package com.schwarckstudio.lionfitness.data.local.entity
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.schwarckstudio.lionfitness.data.local.converters.StringListConverter
+
+@Entity(tableName = "exercises")
+@TypeConverters(StringListConverter::class)
+data class ExerciseEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val bodyPart: String,
+    val equipment: String,
+    val target: String,
+    val gifUrl: String?,
+    val secondaryMuscles: List<String>,
+    val instructions: List<String>,
+    val category: String,
+    val description: String?,
+    val difficulty: String,
+    val language: String // "en" or "es"
+)

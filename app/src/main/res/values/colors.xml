@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base colors -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- LionFitness Brand Colors -->
+    <color name="lion_background">#FFF1F1F3</color>
+    <color name="lion_background_dark">#FF121212</color>
+    <color name="lion_surface">#FFFFFFFF</color>
+    <color name="lion_surface_variant">#FFFCFCFF</color>
+    <color name="lion_primary">#FF000000</color>
+    <color name="lion_inactive">#FF676767</color>
+
+    <!-- Accent colors -->
+    <color name="lion_accent_green">#FF4CAF50</color>
+    <color name="lion_accent_blue">#FF2196F3</color>
+    <color name="lion_accent_orange">#FFFF9800</color>
+    <color name="lion_accent_red">#FFF44336</color>
+</resources>

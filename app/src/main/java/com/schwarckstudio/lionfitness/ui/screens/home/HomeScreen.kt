@@ -1,0 +1,264 @@
+package com.schwarckstudio.lionfitness.ui.screens.home
+
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsRun
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Pool
+import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.ui.components.home.FigmaHeatMap
+import com.schwarckstudio.lionfitness.ui.components.home.FigmaRoutineDay
+import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutine
+import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutineSection
+import com.schwarckstudio.lionfitness.ui.components.home.HeatMapDay
+import com.schwarckstudio.lionfitness.ui.components.home.HomeWorkoutHistoryCard
+import com.schwarckstudio.lionfitness.ui.components.home.MissedWorkoutCard
+import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem
+import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutinesGrid
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
+import com.schwarckstudio.lionfitness.ui.theme.LionColors
+import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
+import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.hilt.navigation.compose.hiltViewModel
+import java.time.LocalDate
+
+/**
+ * Home Screen - Figma Accurate Version (Complete)
+ * Based on Figma node 4:832 "Inicio"
+ * Includes: Missed workout, HeatMap, Weekly Routines, Quick Routines, Workout History
+ */
+@Composable
+fun HomeScreen(
+    viewModel: HomeViewModel = hiltViewModel(),
+    onNavigateToRoutine: (String) -> Unit = {},
+    onStartWorkout: (String) -> Unit = {},
+    onNavigateToAllRoutines: () -> Unit = {},
+    onNavigateToActiveTraining: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    
+    val heatMapData = remember { generateHeatMapData() }
+    val routines = remember { generateRoutines() }
+    val quickRoutines = remember { generateQuickRoutines() }
+    val history = remember { generateHistory() }
+    val hasMissedWorkout = remember { true }
+    
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(LionTheme.colors.Background)
+    ) {
+        if (uiState is HomeUiState.Loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center),
+                color = LionTheme.colors.Primary
+            )
+        } else {
+            val scrollState = rememberScrollState()
+            val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
+            
+            // Pass scroll offset to TopBar for animation
+            androidx.compose.runtime.LaunchedEffect(scrollState.value) {
+                topBarState.scrollOffset = scrollState.value.toFloat()
+            }
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+            ) {
+            // TopBar
+
+    
+            // Spacer for TopBar (overlay)
+            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.lg))
+            
+            Spacer(modifier = Modifier.height(40.dp))
+            
+            // Missed Workout Card (conditional)
+            if (hasMissedWorkout) {
+                MissedWorkoutCard(
+                    routineName = "¡Te perdiste el entrenamiento ayer!",
+                    onStartWorkout = { onStartWorkout("missed") },
+                    onPostpone = { onNavigateToActiveTraining() },
+                    onDismiss = { /* dismiss */ },
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                )
+                
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+            
+            // Heat Map Section
+            FigmaHeatMap(
+                data = heatMapData,
+                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+            )
+            
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // Weekly Routine Section
+            FigmaWeeklyRoutineSection(
+                routines = routines,
+                onRoutineClick = onNavigateToRoutine
+            )
+            
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // Quick Routines Section
+            QuickRoutinesGrid(
+                items = quickRoutines,
+                onItemClick = { title ->
+                    if (title == "Rutinas") {
+                        onNavigateToAllRoutines()
+                    } else {
+                        // Handle other quick routines
+                    }
+                },
+                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+            )
+            
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // Workout History Section
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.screenHorizontal),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Historial de Entrenamientos",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = LionTheme.colors.TextPrimary
+                )
+                
+                history.forEach { item ->
+                    HomeWorkoutHistoryCard(
+                        routineName = item.routineName,
+                        date = item.date,
+                        duration = item.duration,
+                        onClick = { /* Detail */ }
+                    )
+                }
+            }
+            
+            // Bottom padding for navbar
+            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
+        }
+    }
+}
+}
+
+private fun generateHeatMapData(): List<HeatMapDay> {
+    val today = LocalDate.now()
+    return buildList {
+        repeat(105) { daysAgo ->
+            val date = today.minusDays(daysAgo.toLong())
+            val dayOfWeek = date.dayOfWeek.value
+            val intensity = when {
+                dayOfWeek == 7 -> 0
+                daysAgo % 7 == 0 -> (0..1).random()
+                daysAgo % 3 == 0 -> (2..4).random()
+                daysAgo % 2 == 0 -> (1..3).random()
+                else -> (0..2).random()
+            }
+            add(HeatMapDay(date, intensity))
+        }
+    }
+}
+
+private fun generateRoutines(): List<FigmaWeeklyRoutine> {
+    return listOf(
+        FigmaWeeklyRoutine(
+            id = "1",
+            name = "Pierna",
+            subtitle = "Mié 22 • 45 min",
+            weekLabel = "SEMANA 1",
+            completedCount = 2,
+            totalWorkoutDays = 5,
+            gradientStart = Color(0xFF66A1F3),
+            gradientEnd = Color(0xFF22C9A6),
+            days = listOf(
+                FigmaRoutineDay("L", 20, true, isCompleted = true),
+                FigmaRoutineDay("M", 21, true, isCompleted = true),
+                FigmaRoutineDay("X", 22, true, isToday = true),
+                FigmaRoutineDay("J", 23, false, isRest = true),
+                FigmaRoutineDay("V", 24, true),
+                FigmaRoutineDay("S", 25, true),
+                FigmaRoutineDay("D", 26, false, isRest = true)
+            )
+        ),
+        FigmaWeeklyRoutine(
+            id = "2",
+            name = "Upper Lower",
+            subtitle = "Semana 2 de 6",
+            weekLabel = "SEMANA 2",
+            completedCount = 2,
+            totalWorkoutDays = 4,
+            gradientStart = Color(0xFFF59E0B),
+            gradientEnd = Color(0xFFEF4444),
+            days = listOf(
+                FigmaRoutineDay("L", 20, true, isCompleted = true),
+                FigmaRoutineDay("M", 21, true, isCompleted = true),
+                FigmaRoutineDay("X", 22, false, isRest = true, isToday = true),
+                FigmaRoutineDay("J", 23, true),
+                FigmaRoutineDay("V", 24, true),
+                FigmaRoutineDay("S", 25, false, isRest = true),
+                FigmaRoutineDay("D", 26, false, isRest = true)
+            )
+        )
+    )
+}
+
+private fun generateQuickRoutines(): List<QuickRoutineItem> {
+    // Note: Colors are just placeholders/defaults for now, adapting existing logic
+    return listOf(
+        QuickRoutineItem("Piernas", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
+        QuickRoutineItem("Brazos", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
+        QuickRoutineItem("Tren Superior", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
+        QuickRoutineItem("Abdomen", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
+        QuickRoutineItem("Cardio", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
+        QuickRoutineItem("Rutinas", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.FolderRoot, count = 1)
+    )
+}
+
+data class HistoryItem(val routineName: String, val date: String, val duration: String)
+
+private fun generateHistory(): List<HistoryItem> {
+    return listOf(
+        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
+        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
+        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
+        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
+        HistoryItem("Nombre de Rutina", "Fecha", "1h")
+    )
+}
+
+@Preview(showBackground = true, heightDp = 1600)
+@Composable
+private fun PreviewHomeScreen() {
+    LionFitnessTheme {
+        HomeScreen()
+    }
+}

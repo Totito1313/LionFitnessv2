@@ -1,0 +1,97 @@
+package com.schwarckstudio.lionfitness.ui.screens.exercises
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.domain.usecase.GetExercisesUseCase
+import com.schwarckstudio.lionfitness.domain.usecase.SyncExercisesUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.util.Locale
+import javax.inject.Inject
+
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+
+@HiltViewModel
+class ExercisesViewModel @Inject constructor(
+    private val getExercisesUseCase: GetExercisesUseCase,
+    private val syncExercisesUseCase: SyncExercisesUseCase,
+    private val settingsRepository: SettingsRepository
+) : ViewModel() {
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery
+
+    private val _selectedFilter = MutableStateFlow<String?>(null)
+    val selectedFilter: StateFlow<String?> = _selectedFilter
+    
+
+
+    // Correct approach with flatMapLatest for Language-dependent UseCase if needed,
+    // but better: Observation of language triggers Sync and the existing flow just gets new data.
+    
+    // Redefining the flow composition for clarity and correctness:
+    val uiState: StateFlow<ExercisesUiState> = combine(
+        _searchQuery,
+        _selectedFilter,
+        settingsRepository.language
+    ) { query, filter, language ->
+        Triple(query, filter, language)
+    }.flatMapLatest { (query, filter, language) ->
+        // Trigger sync when language changes
+        syncExercisesUseCase(language)
+        
+        getExercisesUseCase(language).map { exercises ->
+            val filtered = exercises.filter { exercise ->
+                val matchesSearch = exercise.name.contains(query, ignoreCase = true)
+                // Filter by TARGET instead of BodyPart
+                val matchesTarget = filter == null || exercise.target.equals(filter, ignoreCase = true)
+                matchesSearch && matchesTarget
+            }
+            ExercisesUiState(
+                isLoading = exercises.isEmpty() && query.isNotEmpty(),
+                exercises = filtered,
+                language = language
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExercisesUiState(isLoading = true))
+
+    private fun filterExercises(
+        exercises: List<Exercise>,
+        query: String,
+        filter: String?
+    ): ExercisesUiState {
+        val filtered = exercises.filter { exercise ->
+            val matchesSearch = exercise.name.contains(query, ignoreCase = true)
+            // Filter by TARGET instead of BodyPart
+            val matchesTarget = filter == null || exercise.target.equals(filter, ignoreCase = true)
+            matchesSearch && matchesTarget
+        }
+        return ExercisesUiState(
+            isLoading = exercises.isEmpty() && query.isNotEmpty(),
+            exercises = filtered
+        )
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun onFilterSelected(filter: String?) {
+        _selectedFilter.value = filter
+    }
+}
+
+data class ExercisesUiState(
+    val isLoading: Boolean = false,
+    val exercises: List<Exercise> = emptyList(),
+    val language: String = "es"
+)

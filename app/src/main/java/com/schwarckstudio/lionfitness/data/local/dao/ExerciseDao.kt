@@ -1,0 +1,25 @@
+package com.schwarckstudio.lionfitness.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ExerciseDao {
+    @Upsert
+    suspend fun upsertExercises(exercises: List<ExerciseEntity>)
+
+    @Query("SELECT * FROM exercises WHERE language = :language ORDER BY name ASC")
+    fun getExercises(language: String): Flow<List<ExerciseEntity>>
+
+    @Query("SELECT * FROM exercises WHERE language = :language AND name LIKE '%' || :query || '%' ORDER BY name ASC")
+    fun searchExercises(query: String, language: String): Flow<List<ExerciseEntity>>
+
+    @Query("SELECT * FROM exercises WHERE id = :id")
+    fun getExerciseById(id: String): Flow<ExerciseEntity?>
+
+    @Query("SELECT COUNT(*) FROM exercises WHERE language = :language")
+    suspend fun getExerciseCount(language: String): Int
+}
