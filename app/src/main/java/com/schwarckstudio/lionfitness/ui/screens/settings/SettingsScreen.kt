@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Spacing
 @Composable
 fun SettingsScreen(
     onNavigateToGetStarted: () -> Unit,
+    onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -140,6 +141,18 @@ fun SettingsScreen(
             SettingsActionItem(
                 title = "Onboarding (Test)",
                 onClick = onNavigateToGetStarted
+            )
+
+            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
+
+            // Logout
+            SettingsActionItem(
+                title = if (state.language == "es") "Cerrar Sesión" else "Log Out",
+                onClick = { 
+                    viewModel.logout {
+                        onLoggedOut() 
+                    }
+                }
             )
         }
     }

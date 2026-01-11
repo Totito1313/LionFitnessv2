@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace = "com.schwarckstudio.lionfitness"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.schwarckstudio.lionfitness"
@@ -22,6 +22,9 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        
+        buildConfigField("String", "SUPABASE_URL", "\"https://piwqnjuzludqpsmevxjc.supabase.co\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_J5bc25BPVJ5jKlNE6oZSPA_riPifFpv\"")
     }
 
     buildTypes {
@@ -42,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {

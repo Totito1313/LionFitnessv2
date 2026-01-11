@@ -9,7 +9,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 
-@Database(entities = [UserEntity::class, RoutineEntity::class, ExerciseEntity::class], version = 2, exportSchema = false)
+@Database(entities = [UserEntity::class, RoutineEntity::class, ExerciseEntity::class], version = 3, exportSchema = false)
 abstract class LionDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun routineDao(): RoutineDao

@@ -15,6 +15,16 @@ sealed class Screen(val route: String) {
     
     // Onboarding
     data object GetStarted : Screen("get_started")
+    data object Onboarding : Screen("onboarding")
+    data object Welcome : Screen("welcome") // New User Success
+    data object WelcomeBack : Screen("welcome_back/{isFirstTime}") {
+        fun createRoute(isFirstTime: Boolean) = "welcome_back/$isFirstTime"
+    }
+    data object AuthRouter : Screen("auth_router")
+    
+    // Auth
+    data object Login : Screen("login")
+
     
     // Detail screens
     data object RoutineDetail : Screen("routine/{routineId}") {

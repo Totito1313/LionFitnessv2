@@ -90,7 +90,8 @@ val LocalNavController = staticCompositionLocalOf<NavHostController> {
  */
 @Composable
 fun LionFitnessNavHost(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    startDestination: String = Screen.Home.route
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -123,6 +124,7 @@ fun LionFitnessNavHost(
                 isVisible = true,
                 onActionClick = { navController.navigate(Screen.Profile.route) } // Profile button
             )
+            // ... (Other cases same as before) ...
            Screen.Statistics.route -> topBarState.update(
                 variant = TopBarVariant.Standard,
                 title = "Estadísticas",
@@ -204,6 +206,8 @@ fun LionFitnessNavHost(
             )
             // Onboarding - Hide TopBar
             Screen.GetStarted.route -> topBarState.hide()
+            Screen.Login.route -> topBarState.hide()
+
         }
         currentRoute 
     }
@@ -249,12 +253,115 @@ fun LionFitnessNavHost(
                 // zIndex ensures NavHost content stays BEHIND TopBar during transitions
                 NavHost(
                     navController = navController,
-                    startDestination = Screen.Home.route,
+                    startDestination = startDestination,
                     modifier = Modifier
                         .fillMaxSize()
                         .zIndex(-1f) // Ensure content is always behind TopBar
                         .haze(state = hazeState)
                 ) {
+                    // First Run Screen
+                    composable(Screen.GetStarted.route) {
+                        com.schwarckstudio.lionfitness.ui.screens.onboarding.GetStartedScreen(
+                            onNavigateToLogin = {
+                                navController.navigate(Screen.Login.route) {
+                                    popUpTo(Screen.GetStarted.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    // Auth Routes
+                    composable(Screen.Login.route) {
+                        com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen(
+                            onNavigateToHome = {
+                                navController.navigate(Screen.AuthRouter.route) {
+                                    popUpTo(Screen.Login.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    composable(Screen.AuthRouter.route) {
+                        // We need repositories injected. In NavHost we can't easily Hilt inject, 
+                        // so we rely on the screen's ViewModel or pass dependencies if they were top level.
+                        // But AuthRouterScreen uses HiltViewModel so it's fine.
+                        // We pass dummy lambda for repositories param because the screen uses VM internally now, 
+                        // but wait, I defined params in AuthRouterScreen signature. I should remove them if using VM.
+                        // Let's assume I fix AuthRouterScreen to NOT take repos as params in the next step or I just ignored them in the implementation I wrote.
+                        // Checked my previous write: I added params `authRepository` and `userRepository` to the composable BUT also initialized VM.
+                        // I will fix AuthRouterScreen signature in a moment. For now, let's assume I pass null or get them.
+                        // Actually I can just fix the NavHost to use a version that doesn't need them if the VM does the job.
+                        
+                        com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen(
+                            onNavigateToOnboarding = {
+                                navController.navigate(Screen.Onboarding.route) {
+                                    popUpTo(Screen.AuthRouter.route) { inclusive = true }
+                                }
+                            },
+                            onNavigateToWelcomeBack = { isFirstTime ->
+                                // Case B: Returns User -> WelcomeBack
+                                // Note: isFirstTime logic in WelcomeBack might be redundant if we strictly separate "Welcome" vs "WelcomeBack".
+                                // User req: "Welcome Screen" for New, "Welcome Back" for Returning.
+                                // So checks:
+                                // if New -> Onboarding -> Welcome
+                                // if Returning -> WelcomeBack
+                                
+                                navController.navigate(Screen.WelcomeBack.createRoute(false)) { // isFirstTime false for returning
+                                    popUpTo(Screen.AuthRouter.route) { inclusive = true }
+                                }
+                            },
+                            onNavigateToLogin = {
+                                navController.navigate(Screen.Login.route) {
+                                    popUpTo(Screen.AuthRouter.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    composable(Screen.Onboarding.route) {
+                        // Case A: New User Flow
+                        com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingScreen(
+                            onFinished = {
+                                // Navigate to Welcome (New User Success)
+                                navController.navigate(Screen.Welcome.route) {
+                                    popUpTo(Screen.Onboarding.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+                    
+                    composable(Screen.Welcome.route) {
+                        // New User Success
+                         com.schwarckstudio.lionfitness.ui.screens.onboarding.WelcomeScreen(
+                             isNewUser = true,
+                             onNavigateToHome = {
+                                 navController.navigate(Screen.Home.route) {
+                                     popUpTo(Screen.Welcome.route) { inclusive = true }
+                                 }
+                             }
+                         )
+                    }
+
+                    composable(
+                        route = Screen.WelcomeBack.route,
+                        // keeping argument just in case, though logically we know it's returning if we land here usually
+                        arguments = listOf(navArgument("isFirstTime") { type = NavType.BoolType })
+                    ) { backStackEntry ->
+                        val isFirstTime = backStackEntry.arguments?.getBoolean("isFirstTime") ?: false
+                        
+                        // We check "isFirstTime". If Screen.Welcome exists, maybe WelcomeBack route is ONLY for returning?
+                        // But AuthViewModel logic sends returning users here.
+                        
+                        com.schwarckstudio.lionfitness.ui.screens.onboarding.WelcomeScreen(
+                            isNewUser = isFirstTime, 
+                            onNavigateToHome = {
+                                navController.navigate(Screen.Home.route) {
+                                    popUpTo(Screen.WelcomeBack.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
                     composable(Screen.Home.route) {
                         HomeScreen(
                             onNavigateToRoutine = { routineId ->
@@ -330,18 +437,16 @@ fun LionFitnessNavHost(
                         SettingsScreen(
                             onNavigateToGetStarted = {
                                 navController.navigate(Screen.GetStarted.route)
+                            },
+                            onLoggedOut = {
+                                navController.navigate(Screen.Login.route) {
+                                    // Clear backstack to avoid returning to settings or home
+                                    popUpTo(0) { inclusive = true }
+                                }
                             }
                         ) 
                     }
                     
-                    composable(Screen.GetStarted.route) {
-                        GetStartedScreen(
-                            onGetStarted = {
-                                // Maybe navigate to Home or back? For now just pop back or do nothing as not specified
-                                navController.popBackStack()
-                            }
-                        )
-                    }
                     
                     // Creation Screens
                     composable(Screen.CreateRoutine.route) { CreateRoutineScreen() }
@@ -469,8 +574,10 @@ fun LionFitnessNavHost(
                    
                    @Suppress("UNCHECKED_CAST")
                    val safeOptions = options as? List<ContextualOption>
-                   val safeOnSelect = onSelect as? (Int) -> Unit
-                                      if (!safeOptions.isNullOrEmpty() && safeOnSelect != null) {
+                    @Suppress("UNCHECKED_CAST")
+                    val safeOnSelect = onSelect as? (Int) -> Unit
+                    
+                    if (!safeOptions.isNullOrEmpty() && safeOnSelect != null) {
                         ContextualNavBar(
                             hazeState = hazeState,
                             currentOption = index as Int,

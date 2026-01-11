@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import io.github.jan.supabase.auth.handleDeeplinks
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -29,9 +30,21 @@ class MainActivity : ComponentActivity() {
     @javax.inject.Inject
     lateinit var settingsRepository: com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 
+    @javax.inject.Inject
+    lateinit var supabaseClient: io.github.jan.supabase.SupabaseClient
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        
+        android.util.Log.d("DEBUG_AUTH", "MainActivity onCreate. Intent data: ${intent?.data}")
+        
+        // Handle Supabase Deep Links
+        try {
+            supabaseClient.handleDeeplinks(intent)
+        } catch (e: Exception) {
+            android.util.Log.e("DEBUG_AUTH", "Error handling deeplink in onCreate", e)
+        }
         
         splashScreen.setKeepOnScreenCondition {
             viewModel.isLoading.value
@@ -58,10 +71,25 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = LionTheme.colors.Background
                     ) {
-                        LionFitnessNavHost()
+                        val startDestination by viewModel.startDestination.collectAsState()
+                        if (startDestination != null) {
+                            LionFitnessNavHost(startDestination = startDestination!!)
+                        }
                     }
                 }
             }
+        }
+    }
+    
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        android.util.Log.d("DEBUG_AUTH", "MainActivity onNewIntent. Intent data: ${intent?.data}")
+        setIntent(intent) // Important: Update the intent for any future calls to getIntent()
+        try {
+            supabaseClient.handleDeeplinks(intent)
+            android.util.Log.d("DEBUG_AUTH", "Supabase handleDeeplinks called successfully")
+        } catch (e: Exception) {
+            android.util.Log.e("DEBUG_AUTH", "Error handling deeplink in onNewIntent", e)
         }
     }
 }

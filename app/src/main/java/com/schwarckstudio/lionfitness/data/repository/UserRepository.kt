@@ -42,13 +42,77 @@ class UserRepository @Inject constructor(
                         email = remoteUser.email,
                         displayName = remoteUser.displayName,
                         photoUrl = remoteUser.photoUrl,
-                        tier = remoteUser.tier
+                        tier = remoteUser.tier,
+                        isOnboarded = remoteUser.isOnboarded,
+                        gender = remoteUser.gender,
+                        age = remoteUser.age,
+                        weight = remoteUser.weight,
+                        height = remoteUser.height,
+                        goal = remoteUser.goal
                     )
                 )
             }
         } catch (e: Exception) {
             // Log error or handle offline case (silent fail is often okay for background sync)
             e.printStackTrace()
+        }
+    }
+
+    suspend fun updateUserOnboarding(
+        userId: String,
+        gender: String?,
+        age: Int?,
+        weight: Double?,
+        height: Double?,
+        goal: String?,
+        isOnboarded: Boolean
+    ) {
+        var currentUser = userDao.getUserSync(userId)
+        
+        // If user not found locally, try to refresh from remote first
+        if (currentUser == null) {
+            refreshUserProfile(userId)
+            currentUser = userDao.getUserSync(userId)
+        }
+        
+        // If still null, we iterate on a basic user entity if possible, or just fail cleanly (but allow proceed in logic)
+        if (currentUser == null) {
+            println("UserRepository Warning: User $userId not found locally even after refresh.")
+            return 
+        }
+
+        val updatedUser = currentUser.copy(
+            gender = gender,
+            age = age,
+            weight = weight,
+            height = height,
+            goal = goal,
+            isOnboarded = isOnboarded
+        )
+        // 1. Update Local (Offline-first)
+        userDao.insertUser(updatedUser)
+        
+        // 2. Sync to Remote (Supabase)
+        try {
+            supabaseSource.updateUserProfile(
+                com.schwarckstudio.lionfitness.data.remote.UserProfileDto(
+                    id = updatedUser.id,
+                    email = updatedUser.email,
+                    displayName = updatedUser.displayName,
+                    photoUrl = updatedUser.photoUrl,
+                    tier = updatedUser.tier,
+                    isOnboarded = updatedUser.isOnboarded,
+                    gender = updatedUser.gender,
+                    age = updatedUser.age,
+                    weight = updatedUser.weight,
+                    height = updatedUser.height,
+                    goal = updatedUser.goal
+                )
+            )
+        } catch (e: Exception) {
+            println("UserRepository Error: Failed to sync onboarding data to Supabase. ${e.message}")
+            e.printStackTrace()
+            // In a real offline-first app, we would mark this record as "dirty" / "needs_sync"
         }
     }
 }

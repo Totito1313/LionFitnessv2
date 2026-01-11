@@ -22,6 +22,7 @@ interface SettingsRepository {
     val keepScreenOn: Flow<Boolean>
     val soundEffects: Flow<Boolean>
     val hapticFeedback: Flow<Boolean>
+    val isFirstRun: Flow<Boolean>
 
     suspend fun setLanguage(language: String)
     suspend fun setUnitSystem(unitSystem: String)
@@ -29,6 +30,7 @@ interface SettingsRepository {
     suspend fun setKeepScreenOn(enabled: Boolean)
     suspend fun setSoundEffects(enabled: Boolean)
     suspend fun setHapticFeedback(enabled: Boolean)
+    suspend fun setFirstRunCompleted()
 }
 
 @Singleton
@@ -45,6 +47,11 @@ class SettingsRepositoryImpl @Inject constructor(
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val SOUND_EFFECTS = booleanPreferencesKey("sound_effects")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
+        val FIRST_RUN = booleanPreferencesKey("first_run")
+    }
+
+    override val isFirstRun: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[Keys.FIRST_RUN] ?: true
     }
 
     override val language: Flow<String> = dataStore.data.map { preferences ->
@@ -93,5 +100,9 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setHapticFeedback(enabled: Boolean) {
         dataStore.edit { it[Keys.HAPTIC_FEEDBACK] = enabled }
+    }
+
+    override suspend fun setFirstRunCompleted() {
+        dataStore.edit { it[Keys.FIRST_RUN] = false }
     }
 }

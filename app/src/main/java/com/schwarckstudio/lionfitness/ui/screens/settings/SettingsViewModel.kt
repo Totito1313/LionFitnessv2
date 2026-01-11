@@ -13,8 +13,16 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val repository: SettingsRepository
+    private val repository: SettingsRepository,
+    private val authRepository: com.schwarckstudio.lionfitness.data.repository.AuthRepository
 ) : ViewModel() {
+
+    fun logout(onComplete: () -> Unit) {
+        viewModelScope.launch {
+            authRepository.signOut()
+            onComplete()
+        }
+    }
 
     val uiState: StateFlow<SettingsUiState> = combine(
         repository.language,
