@@ -577,23 +577,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                             )
                         }
                     }
-                    Surface(
-                            shape = CircleShape,
-                            shadowElevation = 2.dp,
-                            modifier = Modifier.size(50.dp),
-                            onClick = { /* TODO: Apple Login */}
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            // Using text for now until icon resource is resolved or drawable is
-                            // present
-                            Text(
-                                    "A",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 24.sp,
-                                    color = Color.Black
-                            )
-                        }
-                    }
+
                 }
 
                 Spacer(modifier = Modifier.height(48.dp)) // Bottom padding
