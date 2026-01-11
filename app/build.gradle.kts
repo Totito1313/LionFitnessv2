@@ -11,6 +11,9 @@ android {
     namespace = "com.schwarckstudio.lionfitness"
     compileSdk = 35
 
+    // ESTA LÍNEA ES LA SOLUCIÓN:
+    buildToolsVersion = "35.0.0"
+
     defaultConfig {
         applicationId = "com.schwarckstudio.lionfitness"
         minSdk = 30
@@ -22,7 +25,7 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-        
+
         buildConfigField("String", "SUPABASE_URL", "\"https://piwqnjuzludqpsmevxjc.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_J5bc25BPVJ5jKlNE6oZSPA_riPifFpv\"")
     }
