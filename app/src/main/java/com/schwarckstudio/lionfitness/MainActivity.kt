@@ -89,7 +89,8 @@ class MainActivity : ComponentActivity() {
             ) {
                 LionFitnessTheme(
                     darkTheme = darkTheme,
-                    titleFontFamily = titleFontFamily
+                    titleFontFamily = titleFontFamily,
+                    bodyFontFamily = bodyFontFamily
                 ) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),

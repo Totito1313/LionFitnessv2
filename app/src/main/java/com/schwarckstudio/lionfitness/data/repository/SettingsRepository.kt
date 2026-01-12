@@ -89,7 +89,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val bodyFont: Flow<String> = dataStore.data.map { preferences ->
-        preferences[Keys.BODY_FONT] ?: "One UI Sans"
+        preferences[Keys.BODY_FONT] ?: "Google Sans"
     }
 
     override suspend fun setLanguage(language: String) {

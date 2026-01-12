@@ -160,7 +160,7 @@ private fun CornerMenuItem(
 
         Text(
             text = label,
-            style = LionTypography.titleLarge,
+            style = LionTypography.titleMedium,
             color = LionTheme.colors.TextPrimary
         )
     }

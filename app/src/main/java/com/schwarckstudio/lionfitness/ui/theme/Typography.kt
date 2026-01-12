@@ -8,7 +8,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import androidx.compose.ui.text.googlefonts.GoogleFont
-import androidx.compose.ui.text.googlefonts.Font
+import androidx.compose.ui.text.googlefonts.Font as GoogleFontImpl
 
 /**
  * LionFitness Design System - Typography
@@ -55,17 +55,17 @@ val provider = GoogleFont.Provider(
 )
 
 val GoogleSansFontFamily = FontFamily(
-    Font(
+    GoogleFontImpl(
         googleFont = GoogleFont("Google Sans Flex"),
         fontProvider = provider,
         weight = FontWeight.Normal,
     ),
-    Font(
+    GoogleFontImpl(
         googleFont = GoogleFont("Google Sans Flex"),
         fontProvider = provider,
         weight = FontWeight.Medium,
     ),
-    Font(
+    GoogleFontImpl(
         googleFont = GoogleFont("Google Sans Flex"),
         fontProvider = provider,
         weight = FontWeight.Bold,
@@ -199,13 +199,6 @@ object LionTextStyles {
         letterSpacing = 0.5.sp
     )
     
-    val CardTitle = TextStyle(
-        fontFamily = LionFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.sp
-    )
     
     val ChipText = TextStyle(
         fontFamily = LionFontFamily,
