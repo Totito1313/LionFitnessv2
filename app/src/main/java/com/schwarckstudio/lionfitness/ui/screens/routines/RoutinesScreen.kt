@@ -39,10 +39,21 @@ import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCardData
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCardData
+import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRutineCard
+import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineData
+import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineWorkout
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.zIndex
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
+import dev.chrisbanes.haze.hazeChild
+import dev.chrisbanes.haze.HazeStyle
 
 /**
  * Routines Screen
@@ -59,89 +70,126 @@ fun RoutinesScreen(
     onCreateAiRoutine: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf("Rutinas", "Semanales", "Programas")
+    val tabs = listOf("Individuales", "Semanales", "Programas")
     
     // Sample data
     val sampleRoutines = remember { generateSampleRoutines() }
     val samplePrograms = remember { generateSamplePrograms() }
+    val sampleWeeklyRoutines = remember { generateSampleWeeklyRoutines() }
+
+    val hazeState = remember { HazeState() }
     
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(LionTheme.colors.Background)
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // TopBar Spacer
-            Spacer(modifier = Modifier.height(100.dp))
+        // Content Layer (Scrollable background)
+        val scrollState = rememberScrollState()
+        val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
+        
+        LaunchedEffect(scrollState.value) {
+            topBarState.scrollOffset = scrollState.value.toFloat()
+        }
 
-            Spacer(modifier = Modifier.height(Spacing.lg))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .haze(state = hazeState)
+                .verticalScroll(scrollState)
+                .padding(horizontal = Spacing.screenHorizontal)
+        ) {
+            // Spacer for TopBar + Tabs + Spacing
+            // TopBar (100.dp) + Spacing.lg + Tabs (50.dp) + Spacing.lg
+            Spacer(modifier = Modifier.height(100.dp + Spacing.lg + 50.dp + Spacing.lg))
+
+            when (selectedTab) {
+                0 -> RoutinesTab(
+                    routines = sampleRoutines,
+                    onRoutineClick = onNavigateToRoutine,
+                    onCreateRoutine = onCreateRoutine
+                )
+                1 -> WeeklyRoutinesTab(
+                    routines = sampleWeeklyRoutines,
+                    onWeeklyRoutineClick = {},
+                    onCreateWeeklyRoutine = onCreateWeeklyRoutine
+                )
+                2 -> ProgramsTab(
+                    programs = samplePrograms,
+                    onProgramClick = onNavigateToRoutine
+                )
+            }
             
-            // Tab row
+            // Bottom padding for navbar
+            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
+        }
+
+        // Floating Tabs Layer
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 100.dp + Spacing.lg)
+                .fillMaxWidth()
+        ) {
+            val isBlurEnabled = LionTheme.blurEnabled
+            val bgAlpha = if (isBlurEnabled) 0.5f else 1f
+
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = LionTheme.colors.Background,
+                containerColor = Color.Transparent, // Color handled by background modifier for blur support
                 contentColor = LionTheme.colors.TextPrimary,
+                divider = {},
                 indicator = { tabPositions ->
-                    TabRowDefaults.SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                        color = LionTheme.colors.Primary
+                    Box(
+                        modifier = Modifier
+                            .tabIndicatorOffset(tabPositions[selectedTab])
+                            .fillMaxSize()
+                            .padding(5.dp)
+                            .background(Color.Black, CircleShape)
+                            .zIndex(0f)
                     )
-                }
+                },
+                modifier = Modifier
+                    .padding(horizontal = Spacing.screenHorizontal)
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = CircleShape,
+                        spotColor = LionTheme.colors.ShadowColor.copy(alpha = 0.1f)
+                    )
+                    .clip(CircleShape)
+                    .then(
+                        if (isBlurEnabled) {
+                            Modifier.hazeChild(
+                                state = hazeState,
+                                style = HazeStyle(
+                                    backgroundColor = LionTheme.colors.fondoMenus,
+                                    blurRadius = 50.dp,
+                                    tint = null
+                                )
+                            )
+                        } else Modifier
+                    )
+                    .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
             ) {
                 tabs.forEachIndexed { index, title ->
+                    val isSelected = selectedTab == index
                     Tab(
-                        selected = selectedTab == index,
+                        selected = isSelected,
                         onClick = { onTabSelected(index) },
+                        modifier = Modifier
+                            .zIndex(1f)
+                            .clip(CircleShape),
                         text = {
                             Text(
                                 text = title,
                                 style = LionTypography.labelLarge,
-                                color = if (selectedTab == index) 
-                                    LionTheme.colors.TextPrimary 
-                                else 
-                                    LionTheme.colors.TextSecondary
+                                color = if (isSelected) Color.White else Color.Gray
                             )
                         }
                     )
                 }
-            }
-            
-            // Content based on selected tab
-            val scrollState = rememberScrollState()
-            val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
-            
-            LaunchedEffect(scrollState.value) {
-                topBarState.scrollOffset = scrollState.value.toFloat()
-            }
-            
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = Spacing.screenHorizontal)
-                    .padding(top = Spacing.lg)
-            ) {
-                when (selectedTab) {
-                    0 -> RoutinesTab(
-                        routines = sampleRoutines,
-                        onRoutineClick = onNavigateToRoutine,
-                        onCreateRoutine = onCreateRoutine
-                    )
-                    1 -> WeeklyRoutinesTab(
-                        // Placeholder for weekly routines data
-                        onWeeklyRoutineClick = {},
-                        onCreateWeeklyRoutine = onCreateWeeklyRoutine
-                    )
-                    2 -> ProgramsTab(
-                        programs = samplePrograms,
-                        onProgramClick = onNavigateToRoutine
-                    )
-                }
-                
-                // Bottom padding for navbar
-                Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
             }
         }
         
@@ -150,16 +198,31 @@ fun RoutinesScreen(
 
 @Composable
 private fun WeeklyRoutinesTab(
+    routines: List<WeeklyRoutineData>,
     onWeeklyRoutineClick: (String) -> Unit,
     onCreateWeeklyRoutine: () -> Unit
 ) {
-    EmptyState(
-        icon = Icons.Default.FitnessCenter,
-        title = "Sin rutinas semanales",
-        description = "Organiza tus entrenamientos por días de la semana",
-        actionText = "Crear Semanal",
-        onAction = onCreateWeeklyRoutine
-    )
+    if (routines.isEmpty()) {
+        EmptyState(
+            icon = Icons.Default.FitnessCenter,
+            title = "Sin rutinas semanales",
+            description = "Organiza tus entrenamientos por días de la semana",
+            actionText = "Crear Semanal",
+            onAction = onCreateWeeklyRoutine
+        )
+    } else {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+        ) {
+            routines.forEach { routine ->
+                WeeklyRutineCard(
+                    data = routine,
+                    onDetailsClick = { onWeeklyRoutineClick(routine.id) },
+                    onActionClick = { /* TODO: Handle start/stop */ }
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -283,6 +346,52 @@ private fun generateSamplePrograms(): List<ProgramCardData> {
             daysPerWeek = 3,
             level = "Principiante",
             accentColor = Color(0xFFEC4899)
+        )
+    )
+}
+
+private fun generateSampleWeeklyRoutines(): List<WeeklyRoutineData> {
+    return listOf(
+        WeeklyRoutineData(
+            id = "w1",
+            title = "Mi Rutina de Volumen",
+            tag = "EN USO",
+            isActive = true,
+            daysPerWeek = 5,
+            totalWorkouts = 5,
+            workouts = listOf(
+                WeeklyRoutineWorkout("1", "L", "Pecho y Bíceps", "Press Banca • Curl Barra • Aperturas"),
+                WeeklyRoutineWorkout("2", "M", "Espalda y Tríceps", "Dominadas • Fondos • Remo con Barra"),
+                WeeklyRoutineWorkout("3", "X", "Pierna Completa", "Sentadilla Libre • Peso Muerto Rumano • Prensa"),
+                WeeklyRoutineWorkout("4", "J", "Hombro y Trapecio", "Press Militar • Elevaciones Laterales • Encogimientos"),
+                WeeklyRoutineWorkout("5", "V", "Brazo Completo", "Curl Martillo • Press Francés • Fondos")
+            )
+        ),
+        WeeklyRoutineData(
+            id = "w2",
+            title = "Definición Verano",
+            tag = "Hace 3 meses",
+            isActive = false,
+            daysPerWeek = 6,
+            totalWorkouts = 6,
+            workouts = listOf(
+                 WeeklyRoutineWorkout("1", "L", "Full Body A", "Sentadilla • Press Banca • Remo Pendlay"),
+                 WeeklyRoutineWorkout("2", "M", "HIIT & Core", "Sprints • Burpees • Plancha Abdominal"),
+                 WeeklyRoutineWorkout("3", "X", "Full Body B", "Peso Muerto • Press Militar • Dominadas")
+            )
+        ),
+        WeeklyRoutineData(
+            id = "w3",
+            title = "Fuerza 5x5",
+            tag = "Ayer",
+            isActive = false,
+            daysPerWeek = 3,
+            totalWorkouts = 3,
+            workouts = listOf(
+                WeeklyRoutineWorkout("1", "L", "Sesión A", "Sentadilla 5x5 • Banca 5x5 • Remo 5x5"),
+                WeeklyRoutineWorkout("2", "X", "Sesión B", "Sentadilla 5x5 • Militar 5x5 • Peso Muerto 1x5"),
+                WeeklyRoutineWorkout("3", "V", "Sesión A", "Sentadilla 5x5 • Banca 5x5 • Remo 5x5")
+            )
         )
     )
 }

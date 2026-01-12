@@ -59,7 +59,7 @@ fun ContextualNavBar(
     val indicatorShape = RoundedCornerShape(itemSize / 2)
     
     val isBlurEnabled = LionTheme.blurEnabled
-    val backgroundColor = if (isBlurEnabled) LionTheme.colors.fondoMenus.copy(alpha = 0.95f) else LionTheme.colors.SurfaceVariant // Solid variant for better visibility
+    val backgroundColor = if (isBlurEnabled) Color.Transparent else LionTheme.colors.SurfaceVariant // Solid variant for better visibility
 
     Box(
         modifier = modifier

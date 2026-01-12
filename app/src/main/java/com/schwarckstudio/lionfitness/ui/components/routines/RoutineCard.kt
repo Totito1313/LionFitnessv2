@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -25,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.Radius
@@ -65,44 +65,49 @@ fun RoutineCard(
             .background(LionTheme.colors.CardBackground, RoundedCornerShape(Radius.card))
             .clip(RoundedCornerShape(Radius.card))
             .clickable { onClick() }
+            .padding(Spacing.md)
     ) {
-        // Accent color bar on the left
-        Box(
-            modifier = Modifier
-                .width(4.dp)
-                .fillMaxHeight()
-                .background(routine.accentColor)
-                .align(Alignment.CenterStart)
-        )
-        
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
-            // Left side - Icon
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                routine.accentColor.copy(alpha = 0.2f),
-                                routine.accentColor.copy(alpha = 0.1f)
-                            )
-                        ),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            // Left side - Icon and Active indicator
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.width(50.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.FitnessCenter,
-                    contentDescription = null,
-                    tint = routine.accentColor,
-                    modifier = Modifier.size(24.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    routine.accentColor.copy(alpha = 0.2f),
+                                    routine.accentColor.copy(alpha = 0.1f)
+                                )
+                            ),
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.FitnessCenter,
+                        contentDescription = null,
+                        tint = routine.accentColor,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                
+                if (routine.isActive) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Activo",
+                        style = LionTypography.labelSmall,
+                        color = LionTheme.colors.AccentGreen,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
             
             Spacer(modifier = Modifier.width(Spacing.md))
@@ -112,36 +117,14 @@ fun RoutineCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    Text(
-                        text = routine.name,
-                        style = LionTypography.titleMedium,
-                        color = LionTheme.colors.TextPrimary,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (routine.isActive) {
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    color = LionTheme.colors.AccentGreen.copy(alpha = 0.15f),
-                                    shape = RoundedCornerShape(4.dp)
-                                )
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = "Activo",
-                                style = LionTypography.labelSmall,
-                                color = LionTheme.colors.AccentGreen,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = routine.name,
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 
                 Text(
                     text = routine.description,
@@ -151,18 +134,19 @@ fun RoutineCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 
+                Spacer(modifier = Modifier.height(Spacing.xs))
+                
+                // Stats row
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
                 ) {
-                    Text(
-                        text = "${routine.exerciseCount} ejercicios",
-                        style = LionTypography.labelSmall,
-                        color = LionTheme.colors.TextSecondary
+                    RoutineStat(
+                        icon = Icons.Default.Timer,
+                        value = "${routine.estimatedMinutes} min"
                     )
-                    Text(
-                        text = "~${routine.estimatedMinutes} min",
-                        style = LionTypography.labelSmall,
-                        color = LionTheme.colors.TextSecondary
+                    RoutineStat(
+                        icon = Icons.Default.FitnessCenter,
+                        value = "${routine.exerciseCount} ejercicios"
                     )
                 }
             }
@@ -188,6 +172,29 @@ fun RoutineCard(
     }
 }
 
+@Composable
+private fun RoutineStat(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    value: String
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = LionTheme.colors.TextSecondary,
+            modifier = Modifier.size(14.dp)
+        )
+        Text(
+            text = value,
+            style = LionTypography.labelSmall,
+            color = LionTheme.colors.TextSecondary
+        )
+    }
+}
+
 @Preview
 @Composable
 private fun PreviewRoutineCard() {
@@ -197,7 +204,7 @@ private fun PreviewRoutineCard() {
                 .fillMaxWidth()
                 .background(LionTheme.colors.Background)
                 .padding(16.dp)
-        ) {
+            ) {
             RoutineCard(
                 routine = RoutineCardData(
                     id = "1",
