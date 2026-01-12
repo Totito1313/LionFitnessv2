@@ -7,6 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -632,6 +635,13 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
 
                                 // Action Button with scale press effect could be added, standard
                                 // for now
+                                val interactionSource = remember { MutableInteractionSource() }
+                                val isPressed by interactionSource.collectIsPressedAsState()
+                                val scale by androidx.compose.animation.core.animateFloatAsState(
+                                    targetValue = if (isPressed) 0.95f else 1f,
+                                    label = "buttonScale"
+                                )
+
                                 Button(
                                         onClick = {
                                                 if (state.authMode == AuthMode.LOGIN) {
@@ -640,8 +650,10 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                         viewModel.onEvent(AuthFormEvent.SignUp)
                                                 }
                                         },
+                                        interactionSource = interactionSource,
                                         modifier =
-                                                Modifier.fillMaxWidth()
+                                                Modifier.scale(scale)
+                                                        .fillMaxWidth()
                                                         .height(56.dp)
                                                         .shadow(
                                                                 8.dp,
@@ -704,10 +716,21 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
 
                                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                         // Social Buttons Placeholder
+                                        val shadowColor = if (androidx.compose.foundation.isSystemInDarkTheme()) {
+                                            com.schwarckstudio.lionfitness.ui.theme.DarkLionColors.ShadowColor
+                                        } else {
+                                            com.schwarckstudio.lionfitness.ui.theme.LightLionColors.ShadowColor
+                                        }
+
                                         Surface(
                                                 shape = CircleShape,
-                                                shadowElevation = 2.dp,
-                                                modifier = Modifier.size(50.dp),
+                                                modifier = Modifier.size(50.dp)
+                                                    .shadow(
+                                                        2.dp,
+                                                        CircleShape,
+                                                        spotColor = shadowColor,
+                                                        ambientColor = shadowColor
+                                                    ),
                                                 onClick = {
                                                         viewModel.onEvent(AuthFormEvent.GoogleLogin)
                                                 }
