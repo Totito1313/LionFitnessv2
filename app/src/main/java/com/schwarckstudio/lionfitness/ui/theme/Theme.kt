@@ -30,7 +30,7 @@ val LocalIconSize = staticCompositionLocalOf { IconSize }
 val LocalComponentSize = staticCompositionLocalOf { ComponentSize }
 val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
 val LocalTitleFontFamily = staticCompositionLocalOf { AntonFontFamily }
-
+val LocalBodyFontFamily = staticCompositionLocalOf { OneUiSansFontFamily }
 
 
 @Composable
@@ -38,12 +38,13 @@ fun LionFitnessTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false, // Disabled for consistent brand colors
     titleFontFamily: FontFamily = AntonFontFamily, // Default to Anton
+    bodyFontFamily: FontFamily = OneUiSansFontFamily, // Default to One UI Sans
     content: @Composable () -> Unit
 ) {
     val lionColors = if (darkTheme) DarkLionColors else LightLionColors
     val lionEffects = if (darkTheme) DarkLionEffects else LightLionEffects
     
-    val typography = getLionTypography(titleFontFamily)
+    val typography = getLionTypography(titleFontFamily, bodyFontFamily)
 
     // Update Material 3 generic scheme to match our custom tokens roughly
     // This ensures standard components (like Switch, Checkbox) pick up reasonable defaults
@@ -93,7 +94,8 @@ fun LionFitnessTheme(
         LocalElevation provides Elevation,
         LocalIconSize provides IconSize,
         LocalComponentSize provides ComponentSize,
-        LocalTitleFontFamily provides titleFontFamily
+        LocalTitleFontFamily provides titleFontFamily,
+        LocalBodyFontFamily provides bodyFontFamily
     ) {
         MaterialTheme(
             colorScheme = materialColorScheme,

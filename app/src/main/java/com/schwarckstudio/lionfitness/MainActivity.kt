@@ -18,6 +18,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.AntonFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.BarlowFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.BebasNeueFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.OneUiSansFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.GoogleSansFontFamily
+import androidx.compose.ui.text.font.FontFamily
 import io.github.jan.supabase.auth.handleDeeplinks
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -60,12 +63,19 @@ class MainActivity : ComponentActivity() {
             val isSystemDark = isSystemInDarkTheme()
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
             val titleFontName by settingsRepository.titleFont.collectAsState(initial = "Anton")
+            val bodyFontName by settingsRepository.bodyFont.collectAsState(initial = "One UI Sans")
             
             val titleFontFamily = when(titleFontName) {
                 "Anton" -> AntonFontFamily
                 "Bebas Neue" -> BebasNeueFontFamily
                 "Barlow" -> BarlowFontFamily
                 else -> AntonFontFamily
+            }
+
+            val bodyFontFamily = when(bodyFontName) {
+                "One UI Sans" -> OneUiSansFontFamily
+                "Google Sans" -> GoogleSansFontFamily
+                else -> OneUiSansFontFamily
             }
             
             val darkTheme = when (themeMode) {

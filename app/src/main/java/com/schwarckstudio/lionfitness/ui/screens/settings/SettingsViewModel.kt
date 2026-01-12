@@ -35,6 +35,8 @@ class SettingsViewModel @Inject constructor(
     }.combine(repository.hapticFeedback) { data, hapticFeedback ->
         data to hapticFeedback
     }.combine(repository.titleFont) { (data, hapticFeedback), titleFont ->
+        Triple(data, hapticFeedback, titleFont)
+    }.combine(repository.bodyFont) { (data, hapticFeedback, titleFont), bodyFont ->
         SettingsUiState(
             language = data.language,
             unitSystem = data.unitSystem,
@@ -42,7 +44,8 @@ class SettingsViewModel @Inject constructor(
             keepScreenOn = data.keepScreenOn,
             soundEffects = data.soundEffects,
             hapticFeedback = hapticFeedback,
-            titleFont = titleFont
+            titleFont = titleFont,
+            bodyFont = bodyFont
         )
     }.stateIn(
         scope = viewModelScope,
@@ -83,7 +86,15 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun updateTitleFont(fontName: String) {
-        viewModelScope.launch { repository.setTitleFont(fontName) }
+        viewModelScope.launch {
+            repository.setTitleFont(fontName)
+        }
+    }
+
+    fun updateBodyFont(fontName: String) {
+        viewModelScope.launch {
+            repository.setBodyFont(fontName)
+        }
     }
 }
 
@@ -94,5 +105,6 @@ data class SettingsUiState(
     val keepScreenOn: Boolean = false,
     val soundEffects: Boolean = true,
     val hapticFeedback: Boolean = true,
-    val titleFont: String = "Anton"
+    val titleFont: String = "Anton",
+    val bodyFont: String = "One UI Sans"
 )

@@ -7,6 +7,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
+import androidx.compose.ui.text.googlefonts.GoogleFont
+import androidx.compose.ui.text.googlefonts.Font
 
 /**
  * LionFitness Design System - Typography
@@ -44,145 +46,153 @@ val BarlowFontFamily = FontFamily(
 //     Font(R.font.oneui_sans_bold, FontWeight.Bold)
 // )
 
-fun getLionTypography(titleFontFamily: FontFamily = AntonFontFamily): Typography {
+
+
+val provider = GoogleFont.Provider(
+    providerAuthority = "com.google.android.gms.fonts",
+    providerPackage = "com.google.android.gms",
+    certificates = R.array.com_google_android_gms_fonts_certs
+)
+
+val GoogleSansFontFamily = FontFamily(
+    Font(
+        googleFont = GoogleFont("Google Sans Flex"),
+        fontProvider = provider,
+        weight = FontWeight.Normal,
+    ),
+    Font(
+        googleFont = GoogleFont("Google Sans Flex"),
+        fontProvider = provider,
+        weight = FontWeight.Medium,
+    ),
+    Font(
+        googleFont = GoogleFont("Google Sans Flex"),
+        fontProvider = provider,
+        weight = FontWeight.Bold,
+    )
+)
+
+// Main function to get Typography with dynamic fonts
+fun getLionTypography(
+    titleFontFamily: FontFamily,
+    bodyFontFamily: FontFamily
+): Typography {
     return Typography(
-        // Display styles - Large titles and headers
         displayLarge = TextStyle(
             fontFamily = titleFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 34.sp,
-            lineHeight = 40.sp,
+            fontSize = 57.sp,
+            lineHeight = 64.sp,
             letterSpacing = if (titleFontFamily == AntonFontFamily) 1.sp else 0.sp
         ),
         displayMedium = TextStyle(
             fontFamily = titleFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 28.sp,
-            lineHeight = 34.sp,
+            fontSize = 45.sp,
+            lineHeight = 52.sp,
             letterSpacing = if (titleFontFamily == AntonFontFamily) 1.sp else 0.sp
         ),
         displaySmall = TextStyle(
             fontFamily = titleFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 24.sp,
-            lineHeight = 30.sp,
+            fontSize = 36.sp,
+            lineHeight = 44.sp,
             letterSpacing = if (titleFontFamily == AntonFontFamily) 1.sp else 0.sp
         ),
-        
-        // Headline styles - Section headers
         headlineLarge = TextStyle(
             fontFamily = titleFontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 22.sp,
-            lineHeight = 28.sp,
-            letterSpacing = if (titleFontFamily == AntonFontFamily) 0.5.sp else 0.sp
+            fontWeight = FontWeight.Normal, // Aton is naturally bold
+            fontSize = 32.sp,
+            lineHeight = 40.sp,
+            letterSpacing = if (titleFontFamily == AntonFontFamily) 1.sp else 0.sp
         ),
         headlineMedium = TextStyle(
             fontFamily = titleFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 20.sp, // Matches Figma Subtitle
-            lineHeight = 24.sp,
-            letterSpacing = if (titleFontFamily == AntonFontFamily) 0.5.sp else 0.sp
+            fontSize = 28.sp,
+            lineHeight = 36.sp,
+            letterSpacing = if (titleFontFamily == AntonFontFamily) 1.sp else 0.sp
         ),
         headlineSmall = TextStyle(
             fontFamily = titleFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
-            lineHeight = 22.sp,
-            letterSpacing = if (titleFontFamily == AntonFontFamily) 0.5.sp else 0.sp
+            fontSize = 24.sp,
+            lineHeight = 32.sp,
+            letterSpacing = if (titleFontFamily == AntonFontFamily) 1.sp else 0.sp
         ),
-        
-        // Title styles - Component titles
-        // NOTE: Titles use One UI Sans regardless of the "Title Font" setting (per user request)
         titleLarge = TextStyle(
-            fontFamily = LionFontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
-            lineHeight = 24.sp,
+            fontFamily = bodyFontFamily, // Use Body Font (One UI Sans / Google Sans)
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
             letterSpacing = 0.sp
         ),
         titleMedium = TextStyle(
-            fontFamily = LionFontFamily,
-            fontWeight = FontWeight.Medium,
+            fontFamily = bodyFontFamily,
+            fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
-            lineHeight = 22.sp,
-            letterSpacing = 0.sp
+            lineHeight = 24.sp,
+            letterSpacing = 0.15.sp
         ),
         titleSmall = TextStyle(
-            fontFamily = LionFontFamily,
-            fontWeight = FontWeight.Medium,
+            fontFamily = bodyFontFamily,
+            fontWeight = FontWeight.Bold,
             fontSize = 14.sp,
             lineHeight = 20.sp,
-            letterSpacing = 0.sp
+            letterSpacing = 0.1.sp
         ),
-        
-        // Body styles - Main content
         bodyLarge = TextStyle(
-            fontFamily = LionFontFamily,
+            fontFamily = bodyFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 16.sp,
             lineHeight = 24.sp,
-            letterSpacing = 0.sp
+            letterSpacing = 0.5.sp
         ),
         bodyMedium = TextStyle(
-            fontFamily = LionFontFamily,
+            fontFamily = bodyFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 14.sp,
             lineHeight = 20.sp,
-            letterSpacing = 0.sp
+            letterSpacing = 0.25.sp
         ),
         bodySmall = TextStyle(
-            fontFamily = LionFontFamily,
+            fontFamily = bodyFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = 12.sp,
             lineHeight = 16.sp,
-            letterSpacing = 0.sp
+            letterSpacing = 0.4.sp
         ),
-        
-        // Label styles - Navigation, chips, buttons
         labelLarge = TextStyle(
-            fontFamily = LionFontFamily,
+            fontFamily = bodyFontFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
             lineHeight = 20.sp,
-            letterSpacing = 0.sp
+            letterSpacing = 0.1.sp
         ),
         labelMedium = TextStyle(
-            fontFamily = LionFontFamily,
+            fontFamily = bodyFontFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
             lineHeight = 16.sp,
-            letterSpacing = 0.sp
+            letterSpacing = 0.5.sp
         ),
         labelSmall = TextStyle(
-            fontFamily = LionFontFamily,
+            fontFamily = bodyFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 11.sp, // Navbar labels
-            lineHeight = 14.sp,
-            letterSpacing = 0.sp
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.5.sp
         )
     )
 }
 
 // Ensure legacy access still works for static previews/defaults
-val LionTypography = getLionTypography(AntonFontFamily)
+val LionTypography = getLionTypography(AntonFontFamily, OneUiSansFontFamily)
 
 // Custom text styles for specific use cases
 object LionTextStyles {
-    val NavLabel = TextStyle(
-        fontFamily = LionFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        letterSpacing = 0.sp
-    )
-    
-    // Updated to reference Typography instead of hardcoded family if possible, or we make this a function too.
-    // Ideally we shouldn't have static styles dependent on dynamic fonts. 
-    // For now we will replicate the logic but we need access to the current font.
-    // Best practice: Use MaterialTheme.typography.headlineMedium instead of accessing this directly.
     val TopBarTitle = TextStyle(
-        fontFamily = AntonFontFamily, // Default fallback
+        fontFamily = AntonFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 20.sp,
         lineHeight = 24.sp,
@@ -217,6 +227,14 @@ object LionTextStyles {
     fun getTopBarTitle(fontFamily: FontFamily) = TopBarTitle.copy(
         fontFamily = fontFamily,
         letterSpacing = if (fontFamily == AntonFontFamily) 0.5.sp else 0.sp
+    )
+    
+    val NavLabel = TextStyle(
+        fontFamily = LionFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 10.sp,
+        lineHeight = 12.sp,
+        letterSpacing = 0.sp
     )
     
     fun getStatValue(fontFamily: FontFamily) = StatValue.copy(

@@ -95,8 +95,25 @@ fun SettingsScreen(
                     viewModel.updateTitleFont(fontName)
                 }
             )
+
+            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
+
+            // Body Font
+            SettingsDropdownItem(
+                title = if (state.language == "es") "Fuente de Cuerpo" else "Body Font",
+                currentValue = state.bodyFont,
+                options = listOf("One UI Sans", "Google Sans"),
+                onOptionSelected = { fontName ->
+                    viewModel.updateBodyFont(fontName)
+                }
+            )
         }
 
+        Spacer(modifier = Modifier.height(Spacing.sectionGap))
+        
+        // This line was added as per instruction, but it's likely a typo and should be a Spacer.
+        // SettingsSwitchItem requires 'checked' and 'onCheckedChange' parameters.
+        // It's placed here to match the instruction's context.
         Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
         SettingsSection(title = if (state.language == "es") "Entrenamiento" else "Training") {

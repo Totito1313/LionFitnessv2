@@ -23,6 +23,7 @@ interface SettingsRepository {
     val soundEffects: Flow<Boolean>
     val hapticFeedback: Flow<Boolean>
     val titleFont: Flow<String> // "Anton" or "Bebas Neue"
+    val bodyFont: Flow<String> // "One UI Sans" or "Google Sans"
     val isFirstRun: Flow<Boolean>
 
     suspend fun setLanguage(language: String)
@@ -32,6 +33,7 @@ interface SettingsRepository {
     suspend fun setSoundEffects(enabled: Boolean)
     suspend fun setHapticFeedback(enabled: Boolean)
     suspend fun setTitleFont(fontName: String)
+    suspend fun setBodyFont(fontName: String)
     suspend fun setFirstRunCompleted()
 }
 
@@ -50,6 +52,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val SOUND_EFFECTS = booleanPreferencesKey("sound_effects")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
         val TITLE_FONT = stringPreferencesKey("title_font")
+        val BODY_FONT = stringPreferencesKey("body_font")
         val FIRST_RUN = booleanPreferencesKey("first_run")
     }
 
@@ -85,6 +88,10 @@ class SettingsRepositoryImpl @Inject constructor(
         preferences[Keys.TITLE_FONT] ?: "Anton"
     }
 
+    override val bodyFont: Flow<String> = dataStore.data.map { preferences ->
+        preferences[Keys.BODY_FONT] ?: "One UI Sans"
+    }
+
     override suspend fun setLanguage(language: String) {
         dataStore.edit { it[Keys.LANGUAGE] = language }
     }
@@ -111,6 +118,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setTitleFont(fontName: String) {
         dataStore.edit { it[Keys.TITLE_FONT] = fontName }
+    }
+
+    override suspend fun setBodyFont(fontName: String) {
+        dataStore.edit { it[Keys.BODY_FONT] = fontName }
     }
 
     override suspend fun setFirstRunCompleted() {
