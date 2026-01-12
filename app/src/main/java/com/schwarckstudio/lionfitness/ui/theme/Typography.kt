@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import androidx.compose.ui.text.googlefonts.GoogleFont
@@ -54,23 +55,30 @@ val provider = GoogleFont.Provider(
     certificates = R.array.com_google_android_gms_fonts_certs
 )
 
-val GoogleSansFontFamily = FontFamily(
-    GoogleFontImpl(
-        googleFont = GoogleFont("Google Sans Flex"),
-        fontProvider = provider,
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val QuicksandFontFamily = FontFamily(
+    Font(
+        resId = R.font.quicksand_variable,
         weight = FontWeight.Normal,
     ),
-    GoogleFontImpl(
-        googleFont = GoogleFont("Google Sans Flex"),
-        fontProvider = provider,
+    Font(
+        resId = R.font.quicksand_variable,
         weight = FontWeight.Medium,
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(500)
+        )
     ),
-    GoogleFontImpl(
-        googleFont = GoogleFont("Google Sans Flex"),
-        fontProvider = provider,
+    Font(
+        resId = R.font.quicksand_variable,
         weight = FontWeight.Bold,
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(700)
+        )
     )
 )
+
+// Alias for title usage if we want consistent naming or specific title tweaks
+val QuicksandTitleFontFamily = QuicksandFontFamily
 
 // Main function to get Typography with dynamic fonts
 fun getLionTypography(

@@ -19,7 +19,8 @@ import com.schwarckstudio.lionfitness.ui.theme.AntonFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.BarlowFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.BebasNeueFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.OneUiSansFontFamily
-import com.schwarckstudio.lionfitness.ui.theme.GoogleSansFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.QuicksandFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.QuicksandTitleFontFamily
 import androidx.compose.ui.text.font.FontFamily
 import io.github.jan.supabase.auth.handleDeeplinks
 import dagger.hilt.android.AndroidEntryPoint
@@ -69,12 +70,13 @@ class MainActivity : ComponentActivity() {
                 "Anton" -> AntonFontFamily
                 "Bebas Neue" -> BebasNeueFontFamily
                 "Barlow" -> BarlowFontFamily
+                "Quicksand" -> QuicksandTitleFontFamily
                 else -> AntonFontFamily
             }
 
             val bodyFontFamily = when(bodyFontName) {
                 "One UI Sans" -> OneUiSansFontFamily
-                "Google Sans" -> GoogleSansFontFamily
+                "Quicksand" -> QuicksandFontFamily
                 else -> OneUiSansFontFamily
             }
             

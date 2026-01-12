@@ -90,7 +90,7 @@ fun SettingsScreen(
             SettingsDropdownItem(
                 title = if (state.language == "es") "Fuente de Títulos" else "Title Font",
                 currentValue = state.titleFont,
-                options = listOf("Anton", "Bebas Neue", "Barlow"),
+                options = listOf("Anton", "Bebas Neue", "Barlow", "Quicksand"),
                 onOptionSelected = { fontName ->
                     viewModel.updateTitleFont(fontName)
                 }
@@ -102,7 +102,7 @@ fun SettingsScreen(
             SettingsDropdownItem(
                 title = if (state.language == "es") "Fuente de Cuerpo" else "Body Font",
                 currentValue = state.bodyFont,
-                options = listOf("One UI Sans", "Google Sans"),
+                options = listOf("One UI Sans", "Quicksand"),
                 onOptionSelected = { fontName ->
                     viewModel.updateBodyFont(fontName)
                 }
