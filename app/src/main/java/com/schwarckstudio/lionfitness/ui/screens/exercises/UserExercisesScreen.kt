@@ -41,7 +41,7 @@ fun UserExercisesScreen(
     val language = uiState.language
     val topBarState = LocalTopBarState.current
     
-    // Scroll Detection logic moved to parent or shared
+    // Scroll Detection logic moved to parent or share
     // val isScrollingUp by listState.isScrollingUp() // No longer needed here as FAB is outside
 
     LaunchedEffect(Unit) {
