@@ -83,6 +83,18 @@ fun SettingsScreen(
                     viewModel.updateThemeMode(mode)
                 }
             )
+
+            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
+
+            // Font Selector
+            SettingsDropdownItem(
+                title = if (state.language == "es") "Fuente de Títulos" else "Title Font",
+                currentValue = state.titleFont,
+                options = listOf("Anton", "Bebas Neue", "Barlow"),
+                onOptionSelected = { fontName ->
+                    viewModel.updateTitleFont(fontName)
+                }
+            )
         }
 
         Spacer(modifier = Modifier.height(Spacing.sectionGap))

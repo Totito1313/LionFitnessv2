@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Pool
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -62,8 +63,7 @@ fun QuickRoutinesGrid(
         // Section title
         Text(
             text = "Rutinas rápidas",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineMedium,
             color = colors.TextPrimary,
             modifier = Modifier.padding(start = 0.dp) // Aligned with content usually
         )

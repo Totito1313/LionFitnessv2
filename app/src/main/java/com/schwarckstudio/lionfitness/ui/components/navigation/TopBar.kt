@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeChild
@@ -752,10 +753,8 @@ fun TitleContainer(title: String, subtitle: String? = null, scrollOffset: Float 
         ) { targetTitle ->
             Text(
                 text = targetTitle,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = LionTheme.colors.TextPrimary,
-                lineHeight = 20.sp
+                style = MaterialTheme.typography.headlineMedium,
+                color = LionTheme.colors.TextPrimary
             )
         }
         if (subtitle != null) {

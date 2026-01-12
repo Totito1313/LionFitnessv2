@@ -175,8 +175,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                         Text(
                                                 text = targetTitle,
                                                 style =
-                                                        MaterialTheme.typography.headlineMedium
-                                                                .copy(fontWeight = FontWeight.Bold),
+                                                        MaterialTheme.typography.headlineMedium,
                                                 color = MaterialTheme.colorScheme.onSurface
                                         )
                                 }

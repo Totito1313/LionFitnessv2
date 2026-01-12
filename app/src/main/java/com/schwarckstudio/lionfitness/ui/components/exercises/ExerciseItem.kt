@@ -40,8 +40,9 @@ fun ExerciseItem(
                 .fillMaxWidth()
         ) {
             Text(
-                text = exercise.name,
-                style = MaterialTheme.typography.titleMedium,
+                text = exercise.name.lowercase().capitalize(),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))

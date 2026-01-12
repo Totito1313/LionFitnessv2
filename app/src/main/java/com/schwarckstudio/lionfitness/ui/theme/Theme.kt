@@ -12,6 +12,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowCompat
 
 /**
@@ -28,15 +29,21 @@ val LocalElevation = staticCompositionLocalOf { Elevation }
 val LocalIconSize = staticCompositionLocalOf { IconSize }
 val LocalComponentSize = staticCompositionLocalOf { ComponentSize }
 val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
+val LocalTitleFontFamily = staticCompositionLocalOf { AntonFontFamily }
+
+
 
 @Composable
 fun LionFitnessTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false, // Disabled for consistent brand colors
+    titleFontFamily: FontFamily = AntonFontFamily, // Default to Anton
     content: @Composable () -> Unit
 ) {
     val lionColors = if (darkTheme) DarkLionColors else LightLionColors
     val lionEffects = if (darkTheme) DarkLionEffects else LightLionEffects
+    
+    val typography = getLionTypography(titleFontFamily)
 
     // Update Material 3 generic scheme to match our custom tokens roughly
     // This ensures standard components (like Switch, Checkbox) pick up reasonable defaults
@@ -85,11 +92,12 @@ fun LionFitnessTheme(
         LocalRadius provides Radius,
         LocalElevation provides Elevation,
         LocalIconSize provides IconSize,
-        LocalComponentSize provides ComponentSize
+        LocalComponentSize provides ComponentSize,
+        LocalTitleFontFamily provides titleFontFamily
     ) {
         MaterialTheme(
             colorScheme = materialColorScheme,
-            typography = LionTypography,
+            typography = typography,
             content = content
         )
     }

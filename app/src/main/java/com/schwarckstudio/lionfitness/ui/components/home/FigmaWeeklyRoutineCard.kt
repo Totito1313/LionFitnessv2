@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -121,10 +122,9 @@ fun FigmaWeeklyRoutineCard(
                 // Routine Name
                 Text(
                     text = routine.name,
-                    fontSize = 28.sp, // Restored 28sp size
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.displayMedium,
                     color = Color.White,
-                    letterSpacing = (-0.5).sp
+                    letterSpacing = (1).sp
                 )
                 
                 // Subtitle
@@ -311,8 +311,7 @@ fun FigmaWeeklyRoutineSection(
         // Section title
         Text(
             text = "Rutina Semanal",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineMedium,
             color = LionTheme.colors.TextPrimary,
             modifier = Modifier.padding(start = Spacing.screenHorizontal)
         )

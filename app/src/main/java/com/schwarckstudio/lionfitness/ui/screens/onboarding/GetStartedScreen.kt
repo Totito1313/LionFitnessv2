@@ -40,7 +40,6 @@ fun GetStartedScreen(
             Text(
                 text = "Bienvenido a\nLion Fitness",
                 style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 textAlign = TextAlign.Center
             )

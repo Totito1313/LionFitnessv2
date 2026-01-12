@@ -15,6 +15,9 @@ import androidx.compose.ui.Modifier
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.AntonFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.BarlowFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.BebasNeueFontFamily
 import io.github.jan.supabase.auth.handleDeeplinks
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -56,6 +59,14 @@ class MainActivity : ComponentActivity() {
             val themeMode by viewModel.themeMode.collectAsState(initial = "system")
             val isSystemDark = isSystemInDarkTheme()
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
+            val titleFontName by settingsRepository.titleFont.collectAsState(initial = "Anton")
+            
+            val titleFontFamily = when(titleFontName) {
+                "Anton" -> AntonFontFamily
+                "Bebas Neue" -> BebasNeueFontFamily
+                "Barlow" -> BarlowFontFamily
+                else -> AntonFontFamily
+            }
             
             val darkTheme = when (themeMode) {
                 "light" -> false
@@ -66,7 +77,10 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled
             ) {
-                LionFitnessTheme(darkTheme = darkTheme) {
+                LionFitnessTheme(
+                    darkTheme = darkTheme,
+                    titleFontFamily = titleFontFamily
+                ) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = LionTheme.colors.Background

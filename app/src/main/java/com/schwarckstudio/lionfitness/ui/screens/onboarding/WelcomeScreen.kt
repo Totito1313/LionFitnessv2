@@ -111,7 +111,6 @@ fun WelcomeScreen(
             Text(
                 text = if (isNewUser) "¡Todo Listo!" else "¡Bienvenido de vuelta, $userName!",
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
                     fontSize = if (isNewUser) 32.sp else 28.sp
                 ),
                 color = MaterialTheme.colorScheme.onBackground,
