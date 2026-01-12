@@ -14,7 +14,7 @@
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <!-- Set the splash screen background, animated icon, and branding image -->
-        <item name="windowSplashScreenBackground">#00FFFF</item>
+        <item name="windowSplashScreenBackground">@color/lion_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>
         <item name="postSplashScreenTheme">@style/Theme.LionFitness</item>
     </style>
