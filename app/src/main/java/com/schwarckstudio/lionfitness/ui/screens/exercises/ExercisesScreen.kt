@@ -5,75 +5,156 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseItem
+import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
-// Add this import explicitly to fix delegation error
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import dev.chrisbanes.haze.HazeState
+
+object SamsungIcons {
+    const val List = "M19.875 17.6933C20.289 17.6933 20.625 18.0294 20.625 18.4433C20.625 18.8584 20.289 19.1933 19.875 19.1933H10.125C9.711 19.1933 9.375 18.8584 9.375 18.4433C9.375 18.0294 9.711 17.6933 10.125 17.6933H19.875ZM6.125 17.6933C6.539 17.6933 6.875 18.0294 6.875 18.4433C6.875 18.8584 6.539 19.1933 6.125 19.1933H4.125C3.711 19.1933 3.375 18.8584 3.375 18.4433C3.375 18.0294 3.711 17.6933 4.125 17.6933H6.125ZM19.875 11.25C20.289 11.25 20.625 11.5861 20.625 12C20.625 12.415 20.289 12.75 19.875 12.75H10.125C9.711 12.75 9.375 12.415 9.375 12C9.375 11.5861 9.711 11.25 10.125 11.25H19.875ZM6.125 11.25C6.539 11.25 6.875 11.5861 6.875 12C6.875 12.415 6.539 12.75 6.125 12.75H4.125C3.711 12.75 3.375 12.415 3.375 12C3.375 11.5861 3.711 11.25 4.125 11.25H6.125ZM19.875 4.8067C20.289 4.8067 20.625 5.1427 20.625 5.5567C20.625 5.9707 20.289 6.3067 19.875 6.3067H10.125C9.711 6.3067 9.375 5.9707 9.375 5.5567C9.375 5.1427 9.711 4.8067 10.125 4.8067H19.875ZM6.125 4.8067C6.539 4.8067 6.875 5.1427 6.875 5.5567C6.875 5.9707 6.539 6.3067 6.125 6.3067H4.125C3.711 6.3067 3.375 5.9707 3.375 5.5567C3.375 5.1427 3.711 4.8067 4.125 4.8067H6.125Z"
+    const val Profile = "M12 10.362C13.86 10.362 15.369 8.854 15.369 6.994C15.369 5.133 13.86 3.625 12 3.625C10.14 3.625 8.63102 5.133 8.63102 6.994C8.63102 8.854 10.14 10.362 12 10.362ZM12 12.359C8.76702 12.359 6.14502 14.795 6.14502 17.42V18.627C7.82902 19.73 9.84002 20.375 12 20.375C14.16 20.375 16.171 19.73 17.855 18.627V17.42C17.855 14.795 15.233 12.359 12 12.359Z"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExercisesScreen(
     navController: NavController,
+    isSelectionMode: Boolean = false,
     viewModel: ExercisesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val searchQuery by viewModel.searchQuery.collectAsState()
-    val selectedFilter by viewModel.selectedFilter.collectAsState()
     
-    var isSearchActive by remember { mutableStateOf(false) }
+    // Tab State: 0 = Global Exercises, 1 = User Exercises
+    var currentTab by remember { mutableIntStateOf(0) }
+    val hazeState = remember { HazeState() }
+    
+    // FAB State
+    val userExercisesListState = rememberLazyListState()
+    val isScrollingUp by userExercisesListState.isScrollingUp()
+    val isFabVisible = currentTab == 1 && isScrollingUp
 
-    // Configure Global TopBar
-    val topBarState = LocalTopBarState.current
-    var showFilters by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Content Switching
+        when (currentTab) {
+            0 -> GlobalExercisesList(
+                navController = navController,
+                viewModel = viewModel,
+                uiState = uiState,
+                isSelectionMode = isSelectionMode
+            )
+            1 -> UserExercisesScreen(
+                navController = navController,
+                uiState = uiState,
+                listState = userExercisesListState
+            )
+        }
+        
+        // Animated Floating Action Button (Hoisted from UserExercisesScreen)
+        // Animated Floating Action Button (Manual Animation to fix shadow clipping)
+        val fabAlpha by animateFloatAsState(targetValue = if (isFabVisible) 1f else 0f, label = "fabAlpha")
+        val fabOffsetY by animateDpAsState(targetValue = if (isFabVisible) 0.dp else 50.dp, label = "fabOffsetY")
 
-    // Filter options mapping Display Name -> Target API Value based on Language
-    val language = uiState.language
-    val filterOptions = if (language == "es") {
-        listOf(
-            "Todos" to null,
-            "Pecho" to "pectorales",
-            "Espalda" to "dorsales",
-            "Piernas" to "cuádriceps", // Broad approximation
-            "Brazos" to "bíceps",     // Broad approximation
-            "Hombros" to "deltoides",
-            "Abdomen" to "abdominales",
-            "Cardio" to "cardiovascular"
-        )
-    } else {
-        listOf(
-            "All" to null,
-            "Chest" to "pectorals",
-            "Back" to "lats",
-            "Legs" to "quads",
-            "Arms" to "biceps",
-            "Shoulders" to "delts",
-            "Abs" to "abs",
-            "Cardio" to "cardiovascular"
+        if (isFabVisible || fabAlpha > 0f) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 84.dp, end = 10.dp) // Adjusted for shadow
+                    .offset(y = fabOffsetY)
+                    .alpha(fabAlpha)
+            ) {
+                Box(modifier = Modifier.padding(6.dp)) {
+                    FloatingActionButton(
+                        onClick = { navController.navigate("create_custom_exercise") },
+                        containerColor = LionTheme.colors.Primary,
+                        contentColor = LionTheme.colors.OnPrimary,
+                        shape = CircleShape
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Crear Ejercicio")
+                    }
+                }
+            }
+        }
+
+        // Contextual Navigation Bar (Pinned to bottom)
+        ContextualNavBar(
+            hazeState = hazeState,
+            currentOption = currentTab,
+            options = listOf(
+                ContextualOption(iconPath = SamsungIcons.List, label = "Todos"),
+                ContextualOption(iconPath = SamsungIcons.Profile, label = "Míos")
+            ),
+            onOptionSelected = { currentTab = it },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = 16.dp, end = 16.dp)
         )
     }
+}
 
-    LaunchedEffect(isSearchActive, showFilters) {
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GlobalExercisesList(
+    navController: NavController,
+    viewModel: ExercisesViewModel,
+    uiState: ExercisesUiState,
+    isSelectionMode: Boolean
+) {
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val selectedFilter by viewModel.selectedFilter.collectAsState()
+    var isSearchActive by remember { mutableStateOf(false) }
+    var showFilters by remember { mutableStateOf(false) }
+    
+    val language = uiState.language
+    val topBarState = LocalTopBarState.current
+
+    // Dynamic Filter Options
+    val distinctTargets by viewModel.distinctTargets.collectAsState()
+    val allLabel = if (language == "es") "Todos" else "All"
+    
+    val filterOptions = remember(distinctTargets, language) {
+        val options = mutableListOf<Pair<String, String?>>()
+        options.add(allLabel to null)
+        distinctTargets.forEach { target ->
+            val displayName = target.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+            options.add(displayName to target)
+        }
+        options.toList()
+    }
+
+    LaunchedEffect(isSearchActive, showFilters, isSelectionMode) {
         topBarState.update(
             variant = TopBarVariant.Standard,
-            title = "Ejercicios",
+            title = if (isSelectionMode) "Agregar Ejercicio" else "Ejercicios",
             isVisible = true,
             onBackClick = { navController.popBackStack() },
             
@@ -88,92 +169,148 @@ fun ExercisesScreen(
 
     // Scroll state for TopBar animation
     val listState = rememberLazyListState()
-    
     LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset) {
-        // If first item is not 0, we are scrolled past the initial view, so we send a large offset
-        // Otherwise we send the exact offset
         val offset = if (listState.firstVisibleItemIndex > 0) 1000f else listState.firstVisibleItemScrollOffset.toFloat()
         topBarState.scrollOffset = offset
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 120.dp, bottom = 80.dp)
-        ) {
-            // Search Bar Area
-            item {
-                AnimatedVisibility(
-                    visible = isSearchActive,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 120.dp, bottom = 100.dp) // Adjusted bottom padding for NavBar
+    ) {
+        // Search Bar Area
+        item {
+            AnimatedVisibility(
+                visible = isSearchActive,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    shape = CircleShape,
+                    color = LionTheme.colors.CardBackground,
+                    shadowElevation = 4.dp
                 ) {
-                    OutlinedTextField(
+                    TextField(
                         value = searchQuery,
                         onValueChange = viewModel::onSearchQueryChanged,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        placeholder = { Text("Buscar ejercicios...") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { 
+                            Text(
+                                "Buscar ejercicio...", 
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = LionTheme.colors.TextSecondary
+                            ) 
+                        },
+                        leadingIcon = { 
+                            Icon(
+                                Icons.Default.Search, 
+                                contentDescription = null, 
+                                tint = LionTheme.colors.TextSecondary
+                            ) 
+                        },
                         trailingIcon = {
                             IconButton(onClick = {
                                 viewModel.onSearchQueryChanged("")
                                 isSearchActive = false
                             }) {
-                                Icon(Icons.Default.Close, contentDescription = "Cerrar búsqueda")
+                                Icon(Icons.Default.Close, contentDescription = "Cerrar búsqueda", tint = LionTheme.colors.TextSecondary)
                             }
                         },
                         singleLine = true,
-                        shape = MaterialTheme.shapes.medium
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            cursorColor = LionTheme.colors.Primary,
+                            focusedTextColor = LionTheme.colors.TextPrimary,
+                            unfocusedTextColor = LionTheme.colors.TextPrimary
+                        )
                     )
                 }
             }
+        }
 
-            // Filters
-            item {
-                AnimatedVisibility(
-                    visible = showFilters,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
+        // Filters
+        item {
+            AnimatedVisibility(
+                visible = showFilters,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(filterOptions) { (label, value) ->
-                            val isSelected = selectedFilter == value
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = {
+                    items(filterOptions) { (label, value) ->
+                        val isSelected = selectedFilter == value
+                        val bgColor = if (isSelected) LionTheme.colors.Primary else LionTheme.colors.CardBackground
+                        val contentColor = if (isSelected) LionTheme.colors.OnPrimary else LionTheme.colors.TextSecondary
+
+                        Surface(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable {
                                     val newValue = if (isSelected) null else value
                                     viewModel.onFilterSelected(newValue)
                                 },
-                                label = { Text(label) },
-                                leadingIcon = if (isSelected) {
-                                    { Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                                } else null
-                            )
+                            shape = CircleShape,
+                            color = bgColor,
+                            shadowElevation = if (isSelected) 4.dp else 2.dp
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center, 
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                            ) {
+                                Text(
+                                    text = label, 
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), 
+                                    color = contentColor
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
 
-            // Exercise List
-            if (uiState.isLoading) {
-                item {
-                    Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+        // Exercise List Header
+        item {
+             if (!uiState.isLoading) {
+                 Text(
+                     text = if (isSearchActive || selectedFilter != null) "${uiState.exercises.size} Resultados" else if (language == "es") "Todos los ejercicios" else "All Exercises",
+                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                     color = LionTheme.colors.TextSecondary,
+                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 8.dp)
+                 )
+             }
+        }
+        
+        if (uiState.isLoading) {
+            item {
+                Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+        } else {
+            items(uiState.exercises) { exercise ->
+                ExerciseItem(
+                    exercise = exercise,
+                    isSelectionMode = isSelectionMode,
+                    onClick = { navController.navigate("exercise_detail/${exercise.id}") },
+                    onActionClick = {
+                        if (isSelectionMode) {
+                            navController.previousBackStackEntry?.savedStateHandle?.set("selected_exercise_id", exercise.id)
+                            navController.popBackStack() 
+                        } else {
+                            navController.navigate("exercise_detail/${exercise.id}")
+                        }
                     }
-                }
-            } else {
-                items(uiState.exercises) { exercise ->
-                    ExerciseItem(
-                        exercise = exercise,
-                        onClick = { navController.navigate("exercise_detail/${exercise.id}") }
-                    )
-                }
+                )
             }
         }
     }

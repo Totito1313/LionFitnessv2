@@ -78,7 +78,7 @@ fun ContextualNavBar(
                     tint = null
                 )
             )
-            .background(LionTheme.colors.fondoMenus.copy(alpha = 0.5f))
+            .background(LionTheme.colors.fondoMenus.copy(alpha = 0.95f))
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         contentAlignment = Alignment.CenterStart
 

@@ -36,32 +36,36 @@ class ExercisesViewModel @Inject constructor(
 
 
     // Correct approach with flatMapLatest for Language-dependent UseCase if needed,
-    // but better: Observation of language triggers Sync and the existing flow just gets new data.
-    
-    // Redefining the flow composition for clarity and correctness:
+    // Shared flow of exercises based on language
+    private val exercisesFlow = settingsRepository.language.flatMapLatest { language ->
+        syncExercisesUseCase(language)
+        getExercisesUseCase(language)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val distinctTargets: StateFlow<List<String>> = exercisesFlow.map { exercises ->
+        exercises.map { it.target.lowercase() }
+            .distinct()
+            .filter { it.isNotEmpty() }
+            .sorted()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val uiState: StateFlow<ExercisesUiState> = combine(
         _searchQuery,
         _selectedFilter,
-        settingsRepository.language
-    ) { query, filter, language ->
-        Triple(query, filter, language)
-    }.flatMapLatest { (query, filter, language) ->
-        // Trigger sync when language changes
-        syncExercisesUseCase(language)
-        
-        getExercisesUseCase(language).map { exercises ->
-            val filtered = exercises.filter { exercise ->
-                val matchesSearch = exercise.name.contains(query, ignoreCase = true)
-                // Filter by TARGET instead of BodyPart
-                val matchesTarget = filter == null || exercise.target.equals(filter, ignoreCase = true)
-                matchesSearch && matchesTarget
-            }
-            ExercisesUiState(
-                isLoading = exercises.isEmpty() && query.isNotEmpty(),
-                exercises = filtered,
-                language = language
-            )
+        settingsRepository.language,
+        exercisesFlow
+    ) { query, filter, language, exercises ->
+        val filtered = exercises.filter { exercise ->
+            val matchesSearch = exercise.name.contains(query, ignoreCase = true)
+            // Filter by TARGET
+            val matchesTarget = filter == null || exercise.target.equals(filter, ignoreCase = true)
+            matchesSearch && matchesTarget
         }
+        ExercisesUiState(
+            isLoading = exercises.isEmpty() && query.isNotEmpty(), // simple loading logic
+            exercises = filtered,
+            language = language
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExercisesUiState(isLoading = true))
 
     private fun filterExercises(

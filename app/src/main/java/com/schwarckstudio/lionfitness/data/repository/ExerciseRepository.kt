@@ -35,36 +35,63 @@ class ExerciseRepository @Inject constructor(
     }
 
     suspend fun syncExercisesIfNeeded(language: String) {
-        val count = exerciseDao.getExerciseCount(language)
-        if (count == 0) {
-            fetchAndSaveExercises(language)
+        val tableName = if (language == "es") "exercises_es" else "exercises_en"
+        val localCount = exerciseDao.getExerciseCount(language)
+        
+        try {
+            val remoteCount = supabase.postgrest.from(tableName).select {
+                count(io.github.jan.supabase.postgrest.query.Count.EXACT)
+                head = true
+            }.countOrNull() ?: 0
+            if (remoteCount != localCount.toLong()) {
+                fetchAndSaveExercises(language)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            // Fallback: If network fails, we stick with local data
         }
     }
 
     private suspend fun fetchAndSaveExercises(language: String) {
         val tableName = if (language == "es") "exercises_es" else "exercises_en"
+        val pageSize = 1000L
+        var offset = 0L
+        
         try {
-            val exercisesDto = supabase.postgrest.from(tableName)
-                .select()
-                .decodeList<ExerciseDto>()
+            while (true) {
+                // Fetch paginated data
+                val exercisesDto = supabase.postgrest.from(tableName).select {
+                    range(offset, offset + pageSize - 1)
+                }.decodeList<ExerciseDto>()
+                
+                if (exercisesDto.isNotEmpty()) {
+                     val exercisesEntity = exercisesDto.map { dto ->
+                        ExerciseEntity(
+                            id = dto.id,
+                            name = dto.name ?: "",
+                            bodyPart = dto.bodyPart ?: "",
+                            equipment = dto.equipment ?: "",
+                            target = dto.target ?: "",
+                            gifUrl = dto.gifUrl,
+                            secondaryMuscles = dto.secondaryMuscles ?: emptyList(),
+                            instructions = dto.instructions ?: emptyList(),
+                            category = dto.category ?: "",
+                            description = dto.description,
+                            difficulty = dto.difficulty ?: "",
+                            language = language
+                        )
+                    }
+                    exerciseDao.upsertExercises(exercisesEntity)
+                }
 
-            val exercisesEntity = exercisesDto.map { dto ->
-                ExerciseEntity(
-                    id = dto.id,
-                    name = dto.name ?: "",
-                    bodyPart = dto.bodyPart ?: "",
-                    equipment = dto.equipment ?: "",
-                    target = dto.target ?: "",
-                    gifUrl = dto.gifUrl,
-                    secondaryMuscles = dto.secondaryMuscles ?: emptyList(),
-                    instructions = dto.instructions ?: emptyList(),
-                    category = dto.category ?: "",
-                    description = dto.description,
-                    difficulty = dto.difficulty ?: "",
-                    language = language
-                )
+                // If we fetched fewer items than requested, we reached the end
+                if (exercisesDto.size < pageSize) {
+                    break
+                }
+                
+                offset += pageSize
             }
-            exerciseDao.upsertExercises(exercisesEntity)
+
         } catch (e: Exception) {
             e.printStackTrace()
             // Handle error (log, show message, etc.)
