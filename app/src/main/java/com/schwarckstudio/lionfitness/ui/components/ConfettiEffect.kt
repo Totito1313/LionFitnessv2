@@ -1,11 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,10 +11,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.PI
+import kotlin.math.pow
 import kotlin.random.Random
 
 @Composable
@@ -54,57 +50,50 @@ fun ConfettiEffect(
         }
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val width = maxWidth.value
-        val height = maxHeight.value
-        // Use density to convert logic if needed, but relative Canvas size is easiest
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val t = time.value
+        val canvasWidth = size.width
+        val canvasHeight = size.height
+        val centerX = canvasWidth / 2f
         
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val t = time.value
-            val canvasWidth = size.width
-            val canvasHeight = size.height
-            val centerX = canvasWidth / 2f
+        particles.forEach { particle ->
+            // Physics: Projectile motion
             
-            particles.forEach { particle ->
-                // Physics: Projectile motion
+            val effectiveT = t - particle.delay
+            
+            if (effectiveT > 0) {
+                val startY = -50f 
+
+                // DAMPING: Air resistance to simulate "paper" properties
+                // Velocity decays over time
+                val damping = 0.92.pow(effectiveT.toDouble()).toFloat() // Stronger damping
+
+                // Simple Gravity simulation
+                // REDUCED GRAVITY significantly for floaty paper effect
+                val gravity = 250f // Previous was 800f
                 
-                val effectiveT = t - particle.delay
+                // Reduced initial burst velocity scale
+                val x = centerX + (particle.velocityX * effectiveT * 150f * damping) 
+                val y = startY + (particle.velocityY * effectiveT * 150f * damping) + (0.5f * gravity * effectiveT * effectiveT)
+
+                // Slower Rotation
+                val rotation = particle.initialRotation + (particle.rotationSpeed * effectiveT * 180f * damping)
+
+                // Alpha fade out near end
+                // Fade out slower over longer duration
+                val alpha = (1f - (effectiveT / 5.5f)).coerceIn(0f, 1f)
                 
-                if (effectiveT > 0) {
-                    val startX = centerX 
-                    val startY = -50f 
-
-                    // DAMPING: Air resistance to simulate "paper" properties
-                    // Velocity decays over time
-                    val damping = Math.pow(0.92, effectiveT.toDouble()).toFloat() // Stronger damping
-
-                    // Simple Gravity simulation
-                    // REDUCED GRAVITY significantly for floaty paper effect
-                    val gravity = 250f // Previous was 800f
-                    
-                    // Reduced initial burst velocity scale
-                    val x = startX + (particle.velocityX * effectiveT * 150f * damping) 
-                    val y = startY + (particle.velocityY * effectiveT * 150f * damping) + (0.5f * gravity * effectiveT * effectiveT)
-
-                    // Slower Rotation
-                    val rotation = particle.initialRotation + (particle.rotationSpeed * effectiveT * 180f * damping)
-
-                    // Alpha fade out near end
-                    // Fade out slower over longer duration
-                    val alpha = (1f - (effectiveT / 5.5f)).coerceIn(0f, 1f)
-                    
-                    if (y < canvasHeight + 100f && alpha > 0f) {
-                        withTransform({
-                            translate(left = x, top = y)
-                            rotate(rotation)
-                        }) {
-                            drawRect(
-                                color = particle.color,
-                                topLeft = Offset(-particle.size / 2, -particle.size / 2),
-                                size = androidx.compose.ui.geometry.Size(particle.size, particle.size * 1.5f), 
-                                alpha = alpha
-                            )
-                        }
+                if (y < canvasHeight + 100f && alpha > 0f) {
+                    withTransform({
+                        translate(left = x, top = y)
+                        rotate(rotation)
+                    }) {
+                        drawRect(
+                            color = particle.color,
+                            topLeft = Offset(-particle.size / 2, -particle.size / 2),
+                            size = androidx.compose.ui.geometry.Size(particle.size, particle.size * 1.5f), 
+                            alpha = alpha
+                        )
                     }
                 }
             }
@@ -123,7 +112,6 @@ private data class ConfettiParticle(
 ) {
     companion object {
         fun random(colors: List<Color>): ConfettiParticle {
-            val angle = Random.nextDouble(PI / 4, 3 * PI / 4) 
             // Widen cone for more spread
             val wideAngle = Random.nextDouble(PI / 6, 5 * PI / 6)
             
