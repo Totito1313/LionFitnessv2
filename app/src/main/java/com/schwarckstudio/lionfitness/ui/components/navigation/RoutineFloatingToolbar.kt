@@ -64,6 +64,8 @@ fun RoutineFloatingToolbar(
     // Item Background: Adapted via Colors.kt
     val itemBackgroundColor = LionTheme.colors.RoutineToolbarItemBackground
 
+    val isBlurEnabled = LionTheme.blurEnabled
+    
     Box(
         modifier = modifier
             .height(containerHeight)
@@ -75,13 +77,19 @@ fun RoutineFloatingToolbar(
                 ambientColor = Color(0x40000000)
             )
             .clip(containerShape)
-            .hazeChild(
-                state = hazeState,
-                style = dev.chrisbanes.haze.HazeStyle(
-                    backgroundColor = LionTheme.colors.RoutineToolbarHazeBackground,
-                    blurRadius = 14.dp,
-                    tint = null
-                )
+            .then(
+                if (isBlurEnabled) {
+                    Modifier.hazeChild(
+                        state = hazeState,
+                        style = dev.chrisbanes.haze.HazeStyle(
+                            backgroundColor = LionTheme.colors.RoutineToolbarHazeBackground,
+                            blurRadius = 14.dp,
+                            tint = null
+                        )
+                    )
+                } else {
+                    Modifier.background(LionTheme.colors.RoutineToolbarHazeBackground)
+                }
             )
             .background(containerBrush)
             .padding(horizontal = 5.dp, vertical = 4.dp)

@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -31,6 +32,7 @@ val LocalComponentSize = staticCompositionLocalOf { ComponentSize }
 val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
 val LocalTitleFontFamily = staticCompositionLocalOf { AntonFontFamily }
 val LocalBodyFontFamily = staticCompositionLocalOf { OneUiSansFontFamily }
+val LocalBlurEnabled = staticCompositionLocalOf { false }
 
 
 @Composable
@@ -43,6 +45,9 @@ fun LionFitnessTheme(
 ) {
     val lionColors = if (darkTheme) DarkLionColors else LightLionColors
     val lionEffects = if (darkTheme) DarkLionEffects else LightLionEffects
+    
+    // Disable blur on older devices for performance/compatibility
+    val isBlurEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     
     val typography = getLionTypography(titleFontFamily, bodyFontFamily)
 
@@ -95,7 +100,9 @@ fun LionFitnessTheme(
         LocalIconSize provides IconSize,
         LocalComponentSize provides ComponentSize,
         LocalTitleFontFamily provides titleFontFamily,
-        LocalBodyFontFamily provides bodyFontFamily
+        LocalTitleFontFamily provides titleFontFamily,
+        LocalBodyFontFamily provides bodyFontFamily,
+        LocalBlurEnabled provides isBlurEnabled
     ) {
         MaterialTheme(
             colorScheme = materialColorScheme,
@@ -134,4 +141,8 @@ object LionTheme {
     val componentSize: ComponentSize
         @Composable
         get() = LocalComponentSize.current
+
+    val blurEnabled: Boolean
+        @Composable
+        get() = LocalBlurEnabled.current
 }

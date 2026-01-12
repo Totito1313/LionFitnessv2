@@ -534,6 +534,9 @@ private fun AnimatedRightActions(
     
     if (currentWidth < 1.dp) return
 
+    val isBlurEnabled = LionTheme.blurEnabled
+    val bgAlpha = if (isBlurEnabled) 0.5f else 1f
+
     // Contenedor 'Isla' que agrupa los botones
     Box(
         modifier = modifier
@@ -546,7 +549,7 @@ private fun AnimatedRightActions(
             )
             .clip(RoundedCornerShape(25.dp))
             .then(
-                if (hazeState != null) {
+                if (hazeState != null && isBlurEnabled) {
                     Modifier.hazeChild(
                         state = hazeState, 
                         style = dev.chrisbanes.haze.HazeStyle(
@@ -557,7 +560,7 @@ private fun AnimatedRightActions(
                     )
                 } else Modifier
             )
-            .background(LionTheme.colors.fondoMenus.copy(alpha = 0.5f))
+            .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
             .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), RoundedCornerShape(25.dp))
     ) {
         Row(modifier = Modifier.fillMaxSize()) {
@@ -686,12 +689,15 @@ fun GlassButton(
             )
     ) {
         // Caja interna: Maneja el fondo, recorte circular y clics
+        val isBlurEnabled = LionTheme.blurEnabled
+        val bgAlpha = if (isBlurEnabled) 0.5f else 1f
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(CircleShape)
                 .then(
-                    if (hazeState != null) {
+                    if (hazeState != null && isBlurEnabled) {
                         Modifier.hazeChild(
                             state = hazeState, 
                             style = dev.chrisbanes.haze.HazeStyle(
@@ -702,7 +708,7 @@ fun GlassButton(
                         )
                     } else Modifier
                 )
-                .background(LionTheme.colors.fondoMenus.copy(alpha = 0.5f))
+                .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
                 .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), CircleShape)
                 .bounceClick(onClick = onClick),
             contentAlignment = Alignment.Center

@@ -81,6 +81,9 @@ fun FloatingNavBar(
 
     val shape = RoundedCornerShape(Radius.navBar)
 
+    val isBlurEnabled = LionTheme.blurEnabled
+    val bgAlpha = if (isBlurEnabled) 0.5f else 1f
+    
     Box(
         modifier = modifier
             .height(IntrinsicSize.Min)
@@ -91,15 +94,19 @@ fun FloatingNavBar(
                 ambientColor = LionTheme.colors.ShadowColor
             )
             .clip(shape)
-            .hazeChild(
-                state = hazeState,
-                style = dev.chrisbanes.haze.HazeStyle(
-                    backgroundColor = LionTheme.colors.fondoMenus,
-                    blurRadius = 50.dp,
-                    tint = null
-                )
+            .then(
+                if (isBlurEnabled) {
+                    Modifier.hazeChild(
+                        state = hazeState,
+                        style = dev.chrisbanes.haze.HazeStyle(
+                            backgroundColor = LionTheme.colors.fondoMenus,
+                            blurRadius = 50.dp,
+                            tint = null
+                        )
+                    )
+                } else Modifier
             )
-            .background(LionTheme.colors.fondoMenus.copy(alpha = 0.5f))
+            .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
             .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), shape)
     ) {
         // Sliding Active Indicator

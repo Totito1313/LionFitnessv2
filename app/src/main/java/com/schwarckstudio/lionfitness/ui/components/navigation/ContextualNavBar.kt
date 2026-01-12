@@ -57,6 +57,9 @@ fun ContextualNavBar(
 
     val containerShape = RoundedCornerShape(containerHeight / 2)
     val indicatorShape = RoundedCornerShape(itemSize / 2)
+    
+    val isBlurEnabled = LionTheme.blurEnabled
+    val backgroundColor = if (isBlurEnabled) LionTheme.colors.fondoMenus.copy(alpha = 0.95f) else LionTheme.colors.SurfaceVariant // Solid variant for better visibility
 
     Box(
         modifier = modifier
@@ -70,15 +73,20 @@ fun ContextualNavBar(
                 ambientColor = LionTheme.colors.ShadowColor
             )
             .clip(containerShape)
-            .hazeChild(
-                state = hazeState,
-                style = dev.chrisbanes.haze.HazeStyle(
-                    backgroundColor = LionTheme.colors.fondoMenus,
-                    blurRadius = 50.dp,
-                    tint = null
-                )
+            .clip(containerShape)
+            .then(
+                if (isBlurEnabled) {
+                    Modifier.hazeChild(
+                        state = hazeState,
+                        style = dev.chrisbanes.haze.HazeStyle(
+                            backgroundColor = LionTheme.colors.fondoMenus,
+                            blurRadius = 50.dp,
+                            tint = null
+                        )
+                    )
+                } else Modifier
             )
-            .background(LionTheme.colors.fondoMenus.copy(alpha = 0.95f))
+            .background(backgroundColor)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         contentAlignment = Alignment.CenterStart
 
