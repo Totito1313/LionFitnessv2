@@ -9,23 +9,24 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.schwarckstudio.lionfitness.ui.theme.LionColors
+import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.Radius
@@ -40,7 +41,7 @@ data class WorkoutHistoryData(
     val id: String,
     val routineName: String,
     val date: String,
-    val dayOfWeek: String,
+    val dayOfWeek: String, // Kept for compatibility, though not explicitly in new design
     val durationMinutes: Int,
     val exerciseCount: Int,
     val setCount: Int,
@@ -53,134 +54,131 @@ data class WorkoutHistoryData(
 fun WorkoutHistoryCard(
     workout: WorkoutHistoryData,
     onClick: () -> Unit = {},
+    onMoreClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 4.dp,
-                shape = RoundedCornerShape(Radius.card),
-                spotColor = LionTheme.colors.ShadowColorLight
-            )
-            .background(LionTheme.colors.CardBackground, RoundedCornerShape(Radius.card))
-            .clip(RoundedCornerShape(Radius.card))
+            .clip(RoundedCornerShape(50.dp))
+            .background(LionTheme.colors.CardBackground)
             .clickable { onClick() }
-            .padding(Spacing.md)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+        // Left - Icon
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(workout.accentColor.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
         ) {
-            // Left side - Date indicator
+             Icon(
+                imageVector = Icons.Filled.DirectionsRun,
+                contentDescription = null,
+                tint = workout.accentColor,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+
+        // Center - Info
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = workout.routineName,
+                style = LionTypography.titleMedium.copy(fontSize = 16.sp),
+                color = LionTheme.colors.TextPrimary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            
+            Text(
+                text = workout.date,
+                style = LionTypography.bodySmall,
+                color = LionTheme.colors.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        // Stats Container
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(64.dp))
+                .background(LionTheme.colors.Background)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(50.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalAlignment = Alignment.End
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    workout.accentColor.copy(alpha = 0.2f),
-                                    workout.accentColor.copy(alpha = 0.1f)
-                                )
-                            ),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
+                // Time
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.FitnessCenter,
+                        imageVector = SamsungIcons.TimeOutline,
                         contentDescription = null,
-                        tint = workout.accentColor,
-                        modifier = Modifier.size(22.dp)
+                        tint = LionTheme.colors.TextSecondary, // AccentBlue? No, design usually gray
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "${workout.durationMinutes} min",
+                        style = LionTypography.labelSmall,
+                        color = LionTheme.colors.TextSecondary
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = workout.dayOfWeek,
-                    style = LionTypography.labelSmall,
-                    color = LionTheme.colors.TextSecondary
-                )
-            }
-            
-            Spacer(modifier = Modifier.width(Spacing.md))
-            
-            // Center - Workout info
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = workout.routineName,
-                    style = LionTypography.titleMedium,
-                    color = LionTheme.colors.TextPrimary,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
                 
-                Text(
-                    text = workout.date,
-                    style = LionTypography.bodySmall,
-                    color = LionTheme.colors.TextSecondary
-                )
-                
-                Spacer(modifier = Modifier.height(Spacing.xs))
-                
-                // Stats row
+                // Calories
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    WorkoutStat(
-                        icon = Icons.Default.Timer,
-                        value = "${workout.durationMinutes}min"
+                    Icon(
+                        imageVector = Icons.Default.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = LionTheme.colors.AccentOrange,
+                        modifier = Modifier.size(14.dp)
                     )
-                    WorkoutStat(
-                        icon = Icons.Default.FitnessCenter,
-                        value = "${workout.setCount} sets"
-                    )
-                    WorkoutStat(
-                        icon = Icons.Default.LocalFireDepartment,
-                        value = "${workout.caloriesBurned}"
+                    Text(
+                        text = "${workout.caloriesBurned} kcal",
+                        style = LionTypography.labelSmall,
+                        color = LionTheme.colors.TextSecondary
                     )
                 }
             }
             
-            // Right side - Arrow
-            Icon(
+             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = LionTheme.colors.TextSecondary,
-                modifier = Modifier.padding(top = Spacing.sm)
+                modifier = Modifier.size(20.dp)
             )
         }
-    }
-}
 
-@Composable
-private fun WorkoutStat(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    value: String
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = LionTheme.colors.TextSecondary,
-            modifier = Modifier.size(14.dp)
-        )
-        Text(
-            text = value,
-            style = LionTypography.labelSmall,
-            color = LionTheme.colors.TextSecondary
-        )
+        // More Options
+         Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(LionTheme.colors.Background)
+                .clickable { onMoreClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "Más opciones",
+                tint = LionTheme.colors.TextPrimary
+            )
+        }
     }
 }
 
@@ -191,7 +189,7 @@ private fun PreviewWorkoutHistoryCard() {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(LionTheme.colors.Background)
+                .background(Color.White)
                 .padding(16.dp)
         ) {
             WorkoutHistoryCard(

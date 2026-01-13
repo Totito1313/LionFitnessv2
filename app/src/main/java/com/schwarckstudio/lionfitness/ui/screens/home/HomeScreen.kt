@@ -26,7 +26,8 @@ import com.schwarckstudio.lionfitness.ui.components.home.FigmaRoutineDay
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutine
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutineSection
 import com.schwarckstudio.lionfitness.ui.components.home.HeatMapDay
-import com.schwarckstudio.lionfitness.ui.components.home.HomeWorkoutHistoryCard
+import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryCard
+import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryData
 import com.schwarckstudio.lionfitness.ui.components.home.MissedWorkoutCard
 import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem
 import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutinesGrid
@@ -154,10 +155,8 @@ fun HomeScreen(
                 )
                 
                 history.forEach { item ->
-                    HomeWorkoutHistoryCard(
-                        routineName = item.routineName,
-                        date = item.date,
-                        duration = item.duration,
+                    WorkoutHistoryCard(
+                        workout = item,
                         onClick = { /* Detail */ }
                     )
                 }
@@ -243,15 +242,23 @@ private fun generateQuickRoutines(): List<QuickRoutineItem> {
     )
 }
 
-data class HistoryItem(val routineName: String, val date: String, val duration: String)
-
-private fun generateHistory(): List<HistoryItem> {
+private fun generateHistory(): List<WorkoutHistoryData> {
     return listOf(
-        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
-        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
-        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
-        HistoryItem("Nombre de Rutina", "Fecha", "1h"),
-        HistoryItem("Nombre de Rutina", "Fecha", "1h")
+        WorkoutHistoryData(
+            id = "1", routineName = "Nombre de Rutina", date = "Fecha", dayOfWeek = "Lun",
+            durationMinutes = 60, exerciseCount = 5, setCount = 15, volumeKg = 1000, caloriesBurned = 320,
+            accentColor = Color(0xFF6366F1)
+        ),
+        WorkoutHistoryData(
+            id = "2", routineName = "Pierna", date = "Ayer", dayOfWeek = "Lun",
+            durationMinutes = 45, exerciseCount = 6, setCount = 18, volumeKg = 2000, caloriesBurned = 280,
+            accentColor = Color(0xFF22C9A6)
+        ),
+        WorkoutHistoryData(
+            id = "3", routineName = "Full Body", date = "Hace 2 días", dayOfWeek = "Dom",
+            durationMinutes = 70, exerciseCount = 8, setCount = 24, volumeKg = 3000, caloriesBurned = 450,
+            accentColor = Color(0xFFF59E0B)
+        )
     )
 }
 

@@ -37,8 +37,10 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.common.EmptyState
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCardData
+import com.schwarckstudio.lionfitness.ui.components.routines.Routine
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
-import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCardData
+import com.schwarckstudio.lionfitness.ui.components.routines.HighlightedCard
+import com.schwarckstudio.lionfitness.ui.components.routines.HighlightedCardData
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRutineCard
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineData
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineWorkout
@@ -227,22 +229,35 @@ private fun WeeklyRoutinesTab(
 
 @Composable
 private fun RoutinesTab(
-    routines: List<RoutineCardData>,
+    routines: List<Routine>,
     onRoutineClick: (String) -> Unit,
     onCreateRoutine: () -> Unit
 ) {
-    if (routines.isEmpty()) {
-        EmptyState(
-            icon = Icons.Default.FitnessCenter,
-            title = "No tienes rutinas",
-            description = "Crea tu primera rutina de entrenamiento para comenzar",
-            actionText = "Crear Rutina",
-            onAction = onCreateRoutine
+    Column(
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+    ) {
+         // Highlighted Routine
+         HighlightedCard(
+            data = HighlightedCardData(
+                id = "featured_1",
+                name = "Running Intervalos",
+                duration = "30 min",
+                level = "Media",
+                badge = "POPULAR",
+                accentColor = Color(0xFF007AFF) // Example Blue
+            ),
+            onClick = { onRoutineClick("featured_1") }
         )
-    } else {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
+
+        if (routines.isEmpty()) {
+            EmptyState(
+                icon = Icons.Default.FitnessCenter,
+                title = "No tienes rutinas",
+                description = "Crea tu primera rutina de entrenamiento para comenzar",
+                actionText = "Crear Rutina",
+                onAction = onCreateRoutine
+            )
+        } else {
             routines.forEach { routine ->
                 RoutineCard(
                     routine = routine,
@@ -278,40 +293,44 @@ private fun ProgramsTab(
     }
 }
 
-private fun generateSampleRoutines(): List<RoutineCardData> {
+private fun generateSampleRoutines(): List<Routine> {
     return listOf(
-        RoutineCardData(
+        Routine(
             id = "1",
             name = "Push Day",
             description = "Pecho, hombros y tríceps",
-            exerciseCount = 6,
+            exercisesCount = 6,
             estimatedMinutes = 55,
             accentColor = Color(0xFF6366F1),
-            isActive = true
+            isActive = true,
+            imageUrl = ""
         ),
-        RoutineCardData(
+        Routine(
             id = "2",
             name = "Pull Day",
             description = "Espalda y bíceps",
-            exerciseCount = 6,
+            exercisesCount = 6,
             estimatedMinutes = 50,
-            accentColor = Color(0xFFEC4899)
+            accentColor = Color(0xFFEC4899),
+            imageUrl = ""
         ),
-        RoutineCardData(
+        Routine(
             id = "3",
             name = "Leg Day",
             description = "Cuádriceps, isquios y glúteos",
-            exerciseCount = 7,
+            exercisesCount = 7,
             estimatedMinutes = 60,
-            accentColor = Color(0xFF10B981)
+            accentColor = Color(0xFF10B981),
+            imageUrl = ""
         ),
-        RoutineCardData(
+        Routine(
             id = "4",
             name = "Full Body",
             description = "Entrenamiento de cuerpo completo",
-            exerciseCount = 8,
+            exercisesCount = 8,
             estimatedMinutes = 45,
-            accentColor = Color(0xFFF59E0B)
+            accentColor = Color(0xFFF59E0B),
+            imageUrl = ""
         )
     )
 }

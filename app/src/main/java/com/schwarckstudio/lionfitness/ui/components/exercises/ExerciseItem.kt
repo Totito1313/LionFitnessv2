@@ -63,7 +63,11 @@ fun ExerciseItem(
             ) {
                 if (exercise.gifUrl != null) {
                     coil.compose.AsyncImage(
-                        model = exercise.gifUrl,
+                        model = coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                            .data(exercise.gifUrl)
+                            .crossfade(true)
+                            .size(coil.size.Size.ORIGINAL) // Or specific size to avoid resizing artifacts if needed
+                            .build(),
                         contentDescription = exercise.name,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop

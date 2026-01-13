@@ -195,9 +195,9 @@ fun SettingsSection(
     Column(modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)) {
         Text(
             text = title,
-            style = LionTypography.labelLarge,
-            color = LionTheme.colors.TextSecondary,
-            modifier = Modifier.padding(bottom = Spacing.sm, start = Spacing.xs)
+            style = MaterialTheme.typography.headlineMedium,
+            color = LionTheme.colors.TextPrimary,
+            modifier = Modifier.padding(bottom = Spacing.sm)
         )
         Column(
             modifier = Modifier
@@ -223,7 +223,7 @@ fun SettingsActionItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = title, style = LionTypography.bodyMedium, color = LionTheme.colors.TextPrimary)
+        Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
             contentDescription = null,
@@ -248,9 +248,9 @@ fun SettingsSwitchItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = LionTypography.bodyMedium, color = LionTheme.colors.TextPrimary)
+            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
             if (description != null) {
-                Text(text = description, style = LionTypography.labelMedium, color = LionTheme.colors.TextSecondary)
+                Text(text = description, style = MaterialTheme.typography.labelMedium, color = LionTheme.colors.TextSecondary)
             }
         }
         Switch(
@@ -284,12 +284,12 @@ fun SettingsDropdownItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, style = LionTypography.bodyMedium, color = LionTheme.colors.TextPrimary)
+            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
             
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = currentValue,
-                    style = LionTypography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = LionTheme.colors.TextSecondary,
                     modifier = Modifier.padding(end = 8.dp)
                 )

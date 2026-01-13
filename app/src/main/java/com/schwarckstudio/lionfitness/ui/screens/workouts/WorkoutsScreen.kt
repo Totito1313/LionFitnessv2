@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -62,7 +63,7 @@ fun WorkoutsScreen(
                 // Group workouts by month/week
                 Text(
                     text = "Esta Semana",
-                    style = LionTypography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = LionTheme.colors.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(Spacing.md))
@@ -82,7 +83,7 @@ fun WorkoutsScreen(
                 
                 Text(
                     text = "Semana Pasada",
-                    style = LionTypography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = LionTheme.colors.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(Spacing.md))

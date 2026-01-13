@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
@@ -23,7 +25,7 @@ class MainViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow(true)
     val isLoading = _isLoading.asStateFlow()
     
-    private val _startDestination = MutableStateFlow<String?>(null)
+    private val _startDestination = MutableStateFlow<Screen?>(null)
     val startDestination = _startDestination.asStateFlow()
 
     val themeMode = settingsRepository.themeMode
@@ -42,14 +44,14 @@ class MainViewModel @Inject constructor(
             val isFirstRun = settingsRepository.isFirstRun.first()
             
             if (isFirstRun) {
-                _startDestination.value = "get_started" // Screen.GetStarted.route
+                _startDestination.value = Screen.GetStarted
             } else {
                 // Check for active session
                 val session = authRepository.getCurrentUser()
                 _startDestination.value = if (session != null) {
-                    "home" // Screen.Home.route
+                    Screen.Home
                 } else {
-                    "login" // Screen.Login.route
+                    Screen.Login
                 }
             }
 

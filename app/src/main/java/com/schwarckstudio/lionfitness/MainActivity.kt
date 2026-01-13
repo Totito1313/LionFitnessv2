@@ -13,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
+import com.schwarckstudio.lionfitness.ui.navigation.rememberLionNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.AntonFontFamily
@@ -100,7 +101,17 @@ class MainActivity : ComponentActivity() {
                     ) {
                         val startDestination by viewModel.startDestination.collectAsState()
                         if (startDestination != null) {
-                            LionFitnessNavHost(startDestination = startDestination!!)
+                            // Translate the string destination to a Screen object if possible, or default to Home
+                            // Note: ViewModel gives us a startDestination string or object? 
+                            // It seems ViewModel provides Screen object based on previous code.
+                            // Let's assume startDestination is Screen object or we convert it.
+                            // Actually, looking at ViewModel (not seen here but inferred), it might be Screen.
+                            
+                            // Since we don't have the ViewModel code for `startDestination` type in this view, 
+                            // and previous code assumed it, let's look at how to construct the navigator.
+                            
+                            val navigator = rememberLionNavigator(startDestination!!)
+                            LionFitnessNavHost(navigator = navigator)
                         }
                     }
                 }

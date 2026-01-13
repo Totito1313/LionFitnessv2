@@ -50,18 +50,18 @@ import dev.chrisbanes.haze.hazeChild
  */
 @Composable
 fun FloatingNavBar(
-    currentRoute: String?,
+    currentScreen: Screen?,
     isMenuOpen: Boolean,
-    onNavigate: (String) -> Unit,
+    onNavigate: (Screen) -> Unit,
     onMenuClick: () -> Unit,
     hazeState: HazeState,
     modifier: Modifier = Modifier
 ) {
-    val activeTab = when (currentRoute) {
-        Screen.Home.route -> 0
-        Screen.Statistics.route -> 1
-        Screen.Routines.route, Screen.Workouts.route -> 2
-        Screen.BodyMeasurements.route, Screen.VisualComposition.route -> 3
+    val activeTab = when (currentScreen) {
+        is Screen.Home -> 0
+        is Screen.Statistics -> 1
+        is Screen.Routines, is Screen.Workouts -> 2
+        is Screen.BodyMeasurements, is Screen.VisualComposition -> 3
         else -> -1
     }
 
@@ -132,7 +132,7 @@ fun FloatingNavBar(
                 NavItem(
                     label = "Inicio",
                     isActive = activeTab == 0 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.Home.route) }
+                    onClick = { onNavigate(Screen.Home) }
                 ) { color ->
                     DrawSvgPath(
                         pathData = SvgPaths.HOME_VECTOR,
@@ -146,7 +146,7 @@ fun FloatingNavBar(
                 NavItem(
                     label = "Estadística",
                     isActive = activeTab == 1 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.Statistics.route) }
+                    onClick = { onNavigate(Screen.Statistics) }
                 ) { color ->
                     DrawSvgPath(SvgPaths.STATS_VECTOR, color, style = "stroke")
                 }
@@ -154,7 +154,7 @@ fun FloatingNavBar(
                 NavItem(
                     label = "Entrenos",
                     isActive = activeTab == 2 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.Workouts.route) }
+                    onClick = { onNavigate(Screen.Workouts) } // Default to Workouts, logic handles switching in NavHost
                 ) { color ->
                     DrawSvgPath(SvgPaths.WORKOUT_VECTOR, color, style = "fill_even_odd")
                 }
@@ -162,7 +162,7 @@ fun FloatingNavBar(
                 NavItem(
                     label = "Medidas",
                     isActive = activeTab == 3 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.BodyMeasurements.route) }
+                    onClick = { onNavigate(Screen.BodyMeasurements) } // Default to Body
                 ) { color ->
                     Box(Modifier.fillMaxSize()) {
                         DrawSvgPath(SvgPaths.MEASURE_FILL, color, style = "fill_even_odd")
@@ -327,7 +327,7 @@ private fun PreviewFloatingNav() {
         contentAlignment = Alignment.Center
     ) {
         FloatingNavBar(
-            currentRoute = Screen.Home.route,
+            currentScreen = Screen.Home,
             isMenuOpen = false,
             onNavigate = {},
             onMenuClick = {},

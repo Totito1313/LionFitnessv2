@@ -13,22 +13,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailScreen(
-    navController: NavController,
+    navController: Nothing? = null, // Deprecated, kept for calling compatibility/reference, unused.
     exerciseId: String,
     viewModel: ExerciseDetailViewModel = hiltViewModel()
 ) {
-    // We need a ViewModel to fetch by ID. I'll create one inline or assume it exists.
-    // I'll create 'ExerciseDetailViewModel' separately.
-    // implementing logic effectively here for now.
-    
-    // Assuming ViewModel handles loading based on exerciseId passed via SavedStateHandle.
+    val navigator = LocalNavigator.current
     val exercise by viewModel.exercise.collectAsState()
 
     Scaffold(
@@ -36,7 +32,7 @@ fun ExerciseDetailScreen(
             TopAppBar(
                 title = { Text(exercise?.name ?: "Detalles") },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navigator.back() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }

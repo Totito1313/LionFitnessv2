@@ -9,10 +9,9 @@ plugins {
 
 android {
     namespace = "com.schwarckstudio.lionfitness"
-    compileSdk = 35
+    compileSdk = 36
 
-    // ESTA LÍNEA ES LA SOLUCIÓN:
-    buildToolsVersion = "35.0.0"
+    // buildToolsVersion = "35.0.0" // Let AGP choose the default for SDK 36
 
     defaultConfig {
         applicationId = "com.schwarckstudio.lionfitness"
@@ -37,6 +36,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -78,6 +78,10 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.navigation.compose)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.adaptive.navigation3)
 
     // Hilt
     implementation(libs.hilt.android)

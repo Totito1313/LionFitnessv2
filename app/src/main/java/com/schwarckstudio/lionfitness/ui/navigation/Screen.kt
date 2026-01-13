@@ -1,69 +1,69 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
+import kotlinx.serialization.Serializable
+
 /**
- * LionFitness Navigation Routes
- * Defines all navigation destinations in the app
+ * LionFitness Navigation Destinations
+ * Type-Safe definitions for Navigation 3
  */
-sealed class Screen(val route: String) {
+@Serializable
+sealed interface Screen {
     // Main tabs
-    data object Home : Screen("home")
-    data object Statistics : Screen("statistics")
-    data object Routines : Screen("routines")
-    data object Workouts : Screen("workouts")
-    data object BodyMeasurements : Screen("body_measurements")
-    data object VisualComposition : Screen("visual_composition")
+    @Serializable data object Home : Screen
+    @Serializable data object Statistics : Screen
+    @Serializable data object Routines : Screen
+    @Serializable data object Workouts : Screen
+    @Serializable data object BodyMeasurements : Screen
+    @Serializable data object VisualComposition : Screen
     
     // Onboarding
-    data object GetStarted : Screen("get_started")
-    data object Onboarding : Screen("onboarding")
-    data object Welcome : Screen("welcome") // New User Success
-    data object WelcomeBack : Screen("welcome_back/{isFirstTime}") {
-        fun createRoute(isFirstTime: Boolean) = "welcome_back/$isFirstTime"
-    }
-    data object AuthRouter : Screen("auth_router")
+    @Serializable data object GetStarted : Screen
+    @Serializable data object Onboarding : Screen
+    @Serializable data object Welcome : Screen
+    
+    @Serializable 
+    data class WelcomeBack(val isFirstTime: Boolean) : Screen
+    
+    @Serializable data object AuthRouter : Screen
     
     // Auth
-    data object Login : Screen("login")
+    @Serializable data object Login : Screen
 
-    
     // Detail screens
-    data object RoutineDetail : Screen("routine/{routineId}") {
-        fun createRoute(routineId: String) = "routine/$routineId"
-    }
+    @Serializable 
+    data class RoutineDetail(val routineId: String) : Screen
     
-    data object WorkoutDetail : Screen("workout/{workoutId}") {
-        fun createRoute(workoutId: String) = "workout/$workoutId"
-    }
-
-    data object ActiveTraining : Screen("active_training")
+    @Serializable 
+    data class WorkoutDetail(val workoutId: String) : Screen
     
-    data object ActiveWorkout : Screen("active_workout/{routineId}") {
-        fun createRoute(routineId: String) = "active_workout/$routineId"
-    }
+    @Serializable data object ActiveTraining : Screen
     
-    data object WorkoutSummary : Screen("workout_summary/{workoutId}") {
-        fun createRoute(workoutId: String) = "workout_summary/$workoutId"
-    }
+    @Serializable 
+    data class ActiveWorkout(val routineId: String) : Screen
+    
+    @Serializable 
+    data class WorkoutSummary(val workoutId: String) : Screen
     
     // Settings & Profile
-    data object Profile : Screen("profile")
-    data object Settings : Screen("settings")
-    data object Exercises : Screen("exercises")
-    data object Community : Screen("community")
-    data object News : Screen("news")
+    @Serializable data object Profile : Screen
+    @Serializable data object Settings : Screen
+    @Serializable data object Exercises : Screen
+    @Serializable data object Community : Screen
+    @Serializable data object News : Screen
     
-    data object ExerciseDetail : Screen("exercise_detail/{exerciseId}") {
-        fun createRoute(exerciseId: String) = "exercise_detail/$exerciseId"
-    }
+    @Serializable 
+    data class ExerciseDetail(val exerciseId: String) : Screen
+    
+    @Serializable data object CreateCustomExercise : Screen
     
     // Creation Screens
-    data object CreateRoutine : Screen("create_routine")
-    data object CreateWeeklyRoutine : Screen("create_weekly_routine")
-    data object CreateProgram : Screen("create_program")
-    data object CreateAIRoutine : Screen("create_ai_routine")
+    @Serializable data object CreateRoutine : Screen
+    @Serializable data object CreateWeeklyRoutine : Screen
+    @Serializable data object CreateProgram : Screen
+    @Serializable data object CreateAIRoutine : Screen
     
     companion object {
-        // Main navigation items for FloatingNavBar
-        val mainTabs = listOf(Home, Statistics, Routines, BodyMeasurements)
+        // Main navigation items usage helpers
+        // We can check types directly now: screen is Screen.Home
     }
 }

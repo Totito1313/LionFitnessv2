@@ -24,26 +24,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseCard
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExercisesGrid
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
 
 @Composable
 fun UserExercisesScreen(
-    navController: NavController,
     uiState: ExercisesUiState,
     listState: LazyListState,
     modifier: Modifier = Modifier
 ) {
+    val navigator = LocalNavigator.current
     val language = uiState.language
     val topBarState = LocalTopBarState.current
     
-    // Scroll Detection logic moved to parent or share
-    // val isScrollingUp by listState.isScrollingUp() // No longer needed here as FAB is outside
-
     LaunchedEffect(Unit) {
         topBarState.update(
             variant = TopBarVariant.Standard,
@@ -57,7 +55,7 @@ fun UserExercisesScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 100.dp, bottom = 100.dp) // Spacing for TopBar and BottomBar
+            contentPadding = PaddingValues(top = 100.dp, bottom = 100.dp)
         ) {
             // Recommendations Section
             item {
@@ -66,7 +64,7 @@ fun UserExercisesScreen(
                     exercises = recommended,
                     title = if (language == "es") "Recomendados para ti" else "Recommended for you",
                     titleIconPath = AiIconPath,
-                    onExerciseClick = { navController.navigate("exercise_detail/${it.id}") },
+                    onExerciseClick = { navigator.navigate(Screen.ExerciseDetail(it.id)) },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
@@ -86,7 +84,7 @@ fun UserExercisesScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(LionTheme.colors.SurfaceVariant)
-                        .clickable { navController.navigate("create_custom_exercise") }
+                        .clickable { navigator.navigate(Screen.CreateCustomExercise) }
                         .padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
