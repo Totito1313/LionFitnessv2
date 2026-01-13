@@ -15,6 +15,7 @@ import javax.inject.Inject
 enum class StatisticsSection {
     TIME_SUMMARY,
     WORKOUTS_SUMMARY,
+    WEEKLY_BALANCE,
     BEST_RECORDS,
     CONSISTENCY,
     VOLUME_CHART,
@@ -30,6 +31,7 @@ data class StatisticsUiState(
     val sections: List<StatisticsSection> = listOf(
         StatisticsSection.TIME_SUMMARY,
         StatisticsSection.WORKOUTS_SUMMARY,
+        StatisticsSection.WEEKLY_BALANCE,
         StatisticsSection.BEST_RECORDS,
         StatisticsSection.CONSISTENCY,
         StatisticsSection.VOLUME_CHART,

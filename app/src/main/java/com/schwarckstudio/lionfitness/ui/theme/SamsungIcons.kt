@@ -719,4 +719,93 @@ object SamsungIcons {
                 horizontalLineTo(7.613f)
             }
         }.build()
+
+    val AI: ImageVector
+        get() = ImageVector.Builder(
+            name = "AI",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(7.78192f, 4.4269f)
+                lineTo(8.34692f, 2.9999f)
+                curveTo(8.41492f, 2.8669f, 8.60692f, 2.8669f, 8.67492f, 2.9999f)
+                lineTo(9.23992f, 4.4269f)
+                lineTo(10.3549f, 4.9889f)
+                curveTo(10.4899f, 5.0559f, 10.4899f, 5.2469f, 10.3549f, 5.3149f)
+                lineTo(9.23992f, 5.8769f)
+                lineTo(8.67492f, 7.3039f)
+                curveTo(8.60692f, 7.4369f, 8.41492f, 7.4369f, 8.34692f, 7.3039f)
+                lineTo(7.78192f, 5.8769f)
+                lineTo(6.66692f, 5.3149f)
+                curveTo(6.53192f, 5.2469f, 6.53192f, 5.0559f, 6.66692f, 4.9889f)
+                lineTo(7.78192f, 4.4269f)
+                close()
+            }
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(17.6091f, 18.0419f)
+                lineTo(18.1741f, 16.6139f)
+                curveTo(18.2421f, 16.4809f, 18.4341f, 16.4809f, 18.5021f, 16.6139f)
+                lineTo(19.0671f, 18.0419f)
+                lineTo(20.1821f, 18.6029f)
+                curveTo(20.3161f, 18.6709f, 20.3161f, 18.8619f, 20.1821f, 18.9289f)
+                lineTo(19.0671f, 19.4909f)
+                lineTo(18.5021f, 20.9179f)
+                curveTo(18.4341f, 21.0519f, 18.2421f, 21.0519f, 18.1741f, 20.9179f)
+                lineTo(17.6091f, 19.4909f)
+                lineTo(16.4941f, 18.9289f)
+                curveTo(16.3591f, 18.8619f, 16.3591f, 18.6709f, 16.4941f, 18.6029f)
+                lineTo(17.6091f, 18.0419f)
+                close()
+            }
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(7.64596f, 8.75803f)
+                curveTo(7.79696f, 8.45403f, 8.22296f, 8.45403f, 8.37396f, 8.75803f)
+                lineTo(8.88796f, 10.092f)
+                lineTo(8.47696f, 10.302f)
+                curveTo(7.04496f, 11.054f, 7.31796f, 12.454f, 8.44496f, 12.95f)
+                lineTo(8.47696f, 12.967f)
+                lineTo(11.247f, 14.372f)
+                lineTo(11.274f, 14.442f)
+                lineTo(9.62596f, 15.295f)
+                lineTo(8.37396f, 18.538f)
+                curveTo(8.22296f, 18.842f, 7.79696f, 18.842f, 7.64596f, 18.538f)
+                lineTo(6.39396f, 15.295f)
+                lineTo(3.92396f, 14.019f)
+                curveTo(3.62496f, 13.865f, 3.62496f, 13.431f, 3.92396f, 13.277f)
+                lineTo(6.39396f, 12.001f)
+                lineTo(7.64596f, 8.75803f)
+                close()
+            }
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(16.3279f, 9.46197f)
+                lineTo(14.6339f, 5.14797f)
+                curveTo(14.4289f, 4.74397f, 13.8529f, 4.74397f, 13.6479f, 5.14797f)
+                lineTo(11.9529f, 9.46197f)
+                lineTo(8.60891f, 11.159f)
+                curveTo(8.20491f, 11.363f, 8.20491f, 11.94f, 8.60891f, 12.145f)
+                lineTo(11.9529f, 13.842f)
+                lineTo(13.6479f, 18.156f)
+                curveTo(13.8529f, 18.56f, 14.4289f, 18.56f, 14.6339f, 18.156f)
+                lineTo(16.3279f, 13.842f)
+                lineTo(19.6729f, 12.145f)
+                curveTo(20.0759f, 11.94f, 20.0759f, 11.363f, 19.6729f, 11.159f)
+                lineTo(16.3279f, 9.46197f)
+                close()
+            }
+        }.build()
 }

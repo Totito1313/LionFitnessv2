@@ -99,6 +99,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     // Haze (Backdrop Blur)
+
+
     // Haze (Backdrop Blur)
     implementation(libs.haze)
 

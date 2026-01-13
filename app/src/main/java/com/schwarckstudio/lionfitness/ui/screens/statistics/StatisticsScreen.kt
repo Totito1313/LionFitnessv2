@@ -151,6 +151,7 @@ fun StatisticsScreen(
                         when (section) {
                             StatisticsSection.TIME_SUMMARY -> 1
                             StatisticsSection.WORKOUTS_SUMMARY -> 1
+                            StatisticsSection.WEEKLY_BALANCE -> 2
                             StatisticsSection.BEST_RECORDS -> 2
                             StatisticsSection.CONSISTENCY -> 2
                             StatisticsSection.VOLUME_CHART -> 2
@@ -232,6 +233,9 @@ private fun SectionContent(
                 iconColor = Color(0xFF007AFF),
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        StatisticsSection.WEEKLY_BALANCE -> {
+            WeeklyBalanceCard()
         }
         StatisticsSection.BEST_RECORDS -> {
             BestRecordsCard(records = recordsList)
