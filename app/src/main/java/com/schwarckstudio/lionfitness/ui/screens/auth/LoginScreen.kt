@@ -51,7 +51,10 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
         LaunchedEffect(viewModel.authEvent) {
                 viewModel.authEvent.collect { event ->
                         when (event) {
-                                is AuthEvent.AuthSuccess -> onNavigateToHome()
+                                is AuthEvent.AuthSuccess -> {
+                                    android.util.Log.d("DEBUG_NAV", "LoginScreen: AuthSuccess received, navigating to Home")
+                                    onNavigateToHome()
+                                }
                                 is AuthEvent.AuthError -> {
                                         snackbarHostState.showSnackbar(event.message)
                                 }
@@ -65,6 +68,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
         val isAuthenticated by viewModel.isAuthenticated.collectAsState(initial = false)
         LaunchedEffect(isAuthenticated) {
                 if (isAuthenticated) {
+                        android.util.Log.d("DEBUG_NAV", "LoginScreen: isAuthenticated is true, navigating to Home")
                         onNavigateToHome()
                 }
         }

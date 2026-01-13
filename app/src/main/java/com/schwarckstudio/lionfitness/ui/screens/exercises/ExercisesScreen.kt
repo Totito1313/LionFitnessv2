@@ -38,6 +38,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 
@@ -69,6 +70,7 @@ fun ExercisesScreen(
     val isFabVisible = currentTab == 1 && isScrollingUp
 
     Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().haze(state = hazeState)) {
         // Content Switching
         when (currentTab) {
             0 -> GlobalExercisesList(
@@ -105,6 +107,8 @@ fun ExercisesScreen(
                     }
                 }
             }
+        }
+
         }
 
         // Contextual Navigation Bar (Pinned to bottom)

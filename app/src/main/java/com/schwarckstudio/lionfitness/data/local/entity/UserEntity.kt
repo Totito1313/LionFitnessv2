@@ -9,7 +9,7 @@ data class UserEntity(
     val email: String,
     val displayName: String?,
     val photoUrl: String?,
-    val tier: String = "FREE", // FREE, PLUS, ELITE
+    val tier: String = "FREE", // FREE, PRO, ELITE
     val isOnboarded: Boolean = false,
     val gender: String? = null,
     val age: Int? = null,

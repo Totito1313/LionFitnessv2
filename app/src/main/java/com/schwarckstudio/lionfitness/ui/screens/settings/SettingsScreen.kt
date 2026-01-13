@@ -1,33 +1,42 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.schwarckstudio.lionfitness.ui.theme.LionColors
-import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import coil.compose.AsyncImage
+import com.schwarckstudio.lionfitness.data.model.UserTier
+import androidx.compose.ui.layout.ContentScale
 
 @Composable
 fun SettingsScreen(
     onNavigateToGetStarted: () -> Unit,
+    onNavigateToLicense: () -> Unit,
+    onNavigateToProfile: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -37,153 +46,298 @@ fun SettingsScreen(
     // Map internal values to display labels
     val languageLabel = if (state.language == "es") "Español" else "English"
     val themeLabel = when (state.themeMode) {
-        "light" -> if (state.language == "es") "Claro" else "Light"
-        "dark" -> if (state.language == "es") "Oscuro" else "Dark"
-        else -> if (state.language == "es") "Sistema" else "System"
+        ThemeMode.LIGHT -> if (state.language == "es") "Claro" else "Light"
+        ThemeMode.DARK -> if (state.language == "es") "Oscuro" else "Dark"
+        ThemeMode.SYSTEM -> if (state.language == "es") "Sistema" else "System"
+    }
+    
+    val unitLabel = if (state.language == "es") {
+        if (state.unitSystem == UnitSystem.METRIC) "Métrico (kg/cm)" else "Imperial (lb/in)"
+    } else {
+        if (state.unitSystem == UnitSystem.METRIC) "Metric (kg/cm)" else "Imperial (lb/in)"
     }
 
-    Column(
+    // Configure the global TopBar
+    ConfigureTopBar(
+        variant = TopBarVariant.Standard,
+        title = if (state.language == "es") "Ajustes" else "Settings",
+        onBackClick = { /* Handle back if needed, or remove if main tab, or use onNavigateUp from navController if available */ }
+    )
+
+    Scaffold(
+        containerColor = LionTheme.colors.Background
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(scrollState)
+                .padding(bottom = 100.dp, top = 70.dp) // Space for NavBar if present
+        ) {
+            // Profile Section
+            ProfileHeader(
+                name = state.userName,
+                email = state.userEmail,
+                tier = state.userTier,
+                avatarUrl = state.userProfileUrl,
+                onClick = onNavigateToProfile
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
+
+            // General Section
+            SettingsSection(title = if (state.language == "es") "General" else "General") {
+                // Language
+                SettingsDropdownItem(
+                    icon = painterResource(R.drawable.ic_settings_language),
+                    title = if (state.language == "es") "Idioma" else "Language",
+                    currentValue = languageLabel,
+                    options = listOf("Español", "English"),
+                    onOptionSelected = {
+                        val code = if (it == "Español") "es" else "en"
+                        viewModel.updateLanguage(code)
+                    }
+                )
+
+                HorizontalDivider(color = LionTheme.colors.CardBorder)
+
+                // Theme
+                SettingsDropdownItem(
+                    icon = painterResource(R.drawable.ic_settings_appearance),
+                    title = if (state.language == "es") "Tema" else "Theme",
+                    currentValue = themeLabel,
+                    options = if (state.language == "es")
+                        listOf("Sistema", "Claro", "Oscuro")
+                    else
+                        listOf("System", "Light", "Dark"),
+                    onOptionSelected = { label ->
+                        val mode = when(label) {
+                            "Claro", "Light" -> ThemeMode.LIGHT
+                            "Oscuro", "Dark" -> ThemeMode.DARK
+                            else -> ThemeMode.SYSTEM
+                        }
+                        viewModel.updateThemeMode(mode)
+                    }
+                )
+
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Title Font
+                SettingsDropdownItem(
+                    icon = null, // Or a text icon
+                    title = if (state.language == "es") "Fuente de Títulos" else "Title Font",
+                    currentValue = state.titleFont,
+                    options = listOf("Anton", "Bebas Neue", "Barlow"),
+                    onOptionSelected = { viewModel.updateTitleFont(it) }
+                )
+
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Body Font
+                SettingsDropdownItem(
+                    icon = null,
+                    title = if (state.language == "es") "Fuente de Cuerpo" else "Body Font",
+                    currentValue = state.bodyFont,
+                    options = listOf("One UI Sans", "Quicksand"),
+                    onOptionSelected = { viewModel.updateBodyFont(it) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
+
+            // Preferences
+            SettingsSection(title = if (state.language == "es") "Preferencias" else "Preferences") {
+                // Units
+                SettingsDropdownItem(
+                    icon = painterResource(R.drawable.ic_settings_preferences), // Using preferences icon for units or maybe create a specific one
+                    title = if (state.language == "es") "Unidades" else "Units",
+                    currentValue = unitLabel,
+                    options = listOf(
+                        if (state.language == "es") "Métrico (kg/cm)" else "Metric (kg/cm)",
+                        if (state.language == "es") "Imperial (lb/in)" else "Imperial (lb/in)"
+                    ),
+                    onOptionSelected = {
+                        val sys = if (it.contains("Metric") || it.contains("Métrico")) UnitSystem.METRIC else UnitSystem.IMPERIAL
+                        viewModel.updateUnitSystem(sys)
+                    }
+                )
+
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Notifications
+                SettingsSwitchItem(
+                    icon = painterResource(R.drawable.ic_settings_notification),
+                    title = if (state.language == "es") "Notificaciones" else "Notifications",
+                    checked = state.notificationsEnabled,
+                    onCheckedChange = viewModel::updateNotificationsEnabled
+                )
+                
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Sound Effects
+                SettingsSwitchItem(
+                    icon = null, // Or add a sound icon
+                    title = if (state.language == "es") "Efectos de sonido" else "Sound effects",
+                    checked = state.soundEffects,
+                    onCheckedChange = viewModel::updateSoundEffects
+                )
+
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Haptic Feedback
+                SettingsSwitchItem(
+                    icon = null, // Or vibration icon
+                    title = if (state.language == "es") "Vibración" else "Haptic Feedback",
+                    checked = state.hapticFeedback,
+                    onCheckedChange = viewModel::updateHapticFeedback
+                )
+
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Keep Screen On
+                SettingsSwitchItem(
+                    icon = null, // Or screen icon
+                    title = if (state.language == "es") "Mantener pantalla encendida" else "Keep Screen On",
+                    checked = state.keepScreenOn,
+                    onCheckedChange = viewModel::updateKeepScreenOn
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
+
+            // Support & About
+            SettingsSection(title = if (state.language == "es") "Soporte" else "Support") {
+                // Help
+                SettingsActionItem(
+                    icon = painterResource(R.drawable.ic_settings_help),
+                    title = if (state.language == "es") "Ayuda" else "Help",
+                    onClick = { /* Navigate to Help */ }
+                )
+
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Privacy
+                SettingsActionItem(
+                    icon = painterResource(R.drawable.ic_settings_privacy),
+                    title = if (state.language == "es") "Privacidad" else "Privacy",
+                    onClick = { /* Navigate to Privacy */ }
+                )
+
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // About
+                SettingsActionItem(
+                    icon = painterResource(R.drawable.ic_settings_about),
+                    title = if (state.language == "es") "Acerca de" else "About",
+                    onClick = onNavigateToLicense
+                )
+                
+                 HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Logout
+                SettingsActionItem(
+                    icon = painterResource(R.drawable.ic_settings_logout),
+                    title = if (state.language == "es") "Cerrar Sesión" else "Log Out",
+                    titleColor = LionTheme.colors.AccentRed,
+                    onClick = { 
+                        viewModel.logout {
+                            onLoggedOut() 
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ProfileHeader(
+    name: String,
+    email: String,
+    tier: UserTier,
+    avatarUrl: String?,
+    onClick: () -> Unit
+) {
+    Row(
         modifier = Modifier
-            .fillMaxSize()
-            .background(LionTheme.colors.Background)
-            .verticalScroll(scrollState)
-            .padding(bottom = 100.dp) // Space for NavBar
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md)
+            .clip(RoundedCornerShape(16.dp))
+            .background(LionTheme.colors.CardBackground)
+            .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // App Title / Header is handled by TopBar essentially, but we can add spacing
-        Spacer(modifier = Modifier.height(100.dp)) // TopBar padding
+        // Avatar Placeholder or Image
+        Box(
+            modifier = Modifier
+                .size(50.dp)
+                .clip(CircleShape)
+                .background(LionTheme.colors.Primary.copy(alpha = 0.1f))
+                .border(2.dp, LionTheme.colors.Primary, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (avatarUrl != null) {
+                AsyncImage(
+                    model = avatarUrl,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                   painter = painterResource(R.drawable.ic_settings_profile),
+                   contentDescription = null,
+                   tint = LionTheme.colors.Primary
+                )
+            }
+        }
 
-        SettingsSection(title = if (state.language == "es") "General" else "General") {
-            // Language Selector
-            SettingsDropdownItem(
-                title = if (state.language == "es") "Idioma" else "Language",
-                currentValue = languageLabel,
-                options = listOf("Español", "English"),
-                onOptionSelected = {
-                    val code = if (it == "Español") "es" else "en"
-                    viewModel.updateLanguage(code)
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = name.ifEmpty { "Usuario" },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = LionTheme.colors.TextPrimary
+                )
+                
+                Spacer(modifier = Modifier.width(8.dp))
+                
+                val badgeColor = when(tier) {
+                    UserTier.PRO, UserTier.ELITE -> LionTheme.colors.Primary
+                    UserTier.FREE -> LionTheme.colors.InactiveColor
                 }
-            )
-
-            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
-
-            // Theme Selector
-            SettingsDropdownItem(
-                title = if (state.language == "es") "Tema" else "Theme",
-                currentValue = themeLabel,
-                options = if (state.language == "es") 
-                    listOf("Sistema", "Claro", "Oscuro") 
-                else 
-                    listOf("System", "Light", "Dark"),
-                onOptionSelected = { label ->
-                    val mode = when(label) {
-                        "Claro", "Light" -> "light"
-                        "Oscuro", "Dark" -> "dark"
-                        else -> "system"
-                    }
-                    viewModel.updateThemeMode(mode)
+                
+                Surface(
+                    color = badgeColor,
+                    shape = RoundedCornerShape(4.dp)
+                ) {
+                    Text(
+                        text = tier.name,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = LionTheme.colors.OnPrimary
+                    )
                 }
-            )
-
-            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
-
-            // Font Selector
-            SettingsDropdownItem(
-                title = if (state.language == "es") "Fuente de Títulos" else "Title Font",
-                currentValue = state.titleFont,
-                options = listOf("Anton", "Bebas Neue", "Barlow", "Quicksand"),
-                onOptionSelected = { fontName ->
-                    viewModel.updateTitleFont(fontName)
-                }
-            )
-
-            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
-
-            // Body Font
-            SettingsDropdownItem(
-                title = if (state.language == "es") "Fuente de Cuerpo" else "Body Font",
-                currentValue = state.bodyFont,
-                options = listOf("One UI Sans", "Quicksand"),
-                onOptionSelected = { fontName ->
-                    viewModel.updateBodyFont(fontName)
-                }
+            }
+            Text(
+                text = email,
+                style = MaterialTheme.typography.bodySmall,
+                color = LionTheme.colors.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
-        Spacer(modifier = Modifier.height(Spacing.sectionGap))
-        
-        // This line was added as per instruction, but it's likely a typo and should be a Spacer.
-        // SettingsSwitchItem requires 'checked' and 'onCheckedChange' parameters.
-        // It's placed here to match the instruction's context.
-        Spacer(modifier = Modifier.height(Spacing.sectionGap))
-
-        SettingsSection(title = if (state.language == "es") "Entrenamiento" else "Training") {
-            // Unit System
-            SettingsDropdownItem(
-                title = if (state.language == "es") "Unidades" else "Units",
-                currentValue = if (state.unitSystem == "metric") 
-                    (if (state.language == "es") "Métrico (kg/cm)" else "Metric (kg/cm)")
-                else 
-                    (if (state.language == "es") "Imperial (lb/in)" else "Imperial (lb/in)"),
-                options = listOf(
-                    if (state.language == "es") "Métrico (kg/cm)" else "Metric (kg/cm)",
-                    if (state.language == "es") "Imperial (lb/in)" else "Imperial (lb/in)"
-                ),
-                onOptionSelected = {
-                    val sys = if (it.contains("Metric") || it.contains("Métrico")) "metric" else "imperial"
-                    viewModel.updateUnitSystem(sys)
-                }
-            )
-
-            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
-
-            // Keep Screen On
-            SettingsSwitchItem(
-                title = if (state.language == "es") "Mantener pantalla encendida" else "Keep screen on",
-                description = if (state.language == "es") "Durante el entrenamiento" else "During workout",
-                checked = state.keepScreenOn,
-                onCheckedChange = viewModel::updateKeepScreenOn
-            )
-
-            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
-
-            // Sound Effects
-            SettingsSwitchItem(
-                title = if (state.language == "es") "Efectos de sonido" else "Sound effects",
-                checked = state.soundEffects,
-                onCheckedChange = viewModel::updateSoundEffects
-            )
-
-            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
-            
-            // Haptic Feedback
-            SettingsSwitchItem(
-                title = if (state.language == "es") "Vibración" else "Haptic feedback",
-                checked = state.hapticFeedback,
-                onCheckedChange = viewModel::updateHapticFeedback
-            )
-        }
-
-        Spacer(modifier = Modifier.height(Spacing.sectionGap))
-
-        SettingsSection(title = if (state.language == "es") "Cuenta" else "Account") {
-            // Onboarding Link (Temporary for testing)
-            SettingsActionItem(
-                title = "Onboarding (Test)",
-                onClick = onNavigateToGetStarted
-            )
-
-            HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.2f))
-
-            // Logout
-            SettingsActionItem(
-                title = if (state.language == "es") "Cerrar Sesión" else "Log Out",
-                onClick = { 
-                    viewModel.logout {
-                        onLoggedOut() 
-                    }
-                }
-            )
-        }
+        Icon(
+            painter = painterResource(R.drawable.ic_settings_chevron),
+            contentDescription = null,
+            tint = LionTheme.colors.TextSecondary,
+            modifier = Modifier.size(24.dp) // Adjusted size for chevron
+        )
     }
 }
 
@@ -195,15 +349,16 @@ fun SettingsSection(
     Column(modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            color = LionTheme.colors.TextPrimary,
-            modifier = Modifier.padding(bottom = Spacing.sm)
+            style = MaterialTheme.typography.labelLarge, // Appropriately sized section header
+            color = LionTheme.colors.TextSecondary,
+            modifier = Modifier.padding(bottom = Spacing.xs, start = Spacing.xs)
         )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(LionTheme.colors.Surface)
+                .clip(RoundedCornerShape(20.dp))
+                .background(LionTheme.colors.CardBackground)
+                .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(20.dp))
         ) {
             content()
         }
@@ -212,7 +367,9 @@ fun SettingsSection(
 
 @Composable
 fun SettingsActionItem(
+    icon: Painter? = null,
     title: String,
+    titleColor: Color = LionTheme.colors.TextPrimary,
     onClick: () -> Unit
 ) {
     Row(
@@ -223,18 +380,30 @@ fun SettingsActionItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Icon(
+                    painter = icon,
+                    contentDescription = null,
+                    tint = if(titleColor == LionTheme.colors.AccentRed) titleColor else LionTheme.colors.TextPrimary, // Tint matches content unless error
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+            }
+            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = titleColor)
+        }
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+            painter = painterResource(R.drawable.ic_settings_chevron),
             contentDescription = null,
-            tint = LionTheme.colors.TextSecondary,
-            modifier = Modifier.size(14.dp)
+            tint = LionTheme.colors.TextSecondary, // Subtle chevron
+            modifier = Modifier.size(20.dp)
         )
     }
 }
 
 @Composable
 fun SettingsSwitchItem(
+    icon: Painter? = null,
     title: String,
     description: String? = null,
     checked: Boolean,
@@ -247,10 +416,24 @@ fun SettingsSwitchItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
-            if (description != null) {
-                Text(text = description, style = MaterialTheme.typography.labelMedium, color = LionTheme.colors.TextSecondary)
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (icon != null) {
+                Icon(
+                    painter = icon,
+                    contentDescription = null,
+                    tint = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+            }
+            Column {
+                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
+                if (description != null) {
+                    Text(text = description, style = MaterialTheme.typography.labelMedium, color = LionTheme.colors.TextSecondary)
+                }
             }
         }
         Switch(
@@ -259,8 +442,9 @@ fun SettingsSwitchItem(
             colors = SwitchDefaults.colors(
                 checkedThumbColor = LionTheme.colors.OnPrimary,
                 checkedTrackColor = LionTheme.colors.Primary,
-                uncheckedThumbColor = LionTheme.colors.TextSecondary,
-                uncheckedTrackColor = LionTheme.colors.InactiveColor.copy(alpha = 0.3f)
+                uncheckedThumbColor = LionTheme.colors.Surface, // Adjusted for aesthetics
+                uncheckedTrackColor = LionTheme.colors.InactiveColor,
+                uncheckedBorderColor = Color.Transparent
             )
         )
     }
@@ -268,6 +452,7 @@ fun SettingsSwitchItem(
 
 @Composable
 fun SettingsDropdownItem(
+    icon: Painter? = null,
     title: String,
     currentValue: String,
     options: List<String>,
@@ -284,7 +469,18 @@ fun SettingsDropdownItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) {
+                    Icon(
+                        painter = icon,
+                        contentDescription = null,
+                        tint = LionTheme.colors.TextPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                }
+                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
+            }
             
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -294,10 +490,10 @@ fun SettingsDropdownItem(
                     modifier = Modifier.padding(end = 8.dp)
                 )
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    painter = painterResource(R.drawable.ic_settings_chevron),
                     contentDescription = null,
                     tint = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -306,8 +502,8 @@ fun SettingsDropdownItem(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier
-                .background(LionTheme.colors.Surface)
-                .width(200.dp) // Optional width
+                .background(LionTheme.colors.CardBackground)
+                .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(4.dp))
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -321,13 +517,11 @@ fun SettingsDropdownItem(
                     onClick = {
                         onOptionSelected(option)
                         expanded = false
-                    },
-                    trailingIcon = if (option == currentValue) {
-                        { Icon(Icons.Default.Check, null, tint = LionTheme.colors.Primary) }
-                    } else null
+                    }
                 )
             }
         }
     }
 }
+
 

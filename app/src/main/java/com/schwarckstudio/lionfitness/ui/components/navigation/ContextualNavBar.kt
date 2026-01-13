@@ -59,7 +59,10 @@ fun ContextualNavBar(
     val indicatorShape = RoundedCornerShape(itemSize / 2)
     
     val isBlurEnabled = LionTheme.blurEnabled
-    val backgroundColor = if (isBlurEnabled) Color.Transparent else LionTheme.colors.SurfaceVariant // Solid variant for better visibility
+    // Consistency Fix: Always use fondoMenus as base, but Transparent if blur is active to let haze effect work.
+    // However, haze style uses fondoMenus. To ensure consistency when blur fails or is disabled, we should use fondoMenus (solid/alpha) as fallback.
+    // Previous: SurfaceVariant (Solid) vs fondoMenus (Blur tint).
+    val backgroundColor = if (isBlurEnabled) Color.Transparent else LionTheme.colors.fondoMenus
 
     Box(
         modifier = modifier

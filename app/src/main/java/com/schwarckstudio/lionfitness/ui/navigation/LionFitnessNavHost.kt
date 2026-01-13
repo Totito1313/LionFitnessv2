@@ -98,8 +98,36 @@ fun LionFitnessNavHost(
     val currentScreen = navigator.currentScreen
     
     // Intercept Back Handler
-    BackHandler(enabled = navigator.backStack.size > 1) {
-        navigator.back()
+    // Intercept Back Handler
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var backPressedTime by remember { androidx.compose.runtime.mutableStateOf(0L) }
+    
+    BackHandler(enabled = true) {
+        val isHomeRoute = currentScreen is Screen.Home
+        val isRootScreen = navigator.backStack.size <= 1
+        
+        if (!isRootScreen) {
+             // Normal back navigation
+            navigator.back()
+        } else {
+            // We are at a root screen (size == 1)
+            // If we are at Home, handle double press to exit
+            if (isHomeRoute) {
+                val currentTime = System.currentTimeMillis()
+                if (currentTime - backPressedTime < 2000) {
+                    // Exit App
+                    (context as? android.app.Activity)?.finish()
+                } else {
+                    backPressedTime = currentTime
+                    android.widget.Toast.makeText(context, "Presiona de nuevo para salir", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                // If we are at another root screen (e.g. Routines, Profile) but NOT Home,
+                // we should probably navigate TO Home instead of exiting.
+                // Assuming Home is the true 'start' destination.
+                 navigator.replaceAll(Screen.Home)
+            }
+        }
     }
 
     // Global States
@@ -206,6 +234,12 @@ fun LionFitnessNavHost(
                 isVisible = true,
                 onBackClick = { navigator.back() }
             )
+            is Screen.License -> topBarState.update(
+                variant = TopBarVariant.Detail,
+                title = "Licencias y Derechos",
+                isVisible = true,
+                onBackClick = { navigator.back() }
+            )
             // Onboarding - Hide TopBar
              is Screen.GetStarted, is Screen.Login -> topBarState.hide()
             
@@ -304,42 +338,43 @@ fun LionFitnessNavHost(
                             )
                             Screen.Login -> LoginScreen(
                                 onNavigateToHome = {
-                                    navigator.navigate(Screen.AuthRouter)
-                                    navigator.popUpTo(Screen.Login::class, inclusive = true)
+                                    android.util.Log.d("DEBUG_NAV", "LionFitnessNavHost: Login -> Home (AuthRouter)")
+                                    // Use replaceAll to safely swap the stack root without risking empty stack
+                                    navigator.replaceAll(Screen.AuthRouter)
                                 }
                             )
                             Screen.AuthRouter -> AuthRouterScreen(
                                 onNavigateToOnboarding = {
-                                    navigator.navigate(Screen.Onboarding)
-                                    navigator.popUpTo(Screen.AuthRouter::class, inclusive = true)
+                                    android.util.Log.d("DEBUG_NAV", "LionFitnessNavHost: AuthRouter -> Onboarding")
+                                    navigator.replaceAll(Screen.Onboarding)
                                 },
                                 onNavigateToWelcomeBack = { isFirstTime ->
-                                    navigator.navigate(Screen.WelcomeBack(isFirstTime))
-                                    navigator.popUpTo(Screen.AuthRouter::class, inclusive = true)
+                                    android.util.Log.d("DEBUG_NAV", "LionFitnessNavHost: AuthRouter -> WelcomeBack")
+                                    navigator.replaceAll(Screen.WelcomeBack(isFirstTime))
                                 },
                                 onNavigateToLogin = {
-                                    navigator.navigate(Screen.Login)
-                                    navigator.popUpTo(Screen.AuthRouter::class, inclusive = true)
+                                    android.util.Log.d("DEBUG_NAV", "LionFitnessNavHost: AuthRouter -> Login")
+                                    navigator.replaceAll(Screen.Login)
                                 }
                             )
                             Screen.Onboarding -> OnboardingScreen(
                                 onFinished = {
-                                    navigator.navigate(Screen.Welcome)
-                                    navigator.popUpTo(Screen.Onboarding::class, inclusive = true)
+                                    android.util.Log.d("DEBUG_NAV", "LionFitnessNavHost: Onboarding -> Welcome")
+                                    navigator.replaceAll(Screen.Welcome)
                                 }
                             )
                             Screen.Welcome -> WelcomeScreen(
                                 isNewUser = true,
                                 onNavigateToHome = {
-                                    navigator.navigate(Screen.Home)
-                                    navigator.popUpTo(Screen.Welcome::class, inclusive = true)
+                                    android.util.Log.d("DEBUG_NAV", "LionFitnessNavHost: Welcome -> Home")
+                                    navigator.replaceAll(Screen.Home)
                                 }
                             )
                             is Screen.WelcomeBack -> WelcomeScreen(
                                 isNewUser = target.isFirstTime,
                                 onNavigateToHome = {
-                                    navigator.navigate(Screen.Home)
-                                    navigator.popUpTo(Screen.WelcomeBack::class, inclusive = true)
+                                    android.util.Log.d("DEBUG_NAV", "LionFitnessNavHost: WelcomeBack -> Home")
+                                    navigator.replaceAll(Screen.Home)
                                 }
                             )
                             Screen.Home -> HomeScreen(
@@ -370,11 +405,17 @@ fun LionFitnessNavHost(
                             Screen.News -> NewsScreen()
                             Screen.Settings -> SettingsScreen(
                                 onNavigateToGetStarted = { navigator.navigate(Screen.GetStarted) },
+                                onNavigateToLicense = { navigator.navigate(Screen.License) },
+                                onNavigateToProfile = { navigator.navigate(Screen.Profile) },
                                 onLoggedOut = {
+                                    // Fix: Add Login FIRST, then clear the rest to avoid empty stack crash
                                     navigator.navigate(Screen.Login)
-                                    navigator.popUpTo(Screen.Home::class, inclusive = true)
+                                    while (navigator.backStack.size > 1) {
+                                        navigator.backStack.removeAt(0)
+                                    }
                                 }
                             )
+                            is Screen.License -> com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen()
                             Screen.CreateRoutine -> CreateRoutineScreen()
                             Screen.CreateWeeklyRoutine -> CreateWeeklyRoutineScreen()
                             Screen.CreateProgram -> CreateProgramScreen()

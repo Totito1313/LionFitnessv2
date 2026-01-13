@@ -354,7 +354,8 @@ fun TopBar(
                     onMenuClick = null, // Manejado por overlay
                     onActionClick = null, // Manejado por overlay
                     rightIcon = null,
-                    rightIconVector = null
+                    rightIconVector = null,
+                    startPadding = paddingStart
                 )
 
                 TopBarVariant.Edit -> EditHeader(

@@ -16,7 +16,7 @@ object SubscriptionManager {
     fun canAccess(feature: Feature): Boolean {
         return when (feature) {
             Feature.BASIC_ROUTINES -> true
-            Feature.ADVANCED_CHARTS -> _currentTier.value == UserTier.PLUS || _currentTier.value == UserTier.ELITE
+            Feature.ADVANCED_CHARTS -> _currentTier.value == UserTier.PRO || _currentTier.value == UserTier.ELITE
             Feature.AI_TRAINER -> _currentTier.value == UserTier.ELITE
         }
     }

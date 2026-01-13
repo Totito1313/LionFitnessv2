@@ -36,6 +36,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // TODO: Configure a proper Release Keystore for production builds.
+            // Currently using debug key for performance testing only.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -99,6 +101,19 @@ dependencies {
     // Haze (Backdrop Blur)
     // Haze (Backdrop Blur)
     implementation(libs.haze)
+
+    // Rive
+    implementation(libs.rive.android)
+
+    // Shimmer
+    implementation(libs.compose.shimmer)
+
+    // Confetti
+    implementation(libs.confetti.compose)
+
+    // Telephoto
+    implementation(libs.telephoto.zoomable.image.coil)
+
 
     // Supabase
     implementation(libs.supabase.auth)

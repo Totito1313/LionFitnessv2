@@ -47,6 +47,7 @@ sealed interface Screen {
     // Settings & Profile
     @Serializable data object Profile : Screen
     @Serializable data object Settings : Screen
+    @Serializable data object License : Screen
     @Serializable data object Exercises : Screen
     @Serializable data object Community : Screen
     @Serializable data object News : Screen

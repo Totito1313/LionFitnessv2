@@ -20,6 +20,7 @@ interface SettingsRepository {
     val unitSystem: Flow<String> // "metric" or "imperial"
     val themeMode: Flow<String> // "system", "light", "dark"
     val keepScreenOn: Flow<Boolean>
+    val notificationsEnabled: Flow<Boolean>
     val soundEffects: Flow<Boolean>
     val hapticFeedback: Flow<Boolean>
     val titleFont: Flow<String> // "Anton" or "Bebas Neue"
@@ -30,6 +31,7 @@ interface SettingsRepository {
     suspend fun setUnitSystem(unitSystem: String)
     suspend fun setThemeMode(themeMode: String)
     suspend fun setKeepScreenOn(enabled: Boolean)
+    suspend fun setNotificationsEnabled(enabled: Boolean)
     suspend fun setSoundEffects(enabled: Boolean)
     suspend fun setHapticFeedback(enabled: Boolean)
     suspend fun setTitleFont(fontName: String)
@@ -49,6 +51,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+        val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val SOUND_EFFECTS = booleanPreferencesKey("sound_effects")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
         val TITLE_FONT = stringPreferencesKey("title_font")
@@ -74,6 +77,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val keepScreenOn: Flow<Boolean> = dataStore.data.map { preferences ->
         preferences[Keys.KEEP_SCREEN_ON] ?: false
+    }
+
+    override val notificationsEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[Keys.NOTIFICATIONS_ENABLED] ?: true
     }
 
     override val soundEffects: Flow<Boolean> = dataStore.data.map { preferences ->
@@ -106,6 +113,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setKeepScreenOn(enabled: Boolean) {
         dataStore.edit { it[Keys.KEEP_SCREEN_ON] = enabled }
+    }
+
+    override suspend fun setNotificationsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.NOTIFICATIONS_ENABLED] = enabled }
     }
 
     override suspend fun setSoundEffects(enabled: Boolean) {

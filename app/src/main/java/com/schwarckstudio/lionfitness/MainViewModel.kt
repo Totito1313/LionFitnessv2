@@ -38,7 +38,7 @@ class MainViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             // Wait for splash delay
-            delay(2000) 
+
             
             // Check First Run
             val isFirstRun = settingsRepository.isFirstRun.first()
