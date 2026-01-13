@@ -17,7 +17,10 @@ import javax.inject.Inject
 
 enum class BodySection {
     WEIGHT_CHART,
-    BODY_COMPOSITION,
+    FAT_METRIC,
+    MUSCLE_METRIC,
+    WATER_METRIC,
+    BMI_METRIC,
     MEASUREMENTS_CONTROL,
     HISTORY
 }
@@ -25,7 +28,10 @@ enum class BodySection {
 data class BodyMeasurementsUiState(
     val sections: List<BodySection> = listOf(
         BodySection.WEIGHT_CHART,
-        BodySection.BODY_COMPOSITION,
+        BodySection.FAT_METRIC,
+        BodySection.MUSCLE_METRIC,
+        BodySection.WATER_METRIC,
+        BodySection.BMI_METRIC,
         BodySection.MEASUREMENTS_CONTROL,
         BodySection.HISTORY
     ),

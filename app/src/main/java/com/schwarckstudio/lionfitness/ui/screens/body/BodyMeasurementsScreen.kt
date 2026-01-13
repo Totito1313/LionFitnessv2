@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -15,26 +14,26 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.body.BodyMeasurementsControlCard
 import com.schwarckstudio.lionfitness.ui.components.body.HistoryItemData
 import com.schwarckstudio.lionfitness.ui.components.body.MeasurementHistorySection
 import com.schwarckstudio.lionfitness.ui.components.body.MeasurementItemData
 import com.schwarckstudio.lionfitness.ui.components.body.MetricCard
 import com.schwarckstudio.lionfitness.ui.components.body.WeightChartCard
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
@@ -42,32 +41,18 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 
 /**
- * Widget data model for the Body dashboard.
- */
-data class BodyDashboardWidget(
-    val id: String,
-    val type: BodyWidgetType,
-    val span: Int // 1 or 2 columns
-)
-
-enum class BodyWidgetType {
-    WEIGHT_CHART,
-    FAT_METRIC,
-    MUSCLE_METRIC,
-    BODY_CONTROLS,
-    HISTORY
-}
-
-/**
  * Body Measurements Screen with sh.calvin.reorderable drag-and-drop grid.
+ * Uses ViewModel for state persistence and integrates with global TopBar.
  */
 @Composable
 fun BodyMeasurementsScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: BodyMeasurementsViewModel = hiltViewModel()
 ) {
     val hapticFeedback = LocalHapticFeedback.current
+    val uiState by viewModel.uiState.collectAsState()
     
-    // Sample data
+    // Sample data - TODO: Move to ViewModel/Repository
     val weight = "76.8"
     val weightChange = "1.7 kg"
     val isWeightDown = true
@@ -77,46 +62,44 @@ fun BodyMeasurementsScreen(
     val muscle = "34.2kg"
     val muscleChange = "↑ 0.5kg"
     
-    val measurementsList = remember {
-        listOf(
-            MeasurementItemData("PECHO", "108.5", "cm"),
-            MeasurementItemData("CINTURA", "82.0", "cm"),
-            MeasurementItemData("BÍCEPS", "38.2", "cm")
+    val measurementsList = listOf(
+        MeasurementItemData("PECHO", "108.5", "cm"),
+        MeasurementItemData("CINTURA", "82.0", "cm"),
+        MeasurementItemData("BÍCEPS", "38.2", "cm")
+    )
+    
+    val historyList = listOf(
+        HistoryItemData("Peso Corporal", "Hoy, 08:30", "76.8 kg"),
+        HistoryItemData("Perímetro Cintura", "Hoy, 08:35", "82.0 cm"),
+        HistoryItemData("Perímetro Pecho", "Ayer, 18:45", "108.5 cm")
+    )
+    
+    // Configure TopBar dynamically based on edit mode
+    val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
+    val isEditMode = uiState.isEditMode
+    
+    // Update TopBar whenever isEditMode changes
+    LaunchedEffect(isEditMode) {
+        topBarState.update(
+            variant = TopBarVariant.Standard,
+            title = "Cuerpo",
+            rightIcon = if (isEditMode) R.drawable.ic_samsung_check else R.drawable.ic_samsung_more,
+            onActionClick = {
+                // This is called when user clicks the action button
+                // Since the lambda is recreated whenever isEditMode changes,
+                // we can use viewModel methods directly
+                viewModel.toggleEditMode() // This will save if currently in edit mode
+            }
         )
     }
-    
-    val historyList = remember {
-        listOf(
-            HistoryItemData("Peso Corporal", "Hoy, 08:30", "76.8 kg"),
-            HistoryItemData("Perímetro Cintura", "Hoy, 08:35", "82.0 cm"),
-            HistoryItemData("Perímetro Pecho", "Ayer, 18:45", "108.5 cm")
-        )
-    }
-    
-    // Widget list - mutable state
-    var widgets by remember {
-        mutableStateOf(
-            listOf(
-                BodyDashboardWidget("1", BodyWidgetType.WEIGHT_CHART, 2),
-                BodyDashboardWidget("2", BodyWidgetType.FAT_METRIC, 1),
-                BodyDashboardWidget("3", BodyWidgetType.MUSCLE_METRIC, 1),
-                BodyDashboardWidget("4", BodyWidgetType.BODY_CONTROLS, 2),
-                BodyDashboardWidget("5", BodyWidgetType.HISTORY, 2)
-            )
-        )
-    }
-    
-    var isEditMode by remember { mutableStateOf(false) }
     
     // LazyGrid state
     val lazyGridState = rememberLazyGridState()
     
     // Reorderable state from sh.calvin.reorderable
     val reorderableLazyGridState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
-        // Swap items
-        widgets = widgets.toMutableList().apply {
-            add(to.index, removeAt(from.index))
-        }
+        // Move item via ViewModel
+        viewModel.moveItem(from.index, to.index)
         
         // Haptic feedback during drag
         hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -141,13 +124,25 @@ fun BodyMeasurementsScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             items(
-                items = widgets,
-                key = { it.id },
-                span = { widget -> GridItemSpan(widget.span) }
-            ) { widget ->
+                items = uiState.sections,
+                key = { it.name },
+                span = { section -> 
+                    GridItemSpan(
+                        when (section) {
+                            BodySection.WEIGHT_CHART -> 2
+                            BodySection.FAT_METRIC -> 1
+                            BodySection.MUSCLE_METRIC -> 1
+                            BodySection.WATER_METRIC -> 1
+                            BodySection.BMI_METRIC -> 1
+                            BodySection.MEASUREMENTS_CONTROL -> 2
+                            BodySection.HISTORY -> 2
+                        }
+                    )
+                }
+            ) { section ->
                 ReorderableItem(
                     state = reorderableLazyGridState,
-                    key = widget.id
+                    key = section.name
                 ) { isDragging ->
                     val elevation by animateDpAsState(
                         targetValue = if (isDragging) 8.dp else 0.dp,
@@ -160,7 +155,9 @@ fun BodyMeasurementsScreen(
                             .fillMaxWidth()
                             .longPressDraggableHandle(
                                 onDragStarted = {
-                                    isEditMode = true
+                                    if (!uiState.isEditMode) {
+                                        viewModel.toggleEditMode()
+                                    }
                                     hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                                 },
                                 onDragStopped = {
@@ -169,8 +166,8 @@ fun BodyMeasurementsScreen(
                             )
                             .animateItem()
                     ) {
-                        WidgetContent(
-                            widget = widget,
+                        SectionContent(
+                            section = section,
                             weight = weight,
                             weightChange = weightChange,
                             isWeightDown = isWeightDown,
@@ -185,33 +182,15 @@ fun BodyMeasurementsScreen(
                 }
             }
         }
-        
-        // Save FAB
-        if (isEditMode) {
-            FloatingActionButton(
-                onClick = { 
-                    isEditMode = false
-                    // TODO: Save order to repository
-                },
-                containerColor = LionTheme.colors.Primary,
-                contentColor = Color.White,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp)
-                    .padding(bottom = Spacing.massive)
-            ) {
-                Icon(Icons.Default.Check, contentDescription = "Save Order")
-            }
-        }
     }
 }
 
 /**
- * Renders the content for each widget type.
+ * Renders the content for each section type.
  */
 @Composable
-private fun WidgetContent(
-    widget: BodyDashboardWidget,
+private fun SectionContent(
+    section: BodySection,
     weight: String,
     weightChange: String,
     isWeightDown: Boolean,
@@ -222,8 +201,8 @@ private fun WidgetContent(
     measurementsList: List<MeasurementItemData>,
     historyList: List<HistoryItemData>
 ) {
-    when (widget.type) {
-        BodyWidgetType.WEIGHT_CHART -> {
+    when (section) {
+        BodySection.WEIGHT_CHART -> {
             WeightChartCard(
                 currentWeight = weight,
                 weightChange = weightChange,
@@ -231,7 +210,7 @@ private fun WidgetContent(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        BodyWidgetType.FAT_METRIC -> {
+        BodySection.FAT_METRIC -> {
             MetricCard(
                 title = "Grasa Corporal",
                 value = fatPerc,
@@ -241,7 +220,7 @@ private fun WidgetContent(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        BodyWidgetType.MUSCLE_METRIC -> {
+        BodySection.MUSCLE_METRIC -> {
             MetricCard(
                 title = "Masa Muscular",
                 value = muscle,
@@ -251,14 +230,34 @@ private fun WidgetContent(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        BodyWidgetType.BODY_CONTROLS -> {
+        BodySection.WATER_METRIC -> {
+            MetricCard(
+                title = "Agua Corporal",
+                value = "52.4%",
+                change = "↑ 0.3%",
+                icon = SamsungIcons.Sports,
+                iconColor = Color(0xFF00C7BE),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        BodySection.BMI_METRIC -> {
+            MetricCard(
+                title = "IMC",
+                value = "23.5",
+                change = "Normal",
+                icon = SamsungIcons.EnergyScore,
+                iconColor = Color(0xFFAF52DE),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        BodySection.MEASUREMENTS_CONTROL -> {
             BodyMeasurementsControlCard(
                 measurements = measurementsList,
                 onClick = { /* Navigate */ },
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        BodyWidgetType.HISTORY -> {
+        BodySection.HISTORY -> {
             MeasurementHistorySection(
                 historyItems = historyList,
                 onViewAllClick = { /* Navigate */ },

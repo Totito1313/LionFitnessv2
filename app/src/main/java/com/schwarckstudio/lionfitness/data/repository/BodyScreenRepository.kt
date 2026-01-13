@@ -34,7 +34,7 @@ class BodyScreenRepositoryImpl @Inject constructor(
         val orderString = preferences[Keys.BODY_MEASUREMENTS_ORDER]
         if (orderString.isNullOrEmpty()) {
             // Default order
-            listOf("WEIGHT_CHART", "BODY_COMPOSITION", "MEASUREMENTS_CONTROL", "HISTORY")
+            listOf("WEIGHT_CHART", "FAT_METRIC", "MUSCLE_METRIC", "WATER_METRIC", "BMI_METRIC", "MEASUREMENTS_CONTROL", "HISTORY")
         } else {
             orderString.split(",")
         }
