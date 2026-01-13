@@ -4,6 +4,8 @@ import com.schwarckstudio.lionfitness.data.repository.BodyScreenRepository
 import com.schwarckstudio.lionfitness.data.repository.BodyScreenRepositoryImpl
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepositoryImpl
+import com.schwarckstudio.lionfitness.data.repository.StatisticsScreenRepository
+import com.schwarckstudio.lionfitness.data.repository.StatisticsScreenRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -14,11 +16,16 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
 
-
-
     @Binds
     @Singleton
     abstract fun bindBodyScreenRepository(
         bodyScreenRepositoryImpl: BodyScreenRepositoryImpl
     ): BodyScreenRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindStatisticsScreenRepository(
+        statisticsScreenRepositoryImpl: StatisticsScreenRepositoryImpl
+    ): StatisticsScreenRepository
 }
+

@@ -150,6 +150,7 @@ fun BodyMeasurementsScreen(
                     )
                     
                     Surface(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
                         shadowElevation = elevation,
                         modifier = Modifier
                             .fillMaxWidth()
