@@ -114,6 +114,9 @@ dependencies {
     // Telephoto
     implementation(libs.telephoto.zoomable.image.coil)
 
+    // Reorderable (Drag and Drop)
+    implementation(libs.reorderable)
+
 
     // Supabase
     implementation(libs.supabase.auth)

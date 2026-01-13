@@ -50,6 +50,9 @@ confetti = "0.3.0"
 # Telephoto
 telephoto = "0.18.0"
 
+# Reorderable (Drag and Drop)
+reorderable = "3.0.0"
+
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -119,6 +122,9 @@ confetti-compose = { group = "io.github.vinceglb", name = "confettikit", version
 
 # Telephoto
 telephoto-zoomable-image-coil = { group = "me.saket.telephoto", name = "zoomable-image-coil", version.ref = "telephoto" }
+
+# Reorderable (Drag and Drop)
+reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
