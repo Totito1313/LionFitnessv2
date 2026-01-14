@@ -52,6 +52,7 @@ data class ProgramCardData(
     val accentColor: Color, // Used for gradient fallback
     val progress: Float = 0f, // 0f to 1f
     val isActive: Boolean = false,
+    val caloriesBurned: Int = 0, // New field based on requirements
     val imageRes: Int? = null // Optional background image
 )
 
@@ -159,12 +160,27 @@ fun ProgramCard(
                     }
                 }
 
-                // Days per week (kept as requested)
-                Text(
-                    text = "${program.daysPerWeek} días/sem", // Kept simple text
-                    style = LionTypography.labelMedium,
-                    color = Color.White.copy(alpha = 0.9f)
                 )
+
+                // Calories Burned (Visual Aid)
+                if (program.caloriesBurned > 0) {
+                     Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.EnergyScore, 
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.9f),
+                            modifier = Modifier.size(14.dp)
+                        )
+                         Text(
+                            text = "~${program.caloriesBurned} kcal/sem",
+                            style = LionTypography.labelMedium,
+                            color = Color.White.copy(alpha = 0.9f)
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(Spacing.xl))
@@ -299,6 +315,7 @@ private fun PreviewProgramCardActive() {
                     level = "Avanzado",
                     accentColor = Color(0xFFFFC107), // Premium Goldish
                     progress = 0.45f,
+                    caloriesBurned = 2500,
                     isActive = true
                 )
             )
@@ -325,7 +342,8 @@ private fun PreviewProgramCardInactive() {
                     daysPerWeek = 5,
                     level = "Intermedio",
                     accentColor = Color(0xFFEF4444),
-                    isActive = false
+                    isActive = false,
+                    caloriesBurned = 1800
                 )
             )
         }

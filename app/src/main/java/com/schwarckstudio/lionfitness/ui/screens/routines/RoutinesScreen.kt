@@ -346,7 +346,8 @@ private fun generateSamplePrograms(): List<ProgramCardData> {
             level = "Avanzado",
             accentColor = Color(0xFF6366F1),
             progress = 0.35f,
-            isActive = true
+            isActive = true,
+            caloriesBurned = 2400
         ),
         ProgramCardData(
             id = "p2",
@@ -355,7 +356,8 @@ private fun generateSamplePrograms(): List<ProgramCardData> {
             weeksDuration = 8,
             daysPerWeek = 4,
             level = "Intermedio",
-            accentColor = Color(0xFF10B981)
+            accentColor = Color(0xFF10B981),
+            caloriesBurned = 1800
         ),
         ProgramCardData(
             id = "p3",
@@ -364,7 +366,8 @@ private fun generateSamplePrograms(): List<ProgramCardData> {
             weeksDuration = 6,
             daysPerWeek = 3,
             level = "Principiante",
-            accentColor = Color(0xFFEC4899)
+            accentColor = Color(0xFFEC4899),
+            caloriesBurned = 1200
         )
     )
 }
@@ -378,6 +381,8 @@ private fun generateSampleWeeklyRoutines(): List<WeeklyRoutineData> {
             isActive = true,
             daysPerWeek = 5,
             totalWorkouts = 5,
+            difficulty = 3.5f,
+            quality = 95f,
             workouts = listOf(
                 WeeklyRoutineWorkout("1", "L", "Pecho y Bíceps", "Press Banca • Curl Barra • Aperturas"),
                 WeeklyRoutineWorkout("2", "M", "Espalda y Tríceps", "Dominadas • Fondos • Remo con Barra"),
@@ -393,6 +398,8 @@ private fun generateSampleWeeklyRoutines(): List<WeeklyRoutineData> {
             isActive = false,
             daysPerWeek = 6,
             totalWorkouts = 6,
+            difficulty = 4.0f,
+            quality = 88f,
             workouts = listOf(
                  WeeklyRoutineWorkout("1", "L", "Full Body A", "Sentadilla • Press Banca • Remo Pendlay"),
                  WeeklyRoutineWorkout("2", "M", "HIIT & Core", "Sprints • Burpees • Plancha Abdominal"),
@@ -406,6 +413,8 @@ private fun generateSampleWeeklyRoutines(): List<WeeklyRoutineData> {
             isActive = false,
             daysPerWeek = 3,
             totalWorkouts = 3,
+            difficulty = 2.5f,
+            quality = 90f,
             workouts = listOf(
                 WeeklyRoutineWorkout("1", "L", "Sesión A", "Sentadilla 5x5 • Banca 5x5 • Remo 5x5"),
                 WeeklyRoutineWorkout("2", "X", "Sesión B", "Sentadilla 5x5 • Militar 5x5 • Peso Muerto 1x5"),

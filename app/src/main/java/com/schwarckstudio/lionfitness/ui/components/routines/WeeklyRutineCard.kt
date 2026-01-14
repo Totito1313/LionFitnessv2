@@ -42,7 +42,9 @@ data class WeeklyRoutineData(
     val isActive: Boolean,
     val workouts: List<WeeklyRoutineWorkout>,
     val daysPerWeek: Int,
-    val totalWorkouts: Int
+    val totalWorkouts: Int,
+    val difficulty: Float, // New field for difficulty star/score
+    val quality: Float // New field for composition quality
 )
 
 data class WeeklyRoutineWorkout(
@@ -186,22 +188,46 @@ fun WeeklyRutineCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Days per week
+                // Days per week & Stats
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
-                    Icon(
-                        imageVector = SamsungIcons.Calendar,
-                        contentDescription = null,
-                        tint = subTextColor,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "${data.daysPerWeek} días/sem",
-                        style = LionTypography.bodyMedium,
-                        color = subTextColor
-                    )
+                    // Weekly Frequency
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.Calendar,
+                            contentDescription = null,
+                            tint = subTextColor,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "${data.daysPerWeek}/7 días",
+                            style = LionTypography.bodyMedium,
+                            color = subTextColor
+                        )
+                    }
+
+                    // Difficulty Star (Visual Aid)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.Star, // Assuming Star icon exists in SamsungIcons or use Default
+                            contentDescription = null,
+                            tint = LionTheme.colors.AccentOrange,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = String.format("%.1f", data.difficulty),
+                            style = LionTypography.bodyMedium,
+                            color = subTextColor
+                        )
+                    }
                 }
 
                 // Actions
@@ -343,6 +369,8 @@ private fun PreviewWeeklyRoutineCardActive() {
             isActive = true,
             daysPerWeek = 5,
             totalWorkouts = 5,
+            difficulty = 3.5f,
+            quality = 95f,
             workouts = listOf(
                 WeeklyRoutineWorkout("1", "L", "Pecho y Bíceps", "Press Banca • Curl Barra • Aperturas"),
                 WeeklyRoutineWorkout("2", "M", "Espalda y Tríceps", "Dominadas • Fondos • Remo con Barra"),
@@ -370,6 +398,8 @@ private fun PreviewWeeklyRoutineCardInactive() {
             isActive = false,
             daysPerWeek = 6,
             totalWorkouts = 6,
+            difficulty = 4.2f,
+            quality = 92f,
             workouts = listOf(
                 WeeklyRoutineWorkout("1", "L", "Full Body A", "Sentadilla • Press Banca • Remo Pendlay"),
                 WeeklyRoutineWorkout("2", "M", "HIIT & Core", "Sprints • Burpees • Plancha Abdominal"),
