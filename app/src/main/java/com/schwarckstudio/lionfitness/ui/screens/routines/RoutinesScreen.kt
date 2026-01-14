@@ -52,6 +52,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.zIndex
+import androidx.compose.runtime.collectAsState
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.schwarckstudio.lionfitness.ui.screens.routines.RoutinesViewModel
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
@@ -70,14 +73,17 @@ fun RoutinesScreen(
     onCreateWeeklyRoutine: () -> Unit = {},
     onCreateProgram: () -> Unit = {},
     onCreateAiRoutine: () -> Unit = {},
+    viewModel: RoutinesViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
     val tabs = listOf("Individuales", "Semanales", "Programas")
     
-    // Sample data
-    val sampleRoutines = remember { generateSampleRoutines() }
-    val samplePrograms = remember { generateSamplePrograms() }
-    val sampleWeeklyRoutines = remember { generateSampleWeeklyRoutines() }
+    val uiState by viewModel.uiState.collectAsState()
+    
+    // Sample data replaced by uiState
+    val routines = uiState.routines
+    val programs = uiState.programs
+    val weeklyRoutines = uiState.weeklyRoutines
 
     val hazeState = remember { HazeState() }
     
@@ -107,17 +113,17 @@ fun RoutinesScreen(
 
             when (selectedTab) {
                 0 -> RoutinesTab(
-                    routines = sampleRoutines,
+                    routines = routines,
                     onRoutineClick = onNavigateToRoutine,
                     onCreateRoutine = onCreateRoutine
                 )
                 1 -> WeeklyRoutinesTab(
-                    routines = sampleWeeklyRoutines,
+                    routines = weeklyRoutines,
                     onWeeklyRoutineClick = {},
                     onCreateWeeklyRoutine = onCreateWeeklyRoutine
                 )
                 2 -> ProgramsTab(
-                    programs = samplePrograms,
+                    programs = programs,
                     onProgramClick = onNavigateToRoutine
                 )
             }
@@ -291,137 +297,6 @@ private fun ProgramsTab(
             }
         }
     }
-}
-
-private fun generateSampleRoutines(): List<Routine> {
-    return listOf(
-        Routine(
-            id = "1",
-            name = "Push Day",
-            description = "Pecho, hombros y tríceps",
-            exercisesCount = 6,
-            estimatedMinutes = 55,
-            accentColor = Color(0xFF6366F1),
-            isActive = true,
-            imageUrl = ""
-        ),
-        Routine(
-            id = "2",
-            name = "Pull Day",
-            description = "Espalda y bíceps",
-            exercisesCount = 6,
-            estimatedMinutes = 50,
-            accentColor = Color(0xFFEC4899),
-            imageUrl = ""
-        ),
-        Routine(
-            id = "3",
-            name = "Leg Day",
-            description = "Cuádriceps, isquios y glúteos",
-            exercisesCount = 7,
-            estimatedMinutes = 60,
-            accentColor = Color(0xFF10B981),
-            imageUrl = ""
-        ),
-        Routine(
-            id = "4",
-            name = "Full Body",
-            description = "Entrenamiento de cuerpo completo",
-            exercisesCount = 8,
-            estimatedMinutes = 45,
-            accentColor = Color(0xFFF59E0B),
-            imageUrl = ""
-        )
-    )
-}
-
-private fun generateSamplePrograms(): List<ProgramCardData> {
-    return listOf(
-        ProgramCardData(
-            id = "p1",
-            name = "Hypertrophy Max",
-            description = "Programa avanzado de hipertrofia muscular con periodización",
-            weeksDuration = 12,
-            daysPerWeek = 5,
-            level = "Avanzado",
-            accentColor = Color(0xFF6366F1),
-            progress = 0.35f,
-            isActive = true,
-            caloriesBurned = 2400
-        ),
-        ProgramCardData(
-            id = "p2",
-            name = "Fuerza Funcional",
-            description = "Mejora tu rendimiento atlético general",
-            weeksDuration = 8,
-            daysPerWeek = 4,
-            level = "Intermedio",
-            accentColor = Color(0xFF10B981),
-            caloriesBurned = 1800
-        ),
-        ProgramCardData(
-            id = "p3",
-            name = "Principiante Total",
-            description = "Tu primer programa de entrenamiento con progresión guiada",
-            weeksDuration = 6,
-            daysPerWeek = 3,
-            level = "Principiante",
-            accentColor = Color(0xFFEC4899),
-            caloriesBurned = 1200
-        )
-    )
-}
-
-private fun generateSampleWeeklyRoutines(): List<WeeklyRoutineData> {
-    return listOf(
-        WeeklyRoutineData(
-            id = "w1",
-            title = "Mi Rutina de Volumen",
-            tag = "EN USO",
-            isActive = true,
-            daysPerWeek = 5,
-            totalWorkouts = 5,
-            difficulty = 3.5f,
-            quality = 95f,
-            workouts = listOf(
-                WeeklyRoutineWorkout("1", "L", "Pecho y Bíceps", "Press Banca • Curl Barra • Aperturas"),
-                WeeklyRoutineWorkout("2", "M", "Espalda y Tríceps", "Dominadas • Fondos • Remo con Barra"),
-                WeeklyRoutineWorkout("3", "X", "Pierna Completa", "Sentadilla Libre • Peso Muerto Rumano • Prensa"),
-                WeeklyRoutineWorkout("4", "J", "Hombro y Trapecio", "Press Militar • Elevaciones Laterales • Encogimientos"),
-                WeeklyRoutineWorkout("5", "V", "Brazo Completo", "Curl Martillo • Press Francés • Fondos")
-            )
-        ),
-        WeeklyRoutineData(
-            id = "w2",
-            title = "Definición Verano",
-            tag = "Hace 3 meses",
-            isActive = false,
-            daysPerWeek = 6,
-            totalWorkouts = 6,
-            difficulty = 4.0f,
-            quality = 88f,
-            workouts = listOf(
-                 WeeklyRoutineWorkout("1", "L", "Full Body A", "Sentadilla • Press Banca • Remo Pendlay"),
-                 WeeklyRoutineWorkout("2", "M", "HIIT & Core", "Sprints • Burpees • Plancha Abdominal"),
-                 WeeklyRoutineWorkout("3", "X", "Full Body B", "Peso Muerto • Press Militar • Dominadas")
-            )
-        ),
-        WeeklyRoutineData(
-            id = "w3",
-            title = "Fuerza 5x5",
-            tag = "Ayer",
-            isActive = false,
-            daysPerWeek = 3,
-            totalWorkouts = 3,
-            difficulty = 2.5f,
-            quality = 90f,
-            workouts = listOf(
-                WeeklyRoutineWorkout("1", "L", "Sesión A", "Sentadilla 5x5 • Banca 5x5 • Remo 5x5"),
-                WeeklyRoutineWorkout("2", "X", "Sesión B", "Sentadilla 5x5 • Militar 5x5 • Peso Muerto 1x5"),
-                WeeklyRoutineWorkout("3", "V", "Sesión A", "Sentadilla 5x5 • Banca 5x5 • Remo 5x5")
-            )
-        )
-    )
 }
 
 @Preview(showBackground = true, heightDp = 900)

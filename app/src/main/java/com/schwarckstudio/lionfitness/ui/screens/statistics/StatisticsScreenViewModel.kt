@@ -18,13 +18,11 @@ enum class StatisticsSection {
     WEEKLY_BALANCE,
     BEST_RECORDS,
     CONSISTENCY,
-    VOLUME_CHART,
-    LOAD_PROGRESS,
+    // VOLUME_CHART, LOAD_PROGRESS, ACHIEVEMENTS removed
     CALORIES_METRIC,
     BPM_METRIC,
     DISTANCE_METRIC,
-    SETS_METRIC,
-    ACHIEVEMENTS
+    SETS_METRIC
 }
 
 data class StatisticsUiState(
@@ -34,13 +32,11 @@ data class StatisticsUiState(
         StatisticsSection.WEEKLY_BALANCE,
         StatisticsSection.BEST_RECORDS,
         StatisticsSection.CONSISTENCY,
-        StatisticsSection.VOLUME_CHART,
-        StatisticsSection.LOAD_PROGRESS,
+        // Removed sections
         StatisticsSection.CALORIES_METRIC,
         StatisticsSection.BPM_METRIC,
         StatisticsSection.DISTANCE_METRIC,
-        StatisticsSection.SETS_METRIC,
-        StatisticsSection.ACHIEVEMENTS
+        StatisticsSection.SETS_METRIC
     ),
     val isEditMode: Boolean = false,
     val hasUnsavedChanges: Boolean = false

@@ -711,7 +711,8 @@ fun GlassButton(
                 )
                 .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
                 .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), CircleShape)
-                .bounceClick(onClick = onClick),
+                .clip(CircleShape) // 1. Clip FIRST
+                .bounceClick(onClick = onClick), // 2. Click SECOND (will respect clip)
             contentAlignment = Alignment.Center
         ) {
             content()

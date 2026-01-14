@@ -4,14 +4,16 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.schwarckstudio.lionfitness.data.local.converters.ComplexTypeConverters
+import com.schwarckstudio.lionfitness.data.local.converters.EnumTypeConverters
 import com.schwarckstudio.lionfitness.data.local.converters.StringListConverter
+import com.schwarckstudio.lionfitness.data.model.Difficulty
 
 @Entity(tableName = "programs")
-@TypeConverters(StringListConverter::class, ComplexTypeConverters::class)
+@TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class) // Added EnumTypeConverters
 data class ProgramEntity(
     @PrimaryKey val id: String,
     val name: String,
-    val weeklyRoutineIds: List<String>,
+    // val weeklyRoutineIds: List<String>, -> Removed (Use ProgramWeeklyRoutineCrossRef)
     val executionCount: Int,
     val isActive: Boolean,
     val isAiCreated: Boolean,
@@ -23,11 +25,11 @@ data class ProgramEntity(
     val lastPerformed: Long?,
     val startDate: Long,
     val endDate: Long,
-    val difficulty: Float,
+    val difficulty: Difficulty, // Float -> Difficulty Enum
     val recordsInProgram: List<String>,
     val weightVolume: Double,
     val setVolume: Int,
     val weeklyCalories: Map<String, Int>,
-    val programBpm: Map<String, Int>,
-    val ghostData: String // JSON
+    val programBpm: Map<String, Int>
+    // val ghostData: String -> Removed (Use ProgramGhostDataEntity)
 )

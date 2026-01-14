@@ -31,6 +31,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import androidx.compose.ui.graphics.drawscope.scale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeChild
+import com.schwarckstudio.lionfitness.ui.components.navigation.advancedShadow
 
 /**
  * Contextual Navigation Bar (Figma Design)
@@ -69,11 +70,12 @@ fun ContextualNavBar(
             .height(containerHeight)
             .width(totalWidth)
 
-            .shadow(
-                elevation = 6.dp,
-                shape = containerShape,
-                spotColor = LionTheme.colors.ShadowColor,
-                ambientColor = LionTheme.colors.ShadowColor
+            .advancedShadow(
+                color = LionTheme.colors.ShadowColor,
+                alpha = 0.25f,
+                cornersRadius = containerHeight / 2,
+                shadowBlurRadius = 15.dp,
+                offsetY = 4.dp
             )
             .clip(containerShape)
             .clip(containerShape)

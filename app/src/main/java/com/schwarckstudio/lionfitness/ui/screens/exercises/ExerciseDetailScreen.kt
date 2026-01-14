@@ -1,79 +1,232 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
-import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.ui.components.exercises.*
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailScreen(
-    navController: Nothing? = null, // Deprecated, kept for calling compatibility/reference, unused.
+    navController: Nothing? = null,
     exerciseId: String,
     viewModel: ExerciseDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
     val exercise by viewModel.exercise.collectAsState()
+    
+    LaunchedEffect(exerciseId) {
+        viewModel.setExerciseId(exerciseId)
+    }
+    
+    // Tab State
+    var selectedTab by remember { mutableIntStateOf(0) }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(exercise?.name ?: "Detalles") },
-                navigationIcon = {
-                    IconButton(onClick = { navigator.back() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
+        containerColor = LionTheme.colors.Background,
+        // TopBar is handled by NavHost, but we might want to ensure it's configured.
+        // For now, we assume NavHost sets the Standard/Detail variant.
     ) { paddingValues ->
         exercise?.let { ex ->
             Column(
                 modifier = Modifier
+                    .fillMaxSize()
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
-                    .fillMaxSize()
+                    .padding(horizontal = 16.dp), // Global horizontal padding
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                if (!ex.gifUrl.isNullOrEmpty()) {
-                    AsyncImage(
-                        model = ex.gifUrl,
-                        contentDescription = ex.name,
+                Spacer(modifier = Modifier.height(70.dp)) // Safe area for TopBar
+
+                // 1. Media Header (Image/GIF)
+                ExerciseMediaHeader(
+                    imageUrl = ex.gifUrl,
+                    contentDescription = ex.name
+                )
+                
+                // Exercise Name
+                Text(
+                    text = ex.name,
+                    style = LionTypography.displaySmall, // Bold and prominent
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
+
+                val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 }) // Explicit initial page to clear cache
+                
+                LaunchedEffect(selectedTab) {
+                    pagerState.animateScrollToPage(selectedTab)
+                }
+                LaunchedEffect(pagerState.currentPage, pagerState.isScrollInProgress) {
+                    if (!pagerState.isScrollInProgress) {
+                        selectedTab = pagerState.currentPage
+                    }
+                }
+
+                // 2. Tabs (Info / Registro)
+                ExerciseTabs(
+                    selectedTabIndex = pagerState.currentPage, // Use pager state for UI feedback immediately
+                    onTabSelected = { index ->
+                        selectedTab = index // Trigger LaunchedEffect to scroll
+                    }
+                )
+
+                // 3. Tab Content (Swipeable)
+                HorizontalPager(
+                    state = pagerState,
+                    pageSpacing = 16.dp, // Add spacing between pages
+                    verticalAlignment = Alignment.Top, // Ensure content aligns to top
+                    modifier = Modifier.fillMaxWidth() // Allow Pager to size height dynamically based on content (wrapped in Column verticalScroll)
+                ) { pageIndex ->
+                    // Wrap content in a Box/Column to ensure it has height
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(250.dp),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = "Target: ${ex.target}", style = MaterialTheme.typography.bodyLarge)
-                    Text(text = "Body Part: ${ex.bodyPart}", style = MaterialTheme.typography.bodyLarge)
-                    Text(text = "Equipment: ${ex.equipment}", style = MaterialTheme.typography.bodyLarge)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = "Instructions:", style = MaterialTheme.typography.titleMedium)
-                    ex.instructions.forEachIndexed { index, instruction ->
-                        Text(
-                            text = "${index + 1}. $instruction",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        )
+                            .padding(top = 16.dp) // Add padding here since we removed parent spacing for Pager
+                    ) {
+                        when (pageIndex) {
+                            0 -> { // Información Tab
+                                // Stats Cards Row
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    ExerciseStatCard(
+                                        modifier = Modifier.weight(1f),
+                                        label = "Dificultad",
+                                        value = "Media" // Dynamic data pending
+                                    )
+                                    ExerciseStatCard(
+                                        modifier = Modifier.weight(1f),
+                                        label = "Equipo",
+                                        value = ex.equipment.capitalize()
+                                    )
+                                }
+                                
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    ExerciseStatCard(
+                                        modifier = Modifier.weight(1f),
+                                        label = "Grupo Muscular",
+                                        value = ex.target.capitalize()
+                                    )
+                                    ExerciseStatCard(
+                                        modifier = Modifier.weight(1f),
+                                        label = "Secundarios",
+                                        value = if (ex.secondaryMuscles.isNotEmpty()) ex.secondaryMuscles.first().capitalize() else "-"
+                                    )
+                                }
+                                
+                                // Instructions Section
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                                        .padding(24.dp)
+                                ) {
+                                    Text(
+                                        text = "Instrucciones",
+                                        style = LionTypography.titleLarge,
+                                        color = Color.Black
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    
+                                    ex.instructions.forEachIndexed { index, instruction ->
+                                        ExerciseInstructionItem(
+                                            stepNumber = index + 1,
+                                            instruction = instruction
+                                        )
+
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(30.dp)) // Bottom padding
+                            }
+                            1 -> { // Registro Tab
+                                // Summary Stats Row
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    ExerciseSummaryStat(
+                                        modifier = Modifier.weight(1f),
+                                        icon = SamsungIcons.WeightScale,
+                                        iconTint = Color(0xFFFBC02D),
+                                        iconBg = Color(0xFFFFF9C4),
+                                        value = "32 kg",
+                                        label = "1RM Est."
+                                    )
+                                    ExerciseSummaryStat(
+                                        modifier = Modifier.weight(1f),
+                                        icon = SamsungIcons.TimeOutline,
+                                        iconTint = Color(0xFF42A5F5),
+                                        iconBg = Color(0xFFE3F2FD),
+                                        value = "142",
+                                        label = "Series Tot."
+                                    )
+                                    ExerciseSummaryStat(
+                                        modifier = Modifier.weight(1f),
+                                        icon = SamsungIcons.EnergyScore,
+                                        iconTint = Color(0xFF66BB6A), // Using Green for vol
+                                        iconBg = Color(0xFFE8F5E9),
+                                        value = "1,200 kg",
+                                        label = "Vol. Max"
+                                    )
+                                }
+                                
+                                // Progress Chart
+                                ExerciseProgressChart()
+                                
+                                // History List
+                                Text(
+                                    text = "Historial Reciente",
+                                    style = LionTypography.bodyLarge,
+                                    color = LionTheme.colors.TextPrimary,
+                                    modifier = Modifier.padding(start = 8.dp, top = 8.dp)
+                                )
+                                
+                                // Mock History Items
+                                ExerciseHistoryItem("05 Feb", "4 Series x 7 Reps", "35 kg")
+                                ExerciseHistoryItem("02 Feb", "4 Series x 6 Reps", "35 kg")
+                                ExerciseHistoryItem("26 Ene", "3 Series x 10 Reps", "30 kg")
+                                ExerciseHistoryItem("22 Ene", "3 Series x 8 Reps", "30 kg")
+                                
+                                Spacer(modifier = Modifier.height(30.dp)) // Bottom padding
+                            }
+                        }
                     }
                 }
             }
         } ?: Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = LionTheme.colors.Primary)
         }
     }
+}
+
+// Helper extension for simple capitalization if needed
+private fun String.capitalize(): String {
+    return this.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 }

@@ -27,5 +27,11 @@ abstract class RepositoryModule {
     abstract fun bindStatisticsScreenRepository(
         statisticsScreenRepositoryImpl: StatisticsScreenRepositoryImpl
     ): StatisticsScreenRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRoutinesRepository(
+        routinesRepositoryImpl: com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
+    ): com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 }
 

@@ -160,26 +160,37 @@ fun ProgramCard(
                     }
                 }
 
-                )
-
-                // Calories Burned (Visual Aid)
-                if (program.caloriesBurned > 0) {
-                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
-                    ) {
-                        Icon(
-                            imageVector = SamsungIcons.EnergyScore, 
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.9f),
-                            modifier = Modifier.size(14.dp)
-                        )
-                         Text(
-                            text = "~${program.caloriesBurned} kcal/sem",
-                            style = LionTypography.labelMedium,
-                            color = Color.White.copy(alpha = 0.9f)
-                        )
+                // Right Side Stats: Calories & Days
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                ) {
+                    // Calories Burned
+                    if (program.caloriesBurned > 0) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        ) {
+                            Icon(
+                                imageVector = SamsungIcons.EnergyScore,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = 0.9f),
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = "~${program.caloriesBurned}",
+                                style = LionTypography.labelMedium,
+                                color = Color.White.copy(alpha = 0.9f)
+                            )
+                        }
                     }
+
+                    // Days per week
+                    Text(
+                        text = "${program.daysPerWeek} días/sem",
+                        style = LionTypography.labelMedium,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
                 }
             }
 

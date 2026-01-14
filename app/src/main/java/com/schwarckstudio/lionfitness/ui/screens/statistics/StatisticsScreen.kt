@@ -47,16 +47,7 @@ fun StatisticsScreen(
     val hapticFeedback = LocalHapticFeedback.current
     val uiState by viewModel.uiState.collectAsState()
     
-    // Sample data
-    val volumeData = remember {
-        listOf(
-            VolumeDataPoint("Pecho", 12500f, Color.Black),
-            VolumeDataPoint("Espalda", 14500f, Color(0xFF48484A)),
-            VolumeDataPoint("Piernas", 16800f, Color(0xFF636366)),
-            VolumeDataPoint("Hombros", 9200f, Color(0xFF8E8E93)),
-            VolumeDataPoint("Brazos", 7500f, Color(0xFFAEAEB2))
-        )
-    }
+
 
     val recordsList = remember {
         listOf(
@@ -67,34 +58,8 @@ fun StatisticsScreen(
         )
     }
 
-    val achievementsList = remember {
-        listOf(
-            AchievementData(
-                "Calorías Totales",
-                "1,240 kcal quemadas",
-                0.85f,
-                Color(0xFFFF9500),
-                Icons.Rounded.LocalFireDepartment,
-                Color(0xFFFFF3E0)
-            ),
-            AchievementData(
-                "Tiempo Activo",
-                "4h 30m esta semana",
-                0.60f,
-                Color(0xFF2196F3),
-                SamsungIcons.Time,
-                Color(0xFFE3F2FD)
-            ),
-            AchievementData(
-                "Intensidad Media",
-                "135 bpm promedio",
-                0.92f,
-                Color(0xFF00BFA5),
-                Icons.Rounded.MonitorHeart,
-                Color(0xFFE0F2F1)
-            )
-        )
-    }
+    // Achievements list removed
+
     
     // Configure TopBar dynamically based on edit mode
     val topBarState = LocalTopBarState.current
@@ -154,13 +119,11 @@ fun StatisticsScreen(
                             StatisticsSection.WEEKLY_BALANCE -> 2
                             StatisticsSection.BEST_RECORDS -> 2
                             StatisticsSection.CONSISTENCY -> 2
-                            StatisticsSection.VOLUME_CHART -> 2
-                            StatisticsSection.LOAD_PROGRESS -> 2
+                            // Deleted Sections
                             StatisticsSection.CALORIES_METRIC -> 1
                             StatisticsSection.BPM_METRIC -> 1
                             StatisticsSection.DISTANCE_METRIC -> 1
                             StatisticsSection.SETS_METRIC -> 1
-                            StatisticsSection.ACHIEVEMENTS -> 2
                         }
                     )
                 }
@@ -195,9 +158,7 @@ fun StatisticsScreen(
                     ) {
                         SectionContent(
                             section = section,
-                            volumeData = volumeData,
-                            recordsList = recordsList,
-                            achievementsList = achievementsList
+                            recordsList = recordsList
                         )
                     }
                 }
@@ -209,9 +170,7 @@ fun StatisticsScreen(
 @Composable
 private fun SectionContent(
     section: StatisticsSection,
-    volumeData: List<VolumeDataPoint>,
-    recordsList: List<RecordItemData>,
-    achievementsList: List<AchievementData>
+    recordsList: List<RecordItemData>
 ) {
     when (section) {
         StatisticsSection.TIME_SUMMARY -> {
@@ -246,12 +205,7 @@ private fun SectionContent(
                 targetDays = 20
             )
         }
-        StatisticsSection.VOLUME_CHART -> {
-            VolumeChartCard(data = volumeData)
-        }
-        StatisticsSection.LOAD_PROGRESS -> {
-            LoadProgressCard()
-        }
+        // Removed Chart & Load Progress
         StatisticsSection.CALORIES_METRIC -> {
             StatSummaryCard(
                 title = "Calorías",
@@ -291,9 +245,6 @@ private fun SectionContent(
                 iconColor = Color(0xFF9C27B0),
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-        StatisticsSection.ACHIEVEMENTS -> {
-            WeeklyAchievementsList(achievements = achievementsList)
         }
     }
 }

@@ -254,12 +254,12 @@ fun LionFitnessNavHost(
                          onBackClick = { navigator.back() }
                      )
                  } else if (currentScreen is Screen.ExerciseDetail) {
-                     topBarState.update(
-                         variant = TopBarVariant.Standard,
-                         title = "Detalle de Ejercicio",
-                         isVisible = true,
-                         onBackClick = { navigator.back() }
-                     )
+                    topBarState.update(
+                        variant = TopBarVariant.Detail,
+                        title = "Detalles", // Simplified title
+                        isVisible = true,
+                        onBackClick = { navigator.back() }
+                    )
                  } else if (currentScreen is Screen.CreateCustomExercise) {
                      topBarState.update(
                          variant = TopBarVariant.Standard,

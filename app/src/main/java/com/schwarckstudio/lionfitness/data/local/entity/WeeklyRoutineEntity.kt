@@ -4,14 +4,16 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.schwarckstudio.lionfitness.data.local.converters.ComplexTypeConverters
+import com.schwarckstudio.lionfitness.data.local.converters.EnumTypeConverters
 import com.schwarckstudio.lionfitness.data.local.converters.StringListConverter
+import com.schwarckstudio.lionfitness.data.model.Difficulty
 
 @Entity(tableName = "weekly_routines")
-@TypeConverters(StringListConverter::class, ComplexTypeConverters::class)
+@TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class) // Added EnumTypeConverters
 data class WeeklyRoutineEntity(
     @PrimaryKey val id: String,
     val name: String,
-    val individualRoutineIds: List<String>, // Ordered
+    // val individualRoutineIds: List<String>, -> Removed (Use WeeklyRoutineRoutineCrossRef)
     val isProgramExecution: Boolean,
     val isIndividualExecution: Boolean,
     val isSynced: Boolean,
@@ -22,10 +24,13 @@ data class WeeklyRoutineEntity(
     val description: String?,
     val startDate: Long,
     val endDate: Long,
-    val weeklySchedule: Map<String, List<String>>, // Day -> List<RoutineID>
-    val programIds: List<String>,
+    // val weeklySchedule: Map<String, List<String>>, -> Kept for quick access/display or removed? 
+    // Plan said "remove List<String> ID references". The Map maps Day -> List<IDs>. 
+    // The Bridge Table (WeeklyRoutineRoutineCrossRef) now holds (WeeklyID, RoutineID, Day).
+    // So `weeklySchedule` Map is redundant and dangerous (SSOT). REMOVING.
+    // val programIds: List<String>, -> Removed (Use ProgramWeeklyRoutineCrossRef)
     val lastPerformed: Long?,
-    val difficulty: Float,
+    val difficulty: Difficulty, // Float -> Difficulty Enum
     val recordsInRoutine: List<String>,
     val muscleFocusStats: Map<String, Float>,
     val compositionQuality: Float,
@@ -34,6 +39,6 @@ data class WeeklyRoutineEntity(
     val setVolume: Int,
     val dailyCalories: Map<String, Int>,
     val weeklyBpm: Map<String, Int>,
-    val avgRir: Float,
-    val ghostData: String // JSON
+    val avgRir: Float
+    // val ghostData: String -> Removed (Use WeeklyRoutineGhostDataEntity)
 )

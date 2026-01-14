@@ -217,7 +217,7 @@ fun WeeklyRutineCard(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Icon(
-                            imageVector = SamsungIcons.Star, // Assuming Star icon exists in SamsungIcons or use Default
+                            imageVector = SamsungIcons.AI, // Use AI icon as requested
                             contentDescription = null,
                             tint = LionTheme.colors.AccentOrange,
                             modifier = Modifier.size(16.dp)

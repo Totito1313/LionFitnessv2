@@ -32,6 +32,49 @@ class ExercisesViewModel @Inject constructor(
 
     private val _selectedFilter = MutableStateFlow<String?>(null)
     val selectedFilter: StateFlow<String?> = _selectedFilter
+
+    // Persistence State
+    var scrollIndex: Int = 0
+    var scrollOffset: Int = 0
+    
+    // Chip Persistence
+    var chipScrollIndex: Int = 0
+    var chipScrollOffset: Int = 0
+
+    private val _isSearchActive = MutableStateFlow(false)
+    val isSearchActive: StateFlow<Boolean> = _isSearchActive
+
+    private val _showFilters = MutableStateFlow(false)
+    val showFilters: StateFlow<Boolean> = _showFilters
+
+    fun setSearchActive(active: Boolean) {
+        _isSearchActive.value = active
+    }
+
+    fun setShowFilters(show: Boolean) {
+        _showFilters.value = show
+    }
+
+    fun updateScrollState(index: Int, offset: Int) {
+        scrollIndex = index
+        scrollOffset = offset
+    }
+    
+    fun updateChipScrollState(index: Int, offset: Int) {
+        chipScrollIndex = index
+        chipScrollOffset = offset
+    }
+    
+    fun resetPersistence() {
+        scrollIndex = 0
+        scrollOffset = 0
+        chipScrollIndex = 0
+        chipScrollOffset = 0
+        _isSearchActive.value = false
+        _showFilters.value = false
+        _searchQuery.value = ""
+        _selectedFilter.value = null
+    }
     
 
 

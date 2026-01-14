@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,11 +22,17 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.components.navigation.advancedShadow
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -137,8 +145,39 @@ private fun GlobalExercisesList(
     val navigator = LocalNavigator.current
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedFilter by viewModel.selectedFilter.collectAsState()
-    var isSearchActive by remember { mutableStateOf(false) }
-    var showFilters by remember { mutableStateOf(false) }
+    
+    // Persistent State from ViewModel
+    val isSearchActive by viewModel.isSearchActive.collectAsState()
+    val showFilters by viewModel.showFilters.collectAsState()
+    
+    // Smart Persistence Cleanup
+    DisposableEffect(Unit) {
+        onDispose {
+            // We can't access navigator.currentScreen directly here easily for checking NEXT screen in onDispose in strict Compose way
+            // But we know 'onDispose' runs when this composable leaves the composition.
+            // CAUTION: Compose navigation logic usually keeps the screen in stack. 
+            // If we want to clear ONLY when leaving the logical flow, we need to know where we are going.
+            // However, the requirement is "only remember when going to Detail and back".
+            // Since we persist in ViewModel (which is scoped to Graph/Activity usually), the state stays.
+            // We need to clear if we are NOT going to detail.
+            // Ideally, we clear when `ExercisesScreen` is popped from backstack, NOT when pushed to background.
+            // But checking that is tricky without lifecycle observer.
+            // ALTERNATIVE: Clear state when entering from a "non-detail" screen? No, ViewModel is reused.
+            // SIMPLEST: Let the NavHost handle the reset or check the destination? 
+            // LETS TRY: Checking if we are navigating forward to Detail or Back.
+            // Actually, simply clearing in 'LaunchedEffect' of the ENTRY might be easier if we know where we came from.
+            // But standard pattern: We keep state active. When User hits "Back" from Exercises List (to Home), we allow it to die.
+            // ViewModel scopes normally handle this if scoped to the Screen destination. But Hilt VM is usually scoped to NavGraph.
+            // Assuming Hilt VM is scoped to the @HiltViewModel which is usually Fragment/Activity or NavGraph.
+            // If scoped to the destination, it dies automatically. If scoped to Activity, it lives.
+            // Let's assume it lives. We will implement manual reset on "Back" click in TopBar? 
+            // The user said: "reset... when I exit the exercises list screen".
+            // So onBackClick -> resetPersistence() then navigator.back().
+        }
+    }
+    
+    // Reset persistence if we navigate BACK (handled in TopBar mainly) or if we switch tabs? 
+    // The user "me salgo de la pantalla" implies leaving the screen.
     
     val language = uiState.language
     val topBarState = LocalTopBarState.current
@@ -161,168 +200,240 @@ private fun GlobalExercisesList(
             variant = TopBarVariant.Standard,
             title = if (isSelectionMode) "Agregar Ejercicio" else "Ejercicios",
             isVisible = true,
-            onBackClick = { navigator.back() },
+            // Custom Back Handler to Reset State
+            onBackClick = { 
+                viewModel.resetPersistence()
+                navigator.back() 
+            },
             
             // Search Logic
-            onSearchClick = if (!isSearchActive) { { isSearchActive = true } } else null,
+            onSearchClick = if (!isSearchActive) { { viewModel.setSearchActive(true) } } else null,
             
             // Action Logic (Filter)
             rightIcon = com.schwarckstudio.lionfitness.R.drawable.ic_samsung_filter,
-            onActionClick = { showFilters = !showFilters }
+            onActionClick = { viewModel.setShowFilters(!showFilters) }
         )
     }
 
-    // Scroll state for TopBar animation
-    val listState = rememberLazyListState()
-    LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset) {
-        val offset = if (listState.firstVisibleItemIndex > 0) 1000f else listState.firstVisibleItemScrollOffset.toFloat()
-        topBarState.scrollOffset = offset
+    // LIST State Persistence
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.scrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset
+    )
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+            .collect { (index, offset) ->
+                viewModel.updateScrollState(index, offset)
+                val scrollOffset = if (index > 0) 1000f else offset.toFloat()
+                topBarState.scrollOffset = scrollOffset
+            }
+    }
+    
+    // CHIP State Persistence
+    val chipsState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.chipScrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.chipScrollOffset
+    )
+    LaunchedEffect(chipsState) {
+        snapshotFlow { chipsState.firstVisibleItemIndex to chipsState.firstVisibleItemScrollOffset }
+            .collect { (idx, off) -> viewModel.updateChipScrollState(idx, off) }
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 120.dp, bottom = 100.dp)
-    ) {
-        // Search Bar Area
-        item {
-            AnimatedVisibility(
-                visible = isSearchActive,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = CircleShape,
-                    color = LionTheme.colors.CardBackground,
-                    shadowElevation = 4.dp
-                ) {
-                    TextField(
-                        value = searchQuery,
-                        onValueChange = viewModel::onSearchQueryChanged,
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { 
-                            Text(
-                                "Buscar ejercicio...", 
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = LionTheme.colors.TextSecondary
-                            ) 
-                        },
-                        leadingIcon = { 
-                            Icon(
-                                Icons.Default.Search, 
-                                contentDescription = null, 
-                                tint = LionTheme.colors.TextSecondary
-                            ) 
-                        },
-                        trailingIcon = {
-                            IconButton(onClick = {
-                                viewModel.onSearchQueryChanged("")
-                                isSearchActive = false
-                            }) {
-                                Icon(Icons.Default.Close, contentDescription = "Cerrar búsqueda", tint = LionTheme.colors.TextSecondary)
+    // Dynamic Content Padding for Apple-Style Expansion
+    val targetPadding = 120.dp
+    
+    val animatedPadding by animateDpAsState(
+        targetValue = targetPadding,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow), // Smooth spring
+        label = "ListPaddingAnimation"
+    )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = animatedPadding, bottom = 100.dp)
+        ) {
+            // Exercise List Header
+            item {
+                 if (!uiState.isLoading) {
+                     Text(
+                         text = if (isSearchActive || selectedFilter != null) "${uiState.exercises.size} Resultados" else if (language == "es") "Todos los ejercicios" else "All Exercises",
+                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                         color = LionTheme.colors.TextSecondary,
+                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 8.dp)
+                     )
+                 }
+            }
+            
+            if (uiState.isLoading) {
+                item {
+                    Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+            } else {
+                items(
+                    items = uiState.exercises,
+                    key = { it.id },
+                    contentType = { "exercise" }
+                ) { exercise ->
+                    ExerciseItem(
+                        exercise = exercise,
+                        isSelectionMode = isSelectionMode,
+                        onClick = { navigator.navigate(Screen.ExerciseDetail(exercise.id)) },
+                        onActionClick = {
+                            if (isSelectionMode) {
+                                navigator.back() 
+                            } else {
+                                navigator.navigate(Screen.ExerciseDetail(exercise.id))
                             }
-                        },
-                        singleLine = true,
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            cursorColor = LionTheme.colors.Primary,
-                            focusedTextColor = LionTheme.colors.TextPrimary,
-                            unfocusedTextColor = LionTheme.colors.TextPrimary
-                        )
+                        }
                     )
                 }
             }
         }
+        
+        // Floating Header Area (Search + Filters)
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 110.dp) // Offset to sit below standard header
+                .fillMaxWidth()
+                .zIndex(1f) // Ensure it floats ON TOP
+        ) {
+            // Search Bar Area
+            // Search Bar Area (Expanding Space + Fade In)
+            val searchBarHeight by animateDpAsState(
+                targetValue = if (isSearchActive) 100.dp else 0.dp, // Adjust based on actual height needed (input + padding)
+                animationSpec = tween(300)
+            )
 
-        // Filters
-        item {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(searchBarHeight)
+                        .graphicsLayer { clip = true } // Clip the space so chips slide smoothly
+                ) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = isSearchActive,
+                        enter = fadeIn(tween(300)),
+                        exit = fadeOut(tween(300))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                // Increasing vertical padding to prevent top/bottom shadow clipping
+                                .padding(horizontal = 16.dp, vertical = 24.dp)
+                                .advancedShadow(
+                                    color = LionTheme.colors.ShadowColor,
+                                    alpha = 0.2f,
+                                    cornersRadius = 50.dp,
+                                    shadowBlurRadius = 15.dp,
+                                    offsetY = 4.dp
+                                )
+                                .background(LionTheme.colors.CardBackground, CircleShape)
+                                .clip(CircleShape)
+                        ) {
+                            TextField(
+                                value = searchQuery,
+                                onValueChange = viewModel::onSearchQueryChanged,
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = { 
+                                    Text(
+                                        "Buscar ejercicio...", 
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = LionTheme.colors.TextSecondary
+                                    ) 
+                                },
+                                leadingIcon = { 
+                                    Icon(
+                                        Icons.Default.Search, 
+                                        contentDescription = null, 
+                                        tint = LionTheme.colors.TextSecondary
+                                    ) 
+                                },
+                                trailingIcon = {
+                                    IconButton(onClick = {
+                                        viewModel.onSearchQueryChanged("")
+                                        viewModel.setSearchActive(false)
+                                    }) {
+                                        Icon(Icons.Default.Close, contentDescription = "Cerrar búsqueda", tint = LionTheme.colors.TextSecondary)
+                                    }
+                                },
+                                singleLine = true,
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedIndicatorColor = Color.Transparent,
+                                    unfocusedIndicatorColor = Color.Transparent,
+                                    cursorColor = LionTheme.colors.Primary,
+                                    focusedTextColor = LionTheme.colors.TextPrimary,
+                                    unfocusedTextColor = LionTheme.colors.TextPrimary
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Filters
             AnimatedVisibility(
                 visible = showFilters,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
+                enter = fadeIn(animationSpec = tween(300)),
+                exit = fadeOut(animationSpec = tween(300)),
+                modifier = Modifier.graphicsLayer(clip = false)
             ) {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    state = chipsState, // Apply Persistent State
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.graphicsLayer(clip = false)
                 ) {
                     items(filterOptions) { (label, value) ->
                         val isSelected = selectedFilter == value
-                        val bgColor = if (isSelected) LionTheme.colors.Primary else LionTheme.colors.CardBackground
-                        val contentColor = if (isSelected) LionTheme.colors.OnPrimary else LionTheme.colors.TextSecondary
+                        
+                        val bgColor by animateColorAsState(
+                            targetValue = if (isSelected) LionTheme.colors.Primary else LionTheme.colors.CardBackground, 
+                            animationSpec = tween(durationMillis = 300),
+                            label = "chipBg"
+                        )
+                        val contentColor by animateColorAsState(
+                            targetValue = if (isSelected) LionTheme.colors.OnPrimary else LionTheme.colors.TextSecondary, 
+                            animationSpec = tween(durationMillis = 300),
+                            label = "chipContent"
+                        )
+                        
+                        val shadowBlur = if (isSelected) 15.dp else 8.dp
+                        val shadowAlpha = if (isSelected) 0.25f else 0.15f
 
-                        Surface(
+                        Box(
                             modifier = Modifier
+                                .advancedShadow(
+                                    color = LionTheme.colors.ShadowColor,
+                                    alpha = shadowAlpha,
+                                    cornersRadius = 50.dp,
+                                    shadowBlurRadius = shadowBlur,
+                                    offsetY = 4.dp
+                                )
+                                .background(bgColor, CircleShape)
                                 .clip(CircleShape)
                                 .clickable {
                                     val newValue = if (isSelected) null else value
                                     viewModel.onFilterSelected(newValue)
-                                },
-                            shape = CircleShape,
-                            color = bgColor,
-                            shadowElevation = if (isSelected) 4.dp else 2.dp
+                                }
+                                .padding(horizontal = 24.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                contentAlignment = Alignment.Center, 
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
-                            ) {
-                                Text(
-                                    text = label, 
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), 
-                                    color = contentColor
-                                )
-                            }
+                            Text(
+                                text = label, 
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), 
+                                color = contentColor
+                            )
                         }
                     }
                 }
-            }
-        }
-
-        // Exercise List Header
-        item {
-             if (!uiState.isLoading) {
-                 Text(
-                     text = if (isSearchActive || selectedFilter != null) "${uiState.exercises.size} Resultados" else if (language == "es") "Todos los ejercicios" else "All Exercises",
-                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                     color = LionTheme.colors.TextSecondary,
-                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 8.dp)
-                 )
-             }
-        }
-        
-        if (uiState.isLoading) {
-            item {
-                Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
-        } else {
-            items(
-                items = uiState.exercises,
-                key = { it.id }
-            ) { exercise ->
-                ExerciseItem(
-                    exercise = exercise,
-                    isSelectionMode = isSelectionMode,
-                    onClick = { navigator.navigate(Screen.ExerciseDetail(exercise.id)) },
-                    onActionClick = {
-                        if (isSelectionMode) {
-                            // handle result, maybe generic shared state or callback
-                            // For now we don't have previousBackStackEntry in manual navigator easily.
-                            // We can use a shared ViewModel or a callback.
-                            // Assuming we fix selection mode later or use a callback passed to ExercisesScreen.
-                            // Since isSelectionMode=true usage isn't in main nav host yet, we skip complex result handling for now.
-                            navigator.back() 
-                        } else {
-                            navigator.navigate(Screen.ExerciseDetail(exercise.id))
-                        }
-                    }
-                )
             }
         }
     }
