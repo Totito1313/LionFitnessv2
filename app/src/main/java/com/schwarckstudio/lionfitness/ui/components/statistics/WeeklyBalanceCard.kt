@@ -305,7 +305,7 @@ private fun RadarTabContent(
             }
         }
         
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         
         // Radar Chart
         RadarChart(
@@ -537,6 +537,12 @@ private fun GoalsTabContent(
             unit = "kg",
             improvement = "+10kg"
         )
+        PRRecordCard(
+            exercise = "Sqaut",
+            weight = "140",
+            unit = "kg",
+            improvement = "+10kg"
+        )
     }
 }
 
@@ -559,7 +565,7 @@ private fun GoalProgressCard(
                 shape = RoundedCornerShape(20.dp),
                 spotColor = LionTheme.colors.ShadowColorLight
             )
-            .background(LionTheme.colors.CardBackground, RoundedCornerShape(20.dp))
+            .background(LionTheme.colors.Background, RoundedCornerShape(20.dp))
             .padding(16.dp)
     ) {
         Column {
@@ -643,7 +649,7 @@ private fun PRRecordCard(
                 shape = RoundedCornerShape(20.dp),
                 spotColor = LionTheme.colors.ShadowColorLight
             )
-            .background(LionTheme.colors.CardBackground, RoundedCornerShape(20.dp))
+            .background(LionTheme.colors.Background, RoundedCornerShape(20.dp))
             .padding(16.dp)
     ) {
         Row(
@@ -783,7 +789,7 @@ private fun AIInsightCard(
                 brush = gradientBrush,
                 shape = RoundedCornerShape(20.dp)
             )
-            .background(LionTheme.colors.CardBackground)
+            .background(LionTheme.colors.Background)
             .padding(16.dp)
     ) {
         Column {
@@ -875,7 +881,7 @@ private fun WeeklyGoalRow(
                 shape = RoundedCornerShape(20.dp),
                 spotColor = LionTheme.colors.ShadowColorLight
             )
-            .background(LionTheme.colors.CardBackground, RoundedCornerShape(20.dp))
+            .background(LionTheme.colors.Background, RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(16.dp)
     ) {
@@ -933,6 +939,26 @@ private fun PreviewWeeklyBalanceCard() {
     LionFitnessTheme {
         Box(modifier = Modifier.padding(16.dp)) {
             WeeklyBalanceCard()
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun GoalsTabContentPreview() {
+    LionFitnessTheme {
+        Box(modifier = Modifier.padding(16.dp)) {
+            GoalsTabContent()
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AITipsTabContentPreview() {
+    LionFitnessTheme {
+        Box(modifier = Modifier.padding(16.dp)) {
+            AITipsTabContent()
         }
     }
 }
