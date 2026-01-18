@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LionFitness</string>
+    
+    <!-- ========== COMMON ========== -->
+    <string name="common_save">Save</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_share">Share</string>
+    <string name="common_favorites">Favorites</string>
+    <string name="common_copy">Copy</string>
+    <string name="common_add">Add</string>
+    <string name="common_error">Error</string>
+    <string name="common_loading">Loading...</string>
+    <string name="common_selected">Selected</string>
+    <string name="common_view_details">View details</string>
+    <string name="common_search">Search</string>
+    <string name="common_filter">Filter</string>
+    <string name="common_close">Close</string>
+    <string name="common_back">Back</string>
+    <string name="common_next">Next</string>
+    <string name="common_done">Done</string>
+    <string name="common_skip">Skip</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_more">More</string>
+    <string name="common_less">Less</string>
+    <string name="common_yes">Yes</string>
+    <string name="common_no">No</string>
+    <string name="common_ok">OK</string>
+    <string name="common_create">Create</string>
+    <string name="common_continue">Continue</string>
+    <string name="common_sets">sets</string>
+    <string name="common_reps">Reps</string>
+    
+    <!-- ========== NAVIGATION ========== -->
+    <string name="nav_home">Home</string>
+    <string name="nav_routines">Routines</string>
+    <string name="nav_community">Community</string>
+    <string name="nav_body">Body</string>
+    <string name="nav_exercises">Exercises</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_workouts">Workouts</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_news">News</string>
+    
+    <!-- ========== DIFFICULTY (Enum) ========== -->
+    <string name="difficulty_beginner">Beginner</string>
+    <string name="difficulty_intermediate">Intermediate</string>
+    <string name="difficulty_advanced">Advanced</string>
+    
+    <!-- ========== MUSCLE GROUPS (Enum) ========== -->
+    <string name="muscle_chest">Chest</string>
+    <string name="muscle_back">Back</string>
+    <string name="muscle_legs">Legs</string>
+    <string name="muscle_shoulders">Shoulders</string>
+    <string name="muscle_biceps">Biceps</string>
+    <string name="muscle_triceps">Triceps</string>
+    <string name="muscle_abs">Abs</string>
+    <string name="muscle_cardio">Cardio</string>
+    <string name="muscle_full_body">Full Body</string>
+    <string name="muscle_other">Other</string>
+    
+    <!-- ========== PHASE FOCUS (Enum) ========== -->
+    <string name="phase_focus_adaptacion">Adaptation</string>
+    <string name="phase_focus_hipertrofia">Hypertrophy</string>
+    <string name="phase_focus_fuerza">Strength</string>
+    <string name="phase_focus_potencia">Power</string>
+    <string name="phase_focus_resistencia">Endurance</string>
+    <string name="phase_focus_definicion">Definition</string>
+    <string name="phase_focus_volumen">Volume</string>
+    <string name="phase_focus_recomposicion">Recomposition</string>
+    <string name="phase_focus_funcional">Functional</string>
+    <string name="phase_focus_descarga">Deload / Recovery</string>
+    
+    <!-- ========== PROGRAM SCREEN ========== -->
+    <string name="program_detail_title">Program Details</string>
+    <string name="program_phases_tab">Phases</string>
+    <string name="program_progress_tab">Progress</string>
+    <string name="program_difficulty_label">Difficulty</string>
+    <string name="program_duration_label">Duration</string>
+    <string name="program_phases_label">Phases</string>
+    <string name="program_weeks_suffix">Wks</string>
+    <string name="program_phases_section">Program Phases</string>
+    <string name="program_weekly_routines_section">Weekly Routines</string>
+    <string name="program_no_phases">No phases configured in this program</string>
+    <string name="program_progress_section">Program Progress</string>
+    <string name="program_progress_coming_soon">Progress tracking coming soon...</string>
+    <string name="program_continue_button">Continue Program</string>
+    <string name="program_start_button">Start Program</string>
+    <string name="program_week_single">Week %d</string>
+    <string name="program_weeks_range">Weeks %1$d-%2$d</string>
+    
+    <!-- ========== ROUTINE SCREEN ========== -->
+    <string name="routine_detail_title">Routine Details</string>
+    <string name="routine_exercises_tab">Exercises</string>
+    <string name="routine_history_tab">History</string>
+    <string name="routine_duration_label">Duration</string>
+    <string name="routine_level_label">Level</string>
+    <string name="routine_exercises_label">Exercises</string>
+    <string name="routine_exercises_section">Exercises (%d)</string>
+    <string name="routine_no_exercises">No exercises in this routine</string>
+    <string name="routine_history_section">Execution History</string>
+    <string name="routine_no_history">No history available</string>
+    <string name="routine_start_workout">Start Workout</string>
+    <string name="routine_series_format">%d sets</string>
+    <string name="routine_reps_format">%s Reps</string>
+    <string name="routine_minutes_format">%d min</string>
+    
+    <!-- ========== WEEKLY ROUTINE SCREEN ========== -->
+    <string name="weekly_routine_detail_title">Weekly Routine Details</string>
+    <string name="weekly_routine_calendar_tab">Calendar</string>
+    <string name="weekly_routine_stats_tab">Statistics</string>
+    <string name="weekly_routine_days_label">Days</string>
+    <string name="weekly_routine_executions_label">Executions</string>
+    <string name="weekly_routine_calendar_section">Weekly Calendar</string>
+    <string name="weekly_routine_stats_section">Weekly Statistics</string>
+    <string name="weekly_routine_stats_coming_soon">Statistics coming soon...</string>
+    <string name="weekly_routine_continue_button">Continue Week</string>
+    <string name="weekly_routine_activate_button">Activate Weekly Routine</string>
+    <string name="weekly_routine_rest_day">Rest</string>
+    <string name="weekly_routine_days_format">%1$d/%2$d</string>
+    
+    <!-- ========== DAYS OF THE WEEK ========== -->
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+    <string name="day_mon_short">MON</string>
+    <string name="day_tue_short">TUE</string>
+    <string name="day_wed_short">WED</string>
+    <string name="day_thu_short">THU</string>
+    <string name="day_fri_short">FRI</string>
+    <string name="day_sat_short">SAT</string>
+    <string name="day_sun_short">SUN</string>
+    
+    <!-- ========== EXERCISES SCREEN ========== -->
+    <string name="exercises_title">Exercises</string>
+    <string name="exercises_search_hint">Search exercises...</string>
+    <string name="exercises_all_filter">All</string>
+    <string name="exercises_custom_title">My Exercises</string>
+    <string name="exercises_no_results">No exercises found</string>
+    <string name="exercises_create_custom">Create custom exercise</string>
+    
+    <!-- ========== EXERCISE DETAIL ========== -->
+    <string name="exercise_detail_title">Exercise Detail</string>
+    <string name="exercise_info_tab">Information</string>
+    <string name="exercise_records_tab">Records</string>
+    <string name="exercise_instructions">Instructions</string>
+    <string name="exercise_target_muscle">Target muscle</string>
+    <string name="exercise_secondary_muscles">Secondary muscles</string>
+    <string name="exercise_equipment">Equipment</string>
+    <string name="exercise_category">Category</string>
+    
+    <!-- ========== CREATE CUSTOM EXERCISE ========== -->
+    <string name="create_exercise_title">Create Exercise</string>
+    <string name="create_exercise_name_hint">Exercise name</string>
+    <string name="create_exercise_description_hint">Description (optional)</string>
+    <string name="create_exercise_body_part">Body part</string>
+    <string name="create_exercise_equipment">Equipment</string>
+    <string name="create_exercise_target">Target muscle</string>
+    <string name="create_exercise_add_media">Add photo or video</string>
+    
+    <!-- ========== ROUTINES SCREEN (List) ========== -->
+    <string name="routines_title">Routines</string>
+    <string name="routines_individual_tab">Individual</string>
+    <string name="routines_weekly_tab">Weekly</string>
+    <string name="routines_programs_tab">Programs</string>
+    <string name="routines_no_individual">You don\'t have individual routines</string>
+    <string name="routines_no_weekly">You don\'t have weekly routines</string>
+    <string name="routines_no_programs">You don\'t have programs</string>
+    <string name="routines_create_first">Create your first routine</string>
+    <string name="routines_active_tag">IN USE</string>
+    <string name="routines_inactive_tag">Inactive</string>
+    
+    <!-- ========== CREATE ROUTINE ========== -->
+    <string name="create_routine_title">Create Routine</string>
+    <string name="create_routine_name_hint">Routine name</string>
+    <string name="create_routine_add_exercise">Add exercise</string>
+    <string name="create_routine_exercises_section">Exercises</string>
+    <string name="create_routine_no_exercises">You haven\'t added exercises yet</string>
+    <string name="create_routine_ai_analysis">AI Analysis</string>
+    
+    <!-- ========== CREATE WEEKLY ROUTINE ========== -->
+    <string name="create_weekly_routine_title">Create Weekly Routine</string>
+    <string name="create_weekly_routine_name_hint">Weekly routine name</string>
+    <string name="create_weekly_routine_plan_section">Weekly Plan</string>
+    <string name="create_weekly_routine_add_routine">Add routine</string>
+    <string name="create_weekly_routine_create_new">Create new individual routine</string>
+    <string name="create_weekly_routine_no_routine">No routine assigned</string>
+    <string name="create_weekly_routine_rest">Rest</string>
+    <string name="create_weekly_routine_block">Block %d</string>
+    <string name="create_weekly_routine_select_routine">Select Routine</string>
+    
+    <!-- ========== CREATE PROGRAM ========== -->
+    <string name="create_program_title">Create Program</string>
+    <string name="create_program_name_hint">Program name</string>
+    <string name="create_program_add_phase">Add phase</string>
+    <string name="create_program_phases_section">Phases</string>
+    <string name="create_program_no_phases">You haven\'t added phases yet</string>
+    <string name="create_program_phase_name">New Phase</string>
+    <string name="create_program_phase_copy">%s (Copy)</string>
+    <string name="create_program_training_tab">Training</string>
+    <string name="create_program_deload_tab">Deload</string>
+    <string name="create_program_weeks_label">Weeks</string>
+    <string name="create_program_focus_label">Focus</string>
+    <string name="create_program_select_routine">Select weekly routine</string>
+    <string name="create_program_phase_focus">Focus</string>
+    <string name="create_program_weeks">Weeks</string>
+    <string name="create_program_structure">Structure</string>
+    <string name="create_weekly_routine_planning">Weekly Planning</string>
+    <string name="active_workout_start_button">Start Workout</string>
+    
+    <!-- ========== HOME SCREEN ========== -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_today_workout">Today\'s workout</string>
+    <string name="home_no_active_routine">You don\'t have an active routine</string>
+    <string name="home_quick_routines">Quick routines</string>
+    <string name="home_weekly_balance">Weekly Balance</string>
+    <string name="home_missed_workout">Missed workout</string>
+    <string name="home_missed_workout_line1">You missed your</string>
+    <string name="home_missed_workout_line2">workout yesterday!</string>
+    
+    <!-- ========== WEEKLY BALANCE ========== -->
+    <string name="weekly_balance_radar_tab">Radar</string>
+    <string name="weekly_balance_goals_tab">Goals</string>
+    <string name="weekly_balance_ai_tab">AI</string>
+    <string name="weekly_balance_composition">Composition</string>
+    <string name="weekly_balance_progress">Progress</string>
+    <string name="weekly_balance_expected">Expected</string>
+    
+    <!-- ========== STATISTICS ========== -->
+    <string name="statistics_title">Statistics</string>
+    <string name="statistics_summary">Summary</string>
+    <string name="statistics_workouts_completed">Workouts</string>
+    <string name="statistics_total_volume">Total Volume</string>
+    <string name="statistics_total_time">Total Time</string>
+    <string name="statistics_best_records">Best Records</string>
+    <string name="statistics_consistency">Consistency</string>
+    <string name="statistics_calories">Calories</string>
+    <string name="statistics_avg_bpm">Avg BPM</string>
+    <string name="statistics_distance">Distance</string>
+    <string name="statistics_total_sets">Total Sets</string>
+    
+    <!-- ========== WORKOUT CARD ========== -->
+    <string name="workout_next_session">NEXT SESSION</string>
+    <string name="workout_start">Start Workout</string>
+    <string name="workout_intensity_high">High Intensity</string>
+
+    <!-- ========== MY EXERCISES ========== -->
+    <string name="user_exercises_title">My Exercises</string>
+    <string name="user_exercises_recommended">Recommended for you</string>
+    <string name="user_exercises_created_by_you">Created by you</string>
+    <string name="user_exercises_create_new">+ Create new exercise</string>
+
+    <!-- ========== WEEKLY PLAN ITEM ========== -->
+    <string name="weekly_plan_blocks_suffix">Blocks</string>
+    <string name="weekly_plan_block_n">Block %d</string>
+    <string name="weekly_plan_add_block">Add another block</string>
+    <string name="weekly_plan_no_blocks">No blocks assigned</string>
+    <string name="weekly_plan_rest_assigned">Rest day assigned.</string>
+    <string name="common_import">Import</string>
+    <string name="common_build">Build</string>
+    <string name="common_remove">Remove</string>
+
+    <string name="nav_exercises_short">Exercises</string>
+    <string name="nav_statistics_short">Stats</string>
+    <string name="nav_workouts_short">Workouts</string>
+    <string name="nav_measurements_short">Measures</string>
+    <string name="nav_menu_short">Menu</string>
+    <string name="content_desc_search">Search</string>
+    <string name="content_desc_filter">Filter</string>
+    <string name="content_desc_more">More options</string>
+    <string name="content_desc_save">Save</string>
+    <string name="content_desc_back">Back</string>
+    <string name="content_desc_menu">Menu</string>
+    <string name="content_desc_close">Close</string>
+
+    <!-- ========== ROUTINE EXERCISE LIST ========== -->
+    <string name="empty_no_exercises">No exercises</string>
+    <string name="exercise_history_link">View history</string>
+    <string name="exercise_set_label">SET</string>
+    <string name="exercise_kg_label">KG</string>
+    <string name="exercise_reps_label">REPS</string>
+    <string name="exercise_add_set">ADD SET</string>
+
+    <!-- ========== PROFILE ========== -->
+
+
+    <!-- ========== AUTHENTICATION ========== -->
+    <string name="auth_welcome_back">Welcome back</string>
+    <string name="auth_join_movement">Join the movement</string>
+    <string name="auth_subtitle_login">Your best version is waiting for you.</string>
+    <string name="auth_subtitle_signup">Start your transformation today.</string>
+    <string name="auth_login_tab">Log In</string>
+    <string name="auth_signup_tab">Sign Up</string>
+    <string name="auth_full_name">Full Name</string>
+    <string name="auth_full_name_placeholder">John Doe</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_email_placeholder">name@example.com</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_password_placeholder">........</string>
+    <string name="auth_confirm_password">Confirm Password</string>
+    <string name="auth_forgot_password">Forgot your password?</string>
+    <string name="auth_enter_button">Enter</string>
+    <string name="auth_create_account_button">Create Account</string>
+    <string name="auth_or_continue_with">Or continue with</string>
+    <string name="auth_google_sign_in_desc">Sign in with Google</string>
+    <string name="auth_toggle_password_desc">Toggle password visibility</string>
+    <string name="app_logo_desc">Lion Fitness Logo</string>
+
+    <!-- ========== ONBOARDING ========== -->
+    <string name="onboarding_gender_title">Tell us about yourself</string>
+    <string name="onboarding_gender_subtitle">To personalize your experience, we need to know your gender.</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_other">Other</string>
+
+
+    <string name="onboarding_stats_title">Body Measurements</string>
+    <string name="onboarding_stats_subtitle">This helps us calculate your caloric needs.</string>
+    <string name="onboarding_age_label">AGE</string>
+    <string name="onboarding_weight_label">WEIGHT (KG)</string>
+    <string name="onboarding_height_label">HEIGHT (CM)</string>
+
+    <string name="onboarding_goal_title">Your Main Goal</string>
+    <string name="onboarding_goal_subtitle">Select what you are most interested in achieving.</string>
+    <string name="goal_lose_weight">Lose Weight</string>
+    <string name="goal_lose_weight_desc">Burn fat and tone up</string>
+    <string name="goal_gain_muscle">Gain Muscle</string>
+    <string name="goal_gain_muscle_desc">Increase strength and volume</string>
+    <string name="goal_keep_fit">Keep Fit</string>
+    <string name="goal_keep_fit_desc">Improve endurance and health</string>
+    <string name="common_finish">Finish</string>
+
+
+
+    <!-- ========== WELCOME SCREEN ========== -->
+    <string name="welcome_all_set">All Set!</string>
+    <string name="welcome_back_user_format">Welcome back, %1$s!</string>
+    <string name="welcome_new_user_subtitle">Your profile has been set up successfully. Let\'s start your transformation.</string>
+    <string name="welcome_returning_user_subtitle">It\'s time to continue your progress.</string>
+    <string name="common_success">Success</string>
+    <string name="profile_photo">Profile Photo</string>
+
+    <!-- ========== BODY ========== -->
+    <string name="body_title">Body</string>
+    <string name="body_measurements">Measurements</string>
+    <string name="body_visual">Visual Composition</string>
+    <string name="body_weight">Weight</string>
+    <string name="body_height">Height</string>
+    <string name="body_add_measurement">Add measurement</string>
+    
+    <!-- ========== PROFILE ========== -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_membership">Membership</string>
+    <string name="profile_achievements">Achievements</string>
+    <string name="profile_settings">Settings</string>
+    
+    <!-- ========== SETTINGS ========== -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_spanish">Español</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_sound">Sounds</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_keep_screen">Keep screen on</string>
+    <string name="settings_about">About</string>
+    <string name="settings_licenses">Licenses</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_logout">Log out</string>
+    
+    <!-- ========== AUTH AND ONBOARDING ========== -->
+    <string name="auth_login">Log in</string>
+    <string name="auth_signup">Sign up</string>
+    <string name="auth_continue_google">Continue with Google</string>
+    <string name="auth_continue_apple">Continue with Apple</string>
+    <string name="auth_email_hint">Email</string>
+    <string name="auth_password_hint">Password</string>
+
+    <string name="onboarding_welcome">Welcome</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_goal">What\'s your goal?</string>
+    <string name="onboarding_experience">What\'s your experience?</string>
+    
+    <!-- ========== ACTIVE WORKOUT ========== -->
+    <string name="active_workout_title">Workout</string>
+    <string name="active_workout_finish">Finish</string>
+    <string name="active_workout_pause">Pause</string>
+    <string name="active_workout_resume">Resume</string>
+    <string name="active_workout_discard">Discard</string>
+    <string name="active_workout_timer">Time</string>
+    <string name="active_workout_sets_completed">Sets completed</string>
+    <string name="active_workout_rest_timer">Rest</string>
+    <string name="active_workout_current_set">Current set</string>
+    <string name="active_workout_weight">Weight</string>
+    <string name="active_workout_reps">Reps</string>
+    <string name="active_workout_rir">RIR</string>
+    <string name="active_workout_rpe">RPE</string>
+    
+    <!-- ========== DIALOGS AND CONFIRMATIONS ========== -->
+    <string name="dialog_delete_title">Delete?</string>
+    <string name="dialog_delete_message">This action cannot be undone</string>
+    <string name="dialog_discard_title">Discard changes?</string>
+    <string name="dialog_discard_message">Unsaved changes will be lost</string>
+    <string name="dialog_logout_title">Log out?</string>
+    <string name="dialog_logout_message">You will need to log in again</string>
+    
+    <!-- ========== EMPTY STATES ========== -->
+    <string name="empty_no_data">No data</string>
+    <string name="empty_coming_soon">Coming soon...</string>
+    <string name="empty_no_internet">No internet connection</string>
+    
+    <!-- ========== ERRORS ========== -->
+    <string name="error_unknown">Unknown error</string>
+    <string name="error_network">Connection error</string>
+    <string name="error_not_found">Not found</string>
+    <string name="error_invalid_input">Invalid input</string>
+    <string name="error_required_field">Required field</string>
+    <string name="error_program_not_found">Program not found</string>
+    <string name="error_routine_not_found">Routine not found</string>
+    <string name="error_weekly_routine_not_found">Weekly routine not found</string>
+    
+
+    <string name="active_workout_ongoing_title">Training</string>
+    <string name="workouts_empty_title">No workouts</string>
+    <string name="workouts_empty_desc">You haven\'t completed any workouts yet. Start one now!</string>
+    <string name="workouts_this_week">This Week</string>
+    <string name="workouts_last_week">Last Week</string>
+
+    <string name="body_fat_label">Body Fat</string>
+    <string name="body_muscle_label">Muscle Mass</string>
+    <string name="body_water_label">Body Water</string>
+    <string name="body_bmi_label">BMI</string>
+    <string name="metric_normal">Normal</string>
+
+    <string name="body_part_chest">CHEST</string>
+    <string name="body_part_waist">WAIST</string>
+    <string name="body_part_biceps">BICEPS</string>
+    <string name="metric_weight_body">Body Weight</string>
+    <string name="metric_waist_perimeter">Waist Perimeter</string>
+    <string name="metric_chest_perimeter">Chest Perimeter</string>
+
+    <string name="settings_system_label">System</string>
+    <string name="settings_light_label">Light</string>
+    <string name="settings_dark_label">Dark</string>
+    <string name="settings_metric_detailed">Metric (kg/cm)</string>
+    <string name="settings_imperial_detailed">Imperial (lb/in)</string>
+    <string name="settings_help_action">Help</string>
+    <string name="settings_about_app">About</string>
+    <string name="settings_font_title">Title Font</string>
+    <string name="settings_font_body">Body Font</string>
+    <string name="default_user_name">User</string>
+
+    <string name="license_developed_by">Developed by</string>
+    <string name="license_version_format">Version %s</string>
+    <string name="license_rights_reserved">© 2024 - 2025 All rights reserved</string>
+    <string name="license_contact_subject">Contact from LionFitness Android</string>
+    <string name="license_error_no_email_app">Email app not found</string>
+    <string name="license_email">Email</string>
+    <string name="license_telegram">Telegram</string>
+    <string name="license_error_link">Could not open link</string>
+    <string name="license_open_source_notice">This application uses open source libraries.</string>
+
+    <!-- ========== STATISTICS COMPONENTS ========== -->
+    <string name="stats_ai_tips_tab">AI Tips</string>
+    <string name="stats_score_format">Score: %d/100</string>
+    <string name="stats_focus_label">Focus</string>
+    <string name="stats_type_label">Type</string>
+    <string name="stats_type_planned">Planned</string>
+    <string name="stats_type_freestyle">Freestyle</string>
+    <string name="stats_goal_calories">CALORIES</string>
+    <string name="stats_goal_activity">ACTIVITY</string>
+    <string name="stats_new_pr">NEW PR</string>
+    <string name="stats_improvement_message">You beat your previous record</string>
+    <string name="stats_insight_title">Smart Summary</string>
+    <string name="stats_insight_prefix">Your strength performance has improved by </string>
+    <string name="stats_insight_generate">Generate Routine</string>
+    <string name="stats_insight_prediction">View Prediction</string>
+    <string name="stats_records_title">Personal Records (1RM)</string>
+    <string name="stats_records_subtitle">Estimated personal records</string>
+    <string name="stats_consistency_title">Consistency</string>
+    <string name="stats_consistency_subtitle_format">You trained %d days this month</string>
+
+    <string name="stats_consistency_goal_format">Goal: %d days</string>
+
+    <!-- ========== EXERCISE DETAIL & HISTORY ========== -->
+    <string name="exercise_1rm_est">Est. 1RM</string>
+    <string name="exercise_total_sets">Total Sets</string>
+    <string name="exercise_vol_max">Max Vol.</string>
+    <string name="exercise_load_progress">Load Progress</string>
+
+    <!-- ========== DIALOGS ========== -->
+    <string name="dialog_select_routine_individual">SELECT INDIVIDUAL ROUTINES</string>
+    <string name="dialog_no_routines">No routines available</string>
+    <string name="dialog_select_weekly_routine">Select Weekly Routine</string>
+    <string name="dialog_available_weekly_routines">AVAILABLE WEEKLY ROUTINES</string>
+    <string name="dialog_no_weekly_routines">No weekly routines available</string>
+    <string name="dialog_create_new_to_start">Create a new one to start</string>
+
+    <string name="dialog_create_new_weekly">Create new weekly routine</string>
+
+    <!-- ========== TRAINING ========== -->
+    <string name="training_status_active">Training</string>
+    <string name="home_subtitle_format">Happy training %1$s</string>
+    <string name="content_desc_remove_routine">Remove routine</string>
+    <string name="content_desc_add_routine">Add routine</string>
+    <string name="training_status_ongoing">Ongoing</string>
+    <string name="device_galaxy_watch">Galaxy Watch</string>
+    <string name="content_desc_done">Done</string>
+    <string name="home_workout_history">Workout History</string>
+    <string name="body_part_legs">Legs</string>
+    <string name="body_part_arms">Arms</string>
+    <string name="body_part_upper_body">Upper Body</string>
+    <string name="body_part_abs">Abs</string>
+    <string name="body_part_cardio">Cardio</string>
+    
+    <string name="stats_ai_insight_message">Based on your history, you are ready to increase the load on squats.</string>
+    
+    <string name="exercise_squat">Squat</string>
+    <string name="exercise_bench_press">Bench Press</string>
+    <string name="exercise_deadlift">Deadlift</string>
+    <string name="exercise_military_press">Military Press</string>
+    
+    <string name="measurement_chest">CHEST</string>
+    <string name="measurement_waist">WAIST</string>
+    <string name="measurement_biceps">BICEPS</string>
+    <string name="measurement_body_weight">Body Weight</string>
+    <string name="measurement_waist_circumference">Waist Circumference</string>
+    <string name="measurement_chest_circumference">Chest Circumference</string>
+</resources>
