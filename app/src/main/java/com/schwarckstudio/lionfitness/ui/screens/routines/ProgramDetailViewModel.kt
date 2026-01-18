@@ -60,29 +60,41 @@ class ProgramDetailViewModel @Inject constructor(
                         
                         val totalWeeks = if (totalWeeksFromRefs > 0) totalWeeksFromRefs else estimatedWeeks
 
-                        // Build phases from cross-refs
+                        // Build phases from cross-refs using phase data
                         val weeklyMap = programWithWeekly.weeklyRoutines.associateBy { it.id }
                         
-                        // Sort routines by week number
-                        val sortedRoutines = crossRefs.sortedBy { it.weekNumber }.mapNotNull { ref ->
-                             weeklyMap[ref.weeklyRoutineId]
-                        }.distinctBy { it.id } // Avoid duplicates if referenced multiple times in different weeks?
-                        // Actually, users might repeat weeks. Distinct might be wrong. 
-                        // But UI expects List<WeeklyRoutineEntity>. 
-                        // If same WeeklyRoutine is used in Week 1 and Week 2, it's the same object ID.
+                        // Group cross-refs by phase number
+                        val phasesGrouped = crossRefs
+                            .groupBy { it.phaseNumber }
+                            .toSortedMap()
                         
-                        val phases = if (sortedRoutines.isNotEmpty()) {
-                            listOf(
-                                ProgramPhaseUi(
-                                    number = 1,
-                                    name = "Fase Principal",
-                                    weekRange = "Semanas 1-$totalWeeks",
-                                    focus = "General",
-                                    weeklyRoutines = sortedRoutines
-                                )
+                        val phases = phasesGrouped.map { (phaseNum, phaseRefs) ->
+                            // Get phase metadata from first ref (all refs in same phase have same name/focus)
+                            val firstRef = phaseRefs.first()
+                            val phaseName = firstRef.phaseName.ifEmpty { "Fase $phaseNum" }
+                            val phaseFocus = firstRef.phaseFocus.ifEmpty { "General" }
+                            
+                            // Calculate week range for this phase
+                            val minWeek = phaseRefs.minOf { it.weekNumber }
+                            val maxWeek = phaseRefs.maxOf { it.weekNumber }
+                            val weekRange = if (minWeek == maxWeek) {
+                                "Semana $minWeek"
+                            } else {
+                                "Semanas $minWeek-$maxWeek"
+                            }
+                            
+                            // Get unique weekly routines for this phase
+                            val phaseWeeklyRoutines = phaseRefs
+                                .mapNotNull { ref -> weeklyMap[ref.weeklyRoutineId] }
+                                .distinctBy { it.id }
+                            
+                            ProgramPhaseUi(
+                                number = phaseNum,
+                                name = phaseName,
+                                weekRange = weekRange,
+                                focus = phaseFocus,
+                                weeklyRoutines = phaseWeeklyRoutines
                             )
-                        } else {
-                            emptyList()
                         }
                         
                         _uiState.update {

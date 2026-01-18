@@ -38,13 +38,16 @@ import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
+
 @Composable
 fun WorkoutCard(
     title: String,
     duration: String,
     exerciseCount: Int,
     imageUrl: String?,
-    intensity: String = "Alta Intensidad",
+    intensity: String? = null,
     isHighIntensity: Boolean = true,
     onStartClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -102,7 +105,7 @@ fun WorkoutCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "SIGUIENTE SESIÓN",
+                    text = stringResource(R.string.workout_next_session),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 12.sp,
                         letterSpacing = 0.6.sp,
@@ -129,7 +132,7 @@ fun WorkoutCard(
                             Spacer(modifier = Modifier.width(4.dp))
                         }
                         Text(
-                            text = intensity.uppercase(),
+                            text = (intensity ?: stringResource(R.string.workout_intensity_high)).uppercase(),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -185,7 +188,7 @@ fun WorkoutCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "$exerciseCount Ejercicios",
+                            text = "$exerciseCount ${stringResource(R.string.nav_exercises_short)}",
                             style = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
                         )
                     }
@@ -211,7 +214,7 @@ fun WorkoutCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Iniciar Entrenamiento",
+                        text = stringResource(R.string.workout_start),
                         style = MaterialTheme.typography.titleMedium.copy(color = Color.Black)
                     )
                 }

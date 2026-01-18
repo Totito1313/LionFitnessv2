@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 /**
  * Data class representing a weekly routine for selection in programs
@@ -64,7 +66,7 @@ fun WeeklyRoutineSelectionDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Selección de Rutina Semanal",
+                        text = stringResource(R.string.dialog_select_weekly_routine),
                         style = LionTypography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = LionTheme.colors.TextPrimary,
                         modifier = Modifier.align(Alignment.CenterStart)
@@ -88,7 +90,7 @@ fun WeeklyRoutineSelectionDialog(
 
                 // 2. Section Title
                 Text(
-                    text = "RUTINAS SEMANALES DISPONIBLES",
+                    text = stringResource(R.string.dialog_available_weekly_routines),
                     style = LionTypography.labelSmall,
                     color = LionTheme.colors.TextSecondary,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -103,13 +105,13 @@ fun WeeklyRoutineSelectionDialog(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = "No hay rutinas semanales disponibles",
+                                    text = stringResource(R.string.dialog_no_weekly_routines),
                                     style = LionTypography.bodyMedium,
                                     color = LionTheme.colors.TextSecondary
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Crea una nueva para empezar",
+                                    text = stringResource(R.string.dialog_create_new_to_start),
                                     style = LionTypography.bodySmall,
                                     color = LionTheme.colors.TextSecondary
                                 )
@@ -155,7 +157,7 @@ fun WeeklyRoutineSelectionDialog(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Crear nueva rutina semanal",
+                                text = stringResource(R.string.dialog_create_new_weekly),
                                 style = LionTypography.labelMedium,
                                 color = LionTheme.colors.TextSecondary
                             )

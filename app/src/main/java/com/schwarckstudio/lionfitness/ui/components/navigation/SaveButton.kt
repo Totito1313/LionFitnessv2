@@ -71,7 +71,7 @@ fun SaveButton(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Guardar",
+                text = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.common_save),
                 style = androidx.compose.material3.MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp

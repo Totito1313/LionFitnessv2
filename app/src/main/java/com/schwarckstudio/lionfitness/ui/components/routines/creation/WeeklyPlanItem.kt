@@ -41,6 +41,8 @@ import com.schwarckstudio.lionfitness.ui.components.routines.Routine
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun WeeklyPlanItem(
@@ -94,7 +96,7 @@ fun WeeklyPlanItem(
                     color = LionTheme.colors.TextPrimary
                 )
                 Text(
-                    text = if (isRestDay) "Descanso" else "${assignedRoutines.size} Bloques",
+                    text = if (isRestDay) stringResource(R.string.weekly_routine_rest_day) else "${assignedRoutines.size} ${stringResource(R.string.weekly_plan_blocks_suffix)}",
                     style = LionTypography.labelMedium,
                     color = if (isRestDay) LionTheme.colors.TextSecondary else LionTheme.colors.AccentBlue
                 )
@@ -147,7 +149,7 @@ fun WeeklyPlanItem(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Entreno",
+                                text = stringResource(R.string.create_program_training_tab),
                                 style = LionTypography.labelMedium.copy(fontWeight = FontWeight.Medium),
                                 color = if (!isRestDay) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary
                             )
@@ -174,7 +176,7 @@ fun WeeklyPlanItem(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Descanso",
+                                text = stringResource(R.string.weekly_routine_rest_day),
                                 style = LionTypography.labelMedium.copy(fontWeight = FontWeight.Medium),
                                 color = if (isRestDay) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary
                             )
@@ -191,7 +193,7 @@ fun WeeklyPlanItem(
                         assignedRoutines.forEachIndexed { index, routine ->
                             Column(modifier = Modifier.padding(bottom = 12.dp)) {
                                 Text(
-                                    text = "Bloque ${index + 1}",
+                                    text = String.format(stringResource(R.string.weekly_plan_block_n), index + 1),
                                     style = LionTypography.labelSmall,
                                     color = LionTheme.colors.TextSecondary,
                                     modifier = Modifier.padding(bottom = 4.dp, start = 4.dp)
@@ -219,7 +221,7 @@ fun WeeklyPlanItem(
                                     // Remove Icon
                                     Icon(
                                         imageVector = Icons.Default.Close, 
-                                        contentDescription = "Remove",
+                                        contentDescription = stringResource(R.string.common_remove),
                                         tint = LionTheme.colors.AccentRed,
                                         modifier = Modifier
                                             .size(24.dp)
@@ -230,7 +232,7 @@ fun WeeklyPlanItem(
                         }
                         
                         Text(
-                            text = "Añadir otro bloque",
+                            text = stringResource(R.string.weekly_plan_add_block),
                             style = LionTypography.labelSmall,
                             color = LionTheme.colors.TextSecondary,
                             modifier = Modifier.padding(bottom = 8.dp, top = 4.dp, start = 4.dp)
@@ -246,7 +248,7 @@ fun WeeklyPlanItem(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Sin bloques asignados",
+                                text = stringResource(R.string.weekly_plan_no_blocks),
                                 style = LionTypography.bodyMedium,
                                 color = LionTheme.colors.TextSecondary
                             )
@@ -277,7 +279,7 @@ fun WeeklyPlanItem(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = "Importar")
+                            Text(text = stringResource(R.string.common_import))
                         }
 
                         // Build Button
@@ -298,13 +300,13 @@ fun WeeklyPlanItem(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = "Armar")
+                            Text(text = stringResource(R.string.common_build))
                         }
                     }
                 } else {
                     // Rest State
                     Text(
-                        text = "Día de recuperación asignado.",
+                        text = stringResource(R.string.weekly_plan_rest_assigned),
                         style = LionTypography.bodyMedium,
                         color = LionTheme.colors.TextSecondary,
                         modifier = Modifier.align(Alignment.CenterHorizontally)

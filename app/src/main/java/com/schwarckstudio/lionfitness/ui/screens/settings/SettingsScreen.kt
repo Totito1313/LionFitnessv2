@@ -46,23 +46,26 @@ fun SettingsScreen(
     val scrollState = rememberScrollState()
 
     // Map internal values to display labels
-    val languageLabel = if (state.language == "es") "Español" else "English"
+    val languageLabel = if (state.language == "es") stringResource(R.string.settings_language_spanish) else stringResource(R.string.settings_language_english)
+    val textLight = stringResource(R.string.settings_light_label)
+    val textDark = stringResource(R.string.settings_dark_label)
+    val textSystem = stringResource(R.string.settings_system_label)
+
     val themeLabel = when (state.themeMode) {
-        ThemeMode.LIGHT -> if (state.language == "es") "Claro" else "Light"
-        ThemeMode.DARK -> if (state.language == "es") "Oscuro" else "Dark"
-        ThemeMode.SYSTEM -> if (state.language == "es") "Sistema" else "System"
+        ThemeMode.LIGHT -> textLight
+        ThemeMode.DARK -> textDark
+        ThemeMode.SYSTEM -> textSystem
     }
     
-    val unitLabel = if (state.language == "es") {
-        if (state.unitSystem == UnitSystem.METRIC) "Métrico (kg/cm)" else "Imperial (lb/in)"
-    } else {
-        if (state.unitSystem == UnitSystem.METRIC) "Metric (kg/cm)" else "Imperial (lb/in)"
-    }
+    val textMetric = stringResource(R.string.settings_metric_detailed)
+    val textImperial = stringResource(R.string.settings_imperial_detailed)
+
+    val unitLabel = if (state.unitSystem == UnitSystem.METRIC) textMetric else textImperial
 
     // Configure the global TopBar
     ConfigureTopBar(
         variant = TopBarVariant.Standard,
-        title = if (state.language == "es") "Ajustes" else "Settings",
+        title = stringResource(R.string.settings_title),
         onBackClick = { /* Handle back if needed, or remove if main tab, or use onNavigateUp from navController if available */ }
     )
 
@@ -88,11 +91,11 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // General Section
-            SettingsSection(title = if (state.language == "es") "General" else "General") {
+            SettingsSection(title = stringResource(R.string.settings_appearance)) {
                 // Language
                 SettingsDropdownItem(
                     icon = painterResource(R.drawable.ic_settings_language),
-                    title = if (state.language == "es") "Idioma" else "Language",
+                    title = stringResource(R.string.settings_language),
                     currentValue = languageLabel,
                     options = listOf("Español", "English"),
                     onOptionSelected = {
@@ -106,16 +109,13 @@ fun SettingsScreen(
                 // Theme
                 SettingsDropdownItem(
                     icon = painterResource(R.drawable.ic_settings_appearance),
-                    title = if (state.language == "es") "Tema" else "Theme",
+                    title = stringResource(R.string.settings_theme),
                     currentValue = themeLabel,
-                    options = if (state.language == "es")
-                        listOf("Sistema", "Claro", "Oscuro")
-                    else
-                        listOf("System", "Light", "Dark"),
+                    options = listOf(textSystem, textLight, textDark),
                     onOptionSelected = { label ->
                         val mode = when(label) {
-                            "Claro", "Light" -> ThemeMode.LIGHT
-                            "Oscuro", "Dark" -> ThemeMode.DARK
+                            textLight -> ThemeMode.LIGHT
+                            textDark -> ThemeMode.DARK
                             else -> ThemeMode.SYSTEM
                         }
                         viewModel.updateThemeMode(mode)
@@ -127,7 +127,7 @@ fun SettingsScreen(
                 // Title Font
                 SettingsDropdownItem(
                     icon = null, // Or a text icon
-                    title = if (state.language == "es") "Fuente de Títulos" else "Title Font",
+                    title = stringResource(R.string.settings_font_title),
                     currentValue = state.titleFont,
                     options = listOf("Anton", "Bebas Neue", "Barlow"),
                     onOptionSelected = { viewModel.updateTitleFont(it) }
@@ -138,7 +138,7 @@ fun SettingsScreen(
                 // Body Font
                 SettingsDropdownItem(
                     icon = null,
-                    title = if (state.language == "es") "Fuente de Cuerpo" else "Body Font",
+                    title = stringResource(R.string.settings_font_body),
                     currentValue = state.bodyFont,
                     options = listOf("One UI Sans", "Quicksand"),
                     onOptionSelected = { viewModel.updateBodyFont(it) }
@@ -148,18 +148,15 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Preferences
-            SettingsSection(title = if (state.language == "es") "Preferencias" else "Preferences") {
+            SettingsSection(title = stringResource(R.string.settings_notifications)) {
                 // Units
                 SettingsDropdownItem(
                     icon = painterResource(R.drawable.ic_settings_preferences), // Using preferences icon for units or maybe create a specific one
-                    title = if (state.language == "es") "Unidades" else "Units",
+                    title = stringResource(R.string.settings_units),
                     currentValue = unitLabel,
-                    options = listOf(
-                        if (state.language == "es") "Métrico (kg/cm)" else "Metric (kg/cm)",
-                        if (state.language == "es") "Imperial (lb/in)" else "Imperial (lb/in)"
-                    ),
+                    options = listOf(textMetric, textImperial),
                     onOptionSelected = {
-                        val sys = if (it.contains("Metric") || it.contains("Métrico")) UnitSystem.METRIC else UnitSystem.IMPERIAL
+                        val sys = if (it == textMetric) UnitSystem.METRIC else UnitSystem.IMPERIAL
                         viewModel.updateUnitSystem(sys)
                     }
                 )
@@ -169,7 +166,7 @@ fun SettingsScreen(
                 // Notifications
                 SettingsSwitchItem(
                     icon = painterResource(R.drawable.ic_settings_notification),
-                    title = if (state.language == "es") "Notificaciones" else "Notifications",
+                    title = stringResource(R.string.settings_notifications),
                     checked = state.notificationsEnabled,
                     onCheckedChange = viewModel::updateNotificationsEnabled
                 )
@@ -179,7 +176,7 @@ fun SettingsScreen(
                 // Sound Effects
                 SettingsSwitchItem(
                     icon = null, // Or add a sound icon
-                    title = if (state.language == "es") "Efectos de sonido" else "Sound effects",
+                    title = stringResource(R.string.settings_sound),
                     checked = state.soundEffects,
                     onCheckedChange = viewModel::updateSoundEffects
                 )
@@ -189,7 +186,7 @@ fun SettingsScreen(
                 // Haptic Feedback
                 SettingsSwitchItem(
                     icon = null, // Or vibration icon
-                    title = if (state.language == "es") "Vibración" else "Haptic Feedback",
+                    title = stringResource(R.string.settings_haptics),
                     checked = state.hapticFeedback,
                     onCheckedChange = viewModel::updateHapticFeedback
                 )
@@ -199,7 +196,7 @@ fun SettingsScreen(
                 // Keep Screen On
                 SettingsSwitchItem(
                     icon = null, // Or screen icon
-                    title = if (state.language == "es") "Mantener pantalla encendida" else "Keep Screen On",
+                    title = stringResource(R.string.settings_keep_screen),
                     checked = state.keepScreenOn,
                     onCheckedChange = viewModel::updateKeepScreenOn
                 )
@@ -208,11 +205,11 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
             // Support & About
-            SettingsSection(title = if (state.language == "es") "Soporte" else "Support") {
+            SettingsSection(title = stringResource(R.string.settings_about)) {
                 // Help
                 SettingsActionItem(
                     icon = painterResource(R.drawable.ic_settings_help),
-                    title = if (state.language == "es") "Ayuda" else "Help",
+                    title = stringResource(R.string.settings_help_action),
                     onClick = { /* Navigate to Help */ }
                 )
 
@@ -221,7 +218,7 @@ fun SettingsScreen(
                 // Privacy
                 SettingsActionItem(
                     icon = painterResource(R.drawable.ic_settings_privacy),
-                    title = if (state.language == "es") "Privacidad" else "Privacy",
+                    title = stringResource(R.string.settings_privacy),
                     onClick = { /* Navigate to Privacy */ }
                 )
 
@@ -230,7 +227,7 @@ fun SettingsScreen(
                 // About
                 SettingsActionItem(
                     icon = painterResource(R.drawable.ic_settings_about),
-                    title = if (state.language == "es") "Acerca de" else "About",
+                    title = stringResource(R.string.settings_about_app),
                     onClick = onNavigateToLicense
                 )
                 
@@ -239,7 +236,7 @@ fun SettingsScreen(
                 // Logout
                 SettingsActionItem(
                     icon = painterResource(R.drawable.ic_settings_logout),
-                    title = if (state.language == "es") "Cerrar Sesión" else "Log Out",
+                    title = stringResource(R.string.settings_logout),
                     titleColor = LionTheme.colors.AccentRed,
                     onClick = { 
                         viewModel.logout {
@@ -301,7 +298,7 @@ fun ProfileHeader(
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = name.ifEmpty { "Usuario" },
+                    text = name.ifEmpty { stringResource(R.string.default_user_name) },
                     style = MaterialTheme.typography.titleMedium,
                     color = LionTheme.colors.TextPrimary
                 )

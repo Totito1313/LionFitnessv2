@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun VisualCompositionScreen() {
@@ -21,7 +23,7 @@ fun VisualCompositionScreen() {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Composición Visual (Cuerpo)",
+            text = "${stringResource(R.string.body_visual)} (${stringResource(R.string.body_title)})",
             color = LionTheme.colors.TextPrimary
         )
     }

@@ -4,6 +4,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.unit.Constraints
 import com.schwarckstudio.lionfitness.ui.components.navigation.advancedShadow
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
@@ -152,7 +154,7 @@ fun FloatingNavBar(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         NavItem(
-                            label = "Inicio",
+                            label = stringResource(R.string.nav_home),
                             isActive = activeTab == 0 && !isMenuOpen,
                             onClick = { onNavigate(Screen.Home) }
                         ) { color ->
@@ -166,7 +168,7 @@ fun FloatingNavBar(
                         }
 
                         NavItem(
-                            label = "Estadística",
+                            label = stringResource(R.string.nav_statistics_short),
                             isActive = activeTab == 1 && !isMenuOpen,
                             onClick = { onNavigate(Screen.Statistics) }
                         ) { color ->
@@ -174,7 +176,7 @@ fun FloatingNavBar(
                         }
 
                         NavItem(
-                            label = "Entrenos",
+                            label = stringResource(R.string.nav_workouts_short),
                             isActive = activeTab == 2 && !isMenuOpen,
                             onClick = { onNavigate(Screen.Workouts) } // Default to Workouts, logic handles switching in NavHost
                         ) { color ->
@@ -182,7 +184,7 @@ fun FloatingNavBar(
                         }
 
                         NavItem(
-                            label = "Medidas",
+                            label = stringResource(R.string.nav_measurements_short),
                             isActive = activeTab == 3 && !isMenuOpen,
                             onClick = { onNavigate(Screen.BodyMeasurements) } // Default to Body
                         ) { color ->
@@ -193,7 +195,7 @@ fun FloatingNavBar(
                         }
 
                         NavItem(
-                            label = "Menu",
+                            label = stringResource(R.string.nav_menu_short),
                             isActive = isMenuOpen,
                             onClick = { onMenuClick() }
                         ) { color ->

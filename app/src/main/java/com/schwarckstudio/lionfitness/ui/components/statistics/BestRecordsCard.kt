@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.Icon
@@ -56,12 +58,12 @@ fun BestRecordsCard(
             ) {
                 Column {
                     Text(
-                        text = "Mejores Marcas (1RM)",
+                        text = stringResource(R.string.stats_records_title),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = LionTheme.colors.TextPrimary
                     )
                     Text(
-                        text = "Récords personales estimados",
+                        text = stringResource(R.string.stats_records_subtitle),
                         style = MaterialTheme.typography.labelSmall,
                         color = LionTheme.colors.TextSecondary
                     )
@@ -146,10 +148,10 @@ private fun PreviewBestRecordsCard() {
     LionFitnessTheme {
         BestRecordsCard(
             records = listOf(
-                RecordItemData("Sentadilla", "140 kg", "12 Ene"),
-                RecordItemData("Press Banca", "100 kg", "05 Feb"),
-                RecordItemData("Peso Muerto", "160 kg", "20 Ene"),
-                RecordItemData("Press Militar", "60 kg", "01 Feb")
+                RecordItemData(stringResource(R.string.exercise_squat), "140 kg", "12 Ene"),
+                RecordItemData(stringResource(R.string.exercise_bench_press), "100 kg", "05 Feb"),
+                RecordItemData(stringResource(R.string.exercise_deadlift), "160 kg", "20 Ene"),
+                RecordItemData(stringResource(R.string.exercise_military_press), "60 kg", "01 Feb")
             ),
             modifier = Modifier.padding(16.dp)
         )

@@ -32,6 +32,9 @@ import com.schwarckstudio.lionfitness.ui.theme.IconSize
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeChild
 
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
+
 /**
  * Corner Menu Component
  * Popup menu with profile, community, settings options - with real backdrop blur
@@ -78,19 +81,19 @@ fun CornerMenu(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             CornerMenuItem(
-                label = "Perfil",
+                label = stringResource(R.string.nav_profile),
                 iconData = SvgPaths.PROFILE_VECTOR,
                 onClick = { onMenuItemClick("Perfil") }
             )
 
             CornerMenuItem(
-                label = "Comunidad",
+                label = stringResource(R.string.nav_community),
                 iconData = SvgPaths.COMMUNITY_VECTOR,
                 onClick = { onMenuItemClick("Comunidad") }
             )
 
             CornerMenuItem(
-                label = "Ejercicios",
+                label = stringResource(R.string.nav_exercises),
                 iconList = SvgPaths.ENERGY_SCORE_PARTS,
                 onClick = { onMenuItemClick("Ejercicios") }
             )
@@ -98,13 +101,13 @@ fun CornerMenu(
             DashedDivider()
 
             CornerMenuItem(
-                label = "Noticias",
+                label = stringResource(R.string.nav_news),
                 iconData = SvgPaths.NEWS_VECTOR,
                 onClick = { onMenuItemClick("Noticias") }
             )
 
             CornerMenuItem(
-                label = "Configuraciones",
+                label = stringResource(R.string.nav_settings),
                 iconData = SvgPaths.SETTINGS_VECTOR,
                 onClick = { onMenuItemClick("Configuraciones") }
             )

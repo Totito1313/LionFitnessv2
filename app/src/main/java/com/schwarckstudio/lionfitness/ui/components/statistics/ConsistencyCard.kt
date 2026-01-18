@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,12 +62,12 @@ fun ConsistencyCard(
             Spacer(modifier = Modifier.height(12.dp))
             
             Text(
-                text = "Constancia",
+                text = stringResource(R.string.stats_consistency_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = LionTheme.colors.TextPrimary
             )
             Text(
-                text = "Has entrenado $trainedDays días este mes",
+                text = stringResource(R.string.stats_consistency_subtitle_format, trainedDays),
                 style = MaterialTheme.typography.bodySmall,
                 color = LionTheme.colors.TextSecondary
             )
@@ -95,7 +97,7 @@ fun ConsistencyCard(
             Spacer(modifier = Modifier.height(8.dp))
             
             Text(
-                text = "Objetivo: $targetDays días",
+                text = stringResource(R.string.stats_consistency_goal_format, targetDays),
                 style = MaterialTheme.typography.labelSmall,
                 color = LionTheme.colors.TextSecondary.copy(alpha = 0.7f)
             )

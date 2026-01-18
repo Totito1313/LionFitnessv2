@@ -25,6 +25,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.body.BodyMeasurementsControlCard
 import com.schwarckstudio.lionfitness.ui.components.body.HistoryItemData
@@ -63,15 +64,15 @@ fun BodyMeasurementsScreen(
     val muscleChange = "↑ 0.5kg"
     
     val measurementsList = listOf(
-        MeasurementItemData("PECHO", "108.5", "cm"),
-        MeasurementItemData("CINTURA", "82.0", "cm"),
-        MeasurementItemData("BÍCEPS", "38.2", "cm")
+        MeasurementItemData(stringResource(R.string.measurement_chest), "108.5", "cm"),
+        MeasurementItemData(stringResource(R.string.measurement_waist), "82.0", "cm"),
+        MeasurementItemData(stringResource(R.string.measurement_biceps), "38.2", "cm")
     )
     
     val historyList = listOf(
-        HistoryItemData("Peso Corporal", "Hoy, 08:30", "76.8 kg"),
-        HistoryItemData("Perímetro Cintura", "Hoy, 08:35", "82.0 cm"),
-        HistoryItemData("Perímetro Pecho", "Ayer, 18:45", "108.5 cm")
+        HistoryItemData(stringResource(R.string.measurement_body_weight), "Hoy, 08:30", "76.8 kg"),
+        HistoryItemData(stringResource(R.string.measurement_waist_circumference), "Hoy, 08:35", "82.0 cm"),
+        HistoryItemData(stringResource(R.string.measurement_chest_circumference), "Ayer, 18:45", "108.5 cm")
     )
     
     // Configure TopBar dynamically based on edit mode
@@ -79,10 +80,12 @@ fun BodyMeasurementsScreen(
     val isEditMode = uiState.isEditMode
     
     // Update TopBar whenever isEditMode changes
+    val titleText = stringResource(R.string.body_title)
+    
     LaunchedEffect(isEditMode) {
         topBarState.update(
             variant = TopBarVariant.Standard,
-            title = "Cuerpo",
+            title = titleText,
             rightIcon = if (isEditMode) R.drawable.ic_samsung_check else R.drawable.ic_samsung_more,
             onActionClick = {
                 // This is called when user clicks the action button
@@ -213,7 +216,7 @@ private fun SectionContent(
         }
         BodySection.FAT_METRIC -> {
             MetricCard(
-                title = "Grasa Corporal",
+                title = stringResource(R.string.body_fat_label),
                 value = fatPerc,
                 change = fatChange,
                 icon = SamsungIcons.WeightScale,
@@ -223,7 +226,7 @@ private fun SectionContent(
         }
         BodySection.MUSCLE_METRIC -> {
             MetricCard(
-                title = "Masa Muscular",
+                title = stringResource(R.string.body_muscle_label),
                 value = muscle,
                 change = muscleChange,
                 icon = SamsungIcons.BodyComposition,
@@ -233,7 +236,7 @@ private fun SectionContent(
         }
         BodySection.WATER_METRIC -> {
             MetricCard(
-                title = "Agua Corporal",
+                title = stringResource(R.string.body_water_label),
                 value = "52.4%",
                 change = "↑ 0.3%",
                 icon = SamsungIcons.Sports,
@@ -243,9 +246,9 @@ private fun SectionContent(
         }
         BodySection.BMI_METRIC -> {
             MetricCard(
-                title = "IMC",
+                title = stringResource(R.string.body_bmi_label),
                 value = "23.5",
-                change = "Normal",
+                change = stringResource(R.string.metric_normal),
                 icon = SamsungIcons.EnergyScore,
                 iconColor = Color(0xFFAF52DE),
                 modifier = Modifier.fillMaxWidth()

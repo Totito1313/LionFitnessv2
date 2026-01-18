@@ -37,6 +37,8 @@ import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 data class Routine(
     val id: String,
@@ -164,7 +166,7 @@ fun RoutineCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "${routine.exercisesCount} Ejercicios",
+                            text = "${routine.exercisesCount} ${stringResource(R.string.nav_exercises)}",
                             style = LionTypography.labelMedium,
                             color = LionTheme.colors.TextSecondary
                         )
@@ -183,7 +185,7 @@ fun RoutineCard(
                     ) {
                         Icon(
                             imageVector = SamsungIcons.Copy,
-                            contentDescription = "Copiar",
+                            contentDescription = stringResource(R.string.common_copy),
                             tint = LionTheme.colors.TextPrimary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -199,7 +201,7 @@ fun RoutineCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Más opciones",
+                            contentDescription = stringResource(R.string.common_more),
                             tint = LionTheme.colors.TextPrimary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -209,7 +211,7 @@ fun RoutineCard(
                             offset = androidx.compose.ui.unit.DpOffset(x = 0.dp, y = 0.dp)
                         ) {
                             LionDropdownMenuItem(
-                                text = "Editar",
+                                text = stringResource(R.string.common_edit),
                                 icon = SamsungIcons.EditOutline,
                                 onClick = {
                                     showMenu = false
@@ -217,7 +219,7 @@ fun RoutineCard(
                                 }
                             )
                             LionDropdownMenuItem(
-                                text = "Eliminar",
+                                text = stringResource(R.string.common_delete),
                                 icon = SamsungIcons.DeleteOutline,
                                 textColor = LionTheme.colors.AccentRed,
                                 iconColor = LionTheme.colors.AccentRed,
@@ -305,7 +307,7 @@ fun RoutineCard(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "${routine.exercisesCount} ejerc...",
+                            text = "${routine.exercisesCount} ${stringResource(R.string.nav_exercises_short)}...",
                             style = LionTypography.labelMedium.copy(fontSize = 12.sp),
                             color = LionTheme.colors.TextSecondary,
                             maxLines = 1,
@@ -356,7 +358,7 @@ fun RoutineCard(
                             offset = androidx.compose.ui.unit.DpOffset(x = 0.dp, y = 0.dp)
                         ) {
                              LionDropdownMenuItem(
-                                 text = "Editar",
+                                 text = stringResource(R.string.common_edit),
                                  icon = SamsungIcons.EditOutline,
                                  onClick = {
                                      showMenu = false
@@ -364,7 +366,7 @@ fun RoutineCard(
                                  }
                              )
                              LionDropdownMenuItem(
-                                 text = "Eliminar",
+                                 text = stringResource(R.string.common_delete),
                                  icon = SamsungIcons.DeleteOutline,
                                  textColor = LionTheme.colors.AccentRed,
                                  iconColor = LionTheme.colors.AccentRed,

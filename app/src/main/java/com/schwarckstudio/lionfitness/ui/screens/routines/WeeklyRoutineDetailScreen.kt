@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.*
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -32,28 +34,28 @@ fun WeeklyRoutineDetailScreen(
     // Configure TopBar
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
-        title = "Detalles rutina semanal",
+        title = stringResource(R.string.weekly_routine_detail_title),
         onBackClick = { navigator.back() },
         onMenuClick = { },
         menuItems = listOf(
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Eliminar",
+                text = stringResource(R.string.common_delete),
                 onClick = { /* TODO: Implement Delete */ },
                 icon = SamsungIcons.DeleteOutline,
                 color = LionTheme.colors.Error
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Compartir",
+                text = stringResource(R.string.common_share),
                 onClick = { /* TODO: Implement Share */ },
                 icon = SamsungIcons.ShareOutline
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Editar",
+                text = stringResource(R.string.common_edit),
                 onClick = { /* TODO: Implement Edit */ },
                 icon = SamsungIcons.EditOutline
             ),
              com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Favoritos",
+                text = stringResource(R.string.common_favorites),
                 onClick = { /* TODO: Implement Favorites */ },
                 icon = SamsungIcons.StarOutline
             )
@@ -83,7 +85,7 @@ fun WeeklyRoutineDetailScreen(
     
     // Tab State
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Calendario", "Estadísticas")
+    val tabs = listOf(stringResource(R.string.weekly_routine_calendar_tab), stringResource(R.string.weekly_routine_stats_tab))
     
     Scaffold(
         containerColor = LionTheme.colors.Background
@@ -101,7 +103,7 @@ fun WeeklyRoutineDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = uiState.error ?: "Error",
+                    text = uiState.error ?: stringResource(R.string.common_error),
                     style = LionTypography.bodyLarge,
                     color = LionTheme.colors.Error
                 )
@@ -133,19 +135,19 @@ fun WeeklyRoutineDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             DetailStatCard(
-                                label = "Dificultad",
+                                label = stringResource(R.string.program_difficulty_label),
                                 value = weeklyRoutine.difficulty.label,
                                 icon = SamsungIcons.EnergyScore,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = "Días",
+                                label = stringResource(R.string.weekly_routine_days_label),
                                 value = "${uiState.daysWithRoutines.count { it.routines.isNotEmpty() }}/7",
                                 icon = SamsungIcons.TimeOutline,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = "Ejecuciones",
+                                label = stringResource(R.string.weekly_routine_executions_label),
                                 value = "${weeklyRoutine.executionCount}",
                                 icon = SamsungIcons.Workout,
                                 modifier = Modifier.weight(1f)
@@ -186,7 +188,7 @@ fun WeeklyRoutineDetailScreen(
                                 when (pageIndex) {
                                     0 -> {
                                         // Calendar/Schedule
-                                        DetailSectionHeader(title = "Calendario Semanal")
+                                        DetailSectionHeader(title = stringResource(R.string.weekly_routine_calendar_section))
                                         
                                         uiState.daysWithRoutines.forEach { dayWithRoutines ->
                                             DayScheduleItem(
@@ -203,11 +205,11 @@ fun WeeklyRoutineDetailScreen(
                                     }
                                     1 -> {
                                         // Statistics
-                                        DetailSectionHeader(title = "Estadísticas Semanales")
+                                        DetailSectionHeader(title = stringResource(R.string.weekly_routine_stats_section))
                                         
                                         // TODO: Add real statistics
                                         Text(
-                                            text = "Estadísticas próximamente...",
+                                            text = stringResource(R.string.weekly_routine_stats_coming_soon),
                                             style = LionTypography.bodyMedium,
                                             color = LionTheme.colors.TextSecondary,
                                             modifier = Modifier.padding(16.dp)
@@ -228,7 +230,7 @@ fun WeeklyRoutineDetailScreen(
                     ) {
                         if (weeklyRoutine.isActive) {
                             StartWorkoutButton(
-                                text = "Continuar Semana",
+                                text = stringResource(R.string.weekly_routine_continue_button),
                                 onClick = { 
                                     // TODO: Navigate to today's routine
                                 },
@@ -236,7 +238,7 @@ fun WeeklyRoutineDetailScreen(
                             )
                         } else {
                             StartWorkoutButton(
-                                text = "Activar Rutina Semanal",
+                                text = stringResource(R.string.weekly_routine_activate_button),
                                 onClick = { 
                                     // TODO: Activate weekly routine
                                 },

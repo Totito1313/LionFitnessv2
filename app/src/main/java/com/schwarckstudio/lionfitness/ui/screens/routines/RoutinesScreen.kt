@@ -52,6 +52,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import androidx.compose.runtime.collectAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutinesViewModel
@@ -80,7 +82,7 @@ fun RoutinesScreen(
     viewModel: RoutinesViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf("Individuales", "Semanales", "Programas")
+    val tabs = listOf(stringResource(R.string.routines_individual_tab), stringResource(R.string.routines_weekly_tab), stringResource(R.string.routines_programs_tab))
     
     val uiState by viewModel.uiState.collectAsState()
     
@@ -226,9 +228,9 @@ private fun WeeklyRoutinesTab(
     if (routines.isEmpty()) {
         EmptyState(
             icon = Icons.Default.FitnessCenter,
-            title = "Sin rutinas semanales",
-            description = "Organiza tus entrenamientos por días de la semana",
-            actionText = "Crear Semanal",
+            title = stringResource(R.string.routines_no_weekly),
+            description = stringResource(R.string.empty_coming_soon),
+            actionText = stringResource(R.string.common_create),
             onAction = onCreateWeeklyRoutine
         )
     } else {
@@ -268,9 +270,9 @@ private fun RoutinesTab(
         if (routines.isEmpty()) {
             EmptyState(
                 icon = Icons.Default.FitnessCenter,
-                title = "No tienes rutinas",
-                description = "Crea tu primera rutina de entrenamiento para comenzar",
-                actionText = "Crear Rutina",
+                title = stringResource(R.string.routines_no_individual),
+                description = stringResource(R.string.routines_create_first),
+                actionText = stringResource(R.string.create_routine_title),
                 onAction = onCreateRoutine
             )
         } else {
@@ -295,8 +297,8 @@ private fun ProgramsTab(
     if (programs.isEmpty()) {
         EmptyState(
             icon = Icons.Default.FitnessCenter,
-            title = "Sin programas",
-            description = "Los programas de entrenamiento son rutinas de varias semanas con progresión planificada"
+            title = stringResource(R.string.routines_no_programs),
+            description = stringResource(R.string.empty_coming_soon)
         )
     } else {
         Column(

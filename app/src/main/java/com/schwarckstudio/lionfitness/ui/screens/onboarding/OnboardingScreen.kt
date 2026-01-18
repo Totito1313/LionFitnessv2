@@ -35,6 +35,8 @@ import com.schwarckstudio.lionfitness.ui.theme.Spacing
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import coil.compose.rememberAsyncImagePainter
 import java.io.File
 // Assuming we can load SVGs from files or assets if not generated. 
@@ -67,7 +69,7 @@ fun OnboardingScreen(
         ) {
             if (currentStep > 0) {
                 IconButton(onClick = { currentStep-- }) {
-                    Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                    Icon(imageVector = Icons.Default.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             } else {
                 Spacer(modifier = Modifier.size(48.dp)) // Placeholder
@@ -155,21 +157,25 @@ fun GenderStep(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Cuéntanos sobre ti",
+            text = stringResource(R.string.onboarding_gender_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Para personalizar tu experiencia, necesitamos conocer tu género.",
+            text = stringResource(R.string.onboarding_gender_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = Spacing.sm, bottom = Spacing.xl)
         )
 
-        val genders = listOf("Hombre", "Mujer", "Otro")
+        val genderItems = listOf(
+            Triple(R.string.gender_male, "Hombre", Color(0xFFE3F2FD)),
+            Triple(R.string.gender_female, "Mujer", Color(0xFFFCE4EC)),
+            Triple(R.string.gender_other, "Otro", Color(0xFFF3E5F5))
+        )
         
-        genders.forEach { gender ->
+        genderItems.forEach { (labelRes, gender, colorBg) ->
             val isSelected = selectedGender == gender
             Card(
                 colors = CardDefaults.cardColors(
@@ -192,11 +198,7 @@ fun GenderStep(
                    verticalAlignment = Alignment.CenterVertically 
                 ) {
                     // Start Icon (Circle placeholder with color)
-                    val (iconColor, iconText) = when(gender) {
-                        "Hombre" -> Color(0xFFE3F2FD) to "H" // Light Blue
-                        "Mujer" -> Color(0xFFFCE4EC) to "M" // Light Pink
-                        else -> Color(0xFFF3E5F5) to "O" // Light Purple
-                    }
+                    val iconColor = colorBg
                     
                     Box(
                         modifier = Modifier
@@ -211,7 +213,7 @@ fun GenderStep(
                          // Using a simple Canvas drawing for "User"
                          Icon(
                              imageVector = androidx.compose.material.icons.Icons.Default.Person,
-                             contentDescription = gender,
+                             contentDescription = stringResource(labelRes),
                              tint = when(gender) {
                                  "Hombre" -> Color(0xFF2196F3) 
                                  "Mujer" -> Color(0xFFE91E63) 
@@ -223,7 +225,7 @@ fun GenderStep(
                     Spacer(modifier = Modifier.width(Spacing.md))
                     
                     Text(
-                        text = gender,
+                        text = stringResource(labelRes),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
@@ -232,7 +234,7 @@ fun GenderStep(
                     if (isSelected) {
                         Icon(
                              imageVector = Icons.Default.CheckCircle,
-                             contentDescription = "Selected",
+                             contentDescription = stringResource(R.string.common_selected),
                              tint = Color.Black
                         )
                     }
@@ -253,7 +255,7 @@ fun GenderStep(
                 disabledContainerColor = Color.Gray
             )
         ) {
-            Text("Continuar", color = Color.White)
+            Text(stringResource(R.string.common_continue), color = Color.White)
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.White)
         }
     }
@@ -276,12 +278,12 @@ fun StatsStep(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Medidas Corporales",
+            text = stringResource(R.string.onboarding_stats_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Esto nos ayuda a calcular tus necesidades calóricas.",
+            text = stringResource(R.string.onboarding_stats_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray,
             textAlign = TextAlign.Center,
@@ -295,7 +297,7 @@ fun StatsStep(
              modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.md)
         ) {
             Column(modifier = Modifier.padding(Spacing.lg)) {
-                Text("EDAD", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                Text(stringResource(R.string.onboarding_age_label), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                 TextField(
                     value = age,
                     onValueChange = { if (it.length <= 3 && it.all { char -> char.isDigit() }) onAgeChange(it) },
@@ -322,7 +324,7 @@ fun StatsStep(
             ) {
                 Column(modifier = Modifier.padding(Spacing.lg)) {
                      Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Text("PESO (KG)", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                        Text(stringResource(R.string.onboarding_weight_label), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                         // TODO: Add Weight Icon here
                     }
                     TextField(
@@ -350,7 +352,7 @@ fun StatsStep(
             ) {
                 Column(modifier = Modifier.padding(Spacing.lg)) {
                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Text("ALTURA (CM)", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                        Text(stringResource(R.string.onboarding_height_label), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                         // TODO: Add Ruler Icon here
                     }
                     TextField(
@@ -384,7 +386,7 @@ fun StatsStep(
                 disabledContainerColor = Color.Gray // Change to Gray/LightGray per design
             )
         ) {
-            Text("Continuar", color = Color.White)
+            Text(stringResource(R.string.common_continue), color = Color.White)
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.White)
         }
     }
@@ -404,25 +406,26 @@ fun GoalStep(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Tu Objetivo Principal",
+            text = stringResource(R.string.onboarding_goal_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Selecciona qué es lo que más te interesa lograr.",
+            text = stringResource(R.string.onboarding_goal_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = Spacing.sm, bottom = Spacing.xl)
         )
 
+        data class GoalItem(val titleRes: Int, val descRes: Int, val emoji: String, val value: String)
         val goals = listOf(
-            Triple("Perder Peso", "Quemar grasa y tonificar", "🔥"),
-            Triple("Ganar Músculo", "Aumentar fuerza y volumen", "💪"),
-            Triple("Mantenerse en Forma", "Mejorar resistencia y salud", "🏃")
+            GoalItem(R.string.goal_lose_weight, R.string.goal_lose_weight_desc, "🔥", "Perder Peso"),
+            GoalItem(R.string.goal_gain_muscle, R.string.goal_gain_muscle_desc, "💪", "Ganar Músculo"),
+            GoalItem(R.string.goal_keep_fit, R.string.goal_keep_fit_desc, "🏃", "Mantenerse en Forma")
         )
         
-        goals.forEach { (goal, desc, emoji) ->
+        goals.forEach { (titleRes, descRes, emoji, goal) ->
             val isSelected = selectedGoal == goal
             Card(
                 colors = CardDefaults.cardColors(
@@ -450,12 +453,12 @@ fun GoalStep(
                     
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = goal,
+                            text = stringResource(titleRes),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                          Text(
-                            text = desc,
+                            text = stringResource(descRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.Gray
                         )
@@ -464,7 +467,7 @@ fun GoalStep(
                     if (isSelected) {
                         Icon(
                              imageVector = Icons.Default.CheckCircle,
-                             contentDescription = "Selected",
+                             contentDescription = stringResource(R.string.common_selected),
                              tint = Color.Black
                         )
                     }
@@ -488,7 +491,7 @@ fun GoalStep(
             if (isLoading) {
                 CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
             } else {
-                Text("Finalizar", color = Color.White)
+                Text(stringResource(R.string.common_finish), color = Color.White)
                 Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.White)
             }
         }

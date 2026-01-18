@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import androidx.compose.material.icons.filled.ChevronRight
 
 @Composable
@@ -127,7 +129,7 @@ fun ExerciseItem(
             ) {
                 Icon(
                     imageVector = if (isSelected) Icons.Default.Check else if (isSelectionMode) Icons.Default.Add else Icons.Default.ChevronRight,
-                    contentDescription = if (isSelected) "Seleccionado" else if (isSelectionMode) "Agregar" else "Ver detalles",
+                    contentDescription = if (isSelected) stringResource(R.string.common_selected) else if (isSelectionMode) stringResource(R.string.common_add) else stringResource(R.string.common_view_details),
                     tint = if (isSelected) LionTheme.colors.OnPrimary else if (isSelectionMode) LionTheme.colors.Primary else LionTheme.colors.TextSecondary,
                     modifier = Modifier.size(24.dp)
                 )

@@ -6,7 +6,7 @@ import androidx.room.Index
 
 @Entity(
     tableName = "weekly_routine_routine_cross_ref",
-    primaryKeys = ["weeklyRoutineId", "routineId"],
+    primaryKeys = ["weeklyRoutineId", "routineId", "dayOfWeek"],
     foreignKeys = [
         ForeignKey(
             entity = WeeklyRoutineEntity::class,

@@ -22,6 +22,8 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineNam
 import com.schwarckstudio.lionfitness.ui.components.statistics.RadarChart
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun CreateRoutineScreen(
@@ -37,6 +39,9 @@ fun CreateRoutineScreen(
     val level by viewModel.level.collectAsState()
     val exercises by viewModel.exercises.collectAsState()
     val radarData by viewModel.radarData.collectAsState()
+    
+    // Title must be resolved here (Composable context)
+    val screenTitle = if (isEditMode) stringResource(R.string.common_edit) + " " + stringResource(R.string.nav_routines) else stringResource(R.string.create_routine_title)
 
     // Setup TopBar
     LaunchedEffect(Unit) {
@@ -45,10 +50,9 @@ fun CreateRoutineScreen(
             viewModel.loadRoutine(routineId, isEditMode)
         }
         
-        val title = if (isEditMode) "Editar Rutina" else "Nueva Rutina"
         topBarState.update(
             variant = TopBarVariant.CreateRoutine,
-            title = title,
+            title = screenTitle,
             onBackClick = { navigator.back() },
             onActionClick = { 
                 viewModel.saveRoutine(

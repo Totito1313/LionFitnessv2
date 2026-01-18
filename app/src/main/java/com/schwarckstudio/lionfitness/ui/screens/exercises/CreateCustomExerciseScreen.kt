@@ -28,6 +28,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 import androidx.hilt.navigation.compose.hiltViewModel
 
@@ -55,7 +57,7 @@ fun CreateCustomExerciseScreen(
     // Configure Global TopBar
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Edit,
-        title = "Nuevo Ejercicio",
+        title = stringResource(R.string.create_exercise_title),
         onBackClick = { navigator.back() },
         rightIconVector = Icons.Filled.Save,
         onActionClick = { 
@@ -116,7 +118,7 @@ fun CreateCustomExerciseScreen(
                             )
                         }
                         Text(
-                            "Añadir foto o video",
+                            stringResource(R.string.create_exercise_add_media),
                             style = LionTypography.bodyMedium,
                             color = LionTheme.colors.TextSecondary
                         )

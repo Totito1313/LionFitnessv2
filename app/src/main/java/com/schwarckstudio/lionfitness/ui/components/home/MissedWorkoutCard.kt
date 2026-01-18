@@ -25,6 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 // Samsung SVG Paths
 private object SamsungIcons {
@@ -94,14 +96,14 @@ fun MissedWorkoutCard(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "¡Te perdiste el",
+                        text = stringResource(R.string.home_missed_workout_line1),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = LionTheme.colors.TextPrimary,
                         lineHeight = 16.sp
                     )
                     Text(
-                        text = "entrenamiento ayer!",
+                        text = stringResource(R.string.home_missed_workout_line2),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = LionTheme.colors.TextPrimary,

@@ -45,6 +45,8 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseTab
 
 import androidx.compose.material.icons.outlined.LibraryBooks
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 // Data classes for UI state
 data class WeeklyRoutineUi(
@@ -126,7 +128,7 @@ fun PhaseItem(
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
                         Text(
-                            text = "Fase $phaseNumber: ",
+                            text = "${stringResource(R.string.program_phases_label)} $phaseNumber: ",
                             style = MaterialTheme.typography.titleMedium,
                             color = LionTheme.colors.TextPrimary
                         )
@@ -158,7 +160,7 @@ fun PhaseItem(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Enfoque: ${phaseFocus.label}",
+                                text = "${stringResource(R.string.create_program_phase_focus)}: ${phaseFocus.label}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = LionTheme.colors.TextSecondary
                             )
@@ -328,7 +330,7 @@ private fun PhaseTabSelector(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "Entrenamiento",
+                    stringResource(R.string.create_program_training_tab),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = if (selectedTab == PhaseTab.TRAINING) FontWeight.Bold else FontWeight.Normal
                     ),
@@ -349,7 +351,7 @@ private fun PhaseTabSelector(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "Descarga",
+                    stringResource(R.string.create_program_deload_tab),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = if (selectedTab == PhaseTab.DELOAD) FontWeight.Bold else FontWeight.Normal
                     ),
@@ -545,6 +547,6 @@ fun AddPhaseButton(
     ) {
         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Añadir Fase", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.create_program_add_phase), style = MaterialTheme.typography.labelLarge)
     }
 }

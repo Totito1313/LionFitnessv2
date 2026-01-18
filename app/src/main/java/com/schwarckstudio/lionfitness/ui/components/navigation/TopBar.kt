@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.common.DeviceChip
 import com.schwarckstudio.lionfitness.ui.components.common.MetricChip
@@ -241,7 +242,7 @@ fun TopBar(
                     RightActionItem(
                         type = ActionType.Search,
                         onClick = uiState.onSearchClick!!,
-                        icon = { Icon(painter = painterResource(id = R.drawable.ic_samsung_search), contentDescription = "Buscar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
+                        icon = { Icon(painter = painterResource(id = R.drawable.ic_samsung_search), contentDescription = stringResource(R.string.content_desc_search), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
                         iconKey = "search"
                     )
                 )
@@ -253,7 +254,7 @@ fun TopBar(
                     RightActionItem(
                         type = ActionType.Filter,
                         onClick = uiState.onFilterClick,
-                        icon = { Icon(painter = painterResource(id = R.drawable.ic_samsung_filter), contentDescription = "Filtrar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
+                        icon = { Icon(painter = painterResource(id = R.drawable.ic_samsung_filter), contentDescription = stringResource(R.string.content_desc_filter), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
                         iconKey = "filter"
                     )
                 )
@@ -271,7 +272,7 @@ fun TopBar(
                              } else if (uiState.rightIconVector != null) {
                                   Icon(imageVector = uiState.rightIconVector, contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                              } else {
-                                  Icon(imageVector = SamsungIcons.More, contentDescription = "Mas", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                                  Icon(imageVector = SamsungIcons.More, contentDescription = stringResource(R.string.content_desc_more), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                              }
                         },
                         iconKey = uiState.rightIcon ?: uiState.rightIconVector ?: "standard_more"
@@ -312,7 +313,7 @@ fun TopBar(
                         if (state.menuItems.isNotEmpty()) showMenu = true
                         else uiState.onMenuClick?.invoke()
                     },
-                    icon = { Icon(imageVector = SamsungIcons.More, contentDescription = "Opciones", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
+                    icon = { Icon(imageVector = SamsungIcons.More, contentDescription = stringResource(R.string.content_desc_more), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
                     iconKey = "detail_more"
                  )
              )
@@ -333,7 +334,7 @@ fun TopBar(
                                      Icon(imageVector = uiState.rightIconVector, contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                                 } else {
                                      if (uiState.variant == TopBarVariant.CreateRoutine) {
-                                          Icon(imageVector = androidx.compose.material.icons.Icons.Filled.Save, contentDescription = "Guardar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                                          Icon(imageVector = androidx.compose.material.icons.Icons.Filled.Save, contentDescription = stringResource(R.string.content_desc_save), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                                      } else {
                                           Icon(painter = painterResource(id = R.drawable.ic_samsung_check), contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Unspecified)
                                      }
@@ -370,7 +371,7 @@ fun TopBar(
                 TopBarVariant.None -> {} 
                 
                 TopBarVariant.Home -> GradientHeader(
-                    title = "Inicio",
+                    title = stringResource(R.string.nav_home),
                     userName = targetState.userName,
                     showUserSubtitle = true,
                     profilePicture = null,
@@ -419,13 +420,14 @@ fun TopBar(
                 )
 
                 TopBarVariant.ActiveTraining -> ActiveTrainingHeader(
+                    title = targetState.title,
                     duration = targetState.duration,
                     heartRate = targetState.heartRate,
                     onBackClick = null, // Manejado por overlay
                     onActionClick = null, // Manejado por overlay
-                    onMenuClick = { showMenu = true },
                     startPadding = paddingStart,
-                    hazeState = hazeState
+                    hazeState = hazeState,
+                    scrollOffset = targetState.scrollOffset // Forgot this in previous add, check signature
                 )
 
                 TopBarVariant.CreateRoutine -> EditHeader( // Podemos reusar EditHeader o crear uno simple
@@ -591,17 +593,17 @@ private fun AnimatedLeftActions(
          when (state) {
              is LeftActionState.Back -> {
                  GlassButton(onClick = state.onClick, hazeState = hazeState) {
-                    Icon(painter = painterResource(id = R.drawable.ic_samsung_back), contentDescription = "Atrás", tint = LionTheme.colors.TextPrimary)
+                    Icon(painter = painterResource(id = R.drawable.ic_samsung_back), contentDescription = stringResource(R.string.content_desc_back), tint = LionTheme.colors.TextPrimary)
                  }
              }
               is LeftActionState.Menu -> {
                   GlassButton(onClick = state.onClick, hazeState = hazeState) {
-                      Icon(painter = painterResource(id = R.drawable.ic_samsung_menu), contentDescription = "Menú", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                      Icon(painter = painterResource(id = R.drawable.ic_samsung_menu), contentDescription = stringResource(R.string.content_desc_menu), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                   }
               }
               is LeftActionState.Close -> {
                   GlassButton(onClick = state.onClick, hazeState = hazeState) {
-                      Icon(imageVector = Icons.Default.Close, contentDescription = "Cerrar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                      Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.content_desc_close), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                   }
               }
               is LeftActionState.None -> {}
@@ -1093,7 +1095,7 @@ fun StandardHeader(
                          GlassButton(onClick = onMenuClick ?: {}, hazeState = hazeState) {
                              Icon(
                                 painter = painterResource(id = R.drawable.ic_samsung_menu),
-                                contentDescription = "Menú",
+                                contentDescription = stringResource(R.string.content_desc_menu),
                                 modifier = Modifier.size(24.dp),
                                 tint = LionTheme.colors.TextPrimary
                             )
@@ -1112,7 +1114,7 @@ fun StandardHeader(
                          firstIcon = {
                              Icon(
                                  painter = painterResource(id = R.drawable.ic_samsung_search),
-                                 contentDescription = "Buscar",
+                                 contentDescription = stringResource(R.string.content_desc_search),
                                  modifier = Modifier.size(24.dp),
                                  tint = LionTheme.colors.TextPrimary
                              )
@@ -1125,7 +1127,7 @@ fun StandardHeader(
                             } else if (rightIcon != null) {
                                 Icon(painter = painterResource(id = rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                             } else {
-                                Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = "Mas", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                                Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = stringResource(R.string.content_desc_more), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                             }
                          },
                          hazeState = hazeState
@@ -1156,7 +1158,7 @@ fun EditHeader(
                 GlassButton(onClick = onBackClick, hazeState = hazeState) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_samsung_back),
-                        contentDescription = "Atrás",
+                        contentDescription = stringResource(R.string.content_desc_back),
                         modifier = Modifier.size(24.dp),
                         tint = LionTheme.colors.TextPrimary
                     )
@@ -1169,7 +1171,7 @@ fun EditHeader(
             GlassButton(onClick = onActionClick, hazeState = hazeState) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_samsung_check),
-                    contentDescription = "Guardar",
+                    contentDescription = stringResource(R.string.content_desc_save),
                     modifier = Modifier.size(24.dp),
                     tint = Color.Unspecified
                 )
@@ -1198,7 +1200,7 @@ fun DetailHeader(
                 GlassButton(onClick = onBackClick, hazeState = hazeState) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_samsung_back),
-                        contentDescription = "Atrás",
+                        contentDescription = stringResource(R.string.content_desc_back),
                         modifier = Modifier.size(24.dp),
                         tint = LionTheme.colors.TextPrimary
                     )
@@ -1217,14 +1219,14 @@ fun DetailHeader(
                     } else if (rightIconVector != null) {
                           Icon(imageVector = rightIconVector, contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                     } else {
-                         Icon(painter = painterResource(id = R.drawable.ic_samsung_check), contentDescription = "Action", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                         Icon(painter = painterResource(id = R.drawable.ic_samsung_check), contentDescription = stringResource(R.string.content_desc_done), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                     }
                 }
             }
             
             if (onMenuClick != null) {
                 GlassButton(onClick = onMenuClick, hazeState = hazeState) {
-                    Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = "Opciones", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                    Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = stringResource(R.string.content_desc_more), modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
                 }
             }
          }
@@ -1246,7 +1248,7 @@ fun GradientHeader(
 ) {
     StandardHeader(
         title = title,
-        subtitle = if (showUserSubtitle) "Feliz entrenamiento $userName" else null,
+        subtitle = if (showUserSubtitle) stringResource(R.string.home_subtitle_format, userName ?: "") else null,
         onActionClick = onActionClick,
         profilePicture = profilePicture,
         hasMenu = onMenuClick != null,
@@ -1260,14 +1262,14 @@ fun GradientHeader(
 // Header especial para Entrenamiento Activo
 @Composable
 fun ActiveTrainingHeader(
+    title: String,
     duration: String,
     heartRate: String,
-    onBackClick: (() -> Unit)? = null,
-    onActionClick: (() -> Unit)? = null,
-    onMenuClick: (() -> Unit)? = null,
-    startPadding: Dp = 0.dp,
-    hazeState: HazeState? = null,
-    scrollOffset: Float = 0f
+    scrollOffset: Float,
+    onBackClick: (() -> Unit)?,
+    onActionClick: (() -> Unit)?,
+    hazeState: HazeState?,
+    startPadding: Dp
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
         val gradientColor = LionTheme.colors.Background
@@ -1334,20 +1336,20 @@ fun ActiveTrainingHeader(
                     GlassButton(onClick = onBackClick, hazeState = hazeState) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_samsung_back),
-                            contentDescription = "Atrás",
+                            contentDescription = stringResource(R.string.content_desc_back),
                             modifier = Modifier.size(24.dp),
                             tint = LionTheme.colors.TextPrimary
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                 }
-                TitleContainer("Entrenando", scrollOffset = scrollOffset)
+                TitleContainer(title, scrollOffset = scrollOffset)
             }
             if (onActionClick != null) {
                 GlassButton(onClick = onActionClick, hazeState = hazeState) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_samsung_check),
-                        contentDescription = "Listo",
+                        contentDescription = stringResource(R.string.content_desc_done),
                         modifier = Modifier.size(24.dp),
                         tint = Color.Unspecified
                     )
@@ -1362,8 +1364,8 @@ fun ActiveTrainingHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                TrainingStatusChip(text = "En curso", dotColor = Color(0xFF12B886))
-                DeviceChip(text = "Galaxy Watch")
+                TrainingStatusChip(text = stringResource(R.string.training_status_ongoing), dotColor = Color(0xFF12B886))
+                DeviceChip(text = stringResource(R.string.device_galaxy_watch))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 MetricChip(icon = R.drawable.ic_samsung_timer, text = duration, color = LionTheme.colors.TextPrimary)

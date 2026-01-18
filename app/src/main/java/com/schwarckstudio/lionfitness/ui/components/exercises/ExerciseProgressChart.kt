@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun ExerciseProgressChart(
@@ -31,7 +33,7 @@ fun ExerciseProgressChart(
     ) {
         Column {
             Text(
-                text = "Progreso de Carga",
+                text = stringResource(R.string.exercise_load_progress),
                 style = LionTypography.bodyLarge,
                 color = Color.Black
             )

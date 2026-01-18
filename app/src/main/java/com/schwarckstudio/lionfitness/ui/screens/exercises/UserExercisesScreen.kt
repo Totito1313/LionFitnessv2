@@ -32,6 +32,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
+
 @Composable
 fun UserExercisesScreen(
     uiState: ExercisesUiState,
@@ -39,13 +42,13 @@ fun UserExercisesScreen(
     modifier: Modifier = Modifier
 ) {
     val navigator = LocalNavigator.current
-    val language = uiState.language
     val topBarState = LocalTopBarState.current
+    val screenTitle = stringResource(R.string.user_exercises_title)
     
     LaunchedEffect(Unit) {
         topBarState.update(
             variant = TopBarVariant.Standard,
-            title = if (language == "es") "Mis Ejercicios" else "My Exercises",
+            title = screenTitle,
             isVisible = true,
             onBackClick = { /* No back action since it is a tab? Or navigating back to home? */ }
         )
@@ -62,7 +65,7 @@ fun UserExercisesScreen(
                 val recommended = uiState.exercises.take(5)
                 ExercisesGrid(
                     exercises = recommended,
-                    title = if (language == "es") "Recomendados para ti" else "Recommended for you",
+                    title = stringResource(R.string.user_exercises_recommended),
                     titleIconPath = AiIconPath,
                     onExerciseClick = { navigator.navigate(Screen.ExerciseDetail(it.id)) },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -72,7 +75,7 @@ fun UserExercisesScreen(
             // Custom Exercises Section
             item {
                 Text(
-                    text = if (language == "es") "Creados por ti" else "Created by you",
+                    text = stringResource(R.string.user_exercises_created_by_you),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = LionTheme.colors.TextPrimary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -89,7 +92,7 @@ fun UserExercisesScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (language == "es") "+ Crear nuevo ejercicio" else "+ Create new exercise",
+                        text = stringResource(R.string.user_exercises_create_new),
                         style = MaterialTheme.typography.bodyMedium,
                         color = LionTheme.colors.Primary
                     )

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.compose.ui.res.stringResource
 
 // Placeholder data classes
 data class RoutineExercise(
@@ -71,7 +72,7 @@ fun RoutineExerciseList(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Ejercicios (${exercises.size})",
+                    text = "${stringResource(R.string.nav_exercises)} (${exercises.size})",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = LionTheme.colors.TextPrimary
                 )
@@ -87,7 +88,7 @@ fun RoutineExerciseList(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Añadir", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.common_add), style = MaterialTheme.typography.labelMedium)
                 }
             }
             
@@ -116,7 +117,7 @@ fun RoutineExerciseList(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Agregar Ejercicio")
+                Text(stringResource(R.string.create_routine_add_exercise))
             }
         }
     }
@@ -131,10 +132,10 @@ fun EmptyExerciseListPlaceholder(onAdd: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("No hay ejercicios", color = LionTheme.colors.TextSecondary)
+            Text(stringResource(R.string.empty_no_exercises), color = LionTheme.colors.TextSecondary)
             Spacer(Modifier.height(16.dp))
             Button(onClick = onAdd) {
-                Text("Añadir Ejercicios")
+                Text(stringResource(R.string.create_routine_add_exercise))
             }
         }
     }
@@ -186,7 +187,7 @@ fun RoutineExerciseCard(
                         color = LionTheme.colors.TextPrimary
                     )
                     Text(
-                        text = "Ver historial", // Mock link
+                        text = stringResource(R.string.exercise_history_link),
                         style = MaterialTheme.typography.labelMedium,
                         color = LionTheme.colors.AccentBlue,
                         modifier = Modifier.clickable { /* Show History */ }
@@ -196,7 +197,7 @@ fun RoutineExerciseCard(
                 IconButton(onClick = onRemoveExercise) {
                      Icon(
                          imageVector = Icons.Default.Delete, 
-                         contentDescription = "Eliminar Ejercicio", 
+                         contentDescription = stringResource(R.string.common_delete), 
                          tint = LionTheme.colors.AccentRed
                      )
                 }
@@ -218,11 +219,11 @@ fun RoutineExerciseCard(
                 Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     // Headers
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                        Text("SERIE", modifier = Modifier.width(50.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.exercise_set_label), modifier = Modifier.width(50.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.weight(1f))
-                        Text("KG", modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.exercise_kg_label), modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.width(8.dp))
-                        Text("REPS", modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.exercise_reps_label), modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.width(48.dp)) // Delete placeholder space
                     }
                     
@@ -248,7 +249,7 @@ fun RoutineExerciseCard(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("AGREGAR SERIE", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.exercise_add_set), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -315,7 +316,7 @@ fun SetRow(
         ) {
             Icon(
                 Icons.Default.Delete, 
-                contentDescription = "Borrar",
+                contentDescription = stringResource(R.string.common_delete),
                 tint = LionTheme.colors.AccentRed,
                 modifier = Modifier.size(20.dp)
             )

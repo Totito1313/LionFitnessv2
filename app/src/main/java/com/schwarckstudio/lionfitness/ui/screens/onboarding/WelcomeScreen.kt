@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -82,7 +84,7 @@ fun WelcomeScreen(
                 // New User: Success Icon
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
-                    contentDescription = "Success",
+                    contentDescription = stringResource(R.string.common_success),
                     tint = MaterialTheme.colorScheme.primary, 
                     modifier = Modifier.size(100.dp)
                 )
@@ -96,7 +98,7 @@ fun WelcomeScreen(
                 
                 Image(
                     painter = painter,
-                    contentDescription = "Profile Photo",
+                    contentDescription = stringResource(R.string.profile_photo),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(120.dp)
@@ -109,7 +111,7 @@ fun WelcomeScreen(
 
             // Main Title
             Text(
-                text = if (isNewUser) "¡Todo Listo!" else "¡Bienvenido de vuelta, $userName!",
+                text = if (isNewUser) stringResource(R.string.welcome_all_set) else stringResource(R.string.welcome_back_user_format, userName ?: ""),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = if (isNewUser) 32.sp else 28.sp
                 ),
@@ -122,9 +124,9 @@ fun WelcomeScreen(
             // Subtitle
             Text(
                 text = if (isNewUser) 
-                    "Tu perfil ha sido configurado con éxito. Es hora de empezar tu transformación." 
+                    stringResource(R.string.welcome_new_user_subtitle)
                 else 
-                    "Es hora de continuar con tu progreso.",
+                    stringResource(R.string.welcome_returning_user_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -52,51 +52,51 @@ fun WeekDaySelector(
                 color = LionTheme.colors.TextPrimary
             )
             
-            if (assignedRoutine != null) {
-                Text(
-                    text = assignedRoutine.name,
-                    style = LionTypography.bodyMedium,
-                    color = LionTheme.colors.AccentUser
-                )
-            } else {
-                Text(
-                    text = "Descanso",
-                    style = LionTypography.bodyMedium,
-                    color = LionTheme.colors.TextSecondary.copy(alpha = 0.7f)
-                )
+                if (assignedRoutine != null) {
+                    Text(
+                        text = assignedRoutine.name,
+                        style = LionTypography.bodyMedium,
+                        color = LionTheme.colors.AccentUser
+                    )
+                } else {
+                    Text(
+                        text = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.weekly_routine_rest_day),
+                        style = LionTypography.bodyMedium,
+                        color = LionTheme.colors.TextSecondary.copy(alpha = 0.7f)
+                    )
+                }
             }
-        }
 
-        if (assignedRoutine != null) {
-            IconButton(
-                onClick = onRemoveClick,
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(LionTheme.colors.Background)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Eliminar rutina",
-                    tint = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(LionTheme.colors.AccentUser.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Agregar rutina",
-                    tint = LionTheme.colors.AccentUser,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            if (assignedRoutine != null) {
+                IconButton(
+                    onClick = onRemoveClick,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(LionTheme.colors.Background)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.content_desc_remove_routine),
+                        tint = LionTheme.colors.TextSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(LionTheme.colors.AccentUser.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.content_desc_add_routine),
+                        tint = LionTheme.colors.AccentUser,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
         }
     }
 }

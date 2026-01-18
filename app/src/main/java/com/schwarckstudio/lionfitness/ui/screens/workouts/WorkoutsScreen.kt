@@ -8,6 +8,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,13 +58,13 @@ fun WorkoutsScreen(
             if (sampleWorkouts.isEmpty()) {
                 EmptyState(
                     icon = Icons.Default.FitnessCenter,
-                    title = "Sin entrenamientos",
-                    description = "Aún no has completado ningún entrenamiento. ¡Empieza uno ahora!"
+                    title = stringResource(R.string.workouts_empty_title),
+                    description = stringResource(R.string.workouts_empty_desc)
                 )
             } else {
                 // Group workouts by month/week
                 Text(
-                    text = "Esta Semana",
+                    text = stringResource(R.string.workouts_this_week),
                     style = MaterialTheme.typography.headlineMedium,
                     color = LionTheme.colors.TextPrimary
                 )
@@ -82,7 +84,7 @@ fun WorkoutsScreen(
                 Spacer(modifier = Modifier.height(Spacing.sectionGap))
                 
                 Text(
-                    text = "Semana Pasada",
+                    text = stringResource(R.string.workouts_last_week),
                     style = MaterialTheme.typography.headlineMedium,
                     color = LionTheme.colors.TextPrimary
                 )

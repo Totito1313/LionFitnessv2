@@ -50,6 +50,8 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 object SamsungIcons {
     const val List = "M19.875 17.6933C20.289 17.6933 20.625 18.0294 20.625 18.4433C20.625 18.8584 20.289 19.1933 19.875 19.1933H10.125C9.711 19.1933 9.375 18.8584 9.375 18.4433C9.375 18.0294 9.711 17.6933 10.125 17.6933H19.875ZM6.125 17.6933C6.539 17.6933 6.875 18.0294 6.875 18.4433C6.875 18.8584 6.539 19.1933 6.125 19.1933H4.125C3.711 19.1933 3.375 18.8584 3.375 18.4433C3.375 18.0294 3.711 17.6933 4.125 17.6933H6.125ZM19.875 11.25C20.289 11.25 20.625 11.5861 20.625 12C20.625 12.415 20.289 12.75 19.875 12.75H10.125C9.711 12.75 9.375 12.415 9.375 12C9.375 11.5861 9.711 11.25 10.125 11.25H19.875ZM6.125 11.25C6.539 11.25 6.875 11.5861 6.875 12C6.875 12.415 6.539 12.75 6.125 12.75H4.125C3.711 12.75 3.375 12.415 3.375 12C3.375 11.5861 3.711 11.25 4.125 11.25H6.125ZM19.875 4.8067C20.289 4.8067 20.625 5.1427 20.625 5.5567C20.625 5.9707 20.289 6.3067 19.875 6.3067H10.125C9.711 6.3067 9.375 5.9707 9.375 5.5567C9.375 5.1427 9.711 4.8067 10.125 4.8067H19.875ZM6.125 4.8067C6.539 4.8067 6.875 5.1427 6.875 5.5567C6.875 5.9707 6.539 6.3067 6.125 6.3067H4.125C3.711 6.3067 3.375 5.9707 3.375 5.5567C3.375 5.1427 3.711 4.8067 4.125 4.8067H6.125Z"
@@ -112,7 +114,7 @@ fun ExercisesScreen(
                         contentColor = LionTheme.colors.OnPrimary,
                         shape = CircleShape
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Crear Ejercicio")
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.exercises_create_custom))
                     }
                 }
             }
@@ -125,8 +127,8 @@ fun ExercisesScreen(
             hazeState = hazeState,
             currentOption = currentTab,
             options = listOf(
-                ContextualOption(iconPath = SamsungIcons.List, label = "Todos"),
-                ContextualOption(iconPath = SamsungIcons.Profile, label = "Míos")
+                ContextualOption(iconPath = SamsungIcons.List, label = stringResource(R.string.exercises_all_filter)),
+                ContextualOption(iconPath = SamsungIcons.Profile, label = stringResource(R.string.exercises_custom_title))
             ),
             onOptionSelected = { currentTab = it },
             modifier = Modifier
@@ -201,6 +203,10 @@ private fun GlobalExercisesList(
     // Selection State
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     
+    // Title resolved here (Composable context)
+    val addLabel = stringResource(R.string.common_add)
+    val exercisesTitle = stringResource(R.string.exercises_title)
+    
     // Handle Done Action
     val onDoneClick = {
         val selectedExercises = uiState.exercises.filter { it.id in selectedIds }
@@ -211,7 +217,7 @@ private fun GlobalExercisesList(
     LaunchedEffect(isSearchActive, showFilters, isSelectionMode, selectedIds) {
         topBarState.update(
             variant = TopBarVariant.Standard,
-            title = if (isSelectionMode) "Agregar (${selectedIds.size})" else "Ejercicios",
+            title = if (isSelectionMode) "$addLabel (${selectedIds.size})" else exercisesTitle,
             isVisible = true,
             // Custom Back Handler to Reset State
             onBackClick = { 
@@ -365,7 +371,7 @@ private fun GlobalExercisesList(
                                 modifier = Modifier.fillMaxWidth(),
                                 placeholder = { 
                                     Text(
-                                        "Buscar ejercicio...", 
+                                        stringResource(R.string.exercises_search_hint), 
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = LionTheme.colors.TextSecondary
                                     ) 
@@ -382,7 +388,7 @@ private fun GlobalExercisesList(
                                         viewModel.onSearchQueryChanged("")
                                         viewModel.setSearchActive(false)
                                     }) {
-                                        Icon(Icons.Default.Close, contentDescription = "Cerrar búsqueda", tint = LionTheme.colors.TextSecondary)
+                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = LionTheme.colors.TextSecondary)
                                     }
                                 },
                                 singleLine = true,

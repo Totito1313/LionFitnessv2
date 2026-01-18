@@ -6,7 +6,7 @@ import androidx.room.Index
 
 @Entity(
     tableName = "program_weekly_routine_cross_ref",
-    primaryKeys = ["programId", "weeklyRoutineId"],
+    primaryKeys = ["programId", "weeklyRoutineId", "weekNumber"],
     foreignKeys = [
         ForeignKey(
             entity = ProgramEntity::class,
@@ -29,5 +29,8 @@ import androidx.room.Index
 data class ProgramWeeklyRoutineCrossRef(
     val programId: String,
     val weeklyRoutineId: String,
-    val weekNumber: Int // 1, 2, 3...
+    val weekNumber: Int, // 1, 2, 3...
+    val phaseNumber: Int = 1, // Phase this week belongs to
+    val phaseName: String = "", // Name of the phase
+    val phaseFocus: String = "" // Focus of the phase (e.g., "Hipertrofia")
 )

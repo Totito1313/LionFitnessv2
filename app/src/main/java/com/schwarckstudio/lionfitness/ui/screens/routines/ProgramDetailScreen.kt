@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.*
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -31,28 +33,28 @@ fun ProgramDetailScreen(
     // Configure TopBar
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
-        title = "Detalles Programa",
+        title = stringResource(R.string.program_detail_title),
         onBackClick = { navigator.back() },
         onMenuClick = { },
         menuItems = listOf(
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Eliminar",
+                text = stringResource(R.string.common_delete),
                 onClick = { /* TODO: Implement Delete */ },
                 icon = SamsungIcons.DeleteOutline,
                 color = LionTheme.colors.Error
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Compartir",
+                text = stringResource(R.string.common_share),
                 onClick = { /* TODO: Implement Share */ },
                 icon = SamsungIcons.ShareOutline
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Editar",
+                text = stringResource(R.string.common_edit),
                 onClick = { /* TODO: Implement Edit */ },
                 icon = SamsungIcons.EditOutline
             ),
              com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Favoritos",
+                text = stringResource(R.string.common_favorites),
                 onClick = { /* TODO: Implement Favorites */ },
                 icon = SamsungIcons.StarOutline
             )
@@ -65,7 +67,7 @@ fun ProgramDetailScreen(
     
     // Tab State
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Fases", "Progreso")
+    val tabs = listOf(stringResource(R.string.program_phases_tab), stringResource(R.string.program_progress_tab))
     
     Scaffold(
         containerColor = LionTheme.colors.Background
@@ -83,7 +85,7 @@ fun ProgramDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = uiState.error ?: "Error",
+                    text = uiState.error ?: stringResource(R.string.common_error),
                     style = LionTypography.bodyLarge,
                     color = LionTheme.colors.Error
                 )
@@ -115,19 +117,19 @@ fun ProgramDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             DetailStatCard(
-                                label = "Dificultad",
+                                label = stringResource(R.string.program_difficulty_label),
                                 value = program.difficulty.label,
                                 icon = SamsungIcons.EnergyScore,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = "Duración",
-                                value = "${uiState.totalWeeks} Sem",
+                                label = stringResource(R.string.program_duration_label),
+                                value = "${uiState.totalWeeks} ${stringResource(R.string.program_weeks_suffix)}",
                                 icon = SamsungIcons.TimeOutline,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = "Fases",
+                                label = stringResource(R.string.program_phases_label),
                                 value = "${uiState.phases.size}",
                                 icon = SamsungIcons.Workout,
                                 modifier = Modifier.weight(1f)
@@ -167,38 +169,54 @@ fun ProgramDetailScreen(
                             ) {
                                 when (pageIndex) {
                                     0 -> {
-                                        // Phases list
-                                        DetailSectionHeader(title = "Fases del Programa")
-                                        
-                                        uiState.phases.forEach { phase ->
-                                            PhaseDetailCard(
-                                                phaseNumber = phase.number,
-                                                phaseName = phase.name,
-                                                weekRange = phase.weekRange,
-                                                focus = phase.focus,
-                                                weeklyRoutinesCount = phase.weeklyRoutines.size,
-                                                onClick = {
-                                                    // TODO: Navigate to phase detail or expand
-                                                }
-                                            )
-                                        }
+                                        // Phases list with weekly routines
+                                        DetailSectionHeader(title = stringResource(R.string.program_phases_section))
                                         
                                         if (uiState.phases.isEmpty()) {
+                                            // Show all weekly routines directly if no phases structure
+                                            DetailSectionHeader(title = stringResource(R.string.program_weekly_routines_section))
+                                            uiState.program?.let { prog ->
+                                                // Use weeklyRoutines from relation directly
+                                            }
                                             Text(
-                                                text = "No hay fases en este programa",
+                                                text = stringResource(R.string.program_no_phases),
                                                 style = LionTypography.bodyMedium,
                                                 color = LionTheme.colors.TextSecondary,
                                                 modifier = Modifier.padding(16.dp)
                                             )
+                                        } else {
+                                            uiState.phases.forEach { phase ->
+                                                PhaseDetailCard(
+                                                    phaseNumber = phase.number,
+                                                    phaseName = phase.name,
+                                                    weekRange = phase.weekRange,
+                                                    focus = phase.focus,
+                                                    weeklyRoutinesCount = phase.weeklyRoutines.size,
+                                                    onClick = {
+                                                        // TODO: Navigate to phase detail or expand
+                                                    }
+                                                )
+                                                
+                                                // Show weekly routines within each phase
+                                                phase.weeklyRoutines.forEach { weeklyRoutine ->
+                                                    RoutineListItem(
+                                                        name = weeklyRoutine.name,
+                                                        subtitle = weeklyRoutine.difficulty.label,
+                                                        onClick = {
+                                                            navigator.navigate(Screen.WeeklyRoutineDetail(weeklyRoutine.id))
+                                                        }
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                     1 -> {
                                         // Progress
-                                        DetailSectionHeader(title = "Progreso del Programa")
+                                        DetailSectionHeader(title = stringResource(R.string.program_progress_section))
                                         
                                         // TODO: Add real progress tracking
                                         Text(
-                                            text = "Seguimiento de progreso próximamente...",
+                                            text = stringResource(R.string.program_progress_coming_soon),
                                             style = LionTypography.bodyMedium,
                                             color = LionTheme.colors.TextSecondary,
                                             modifier = Modifier.padding(16.dp)
@@ -219,7 +237,7 @@ fun ProgramDetailScreen(
                     ) {
                         if (program.isActive) {
                             StartWorkoutButton(
-                                text = "Continuar Programa",
+                                text = stringResource(R.string.program_continue_button),
                                 onClick = { 
                                     // TODO: Navigate to current week/phase
                                 },
@@ -227,7 +245,7 @@ fun ProgramDetailScreen(
                             )
                         } else {
                             StartWorkoutButton(
-                                text = "Iniciar Programa",
+                                text = stringResource(R.string.program_start_button),
                                 onClick = { 
                                     // TODO: Activate program
                                 },

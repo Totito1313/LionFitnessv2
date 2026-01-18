@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 /**
  * Stat card for detail screens (Premium look)
@@ -265,7 +267,7 @@ fun ExercisePreviewItem(
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
-                                text = "$sets series",
+                                text = "$sets ${stringResource(R.string.common_sets)}",
                                 style = LionTypography.labelSmall,
                                 color = LionTheme.colors.TextSecondary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -273,7 +275,7 @@ fun ExercisePreviewItem(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = reps, // e.g. "10-12 reps"
+                            text = "$reps ${stringResource(R.string.common_reps)}",
                             style = LionTypography.labelSmall,
                             color = LionTheme.colors.TextSecondary
                         )
@@ -412,7 +414,7 @@ fun DayScheduleItem(
                     )
                 } else {
                     Text(
-                        text = "Descanso",
+                        text = stringResource(R.string.weekly_routine_rest_day),
                         style = LionTypography.bodyMedium,
                         color = LionTheme.colors.TextSecondary.copy(alpha = 0.7f)
                     )
@@ -505,7 +507,7 @@ fun PhaseDetailCard(
             ) {
                 Column {
                     Text(
-                        text = "ENFOQUE",
+                        text = stringResource(R.string.create_program_phase_focus).uppercase(),
                         style = LionTypography.labelSmall,
                         color = LionTheme.colors.TextSecondary.copy(alpha = 0.8f)
                     )
@@ -519,7 +521,7 @@ fun PhaseDetailCard(
                 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "RUTINAS",
+                        text = stringResource(R.string.nav_routines).uppercase(),
                         style = LionTypography.labelSmall,
                         color = LionTheme.colors.TextSecondary.copy(alpha = 0.8f)
                     )
@@ -542,8 +544,10 @@ fun PhaseDetailCard(
 fun StartWorkoutButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    text: String = "Iniciar Entrenamiento"
+    text: String? = null
 ) {
+    val buttonText = text ?: stringResource(R.string.active_workout_start_button)
+    
     Button(
         onClick = onClick,
         modifier = modifier
@@ -563,7 +567,7 @@ fun StartWorkoutButton(
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = text,
+            text = buttonText,
             style = LionTypography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp)
         )
     }

@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
+import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.components.statistics.*
@@ -65,10 +66,11 @@ fun StatisticsScreen(
     val topBarState = LocalTopBarState.current
     val isEditMode = uiState.isEditMode
     
+    val title = stringResource(R.string.statistics_title)
     LaunchedEffect(isEditMode) {
         topBarState.update(
             variant = TopBarVariant.Standard,
-            title = "Estadísticas",
+            title = title,
             rightIcon = if (isEditMode) R.drawable.ic_samsung_check else R.drawable.ic_samsung_more,
             onActionClick = {
                 viewModel.toggleEditMode()
@@ -177,7 +179,7 @@ private fun SectionContent(
     when (section) {
         StatisticsSection.TIME_SUMMARY -> {
             StatSummaryCard(
-                title = "Tiempo Total",
+                title = stringResource(R.string.statistics_total_time),
                 value = "8h 20m",
                 change = "↑ 12%",
                 icon = SamsungIcons.Time,
@@ -187,7 +189,7 @@ private fun SectionContent(
         }
         StatisticsSection.WORKOUTS_SUMMARY -> {
             StatSummaryCard(
-                title = "Entrenamientos",
+                title = stringResource(R.string.statistics_workouts_completed),
                 value = "12",
                 change = "↑ 2",
                 icon = SamsungIcons.Workout,
@@ -214,7 +216,7 @@ private fun SectionContent(
         // Removed Chart & Load Progress
         StatisticsSection.CALORIES_METRIC -> {
             StatSummaryCard(
-                title = "Calorías",
+                title = stringResource(R.string.statistics_calories),
                 value = "2.4k",
                 change = "↑ 340",
                 icon = Icons.Rounded.LocalFireDepartment,
@@ -224,7 +226,7 @@ private fun SectionContent(
         }
         StatisticsSection.BPM_METRIC -> {
             com.schwarckstudio.lionfitness.ui.components.body.MetricCard(
-                title = "BPM Promedio",
+                title = stringResource(R.string.statistics_avg_bpm),
                 value = "145",
                 change = "↑ 5 bpm",
                 icon = Icons.Rounded.MonitorHeart,
@@ -234,7 +236,7 @@ private fun SectionContent(
         }
         StatisticsSection.DISTANCE_METRIC -> {
             com.schwarckstudio.lionfitness.ui.components.body.MetricCard(
-                title = "Distancia",
+                title = stringResource(R.string.statistics_distance),
                 value = "12.5 km",
                 change = "↑ 2.3 km",
                 icon = SamsungIcons.Sports,
@@ -244,7 +246,7 @@ private fun SectionContent(
         }
         StatisticsSection.SETS_METRIC -> {
             com.schwarckstudio.lionfitness.ui.components.body.MetricCard(
-                title = "Sets Totales",
+                title = stringResource(R.string.statistics_total_sets),
                 value = "284",
                 change = "↑ 32",
                 icon = SamsungIcons.Workout,

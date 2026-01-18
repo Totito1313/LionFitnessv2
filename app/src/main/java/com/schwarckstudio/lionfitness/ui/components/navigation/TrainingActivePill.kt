@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 // --- COLORES DEL DISEÑO REACT ---
 private val GradientStart = Color(0xFF66A1F3) // #66a1f3
@@ -96,7 +98,7 @@ fun TrainingActivePill(
         ) {
             // Texto "Entrenando"
             Text(
-                text = "Entrenando",
+                text = stringResource(R.string.training_status_active),
                 color = LionTheme.colors.TextPrimary, // High contrast with gradient?
                 // The pill has a gradient background (Blue->Green). 
                 // Color.Black was original. TextPrimary is Black in Light, White in Dark.
@@ -166,7 +168,7 @@ fun TrainingActivePill(
         ) {
             Icon(
                 painter = painterResource(id = com.schwarckstudio.lionfitness.R.drawable.ic_samsung_close),
-                contentDescription = "Cancelar",
+                contentDescription = stringResource(R.string.common_cancel),
                 tint = Color.White,
                 modifier = Modifier.fillMaxSize()
             )

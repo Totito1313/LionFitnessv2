@@ -55,6 +55,8 @@ import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 enum class WeeklyBalanceTab {
     RADAR,
@@ -93,7 +95,7 @@ fun WeeklyBalanceCard(
         Column {
             // Title
             Text(
-                text = "Balance Semanal",
+                text = stringResource(R.string.home_weekly_balance),
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 color = LionTheme.colors.TextPrimary
             )
@@ -181,19 +183,19 @@ private fun WeeklyBalanceTabBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TabItem(
-                text = "Radar",
+                text = stringResource(R.string.weekly_balance_radar_tab),
                 isSelected = selectedTab == WeeklyBalanceTab.RADAR,
                 onClick = { onTabSelected(WeeklyBalanceTab.RADAR) },
                 modifier = Modifier.weight(1f)
             )
             TabItem(
-                text = "Objetivos",
+                text = stringResource(R.string.weekly_balance_goals_tab),
                 isSelected = selectedTab == WeeklyBalanceTab.OBJETIVOS,
                 onClick = { onTabSelected(WeeklyBalanceTab.OBJETIVOS) },
                 modifier = Modifier.weight(1f)
             )
             TabItemWithIcon(
-                text = "AI Tips",
+                text = stringResource(R.string.stats_ai_tips_tab),
                 icon = SamsungIcons.AI,
                 isSelected = selectedTab == WeeklyBalanceTab.AI_TIPS,
                 onClick = { onTabSelected(WeeklyBalanceTab.AI_TIPS) },
@@ -297,7 +299,7 @@ private fun RadarTabContent(
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
-                    text = "Puntaje: $score/100",
+                    text = stringResource(R.string.stats_score_format, score),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                     color = LionTheme.colors.TextSecondary
                 )
@@ -323,7 +325,7 @@ private fun RadarTabContent(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Sin datos suficientes",
+                    text = stringResource(R.string.empty_no_data),
                     style = MaterialTheme.typography.bodyMedium,
                     color = LionTheme.colors.TextSecondary
                 )
@@ -340,15 +342,15 @@ private fun RadarTabContent(
             InfoChip(
                 icon = SamsungIcons.Bolt,
                 iconColor = Color(0xFFFFB800),
-                label = "Enfoque",
+                label = stringResource(R.string.stats_focus_label),
                 value = radarData.maxByOrNull { it.value }?.label ?: "-",
                 modifier = Modifier.weight(1f)
             )
             InfoChip(
                 icon = Icons.Rounded.MonitorHeart,
                 iconColor = Color(0xFF007AFF),
-                label = "Tipo",
-                value = if (ghostData != null) "Planificado" else "Libre",
+                label = stringResource(R.string.stats_type_label),
+                value = if (ghostData != null) stringResource(R.string.stats_type_planned) else stringResource(R.string.stats_type_freestyle),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -411,7 +413,7 @@ private fun GoalsTabContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             GoalProgressCard(
-                title = "CALORÍAS",
+                title = stringResource(R.string.stats_goal_calories),
                 current = 1850,
                 target = 2200,
                 icon = Icons.Rounded.LocalFireDepartment,
@@ -420,7 +422,7 @@ private fun GoalsTabContent(
                 modifier = Modifier.weight(1f)
             )
             GoalProgressCard(
-                title = "ACTIVIDAD",
+                title = stringResource(R.string.stats_goal_activity),
                 current = 45,
                 target = 60,
                 icon = SamsungIcons.Time,
@@ -598,7 +600,7 @@ private fun PRRecordCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = "NEW PR",
+                            text = stringResource(R.string.stats_new_pr),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 9.sp
@@ -608,7 +610,7 @@ private fun PRRecordCard(
                     }
                 }
                 Text(
-                    text = "Superaste tu marca anterior",
+                    text = stringResource(R.string.stats_improvement_message),
                     style = MaterialTheme.typography.labelSmall,
                     color = LionTheme.colors.TextSecondary
                 )
@@ -656,7 +658,7 @@ private fun AITipsTabContent(
         // AI Insight Card with gradient border
         AIInsightCard(
             improvementPercentage = "12%",
-            message = "Basado en tu historial, estás listo para aumentar la carga en sentadillas.",
+            message = stringResource(R.string.stats_ai_insight_message),
             onGenerateRoutine = { /* TODO */ },
             onViewPrediction = { /* TODO */ }
         )
@@ -711,7 +713,7 @@ private fun AIInsightCard(
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = "Resumen Inteligente",
+                    text = stringResource(R.string.stats_insight_title),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = Color(0xFF7C3AED)
                 )
@@ -720,9 +722,10 @@ private fun AIInsightCard(
             Spacer(modifier = Modifier.height(12.dp))
             
             // Message with highlighted percentage
+            val prefix = stringResource(R.string.stats_insight_prefix)
             Text(
                 text = buildAnnotatedString {
-                    append("Tu rendimiento de fuerza ha mejorado un ")
+                    append(prefix)
                     withStyle(SpanStyle(color = Color(0xFF7C3AED), fontWeight = FontWeight.Bold)) {
                         append(improvementPercentage)
                     }
@@ -747,7 +750,7 @@ private fun AIInsightCard(
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        text = "Generar Rutina",
+                        text = stringResource(R.string.stats_insight_generate),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = Color.White
                     )
@@ -762,7 +765,7 @@ private fun AIInsightCard(
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        text = "Ver Predicción",
+                        text = stringResource(R.string.stats_insight_prediction),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = Color(0xFF007AFF)
                     )

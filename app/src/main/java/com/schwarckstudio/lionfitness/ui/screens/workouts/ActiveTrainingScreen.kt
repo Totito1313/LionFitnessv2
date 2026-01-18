@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 @Composable
@@ -24,10 +26,12 @@ fun ActiveTrainingScreen() {
     }
 
     // Configure TopBar
+    val titleText = stringResource(R.string.active_workout_ongoing_title)
+    
     LaunchedEffect(Unit) {
         topBarState.update(
             variant = TopBarVariant.ActiveTraining,
-            title = "Entrenando", // Title is usually handled by TopBar logic or passed here depending on implementation
+            title = titleText, // Title is usually handled by TopBar logic or passed here depending on implementation
             isVisible = true,
             duration = "00:45:30",
             heartRate = "135",

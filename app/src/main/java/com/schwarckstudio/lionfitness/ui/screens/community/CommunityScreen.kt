@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun CommunityScreen() {
@@ -14,6 +16,6 @@ fun CommunityScreen() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = "Comunidad", style = LionTypography.headlineLarge)
+        Text(text = stringResource(R.string.nav_community), style = LionTypography.headlineLarge)
     }
 }

@@ -22,6 +22,8 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.*
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun CreateProgramScreen(
@@ -40,12 +42,15 @@ fun CreateProgramScreen(
     var showWeeklyRoutineDialog by remember { mutableStateOf(false) }
     var pendingPhaseId by remember { mutableStateOf<String?>(null) }
     val availableWeeklyRoutines by viewModel.availableWeeklyRoutines.collectAsState()
+    
+    // Title must be resolved here (Composable context)
+    val screenTitle = stringResource(R.string.create_program_title)
 
     // Setup TopBar
     LaunchedEffect(Unit) {
         topBarState.update(
             variant = TopBarVariant.CreateRoutine,
-            title = "Nuevo Programa",
+            title = screenTitle,
             onBackClick = onBack,
             onActionClick = { 
                 viewModel.saveProgram {
@@ -97,7 +102,7 @@ fun CreateProgramScreen(
         // 2. Stats (Duration, Level)
         item {
             RoutineMetricsSelectors(
-                duration = "$totalDuration Semanas",
+                duration = "$totalDuration ${stringResource(R.string.create_program_weeks)}",
                 level = difficulty.label,
                 onDurationClick = { /* TODO: Open Duration Picker */ },
                 onLevelClick = { /* TODO: Open Level Picker */ }
@@ -112,7 +117,7 @@ fun CreateProgramScreen(
                  verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
              ) {
                  Text(
-                     text = "Estructura",
+                     text = stringResource(R.string.create_program_structure),
                      style = MaterialTheme.typography.titleMedium,
                      color = LionTheme.colors.TextPrimary
                  )

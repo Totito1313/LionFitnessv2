@@ -244,20 +244,24 @@ class CreateProgramViewModel @Inject constructor(
             
             routinesRepository.insertProgram(entity)
 
-            // Link Weekly Routines to Program
-            // Note: In a real app we would need to link actual WeeklyRoutine IDs. 
-            // For this UI demo we are assuming the added routines exist or are placeholders.
-            // If we are creating NEW weekly routines here, we'd need to insert them first.
-            // Assuming for now we just link assuming existence or skipping for UI proto.
-            
-            var currentWeekOffset = 0
-            _phases.value.forEach { phase ->
-                 phase.weeklyRoutines.forEach { routineUi ->
-                     // Save logic would go here. 
-                     // Since we are mocking the routine addition, we can't really save valid FKs.
-                     // We will leave this as a TODO for when we integrate the selection screen.
-                 }
-                 currentWeekOffset += phase.durationWeeks
+            // Link Weekly Routines to Program via CrossRefs with phase data
+            var currentWeekNumber = 1
+            _phases.value.forEachIndexed { phaseIndex, phase ->
+                phase.weeklyRoutines.forEach { routineUi ->
+                    // For each week in the phase, link the weekly routine
+                    for (weekInPhase in 0 until phase.durationWeeks) {
+                        val crossRef = ProgramWeeklyRoutineCrossRef(
+                            programId = programId,
+                            weeklyRoutineId = routineUi.id,
+                            weekNumber = currentWeekNumber + weekInPhase,
+                            phaseNumber = phaseIndex + 1,
+                            phaseName = phase.name,
+                            phaseFocus = phase.focus.label
+                        )
+                        routinesRepository.insertProgramWeeklyRoutineCrossRef(crossRef)
+                    }
+                }
+                currentWeekNumber += phase.durationWeeks
             }
 
             onSuccess()

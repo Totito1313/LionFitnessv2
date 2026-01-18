@@ -25,6 +25,8 @@ import com.schwarckstudio.lionfitness.ui.components.routines.Routine
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun RoutineSelectionDialog(
@@ -53,7 +55,7 @@ fun RoutineSelectionDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Selección de Rutina",
+                        text = stringResource(R.string.create_weekly_routine_select_routine),
                         style = LionTypography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = LionTheme.colors.TextPrimary,
                         modifier = Modifier.align(Alignment.CenterStart)
@@ -67,7 +69,7 @@ fun RoutineSelectionDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Cerrar",
+                            contentDescription = stringResource(R.string.common_close),
                             tint = LionTheme.colors.TextPrimary
                         )
                     }
@@ -98,7 +100,7 @@ fun RoutineSelectionDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Rutinas",
+                                text = stringResource(R.string.nav_routines),
                                 style = LionTypography.labelMedium.copy(fontWeight = FontWeight.Medium),
                                 color = if(selectedTab == 0) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary
                             )
@@ -115,7 +117,7 @@ fun RoutineSelectionDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Ejercicios",
+                                text = stringResource(R.string.nav_exercises),
                                 style = LionTypography.labelMedium.copy(fontWeight = FontWeight.Medium),
                                 color = if(selectedTab == 1) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary
                             )
@@ -127,7 +129,7 @@ fun RoutineSelectionDialog(
 
                 // 3. Section Title
                 Text(
-                    text = "SELECCIONA RUTINA INDIVIDUALES",
+                    text = stringResource(R.string.dialog_select_routine_individual),
                     style = LionTypography.labelSmall,
                     color = LionTheme.colors.TextSecondary,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -141,7 +143,7 @@ fun RoutineSelectionDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "No hay rutinas disponibles",
+                                text = stringResource(R.string.dialog_no_routines),
                                 style = LionTypography.bodyMedium,
                                 color = LionTheme.colors.TextSecondary
                             )
@@ -186,7 +188,7 @@ fun RoutineSelectionDialog(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Crear nueva rutina individual",
+                                text = stringResource(R.string.create_weekly_routine_create_new),
                                 style = LionTypography.labelMedium,
                                 color = LionTheme.colors.TextSecondary
                             )

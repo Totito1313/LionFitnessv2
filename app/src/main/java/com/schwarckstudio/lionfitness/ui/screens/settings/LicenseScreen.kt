@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
 
 @Composable
@@ -57,13 +58,13 @@ fun LicenseScreen() {
         Spacer(modifier = Modifier.height(Spacing.lg))
         
         Text(
-            text = "LionFitness",
+            text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             color = LionTheme.colors.TextPrimary
         )
         
         Text(
-            text = "Version 0.0.1",
+            text = stringResource(R.string.license_version_format, "0.0.1"),
             style = MaterialTheme.typography.bodyMedium,
             color = LionTheme.colors.TextSecondary
         )
@@ -83,7 +84,7 @@ fun LicenseScreen() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Desarrollado por",
+                    text = stringResource(R.string.license_developed_by),
                     style = MaterialTheme.typography.labelMedium,
                     color = LionTheme.colors.TextSecondary
                 )
@@ -100,7 +101,7 @@ fun LicenseScreen() {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "© 2024 - 2025 Todos los derechos reservados",
+                    text = stringResource(R.string.license_rights_reserved),
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,
                     color = LionTheme.colors.TextSecondary
@@ -119,39 +120,44 @@ fun LicenseScreen() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Email Button
+            val contactSubject = stringResource(R.string.license_contact_subject)
+            val emailError = stringResource(R.string.license_error_no_email_app)
+            
             OutlinedButton(
                 onClick = {
                     val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
                         data = android.net.Uri.parse("mailto:alanleones2013@gmail.com")
-                        putExtra(android.content.Intent.EXTRA_SUBJECT, "Contacto desde LionFitness Android")
+                        putExtra(android.content.Intent.EXTRA_SUBJECT, contactSubject)
                     }
                     try {
                         context.startActivity(intent)
                     } catch (e: Exception) {
-                        android.widget.Toast.makeText(context, "No se encontró aplicación de correo", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, emailError, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = LionTheme.colors.Primary),
                 border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.Primary)
             ) {
-                Text("Correo", textAlign = TextAlign.Center)
+                Text(stringResource(R.string.license_email), textAlign = TextAlign.Center)
             }
 
             // Telegram Button
+            val linkError = stringResource(R.string.license_error_link)
+            
             Button(
                 onClick = {
                     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/+gEx5B3jPHu4zM2Ux"))
                     try {
                         context.startActivity(intent)
                     } catch (e: Exception) {
-                        android.widget.Toast.makeText(context, "No se pudo abrir el enlace", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(context, linkError, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = LionTheme.colors.Primary, contentColor = LionTheme.colors.OnPrimary)
             ) {
-                Text("Telegram", textAlign = TextAlign.Center)
+                Text(stringResource(R.string.license_telegram), textAlign = TextAlign.Center)
             }
         }
         
@@ -159,7 +165,7 @@ fun LicenseScreen() {
         
         // Libraries / Open Source
         Text(
-            text = "Esta aplicación utiliza librerías de código abierto.",
+            text = stringResource(R.string.license_open_source_notice),
             style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
             color = LionTheme.colors.TextSecondary,

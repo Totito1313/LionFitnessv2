@@ -26,6 +26,8 @@ import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun ExerciseDetailScreen(
@@ -115,12 +117,12 @@ fun ExerciseDetailScreen(
                                 ) {
                                     ExerciseStatCard(
                                         modifier = Modifier.weight(1f),
-                                        label = "Dificultad",
-                                        value = "Media" // Dynamic data pending
+                                        label = stringResource(R.string.program_difficulty_label),
+                                        value = stringResource(R.string.difficulty_intermediate) // Dynamic data pending
                                     )
                                     ExerciseStatCard(
                                         modifier = Modifier.weight(1f),
-                                        label = "Equipo",
+                                        label = stringResource(R.string.exercise_equipment),
                                         value = ex.equipment.capitalize()
                                     )
                                 }
@@ -131,12 +133,12 @@ fun ExerciseDetailScreen(
                                 ) {
                                     ExerciseStatCard(
                                         modifier = Modifier.weight(1f),
-                                        label = "Grupo Muscular",
+                                        label = stringResource(R.string.exercise_target_muscle),
                                         value = ex.target.capitalize()
                                     )
                                     ExerciseStatCard(
                                         modifier = Modifier.weight(1f),
-                                        label = "Secundarios",
+                                        label = stringResource(R.string.exercise_secondary_muscles),
                                         value = if (ex.secondaryMuscles.isNotEmpty()) ex.secondaryMuscles.first().capitalize() else "-"
                                     )
                                 }
@@ -149,7 +151,7 @@ fun ExerciseDetailScreen(
                                         .padding(24.dp)
                                 ) {
                                     Text(
-                                        text = "Instrucciones",
+                                        text = stringResource(R.string.exercise_instructions),
                                         style = LionTypography.titleLarge,
                                         color = Color.Black
                                     )
@@ -177,7 +179,7 @@ fun ExerciseDetailScreen(
                                         iconTint = Color(0xFFFBC02D),
                                         iconBg = Color(0xFFFFF9C4),
                                         value = "32 kg",
-                                        label = "1RM Est."
+                                        label = stringResource(R.string.exercise_1rm_est)
                                     )
                                     ExerciseSummaryStat(
                                         modifier = Modifier.weight(1f),
@@ -185,7 +187,7 @@ fun ExerciseDetailScreen(
                                         iconTint = Color(0xFF42A5F5),
                                         iconBg = Color(0xFFE3F2FD),
                                         value = "142",
-                                        label = "Series Tot."
+                                        label = stringResource(R.string.exercise_total_sets)
                                     )
                                     ExerciseSummaryStat(
                                         modifier = Modifier.weight(1f),
@@ -193,7 +195,7 @@ fun ExerciseDetailScreen(
                                         iconTint = Color(0xFF66BB6A), // Using Green for vol
                                         iconBg = Color(0xFFE8F5E9),
                                         value = "1,200 kg",
-                                        label = "Vol. Max"
+                                        label = stringResource(R.string.exercise_vol_max)
                                     )
                                 }
                                 
@@ -202,7 +204,7 @@ fun ExerciseDetailScreen(
                                 
                                 // History List
                                 Text(
-                                    text = "Historial Reciente",
+                                    text = stringResource(R.string.routine_history_section),
                                     style = LionTypography.bodyLarge,
                                     color = LionTheme.colors.TextPrimary,
                                     modifier = Modifier.padding(start = 8.dp, top = 8.dp)

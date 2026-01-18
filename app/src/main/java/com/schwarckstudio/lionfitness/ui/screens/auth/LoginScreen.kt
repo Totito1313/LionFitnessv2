@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -137,7 +138,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                 // Current implementation uses the premium gradient PNG (Option A).
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_launcher_logo),
-                                contentDescription = "Lion Fitness Logo",
+                                contentDescription = stringResource(R.string.app_logo_desc),
                                 modifier = Modifier.size(250.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -147,12 +148,12 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
 
                                 // Dynamic Header
                                 val title =
-                                        if (state.authMode == AuthMode.LOGIN) "Bienvenido de nuevo"
-                                        else "Únete al movimiento"
+                                        if (state.authMode == AuthMode.LOGIN) stringResource(R.string.auth_welcome_back)
+                                        else stringResource(R.string.auth_join_movement)
                                 val subtitle =
                                         if (state.authMode == AuthMode.LOGIN)
-                                                "Tu mejor versión te está esperando."
-                                        else "Empieza tu transformación hoy mismo."
+                                                stringResource(R.string.auth_subtitle_login)
+                                        else stringResource(R.string.auth_subtitle_signup)
 
                                 androidx.compose.animation.AnimatedContent(
                                         targetState = title,
@@ -327,7 +328,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                                                         tween(200)
                                                                         )
                                                         Text(
-                                                                "Iniciar Sesión",
+                                                                stringResource(R.string.auth_login_tab),
                                                                 color = color,
                                                                 fontWeight =
                                                                         if (selected)
@@ -378,7 +379,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                                                         tween(200)
                                                                         )
                                                         Text(
-                                                                "Registrarse",
+                                                                stringResource(R.string.auth_signup_tab),
                                                                 color = color,
                                                                 fontWeight =
                                                                         if (selected)
@@ -424,8 +425,8 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                                                 .FullNameChanged(it)
                                                                 )
                                                         },
-                                                        label = { Text("Nombre Completo") },
-                                                        placeholder = { Text("Juan Pérez") },
+                                                        label = { Text(stringResource(R.string.auth_full_name)) },
+                                                        placeholder = { Text(stringResource(R.string.auth_full_name_placeholder)) },
                                                         leadingIcon = {
                                                                 Icon(
                                                                         Icons.Outlined.Person,
@@ -468,8 +469,8 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                         onValueChange = {
                                                 viewModel.onEvent(AuthFormEvent.EmailChanged(it))
                                         },
-                                        label = { Text("Email") },
-                                        placeholder = { Text("nombre@ejemplo.com") },
+                                        label = { Text(stringResource(R.string.auth_email)) },
+                                        placeholder = { Text(stringResource(R.string.auth_email_placeholder)) },
                                         leadingIcon = {
                                                 Icon(
                                                         Icons.Outlined.Email,
@@ -498,8 +499,8 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                         onValueChange = {
                                                 viewModel.onEvent(AuthFormEvent.PasswordChanged(it))
                                         },
-                                        label = { Text("Contraseña") },
-                                        placeholder = { Text("........") },
+                                        label = { Text(stringResource(R.string.auth_password)) },
+                                        placeholder = { Text(stringResource(R.string.auth_password_placeholder)) },
                                         leadingIcon = {
                                                 Icon(Icons.Outlined.Lock, contentDescription = null)
                                         },
@@ -519,7 +520,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                                         Icons.Filled.Visibility
                                                                 else Icons.Filled.VisibilityOff,
                                                                 contentDescription =
-                                                                        "Toggle password visibility"
+                                                                        stringResource(R.string.auth_toggle_password_desc)
                                                         )
                                                 }
                                         },
@@ -576,8 +577,8 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                                                 )
                                                                 )
                                                         },
-                                                        label = { Text("Confirmar Contraseña") },
-                                                        placeholder = { Text("........") },
+                                                        label = { Text(stringResource(R.string.auth_confirm_password)) },
+                                                        placeholder = { Text(stringResource(R.string.auth_password_placeholder)) },
                                                         leadingIcon = {
                                                                 Icon(
                                                                         Icons.Outlined.Lock,
@@ -621,7 +622,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                 contentAlignment = Alignment.CenterEnd
                                         ) {
                                                 Text(
-                                                        text = "¿Olvidaste tu contraseña?",
+                                                        text = stringResource(R.string.auth_forgot_password),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color =
                                                                 MaterialTheme.colorScheme
@@ -698,8 +699,8 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                                         if (state.authMode ==
                                                                                         AuthMode.LOGIN
                                                                         )
-                                                                                "Entrar"
-                                                                        else "Crear Cuenta",
+                                                                                stringResource(R.string.auth_enter_button)
+                                                                        else stringResource(R.string.auth_create_account_button),
                                                                 fontSize = 16.sp,
                                                                 fontWeight = FontWeight.Bold
                                                         )
@@ -710,7 +711,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 Text(
-                                        "O continúa con",
+                                        stringResource(R.string.auth_or_continue_with),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -754,7 +755,7 @@ fun LoginScreen(onNavigateToHome: () -> Unit, viewModel: AuthViewModel = hiltVie
                                                                                                         .ic_google_logo
                                                                                 ),
                                                                 contentDescription =
-                                                                        "Google Sign In",
+                                                                        stringResource(R.string.auth_google_sign_in_desc),
                                                                 modifier = Modifier.size(24.dp)
                                                         )
                                                 }

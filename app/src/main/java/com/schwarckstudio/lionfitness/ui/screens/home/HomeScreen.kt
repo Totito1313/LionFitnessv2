@@ -42,6 +42,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.hilt.navigation.compose.hiltViewModel
 import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 /**
  * Home Screen - Figma Accurate Version (Complete)
@@ -61,9 +63,22 @@ fun HomeScreen(
     
     val heatMapData = remember { generateHeatMapData() }
     val routines = remember { generateRoutines() }
-    val quickRoutines = remember { generateQuickRoutines() }
+    // Localized strings for quick routines
+    val legs = stringResource(R.string.body_part_legs)
+    val arms = stringResource(R.string.body_part_arms)
+    val upper = stringResource(R.string.body_part_upper_body)
+    val abs = stringResource(R.string.body_part_abs)
+    val cardio = stringResource(R.string.body_part_cardio)
+    val routinesStr = stringResource(R.string.nav_routines)
+
+    val quickRoutines = remember(legs, arms, upper, abs, cardio, routinesStr) { 
+        generateQuickRoutines(legs, arms, upper, abs, cardio, routinesStr) 
+    }
     val history = remember { generateHistory() }
     val hasMissedWorkout = remember { true }
+    
+    // String resources resolved in Composable context
+    val routinesLabel = stringResource(R.string.nav_routines)
     
     Box(
         modifier = modifier
@@ -100,7 +115,7 @@ fun HomeScreen(
             // Missed Workout Card (conditional)
             if (hasMissedWorkout) {
                 MissedWorkoutCard(
-                    routineName = "¡Te perdiste el entrenamiento ayer!",
+                    routineName = stringResource(R.string.home_missed_workout),
                     onStartWorkout = { onStartWorkout("missed") },
                     onPostpone = { onNavigateToActiveTraining() },
                     onDismiss = { /* dismiss */ },
@@ -130,7 +145,7 @@ fun HomeScreen(
             QuickRoutinesGrid(
                 items = quickRoutines,
                 onItemClick = { title ->
-                    if (title == "Rutinas") {
+                    if (title == routinesLabel) {
                         onNavigateToAllRoutines()
                     } else {
                         // Handle other quick routines
@@ -149,7 +164,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Historial de Entrenamientos",
+                    text = stringResource(R.string.home_workout_history),
                     style = MaterialTheme.typography.headlineMedium,
                     color = LionTheme.colors.TextPrimary
                 )
@@ -230,15 +245,22 @@ private fun generateRoutines(): List<FigmaWeeklyRoutine> {
     )
 }
 
-private fun generateQuickRoutines(): List<QuickRoutineItem> {
+private fun generateQuickRoutines(
+    legs: String,
+    arms: String,
+    upperBody: String,
+    abs: String,
+    cardio: String,
+    routines: String
+): List<QuickRoutineItem> {
     // Note: Colors are just placeholders/defaults for now, adapting existing logic
     return listOf(
-        QuickRoutineItem("Piernas", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
-        QuickRoutineItem("Brazos", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
-        QuickRoutineItem("Tren Superior", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
-        QuickRoutineItem("Abdomen", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
-        QuickRoutineItem("Cardio", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
-        QuickRoutineItem("Rutinas", iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.FolderRoot, count = 1)
+        QuickRoutineItem(legs, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
+        QuickRoutineItem(arms, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
+        QuickRoutineItem(upperBody, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
+        QuickRoutineItem(abs, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
+        QuickRoutineItem(cardio, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
+        QuickRoutineItem(routines, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.FolderRoot, count = 1)
     )
 }
 

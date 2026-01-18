@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun CreateWeeklyRoutineScreen(
@@ -43,12 +44,15 @@ fun CreateWeeklyRoutineScreen(
     val selectedDifficulty by viewModel.selectedDifficulty.collectAsState()
 
     val pendingDaySelection by viewModel.pendingDaySelection.collectAsState()
+    
+    // Title must be resolved here (Composable context)
+    val screenTitle = stringResource(R.string.create_weekly_routine_title)
 
     // Setup TopBar
     LaunchedEffect(Unit) {
         topBarState.update(
             variant = TopBarVariant.CreateRoutine,
-            title = "Nueva Rutina Semanal",
+            title = screenTitle,
             onBackClick = { navigator.back() },
             onActionClick = { 
                 viewModel.saveRoutine(
@@ -65,6 +69,18 @@ fun CreateWeeklyRoutineScreen(
     
     // Manage expanded state locally to allow accordion effect
     var expandedDayIndex by remember { mutableStateOf<Int?>(0) } // Default Monday expanded
+    
+    // Day names resolved in Composable context
+    val dayNames = listOf(
+        stringResource(R.string.day_monday),
+        stringResource(R.string.day_tuesday),
+        stringResource(R.string.day_wednesday),
+        stringResource(R.string.day_thursday),
+        stringResource(R.string.day_friday),
+        stringResource(R.string.day_saturday),
+        stringResource(R.string.day_sunday)
+    )
+    val weeklyPlanningTitle = stringResource(R.string.create_weekly_routine_planning)
 
     if (showSelectionDialog) {
         RoutineSelectionDialog(
@@ -131,7 +147,7 @@ fun CreateWeeklyRoutineScreen(
                            )
                            Spacer(modifier = Modifier.width(8.dp))
                            Text(
-                               text = "DURACIÓN", 
+                               text = stringResource(R.string.program_duration_label).uppercase(), 
                                style = LionTypography.labelSmall,
                                color = LionTheme.colors.TextSecondary
                            )
@@ -173,7 +189,7 @@ fun CreateWeeklyRoutineScreen(
                            )
                            Spacer(modifier = Modifier.width(8.dp))
                            Text(
-                               text = "NIVEL", 
+                               text = stringResource(R.string.routine_level_label).uppercase(), 
                                style = LionTypography.labelSmall,
                                color = LionTheme.colors.TextSecondary
                            )
@@ -192,7 +208,7 @@ fun CreateWeeklyRoutineScreen(
         // 3. Header
         item {
             Text(
-                text = "Planificación Semanal",
+                text = weeklyPlanningTitle,
                 style = LionTypography.titleMedium,
                 color = LionTheme.colors.TextPrimary,
                 modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
@@ -201,8 +217,7 @@ fun CreateWeeklyRoutineScreen(
 
         items(7) { index ->
             // Index 0 = Monday
-            val days = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
-            val dayName = days[index]
+            val dayName = dayNames[index]
             val assignedRoutines = weeklySchedule[index] ?: emptyList() // List of Blocks
             val isRest = isRestDay[index] == true
             val isExpanded = expandedDayIndex == index

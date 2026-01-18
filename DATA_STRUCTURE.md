@@ -159,14 +159,17 @@ Este documento es la referencia técnica completa de la estructura de datos de l
 |-------|------|-------------|
 | `programId` | `String` (PK) | FK a `ProgramEntity` |
 | `weeklyRoutineId` | `String` (PK) | FK a `WeeklyRoutineEntity` |
-| `weekNumber` | `Int` | Número de semana (1, 2, 3...) |
+| `weekNumber` | `Int` (PK) | Número de semana (1, 2, 3...) |
+| `phaseNumber` | `Int` | Número de fase a la que pertenece esta semana |
+| `phaseName` | `String` | Nombre de la fase (ej: "Volumen") |
+| `phaseFocus` | `String` | Enfoque de la fase (ej: "Hipertrofia") |
 
 ### 2.2 WeeklyRoutineRoutineCrossRef
 | Campo | Tipo | Descripción |
 |-------|------|-------------|
 | `weeklyRoutineId` | `String` (PK) | FK a `WeeklyRoutineEntity` |
 | `routineId` | `String` (PK) | FK a `RoutineEntity` |
-| `dayOfWeek` | `String` | Día: `"L"`, `"M"`, `"X"`, `"J"`, `"V"`, `"S"`, `"D"` |
+| `dayOfWeek` | `String` (PK) | Día: `"L"`, `"M"`, `"X"`, `"J"`, `"V"`, `"S"`, `"D"` |
 | `orderInDay` | `Int` | Orden/Bloque (0 = Bloque 1, 1 = Bloque 2) |
 
 ### 2.3 RoutineExerciseCrossRef

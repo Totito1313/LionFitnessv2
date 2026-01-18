@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.*
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -31,28 +33,28 @@ fun RoutineDetailScreen(
     // Configure TopBar
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
-        title = "Detalles rutina",
+        title = stringResource(R.string.routine_detail_title),
         onBackClick = { navigator.back() },
         onMenuClick = { }, // Activates the menu button
         menuItems = listOf(
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Eliminar",
+                text = stringResource(R.string.common_delete),
                 onClick = { /* TODO: Implement Delete */ },
                 icon = SamsungIcons.DeleteOutline, // Previously DeleteOutline but using SamsungIcons
                 color = LionTheme.colors.Error
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Compartir",
+                text = stringResource(R.string.common_share),
                 onClick = { /* TODO: Implement Share */ },
                 icon = SamsungIcons.ShareOutline
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Editar",
+                text = stringResource(R.string.common_edit),
                 onClick = { /* TODO: Implement Edit */ },
                 icon = SamsungIcons.EditOutline
             ),
              com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
-                text = "Favoritos",
+                text = stringResource(R.string.common_favorites),
                 onClick = { /* TODO: Implement Favorites */ },
                 icon = SamsungIcons.StarOutline
             )
@@ -65,7 +67,7 @@ fun RoutineDetailScreen(
     
     // Tab State
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Ejercicios", "Registro")
+    val tabs = listOf(stringResource(R.string.routine_exercises_tab), stringResource(R.string.routine_history_tab))
     
     Scaffold(
         containerColor = LionTheme.colors.Background
@@ -83,7 +85,7 @@ fun RoutineDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = uiState.error ?: "Error",
+                    text = uiState.error ?: stringResource(R.string.common_error),
                     style = LionTypography.bodyLarge,
                     color = LionTheme.colors.Error
                 )
@@ -115,19 +117,19 @@ fun RoutineDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             DetailStatCard(
-                                label = "Duración",
+                                label = stringResource(R.string.routine_duration_label),
                                 value = "${routine.suggestedDuration / 60000} min",
                                 icon = SamsungIcons.TimeOutline,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = "Nivel",
+                                label = stringResource(R.string.routine_level_label),
                                 value = routine.difficulty.label,
                                 icon = SamsungIcons.EnergyScore,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = "Ejercicios",
+                                label = stringResource(R.string.routine_exercises_label),
                                 value = "${uiState.exercises.size}",
                                 icon = SamsungIcons.Workout, 
                                 modifier = Modifier.weight(1f)
@@ -168,7 +170,7 @@ fun RoutineDetailScreen(
                                 when (pageIndex) {
                                     0 -> {
                                         // Exercises list
-                                        DetailSectionHeader(title = "Ejercicios (${uiState.exercises.size})")
+                                        DetailSectionHeader(title = stringResource(R.string.routine_exercises_section, uiState.exercises.size))
                                         
                                         uiState.exercises.forEach { detail ->
                                             ExercisePreviewItem(
@@ -183,7 +185,7 @@ fun RoutineDetailScreen(
                                         
                                         if (uiState.exercises.isEmpty()) {
                                             Text(
-                                                text = "No hay ejercicios en esta rutina",
+                                                text = stringResource(R.string.routine_no_exercises),
                                                 style = LionTypography.bodyMedium,
                                                 color = LionTheme.colors.TextSecondary,
                                                 modifier = Modifier.padding(16.dp)
@@ -192,11 +194,11 @@ fun RoutineDetailScreen(
                                     }
                                     1 -> {
                                         // History/Records
-                                        DetailSectionHeader(title = "Historial de Ejecuciones")
+                                        DetailSectionHeader(title = stringResource(R.string.routine_history_section))
                                         
                                         // TODO: Load real history data
                                         Text(
-                                            text = "No hay historial disponible",
+                                            text = stringResource(R.string.routine_no_history),
                                             style = LionTypography.bodyMedium,
                                             color = LionTheme.colors.TextSecondary,
                                             modifier = Modifier.padding(16.dp)

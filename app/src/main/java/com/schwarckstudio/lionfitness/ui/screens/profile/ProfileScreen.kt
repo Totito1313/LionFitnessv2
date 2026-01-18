@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.ui.screens.profile
 
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -28,7 +30,7 @@ fun ProfileScreen(
         if (uiState is ProfileUiState.Loading) {
             CircularProgressIndicator(color = LionTheme.colors.Primary)
         } else {
-            Text(text = "Perfil de Usuario", style = LionTypography.headlineLarge)
+            Text(text = stringResource(R.string.profile_title), style = LionTypography.headlineLarge)
         }
     }
 }
