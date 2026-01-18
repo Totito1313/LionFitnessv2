@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 data class TopBarMenuItem(
     val text: String,
     val onClick: () -> Unit,
+    val icon: ImageVector? = null,
     val color: Color = Color.Unspecified
 )
 
@@ -32,6 +33,7 @@ class TopBarState {
     var onMenuClick by mutableStateOf<(() -> Unit)?>(null)
     var onActionClick by mutableStateOf<(() -> Unit)?>(null)
     var onSearchClick by mutableStateOf<(() -> Unit)?>(null)
+    var onFilterClick by mutableStateOf<(() -> Unit)?>(null)
     var isVisible by mutableStateOf(true)
     var menuItems by mutableStateOf<List<TopBarMenuItem>>(emptyList())
     var rightIcon by mutableStateOf<Int?>(null)
@@ -51,6 +53,7 @@ class TopBarState {
         onMenuClick: (() -> Unit)? = null,
         onActionClick: (() -> Unit)? = null,
         onSearchClick: (() -> Unit)? = null,
+        onFilterClick: (() -> Unit)? = null,
         isVisible: Boolean = true,
         menuItems: List<TopBarMenuItem> = emptyList(),
         rightIcon: Int? = null,
@@ -68,6 +71,7 @@ class TopBarState {
         this.onMenuClick = onMenuClick
         this.onActionClick = onActionClick
         this.onSearchClick = onSearchClick
+        this.onFilterClick = onFilterClick
         this.isVisible = isVisible
         this.menuItems = menuItems
         this.rightIcon = rightIcon
@@ -100,6 +104,7 @@ fun ConfigureTopBar(
     menuItems: List<TopBarMenuItem> = emptyList(),
     onActionClick: (() -> Unit)? = null,
     onSearchClick: (() -> Unit)? = null,
+    onFilterClick: (() -> Unit)? = null,
     onMenuClick: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     isVisible: Boolean = true
@@ -107,7 +112,7 @@ fun ConfigureTopBar(
     val topBarState = LocalTopBarState.current
     
     // Use DisposableEffect for immediate execution on composition
-    DisposableEffect(variant, title, subtitle, isVisible) {
+    DisposableEffect(variant, title, subtitle, isVisible, menuItems, rightIcon, rightIconVector, onActionClick, onMenuClick) {
         topBarState.update(
             variant = variant,
             title = title,
@@ -120,6 +125,7 @@ fun ConfigureTopBar(
             onMenuClick = onMenuClick,
             onActionClick = onActionClick,
             onSearchClick = onSearchClick,
+            onFilterClick = onFilterClick,
             isVisible = isVisible,
             menuItems = menuItems,
             rightIcon = rightIcon,

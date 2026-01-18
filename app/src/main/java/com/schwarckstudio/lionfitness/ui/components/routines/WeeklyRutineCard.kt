@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
@@ -59,7 +61,8 @@ fun WeeklyRutineCard(
     data: WeeklyRoutineData,
     onDetailsClick: () -> Unit,
     onActionClick: () -> Unit, // Start or Stop
-    onMoreClick: () -> Unit = {},
+    onEditClick: (String) -> Unit = {},
+    onDeleteClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = if (data.isActive) LionTheme.colors.Primary else LionTheme.colors.CardBackground
@@ -68,6 +71,7 @@ fun WeeklyRutineCard(
     val outlineColor = if (data.isActive) Color.Transparent else LionTheme.colors.CardBorder
 
     var isExpanded by remember { mutableStateOf(false) }
+    var isMenuExpanded by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -124,17 +128,46 @@ fun WeeklyRutineCard(
                     )
                 }
 
-                IconButton(
-                    onClick = onMoreClick,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .offset(x = 0.dp, y = (-4).dp) // Adjust visual alignment
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MoreHoriz,
-                        contentDescription = "Opciones",
-                        tint = subTextColor
-                    )
+                Box {
+                    IconButton(
+                        onClick = { isMenuExpanded = true },
+                        modifier = Modifier
+                            .size(24.dp)
+                            .offset(x = 0.dp, y = (-4).dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreHoriz,
+                            contentDescription = "Opciones",
+                            tint = subTextColor
+                        )
+                    }
+
+                    LionDropDownMenu(
+                        expanded = isMenuExpanded,
+                        onDismissRequest = { isMenuExpanded = false },
+                        offset = androidx.compose.ui.unit.DpOffset(x = 0.dp, y = 0.dp)
+                    ) {
+                        LionDropdownMenuItem(
+                            text = "Editar",
+                            icon = SamsungIcons.EditOutline,
+                            textColor = LionTheme.colors.TextPrimary,
+                            iconColor = LionTheme.colors.TextPrimary,
+                            onClick = {
+                                isMenuExpanded = false
+                                onEditClick(data.id)
+                            }
+                        )
+                        LionDropdownMenuItem(
+                            text = "Eliminar",
+                            icon = SamsungIcons.DeleteOutline,
+                            textColor = LionTheme.colors.AccentRed,
+                            iconColor = LionTheme.colors.AccentRed,
+                            onClick = {
+                                isMenuExpanded = false
+                                onDeleteClick(data.id)
+                            }
+                        )
+                    }
                 }
             }
 

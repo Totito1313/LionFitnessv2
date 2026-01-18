@@ -69,10 +69,14 @@ fun RoutinesScreen(
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
     onNavigateToRoutine: (String) -> Unit = {},
+    onNavigateToWeeklyRoutine: (String) -> Unit = {},
+    onNavigateToProgram: (String) -> Unit = {},
     onCreateRoutine: () -> Unit = {},
     onCreateWeeklyRoutine: () -> Unit = {},
     onCreateProgram: () -> Unit = {},
     onCreateAiRoutine: () -> Unit = {},
+    onCopyRoutine: (String) -> Unit = {},
+    onEditRoutine: (String) -> Unit = {},
     viewModel: RoutinesViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
@@ -115,16 +119,22 @@ fun RoutinesScreen(
                 0 -> RoutinesTab(
                     routines = routines,
                     onRoutineClick = onNavigateToRoutine,
-                    onCreateRoutine = onCreateRoutine
+                    onCreateRoutine = onCreateRoutine,
+                    onDeleteRoutine = { id -> viewModel.onDeleteRoutine(id) },
+                    onCopyRoutine = onCopyRoutine,
+                    onEditRoutine = onEditRoutine
                 )
                 1 -> WeeklyRoutinesTab(
                     routines = weeklyRoutines,
-                    onWeeklyRoutineClick = {},
-                    onCreateWeeklyRoutine = onCreateWeeklyRoutine
+                    onWeeklyRoutineClick = onNavigateToWeeklyRoutine,
+                    onCreateWeeklyRoutine = onCreateWeeklyRoutine,
+                    onToggleActive = { id, isActive -> viewModel.onToggleActiveWeeklyRoutine(id, isActive) },
+                    onDelete = { id -> viewModel.onDeleteWeeklyRoutine(id) },
+                    onEdit = { id -> /* TODO: Navigate to Edit (CreateWeeklyRoutine with ID) */ } 
                 )
                 2 -> ProgramsTab(
                     programs = programs,
-                    onProgramClick = onNavigateToRoutine
+                    onProgramClick = onNavigateToProgram
                 )
             }
             
@@ -208,7 +218,10 @@ fun RoutinesScreen(
 private fun WeeklyRoutinesTab(
     routines: List<WeeklyRoutineData>,
     onWeeklyRoutineClick: (String) -> Unit,
-    onCreateWeeklyRoutine: () -> Unit
+    onCreateWeeklyRoutine: () -> Unit,
+    onToggleActive: (String, Boolean) -> Unit,
+    onDelete: (String) -> Unit,
+    onEdit: (String) -> Unit
 ) {
     if (routines.isEmpty()) {
         EmptyState(
@@ -226,7 +239,12 @@ private fun WeeklyRoutinesTab(
                 WeeklyRutineCard(
                     data = routine,
                     onDetailsClick = { onWeeklyRoutineClick(routine.id) },
-                    onActionClick = { /* TODO: Handle start/stop */ }
+                    onActionClick = { 
+                        // Toggle logic
+                        onToggleActive(routine.id, !routine.isActive) 
+                    },
+                    onEditClick = { onEdit(routine.id) },
+                    onDeleteClick = { onDelete(routine.id) }
                 )
             }
         }
@@ -237,23 +255,15 @@ private fun WeeklyRoutinesTab(
 private fun RoutinesTab(
     routines: List<Routine>,
     onRoutineClick: (String) -> Unit,
-    onCreateRoutine: () -> Unit
+    onCreateRoutine: () -> Unit,
+    onDeleteRoutine: (String) -> Unit,
+    onCopyRoutine: (String) -> Unit,
+    onEditRoutine: (String) -> Unit
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-         // Highlighted Routine
-         HighlightedCard(
-            data = HighlightedCardData(
-                id = "featured_1",
-                name = "Running Intervalos",
-                duration = "30 min",
-                level = "Media",
-                badge = "POPULAR",
-                accentColor = Color(0xFF007AFF) // Example Blue
-            ),
-            onClick = { onRoutineClick("featured_1") }
-        )
+
 
         if (routines.isEmpty()) {
             EmptyState(
@@ -267,7 +277,10 @@ private fun RoutinesTab(
             routines.forEach { routine ->
                 RoutineCard(
                     routine = routine,
-                    onClick = { onRoutineClick(routine.id) }
+                    onClick = { onRoutineClick(routine.id) },
+                    onCopyClick = { onCopyRoutine(routine.id) },
+                    onEditClick = { onEditRoutine(routine.id) },
+                    onDeleteClick = { onDeleteRoutine(routine.id) }
                 )
             }
         }

@@ -1,0 +1,356 @@
+package com.schwarckstudio.lionfitness.ui.components.routines.creation
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+
+// Placeholder data classes
+data class RoutineExercise(
+    val id: String, // Unique Instance ID for the list
+    val exerciseId: String, // Original Exercise ID for DB reference
+    val name: String,
+    val difficulty: String, // Calculated from source Exercise
+    val muscleGroup: String, // Use for icon logic
+    val sets: List<ExerciseSet> = listOf(ExerciseSet(1))
+)
+
+data class ExerciseSet(
+    val id: Int,
+    val weight: String = "",
+    val reps: String = "",
+    val rpe: String = "",
+    val isWarmup: Boolean = false,
+    val isDropSet: Boolean = false
+)
+
+@Composable
+fun RoutineExerciseList(
+    exercises: List<RoutineExercise>,
+    onAddExercise: () -> Unit,
+    onRemoveExercise: (String) -> Unit,
+    onUpdateSet: (String, Int, ExerciseSet) -> Unit,
+    onAddSet: (String) -> Unit,
+    onRemoveSet: (String, Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (exercises.isEmpty()) {
+            EmptyExerciseListPlaceholder(onAddExercise)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Ejercicios (${exercises.size})",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = LionTheme.colors.TextPrimary
+                )
+                
+                Button(
+                    onClick = onAddExercise,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = LionTheme.colors.Primary.copy(alpha = 0.1f),
+                        contentColor = LionTheme.colors.Primary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.height(32.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Añadir", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            
+            exercises.forEach { exercise ->
+                RoutineExerciseCard(
+                    exercise = exercise,
+                    onUpdateSet = { idx, set -> onUpdateSet(exercise.id, idx, set) },
+                    onAddSet = { onAddSet(exercise.id) },
+                    onRemoveSet = { idx -> onRemoveSet(exercise.id, idx) },
+                    onRemoveExercise = { onRemoveExercise(exercise.id) }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+            
+            // Add Exercise Button (Large)
+            OutlinedButton(
+                onClick = onAddExercise,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                shape = RoundedCornerShape(28.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.CardBorder),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = LionTheme.colors.TextSecondary
+                )
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Agregar Ejercicio")
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyExerciseListPlaceholder(onAdd: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("No hay ejercicios", color = LionTheme.colors.TextSecondary)
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onAdd) {
+                Text("Añadir Ejercicios")
+            }
+        }
+    }
+}
+
+@Composable
+fun RoutineExerciseCard(
+    exercise: RoutineExercise,
+    onUpdateSet: (Int, ExerciseSet) -> Unit,
+    onAddSet: () -> Unit,
+    onRemoveSet: (Int) -> Unit,
+    onRemoveExercise: () -> Unit
+) {
+    var expanded by remember { mutableStateOf(true) }
+    
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = LionTheme.colors.CardBackground),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.CardBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            // Header
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // Icon Placeholder
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(LionTheme.colors.SurfaceVariant, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                         imageVector = SamsungIcons.Gym, 
+                         contentDescription = null,
+                         tint = LionTheme.colors.TextSecondary,
+                         modifier = Modifier.size(24.dp)
+                    )
+                }
+                
+                Spacer(modifier = Modifier.width(16.dp))
+                
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = exercise.name,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = LionTheme.colors.TextPrimary
+                    )
+                    Text(
+                        text = "Ver historial", // Mock link
+                        style = MaterialTheme.typography.labelMedium,
+                        color = LionTheme.colors.AccentBlue,
+                        modifier = Modifier.clickable { /* Show History */ }
+                    )
+                }
+                
+                IconButton(onClick = onRemoveExercise) {
+                     Icon(
+                         imageVector = Icons.Default.Delete, 
+                         contentDescription = "Eliminar Ejercicio", 
+                         tint = LionTheme.colors.AccentRed
+                     )
+                }
+                
+                IconButton(onClick = { expanded = !expanded }) {
+                    Icon(
+                        imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = null,
+                        tint = LionTheme.colors.TextSecondary
+                    )
+                }
+            }
+            
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(),
+                exit = shrinkVertically()
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                    // Headers
+                    Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                        Text("SERIE", modifier = Modifier.width(50.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Spacer(Modifier.weight(1f))
+                        Text("KG", modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Spacer(Modifier.width(8.dp))
+                        Text("REPS", modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Spacer(Modifier.width(48.dp)) // Delete placeholder space
+                    }
+                    
+                    exercise.sets.forEachIndexed { index, set ->
+                        SetRow(
+                            index = index + 1,
+                            set = set,
+                            onUpdate = { updatedSet -> onUpdateSet(index, updatedSet) },
+                            onDelete = { onRemoveSet(index) }
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    
+                    // Add Set Button
+                    Button(
+                        onClick = onAddSet,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = LionTheme.colors.SurfaceVariant,
+                            contentColor = LionTheme.colors.TextPrimary
+                        ),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("AGREGAR SERIE", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SetRow(
+    index: Int,
+    set: ExerciseSet,
+    onUpdate: (ExerciseSet) -> Unit,
+    onDelete: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        // Set Badge
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .background(
+                    color = if (set.isWarmup) LionTheme.colors.AccentOrange.copy(alpha=0.2f) else LionTheme.colors.AccentGreen.copy(alpha=0.2f), 
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (set.isWarmup) "W" else "$index",
+                color = if (set.isWarmup) LionTheme.colors.AccentOrange else LionTheme.colors.AccentGreen,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        
+        Spacer(Modifier.weight(1f))
+        
+        // KG Input
+        CompactNumericInput(
+            value = set.weight,
+            onValueChange = { onUpdate(set.copy(weight = it)) },
+            placeholder = "100",
+            modifier = Modifier.width(60.dp)
+        )
+        
+        Spacer(Modifier.width(8.dp))
+        
+        // Reps Input
+        CompactNumericInput(
+            value = set.reps,
+            onValueChange = { onUpdate(set.copy(reps = it)) },
+            placeholder = "8",
+            modifier = Modifier.width(60.dp)
+        )
+        
+        Spacer(Modifier.width(8.dp))
+        
+        // Delete Button
+        IconButton(
+            onClick = onDelete,
+            modifier = Modifier
+                .size(40.dp)
+                .background(LionTheme.colors.AccentRed.copy(alpha = 0.1f), CircleShape)
+        ) {
+            Icon(
+                Icons.Default.Delete, 
+                contentDescription = "Borrar",
+                tint = LionTheme.colors.AccentRed,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun CompactNumericInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = { 
+            Text(
+                placeholder, 
+                color = LionTheme.colors.TextSecondary.copy(alpha=0.4f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            ) 
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center, color = LionTheme.colors.TextPrimary),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = LionTheme.colors.SurfaceVariant,
+            unfocusedContainerColor = LionTheme.colors.SurfaceVariant,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        ),
+        shape = CircleShape,
+        modifier = modifier.height(50.dp) // Height matches design
+    )
+}

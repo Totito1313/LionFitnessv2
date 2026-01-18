@@ -29,7 +29,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         WeeklyRoutineRoutineCrossRef::class,
         ProgramWeeklyRoutineCrossRef::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)

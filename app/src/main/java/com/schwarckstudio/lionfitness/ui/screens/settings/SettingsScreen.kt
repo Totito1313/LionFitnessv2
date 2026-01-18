@@ -27,6 +27,8 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
 import coil.compose.AsyncImage
 import com.schwarckstudio.lionfitness.data.model.UserTier
@@ -498,22 +500,15 @@ fun SettingsDropdownItem(
             }
         }
 
-        DropdownMenu(
+        LionDropDownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier
-                .background(LionTheme.colors.CardBackground)
-                .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(4.dp))
+            modifier = Modifier.background(Color.Transparent)
         ) {
             options.forEach { option ->
-                DropdownMenuItem(
-                    text = { 
-                        Text(
-                            text = option, 
-                            color = if (option == currentValue) LionTheme.colors.Primary else LionTheme.colors.TextPrimary,
-                            fontWeight = if (option == currentValue) FontWeight.Bold else FontWeight.Normal
-                        ) 
-                    },
+                LionDropdownMenuItem(
+                    text = option,
+                    textColor = if (option == currentValue) LionTheme.colors.Primary else LionTheme.colors.TextPrimary,
                     onClick = {
                         onOptionSelected(option)
                         expanded = false

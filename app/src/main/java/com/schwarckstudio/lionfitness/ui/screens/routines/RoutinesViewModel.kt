@@ -3,13 +3,9 @@ package com.schwarckstudio.lionfitness.ui.screens.routines
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
-import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
-import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity
 import com.schwarckstudio.lionfitness.data.local.relation.ProgramWithWeeklyRoutines
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
-import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCardData
 import com.schwarckstudio.lionfitness.ui.components.routines.Routine
@@ -47,36 +43,6 @@ class RoutinesViewModel @Inject constructor(
         initialValue = RoutinesUiState()
     )
 
-    init {
-        checkAndSeedData()
-    }
-
-    private fun checkAndSeedData() {
-        viewModelScope.launch {
-            if (!routinesRepository.hasRoutines() && !routinesRepository.hasWeeklyRoutines() && !routinesRepository.hasPrograms()) {
-                seedData()
-            }
-        }
-    }
-
-    private suspend fun seedData() {
-        // Seed Routines
-        val sampleRoutines = generateSampleRoutineEntities()
-        sampleRoutines.forEach { routinesRepository.insertRoutine(it) }
-
-        // Seed Routine CrossRefs (Placeholder logic since we don't have Exercises yet, but structure is needed)
-        // In reality we would seed exercises first, then link them. 
-        // For now, assuming empty cross refs is fine as we just want the routine to exist without crashing.
-
-        // Seed Weekly Routines
-        val sampleWeekly = generateSampleWeeklyRoutineEntities()
-        sampleWeekly.forEach { routinesRepository.insertWeeklyRoutine(it) }
-
-        // Seed Programs
-        val samplePrograms = generateSampleProgramEntities()
-        samplePrograms.forEach { routinesRepository.insertProgram(it) }
-    }
-
     // --- Mappers ---
 
     private fun RoutineWithExercises.toUiModel(): Routine {
@@ -96,106 +62,98 @@ class RoutinesViewModel @Inject constructor(
             exercisesCount = exercises.size,
             estimatedMinutes = (routine.suggestedDuration / 60000).toInt(), // assuming ms
             accentColor = accentColor,
-            isActive = false // Logic for active state could be checking execution status
+            isActive = false, // Logic for active state could be checking execution status
+            muscleFocus = calculateMuscleFocus(exercises)
         )
     }
 
+    private fun calculateMuscleFocus(exercises: List<com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity>): Map<String, Float> {
+        if (exercises.isEmpty()) return emptyMap()
+        
+        // Count exercises per body part
+        val counts = exercises.groupBy { it.bodyPart }
+            .mapValues { it.value.size.toFloat() }
+        
+        // Normalize (divide by total exercises to get percentage/ratio)
+        val total = exercises.size.toFloat()
+        return counts.mapValues { it.value / total }
+    }
+
     private fun WeeklyRoutineWithRoutines.toUiModel(): WeeklyRoutineData {
-        // Mocking workout display data. In real app we'd map "routines" list to WeeklyRoutineWorkout objects.
-        // For seed data "w1", let's manually reconstruct the workouts to keep the UI looking good.
-        val workoutsList = when(weeklyRoutine.id) {
-            "w1" -> listOf(
-                WeeklyRoutineWorkout("1", "L", "Pecho y Bíceps", "Press Banca • Curl Barra"),
-                WeeklyRoutineWorkout("2", "M", "Espalda y Tríceps", "Dominadas • Fondos"),
-                WeeklyRoutineWorkout("3", "X", "Pierna Completa", "Sentadilla • Peso Muerto"),
-                WeeklyRoutineWorkout("4", "J", "Hombro", "Press Militar • Elevaciones"),
-                WeeklyRoutineWorkout("5", "V", "Brazo", "Curl Martillo • Press Francés")
+        // Map actual routines associated with the weekly routine
+        val workoutsList = routines.mapIndexed { index, routine ->
+            WeeklyRoutineWorkout(
+                id = routine.id,
+                letter = "D${index + 1}", // Simple day letter/code
+                title = routine.name,
+                subtitle = routine.description?.takeIf { it.isNotBlank() } ?: "${routine.suggestedDuration / 60000} min"
             )
-            "w2" -> listOf(
-                WeeklyRoutineWorkout("1", "L", "Full Body A", "Sentadilla • Press Banca"),
-                WeeklyRoutineWorkout("2", "M", "HIIT & Core", "Sprints • Burpees"),
-                WeeklyRoutineWorkout("3", "X", "Full Body B", "Peso Muerto • Press Militar")
-            )
-            else -> emptyList()
         }
 
         return WeeklyRoutineData(
             id = weeklyRoutine.id,
             title = weeklyRoutine.name,
-            tag = if(weeklyRoutine.id == "w1") "EN USO" else "Hace 3 meses", // Logic typically involves lastPerformed
-            isActive = weeklyRoutine.id == "w1",
+            tag = if(weeklyRoutine.isActive) "EN USO" else "Inactivo",
+            isActive = weeklyRoutine.isActive,
             workouts = workoutsList,
-            daysPerWeek = if (workoutsList.isNotEmpty()) workoutsList.size else 5, // Fallback
-            totalWorkouts = if (workoutsList.isNotEmpty()) workoutsList.size else 5,
-            difficulty = weeklyRoutine.difficulty.value.toFloat() + 0.5f, // Map Enum 1/2/3 to Float if needed for UI stars
+            daysPerWeek = if (workoutsList.isNotEmpty()) workoutsList.size else 0,
+            totalWorkouts = if (workoutsList.isNotEmpty()) workoutsList.size else 0,
+            difficulty = weeklyRoutine.difficulty.value.toFloat() + 0.5f,
             quality = weeklyRoutine.compositionQuality
         )
     }
 
     private fun ProgramWithWeeklyRoutines.toUiModel(): ProgramCardData {
-        val level = weeklyRoutines.firstOrNull()?.difficulty?.label ?: "Intermedio" // Simplified logic
         
-        val color = when (program.id) {
-            "p1" -> Color(0xFF6366F1)
-            "p2" -> Color(0xFF10B981)
+        // Random color based on ID hash to vary UI
+        val color = when (program.id.hashCode() % 3) {
+            0 -> Color(0xFF6366F1)
+            1 -> Color(0xFF10B981)
             else -> Color(0xFFEC4899)
+        }
+        
+        // Calculate progress roughly
+        val totalDurationMillis = program.endDate - program.startDate
+        val elapsedMillis = System.currentTimeMillis() - program.startDate
+        val calculatedProgress = if (program.isActive && totalDurationMillis > 0) {
+            (elapsedMillis.toFloat() / totalDurationMillis).coerceIn(0f, 1f)
+        } else {
+            0f
         }
 
         return ProgramCardData(
             id = program.id,
             name = program.name,
             description = program.description ?: "",
-            weeksDuration = ((program.endDate - program.startDate) / (7 * 24 * 60 * 60 * 1000)).toInt().coerceAtLeast(1),
-            daysPerWeek = 4, // Placeholder/Average
+            weeksDuration = (totalDurationMillis / (7L * 24 * 60 * 60 * 1000)).toInt().coerceAtLeast(1),
+            daysPerWeek = if (weeklyRoutines.isNotEmpty()) weeklyRoutines.size else 4,
             level = program.difficulty.label,
             accentColor = color,
-            progress = if (program.isActive) 0.35f else 0f,
+            progress = calculatedProgress,
             isActive = program.isActive,
-            caloriesBurned = ((program.executionCount * 300) / 7).coerceAtLeast(0) // Rough estimate
+            caloriesBurned = ((program.executionCount * 300) / 7).coerceAtLeast(0)
         )
     }
-
-    // --- Sample Data Generators (Entities) ---
-
-    private fun generateSampleRoutineEntities(): List<RoutineEntity> {
-        return listOf(
-            RoutineEntity(id="1", name="Push Day", description="Pecho, hombros y tríceps", isAiCreated=false, isSynced=false, executionCount=0, userNotes="", equipmentUsed=listOf(), muscleGroups=listOf(), lastPerformed=null, difficulty=Difficulty.INTERMEDIATE, recordsInRoutine=listOf(), weightVolume=0.0, setVolume=0, achievedRecords=listOf(), caloriesBurned=300, userBpm=0, avgRir=0f, activeDuration=0, userDuration=0, suggestedDuration=55*60000L),
-            RoutineEntity(id="2", name="Pull Day", description="Espalda y bíceps", isAiCreated=false, isSynced=false, executionCount=0, userNotes="", equipmentUsed=listOf(), muscleGroups=listOf(), lastPerformed=null, difficulty=Difficulty.INTERMEDIATE, recordsInRoutine=listOf(), weightVolume=0.0, setVolume=0, achievedRecords=listOf(), caloriesBurned=300, userBpm=0, avgRir=0f, activeDuration=0, userDuration=0, suggestedDuration=50*60000L),
-            RoutineEntity(id="3", name="Leg Day", description="Cuádriceps, isquios y glúteos", isAiCreated=false, isSynced=false, executionCount=0, userNotes="", equipmentUsed=listOf(), muscleGroups=listOf(), lastPerformed=null, difficulty=Difficulty.ADVANCED, recordsInRoutine=listOf(), weightVolume=0.0, setVolume=0, achievedRecords=listOf(), caloriesBurned=400, userBpm=0, avgRir=0f, activeDuration=0, userDuration=0, suggestedDuration=60*60000L),
-            RoutineEntity(id="4", name="Full Body", description="Entrenamiento de cuerpo completo", isAiCreated=false, isSynced=false, executionCount=0, userNotes="", equipmentUsed=listOf(), muscleGroups=listOf(), lastPerformed=null, difficulty=Difficulty.ADVANCED, recordsInRoutine=listOf(), weightVolume=0.0, setVolume=0, achievedRecords=listOf(), caloriesBurned=500, userBpm=0, avgRir=0f, activeDuration=0, userDuration=0, suggestedDuration=45*60000L)
-        )
+    fun onToggleActiveWeeklyRoutine(id: String, isActive: Boolean) {
+        viewModelScope.launch {
+            if (isActive) {
+                routinesRepository.setWeeklyRoutineActive(id)
+            } else {
+                routinesRepository.setWeeklyRoutineInactive(id)
+            }
+        }
     }
 
-    private fun generateSampleWeeklyRoutineEntities(): List<WeeklyRoutineEntity> {
-        return listOf(
-            WeeklyRoutineEntity(
-                id="w1", name="Mi Rutina de Volumen", isProgramExecution=false, isIndividualExecution=false, isSynced=false, isAiCreated=false, aiAnalysis="", executionCount=0, userNotes="", description="", startDate=0, endDate=0, 
-                lastPerformed=System.currentTimeMillis(), difficulty=Difficulty.INTERMEDIATE, recordsInRoutine=listOf(), muscleFocusStats=mapOf(), compositionQuality=95f, weightVolume=0.0, totalTime=0, setVolume=0, dailyCalories=mapOf(), weeklyBpm=mapOf(), avgRir=0f
-            ),
-            WeeklyRoutineEntity(
-                id="w2", name="Definición Verano", isProgramExecution=false, isIndividualExecution=false, isSynced=false, isAiCreated=false, aiAnalysis="", executionCount=0, userNotes="", description="", startDate=0, endDate=0, 
-                lastPerformed=System.currentTimeMillis() - 86400000L * 90, difficulty=Difficulty.ADVANCED, recordsInRoutine=listOf(), muscleFocusStats=mapOf(), compositionQuality=88f, weightVolume=0.0, totalTime=0, setVolume=0, dailyCalories=mapOf(), weeklyBpm=mapOf(), avgRir=0f
-            )
-        )
+    fun onDeleteWeeklyRoutine(id: String) {
+        viewModelScope.launch {
+            routinesRepository.deleteWeeklyRoutine(id)
+        }
     }
 
-    private fun generateSampleProgramEntities(): List<ProgramEntity> {
-        val now = System.currentTimeMillis()
-        val week = 604800000L
-        return listOf(
-            ProgramEntity(
-                id="p1", name="Hypertrophy Max", executionCount=10, isActive=true, isAiCreated=false, isSynced=false, userNotes="", description="Programa avanzado de hipertrofia muscular con periodización", aiAnalysis="", compositionQuality=90f, lastPerformed=now, 
-                startDate=now - (4 * week), endDate=now + (8 * week), difficulty=Difficulty.ADVANCED, recordsInProgram=listOf(), weightVolume=0.0, setVolume=0, weeklyCalories=mapOf(), programBpm=mapOf()
-            ),
-            ProgramEntity(
-                id="p2", name="Fuerza Funcional", executionCount=0, isActive=false, isAiCreated=false, isSynced=false, userNotes="", description="Mejora tu rendimiento atlético general", aiAnalysis="", compositionQuality=85f, lastPerformed=null, 
-                startDate=now, endDate=now + (8 * week), difficulty=Difficulty.INTERMEDIATE, recordsInProgram=listOf(), weightVolume=0.0, setVolume=0, weeklyCalories=mapOf(), programBpm=mapOf()
-            ),
-            ProgramEntity(
-                id="p3", name="Principiante Total", executionCount=0, isActive=false, isAiCreated=false, isSynced=false, userNotes="", description="Tu primer programa de entrenamiento con progresión guiada", aiAnalysis="", compositionQuality=80f, lastPerformed=null, 
-                startDate=now, endDate=now + (6 * week), difficulty=Difficulty.BEGINNER, recordsInProgram=listOf(), weightVolume=0.0, setVolume=0, weeklyCalories=mapOf(), programBpm=mapOf()
-            )
-        )
+    fun onDeleteRoutine(id: String) {
+        viewModelScope.launch {
+            routinesRepository.deleteRoutine(id)
+        }
     }
 }
 

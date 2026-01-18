@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Card
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 fun ExerciseItem(
     exercise: Exercise,
     isSelectionMode: Boolean = false,
+    isSelected: Boolean = false,
     onClick: () -> Unit,
     onActionClick: (() -> Unit)? = null
 ) {
@@ -117,16 +119,16 @@ fun ExerciseItem(
                 modifier = Modifier
                     .size(40.dp)
                     .background(
-                        color = if (isSelectionMode) LionTheme.colors.Primary else LionTheme.colors.Background, // Highlight only if action is Add
+                        color = if (isSelected) LionTheme.colors.Primary else if (isSelectionMode) LionTheme.colors.SurfaceVariant else LionTheme.colors.Background,
                         shape = androidx.compose.foundation.shape.CircleShape
                     )
                     .clickable { onActionClick?.invoke() }, // Forward action click if provided
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isSelectionMode) Icons.Default.Add else Icons.Default.ChevronRight,
-                    contentDescription = if (isSelectionMode) "Agregar" else "Ver detalles",
-                    tint = if (isSelectionMode) LionTheme.colors.OnPrimary else LionTheme.colors.TextSecondary,
+                    imageVector = if (isSelected) Icons.Default.Check else if (isSelectionMode) Icons.Default.Add else Icons.Default.ChevronRight,
+                    contentDescription = if (isSelected) "Seleccionado" else if (isSelectionMode) "Agregar" else "Ver detalles",
+                    tint = if (isSelected) LionTheme.colors.OnPrimary else if (isSelectionMode) LionTheme.colors.Primary else LionTheme.colors.TextSecondary,
                     modifier = Modifier.size(24.dp)
                 )
             }

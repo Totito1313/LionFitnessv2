@@ -34,6 +34,10 @@ class ExerciseRepository @Inject constructor(
         return exerciseDao.getExerciseById(id).map { it?.toDomain() }
     }
 
+    suspend fun insertExercise(exercise: ExerciseEntity) {
+        exerciseDao.upsertExercise(exercise)
+    }
+
     suspend fun syncExercisesIfNeeded(language: String) {
         val tableName = if (language == "es") "exercises_es" else "exercises_en"
         val localCount = exerciseDao.getExerciseCount(language)

@@ -47,6 +47,9 @@ data class LionColors(
     val CardBackground: Color,
     val CardBorder: Color,
     
+    // Error Color
+    val Error: Color,
+    
     // Shadow Colors
     val ShadowColor: Color,
     val ShadowColorLight: Color,
@@ -97,6 +100,8 @@ val LightLionColors = LionColors(
     CardBackground = Color(0xFFFFFFFF),
     CardBorder = Color(0xFFE0E0E0),
     
+    Error = Color(0xFFE53935),
+    
     ShadowColor = Color(0x40000000),
     ShadowColorLight = Color(0x1A000000),
     
@@ -146,6 +151,8 @@ val DarkLionColors = LionColors(
     
     CardBackground = Color(0xFF0C0C0C),
     CardBorder = Color(0x00000000),
+    
+    Error = Color(0xFFEF5350),
     
     ShadowColor = Color(0x80BEBEBE), // Darker shadow for dark mode visibility
     ShadowColorLight = Color(0x40000000),

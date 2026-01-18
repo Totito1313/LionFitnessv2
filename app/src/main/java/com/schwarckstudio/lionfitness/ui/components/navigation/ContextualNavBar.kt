@@ -1,5 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.unit.Constraints
+
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 import androidx.compose.animation.core.animateDpAsState
@@ -17,7 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+// import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -65,69 +69,85 @@ fun ContextualNavBar(
     // Previous: SurfaceVariant (Solid) vs fondoMenus (Blur tint).
     val backgroundColor = if (isBlurEnabled) Color.Transparent else LionTheme.colors.fondoMenus
 
+    // Outer Box: Handles external modifiers (positioning) and layout inflation (reserving space for shadow)
     Box(
         modifier = modifier
-            .height(containerHeight)
-            .width(totalWidth)
-
-            .advancedShadow(
-                color = LionTheme.colors.ShadowColor,
-                alpha = 0.25f,
-                cornersRadius = containerHeight / 2,
-                shadowBlurRadius = 15.dp,
-                offsetY = 4.dp
-            )
-            .clip(containerShape)
-            .clip(containerShape)
-            .then(
-                if (isBlurEnabled) {
-                    Modifier.hazeChild(
-                        state = hazeState,
-                        style = dev.chrisbanes.haze.HazeStyle(
-                            backgroundColor = LionTheme.colors.fondoMenus,
-                            blurRadius = 50.dp,
-                            tint = null
-                        )
-                    )
-                } else Modifier
-            )
-            .background(backgroundColor)
-            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
-        contentAlignment = Alignment.CenterStart
-
+            .layout { measurable, constraints ->
+                val shadowPadding = 20.dp.roundToPx()
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width + shadowPadding * 2, placeable.height + shadowPadding * 2) {
+                    placeable.place(shadowPadding, shadowPadding)
+                }
+            }
     ) {
-        // Sliding Indicator
-        // Offset = index * (itemSize + gap)
-        val targetOffset by animateDpAsState(
-            targetValue = (itemSize + gap) * currentOption,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessMedium
-            ),
-            label = "indicator"
-        )
-        
+        // Inner Box: The actual component container with definitive size and shadow
         Box(
             modifier = Modifier
-                .offset(x = targetOffset)
-                .size(itemSize)
-                .shadow(elevation = 2.dp, shape = indicatorShape, spotColor = LionTheme.colors.ShadowColorLight)
-                .clip(indicatorShape)
-                .background(LionTheme.colors.ActiveItemBackground)
-        )
-
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            options.forEachIndexed { index, option ->
-                ContextualIconItem(
-                    iconData = option.iconPath,
-                    iconVector = option.iconVector,
-                    isActive = currentOption == index,
-                    onClick = { onOptionSelected(index) }
+                .height(containerHeight)
+                .width(totalWidth)
+                .advancedShadow(
+                    color = LionTheme.colors.ShadowColor,
+                    alpha = 0.25f,
+                    cornersRadius = containerHeight / 2,
+                    shadowBlurRadius = 15.dp,
+                    offsetY = 4.dp
                 )
+        ) {
+            // Content Box: Handles clipping, background, and internal content
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(containerShape)
+                    .then(
+                        if (isBlurEnabled) {
+                            Modifier.hazeChild(
+                                state = hazeState,
+                                style = dev.chrisbanes.haze.HazeStyle(
+                                    backgroundColor = LionTheme.colors.fondoMenus,
+                                    blurRadius = 50.dp,
+                                    tint = null
+                                )
+                            )
+                        } else Modifier
+                    )
+                    .background(backgroundColor)
+                    .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                // Sliding Indicator
+                // Offset = index * (itemSize + gap)
+                val targetOffset by animateDpAsState(
+                    targetValue = (itemSize + gap) * currentOption,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "indicator"
+                )
+
+                Box(
+                    modifier = Modifier
+                        .offset(x = targetOffset)
+                        .size(itemSize)
+                        // Shadow removed to avoid "double shadow" effect with the container
+                        .clip(indicatorShape)
+                        .background(LionTheme.colors.ActiveItemBackground)
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    options.forEachIndexed { index, option ->
+                        ContextualIconItem(
+                            iconData = option.iconPath,
+                            iconVector = option.iconVector,
+                            isActive = currentOption == index,
+                            onClick = { onOptionSelected(index) }
+                        )
+                    }
+                }
             }
         }
     }

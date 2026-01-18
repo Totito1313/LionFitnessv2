@@ -11,6 +11,9 @@ interface ExerciseDao {
     @Upsert
     suspend fun upsertExercises(exercises: List<ExerciseEntity>)
 
+    @Upsert
+    suspend fun upsertExercise(exercise: ExerciseEntity)
+
     @Query("SELECT * FROM exercises WHERE language = :language ORDER BY name ASC")
     fun getExercises(language: String): Flow<List<ExerciseEntity>>
 

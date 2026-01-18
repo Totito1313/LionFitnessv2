@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -69,6 +70,9 @@ import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.WelcomeScreen
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutinesScreen
+import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineDetailScreen
+import com.schwarckstudio.lionfitness.ui.screens.routines.WeeklyRoutineDetailScreen
+import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramDetailScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateAIRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateProgramScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateRoutineScreen
@@ -97,7 +101,7 @@ fun LionFitnessNavHost(
     // Current Type-Safe Screen
     val currentScreen = navigator.currentScreen
     
-    // Intercept Back Handler
+  
     // Intercept Back Handler
     val context = androidx.compose.ui.platform.LocalContext.current
     var backPressedTime by remember { androidx.compose.runtime.mutableStateOf(0L) }
@@ -246,14 +250,15 @@ fun LionFitnessNavHost(
             else -> {
                 // Default handling for other screens if needed
                 // E.g. Detail screens usually show Back button + Title
-                 if (currentScreen is Screen.RoutineDetail) {
+                     // Note: RoutineDetail, WeeklyRoutineDetail, and ProgramDetail now manage their own TopBar via ConfigureTopBar
+                     if (currentScreen is Screen.ExerciseDetail) {
                      topBarState.update(
-                         variant = TopBarVariant.Standard,
-                         title = "Detalle de Rutina",
+                         variant = TopBarVariant.Detail,
+                         title = "Detalles", // Simplified title
                          isVisible = true,
                          onBackClick = { navigator.back() }
                      )
-                 } else if (currentScreen is Screen.ExerciseDetail) {
+                 } else if (currentScreen is Screen.CreateCustomExercise) {
                     topBarState.update(
                         variant = TopBarVariant.Detail,
                         title = "Detalles", // Simplified title
@@ -262,7 +267,7 @@ fun LionFitnessNavHost(
                     )
                  } else if (currentScreen is Screen.CreateCustomExercise) {
                      topBarState.update(
-                         variant = TopBarVariant.Standard,
+                         variant = TopBarVariant.Edit,
                          title = "Crear Ejercicio",
                          isVisible = true,
                          onBackClick = { navigator.back() }
@@ -390,10 +395,14 @@ fun LionFitnessNavHost(
                                 selectedTab = routinesSelectedTab,
                                 onTabSelected = { routinesSelectedTab = it },
                                 onNavigateToRoutine = { id -> navigator.navigate(Screen.RoutineDetail(id)) },
-                                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine) },
+                                onNavigateToWeeklyRoutine = { id -> navigator.navigate(Screen.WeeklyRoutineDetail(id)) },
+                                onNavigateToProgram = { id -> navigator.navigate(Screen.ProgramDetail(id)) },
+                                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) },
                                 onCreateWeeklyRoutine = { navigator.navigate(Screen.CreateWeeklyRoutine) },
                                 onCreateProgram = { navigator.navigate(Screen.CreateProgram) },
-                                onCreateAiRoutine = { navigator.navigate(Screen.CreateAIRoutine) }
+                                onCreateAiRoutine = { navigator.navigate(Screen.CreateAIRoutine) },
+                                onCopyRoutine = { id -> navigator.navigate(Screen.CreateRoutine(routineId = id, isEditMode = false)) },
+                                onEditRoutine = { id -> navigator.navigate(Screen.CreateRoutine(routineId = id, isEditMode = true)) }
                             )
                             Screen.BodyMeasurements -> BodyMeasurementsScreen()
                             Screen.VisualComposition -> VisualCompositionScreen()
@@ -416,26 +425,25 @@ fun LionFitnessNavHost(
                                 }
                             )
                             is Screen.License -> com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen()
-                            Screen.CreateRoutine -> CreateRoutineScreen()
+                            is Screen.CreateRoutine -> CreateRoutineScreen(
+                                routineId = target.routineId,
+                                isEditMode = target.isEditMode
+                            )
                             Screen.CreateWeeklyRoutine -> CreateWeeklyRoutineScreen()
-                            Screen.CreateProgram -> CreateProgramScreen()
+                            Screen.CreateProgram -> CreateProgramScreen(onBack = { navigator.back() })
                             Screen.Exercises -> ExercisesScreen()
                             is Screen.ExerciseDetail -> ExerciseDetailScreen(exerciseId = target.exerciseId)
                             Screen.CreateCustomExercise -> CreateCustomExerciseScreen()
+                            Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true)
                             Screen.CreateAIRoutine -> CreateAIRoutineScreen()
                             Screen.ActiveTraining -> ActiveTrainingScreen()
-                            is Screen.RoutineDetail -> {
-                                // RoutineDetailScreen implementation (Placeholder)
-                            }
-                            is Screen.WorkoutDetail -> {
-                                // Workout Detail
-                            }
-                            is Screen.ActiveWorkout -> {
-                                // Active Workout
-                            }
-                            is Screen.WorkoutSummary -> {
-                                // Summary
-                            }
+                            is Screen.RoutineDetail -> RoutineDetailScreen(routineId = target.routineId)
+                            is Screen.WeeklyRoutineDetail -> WeeklyRoutineDetailScreen(weeklyRoutineId = target.weeklyRoutineId)
+                            is Screen.ProgramDetail -> ProgramDetailScreen(programId = target.programId)
+                            is Screen.WorkoutDetail -> { }
+                            is Screen.ActiveWorkout -> { }
+                            is Screen.WorkoutSummary -> { }
+
                         }
                     }
                 }
@@ -486,6 +494,7 @@ fun LionFitnessNavHost(
                         .align(Alignment.BottomEnd)
                         .zIndex(1f)
                         .padding(bottom = Spacing.massive + Spacing.xxxl + 16.dp, end = 16.dp)
+                        .offset(x = 20.dp, y = 20.dp)
                 ) {
                      val (options, index, onSelect) = when {
                         isBodyGroup -> {
@@ -565,12 +574,13 @@ fun LionFitnessNavHost(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 16.dp, bottom = Spacing.massive + Spacing.xxxl + 16.dp + 58.dp + 16.dp)
+                        .offset(x = 20.dp, y = 20.dp)
                 ) {
                     RoutineFloatingToolbar(
                         hazeState = hazeState,
                         onAddClick = {
                             when (routinesSelectedTab) {
-                                0 -> navigator.navigate(Screen.CreateRoutine)
+                                0 -> navigator.navigate(Screen.CreateRoutine())
                                 1 -> navigator.navigate(Screen.CreateWeeklyRoutine)
                                 2 -> navigator.navigate(Screen.CreateProgram)
                             }
@@ -590,6 +600,7 @@ fun LionFitnessNavHost(
                         .align(Alignment.BottomCenter)
                         .zIndex(2f)
                         .padding(bottom = Spacing.xl)
+                        .offset(y = 20.dp)
                 ) {
                     FloatingNavBar(
                         currentScreen = currentScreen,

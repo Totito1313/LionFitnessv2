@@ -22,6 +22,7 @@ data class WeeklyRoutineEntity(
     val executionCount: Int,
     val userNotes: String,
     val description: String?,
+    val isActive: Boolean, // Added field
     val startDate: Long,
     val endDate: Long,
     // val weeklySchedule: Map<String, List<String>>, -> Kept for quick access/display or removed? 

@@ -67,6 +67,8 @@ enum class WeeklyBalanceTab {
  */
 @Composable
 fun WeeklyBalanceCard(
+    radarData: List<RadarDataPoint> = emptyList(), // Default to empty for previews/placeholders
+    ghostData: List<RadarDataPoint>? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf(WeeklyBalanceTab.RADAR) }
@@ -123,7 +125,10 @@ fun WeeklyBalanceCard(
                 label = "weeklyBalanceContent"
             ) { targetTab ->
                 when (targetTab) {
-                    WeeklyBalanceTab.RADAR -> RadarTabContent()
+                    WeeklyBalanceTab.RADAR -> RadarTabContent(
+                        radarData = radarData,
+                        ghostData = ghostData
+                    )
                     WeeklyBalanceTab.OBJETIVOS -> GoalsTabContent()
                     WeeklyBalanceTab.AI_TIPS -> AITipsTabContent()
                 }
@@ -272,19 +277,13 @@ private fun TabItemWithIcon(
 
 @Composable
 private fun RadarTabContent(
+    radarData: List<RadarDataPoint>,
+    ghostData: List<RadarDataPoint>?,
     modifier: Modifier = Modifier
 ) {
-    // Sample data
-    val radarData = listOf(
-        RadarDataPoint("Cardio", 0.85f),
-        RadarDataPoint("Fuerza", 0.75f),
-        RadarDataPoint("Flex.", 0.65f),
-        RadarDataPoint("Sueño", 0.70f),
-        RadarDataPoint("Recup.", 0.60f),
-        RadarDataPoint("Dieta", 0.80f)
-    )
-    val score = 85
-    
+    // Score based on balance - simple average of values * 100 for now, or passed in
+    val score = if (radarData.isNotEmpty()) (radarData.map { it.value }.average() * 100).toInt().coerceIn(0, 100) else 0
+
     Column(modifier = modifier.fillMaxWidth()) {
         // Score Badge
         Box(
@@ -308,16 +307,32 @@ private fun RadarTabContent(
         Spacer(modifier = Modifier.height(10.dp))
         
         // Radar Chart
-        RadarChart(
-            data = radarData,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-        )
+        if (radarData.isNotEmpty()) {
+            RadarChart(
+                data = radarData,
+                ghostData = ghostData,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+            )
+        } else {
+             Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Sin datos suficientes",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LionTheme.colors.TextSecondary
+                )
+            }
+        }
         
         Spacer(modifier = Modifier.height(20.dp))
         
-        // Info Cards
+        // Info Cards (Static conceptual for now, could be dynamic later)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -326,129 +341,20 @@ private fun RadarTabContent(
                 icon = SamsungIcons.Bolt,
                 iconColor = Color(0xFFFFB800),
                 label = "Enfoque",
-                value = "Resistencia",
+                value = radarData.maxByOrNull { it.value }?.label ?: "-",
                 modifier = Modifier.weight(1f)
             )
             InfoChip(
                 icon = Icons.Rounded.MonitorHeart,
                 iconColor = Color(0xFF007AFF),
-                label = "Intensidad",
-                value = "Moderada",
+                label = "Tipo",
+                value = if (ghostData != null) "Planificado" else "Libre",
                 modifier = Modifier.weight(1f)
             )
         }
     }
 }
 
-private data class RadarDataPoint(
-    val label: String,
-    val value: Float // 0.0 - 1.0
-)
-
-@Composable
-private fun RadarChart(
-    data: List<RadarDataPoint>,
-    modifier: Modifier = Modifier
-) {
-    val gridColor = LionTheme.colors.TextSecondary.copy(alpha = 0.3f)
-    val fillColor = LionTheme.colors.TextSecondary.copy(alpha = 0.2f)
-    val strokeColor = LionTheme.colors.TextPrimary
-    val labelColor = LionTheme.colors.TextSecondary
-    
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .padding(40.dp)
-        ) {
-            val center = Offset(size.width / 2, size.height / 2)
-            val radius = size.minDimension / 2
-            val angleStep = (2 * PI / data.size).toFloat()
-            
-            // Draw grid circles
-            for (level in 1..4) {
-                val r = radius * level / 4
-                drawCircle(
-                    color = gridColor,
-                    radius = r,
-                    center = center,
-                    style = Stroke(width = 1.dp.toPx())
-                )
-            }
-            
-            // Draw axis lines
-            data.forEachIndexed { index, _ ->
-                val angle = -PI.toFloat() / 2 + index * angleStep
-                val endX = center.x + radius * cos(angle)
-                val endY = center.y + radius * sin(angle)
-                drawLine(
-                    color = gridColor,
-                    start = center,
-                    end = Offset(endX, endY),
-                    strokeWidth = 1.dp.toPx()
-                )
-            }
-            
-            // Draw data polygon
-            val dataPath = Path()
-            data.forEachIndexed { index, point ->
-                val angle = -PI.toFloat() / 2 + index * angleStep
-                val r = radius * point.value
-                val x = center.x + r * cos(angle)
-                val y = center.y + r * sin(angle)
-                if (index == 0) {
-                    dataPath.moveTo(x, y)
-                } else {
-                    dataPath.lineTo(x, y)
-                }
-            }
-            dataPath.close()
-            
-            // Fill
-            drawPath(
-                path = dataPath,
-                color = fillColor
-            )
-            
-            // Stroke
-            drawPath(
-                path = dataPath,
-                color = strokeColor,
-                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-            )
-        }
-        
-        // Labels around the chart
-        data.forEachIndexed { index, point ->
-            val angleStep = 360f / data.size
-            val angle = -90f + index * angleStep
-            val labelRadius = 0.85f // Position labels outside the chart
-            
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(8.dp),
-                contentAlignment = when (index) {
-                    0 -> Alignment.TopCenter
-                    1 -> Alignment.CenterEnd
-                    2 -> Alignment.BottomEnd
-                    3 -> Alignment.BottomCenter
-                    4 -> Alignment.BottomStart
-                    5 -> Alignment.CenterStart
-                    else -> Alignment.Center
-                }
-            ) {
-                Text(
-                    text = point.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = labelColor,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun InfoChip(

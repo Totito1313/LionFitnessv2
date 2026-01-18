@@ -34,6 +34,12 @@ sealed interface Screen {
     data class RoutineDetail(val routineId: String) : Screen
     
     @Serializable 
+    data class WeeklyRoutineDetail(val weeklyRoutineId: String) : Screen
+    
+    @Serializable 
+    data class ProgramDetail(val programId: String) : Screen
+    
+    @Serializable 
     data class WorkoutDetail(val workoutId: String) : Screen
     
     @Serializable data object ActiveTraining : Screen
@@ -55,10 +61,18 @@ sealed interface Screen {
     @Serializable 
     data class ExerciseDetail(val exerciseId: String) : Screen
     
+    @Serializable data object ExerciseSelection : Screen
+
     @Serializable data object CreateCustomExercise : Screen
     
+
+    
     // Creation Screens
-    @Serializable data object CreateRoutine : Screen
+    @Serializable 
+    data class CreateRoutine(
+        val routineId: String? = null,
+        val isEditMode: Boolean = false
+    ) : Screen
     @Serializable data object CreateWeeklyRoutine : Screen
     @Serializable data object CreateProgram : Screen
     @Serializable data object CreateAIRoutine : Screen

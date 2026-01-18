@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.flow.filter
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -46,6 +48,11 @@ class MainViewModel @Inject constructor(
             if (isFirstRun) {
                 _startDestination.value = Screen.GetStarted
             } else {
+                // Wait for Supabase to finish loading session from storage
+                authRepository.initialSessionStatus
+                    .filter { it !is SessionStatus.Initializing }
+                    .first()
+
                 // Check for active session
                 val session = authRepository.getCurrentUser()
                 _startDestination.value = if (session != null) {

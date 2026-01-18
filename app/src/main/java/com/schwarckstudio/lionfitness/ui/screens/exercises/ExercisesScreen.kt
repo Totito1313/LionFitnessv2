@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.animation.slideInVertically
@@ -131,6 +132,8 @@ fun ExercisesScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(bottom = 16.dp, end = 16.dp)
+                // Offset to compensate for the 20.dp internal shadow padding (layout inflation)
+                .offset(x = 20.dp, y = 20.dp)
         )
     }
 }
@@ -194,11 +197,21 @@ private fun GlobalExercisesList(
         }
         options.toList()
     }
+    
+    // Selection State
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    
+    // Handle Done Action
+    val onDoneClick = {
+        val selectedExercises = uiState.exercises.filter { it.id in selectedIds }
+        com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager.setResult(selectedExercises)
+        navigator.back()
+    }
 
-    LaunchedEffect(isSearchActive, showFilters, isSelectionMode) {
+    LaunchedEffect(isSearchActive, showFilters, isSelectionMode, selectedIds) {
         topBarState.update(
             variant = TopBarVariant.Standard,
-            title = if (isSelectionMode) "Agregar Ejercicio" else "Ejercicios",
+            title = if (isSelectionMode) "Agregar (${selectedIds.size})" else "Ejercicios",
             isVisible = true,
             // Custom Back Handler to Reset State
             onBackClick = { 
@@ -209,9 +222,11 @@ private fun GlobalExercisesList(
             // Search Logic
             onSearchClick = if (!isSearchActive) { { viewModel.setSearchActive(true) } } else null,
             
-            // Action Logic (Filter)
-            rightIcon = com.schwarckstudio.lionfitness.R.drawable.ic_samsung_filter,
-            onActionClick = { viewModel.setShowFilters(!showFilters) }
+            // Action Logic (Filter or Done)
+            rightIcon = if (isSelectionMode) com.schwarckstudio.lionfitness.R.drawable.ic_samsung_save else com.schwarckstudio.lionfitness.R.drawable.ic_samsung_filter,
+            rightIconVector = if (isSelectionMode) androidx.compose.material.icons.Icons.Default.Check else null,
+            onActionClick = if (isSelectionMode) onDoneClick else { { viewModel.setShowFilters(!showFilters) } },
+            onFilterClick = if (isSelectionMode) { { viewModel.setShowFilters(!showFilters) } } else null
         )
     }
 
@@ -278,13 +293,21 @@ private fun GlobalExercisesList(
                     key = { it.id },
                     contentType = { "exercise" }
                 ) { exercise ->
+                    val isSelected = exercise.id in selectedIds
                     ExerciseItem(
                         exercise = exercise,
                         isSelectionMode = isSelectionMode,
-                        onClick = { navigator.navigate(Screen.ExerciseDetail(exercise.id)) },
+                        isSelected = isSelected,
+                        onClick = { 
+                            if (isSelectionMode) {
+                                selectedIds = if (isSelected) selectedIds - exercise.id else selectedIds + exercise.id
+                            } else {
+                                navigator.navigate(Screen.ExerciseDetail(exercise.id)) 
+                            }
+                        },
                         onActionClick = {
                             if (isSelectionMode) {
-                                navigator.back() 
+                                selectedIds = if (isSelected) selectedIds - exercise.id else selectedIds + exercise.id
                             } else {
                                 navigator.navigate(Screen.ExerciseDetail(exercise.id))
                             }

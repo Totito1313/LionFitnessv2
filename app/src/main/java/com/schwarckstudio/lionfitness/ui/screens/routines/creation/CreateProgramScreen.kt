@@ -1,16 +1,160 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.*
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 @Composable
-fun CreateProgramScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Create Program Screen", style = LionTypography.titleLarge)
+fun CreateProgramScreen(
+    onBack: () -> Unit,
+    viewModel: CreateProgramViewModel = hiltViewModel()
+) {
+    val navigator = LocalNavigator.current
+    val topBarState = LocalTopBarState.current
+    
+    val programName by viewModel.programName.collectAsState()
+    val phases by viewModel.phases.collectAsState()
+    val difficulty by viewModel.selectedDifficulty.collectAsState()
+    val totalDuration by viewModel.totalDurationWeeks.collectAsState(initial = 0)
+    
+    // Dialog state
+    var showWeeklyRoutineDialog by remember { mutableStateOf(false) }
+    var pendingPhaseId by remember { mutableStateOf<String?>(null) }
+    val availableWeeklyRoutines by viewModel.availableWeeklyRoutines.collectAsState()
+
+    // Setup TopBar
+    LaunchedEffect(Unit) {
+        topBarState.update(
+            variant = TopBarVariant.CreateRoutine,
+            title = "Nuevo Programa",
+            onBackClick = onBack,
+            onActionClick = { 
+                viewModel.saveProgram {
+                    onBack() 
+                }
+            },
+            isVisible = true
+        )
+    }
+    
+    // Weekly Routine Selection Dialog
+    if (showWeeklyRoutineDialog && pendingPhaseId != null) {
+        WeeklyRoutineSelectionDialog(
+            routines = availableWeeklyRoutines,
+            onDismissRequest = { 
+                showWeeklyRoutineDialog = false 
+                pendingPhaseId = null
+            },
+            onRoutineSelected = { weeklyRoutine ->
+                viewModel.addWeeklyRoutineToPhase(pendingPhaseId!!, weeklyRoutine)
+                showWeeklyRoutineDialog = false
+                pendingPhaseId = null
+            },
+            onCreateNewClick = {
+                showWeeklyRoutineDialog = false
+                pendingPhaseId = null
+                navigator.navigate(Screen.CreateWeeklyRoutine)
+            }
+        )
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LionTheme.colors.Background),
+        contentPadding = PaddingValues(top = 100.dp, bottom = 32.dp, start = 24.dp, end = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        
+        // 1. Program Name Input
+        item {
+            RoutineNameInput(
+                value = programName,
+                onValueChange = viewModel::onProgramNameChange,
+                placeholder = "Ej: Pierna Hipertrofia"
+            )
+        }
+
+        // 2. Stats (Duration, Level)
+        item {
+            RoutineMetricsSelectors(
+                duration = "$totalDuration Semanas",
+                level = difficulty.label,
+                onDurationClick = { /* TODO: Open Duration Picker */ },
+                onLevelClick = { /* TODO: Open Level Picker */ }
+            )
+        }
+
+        // 3. Structure Header
+        item {
+             Row(
+                 modifier = Modifier.fillMaxWidth(),
+                 horizontalArrangement = Arrangement.SpaceBetween,
+                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+             ) {
+                 Text(
+                     text = "Estructura",
+                     style = MaterialTheme.typography.titleMedium,
+                     color = LionTheme.colors.TextPrimary
+                 )
+                 
+                 AddPhaseButton(onClick = viewModel::addPhase)
+             }
+        }
+        
+        // 4. Phases List
+        items(phases, key = { it.id }) { phase ->
+            PhaseItem(
+                phaseNumber = phases.indexOf(phase) + 1,
+                phaseName = phase.name,
+                phaseFocus = phase.focus,
+                startWeek = phase.startWeek,
+                durationWeeks = phase.durationWeeks,
+                selectedTab = phase.selectedTab,
+                routines = phase.weeklyRoutines,
+                isExpanded = phase.isExpanded,
+                onToggleExpand = { viewModel.togglePhaseExpansion(phase.id) },
+                onImportClick = { 
+                    pendingPhaseId = phase.id
+                    showWeeklyRoutineDialog = true 
+                },
+                onBuildClick = { 
+                    pendingPhaseId = phase.id
+                    navigator.navigate(Screen.CreateWeeklyRoutine)
+                },
+                onFocusChange = { focus -> viewModel.updatePhaseFocus(phase.id, focus) },
+                onTabChange = { tab -> viewModel.togglePhaseTab(phase.id, tab) },
+                onNameChange = { name -> viewModel.updatePhaseName(phase.id, name) },
+                onRemoveRoutine = { routineIndex -> viewModel.removeWeeklyRoutineFromPhase(phase.id, routineIndex) },
+                onDuplicate = { viewModel.duplicatePhase(phase.id) },
+                onDelete = { viewModel.deletePhase(phase.id) }
+            )
+        }
+        
+        item {
+            AddPhaseButton(
+                onClick = viewModel::addPhase,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
     }
 }

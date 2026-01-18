@@ -1,0 +1,346 @@
+package com.schwarckstudio.lionfitness.ui.screens.routines.creation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.ui.components.statistics.RadarDataPoint
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineExercise
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.ExerciseSet
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
+import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
+
+@HiltViewModel
+class CreateRoutineViewModel @Inject constructor(
+    private val routinesRepository: com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+) : ViewModel() {
+
+    private val _routineName = MutableStateFlow("")
+    val routineName: StateFlow<String> = _routineName.asStateFlow()
+
+    private val _duration = MutableStateFlow("")
+    val duration: StateFlow<String> = _duration.asStateFlow()
+
+    private val _level = MutableStateFlow("")
+    val level: StateFlow<String> = _level.asStateFlow()
+
+    private val _exercises = MutableStateFlow<List<RoutineExercise>>(emptyList())
+    val exercises: StateFlow<List<RoutineExercise>> = _exercises.asStateFlow()
+    
+    // Real Data for Radar Chart (Muscle Distribution)
+    private val _radarData = MutableStateFlow<List<RadarDataPoint>>(emptyList())
+    val radarData: StateFlow<List<RadarDataPoint>> = _radarData.asStateFlow()
+    
+    // Edit Mode State
+    private var isEditMode: Boolean = false
+    private var originalRoutineId: String? = null
+
+    private fun recalculateDuration() {
+        val totalSets = _exercises.value.sumOf { it.sets.size }
+        // Formula: 1 min execution + 3 min rest per set = 4 mins per set
+        val estimatedMinutes = totalSets * 4
+        _duration.value = "$estimatedMinutes min"
+    }
+
+    private fun updateRadarData() {
+        val exercisesList = _exercises.value
+        if (exercisesList.isEmpty()) {
+             _radarData.value = emptyList()
+             return
+        }
+        
+        val total = exercisesList.size.toFloat()
+        
+        // Axis per MuscleGroup (All 10 groups)
+        val relevantGroups = listOf(
+            MuscleGroup.CHEST, 
+            MuscleGroup.BACK, 
+            MuscleGroup.LEGS, 
+            MuscleGroup.SHOULDERS, 
+            MuscleGroup.BICEPS, 
+            MuscleGroup.TRICEPS, 
+            MuscleGroup.ABS, 
+            MuscleGroup.CARDIO,
+            MuscleGroup.FULL_BODY,
+            MuscleGroup.OTHER
+        )
+        
+        val points = relevantGroups.map { group ->
+             val count = exercisesList.count { 
+                 val parsedGroup = MuscleGroup.parse(it.muscleGroup)
+                 parsedGroup == group
+             }
+             RadarDataPoint(group.label, if(total > 0) count / total else 0f)
+        }
+        _radarData.value = points
+    }
+
+    private fun recalculateDifficulty() {
+        val exercisesList = _exercises.value
+        if (exercisesList.isEmpty()) {
+            _level.value = "Principiante" // Default
+            return
+        }
+        
+        // Mode (Most Frequent)
+        val modeDifficulty = exercisesList.groupingBy { it.difficulty }.eachCount().maxByOrNull { it.value }?.key
+        
+        _level.value = modeDifficulty ?: "Intermedio"
+    }
+
+    fun onRoutineNameChange(newName: String) {
+        _routineName.value = newName
+    }
+
+    fun onDurationClick() {
+        // Currently calculated automatically based on sets.
+        // Optional: Allow manual override or showing details.
+    }
+
+    fun onLevelClick() {
+        // Recalculate based on exercises instead of hardcoding
+        recalculateDifficulty()
+    }
+
+    fun addExercises(newExercises: List<com.schwarckstudio.lionfitness.domain.model.Exercise>) {
+        val mappedExercises = newExercises.map { exercise ->
+            RoutineExercise(
+                id = java.util.UUID.randomUUID().toString(), 
+                exerciseId = exercise.id, // Store original ID
+                name = exercise.name,
+                difficulty = exercise.difficulty,
+                muscleGroup = exercise.target
+            )
+        }
+        _exercises.update { it + mappedExercises }
+        recalculateDuration()
+        updateRadarData()
+        recalculateDifficulty()
+    }
+    
+    fun removeExercise(id: String) {
+        _exercises.update { list -> list.filter { it.id != id } }
+        recalculateDuration()
+        updateRadarData()
+        recalculateDifficulty()
+    }
+    
+    /**
+     * Load an existing routine for editing or duplicating
+     * @param routineId The ID of the routine to load
+     * @param forEdit If true, updates will overwrite the original. If false, creates a copy.
+     */
+    fun loadRoutine(routineId: String, forEdit: Boolean) {
+        isEditMode = forEdit
+        originalRoutineId = if (forEdit) routineId else null
+        
+        viewModelScope.launch {
+            val routineFlow = routinesRepository.getRoutineWithExercises(routineId)
+            val exercisesFlow = routinesRepository.getRoutineExercisesDetails(routineId)
+                
+            combine(routineFlow, exercisesFlow) { routineWithExercises, exerciseDetails ->
+                if (routineWithExercises != null) {
+                    val routine = routineWithExercises.routine
+                    
+                    // Populate name
+                    _routineName.value = if (forEdit) routine.name else "${routine.name} (Copia)"
+                    
+                    // Populate level
+                    _level.value = when (routine.difficulty) {
+                        com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER -> "Principiante"
+                        com.schwarckstudio.lionfitness.data.model.Difficulty.ADVANCED -> "Avanzado"
+                        else -> "Intermedio"
+                    }
+                    
+                    // Populate exercises using DETAILED data
+                    val mappedExercises = exerciseDetails.map { detail ->
+                        // Reconstruct sets based on stored count and reps string
+                        val setsList = (1..detail.sets).map { index ->
+                            ExerciseSet(
+                                id = index,
+                                reps = detail.reps, // Apply "10-12" to all sets
+                                weight = "" // Not stored in definition
+                            )
+                        }
+                    
+                        RoutineExercise(
+                            id = java.util.UUID.randomUUID().toString(),
+                            exerciseId = detail.exercise.id,
+                            name = detail.exercise.name,
+                            difficulty = detail.exercise.difficulty,
+                            muscleGroup = detail.exercise.target,
+                            sets = setsList.ifEmpty { listOf(ExerciseSet(id = 1)) } // Fallback
+                        )
+                    }
+                    _exercises.value = mappedExercises
+                    
+                    recalculateDuration()
+                    updateRadarData()
+                }
+            }.first()
+        }
+    }
+
+    fun addSet(exerciseId: String) {
+        _exercises.update { list ->
+            list.map { exercise ->
+                if (exercise.id == exerciseId) {
+                    val newSet = ExerciseSet(id = exercise.sets.size + 1)
+                    exercise.copy(sets = exercise.sets + newSet)
+                } else {
+                    exercise
+                }
+            }
+        }
+        recalculateDuration()
+    }
+
+    fun removeSet(exerciseId: String, setIndex: Int) {
+        _exercises.update { list ->
+            list.map { exercise ->
+                if (exercise.id == exerciseId) {
+                    val newSets = exercise.sets.toMutableList().apply {
+                        if (size > setIndex) removeAt(setIndex)
+                    }
+                    exercise.copy(sets = newSets)
+                } else {
+                    exercise
+                }
+            }
+        }
+        recalculateDuration()
+    }
+
+    fun updateSet(exerciseId: String, setIndex: Int, updatedSet: ExerciseSet) {
+        _exercises.update { list ->
+            list.map { exercise ->
+                if (exercise.id == exerciseId) {
+                    val newSets = exercise.sets.toMutableList().apply {
+                        this[setIndex] = updatedSet
+                    }
+                    exercise.copy(sets = newSets)
+                } else {
+                    exercise
+                }
+            }
+        }
+        // Duration depends on set count, which doesn't change here, 
+        // but if we track "Rest Time per Set" property individually later, we'd need it.
+    }
+    fun saveRoutine(onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            val name = _routineName.value.ifBlank { "Rutina sin nombre" }
+            val routineId = java.util.UUID.randomUUID().toString()
+            val now = System.currentTimeMillis()
+            
+            // Convert "60 min" string to millis. Default 60 mins if parsing fails
+            val durationStr = _duration.value.filter { it.isDigit() }
+            val durationMillis = (durationStr.toLongOrNull() ?: 60) * 60 * 1000L
+
+            val exercisesList = _exercises.value
+
+            // Difficulty Calculation: Mode (Most Frequent)
+            // If user selected manually (_level.value), maybe we prioritize it?
+            // User request suggests they expect Automatic Calculation. 
+            // Let's default to calculated, unless _level was explicitly set by user.
+            // But _level.value is initialized to "". If user picked something, it's not empty.
+            // However, user said "I have 7 beginner and 2 intermediate, why it says intermediate?".
+            // This suggests the calculation WASN'T happening (fallback was Intermediate).
+            
+            // Calculate mode
+            val modeDifficulty = exercisesList.groupingBy { it.difficulty }.eachCount().maxByOrNull { it.value }?.key
+            
+            // Final decision: Use Mode. If vague/empty, fallbacks.
+            // We ignore _level selector mostly now, unless we want to keep it as override. 
+            // Let's implement smart logic: use Mode.
+            
+            val difficultyString = modeDifficulty ?: _level.value
+            
+            val difficulty = when {
+                difficultyString.contains("Beginner", ignoreCase = true) || difficultyString.contains("Principiante", ignoreCase = true) -> com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER
+                difficultyString.contains("Advanced", ignoreCase = true) || difficultyString.contains("Avanzado", ignoreCase = true) -> com.schwarckstudio.lionfitness.data.model.Difficulty.ADVANCED
+                else -> com.schwarckstudio.lionfitness.data.model.Difficulty.INTERMEDIATE
+            }
+
+            val muscleGroupsList = exercisesList.map { exercise ->
+                 MuscleGroup.parse(exercise.muscleGroup)
+            }.distinct()
+
+            // Determine the ID to use
+            val routineIdToUse = if (isEditMode && originalRoutineId != null) {
+                originalRoutineId!!
+            } else {
+                java.util.UUID.randomUUID().toString()
+            }
+
+            val routineEntity = com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity(
+                id = routineIdToUse,
+                name = name,
+                description = if (exercisesList.isNotEmpty()) {
+                    exercisesList.take(3).joinToString(", ") { it.name } + if(exercisesList.size > 3) "..." else ""
+                } else "Sin ejercicios",
+                isAiCreated = false,
+                isSynced = false,
+                executionCount = 0,
+                userNotes = "",
+                equipmentUsed = emptyList(), 
+                muscleGroups = muscleGroupsList,
+                lastPerformed = null,
+                difficulty = difficulty,
+                recordsInRoutine = emptyList(),
+                weightVolume = 0.0,
+                setVolume = exercisesList.sumOf { it.sets.size },
+                achievedRecords = emptyList(),
+                caloriesBurned = (durationMillis / 60000 * 5).toInt(), 
+                userBpm = 0,
+                avgRir = 0f,
+                activeDuration = 0,
+                userDuration = 0,
+                suggestedDuration = durationMillis
+            )
+
+            if (isEditMode && originalRoutineId != null) {
+                // Update existing routine
+                routinesRepository.updateRoutine(routineEntity)
+                // Delete old cross refs and insert new ones
+                routinesRepository.deleteRoutineExerciseCrossRefs(originalRoutineId!!)
+            } else {
+                // Insert new routine
+                routinesRepository.insertRoutine(routineEntity)
+            }
+
+            // Insert Cross References
+            exercisesList.forEachIndexed { index, routineExercise ->
+                val repsString = routineExercise.sets.firstOrNull()?.reps ?: "0"
+                
+                val crossRef = com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef(
+                    routineId = routineIdToUse,
+                    exerciseId = routineExercise.exerciseId,
+                    orderIndex = index,
+                    sets = routineExercise.sets.size,
+                    reps = repsString 
+                )
+                routinesRepository.insertRoutineExerciseCrossRef(crossRef)
+            }
+            
+            // Set Result for Weekly Routine Screen
+            NavigationResultManager.setRoutineResult(routineIdToUse)
+            
+            onSuccess()
+        }
+    }
+    
+
+}

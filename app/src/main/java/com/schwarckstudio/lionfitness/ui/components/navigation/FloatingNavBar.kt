@@ -1,5 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.unit.Constraints
+import com.schwarckstudio.lionfitness.ui.components.navigation.advancedShadow
+
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 import androidx.compose.animation.core.Spring
@@ -84,100 +89,119 @@ fun FloatingNavBar(
     val isBlurEnabled = LionTheme.blurEnabled
     val bgAlpha = if (isBlurEnabled) 0.5f else 1f
     
+    // Outer Box: Handles external modifiers and layout inflation
     Box(
         modifier = modifier
-            .height(IntrinsicSize.Min)
-            .shadow(
-                elevation = 8.dp,
-                shape = shape,
-                spotColor = LionTheme.colors.ShadowColor,
-                ambientColor = LionTheme.colors.ShadowColor
-            )
-            .clip(shape)
-            .then(
-                if (isBlurEnabled) {
-                    Modifier.hazeChild(
-                        state = hazeState,
-                        style = dev.chrisbanes.haze.HazeStyle(
-                            backgroundColor = LionTheme.colors.fondoMenus,
-                            blurRadius = 50.dp,
-                            tint = null
-                        )
-                    )
-                } else Modifier
-            )
-            .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
-            .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), shape)
+            .layout { measurable, constraints ->
+                val shadowPadding = 20.dp.roundToPx()
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width + shadowPadding * 2, placeable.height + shadowPadding * 2) {
+                    placeable.place(shadowPadding, shadowPadding)
+                }
+            }
     ) {
-        // Sliding Active Indicator
+        // Inner Box: Actual component with shadow and size
         Box(
             modifier = Modifier
-                .padding(start = 6.dp, end = 6.dp, top = 5.dp, bottom = 5.dp)
+                .height(IntrinsicSize.Min)
+                .advancedShadow(
+                    color = LionTheme.colors.ShadowColor,
+                    alpha = 0.25f,
+                    cornersRadius = Radius.navBar,
+                    shadowBlurRadius = 15.dp,
+                    offsetY = 4.dp
+                )
         ) {
+            // Content Box: Visuals and interactions
             Box(
                 modifier = Modifier
-                    .offset(x = indicatorOffset)
-                    .width(ComponentSize.navItemWidth)
-                    .fillMaxHeight()
-                    .alpha(indicatorAlpha)
-                    .clip(RoundedCornerShape(Radius.navBar))
-                    .background(LionTheme.colors.ActiveItemBackground)
-            )
-
-            Row(
-                modifier = Modifier.wrapContentSize(),
-                horizontalArrangement = Arrangement.spacedBy(0.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                NavItem(
-                    label = "Inicio",
-                    isActive = activeTab == 0 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.Home) }
-                ) { color ->
-                    DrawSvgPath(
-                        pathData = SvgPaths.HOME_VECTOR,
-                        color = color,
-                        style = "fill_stroke",
-                        viewportWidth = 13f,
-                        viewportHeight = 15f
+                    .clip(shape)
+                    .then(
+                        if (isBlurEnabled) {
+                            Modifier.hazeChild(
+                                state = hazeState,
+                                style = dev.chrisbanes.haze.HazeStyle(
+                                    backgroundColor = LionTheme.colors.fondoMenus,
+                                    blurRadius = 50.dp,
+                                    tint = null
+                                )
+                            )
+                        } else Modifier
                     )
-                }
+                    .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
+                    .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), shape)
+            ) {
+                // Sliding Active Indicator
+                Box(
+                    modifier = Modifier
+                        .padding(start = 6.dp, end = 6.dp, top = 5.dp, bottom = 5.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .offset(x = indicatorOffset)
+                            .width(ComponentSize.navItemWidth)
+                            .fillMaxHeight()
+                            .alpha(indicatorAlpha)
+                            .clip(RoundedCornerShape(Radius.navBar))
+                            .background(LionTheme.colors.ActiveItemBackground)
+                    )
 
-                NavItem(
-                    label = "Estadística",
-                    isActive = activeTab == 1 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.Statistics) }
-                ) { color ->
-                    DrawSvgPath(SvgPaths.STATS_VECTOR, color, style = "stroke")
-                }
+                    Row(
+                        modifier = Modifier.wrapContentSize(),
+                        horizontalArrangement = Arrangement.spacedBy(0.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        NavItem(
+                            label = "Inicio",
+                            isActive = activeTab == 0 && !isMenuOpen,
+                            onClick = { onNavigate(Screen.Home) }
+                        ) { color ->
+                            DrawSvgPath(
+                                pathData = SvgPaths.HOME_VECTOR,
+                                color = color,
+                                style = "fill_stroke",
+                                viewportWidth = 13f,
+                                viewportHeight = 15f
+                            )
+                        }
 
-                NavItem(
-                    label = "Entrenos",
-                    isActive = activeTab == 2 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.Workouts) } // Default to Workouts, logic handles switching in NavHost
-                ) { color ->
-                    DrawSvgPath(SvgPaths.WORKOUT_VECTOR, color, style = "fill_even_odd")
-                }
+                        NavItem(
+                            label = "Estadística",
+                            isActive = activeTab == 1 && !isMenuOpen,
+                            onClick = { onNavigate(Screen.Statistics) }
+                        ) { color ->
+                            DrawSvgPath(SvgPaths.STATS_VECTOR, color, style = "stroke")
+                        }
 
-                NavItem(
-                    label = "Medidas",
-                    isActive = activeTab == 3 && !isMenuOpen,
-                    onClick = { onNavigate(Screen.BodyMeasurements) } // Default to Body
-                ) { color ->
-                    Box(Modifier.fillMaxSize()) {
-                        DrawSvgPath(SvgPaths.MEASURE_FILL, color, style = "fill_even_odd")
-                        DrawSvgPath(SvgPaths.MEASURE_STROKE, color, style = "stroke")
-                    }
-                }
+                        NavItem(
+                            label = "Entrenos",
+                            isActive = activeTab == 2 && !isMenuOpen,
+                            onClick = { onNavigate(Screen.Workouts) } // Default to Workouts, logic handles switching in NavHost
+                        ) { color ->
+                            DrawSvgPath(SvgPaths.WORKOUT_VECTOR, color, style = "fill_even_odd")
+                        }
 
-                NavItem(
-                    label = "Menu",
-                    isActive = isMenuOpen,
-                    onClick = { onMenuClick() }
-                ) { color ->
-                    Box(Modifier.fillMaxSize()) {
-                        DrawSvgPath(SvgPaths.MENU_FILL, color, style = "fill")
-                        DrawSvgPath(SvgPaths.MENU_STROKE, color, style = "stroke")
+                        NavItem(
+                            label = "Medidas",
+                            isActive = activeTab == 3 && !isMenuOpen,
+                            onClick = { onNavigate(Screen.BodyMeasurements) } // Default to Body
+                        ) { color ->
+                            Box(Modifier.fillMaxSize()) {
+                                DrawSvgPath(SvgPaths.MEASURE_FILL, color, style = "fill_even_odd")
+                                DrawSvgPath(SvgPaths.MEASURE_STROKE, color, style = "stroke")
+                            }
+                        }
+
+                        NavItem(
+                            label = "Menu",
+                            isActive = isMenuOpen,
+                            onClick = { onMenuClick() }
+                        ) { color ->
+                            Box(Modifier.fillMaxSize()) {
+                                DrawSvgPath(SvgPaths.MENU_FILL, color, style = "fill")
+                                DrawSvgPath(SvgPaths.MENU_STROKE, color, style = "stroke")
+                            }
+                        }
                     }
                 }
             }

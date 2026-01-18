@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
 import com.schwarckstudio.lionfitness.data.local.dao.UserDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
+import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -41,4 +42,8 @@ object AppModule {
     @Provides
     @Singleton
     fun provideExerciseDao(db: LionDatabase): ExerciseDao = db.exerciseDao()
+
+    @Provides
+    @Singleton
+    fun provideExerciseStatsDao(db: LionDatabase): ExerciseStatsDao = db.exerciseStatsDao()
 }

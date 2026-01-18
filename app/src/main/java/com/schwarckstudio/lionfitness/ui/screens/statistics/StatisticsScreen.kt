@@ -158,6 +158,7 @@ fun StatisticsScreen(
                     ) {
                         SectionContent(
                             section = section,
+                            uiState = uiState,
                             recordsList = recordsList
                         )
                     }
@@ -170,6 +171,7 @@ fun StatisticsScreen(
 @Composable
 private fun SectionContent(
     section: StatisticsSection,
+    uiState: StatisticsUiState,
     recordsList: List<RecordItemData>
 ) {
     when (section) {
@@ -194,7 +196,11 @@ private fun SectionContent(
             )
         }
         StatisticsSection.WEEKLY_BALANCE -> {
-            WeeklyBalanceCard()
+            WeeklyBalanceCard(
+                radarData = uiState.radarData,
+                ghostData = uiState.ghostData,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         StatisticsSection.BEST_RECORDS -> {
             BestRecordsCard(records = recordsList)

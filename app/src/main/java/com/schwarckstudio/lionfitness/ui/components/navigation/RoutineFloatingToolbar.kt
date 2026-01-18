@@ -1,5 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.unit.Constraints
+import com.schwarckstudio.lionfitness.ui.components.navigation.advancedShadow
+
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 import androidx.compose.foundation.Canvas
@@ -66,81 +71,101 @@ fun RoutineFloatingToolbar(
 
     val isBlurEnabled = LionTheme.blurEnabled
     
+    // Outer Box: Layout Inflation
     Box(
         modifier = modifier
-            .height(containerHeight)
-            .width(120.dp)
-            .shadow(
-                elevation = 6.dp, 
-                shape = containerShape,
-                spotColor = Color(0x40000000),
-                ambientColor = Color(0x40000000)
-            )
-            .clip(containerShape)
-            .then(
-                if (isBlurEnabled) {
-                    Modifier.hazeChild(
-                        state = hazeState,
-                        style = dev.chrisbanes.haze.HazeStyle(
-                            backgroundColor = LionTheme.colors.RoutineToolbarHazeBackground,
-                            blurRadius = 14.dp,
-                            tint = null
-                        )
-                    )
-                } else {
-                    Modifier.background(LionTheme.colors.RoutineToolbarHazeBackground)
+            .layout { measurable, constraints ->
+                val shadowPadding = 20.dp.roundToPx()
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width + shadowPadding * 2, placeable.height + shadowPadding * 2) {
+                    placeable.place(shadowPadding, shadowPadding)
                 }
-            )
-            .background(containerBrush)
-            .padding(horizontal = 5.dp, vertical = 4.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Add Button (Left)
-            Box(
-                modifier = Modifier
-                    .size(itemSize)
-                    .clip(itemShape)
-                    .background(itemBackgroundColor)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(color = LionTheme.colors.Primary),
-                        onClick = onAddClick
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                DrawSvgPath(
-                    pathData = addIconPath,
-                    color = LionTheme.colors.TextPrimary,
-                    viewportWidth = 24f,
-                    viewportHeight = 24f,
-                    modifier = Modifier.size(24.dp)
-                )
             }
-
-            // AI Button (Right)
+    ) {
+        // Inner Box: Component + Shadow
+        Box(
+            modifier = Modifier
+                .height(containerHeight)
+                .width(120.dp)
+                .advancedShadow(
+                    color = LionTheme.colors.ShadowColor,
+                    alpha = 0.25f,
+                    cornersRadius = 79.dp / 2, // Explicitly float/radius calculation if needed, 79.dp radius
+                    shadowBlurRadius = 15.dp,
+                    offsetY = 4.dp
+                )
+        ) {
+            // Content Box
             Box(
                 modifier = Modifier
-                    .size(itemSize)
-                    .clip(itemShape)
-                    .background(itemBackgroundColor)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(color = LionTheme.colors.AccentBlue),
-                        onClick = onAiClick
-                    ),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .clip(containerShape)
+                    .then(
+                        if (isBlurEnabled) {
+                            Modifier.hazeChild(
+                                state = hazeState,
+                                style = dev.chrisbanes.haze.HazeStyle(
+                                    backgroundColor = LionTheme.colors.RoutineToolbarHazeBackground,
+                                    blurRadius = 14.dp,
+                                    tint = null
+                                )
+                            )
+                        } else {
+                            Modifier.background(LionTheme.colors.RoutineToolbarHazeBackground)
+                        }
+                    )
+                    .background(containerBrush)
+                    .padding(horizontal = 5.dp, vertical = 4.dp)
             ) {
-                DrawSvgPath(
-                    pathData = aiIconPath,
-                    color = LionTheme.colors.TextPrimary,
-                    viewportWidth = 24f,
-                    viewportHeight = 24f,
-                    modifier = Modifier.size(24.dp)
-                )
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Add Button (Left)
+                    Box(
+                        modifier = Modifier
+                            .size(itemSize)
+                            .clip(itemShape)
+                            .background(itemBackgroundColor)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = ripple(color = LionTheme.colors.Primary),
+                                onClick = onAddClick
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        DrawSvgPath(
+                            pathData = addIconPath,
+                            color = LionTheme.colors.TextPrimary,
+                            viewportWidth = 24f,
+                            viewportHeight = 24f,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
+                    // AI Button (Right)
+                    Box(
+                        modifier = Modifier
+                            .size(itemSize)
+                            .clip(itemShape)
+                            .background(itemBackgroundColor)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = ripple(color = LionTheme.colors.AccentBlue),
+                                onClick = onAiClick
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        DrawSvgPath(
+                            pathData = aiIconPath,
+                            color = LionTheme.colors.TextPrimary,
+                            viewportWidth = 24f,
+                            viewportHeight = 24f,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import androidx.compose.material3.ripple
+
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -9,6 +11,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.alpha
@@ -23,12 +26,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,15 +61,21 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.common.DeviceChip
 import com.schwarckstudio.lionfitness.ui.components.common.MetricChip
 import com.schwarckstudio.lionfitness.ui.components.common.TrainingStatusChip
 import androidx.compose.ui.platform.LocalDensity
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 
 /**
  * ============================================================================================
@@ -91,7 +100,8 @@ enum class TopBarVariant {
     Standard,        // Título + (Menu y/o Acciones/Búsqueda) - Usado en secciones generales
     Detail,          // Botón Atrás + Título + (Menu y/o Acciones) - Usado en detalles de rutina
     Edit,            // Botón Atrás + Título + Guardar/Acción - Usado en edición
-    ActiveTraining   // Variante especial duraante el entrenamiento (chips, tiempo, ppm)
+    ActiveTraining,   // Variante especial duraante el entrenamiento (chips, tiempo, ppm)
+    CreateRoutine    // Variante para crear rutina (Titulo + Boton Guardar + Close)
 }
 
 // Clase de datos privada para mapear el estado externo a un estado UI interno más simple
@@ -111,6 +121,7 @@ private data class TopBarUiState(
     val onMenuClick: (() -> Unit)?,
     val onActionClick: (() -> Unit)?,
     val onSearchClick: (() -> Unit)?,
+    val onFilterClick: (() -> Unit)?,
     val scrollOffset: Float
 )
 
@@ -151,6 +162,7 @@ fun TopBar(
         onMenuClick = state.onMenuClick,
         onActionClick = state.onActionClick,
         onSearchClick = state.onSearchClick,
+        onFilterClick = state.onFilterClick,
         scrollOffset = state.scrollOffset
     )
 
@@ -162,6 +174,11 @@ fun TopBar(
         TopBarVariant.Detail, TopBarVariant.Edit, TopBarVariant.ActiveTraining -> {
             // En estas pantallas, mostramos Back si hay acción de atrás definida
             if (uiState.onBackClick != null) LeftActionState.Back(uiState.onBackClick)
+            else LeftActionState.None
+        }
+        TopBarVariant.CreateRoutine -> {
+            // En CreateRoutine, el botón izquierdo es usualmente CERRAR (X)
+            if (uiState.onBackClick != null) LeftActionState.Close(uiState.onBackClick)
             else LeftActionState.None
         }
         TopBarVariant.Home, TopBarVariant.Standard -> {
@@ -195,101 +212,136 @@ fun TopBar(
         TopBarVariant.Home -> {
             // En Home, solemos mostrar la foto de perfil o un botón de opción
             if (uiState.onActionClick != null) {
-                RightActionState.Single(
-                    type = ActionType.Other,
-                    onClick = uiState.onActionClick,
-                    icon = {
-                         if (uiState.profilePicture != null) {
-                             Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = null, tint = LionTheme.colors.TextPrimary)
-                         } else if (uiState.rightIcon != null) {
-                             Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                         } else {
-                             Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = null, tint = LionTheme.colors.TextPrimary)
-                         }
-                    },
-                    iconKey = uiState.profilePicture ?: uiState.rightIcon ?: "home_more"
+                RightActionState.Multiple(
+                    listOf(
+                        RightActionItem(
+                            type = ActionType.Other,
+                            onClick = uiState.onActionClick,
+                            icon = {
+                                 if (uiState.profilePicture != null) {
+                                     Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = null, tint = LionTheme.colors.TextPrimary)
+                                 } else if (uiState.rightIcon != null) {
+                                     Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                                 } else {
+                                     Icon(imageVector = SamsungIcons.More, contentDescription = null, tint = LionTheme.colors.TextPrimary)
+                                 }
+                            },
+                            iconKey = uiState.profilePicture ?: uiState.rightIcon ?: "home_more"
+                        )
+                    )
                 )
             } else RightActionState.None
         }
         TopBarVariant.Standard -> {
-            // En Standard, podemos tener Search y Action juntos (Grupo) o separados
-            val hasSearch = uiState.hasSearch
-            val hasAction = uiState.onActionClick != null
-            if (hasSearch && hasAction) {
-                RightActionState.Group(
-                    onSearch = uiState.onSearchClick!!,
-                    onAction = uiState.onActionClick!!,
-                    icon = {
-                        if (uiState.rightIcon != null) {
-                             Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                        } else if (uiState.rightIconVector != null) {
-                             Icon(imageVector = uiState.rightIconVector, contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                        } else {
-                             Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = "Mas", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                        }
-                    }
+            val actions = mutableListOf<RightActionItem>()
+            
+            // 1. Search (Leftmost)
+            if (uiState.hasSearch) {
+                actions.add(
+                    RightActionItem(
+                        type = ActionType.Search,
+                        onClick = uiState.onSearchClick!!,
+                        icon = { Icon(painter = painterResource(id = R.drawable.ic_samsung_search), contentDescription = "Buscar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
+                        iconKey = "search"
+                    )
                 )
-            } else if (hasSearch) {
-                 RightActionState.Single(
-                    type = ActionType.Search,
-                    onClick = uiState.onSearchClick!!,
-                    icon = {
-                        Icon(painter = painterResource(id = R.drawable.ic_samsung_search), contentDescription = "Buscar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                    },
-                    iconKey = "search"
+            }
+            
+            // 2. Filter (Middle)
+            if (uiState.onFilterClick != null) {
+                 actions.add(
+                    RightActionItem(
+                        type = ActionType.Filter,
+                        onClick = uiState.onFilterClick,
+                        icon = { Icon(painter = painterResource(id = R.drawable.ic_samsung_filter), contentDescription = "Filtrar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
+                        iconKey = "filter"
+                    )
                 )
-            } else if (hasAction) {
-                 RightActionState.Single(
-                    type = ActionType.Other,
-                    onClick = uiState.onActionClick!!,
-                    icon = {
-                        if (uiState.rightIcon != null) {
-                             Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                        } else if (uiState.rightIconVector != null) {
-                             Icon(imageVector = uiState.rightIconVector, contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                        } else {
-                             Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = "Mas", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                        }
-                    }
+            }
+            
+            // 3. Action (Rightmost)
+            if (uiState.onActionClick != null) {
+                actions.add(
+                    RightActionItem(
+                        type = ActionType.Other,
+                        onClick = uiState.onActionClick!!,
+                        icon = {
+                             if (uiState.rightIcon != null) {
+                                  Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                             } else if (uiState.rightIconVector != null) {
+                                  Icon(imageVector = uiState.rightIconVector, contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                             } else {
+                                  Icon(imageVector = SamsungIcons.More, contentDescription = "Mas", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                             }
+                        },
+                        iconKey = uiState.rightIcon ?: uiState.rightIconVector ?: "standard_more"
+                    )
                 )
-            } else RightActionState.None
+            }
+
+            if (actions.isNotEmpty()) RightActionState.Multiple(actions) else RightActionState.None
         }
         TopBarVariant.Detail -> {
-             // Similar a Standard pero con lógica específica para detalles
-             val hasAction = uiState.onActionClick != null
-             val hasMenuRight = uiState.onMenuClick != null
+             // Similar logic for Detail
+             val actions = mutableListOf<RightActionItem>()
              
-             if (hasAction && hasMenuRight) {
-                  RightActionState.Group(
-                      onSearch = uiState.onActionClick!!, 
-                      onAction = uiState.onMenuClick!!,
-                      icon = { Icon(painter = painterResource(id = R.drawable.ic_samsung_more), contentDescription = "Opciones", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
-                      iconKey = "detail_more"
+             // Secondary menu action (usually "More")
+             // Secondary menu action (usually "More")
+             // Secondary menu action (usually "More") 
+             // Note: We always add this for Detail variant to ensure the button is visible.
+             // Access control to the menu is handled by the onClick logic (showing menu only if items exist).
+             
+             if (uiState.onActionClick != null) {
+                  actions.add(
+                      RightActionItem(
+                          type = ActionType.Other,
+                          onClick = uiState.onActionClick,
+                          icon = { 
+                              if (uiState.rightIcon != null) Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                              else Icon(painter = painterResource(id = R.drawable.ic_samsung_check), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                          },
+                          iconKey = uiState.rightIcon ?: "detail_check"
+                      )
                   )
-             } else if (hasAction) {
-                  RightActionState.Single(
-                      type = ActionType.Other,
-                      onClick = uiState.onActionClick!!,
-                      icon = {
-                          if (uiState.rightIcon != null) Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                          else Icon(painter = painterResource(id = R.drawable.ic_samsung_check), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                      },
-                      iconKey = uiState.rightIcon ?: "detail_check"
-                  )
-             } else RightActionState.None
-        }
-        TopBarVariant.Edit, TopBarVariant.ActiveTraining -> {
-            // En Edit/Entrenamiento, solemos tener un botón de check/guardar
-            if (uiState.onActionClick != null) {
-                 RightActionState.Single(
+             }
+             
+             actions.add(
+                 RightActionItem(
                     type = ActionType.Other,
-                    onClick = uiState.onActionClick,
-                    icon = {
-                        // Nota: Color.Unspecified a veces causa problemas en Dark Mode si el icono original es negro.
-                        // Se corrigió para usar TextPrimary o Unspecified según corresponda.
-                        Icon(painter = painterResource(id = R.drawable.ic_samsung_check), contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Unspecified)
+                    onClick = {
+                        if (state.menuItems.isNotEmpty()) showMenu = true
+                        else uiState.onMenuClick?.invoke()
                     },
-                    iconKey = "edit_check"
+                    icon = { Icon(imageVector = SamsungIcons.More, contentDescription = "Opciones", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary) },
+                    iconKey = "detail_more"
+                 )
+             )
+             
+             if (actions.isNotEmpty()) RightActionState.Multiple(actions) else RightActionState.None
+        }
+        TopBarVariant.Edit, TopBarVariant.ActiveTraining, TopBarVariant.CreateRoutine -> {
+            if (uiState.onActionClick != null) {
+                 RightActionState.Multiple(
+                    listOf(
+                        RightActionItem(
+                            type = ActionType.Other,
+                            onClick = uiState.onActionClick,
+                            icon = {
+                                if (uiState.rightIcon != null) {
+                                     Icon(painter = painterResource(id = uiState.rightIcon), contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                                } else if (uiState.rightIconVector != null) {
+                                     Icon(imageVector = uiState.rightIconVector, contentDescription = null, modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                                } else {
+                                     if (uiState.variant == TopBarVariant.CreateRoutine) {
+                                          Icon(imageVector = androidx.compose.material.icons.Icons.Filled.Save, contentDescription = "Guardar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                                     } else {
+                                          Icon(painter = painterResource(id = R.drawable.ic_samsung_check), contentDescription = null, modifier = Modifier.size(24.dp), tint = Color.Unspecified)
+                                     }
+                                }
+                            },
+                            iconKey = uiState.rightIcon ?: uiState.rightIconVector ?: if (uiState.variant == TopBarVariant.CreateRoutine) "save_floppy" else "edit_check" 
+                        )
+                    )
                 )
             } else RightActionState.None
         }
@@ -375,6 +427,14 @@ fun TopBar(
                     startPadding = paddingStart,
                     hazeState = hazeState
                 )
+
+                TopBarVariant.CreateRoutine -> EditHeader( // Podemos reusar EditHeader o crear uno simple
+                    title = targetState.title,
+                    onBackClick = null,
+                    onActionClick = null,
+                    startPadding = paddingStart, // Padding is 60.dp if Left Action is present
+                    hazeState = hazeState
+                )
             }
         }
         
@@ -392,8 +452,8 @@ fun TopBar(
             AnimatedLeftActions(state = leftActionState, hazeState = hazeState)
         }
 
-        // 3. OVERLAY RIGHT ACTIONS (Botones flotantes derecha)
-        // Se dibuja ENCIMA del header.
+        // 3. OVERLAY RIGHT ACTIONS
+        // Manejamos 'CreateRoutine' de forma especial para el botón "Guardar" (Pill Shape con Texto)
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -405,28 +465,69 @@ fun TopBar(
             AnimatedRightActions(state = rightActionState, hazeState = hazeState)
         }
 
-        // 4. DROPDOWN MENU
-        // Lógica para mostrar el menú desplegable si es necesario
+        // 4. CUSTOM DROPDOWN MENU
+        // Posicionado manualmente para cubrir el botón More
         if (state.menuItems.isNotEmpty()) {
-            Box(modifier = Modifier.align(Alignment.TopEnd).padding(top = 50.dp, end = 16.dp)) {
-                val dropdownShape = RoundedCornerShape(25.dp)
-                DropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false },
-                    containerColor = LionTheme.colors.fondoMenus,
-                    shape = dropdownShape,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f)),
-                    offset = androidx.compose.ui.unit.DpOffset(x = 10.dp, y = 0.dp), // Adjust X to push slightly if needed, or rely on alignment
-                    modifier = Modifier.background(Color.Transparent) // Avoid opaque surface defaults if any
+            
+            // Backdrop
+            AnimatedVisibility(
+                visible = showMenu,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { showMenu = false }
+                )
+            }
+            
+            // Menu
+            AnimatedVisibility(
+                visible = showMenu,
+                enter = fadeIn(animationSpec = tween(durationMillis = 150)) + 
+                        scaleIn(
+                            initialScale = 0.5f,
+                            transformOrigin = TransformOrigin(1f, 0f),
+                            animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)
+                        ),
+                exit = fadeOut(animationSpec = tween(durationMillis = 100)) + 
+                       scaleOut(
+                           targetScale = 0.5f,
+                           transformOrigin = TransformOrigin(1f, 0f),
+                           animationSpec = tween(durationMillis = 100)
+                       ),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(end = 16.dp)
+                    .offset(y = (6).dp)
+            ) {
+                androidx.compose.material3.Surface(
+                    shape = RoundedCornerShape(26.dp),
+                    color = LionTheme.colors.SurfaceVariant,
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.width(120.dp)
                 ) {
-                    state.menuItems.forEach { item ->
-                        DropdownMenuItem(
-                            text = { Text(item.text, color = item.color) },
-                            onClick = {
-                                showMenu = false
-                                item.onClick()
-                            }
-                        )
+                    Column(
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    ) {
+                        val defaultIconColor = LionTheme.colors.TextSecondary
+                        state.menuItems.forEach { item ->
+                            LionDropdownMenuItem(
+                                text = item.text,
+                                icon = item.icon,
+                                textColor = item.color,
+                                iconColor = if (item.color != androidx.compose.ui.graphics.Color.Unspecified) item.color else defaultIconColor,
+                                onClick = {
+                                    showMenu = false
+                                    item.onClick()
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -437,12 +538,13 @@ fun TopBar(
 // =====================================================================
 // DEFINICIÓN DE TIPOS Y ESTADOS PARA ACCIONES
 // =====================================================================
-private enum class ActionType { Search, Other }
+private enum class ActionType { Search, Filter, Other }
 
 private sealed interface LeftActionState {
     data object None : LeftActionState
     data class Back(val onClick: () -> Unit) : LeftActionState
     data class Menu(val onClick: () -> Unit) : LeftActionState
+    data class Close(val onClick: () -> Unit) : LeftActionState
 }
 
 // Componente que anima la aparición/desaparición de los botones izquierdos
@@ -492,48 +594,51 @@ private fun AnimatedLeftActions(
                     Icon(painter = painterResource(id = R.drawable.ic_samsung_back), contentDescription = "Atrás", tint = LionTheme.colors.TextPrimary)
                  }
              }
-             is LeftActionState.Menu -> {
-                 GlassButton(onClick = state.onClick, hazeState = hazeState) {
-                     Icon(painter = painterResource(id = R.drawable.ic_samsung_menu), contentDescription = "Menú", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
-                 }
-             }
-             is LeftActionState.None -> {}
+              is LeftActionState.Menu -> {
+                  GlassButton(onClick = state.onClick, hazeState = hazeState) {
+                      Icon(painter = painterResource(id = R.drawable.ic_samsung_menu), contentDescription = "Menú", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                  }
+              }
+              is LeftActionState.Close -> {
+                  GlassButton(onClick = state.onClick, hazeState = hazeState) {
+                      Icon(imageVector = Icons.Default.Close, contentDescription = "Cerrar", modifier = Modifier.size(24.dp), tint = LionTheme.colors.TextPrimary)
+                  }
+              }
+              is LeftActionState.None -> {}
          }
     }
 }
 
+private data class RightActionItem(
+    val type: ActionType,
+    val onClick: () -> Unit,
+    val icon: @Composable () -> Unit,
+    val iconKey: Any? = null
+)
+
 private sealed interface RightActionState {
     data object None : RightActionState
-    data class Single(val type: ActionType, val onClick: () -> Unit, val icon: @Composable () -> Unit, val iconKey: Any? = null) : RightActionState
-    data class Group(val onSearch: () -> Unit, val onAction: () -> Unit, val icon: @Composable () -> Unit, val iconKey: Any? = null) : RightActionState
+    data class Multiple(val actions: List<RightActionItem>) : RightActionState
 }
 
-// Componente que anima y gestiona el contenedor de botones derechos (puede expandirse para mostrar 1 o 2 botones)
+// Componente que anima y gestiona el contenedor de botones derechos (puede expandirse para mostrar N botones)
 @Composable
 private fun AnimatedRightActions(
     state: RightActionState,
     hazeState: HazeState? = null,
     modifier: Modifier = Modifier
 ) {
-    // Determina qué slots están visibles
-    val showLeft = state is RightActionState.Group || (state is RightActionState.Single && state.type == ActionType.Search)
-    val showRight = state is RightActionState.Group || (state is RightActionState.Single && state.type == ActionType.Other)
-
-    // Anima el ancho de cada slot (0dp o 50dp)
-    val leftWidth by animateDpAsState(
-        targetValue = if (showLeft) 50.dp else 0.dp,
-        label = "LeftSlotWidth",
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
-    )
-    val rightWidth by animateDpAsState(
-        targetValue = if (showRight) 50.dp else 0.dp,
-        label = "RightSlotWidth",
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
-    )
-
-    val currentWidth = leftWidth + rightWidth
+    val items = if (state is RightActionState.Multiple) state.actions else emptyList()
+    val count = items.size
     
-    if (currentWidth < 1.dp) return
+    // Anima el ancho total
+    val totalWidth by animateDpAsState(
+        targetValue = if (count > 0) (count * 50).dp else 0.dp,
+        label = "TotalWidth",
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+    )
+
+    if (totalWidth < 1.dp) return
 
     val isBlurEnabled = LionTheme.blurEnabled
     val bgAlpha = if (isBlurEnabled) 0.5f else 1f
@@ -541,9 +646,9 @@ private fun AnimatedRightActions(
     // Contenedor 'Isla' que agrupa los botones
     Box(
         modifier = modifier
-            .size(width = currentWidth, height = 50.dp)
+            .size(width = totalWidth, height = 50.dp)
             .advancedShadow(
-                color = LionTheme.colors.ShadowColor, // Sombra adaptativa al tema
+                color = LionTheme.colors.ShadowColor, 
                 alpha = 0.25f,
                 cornersRadius = 25.dp,
                 shadowBlurRadius = 25.dp
@@ -565,90 +670,31 @@ private fun AnimatedRightActions(
             .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), RoundedCornerShape(25.dp))
     ) {
         Row(modifier = Modifier.fillMaxSize()) {
-             // SLor Izquierdo (Usualmente Búsqueda)
-            Box(modifier = Modifier.width(leftWidth).fillMaxHeight().clip(RectangleShape)) {
-                 if (leftWidth > 0.dp) {
-                     val onClick: () -> Unit = when (state) {
-                         is RightActionState.Group -> state.onSearch
-                         is RightActionState.Single -> state.onClick
-                         else -> {{}}
-                     }
+            items.forEachIndexed { index, item ->
+                 Box(
+                     modifier = Modifier
+                        .width(50.dp)
+                        .fillMaxHeight()
+                        .clip(RectangleShape)
+                 ) {
                      Box(
                          modifier = Modifier
                              .fillMaxSize()
-                             .padding(4.dp) // Margen para el ripple circular
+                             .padding(4.dp)
                              .clip(CircleShape)
-                             .bounceClick(onClick = onClick),
+                             .bounceClick(onClick = item.onClick),
                          contentAlignment = Alignment.Center
                      ) {
-                         Icon(
-                             painter = painterResource(id = R.drawable.ic_samsung_search),
-                             contentDescription = "Buscar",
-                             modifier = Modifier.size(24.dp),
-                             tint = LionTheme.colors.TextPrimary
-                         )
-                     }
-                 }
-            }
-            
-            // Slot Derecho (Usuario, Acción o Menú)
-            Box(modifier = Modifier.width(rightWidth).fillMaxHeight().clip(RectangleShape)) {
-                 if (rightWidth > 0.dp) {
-                     val onClick: () -> Unit = when (state) {
-                         is RightActionState.Group -> state.onAction
-                         is RightActionState.Single -> state.onClick
-                         else -> {{}}
-                     }
-                     
-                     Box(
-                         modifier = Modifier
-                             .fillMaxSize()
-                             .padding(4.dp) // Margen para el ripple circular
-                             .clip(CircleShape)
-                             .bounceClick(onClick = onClick),
-                         contentAlignment = Alignment.Center
-                     ) {
+                          // Icon Animation Wrapper
                           AnimatedContent(
-                              targetState = state,
-                              label = "IconAnim",
-                              contentKey = { 
-                                  when(it) {
-                                      is RightActionState.Group -> it.iconKey
-                                      is RightActionState.Single -> it.iconKey
-                                      else -> 0
-                                  }
-                              },
+                              targetState = item,
+                              label = "IconAnim_$index",
+                              contentKey = { it.iconKey ?: it.type },
                               transitionSpec = {
-                                  val startState = initialState
-                                  val endState = targetState
-                                  
-                                  val initialKey = when(startState) {
-                                      is RightActionState.Group -> startState.iconKey
-                                      is RightActionState.Single -> startState.iconKey
-                                      else -> null
-                                  }
-                                  val targetKey = when(endState) {
-                                      is RightActionState.Group -> endState.iconKey
-                                      is RightActionState.Single -> endState.iconKey
-                                      else -> null
-                                  }
-                                  
-                                  if (initialKey != null && targetKey != null && initialKey == targetKey) {
-                                      // Si la clave es la misma, no animar (evita parpadeo)
-                                      EnterTransition.None togetherWith ExitTransition.None
-                                  } else {
-                                      // Animación estándar (fade + scale)
-                                      (fadeIn(animationSpec = tween(220, delayMillis = 90)) + scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
-                                          .togetherWith(fadeOut(animationSpec = tween(90)))
-                                  }
+                                  fadeIn(animationSpec = tween(220)) + scaleIn(initialScale = 0.9f) togetherWith fadeOut(animationSpec = tween(100))
                               }
-                          ) { targetState ->
-                              val icon = when (targetState) {
-                                  is RightActionState.Group -> targetState.icon
-                                  is RightActionState.Single -> targetState.icon
-                                  else -> { {} }
-                              }
-                              icon()
+                          ) { targetItem ->
+                              targetItem.icon()
                           }
                      }
                  }
@@ -1359,7 +1405,7 @@ fun Modifier.bounceClick(
         }
         .clickable(
             interactionSource = interactionSource,
-            indication = LocalIndication.current, 
+            indication = ripple(), 
             onClick = {
                 if (isHapticEnabled) {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) 

@@ -1,19 +1,27 @@
 package com.schwarckstudio.lionfitness.ui.components.routines
 
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
@@ -36,149 +46,336 @@ data class Routine(
     val exercisesCount: Int,
     val estimatedMinutes: Int,
     val accentColor: Color, // Not used in this specific card design but kept for data model
-    val isActive: Boolean = false
+    val difficulty: String = "Intermedio", // Now populated from DB
+    val isActive: Boolean = false,
+    val muscleFocus: Map<String, Float> = emptyMap() // key: Muscle Name (e.g. "Pecho"), value: 0-1 normalized score
 )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RoutineCard(
     routine: Routine,
     onClick: () -> Unit = {},
     onMoreClick: () -> Unit = {},
     onCopyClick: () -> Unit = {},
+    onEditClick: () -> Unit = {},
+    onDeleteClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Row(
+    var expanded by remember { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
+    val cornerRadius by animateDpAsState(targetValue = if (expanded) 24.dp else 50.dp, label = "cornerRadius")
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(50.dp))
-            .background(LionTheme.colors.CardBackground) // Handles Light/Dark automatically
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .clip(RoundedCornerShape(cornerRadius))
+            .background(LionTheme.colors.CardBackground)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = { 
+                    expanded = !expanded 
+                }
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .animateContentSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Icon (Left) - Runner
-        // Using AccentUser or specific Blue. Figma had #64C5F9. 
-        // AccentUser is #00BCD4 (Cyan), AccentBlue is #2196F3 (Blue).
-        // Let's use AccentUser as it's often the "Brand" color in this app, or a hardcoded one if brand specific.
-        // User requested "palette", so sticking to theme is safest.
-        Icon(
-            imageVector = SamsungIcons.Workout,
-            contentDescription = null,
-            tint = LionTheme.colors.AccentUser, // Adapts to theme
-            modifier = Modifier.size(32.dp)
-        )
-
-        // 2. Info (Title & Description)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = routine.name,
-                style = LionTypography.titleMedium.copy(fontSize = 16.sp), // Ensure size but use theme font
-                color = LionTheme.colors.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = routine.description,
-                style = LionTypography.bodyMedium.copy(fontSize = 14.sp), // bodyMedium is 14sp
-                color = LionTheme.colors.TextSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                lineHeight = 16.sp
-            )
-        }
-
-        // 3. Stats Block (Time & Exercises)
-        Column(
-            modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(LionTheme.colors.Background) // F1F1F3 (Light) / Black (Dark) - Check contrast
-                // If CardBackground is SurfaceVariant or similar in Dark, we need contrast.
-                // Light: Card=White, Pill=Background(F1F1F3). Good.
-                // Dark: Card=0C0C0C, Pill=Background(000000). Good contrast.
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            // Time Row
+        if (expanded) {
+            // =================================================================
+            // EXPANDED STATE
+            // =================================================================
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top
             ) {
+                // Icon
                 Icon(
-                    imageVector = SamsungIcons.TimeOutline,
+                    imageVector = SamsungIcons.Workout,
                     contentDescription = null,
-                    tint = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.size(14.dp)
+                    tint = LionTheme.colors.AccentUser,
+                    modifier = Modifier.size(32.dp)
                 )
-                Text(
-                    text = "${routine.estimatedMinutes} min",
-                    style = LionTypography.labelMedium.copy(fontSize = 12.sp), 
-                    color = LionTheme.colors.TextSecondary
-                )
+
+                // Info
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = routine.name,
+                        style = LionTypography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                        color = LionTheme.colors.TextPrimary
+                    )
+                    Text(
+                        text = routine.description, // Muscles
+                        style = LionTypography.bodyMedium,
+                        color = LionTheme.colors.TextSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = routine.difficulty,
+                        style = LionTypography.bodyMedium,
+                        color = LionTheme.colors.TextSecondary
+                    )
+                }
             }
-            
-            // Exercises Row (Energy Icon)
+
+            // Footer (Stats & Actions)
             Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Stats Pill
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50.dp))
+                        .background(LionTheme.colors.Background)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Time
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.TimeOutline,
+                            contentDescription = null,
+                            tint = LionTheme.colors.TextSecondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "${routine.estimatedMinutes} min",
+                            style = LionTypography.labelMedium,
+                            color = LionTheme.colors.TextSecondary
+                        )
+                    }
+                    
+                    // Exercises
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.EnergyScore,
+                            contentDescription = null,
+                            tint = LionTheme.colors.TextSecondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "${routine.exercisesCount} Ejercicios",
+                            style = LionTypography.labelMedium,
+                            color = LionTheme.colors.TextSecondary
+                        )
+                    }
+                }
+
+                // Actions
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(24.dp)) // Similar to image square-ish
+                            .background(LionTheme.colors.Background)
+                            .clickable { onCopyClick() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.Copy,
+                            contentDescription = "Copiar",
+                            tint = LionTheme.colors.TextPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(LionTheme.colors.Background)
+                            .clickable { showMenu = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Más opciones",
+                            tint = LionTheme.colors.TextPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        LionDropDownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false },
+                            offset = androidx.compose.ui.unit.DpOffset(x = 0.dp, y = 0.dp)
+                        ) {
+                            LionDropdownMenuItem(
+                                text = "Editar",
+                                icon = SamsungIcons.EditOutline,
+                                onClick = {
+                                    showMenu = false
+                                    onEditClick()
+                                }
+                            )
+                            LionDropdownMenuItem(
+                                text = "Eliminar",
+                                icon = SamsungIcons.DeleteOutline,
+                                textColor = LionTheme.colors.AccentRed,
+                                iconColor = LionTheme.colors.AccentRed,
+                                onClick = {
+                                    showMenu = false
+                                    onDeleteClick()
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+        } else {
+            // =================================================================
+            // COLLAPSED STATE (Original Row Layout)
+            // =================================================================
+            Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // 1. Icon
                 Icon(
-                    imageVector = SamsungIcons.EnergyScore,
+                    imageVector = SamsungIcons.Workout,
                     contentDescription = null,
-                    tint = LionTheme.colors.TextSecondary, // Or AccentOrange if desired
-                    modifier = Modifier.size(14.dp)
+                    tint = LionTheme.colors.AccentUser,
+                    modifier = Modifier.size(32.dp)
                 )
-                Text(
-                    text = "${routine.exercisesCount} ejerc...",
-                    style = LionTypography.labelMedium.copy(fontSize = 12.sp),
-                    color = LionTheme.colors.TextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
 
-        // 4. Actions (Copy & More)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Copy Button
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(LionTheme.colors.Background) // Matches pill style
-                    .clickable { onCopyClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = SamsungIcons.Copy,
-                    contentDescription = "Copiar",
-                    tint = LionTheme.colors.TextPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+                // 2. Info
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = routine.name,
+                        style = LionTypography.titleMedium.copy(fontSize = 16.sp),
+                        color = LionTheme.colors.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = routine.description,
+                        style = LionTypography.bodyMedium.copy(fontSize = 14.sp),
+                        color = LionTheme.colors.TextSecondary,
+                        maxLines = 1, // Reduced lines for compact
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
-            // More Button
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(LionTheme.colors.Background)
-                    .clickable { onMoreClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Más opciones",
-                    tint = LionTheme.colors.TextPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
+                // 3. Stats Block (Compact Column)
+                Column(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(LionTheme.colors.Background)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.TimeOutline,
+                            contentDescription = null,
+                            tint = LionTheme.colors.TextSecondary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "${routine.estimatedMinutes} min",
+                            style = LionTypography.labelMedium.copy(fontSize = 12.sp), 
+                            color = LionTheme.colors.TextSecondary
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = SamsungIcons.EnergyScore,
+                            contentDescription = null,
+                            tint = LionTheme.colors.TextSecondary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "${routine.exercisesCount} ejerc...",
+                            style = LionTypography.labelMedium.copy(fontSize = 12.sp),
+                            color = LionTheme.colors.TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                // 4. Actions (Only More button in collapsed? Or both? Original had both. I'll keep both for consistency)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                     // For compactness, maybe hide copy? No, keep functionality.
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(LionTheme.colors.Background)
+                            .clickable { onCopyClick() },
+                         contentAlignment = Alignment.Center
+                    ) {
+                         Icon(
+                             imageVector = SamsungIcons.Copy,
+                             contentDescription = "Copiar",
+                             tint = LionTheme.colors.TextPrimary,
+                             modifier = Modifier.size(20.dp)
+                         )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(LionTheme.colors.Background)
+                            .clickable { showMenu = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = null,
+                            tint = LionTheme.colors.TextPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        // Dropdown needs to be here as well for this state
+                        LionDropDownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false },
+                            offset = androidx.compose.ui.unit.DpOffset(x = 0.dp, y = 0.dp)
+                        ) {
+                             LionDropdownMenuItem(
+                                 text = "Editar",
+                                 icon = SamsungIcons.EditOutline,
+                                 onClick = {
+                                     showMenu = false
+                                     onEditClick()
+                                 }
+                             )
+                             LionDropdownMenuItem(
+                                 text = "Eliminar",
+                                 icon = SamsungIcons.DeleteOutline,
+                                 textColor = LionTheme.colors.AccentRed,
+                                 iconColor = LionTheme.colors.AccentRed,
+                                 onClick = {
+                                     showMenu = false
+                                     onDeleteClick()
+                                 }
+                             )
+                        }
+                    }
+                }
             }
         }
     }
@@ -202,7 +399,8 @@ private fun PreviewRoutineCard() {
                     imageUrl = "",
                     exercisesCount = 6,
                     estimatedMinutes = 30,
-                    accentColor = Color.Blue
+                    accentColor = Color.Blue,
+                    difficulty = "Principiante"
                 )
             )
         }

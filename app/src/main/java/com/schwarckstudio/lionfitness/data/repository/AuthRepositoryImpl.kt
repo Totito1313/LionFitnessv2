@@ -23,6 +23,8 @@ class AuthRepositoryImpl @Inject constructor(
         it is SessionStatus.Authenticated
     }
 
+    override val initialSessionStatus: Flow<SessionStatus> = auth.sessionStatus
+
     override suspend fun signUp(email: String, password: String, fullName: String): Result<Unit> {
         return try {
             auth.signUpWith(Email) {

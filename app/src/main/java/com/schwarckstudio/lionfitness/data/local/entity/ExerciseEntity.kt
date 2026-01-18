@@ -19,5 +19,8 @@ data class ExerciseEntity(
     val category: String,
     val description: String?,
     val difficulty: String,
-    val language: String // "en" or "es"
+    val language: String, // "en" or "es"
+    val isCustom: Boolean = false,
+    val userId: String? = null,
+    val localMediaPath: String? = null
 )
