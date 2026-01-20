@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -131,7 +133,7 @@ fun WorkoutHistoryCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "${workout.durationMinutes} min",
+                        text = "${workout.durationMinutes} ${stringResource(R.string.history_card_min_unit)}",
                         style = LionTypography.labelSmall,
                         color = LionTheme.colors.TextSecondary
                     )
@@ -149,7 +151,7 @@ fun WorkoutHistoryCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "${workout.caloriesBurned} kcal",
+                        text = "${workout.caloriesBurned} ${stringResource(R.string.history_card_kcal_unit)}",
                         style = LionTypography.labelSmall,
                         color = LionTheme.colors.TextSecondary
                     )
@@ -175,7 +177,7 @@ fun WorkoutHistoryCard(
         ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = "Más opciones",
+                contentDescription = stringResource(R.string.content_desc_more_options),
                 tint = LionTheme.colors.TextPrimary
             )
         }

@@ -22,17 +22,45 @@ data class WeeklyRoutineDetailUiState(
     val weeklyRoutine: WeeklyRoutineEntity? = null,
     val daysWithRoutines: List<DayWithRoutines> = emptyList(),
     val totalRoutines: Int = 0,
+    val executions: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity> = emptyList(),
+    val usedIn: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
 
 @HiltViewModel
 class WeeklyRoutineDetailViewModel @Inject constructor(
-    private val routinesRepository: RoutinesRepository
+    private val routinesRepository: RoutinesRepository,
+    private val shareContentUseCase: com.schwarckstudio.lionfitness.domain.usecase.sharing.ShareContentUseCase,
+    private val qrCodeGenerator: com.schwarckstudio.lionfitness.util.QrCodeGenerator
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(WeeklyRoutineDetailUiState())
     val uiState: StateFlow<WeeklyRoutineDetailUiState> = _uiState.asStateFlow()
+    
+    // Sharing State
+    private val _shareState = MutableStateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?>(null)
+    val shareState: StateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?> = _shareState.asStateFlow()
+
+    fun clearShareState() {
+        _shareState.value = null
+    }
+
+    fun shareWeeklyRoutine(weeklyRoutineId: String) {
+        viewModelScope.launch {
+            _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Loading()
+            
+            val linkResult = shareContentUseCase(weeklyRoutineId, com.schwarckstudio.lionfitness.data.dto.export.ExportType.WEEKLY_ROUTINE)
+            
+            if (linkResult is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
+                // Generate QR from Link
+                val qrResult = qrCodeGenerator.generateQrCode(linkResult.data!!)
+                _shareState.value = qrResult
+            } else {
+                _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Error((linkResult as com.schwarckstudio.lionfitness.data.model.Resource.Error).message ?: "Error generando enlace")
+            }
+        }
+    }
     
     private val dayNames = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
     
@@ -41,6 +69,9 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             
             try {
+                // Fetch usage once
+                val usedInList = routinesRepository.getProgramsUsingWeeklyRoutine(weeklyRoutineId)
+
                 combine(
                     routinesRepository.getWeeklyRoutineWithRoutines(weeklyRoutineId),
                     routinesRepository.getWeeklyRoutineCrossRefs(weeklyRoutineId)
@@ -48,13 +79,13 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                     Pair(weeklyWithRoutines, crossRefs)
                 }.collect { (weeklyWithRoutines, crossRefs) ->
                     if (weeklyWithRoutines != null) {
+                        // Load Execution History
+                        val history = routinesRepository.getWeeklyRoutineExecutionHistory(weeklyRoutineId)
+
                         // Map routines by ID for easy lookup
                         val routineMap = weeklyWithRoutines.routines.associateBy { it.id }
                         
                         val daysWithRoutines = dayNames.mapIndexed { index, dayName ->
-                            // Find refs for this day index.
-                            // Day codes: 0->L, 1->M, 2->X, 3->J, 4->V, 5->S, 6->D
-                            // This must match CreateWeeklyRoutineViewModel logic
                             val targetCode = when(index) {
                                 0 -> "L"
                                 1 -> "M"
@@ -85,6 +116,8 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                                 weeklyRoutine = weeklyWithRoutines.weeklyRoutine,
                                 daysWithRoutines = daysWithRoutines,
                                 totalRoutines = weeklyWithRoutines.routines.size,
+                                executions = history,
+                                usedIn = usedInList,
                                 isLoading = false,
                                 error = null
                             )

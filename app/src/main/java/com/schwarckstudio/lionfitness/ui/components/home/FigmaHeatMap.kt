@@ -83,9 +83,9 @@ fun FigmaHeatMap(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-         // Section title (Original FigmaHeatMap had it)
+        // Section title (Original FigmaHeatMap had it)
         Text(
-            text = "Frecuencia y Esfuerzo",
+            text = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_title),
             style = MaterialTheme.typography.headlineMedium,
             color = LionTheme.colors.TextPrimary
         )
@@ -109,7 +109,15 @@ fun FigmaHeatMap(
                 ) {
                     // Mostrar solo filas impares o abreviadas para ahorrar espacio?
                     // Original Heatmap.kt uses strict list
-                    val days = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
+                    val days = listOf(
+                        androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_day_mon),
+                        androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_day_tue),
+                        androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_day_wed),
+                        androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_day_thu),
+                        androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_day_fri),
+                        androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_day_sat),
+                        androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.heatmap_day_sun)
+                    )
                     days.forEachIndexed { index, day ->
                          // Show labels for Mon, Wed, Fri only? Or all?
                          // Heatmap code shows all.

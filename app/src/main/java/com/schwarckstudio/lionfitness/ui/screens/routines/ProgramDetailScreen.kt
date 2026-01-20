@@ -12,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
@@ -21,6 +24,12 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import com.schwarckstudio.lionfitness.ui.components.dialogs.ExecutionDetailDialog
+import com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity
+import androidx.compose.foundation.clickable
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
+import dev.chrisbanes.haze.HazeStyle
 
 @Composable
 fun ProgramDetailScreen(
@@ -29,6 +38,23 @@ fun ProgramDetailScreen(
 ) {
     val navigator = LocalNavigator.current
     val uiState by viewModel.uiState.collectAsState()
+
+    val shareState by viewModel.shareState.collectAsState()
+
+    if (shareState is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
+        val qrBitmap = (shareState as com.schwarckstudio.lionfitness.data.model.Resource.Success).data
+        com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog(
+            qrBitmap = qrBitmap,
+            onDismiss = { viewModel.clearShareState() }
+        )
+    } else if (shareState is com.schwarckstudio.lionfitness.data.model.Resource.Loading) {
+         Box(
+             modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha=0.3f)).zIndex(10f),
+             contentAlignment = Alignment.Center
+        ) {
+             CircularProgressIndicator(color = LionTheme.colors.Primary)
+        }
+    }
 
     // Configure TopBar
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
@@ -45,7 +71,7 @@ fun ProgramDetailScreen(
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
                 text = stringResource(R.string.common_share),
-                onClick = { /* TODO: Implement Share */ },
+                onClick = { viewModel.shareProgram(programId) },
                 icon = SamsungIcons.ShareOutline
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
@@ -68,6 +94,8 @@ fun ProgramDetailScreen(
     // Tab State
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf(stringResource(R.string.program_phases_tab), stringResource(R.string.program_progress_tab))
+    val hazeState = remember { HazeState() }
+    var showExecutionDetailDialog by remember { mutableStateOf<ProgramExecutionEntity?>(null) }
     
     Scaffold(
         containerColor = LionTheme.colors.Background
@@ -96,6 +124,7 @@ fun ProgramDetailScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .haze(state = hazeState)
                             .padding(paddingValues)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 16.dp),
@@ -214,13 +243,65 @@ fun ProgramDetailScreen(
                                         // Progress
                                         DetailSectionHeader(title = stringResource(R.string.program_progress_section))
                                         
-                                        // TODO: Add real progress tracking
-                                        Text(
-                                            text = stringResource(R.string.program_progress_coming_soon),
-                                            style = LionTypography.bodyMedium,
-                                            color = LionTheme.colors.TextSecondary,
-                                            modifier = Modifier.padding(16.dp)
-                                        )
+                                        // Program History
+                                        if (uiState.executions.isEmpty()) {
+                                            Text(
+                                                text = stringResource(R.string.routine_no_history),
+                                                style = LionTypography.bodyMedium,
+                                                color = LionTheme.colors.TextSecondary,
+                                                modifier = Modifier.padding(16.dp)
+                                            )
+                                        } else {
+                                            uiState.executions.forEach { execution ->
+                                                val statusColor = when (execution.status) {
+                                                    com.schwarckstudio.lionfitness.data.model.ExecutionStatus.ACTIVE -> LionTheme.colors.AccentGreen
+                                                    com.schwarckstudio.lionfitness.data.model.ExecutionStatus.COMPLETED -> LionTheme.colors.Primary
+                                                    com.schwarckstudio.lionfitness.data.model.ExecutionStatus.CANCELLED -> LionTheme.colors.Error
+                                                }
+                                                
+                                                val dateFormat = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault())
+                                                val startDateStr = dateFormat.format(java.util.Date(execution.startDate))
+                                                val endDateStr = execution.endDate?.let { dateFormat.format(java.util.Date(it)) } ?: "En curso"
+
+                                                Card(
+                                                    colors = CardDefaults.cardColors(
+                                                        containerColor = LionTheme.colors.CardBackground
+                                                    ),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clickable { showExecutionDetailDialog = execution }
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .padding(16.dp),
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Column {
+                                                            Text(
+                                                                text = startDateStr,
+                                                                style = LionTypography.bodyLarge,
+                                                                color = LionTheme.colors.TextPrimary
+                                                            )
+                                                            Text(
+                                                                text = endDateStr,
+                                                                style = LionTypography.bodyMedium,
+                                                                color = LionTheme.colors.TextSecondary
+                                                            )
+                                                        }
+                                                        
+                                                        Text(
+                                                            text = execution.status.name,
+                                                            style = LionTypography.labelMedium,
+                                                            color = statusColor
+                                                        )
+                                                    }
+                                                }
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -252,6 +333,15 @@ fun ProgramDetailScreen(
                                 modifier = Modifier.shadow(16.dp, RoundedCornerShape(28.dp))
                             )
                         }
+                    }
+
+                    // Dialog
+                    if (showExecutionDetailDialog != null) {
+                        ExecutionDetailDialog(
+                            execution = showExecutionDetailDialog!!,
+                            onDismiss = { showExecutionDetailDialog = null },
+                            hazeState = hazeState
+                        )
                     }
                 }
             }

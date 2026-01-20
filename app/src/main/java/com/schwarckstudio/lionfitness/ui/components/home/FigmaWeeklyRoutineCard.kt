@@ -110,8 +110,9 @@ fun FigmaWeeklyRoutineCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                 
+                    val todayPrefix = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.weekly_routine_today_prefix)
                     Text(
-                        text = "HOY TOCA  -  ${routine.weekLabel}",
+                        text = "$todayPrefix  -  ${routine.weekLabel}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White.copy(alpha = 0.9f),
@@ -170,8 +171,9 @@ fun FigmaWeeklyRoutineCard(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
+            val completedSuffix = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.weekly_routine_completed_suffix)
             Text(
-                text = "${routine.completedCount}/${routine.totalWorkoutDays} completados",
+                text = "${routine.completedCount}/${routine.totalWorkoutDays} $completedSuffix",
                 fontSize = 12.sp,
                 color = LionTheme.colors.TextSecondary, // Cool Gray
                 fontWeight = FontWeight.Medium
@@ -243,7 +245,7 @@ private fun FigmaDayItem(day: FigmaRoutineDay) {
                             modifier = Modifier
                                 .size(10.dp)
                                 .background(accentColor, CircleShape)
-                        )
+                            )
                     }
                 }
                 day.isCompleted -> {
@@ -310,7 +312,7 @@ fun FigmaWeeklyRoutineSection(
     ) {
         // Section title
         Text(
-            text = "Rutina Semanal",
+            text = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.weekly_routine_card_title),
             style = MaterialTheme.typography.headlineMedium,
             color = LionTheme.colors.TextPrimary,
             modifier = Modifier.padding(start = Spacing.screenHorizontal)

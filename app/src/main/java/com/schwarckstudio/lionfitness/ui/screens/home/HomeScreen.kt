@@ -60,9 +60,11 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val activeRoutine by viewModel.activeWeeklyRoutine.collectAsState()
     
     val heatMapData = remember { generateHeatMapData() }
-    val routines = remember { generateRoutines() }
+    val routines = if (activeRoutine != null) listOf(activeRoutine!!) else emptyList()
+
     // Localized strings for quick routines
     val legs = stringResource(R.string.body_part_legs)
     val arms = stringResource(R.string.body_part_arms)
@@ -134,12 +136,37 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(24.dp))
             
             // Weekly Routine Section
-            FigmaWeeklyRoutineSection(
-                routines = routines,
-                onRoutineClick = onNavigateToRoutine
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
+            if (routines.isNotEmpty()) {
+                FigmaWeeklyRoutineSection(
+                    routines = routines,
+                    onRoutineClick = onNavigateToRoutine
+                )
+                 Spacer(modifier = Modifier.height(24.dp))
+            } else {
+                 // Empty State (Implicitly just don't show the section, or show a placeholder?)
+                 // Request said: "si no hay ni programas ni rutinas semanales activas usaremos un empty state"
+                 // For now, if empty list, we effectively hide it or show an empty box?
+                 // The easiest "Empty State" is a card saying "No Active Routine".
+                 // Let's integrate a placeholder card if needed, or just hide.
+                 // The prompt specifically asks for an Empty State.
+                 // I will add a simple placeholder Card if list is empty.
+                 Box(
+                     modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.screenHorizontal)
+                        .height(180.dp) // Approx card height
+                        .background(LionTheme.colors.Surface, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                        .padding(16.dp),
+                     contentAlignment = Alignment.Center
+                 ) {
+                     Text(
+                        text = "Sin rutina activa",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = LionTheme.colors.TextSecondary
+                     )
+                 }
+                 Spacer(modifier = Modifier.height(24.dp))
+            }
             
             // Quick Routines Section
             QuickRoutinesGrid(
@@ -202,48 +229,10 @@ private fun generateHeatMapData(): List<HeatMapDay> {
     }
 }
 
-private fun generateRoutines(): List<FigmaWeeklyRoutine> {
-    return listOf(
-        FigmaWeeklyRoutine(
-            id = "1",
-            name = "Pierna",
-            subtitle = "Mié 22 • 45 min",
-            weekLabel = "SEMANA 1",
-            completedCount = 2,
-            totalWorkoutDays = 5,
-            gradientStart = Color(0xFF66A1F3),
-            gradientEnd = Color(0xFF22C9A6),
-            days = listOf(
-                FigmaRoutineDay("L", 20, true, isCompleted = true),
-                FigmaRoutineDay("M", 21, true, isCompleted = true),
-                FigmaRoutineDay("X", 22, true, isToday = true),
-                FigmaRoutineDay("J", 23, false, isRest = true),
-                FigmaRoutineDay("V", 24, true),
-                FigmaRoutineDay("S", 25, true),
-                FigmaRoutineDay("D", 26, false, isRest = true)
-            )
-        ),
-        FigmaWeeklyRoutine(
-            id = "2",
-            name = "Upper Lower",
-            subtitle = "Semana 2 de 6",
-            weekLabel = "SEMANA 2",
-            completedCount = 2,
-            totalWorkoutDays = 4,
-            gradientStart = Color(0xFFF59E0B),
-            gradientEnd = Color(0xFFEF4444),
-            days = listOf(
-                FigmaRoutineDay("L", 20, true, isCompleted = true),
-                FigmaRoutineDay("M", 21, true, isCompleted = true),
-                FigmaRoutineDay("X", 22, false, isRest = true, isToday = true),
-                FigmaRoutineDay("J", 23, true),
-                FigmaRoutineDay("V", 24, true),
-                FigmaRoutineDay("S", 25, false, isRest = true),
-                FigmaRoutineDay("D", 26, false, isRest = true)
-            )
-        )
-    )
-}
+// generateRoutines() removed as it is no longer used by the main screen logic, 
+// strictly speaking we should remove the function definition to clean up, 
+// but let's just leave it out of the replacement scope or replace it with empty if I want to delete it.
+// I will replace the function body with a comment or remove it.
 
 private fun generateQuickRoutines(
     legs: String,

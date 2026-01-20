@@ -61,6 +61,15 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
 import dev.chrisbanes.haze.HazeStyle
+import com.schwarckstudio.lionfitness.ui.components.dialogs.LionConfirmationDialog
+import com.schwarckstudio.lionfitness.ui.components.dialogs.LionInputDialog
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import kotlinx.coroutines.flow.collectLatest
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 
 /**
  * Routines Screen
@@ -79,6 +88,7 @@ fun RoutinesScreen(
     onCreateAiRoutine: () -> Unit = {},
     onCopyRoutine: (String) -> Unit = {},
     onEditRoutine: (String) -> Unit = {},
+    onEditWeeklyRoutine: (String) -> Unit = {},
     viewModel: RoutinesViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
@@ -92,7 +102,44 @@ fun RoutinesScreen(
     val weeklyRoutines = uiState.weeklyRoutines
 
     val hazeState = remember { HazeState() }
+    var showActivationDialog by remember { mutableStateOf<String?>(null) }
+    var showStopDialog by remember { mutableStateOf<String?>(null) }
     
+    var showWeeklyActivationDialog by remember { mutableStateOf<String?>(null) }
+    var showWeeklyStopDialog by remember { mutableStateOf<String?>(null) }
+
+    // Deletion Warning Dialog State
+    var deletionWarning by remember { mutableStateOf<DeletionWarning?>(null) }
+    
+    LaunchedEffect(Unit) {
+        viewModel.deletionWarningEvent.collectLatest { warning ->
+            deletionWarning = warning
+        }
+    }
+
+    if (deletionWarning != null) {
+        val warning = deletionWarning!!
+        val typeLabel = if (warning.itemType == DeletionItemType.INDIVIDUAL_ROUTINE) "rutina" else "rutina semanal"
+        val parentsList = warning.usedIn.joinToString("\n• ")
+        
+        LionConfirmationDialog(
+            title = "¡Atención!",
+            message = "Esta $typeLabel está siendo utilizada por:\n• $parentsList\n\nSi la eliminas, dejará de estar disponible en estos elementos. ¿Estás seguro?",
+            confirmText = "Eliminar",
+            cancelText = "Cancelar",
+            onConfirm = {
+                if (warning.itemType == DeletionItemType.INDIVIDUAL_ROUTINE) {
+                    viewModel.onDeleteRoutine(warning.itemId)
+                } else {
+                    viewModel.onDeleteWeeklyRoutine(warning.itemId)
+                }
+                deletionWarning = null
+            },
+            onDismiss = { deletionWarning = null },
+            hazeState = hazeState
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -101,6 +148,39 @@ fun RoutinesScreen(
         // Content Layer (Scrollable background)
         val scrollState = rememberScrollState()
         val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
+        val context = LocalContext.current
+        
+        // Scanner
+        val scanner = remember { 
+            com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(context) 
+        }
+
+        // Handle Scan Action
+        val onScanClick = {
+            scanner.startScan()
+                .addOnSuccessListener { barcode ->
+                    barcode.rawValue?.let { url ->
+                        viewModel.onScanResult(url)
+                    }
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(context, "Error al escanear: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+        }
+
+        // Configure TopBar
+        com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
+            title = "Rutinas",
+            variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Standard,
+            menuItems = listOf(
+                com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
+                    text = "Escanear QR",
+                    onClick = { onScanClick() },
+                    icon = com.schwarckstudio.lionfitness.ui.theme.SamsungIcons.Scan,
+                    color = LionTheme.colors.TextPrimary
+                )
+            )
+        )
         
         LaunchedEffect(scrollState.value) {
             topBarState.scrollOffset = scrollState.value.toFloat()
@@ -122,7 +202,7 @@ fun RoutinesScreen(
                     routines = routines,
                     onRoutineClick = onNavigateToRoutine,
                     onCreateRoutine = onCreateRoutine,
-                    onDeleteRoutine = { id -> viewModel.onDeleteRoutine(id) },
+                    onDeleteRoutine = { id, name -> viewModel.onTryDeleteRoutine(id, name) },
                     onCopyRoutine = onCopyRoutine,
                     onEditRoutine = onEditRoutine
                 )
@@ -130,18 +210,167 @@ fun RoutinesScreen(
                     routines = weeklyRoutines,
                     onWeeklyRoutineClick = onNavigateToWeeklyRoutine,
                     onCreateWeeklyRoutine = onCreateWeeklyRoutine,
-                    onToggleActive = { id, isActive -> viewModel.onToggleActiveWeeklyRoutine(id, isActive) },
-                    onDelete = { id -> viewModel.onDeleteWeeklyRoutine(id) },
-                    onEdit = { id -> /* TODO: Navigate to Edit (CreateWeeklyRoutine with ID) */ } 
+                    onToggleActive = { id, isActive -> 
+                        if (isActive) {
+                             // User wants to deactivate (currently active)
+                             showWeeklyStopDialog = id
+                        } else {
+                             // User wants to activate (currently inactive)
+                             showWeeklyActivationDialog = id
+                        }
+                    },
+                    onDelete = { id, name -> viewModel.onTryDeleteWeeklyRoutine(id, name) },
+                    onEdit = { id -> onEditWeeklyRoutine(id) }
                 )
-                2 -> ProgramsTab(
-                    programs = programs,
-                    onProgramClick = onNavigateToProgram
-                )
+                2 -> {
+                    ProgramsTab(
+                        programs = programs,
+                        onProgramClick = onNavigateToProgram,
+                        onActivateProgram = { programId -> showActivationDialog = programId },
+                        onStopProgram = { programId -> showStopDialog = programId },
+                        onDeleteProgram = { programId -> viewModel.onDeleteProgram(programId) }
+                    )
+                }
             }
             
             // Bottom padding for navbar
             Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
+        }
+
+
+        // Check for user messages (Toasts)
+        // context is already defined above
+        val importViewModel: com.schwarckstudio.lionfitness.ui.screens.sharing.ImportViewModel = hiltViewModel()
+        
+        // Track import UUID to show dialog
+        var importUuid by remember { mutableStateOf<String?>(null) }
+        val importState by importViewModel.importState.collectAsState()
+
+        LaunchedEffect(Unit) {
+            viewModel.userMessage.collectLatest { message ->
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
+        }
+        
+        // Handle Import Event from Scanner
+        LaunchedEffect(Unit) {
+            viewModel.shareImportEvent.collectLatest { uuid ->
+                importUuid = uuid
+                importViewModel.fetchSharedContent(uuid)
+            }
+        }
+        
+        // Import Dialog
+        if (importUuid != null) {
+            val currentState = importState
+            
+            if (currentState is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
+                val dto = currentState.data
+                val typeLabel = if (dto != null) {
+                    when(dto.type) {
+                        "ROUTINE" -> "Rutina"
+                        "WEEKLY_ROUTINE" -> "Rutina Semanal"
+                        "PROGRAM" -> "Programa"
+                        else -> "Contenido"
+                    }
+                } else "Contenido"
+
+                com.schwarckstudio.lionfitness.ui.components.dialogs.ImportContentDialog(
+                    title = "Importar Contenido", 
+                    description = "Se importará un nuevo elemento a tu biblioteca.",
+                    exporterName = "Usuario LionFitness",
+                    difficulty = null,
+                    itemCount = null,
+                    typeLabel = typeLabel,
+                    onConfirm = { 
+                        importViewModel.confirmImport()
+                    },
+                    onDismiss = { 
+                        importUuid = null 
+                        importViewModel.dismiss()
+                    }
+                )
+            } else if (currentState is com.schwarckstudio.lionfitness.data.model.Resource.Error) {
+                 LaunchedEffect(currentState) {
+                     Toast.makeText(context, currentState.message, Toast.LENGTH_SHORT).show()
+                     importUuid = null
+                     importViewModel.dismiss()
+                 }
+            }
+            
+            // Auto close on success
+            LaunchedEffect(currentState) {
+                if (currentState == null && importUuid != null) {
+                    importUuid = null
+                }
+            }
+        }
+
+        // Dialogs
+        if (showActivationDialog != null) {
+            LionConfirmationDialog(
+                title = stringResource(R.string.program_activate_title),
+                message = stringResource(R.string.program_activate_message),
+                confirmText = stringResource(R.string.common_accept),
+                cancelText = stringResource(R.string.common_cancel),
+                onConfirm = {
+                    viewModel.onActivateProgram(showActivationDialog!!)
+                    showActivationDialog = null
+                },
+                onDismiss = { showActivationDialog = null },
+                hazeState = hazeState
+            )
+        }
+
+        if (showStopDialog != null) {
+            LionInputDialog(
+                title = stringResource(R.string.program_stop_title),
+                message = stringResource(R.string.program_stop_message_warning),
+                confirmText = stringResource(R.string.common_accept),
+                cancelText = stringResource(R.string.common_cancel),
+                onConfirm = { reason ->
+                    // Get current progress if possible? 
+                    // For now sending simplistic data or implementation details will be handled in repo
+                    // But we added params to onStopProgram: reason, endWeek, endDay.
+                    // Ideally we should calculate week and day here or in VM.
+                    // Since we are just stopping, let's pass reason. Week/Day calc is better in VM/Repo if not provided.
+                    // But VM signatures allow passing them. 
+                    viewModel.onStopProgram(showStopDialog!!, reason)
+                    showStopDialog = null
+                },
+                onDismiss = { showStopDialog = null },
+                hazeState = hazeState
+            )
+        }
+
+        if (showWeeklyActivationDialog != null) {
+            LionConfirmationDialog(
+                title = stringResource(R.string.program_activate_title), // Reuse or create new string
+                message = "Al activar esta rutina semanal, se desactivarán otras rutinas activas. ¿Deseas continuar?", // TODO: Add string resource
+                confirmText = stringResource(R.string.common_accept),
+                cancelText = stringResource(R.string.common_cancel),
+                onConfirm = {
+                    viewModel.onToggleActiveWeeklyRoutine(showWeeklyActivationDialog!!, true)
+                    showWeeklyActivationDialog = null
+                },
+                onDismiss = { showWeeklyActivationDialog = null },
+                hazeState = hazeState
+            )
+        }
+
+        if (showWeeklyStopDialog != null) {
+            LionInputDialog(
+                title = stringResource(R.string.program_stop_title), // Reuse or create new string
+                message = "Para detener la rutina, por favor indica el motivo (máximo 30 palabras):", // TODO: Add string resource
+                confirmText = stringResource(R.string.common_accept),
+                cancelText = stringResource(R.string.common_cancel),
+                onConfirm = { reason ->
+                    viewModel.onToggleActiveWeeklyRoutine(showWeeklyStopDialog!!, false, reason)
+                    showWeeklyStopDialog = null
+                },
+                onDismiss = { showWeeklyStopDialog = null },
+                hazeState = hazeState
+            )
         }
 
         // Floating Tabs Layer
@@ -222,7 +451,7 @@ private fun WeeklyRoutinesTab(
     onWeeklyRoutineClick: (String) -> Unit,
     onCreateWeeklyRoutine: () -> Unit,
     onToggleActive: (String, Boolean) -> Unit,
-    onDelete: (String) -> Unit,
+    onDelete: (String, String) -> Unit,
     onEdit: (String) -> Unit
 ) {
     if (routines.isEmpty()) {
@@ -234,21 +463,63 @@ private fun WeeklyRoutinesTab(
             onAction = onCreateWeeklyRoutine
         )
     } else {
+        val myRoutines = routines.filter { !it.isImported }
+        val importedRoutines = routines.filter { it.isImported }
+        
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
-            routines.forEach { routine ->
-                WeeklyRutineCard(
-                    data = routine,
-                    onDetailsClick = { onWeeklyRoutineClick(routine.id) },
-                    onActionClick = { 
-                        // Toggle logic
-                        onToggleActive(routine.id, !routine.isActive) 
-                    },
-                    onEditClick = { onEdit(routine.id) },
-                    onDeleteClick = { onDelete(routine.id) }
-                )
+            // My Routines Section
+            if (myRoutines.isNotEmpty()) {
+                 Text(
+                    text = "Mis Rutinas Semanales",
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                 )
+                 myRoutines.forEach { routine ->
+                    WeeklyRutineCard(
+                        data = routine,
+                        onDetailsClick = { onWeeklyRoutineClick(routine.id) },
+                        onActionClick = { 
+                            // Toggle logic
+                            onToggleActive(routine.id, !routine.isActive) 
+                        },
+                        onEditClick = { onEdit(routine.id) },
+                        onDeleteClick = { onDelete(routine.id, routine.title) }
+                    )
+                }
             }
+            
+            // Imported Section
+            if (importedRoutines.isNotEmpty()) {
+                 Spacer(modifier = Modifier.height(Spacing.md))
+                 Text(
+                    text = "Importadas",
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                 )
+                 importedRoutines.forEach { routine ->
+                    WeeklyRutineCard(
+                        data = routine,
+                        onDetailsClick = { onWeeklyRoutineClick(routine.id) },
+                        onActionClick = { 
+                            onToggleActive(routine.id, !routine.isActive) 
+                        },
+                        onEditClick = { onEdit(routine.id) },
+                        onDeleteClick = { onDelete(routine.id, routine.title) }
+                    )
+                 }
+            }
+            
+            // If only imported exist, we might want to still show create button somewhere? 
+            // Or rely on FAB (if exists, which it does but hidden in this view structure potentially? No, usually scaffold FAB)
+            // But here we don't have a FAB. The 'create' button was only in empty state.
+            // We should add a generic create button or rely on TopBar/FAB if available. 
+            // Checking Screen implementation... onCreateWeeklyRoutine is passed.
+            // But if specific lists are empty, maybe show empty message for "My Routines"?
+            // Let's keep it simple: just list what exists. The Create button is likely in the parent Scaffold or TopBar (not shown here fully).
         }
     }
 }
@@ -258,32 +529,61 @@ private fun RoutinesTab(
     routines: List<Routine>,
     onRoutineClick: (String) -> Unit,
     onCreateRoutine: () -> Unit,
-    onDeleteRoutine: (String) -> Unit,
+    onDeleteRoutine: (String, String) -> Unit,
     onCopyRoutine: (String) -> Unit,
     onEditRoutine: (String) -> Unit
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(Spacing.md)
-    ) {
+    if (routines.isEmpty()) {
+        EmptyState(
+            icon = Icons.Default.FitnessCenter,
+            title = stringResource(R.string.routines_no_individual),
+            description = stringResource(R.string.routines_create_first),
+            actionText = stringResource(R.string.create_routine_title),
+            onAction = onCreateRoutine
+        )
+    } else {
+        val myRoutines = routines.filter { !it.isImported }
+        val importedRoutines = routines.filter { it.isImported }
 
-
-        if (routines.isEmpty()) {
-            EmptyState(
-                icon = Icons.Default.FitnessCenter,
-                title = stringResource(R.string.routines_no_individual),
-                description = stringResource(R.string.routines_create_first),
-                actionText = stringResource(R.string.create_routine_title),
-                onAction = onCreateRoutine
-            )
-        } else {
-            routines.forEach { routine ->
-                RoutineCard(
-                    routine = routine,
-                    onClick = { onRoutineClick(routine.id) },
-                    onCopyClick = { onCopyRoutine(routine.id) },
-                    onEditClick = { onEditRoutine(routine.id) },
-                    onDeleteClick = { onDeleteRoutine(routine.id) }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
+        ) {
+            
+            if (myRoutines.isNotEmpty()) {
+                Text(
+                    text = "Mis Rutinas",
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
                 )
+                myRoutines.forEach { routine ->
+                    RoutineCard(
+                        routine = routine,
+                        onClick = { onRoutineClick(routine.id) },
+                        onCopyClick = { onCopyRoutine(routine.id) },
+                        onEditClick = { onEditRoutine(routine.id) },
+                        onDeleteClick = { onDeleteRoutine(routine.id, routine.name) }
+                    )
+                }
+            }
+
+            if (importedRoutines.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(Spacing.md))
+                Text(
+                    text = "Importadas",
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                )
+                importedRoutines.forEach { routine ->
+                    RoutineCard(
+                        routine = routine,
+                        onClick = { onRoutineClick(routine.id) },
+                        onCopyClick = { onCopyRoutine(routine.id) },
+                        onEditClick = { onEditRoutine(routine.id) },
+                        onDeleteClick = { onDeleteRoutine(routine.id, routine.name) }
+                    )
+                }
             }
         }
     }
@@ -292,7 +592,10 @@ private fun RoutinesTab(
 @Composable
 private fun ProgramsTab(
     programs: List<ProgramCardData>,
-    onProgramClick: (String) -> Unit
+    onProgramClick: (String) -> Unit,
+    onActivateProgram: (String) -> Unit,
+    onStopProgram: (String) -> Unit,
+    onDeleteProgram: (String) -> Unit
 ) {
     if (programs.isEmpty()) {
         EmptyState(
@@ -301,14 +604,51 @@ private fun ProgramsTab(
             description = stringResource(R.string.empty_coming_soon)
         )
     } else {
+        val myPrograms = programs.filter { !it.isImported }
+        val importedPrograms = programs.filter { it.isImported }
+        
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
-            programs.forEach { program ->
-                ProgramCard(
-                    program = program,
-                    onClick = { onProgramClick(program.id) }
+            if (myPrograms.isNotEmpty()) {
+                Text(
+                    text = "Mis Programas",
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
                 )
+                myPrograms.forEach { program ->
+                    ProgramCard(
+                        data = program,
+                        onDetailsClick = { onProgramClick(program.id) },
+                        onActionClick = { 
+                            if (program.isActive) onStopProgram(program.id) else onActivateProgram(program.id)
+                        },
+                        onEditClick = { /* Edit logic */ },
+                        onDeleteClick = { onDeleteProgram(program.id) }
+                    )
+                }
+            }
+            
+            if (importedPrograms.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(Spacing.md))
+                Text(
+                    text = "Importados",
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                )
+                importedPrograms.forEach { program ->
+                    ProgramCard(
+                        data = program,
+                        onDetailsClick = { onProgramClick(program.id) },
+                        onActionClick = { 
+                            if (program.isActive) onStopProgram(program.id) else onActivateProgram(program.id)
+                        },
+                        onEditClick = { /* Edit logic */ },
+                        onDeleteClick = { onDeleteProgram(program.id) }
+                    )
+                }
             }
         }
     }

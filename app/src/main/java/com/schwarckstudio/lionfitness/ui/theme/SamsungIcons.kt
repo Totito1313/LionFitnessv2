@@ -11,6 +11,63 @@ import androidx.compose.ui.unit.dp
 
 object SamsungIcons {
     
+    val Scan: ImageVector
+        get() = ImageVector.Builder(
+            name = "Scan",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                fill = SolidColor(Color.Black),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(5f, 5f)
+                horizontalLineTo(9f)
+                verticalLineTo(3f)
+                horizontalLineTo(5f)
+                curveTo(3.895f, 3f, 3f, 3.895f, 3f, 5f)
+                verticalLineTo(9f)
+                horizontalLineTo(5f)
+                verticalLineTo(5f)
+                close()
+                moveTo(15f, 3f)
+                horizontalLineTo(19f)
+                curveTo(20.105f, 3f, 21f, 3.895f, 21f, 5f)
+                verticalLineTo(9f)
+                horizontalLineTo(19f)
+                verticalLineTo(5f)
+                horizontalLineTo(15f)
+                verticalLineTo(3f)
+                close()
+                moveTo(19f, 15f)
+                horizontalLineTo(21f)
+                verticalLineTo(19f)
+                curveTo(21f, 20.105f, 20.105f, 21f, 19f, 21f)
+                horizontalLineTo(15f)
+                verticalLineTo(19f)
+                horizontalLineTo(19f)
+                verticalLineTo(15f)
+                close()
+                moveTo(5f, 19f)
+                verticalLineTo(15f)
+                horizontalLineTo(3f)
+                verticalLineTo(19f)
+                curveTo(3f, 20.105f, 3.895f, 21f, 5f, 21f)
+                horizontalLineTo(9f)
+                verticalLineTo(19f)
+                horizontalLineTo(5f)
+                close()
+                moveTo(6f, 11f)
+                horizontalLineTo(18f)
+                verticalLineTo(13f)
+                horizontalLineTo(6f)
+                verticalLineTo(11f)
+                close()
+            }
+        }.build()
+
     val Bolt: ImageVector
         get() = ImageVector.Builder(
             name = "Bolt",

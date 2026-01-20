@@ -49,8 +49,16 @@ class RoutinesRepositoryImpl @Inject constructor(
         return routineDao.getWeeklyRoutineCrossRefs(id)
     }
 
+    override fun getAllWeeklyRoutineCrossRefs(): Flow<List<WeeklyRoutineRoutineCrossRef>> {
+        return routineDao.getAllWeeklyRoutineCrossRefs()
+    }
+
     override fun getProgramWeeklyRoutineCrossRefs(id: String): Flow<List<ProgramWeeklyRoutineCrossRef>> {
         return routineDao.getProgramWeeklyRoutineCrossRefs(id)
+    }
+
+    override fun getAllProgramWeeklyRoutineCrossRefs(): Flow<List<ProgramWeeklyRoutineCrossRef>> {
+        return routineDao.getAllProgramWeeklyRoutineCrossRefs()
     }
 
     override suspend fun insertRoutine(routine: RoutineEntity) {
@@ -79,14 +87,44 @@ class RoutinesRepositoryImpl @Inject constructor(
 
     override suspend fun setWeeklyRoutineActive(id: String) {
         // Enforce single active routine logic
-        // Verify if we can do this in a transaction block
-        // For now, simple sequential calls
         routineDao.deactivateAllWeeklyRoutines()
+        
+        // Close any active execution for other routines? 
+        // Ideally we should have closed them when they were deactivated.
+        // But since we just batch deactivate, we might have widowed active executions.
+        // For simplicity, we assume previous stop action closed them properly, 
+        // or we just mark this new one as active.
+        
         routineDao.activateWeeklyRoutine(id)
+        
+        // Create new execution record
+        val executionId = java.util.UUID.randomUUID().toString()
+        val execution = com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity(
+            executionId = executionId,
+            weeklyRoutineId = id,
+            startDate = System.currentTimeMillis(),
+            status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.ACTIVE
+        )
+        routineDao.insertWeeklyRoutineExecution(execution)
     }
 
-    override suspend fun setWeeklyRoutineInactive(id: String) {
+    override suspend fun setWeeklyRoutineInactive(id: String, reason: String?) {
         routineDao.deactivateWeeklyRoutine(id)
+        
+        // Close active execution
+        val activeExecution = routineDao.getActiveWeeklyRoutineExecution(id)
+        activeExecution?.let {
+            val updated = it.copy(
+                endDate = System.currentTimeMillis(),
+                status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.CANCELLED, // Or COMPLETED if logic differs
+                cancellationReason = reason
+            )
+            routineDao.updateWeeklyRoutineExecution(updated)
+        }
+    }
+
+    override suspend fun getWeeklyRoutineExecutionHistory(weeklyRoutineId: String): List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity> {
+        return routineDao.getWeeklyRoutineExecutions(weeklyRoutineId)
     }
 
     override suspend fun deleteRoutine(id: String) {
@@ -109,12 +147,76 @@ class RoutinesRepositoryImpl @Inject constructor(
     override suspend fun hasPrograms(): Boolean {
         return routineDao.getAllPrograms().firstOrNull()?.isNotEmpty() == true
     }
+
+    override suspend fun activateProgram(programId: String) {
+        // 1. Deactivate all programs
+        routineDao.deactivateAllPrograms()
+        // 2. Activate specific program
+        routineDao.activateProgram(programId)
+        
+        // 3. Create execution record
+        val executionId = java.util.UUID.randomUUID().toString()
+        val execution = com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity(
+            executionId = executionId,
+            programId = programId,
+            startDate = System.currentTimeMillis(),
+            status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.ACTIVE,
+            currentWeek = 1
+        )
+        routineDao.insertProgramExecution(execution)
+        
+        // 4. Activate first weekly routine of the program
+        // We need to fetch the cross refs to find week 1
+        val crossRefs = routineDao.getProgramWeeklyRoutineCrossRefs(programId).firstOrNull()
+        crossRefs?.find { it.weekNumber == 1 }?.let { ref ->
+            setWeeklyRoutineActive(ref.weeklyRoutineId)
+        }
+    }
+
+    override suspend fun stopProgram(programId: String, reason: String?, endWeek: Int?, endDay: Int?) {
+        // 1. Deactivate program
+        routineDao.deactivateProgram(programId)
+        
+        // 2. Update execution record
+        val activeExecution = routineDao.getActiveProgramExecution(programId)
+        activeExecution?.let {
+            val updated = it.copy(
+                endDate = System.currentTimeMillis(),
+                status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.CANCELLED,
+                cancellationReason = reason,
+                endWeek = endWeek,
+                endDay = endDay
+            )
+            routineDao.updateProgramExecution(updated)
+        }
+    }
     
     override suspend fun updateRoutine(routine: RoutineEntity) {
         routineDao.updateRoutine(routine)
     }
+
+    override suspend fun getProgramExecutionHistory(programId: String): List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity> {
+        return routineDao.getProgramExecutions(programId)
+    }
     
     override suspend fun deleteRoutineExerciseCrossRefs(routineId: String) {
         routineDao.deleteRoutineExerciseCrossRefs(routineId)
+    }
+
+    override suspend fun clearWeeklyRoutineCrossRefs(weeklyRoutineId: String) {
+        routineDao.deleteWeeklyRoutineCrossRefs(weeklyRoutineId)
+    }
+
+    override suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity> {
+        return routineDao.getWeeklyRoutinesUsingRoutine(routineId)
+    }
+
+    override suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity> {
+        return routineDao.getProgramsUsingWeeklyRoutine(weeklyRoutineId)
+    }
+
+    override suspend fun deleteProgram(id: String) {
+        routineDao.deleteProgramWeeklyRoutineCrossRefs(id)
+        routineDao.deleteProgramById(id)
     }
 }

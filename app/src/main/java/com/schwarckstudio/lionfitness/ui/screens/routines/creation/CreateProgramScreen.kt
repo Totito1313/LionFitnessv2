@@ -77,7 +77,7 @@ fun CreateProgramScreen(
             onCreateNewClick = {
                 showWeeklyRoutineDialog = false
                 pendingPhaseId = null
-                navigator.navigate(Screen.CreateWeeklyRoutine)
+                navigator.navigate(Screen.CreateWeeklyRoutine())
             }
         )
     }
@@ -144,7 +144,7 @@ fun CreateProgramScreen(
                 },
                 onBuildClick = { 
                     pendingPhaseId = phase.id
-                    navigator.navigate(Screen.CreateWeeklyRoutine)
+                navigator.navigate(Screen.CreateWeeklyRoutine())
                 },
                 onFocusChange = { focus -> viewModel.updatePhaseFocus(phase.id, focus) },
                 onTabChange = { tab -> viewModel.togglePhaseTab(phase.id, tab) },

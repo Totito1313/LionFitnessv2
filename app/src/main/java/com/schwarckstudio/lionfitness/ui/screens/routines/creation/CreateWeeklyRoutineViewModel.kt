@@ -24,6 +24,8 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
     private val _routineName = MutableStateFlow("")
     val routineName: StateFlow<String> = _routineName.asStateFlow()
 
+    private var _editingId: String? = null
+
     // Changed to List<Routine> to support multiple blocks/routines per day
     private val _weeklySchedule = MutableStateFlow<Map<Int, List<Routine>>>(emptyMap())
     val weeklySchedule: StateFlow<Map<Int, List<Routine>>> = _weeklySchedule.asStateFlow()
@@ -164,12 +166,72 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
         return _availableRoutines.value.find { it.id == id }
     }
 
-    fun saveRoutine(onSuccess: () -> Unit) {
+    fun loadWeeklyRoutine(id: String) {
+        viewModelScope.launch {
+            val weeklyRoutineWithRoutines = routinesRepository.getWeeklyRoutineWithRoutines(id).firstOrNull()
+            if (weeklyRoutineWithRoutines != null) {
+                _editingId = id
+                _routineName.value = weeklyRoutineWithRoutines.weeklyRoutine.name
+                _selectedDifficulty.value = weeklyRoutineWithRoutines.weeklyRoutine.difficulty
+                
+                // Map schedule
+                val loadedSchedule = mutableMapOf<Int, MutableList<Routine>>()
+                val loadedRestDays = mutableMapOf<Int, Boolean>()
+                
+                // Initialize maps
+                for (i in 0..6) {
+                    loadedSchedule[i] = mutableListOf()
+                    loadedRestDays[i] = true // Default rest
+                }
+                
+                // Fetch CrossRefs to know Schedule (Day and Order)
+                val crossRefs = routinesRepository.getWeeklyRoutineCrossRefs(id).firstOrNull() ?: emptyList()
+
+                // Populate routines using CrossRefs
+                crossRefs.forEach { crossRef ->
+                    val dayIndex = when(crossRef.dayOfWeek) {
+                        "L" -> 0
+                        "M" -> 1
+                        "X" -> 2
+                        "J" -> 3
+                        "V" -> 4
+                        "S" -> 5
+                        "D" -> 6
+                        else -> 0
+                    }
+                    
+                    // It has routines, so not a rest day
+                    loadedRestDays[dayIndex] = false
+                    
+                    // Fetch full routine details
+                    val routineWithEx = routinesRepository.getRoutineWithExercises(crossRef.routineId).firstOrNull()
+                    if (routineWithEx != null) {
+                        val mappedRoutine = mapToRoutine(routineWithEx)
+                        loadedSchedule[dayIndex]?.add(mappedRoutine)
+                    }
+                }
+                
+                _weeklySchedule.value = loadedSchedule
+                _isRestDay.value = loadedRestDays
+                recalculateStats()
+            }
+        }
+    }
+
+    fun saveRoutine(isEditMode: Boolean = false, existingId: String? = null, onSuccess: () -> Unit) {
         val name = _routineName.value
         if (name.isBlank()) return // Basic validation
 
         viewModelScope.launch {
-            val weeklyRoutineId = java.util.UUID.randomUUID().toString()
+            val weeklyRoutineId = if (isEditMode && existingId != null) existingId else java.util.UUID.randomUUID().toString()
+
+            // If editing, we might want to preserve some existing fields like executionCount
+            // For now, we overwrite the main config fields
+            
+            // TODO: If editing, we should probably delete old CrossRefs first to avoid duplicates/zombies
+            if (isEditMode && existingId != null) {
+                 routinesRepository.clearWeeklyRoutineCrossRefs(existingId)
+            }
 
             val entity = com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity(
                 id = weeklyRoutineId,
@@ -182,7 +244,7 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
                 executionCount = 0,
                 userNotes = "",
                 description = "", 
-                isActive = true, // Default to active?
+                isActive = false, // Default to inactive
                 startDate = 0,
                 endDate = 0,
                 lastPerformed = null,

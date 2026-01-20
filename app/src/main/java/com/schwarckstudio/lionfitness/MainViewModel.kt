@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
@@ -37,10 +38,20 @@ class MainViewModel @Inject constructor(
             initialValue = "system"
         )
 
+    private val _shareImportEvent = kotlinx.coroutines.flow.MutableSharedFlow<String>()
+    val shareImportEvent = _shareImportEvent.asSharedFlow()
+
+    fun handleShareDeepLink(uuid: String?) {
+        if (uuid != null) {
+            viewModelScope.launch {
+                _shareImportEvent.emit(uuid)
+            }
+        }
+    }
+
     init {
         viewModelScope.launch {
             // Wait for splash delay
-
             
             // Check First Run
             val isFirstRun = settingsRepository.isFirstRun.first()

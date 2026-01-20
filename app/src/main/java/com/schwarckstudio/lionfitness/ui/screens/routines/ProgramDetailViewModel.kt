@@ -23,6 +23,7 @@ data class ProgramPhaseUi(
 data class ProgramDetailUiState(
     val program: ProgramEntity? = null,
     val phases: List<ProgramPhaseUi> = emptyList(),
+    val executions: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity> = emptyList(),
     val totalWeeks: Int = 0,
     val isLoading: Boolean = true,
     val error: String? = null
@@ -30,11 +31,37 @@ data class ProgramDetailUiState(
 
 @HiltViewModel
 class ProgramDetailViewModel @Inject constructor(
-    private val routinesRepository: RoutinesRepository
+    private val routinesRepository: RoutinesRepository,
+    private val shareContentUseCase: com.schwarckstudio.lionfitness.domain.usecase.sharing.ShareContentUseCase,
+    private val qrCodeGenerator: com.schwarckstudio.lionfitness.util.QrCodeGenerator
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(ProgramDetailUiState())
     val uiState: StateFlow<ProgramDetailUiState> = _uiState.asStateFlow()
+    
+    // Sharing State
+    private val _shareState = MutableStateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?>(null)
+    val shareState: StateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?> = _shareState.asStateFlow()
+
+    fun clearShareState() {
+        _shareState.value = null
+    }
+
+    fun shareProgram(programId: String) {
+        viewModelScope.launch {
+            _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Loading()
+            
+            val linkResult = shareContentUseCase(programId, com.schwarckstudio.lionfitness.data.dto.export.ExportType.PROGRAM)
+            
+            if (linkResult is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
+                // Generate QR from Link
+                val qrResult = qrCodeGenerator.generateQrCode(linkResult.data!!)
+                _shareState.value = qrResult
+            } else {
+                _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Error((linkResult as com.schwarckstudio.lionfitness.data.model.Resource.Error).message ?: "Error generando enlace")
+            }
+        }
+    }
     
     fun loadProgram(programId: String) {
         viewModelScope.launch {
@@ -59,7 +86,7 @@ class ProgramDetailViewModel @Inject constructor(
                         val estimatedWeeks = (durationMs / (7L * 24L * 60L * 60L * 1000L)).toInt().coerceAtLeast(1)
                         
                         val totalWeeks = if (totalWeeksFromRefs > 0) totalWeeksFromRefs else estimatedWeeks
-
+ 
                         // Build phases from cross-refs using phase data
                         val weeklyMap = programWithWeekly.weeklyRoutines.associateBy { it.id }
                         
@@ -97,10 +124,13 @@ class ProgramDetailViewModel @Inject constructor(
                             )
                         }
                         
+                        val executions = routinesRepository.getProgramExecutionHistory(programId)
+
                         _uiState.update {
                             it.copy(
                                 program = programWithWeekly.program,
                                 phases = phases,
+                                executions = executions,
                                 totalWeeks = totalWeeks,
                                 isLoading = false,
                                 error = null

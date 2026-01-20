@@ -46,7 +46,8 @@ data class WeeklyRoutineData(
     val daysPerWeek: Int,
     val totalWorkouts: Int,
     val difficulty: Float, // New field for difficulty star/score
-    val quality: Float // New field for composition quality
+    val quality: Float, // New field for composition quality
+    val isImported: Boolean = false
 )
 
 data class WeeklyRoutineWorkout(

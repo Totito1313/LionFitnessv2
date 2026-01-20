@@ -17,6 +17,7 @@ data class WeeklyRoutineEntity(
     val isProgramExecution: Boolean,
     val isIndividualExecution: Boolean,
     val isSynced: Boolean,
+    val isImported: Boolean = false, // Added for Import feature
     val isAiCreated: Boolean,
     val aiAnalysis: String,
     val executionCount: Int,

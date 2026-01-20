@@ -50,6 +50,7 @@ data class Routine(
     val accentColor: Color, // Not used in this specific card design but kept for data model
     val difficulty: String = "Intermedio", // Now populated from DB
     val isActive: Boolean = false,
+    val isImported: Boolean = false,
     val muscleFocus: Map<String, Float> = emptyMap() // key: Muscle Name (e.g. "Pecho"), value: 0-1 normalized score
 )
 

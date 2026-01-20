@@ -21,8 +21,10 @@ interface RoutinesRepository {
     fun getProgramWithWeeklyRoutines(id: String): Flow<ProgramWithWeeklyRoutines?>
     
     fun getWeeklyRoutineCrossRefs(id: String): Flow<List<WeeklyRoutineRoutineCrossRef>>
+    fun getAllWeeklyRoutineCrossRefs(): Flow<List<WeeklyRoutineRoutineCrossRef>>
     
     fun getProgramWeeklyRoutineCrossRefs(id: String): Flow<List<ProgramWeeklyRoutineCrossRef>>
+    fun getAllProgramWeeklyRoutineCrossRefs(): Flow<List<ProgramWeeklyRoutineCrossRef>>
 
     suspend fun insertRoutine(routine: RoutineEntity)
     suspend fun insertWeeklyRoutine(weeklyRoutine: WeeklyRoutineEntity)
@@ -33,16 +35,29 @@ interface RoutinesRepository {
     suspend fun insertProgramWeeklyRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef)
     
     suspend fun setWeeklyRoutineActive(id: String)
-    suspend fun setWeeklyRoutineInactive(id: String)
+    suspend fun setWeeklyRoutineInactive(id: String, reason: String? = null)
+    suspend fun getWeeklyRoutineExecutionHistory(weeklyRoutineId: String): List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity>
+    
     suspend fun deleteRoutine(id: String)
     suspend fun deleteWeeklyRoutine(id: String)
+    suspend fun deleteProgram(id: String)
     
     // Edit support
     suspend fun updateRoutine(routine: RoutineEntity)
     suspend fun deleteRoutineExerciseCrossRefs(routineId: String)
+    suspend fun clearWeeklyRoutineCrossRefs(weeklyRoutineId: String)
     
     // Helper to check if data exists (for seeding)
     suspend fun hasRoutines(): Boolean
     suspend fun hasWeeklyRoutines(): Boolean
     suspend fun hasPrograms(): Boolean
+
+    // Program Activation
+    suspend fun activateProgram(programId: String)
+    suspend fun stopProgram(programId: String, reason: String? = null, endWeek: Int? = null, endDay: Int? = null)
+    suspend fun getProgramExecutionHistory(programId: String): List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity>
+
+    // Dependency Checks
+    suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity>
+    suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity>
 }

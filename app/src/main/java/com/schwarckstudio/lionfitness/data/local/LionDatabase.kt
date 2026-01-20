@@ -27,9 +27,11 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         // Relations (Bridge Tables)
         RoutineExerciseCrossRef::class,
         WeeklyRoutineRoutineCrossRef::class,
-        ProgramWeeklyRoutineCrossRef::class
+        ProgramWeeklyRoutineCrossRef::class,
+        ProgramExecutionEntity::class,
+        WeeklyRoutineExecutionEntity::class
     ],
-    version = 8,
+    version = 11,
     exportSchema = false
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)

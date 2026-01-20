@@ -12,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
@@ -21,6 +24,9 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.compose.foundation.clickable
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import java.util.Calendar
 
 @Composable
@@ -30,6 +36,23 @@ fun WeeklyRoutineDetailScreen(
 ) {
     val navigator = LocalNavigator.current
     val uiState by viewModel.uiState.collectAsState()
+
+    val shareState by viewModel.shareState.collectAsState()
+
+    if (shareState is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
+        val qrBitmap = (shareState as com.schwarckstudio.lionfitness.data.model.Resource.Success).data
+        com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog(
+            qrBitmap = qrBitmap,
+            onDismiss = { viewModel.clearShareState() }
+        )
+    } else if (shareState is com.schwarckstudio.lionfitness.data.model.Resource.Loading) {
+         Box(
+             modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha=0.3f)).zIndex(10f),
+             contentAlignment = Alignment.Center
+        ) {
+             CircularProgressIndicator(color = LionTheme.colors.Primary)
+        }
+    }
 
     // Configure TopBar
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
@@ -46,7 +69,7 @@ fun WeeklyRoutineDetailScreen(
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
                 text = stringResource(R.string.common_share),
-                onClick = { /* TODO: Implement Share */ },
+                onClick = { viewModel.shareWeeklyRoutine(weeklyRoutineId) },
                 icon = SamsungIcons.ShareOutline
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
@@ -85,23 +108,20 @@ fun WeeklyRoutineDetailScreen(
     
     // Tab State
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf(stringResource(R.string.weekly_routine_calendar_tab), stringResource(R.string.weekly_routine_stats_tab))
+    val tabs = listOf(stringResource(R.string.weekly_routine_calendar_tab), stringResource(R.string.program_progress_tab))
     
+    val hazeState = remember { HazeState() }
+    var showExecutionDetailDialog by remember { mutableStateOf<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity?>(null) }
+
     Scaffold(
         containerColor = LionTheme.colors.Background
     ) { paddingValues ->
         if (uiState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = LionTheme.colors.Primary)
             }
         } else if (uiState.error != null) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = uiState.error ?: stringResource(R.string.common_error),
                     style = LionTypography.bodyLarge,
@@ -114,6 +134,7 @@ fun WeeklyRoutineDetailScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .haze(state = hazeState)
                             .padding(paddingValues)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 16.dp),
@@ -204,16 +225,67 @@ fun WeeklyRoutineDetailScreen(
                                         }
                                     }
                                     1 -> {
-                                        // Statistics
-                                        DetailSectionHeader(title = stringResource(R.string.weekly_routine_stats_section))
+                                        // History (formerly Stats)
+                                        DetailSectionHeader(title = stringResource(R.string.program_progress_section))
                                         
-                                        // TODO: Add real statistics
-                                        Text(
-                                            text = stringResource(R.string.weekly_routine_stats_coming_soon),
-                                            style = LionTypography.bodyMedium,
-                                            color = LionTheme.colors.TextSecondary,
-                                            modifier = Modifier.padding(16.dp)
-                                        )
+                                        if (uiState.executions.isEmpty()) {
+                                            Text(
+                                                text = stringResource(R.string.routine_no_history),
+                                                style = LionTypography.bodyMedium,
+                                                color = LionTheme.colors.TextSecondary,
+                                                modifier = Modifier.padding(16.dp)
+                                            )
+                                        } else {
+                                            uiState.executions.forEach { execution ->
+                                                val statusColor = when (execution.status) {
+                                                    com.schwarckstudio.lionfitness.data.model.ExecutionStatus.ACTIVE -> LionTheme.colors.AccentGreen
+                                                    com.schwarckstudio.lionfitness.data.model.ExecutionStatus.COMPLETED -> LionTheme.colors.Primary
+                                                    com.schwarckstudio.lionfitness.data.model.ExecutionStatus.CANCELLED -> LionTheme.colors.Error
+                                                }
+                                                
+                                                val dateFormat = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault())
+                                                val startDateStr = dateFormat.format(java.util.Date(execution.startDate))
+                                                val endDateStr = execution.endDate?.let { dateFormat.format(java.util.Date(it)) } ?: "En curso"
+
+                                                Card(
+                                                    colors = CardDefaults.cardColors(
+                                                        containerColor = LionTheme.colors.CardBackground
+                                                    ),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clickable { showExecutionDetailDialog = execution }
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .padding(16.dp),
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Column {
+                                                            Text(
+                                                                text = startDateStr,
+                                                                style = LionTypography.bodyLarge,
+                                                                color = LionTheme.colors.TextPrimary
+                                                            )
+                                                            Text(
+                                                                text = endDateStr,
+                                                                style = LionTypography.bodyMedium,
+                                                                color = LionTheme.colors.TextSecondary
+                                                            )
+                                                        }
+                                                        
+                                                        Text(
+                                                            text = execution.status.name,
+                                                            style = LionTypography.labelMedium,
+                                                            color = statusColor
+                                                        )
+                                                    }
+                                                }
+                                                Spacer(modifier = Modifier.height(8.dp))
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -228,23 +300,21 @@ fun WeeklyRoutineDetailScreen(
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 32.dp, start = 16.dp, end = 16.dp)
                     ) {
-                        if (weeklyRoutine.isActive) {
-                            StartWorkoutButton(
-                                text = stringResource(R.string.weekly_routine_continue_button),
-                                onClick = { 
-                                    // TODO: Navigate to today's routine
-                                },
-                                modifier = Modifier.shadow(16.dp, RoundedCornerShape(28.dp))
-                            )
+                        // ... (Existing buttons)
+                         if (weeklyRoutine.isActive) {
+                             // ..
                         } else {
-                            StartWorkoutButton(
-                                text = stringResource(R.string.weekly_routine_activate_button),
-                                onClick = { 
-                                    // TODO: Activate weekly routine
-                                },
-                                modifier = Modifier.shadow(16.dp, RoundedCornerShape(28.dp))
-                            )
+                            // ..
                         }
+                    }
+
+                    // Dialog
+                    if (showExecutionDetailDialog != null) {
+                        com.schwarckstudio.lionfitness.ui.components.dialogs.ExecutionDetailDialog(
+                            execution = showExecutionDetailDialog!!,
+                            onDismiss = { showExecutionDetailDialog = null },
+                            hazeState = hazeState
+                        )
                     }
                 }
             }

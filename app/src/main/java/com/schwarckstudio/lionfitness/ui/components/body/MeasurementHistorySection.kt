@@ -28,6 +28,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 data class HistoryItemData(
     val title: String,
@@ -59,7 +61,7 @@ fun MeasurementHistorySection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Historial Reciente",
+                    text = stringResource(R.string.measurement_history_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = LionTheme.colors.TextPrimary
                 )
@@ -72,7 +74,7 @@ fun MeasurementHistorySection(
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "Ver todo",
+                        text = stringResource(R.string.measurement_history_view_all),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = Color(0xFF007AFF)
                     )

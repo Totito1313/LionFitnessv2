@@ -47,11 +47,17 @@ composeShimmer = "1.3.2"
 # Confetti
 confetti = "0.3.0"
 
+# GMS Code Scanner
+playServicesCodeScanner = "16.1.0"
+
 # Telephoto
 telephoto = "0.18.0"
 
 # Reorderable (Drag and Drop)
 reorderable = "3.0.0"
+
+# ZXing (QR Code)
+zxing = "3.5.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -125,6 +131,12 @@ telephoto-zoomable-image-coil = { group = "me.saket.telephoto", name = "zoomable
 
 # Reorderable (Drag and Drop)
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+
+# GMS Code Scanner
+play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "playServicesCodeScanner" }
+
+# ZXing
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

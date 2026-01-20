@@ -544,4 +544,43 @@
     <string name="measurement_body_weight">Body Weight</string>
     <string name="measurement_waist_circumference">Waist Circumference</string>
     <string name="measurement_chest_circumference">Chest Circumference</string>
+
+    <!-- ========== HOME SCREEN COMPONENTS ========== -->
+    <string name="heatmap_title">Frequency &amp; Effort</string>
+    <string name="heatmap_level_toast">Level %1$d on %2$s</string>
+    <string name="heatmap_day_mon">Mon</string>
+    <string name="heatmap_day_tue">Tue</string>
+    <string name="heatmap_day_wed">Wed</string>
+    <string name="heatmap_day_thu">Thu</string>
+    <string name="heatmap_day_fri">Fri</string>
+    <string name="heatmap_day_sat">Sat</string>
+    <string name="heatmap_day_sun">Sun</string>
+
+    <string name="weekly_routine_card_title">Weekly Routine</string>
+    <string name="weekly_routine_today_prefix">TODAY IS</string>
+    <string name="weekly_routine_week_prefix">WEEK</string>
+    <string name="weekly_routine_completed_suffix">completed</string>
+
+    <string name="history_card_min_unit">min</string>
+    <string name="history_card_kcal_unit">kcal</string>
+    <string name="content_desc_trophy">Trophy</string>
+    <string name="content_desc_more_options">More options</string>
+    <string name="measurement_add_title">Add measurement</string>
+    <string name="measurement_history_title">Recent History</string>
+    <string name="measurement_history_view_all">View all</string>
+    <string name="weight_chart_title">Body Weight</string>
+    <string name="unit_kg">kg</string>
+    <string name="weight_chart_last_30_days">Last 30 days</string>
+    <string name="month_short_jan">Jan</string>
+    <string name="month_short_feb">Feb</string>
+    <string name="month_short_mar">Mar</string>
+    <string name="month_short_apr">Apr</string>
+    <string name="month_short_may">May</string>
+    <string name="month_short_jun">Jun</string>
+    <string name="month_short_jul">Jul</string>
+    <string name="month_short_aug">Aug</string>
+    <string name="month_short_sep">Sep</string>
+    <string name="month_short_oct">Oct</string>
+    <string name="month_short_nov">Nov</string>
+    <string name="month_short_dec">Dec</string>
 </resources>

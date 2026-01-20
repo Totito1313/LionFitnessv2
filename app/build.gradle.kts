@@ -128,6 +128,10 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     implementation(libs.coil.compose)
 
+    // Zxing (QR Code)
+    implementation("com.google.zxing:core:3.5.2")
+    implementation(libs.play.services.code.scanner)
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

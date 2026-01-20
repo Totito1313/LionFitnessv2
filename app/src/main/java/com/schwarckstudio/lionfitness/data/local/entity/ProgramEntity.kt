@@ -18,6 +18,7 @@ data class ProgramEntity(
     val isActive: Boolean,
     val isAiCreated: Boolean,
     val isSynced: Boolean,
+    val isImported: Boolean = false, // Added for Import feature
     val userNotes: String,
     val description: String?,
     val aiAnalysis: String,

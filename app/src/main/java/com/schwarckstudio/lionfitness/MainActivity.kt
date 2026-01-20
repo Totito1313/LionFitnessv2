@@ -123,11 +123,23 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         android.util.Log.d("DEBUG_AUTH", "MainActivity onNewIntent. Intent data: ${intent?.data}")
         setIntent(intent) // Important: Update the intent for any future calls to getIntent()
-        try {
-            supabaseClient.handleDeeplinks(intent)
-            android.util.Log.d("DEBUG_AUTH", "Supabase handleDeeplinks called successfully")
-        } catch (e: Exception) {
-            android.util.Log.e("DEBUG_AUTH", "Error handling deeplink in onNewIntent", e)
+        
+        val data = intent.data
+        if (data != null && data.scheme == "lionfitness" && data.host == "share") {
+             // Handle Share Deep Link
+             val uuid = data.lastPathSegment
+             android.util.Log.d("DEBUG_SHARE", "Share Deep Link detected. UUID: $uuid")
+             // We need to navigate to the Import Dialog. 
+             // Since navigation is handled in Compose, we might need a way to signal this to the UI.
+             // We can use the ViewModel or a SharedFlow.
+             viewModel.handleShareDeepLink(uuid)
+        } else {
+            try {
+                supabaseClient.handleDeeplinks(intent)
+                android.util.Log.d("DEBUG_AUTH", "Supabase handleDeeplinks called successfully")
+            } catch (e: Exception) {
+                android.util.Log.e("DEBUG_AUTH", "Error handling deeplink in onNewIntent", e)
+            }
         }
     }
 }

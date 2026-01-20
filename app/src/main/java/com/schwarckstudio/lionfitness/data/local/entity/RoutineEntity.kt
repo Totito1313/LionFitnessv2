@@ -16,6 +16,7 @@ data class RoutineEntity(
     // val exerciseIds: List<String>, -> Removed (Use RoutineExerciseCrossRef)
     val isAiCreated: Boolean,
     val isSynced: Boolean,
+    val isImported: Boolean = false, // Added for Import feature
     val executionCount: Int,
     val userNotes: String,
     val description: String?,

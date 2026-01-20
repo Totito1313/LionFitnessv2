@@ -35,7 +35,18 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="com.schwarckstudio.lionfitness" android:host="login-callback" />
             </intent-filter>
+
+            <!-- Share Content Deep Link -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lionfitness" android:host="share" />
+            </intent-filter>
         </activity>
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui"/>
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />

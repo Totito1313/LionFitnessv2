@@ -1,6 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.components.body
 
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

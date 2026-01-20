@@ -12,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
@@ -30,6 +33,41 @@ fun RoutineDetailScreen(
     val navigator = LocalNavigator.current
     val uiState by viewModel.uiState.collectAsState()
     
+    val shareState by viewModel.shareState.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    // Handle Share State with Toast for errors
+    LaunchedEffect(shareState) {
+        when (shareState) {
+            is com.schwarckstudio.lionfitness.data.model.Resource.Error -> {
+                val errorMessage = (shareState as com.schwarckstudio.lionfitness.data.model.Resource.Error).message
+                android.widget.Toast.makeText(context, "Error: $errorMessage", android.widget.Toast.LENGTH_LONG).show()
+                viewModel.clearShareState()
+            }
+            else -> { /* Handled below in UI */ }
+        }
+    }
+
+    // QR Dialog - shown when shareState is Success
+    if (shareState is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
+        val qrBitmap = (shareState as com.schwarckstudio.lionfitness.data.model.Resource.Success).data
+        com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog(
+            qrBitmap = qrBitmap,
+            onDismiss = { viewModel.clearShareState() }
+        )
+    }
+    
+    // Loading overlay
+    if (shareState is com.schwarckstudio.lionfitness.data.model.Resource.Loading) {
+        Box(
+             modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha=0.3f)).zIndex(10f),
+             contentAlignment = Alignment.Center
+        ) {
+             CircularProgressIndicator(color = LionTheme.colors.Primary)
+        }
+    }
+
+
     // Configure TopBar
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
@@ -40,12 +78,12 @@ fun RoutineDetailScreen(
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
                 text = stringResource(R.string.common_delete),
                 onClick = { /* TODO: Implement Delete */ },
-                icon = SamsungIcons.DeleteOutline, // Previously DeleteOutline but using SamsungIcons
+                icon = SamsungIcons.DeleteOutline,
                 color = LionTheme.colors.Error
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
                 text = stringResource(R.string.common_share),
-                onClick = { /* TODO: Implement Share */ },
+                onClick = { viewModel.shareRoutine(routineId) },
                 icon = SamsungIcons.ShareOutline
             ),
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
@@ -190,6 +228,38 @@ fun RoutineDetailScreen(
                                                 color = LionTheme.colors.TextSecondary,
                                                 modifier = Modifier.padding(16.dp)
                                             )
+                                        }
+
+                                        // Used In Section
+                                        if (uiState.usedIn.isNotEmpty()) {
+                                            Spacer(modifier = Modifier.height(16.dp))
+                                            DetailSectionHeader(title = "Usado En (Rutinas Semanales)")
+                                            
+                                            uiState.usedIn.forEach { parent ->
+                                                Card(
+                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                                    colors = CardDefaults.cardColors(containerColor = LionTheme.colors.SurfaceVariant),
+                                                    shape = RoundedCornerShape(12.dp)
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier.padding(16.dp),
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = SamsungIcons.Calendar, // Or appropriate icon
+                                                            contentDescription = null,
+                                                            tint = LionTheme.colors.Primary,
+                                                            modifier = Modifier.size(24.dp)
+                                                        )
+                                                        Spacer(modifier = Modifier.width(12.dp))
+                                                        Text(
+                                                            text = parent.name,
+                                                            style = LionTypography.bodyLarge,
+                                                            color = LionTheme.colors.TextPrimary
+                                                        )
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                     1 -> {

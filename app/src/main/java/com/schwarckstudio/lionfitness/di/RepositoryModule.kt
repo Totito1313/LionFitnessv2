@@ -33,5 +33,11 @@ abstract class RepositoryModule {
     abstract fun bindRoutinesRepository(
         routinesRepositoryImpl: com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
     ): com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSharedContentRepository(
+        sharedContentRepositoryImpl: com.schwarckstudio.lionfitness.data.repository.SharedContentRepositoryImpl
+    ): com.schwarckstudio.lionfitness.data.repository.SharedContentRepository
 }
 

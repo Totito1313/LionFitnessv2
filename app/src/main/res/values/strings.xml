@@ -4,6 +4,7 @@
     
     <!-- ========== COMUNES ========== -->
     <string name="common_save">Guardar</string>
+    <string name="common_accept">Aceptar</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_delete">Eliminar</string>
     <string name="common_edit">Editar</string>
@@ -195,6 +196,7 @@
     <string name="create_weekly_routine_rest">Descanso</string>
     <string name="create_weekly_routine_block">Bloque %d</string>
     <string name="create_weekly_routine_select_routine">Seleccionar Rutina</string>
+    <string name="edit_weekly_routine_title">Editar Rutina Semanal</string>
     
     <!-- ========== CREAR PROGRAMA ========== -->
     <string name="create_program_title">Crear Programa</string>
@@ -437,6 +439,11 @@
     <string name="error_routine_not_found">Rutina no encontrada</string>
     <string name="error_weekly_routine_not_found">Rutina semanal no encontrada</string>
     
+    <string name="program_activate_title">¿Iniciar Programa?</string>
+    <string name="program_activate_message">Al iniciar este programa, se pausará cualquier otro programa activo.</string>
+    <string name="program_stop_title">¿Detener Programa?</string>
+    <string name="program_stop_message_warning">El historial se guardará, pero no podrás reanudar el progreso desde este punto exacto si lo detienes ahora.</string>
+    
 
     <string name="active_workout_ongoing_title">Entrenando</string>
     <string name="workouts_empty_title">Sin entrenamientos</string>
@@ -544,4 +551,51 @@
     <string name="measurement_body_weight">Peso Corporal</string>
     <string name="measurement_waist_circumference">Perímetro Cintura</string>
     <string name="measurement_chest_circumference">Perímetro Pecho</string>
+
+    <!-- ========== HOME SCREEN COMPONENTS ========== -->
+    <string name="heatmap_title">Frecuencia y Esfuerzo</string>
+    <string name="heatmap_level_toast">Nivel %1$d el %2$s</string>
+    <string name="heatmap_day_mon">Lun</string>
+    <string name="heatmap_day_tue">Mar</string>
+    <string name="heatmap_day_wed">Mié</string>
+    <string name="heatmap_day_thu">Jue</string>
+    <string name="heatmap_day_fri">Vie</string>
+    <string name="heatmap_day_sat">Sáb</string>
+    <string name="heatmap_day_sun">Dom</string>
+
+    <string name="weekly_routine_card_title">Rutina Semanal</string>
+    <string name="weekly_routine_today_prefix">HOY TOCA</string>
+    <string name="weekly_routine_week_prefix">SEMANA</string>
+    <string name="weekly_routine_completed_suffix">completados</string>
+
+    <string name="history_card_min_unit">min</string>
+    <string name="history_card_kcal_unit">kcal</string>
+    <string name="content_desc_trophy">Trofeo</string>
+    <string name="content_desc_more_options">Más opciones</string>
+    <string name="measurement_add_title">Agregar medida</string>
+    <string name="measurement_history_title">Historial Reciente</string>
+    <string name="measurement_history_view_all">Ver todo</string>
+    <string name="weight_chart_title">Peso Corporal</string>
+    <string name="unit_kg">kg</string>
+    <string name="weight_chart_last_30_days">Últimos 30 días</string>
+    <string name="month_short_jan">Ene</string>
+    <string name="month_short_feb">Feb</string>
+    <string name="month_short_mar">Mar</string>
+    <string name="month_short_apr">Abr</string>
+    <string name="month_short_may">May</string>
+    <string name="month_short_jun">Jun</string>
+    <string name="month_short_jul">Jul</string>
+    <string name="month_short_aug">Ago</string>
+    <string name="month_short_sep">Sep</string>
+    <string name="month_short_oct">Oct</string>
+    <string name="month_short_nov">Nov</string>
+    <string name="month_short_dec">Dic</string>
+
+    <!-- Sharing & Importing -->
+    <string name="share_qr_title">Escanear para Importar</string>
+    <string name="share_qr_subtitle">Usa otro dispositivo para importar este contenido</string>
+    <string name="share_generating">Generando código QR...</string>
+    <string name="import_dialog_title">Importar Contenido</string>
+    <string name="import_dialog_confirm">Importar</string>
+    <string name="import_dialog_shared_by">Compartido por</string>
 </resources>

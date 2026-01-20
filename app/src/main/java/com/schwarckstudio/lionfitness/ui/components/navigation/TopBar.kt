@@ -184,7 +184,9 @@ fun TopBar(
         }
         TopBarVariant.Home, TopBarVariant.Standard -> {
              // En Home/Standard, mostramos Menú si hay items de menú
-             if (uiState.hasMenu || uiState.onMenuClick != null) {
+             // FIX: Only show Left Menu Trigger if onMenuClick is explicitly provided.
+             // Presence of menuItems alone should NOT trigger the left button (it triggers the Right Overflow).
+             if (uiState.onMenuClick != null) {
                  val onMenuAction = {
                      if (state.menuItems.isNotEmpty()) showMenu = true // Abre dropdown local
                      else uiState.onMenuClick?.invoke() // O ejecuta acción externa
@@ -276,6 +278,26 @@ fun TopBar(
                              }
                         },
                         iconKey = uiState.rightIcon ?: uiState.rightIconVector ?: "standard_more"
+                    )
+                )
+            }
+
+            // 4. Overflow Menu (Rightmost)
+            // Ensure we add a 'More' button if there are menu items to show
+            if (state.menuItems.isNotEmpty()) {
+                actions.add(
+                    RightActionItem(
+                        type = ActionType.Other,
+                        onClick = { showMenu = true },
+                        icon = { 
+                            Icon(
+                                imageVector = SamsungIcons.More, 
+                                contentDescription = stringResource(R.string.content_desc_more), 
+                                modifier = Modifier.size(24.dp), 
+                                tint = LionTheme.colors.TextPrimary
+                            ) 
+                        },
+                        iconKey = "standard_more"
                     )
                 )
             }
@@ -475,7 +497,8 @@ fun TopBar(
             AnimatedVisibility(
                 visible = showMenu,
                 enter = fadeIn(),
-                exit = fadeOut()
+                exit = fadeOut(),
+                modifier = Modifier.zIndex(100f)
             ) {
                 Box(
                     modifier = Modifier
@@ -504,6 +527,7 @@ fun TopBar(
                        ),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
+                    .zIndex(101f)
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(end = 16.dp)
                     .offset(y = (6).dp)
@@ -512,7 +536,7 @@ fun TopBar(
                     shape = RoundedCornerShape(26.dp),
                     color = LionTheme.colors.SurfaceVariant,
                     shadowElevation = 8.dp,
-                    modifier = Modifier.width(120.dp)
+                    modifier = Modifier.width(160.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(vertical = 8.dp)

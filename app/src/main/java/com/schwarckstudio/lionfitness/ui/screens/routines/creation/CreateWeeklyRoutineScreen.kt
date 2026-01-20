@@ -32,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 
 @Composable
 fun CreateWeeklyRoutineScreen(
+    weeklyRoutineId: String? = null,
+    isEditMode: Boolean = false,
     viewModel: CreateWeeklyRoutineViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -46,16 +48,28 @@ fun CreateWeeklyRoutineScreen(
     val pendingDaySelection by viewModel.pendingDaySelection.collectAsState()
     
     // Title must be resolved here (Composable context)
-    val screenTitle = stringResource(R.string.create_weekly_routine_title)
+    val screenTitle = if (isEditMode) 
+        stringResource(R.string.edit_weekly_routine_title) 
+    else 
+        stringResource(R.string.create_weekly_routine_title)
+
+    // Load data if editing
+    LaunchedEffect(weeklyRoutineId) {
+        if (isEditMode && weeklyRoutineId != null) {
+            viewModel.loadWeeklyRoutine(weeklyRoutineId)
+        }
+    }
 
     // Setup TopBar
-    LaunchedEffect(Unit) {
+    LaunchedEffect(Unit, isEditMode) {
         topBarState.update(
             variant = TopBarVariant.CreateRoutine,
             title = screenTitle,
             onBackClick = { navigator.back() },
             onActionClick = { 
                 viewModel.saveRoutine(
+                    isEditMode = isEditMode,
+                    existingId = weeklyRoutineId,
                     onSuccess = { navigator.back() }
                 )
             },

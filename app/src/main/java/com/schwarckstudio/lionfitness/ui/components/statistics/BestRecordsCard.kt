@@ -76,7 +76,7 @@ fun BestRecordsCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.EmojiEvents,
-                        contentDescription = "Trophy",
+                        contentDescription = stringResource(R.string.content_desc_trophy),
                         tint = Color(0xFFFFC107),
                         modifier = Modifier.size(20.dp)
                     )

@@ -12,6 +12,10 @@ import com.schwarckstudio.lionfitness.ui.components.routines.Routine
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineData
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineWorkout
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,12 +34,17 @@ class RoutinesViewModel @Inject constructor(
     val uiState: StateFlow<RoutinesUiState> = combine(
         routinesRepository.getAllIndividualRoutines(),
         routinesRepository.getAllWeeklyRoutines(),
-        routinesRepository.getAllPrograms()
-    ) { routines, weeklyRoutines, programs ->
+        routinesRepository.getAllPrograms(),
+        routinesRepository.getAllProgramWeeklyRoutineCrossRefs(),
+        routinesRepository.getAllWeeklyRoutineCrossRefs()
+    ) { routines, weeklyRoutines, programs, programCrossRefs, weeklyCrossRefs ->
         RoutinesUiState(
             routines = routines.map { it.toUiModel() },
-            weeklyRoutines = weeklyRoutines.map { it.toUiModel() },
-            programs = programs.map { it.toUiModel() }
+            weeklyRoutines = weeklyRoutines.map { it.toUiModel(weeklyCrossRefs) },
+            programs = programs.map { programData -> 
+                val currentProgramCrossRefs = programCrossRefs.filter { it.programId == programData.program.id }
+                programData.toUiModel(currentProgramCrossRefs)
+            }
         )
     }.stateIn(
         scope = viewModelScope,
@@ -63,7 +72,8 @@ class RoutinesViewModel @Inject constructor(
             estimatedMinutes = (routine.suggestedDuration / 60000).toInt(), // assuming ms
             accentColor = accentColor,
             isActive = false, // Logic for active state could be checking execution status
-            muscleFocus = calculateMuscleFocus(exercises)
+            muscleFocus = calculateMuscleFocus(exercises),
+            isImported = routine.isImported
         )
     }
 
@@ -79,16 +89,50 @@ class RoutinesViewModel @Inject constructor(
         return counts.mapValues { it.value / total }
     }
 
-    private fun WeeklyRoutineWithRoutines.toUiModel(): WeeklyRoutineData {
-        // Map actual routines associated with the weekly routine
-        val workoutsList = routines.mapIndexed { index, routine ->
+    private fun WeeklyRoutineWithRoutines.toUiModel(allCrossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef>): WeeklyRoutineData {
+        // Helper to convert day string to int order
+        fun dayOrder(day: String): Int {
+            return when(day.uppercase()) {
+                "LUNES", "LUN", "L" -> 1
+                "MARTES", "MAR", "M" -> 2
+                "MIÉRCOLES", "MIERCOLES", "MIE", "MIÉ", "X", "MX" -> 3
+                "JUEVES", "JUE", "J" -> 4
+                "VIERNES", "VIE", "V" -> 5
+                "SÁBADO", "SABADO", "SAB", "S" -> 6
+                "DOMINGO", "DOM", "D" -> 7
+                else -> 8 // Unknown
+            }
+        }
+
+        // Filter cross refs for this weekly routine
+        val myCrossRefs = allCrossRefs.filter { it.weeklyRoutineId == weeklyRoutine.id }
+            .sortedWith(compareBy({ dayOrder(it.dayOfWeek) }, { it.orderInDay }))
+
+        // Map workouts respecting the schedule order
+        val workoutsList = myCrossRefs.map { ref ->
+            val routine = routines.find { it.id == ref.routineId }
+            // Day Mapping
+            val letter = when(dayOrder(ref.dayOfWeek)) {
+                 1 -> "L"
+                 2 -> "M"
+                 3 -> "X"
+                 4 -> "J"
+                 5 -> "V"
+                 6 -> "S"
+                 7 -> "D"
+                 else -> ref.dayOfWeek.take(1).uppercase()
+            }
+            
             WeeklyRoutineWorkout(
-                id = routine.id,
-                letter = "D${index + 1}", // Simple day letter/code
-                title = routine.name,
-                subtitle = routine.description?.takeIf { it.isNotBlank() } ?: "${routine.suggestedDuration / 60000} min"
+                id = routine?.id ?: "unknown",
+                letter = letter, 
+                title = routine?.name ?: "Rutina desconocida",
+                subtitle = routine?.description?.takeIf { it.isNotBlank() } ?: "${(routine?.suggestedDuration ?: 0) / 60000} min"
             )
         }
+
+        
+        val distinctDays = myCrossRefs.map { it.dayOfWeek }.distinct().size
 
         return WeeklyRoutineData(
             id = weeklyRoutine.id,
@@ -96,50 +140,120 @@ class RoutinesViewModel @Inject constructor(
             tag = if(weeklyRoutine.isActive) "EN USO" else "Inactivo",
             isActive = weeklyRoutine.isActive,
             workouts = workoutsList,
-            daysPerWeek = if (workoutsList.isNotEmpty()) workoutsList.size else 0,
-            totalWorkouts = if (workoutsList.isNotEmpty()) workoutsList.size else 0,
+            daysPerWeek = distinctDays,
+            totalWorkouts = workoutsList.size,
             difficulty = weeklyRoutine.difficulty.value.toFloat() + 0.5f,
-            quality = weeklyRoutine.compositionQuality
+            quality = weeklyRoutine.compositionQuality,
+            isImported = weeklyRoutine.isImported
         )
     }
 
-    private fun ProgramWithWeeklyRoutines.toUiModel(): ProgramCardData {
+    private fun ProgramWithWeeklyRoutines.toUiModel(crossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef>): ProgramCardData {
         
-        // Random color based on ID hash to vary UI
-        val color = when (program.id.hashCode() % 3) {
-            0 -> Color(0xFF6366F1)
-            1 -> Color(0xFF10B981)
-            else -> Color(0xFFEC4899)
-        }
-        
-        // Calculate progress roughly
-        val totalDurationMillis = program.endDate - program.startDate
-        val elapsedMillis = System.currentTimeMillis() - program.startDate
-        val calculatedProgress = if (program.isActive && totalDurationMillis > 0) {
-            (elapsedMillis.toFloat() / totalDurationMillis).coerceIn(0f, 1f)
-        } else {
-            0f
+        // Organize Phases
+        // 1. Group by phaseName or phaseNumber if names are weak
+        val phasesMap = crossRefs.groupBy { it.phaseNumber }
+            .toSortedMap()
+
+        val phasesList = phasesMap.map { (phaseNum, refs) ->
+            val phaseName = refs.firstOrNull()?.phaseName?.takeIf { it.isNotBlank() } ?: "Fase $phaseNum"
+            
+            // Build routines list with "xN" logic
+            // Sort by week number to ensure order
+            val sortedRefs = refs.sortedBy { it.weekNumber }
+            
+            // We need to map WeeklyRoutineId to Name. 
+            // The refs don't have the NAME of the weekly routine, only ID.
+            // But 'weeklyRoutines' (from ProgramWithWeeklyRoutines) has the Entity with names.
+            val routinesSummary = mutableListOf<com.schwarckstudio.lionfitness.ui.components.routines.PhaseRoutineSummary>()
+            
+            // Group consecutive identical routines
+            // Since we iterate sorted weeks, we can check if next one is same ID
+            if (sortedRefs.isNotEmpty()) {
+                var currentId = sortedRefs[0].weeklyRoutineId
+                var count = 0
+                
+                sortedRefs.forEach { ref ->
+                    if (ref.weeklyRoutineId == currentId) {
+                        count++
+                    } else {
+                        // Push previous
+                        val routineName = weeklyRoutines.find { it.id == currentId }?.name ?: "Rutina Semanal"
+                        routinesSummary.add(
+                            com.schwarckstudio.lionfitness.ui.components.routines.PhaseRoutineSummary(
+                                name = routineName,
+                                repeatCount = count
+                            )
+                        )
+                        currentId = ref.weeklyRoutineId
+                        count = 1
+                    }
+                }
+                // Push last
+                val routineName = weeklyRoutines.find { it.id == currentId }?.name ?: "Rutina Semanal"
+                routinesSummary.add(
+                    com.schwarckstudio.lionfitness.ui.components.routines.PhaseRoutineSummary(
+                        name = routineName,
+                        repeatCount = count
+                    )
+                )
+            }
+            
+            com.schwarckstudio.lionfitness.ui.components.routines.ProgramPhaseSummary(
+                id = "phase_$phaseNum",
+                name = phaseName,
+                routines = routinesSummary
+            )
         }
 
         return ProgramCardData(
             id = program.id,
             name = program.name,
-            description = program.description ?: "",
-            weeksDuration = (totalDurationMillis / (7L * 24 * 60 * 60 * 1000)).toInt().coerceAtLeast(1),
-            daysPerWeek = if (weeklyRoutines.isNotEmpty()) weeklyRoutines.size else 4,
+            weeksDuration = crossRefs.maxOfOrNull { it.weekNumber } ?: 0,
+            daysPerWeek = 0, // This is hard to calc generally without inspecting every routine detail, defaulting to 0 or average? Or we can sum total workouts / weeks.
+                             // Actually we can get max days from weekly routines.
             level = program.difficulty.label,
-            accentColor = color,
-            progress = calculatedProgress,
             isActive = program.isActive,
-            caloriesBurned = ((program.executionCount * 300) / 7).coerceAtLeast(0)
+            phases = phasesList,
+            difficulty = program.difficulty.value.toFloat() + 0.5f, // arbitrary for visuals
+            isImported = program.isImported
         )
     }
-    fun onToggleActiveWeeklyRoutine(id: String, isActive: Boolean) {
+    private val _userMessage = MutableSharedFlow<String>()
+    val userMessage = _userMessage.asSharedFlow()
+
+    fun onActivateProgram(programId: String) {
         viewModelScope.launch {
+            routinesRepository.activateProgram(programId)
+        }
+    }
+
+    fun onStopProgram(programId: String, reason: String? = null, endWeek: Int? = null, endDay: Int? = null) {
+        viewModelScope.launch {
+            routinesRepository.stopProgram(programId, reason, endWeek, endDay)
+        }
+    }
+
+    fun onToggleActiveWeeklyRoutine(id: String, isActive: Boolean, reason: String? = null) {
+        viewModelScope.launch {
+            if (!isActive) {
+                // Check if this routine is part of an active program
+                val programs = routinesRepository.getAllPrograms().firstOrNull() ?: emptyList()
+                val activeProgram = programs.find { it.program.isActive }
+                
+                if (activeProgram != null) {
+                    val crossRefs = routinesRepository.getProgramWeeklyRoutineCrossRefs(activeProgram.program.id).firstOrNull() ?: emptyList()
+                    if (crossRefs.any { it.weeklyRoutineId == id }) {
+                        _userMessage.emit("No se puede desactivar una rutina gestionada por un programa activo.")
+                        return@launch
+                    }
+                }
+            }
+            
             if (isActive) {
                 routinesRepository.setWeeklyRoutineActive(id)
             } else {
-                routinesRepository.setWeeklyRoutineInactive(id)
+                routinesRepository.setWeeklyRoutineInactive(id, reason)
             }
         }
     }
@@ -155,6 +269,80 @@ class RoutinesViewModel @Inject constructor(
             routinesRepository.deleteRoutine(id)
         }
     }
+
+    fun onDeleteProgram(id: String) {
+        viewModelScope.launch {
+            routinesRepository.deleteProgram(id)
+        }
+    }
+    fun onScanResult(url: String) {
+        // Expected format: lionfitness://share/<uuid>
+        val prefix = "lionfitness://share/"
+        if (url.startsWith(prefix)) {
+            val uuid = url.removePrefix(prefix)
+            viewModelScope.launch {
+               _shareImportEvent.emit(uuid)
+            }
+        } else {
+            viewModelScope.launch {
+                _userMessage.emit("Código QR no válido para LionFitness")
+            }
+        }
+    }
+
+    private val _shareImportEvent = MutableSharedFlow<String>()
+    val shareImportEvent = _shareImportEvent.asSharedFlow()
+
+    private val _deletionWarningEvent = MutableSharedFlow<DeletionWarning>()
+    val deletionWarningEvent = _deletionWarningEvent.asSharedFlow()
+
+    fun onTryDeleteRoutine(routineId: String, routineName: String) {
+        viewModelScope.launch {
+            val parents = routinesRepository.getWeeklyRoutinesUsingRoutine(routineId)
+            if (parents.isNotEmpty()) {
+                _deletionWarningEvent.emit(
+                    DeletionWarning(
+                        itemId = routineId,
+                        itemName = routineName,
+                        itemType = DeletionItemType.INDIVIDUAL_ROUTINE,
+                        usedIn = parents.map { it.name }
+                    )
+                )
+            } else {
+                onDeleteRoutine(routineId)
+            }
+        }
+    }
+
+    fun onTryDeleteWeeklyRoutine(weeklyRoutineId: String, routineName: String) {
+        viewModelScope.launch {
+            val parents = routinesRepository.getProgramsUsingWeeklyRoutine(weeklyRoutineId)
+            if (parents.isNotEmpty()) {
+                _deletionWarningEvent.emit(
+                    DeletionWarning(
+                        itemId = weeklyRoutineId,
+                        itemName = routineName,
+                        itemType = DeletionItemType.WEEKLY_ROUTINE,
+                        usedIn = parents.map { it.name }
+                    )
+                )
+            } else {
+                onDeleteWeeklyRoutine(weeklyRoutineId)
+            }
+        }
+    }
+}
+
+data class DeletionWarning(
+    val itemId: String,
+    val itemName: String,
+    val itemType: DeletionItemType,
+    val usedIn: List<String>
+)
+
+enum class DeletionItemType {
+    INDIVIDUAL_ROUTINE,
+    WEEKLY_ROUTINE
 }
 
 data class RoutinesUiState(

@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.res.stringResource
+import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun WeightChartCard(
@@ -64,7 +66,7 @@ fun WeightChartCard(
             ) {
                 Column {
                     Text(
-                        text = "Peso Corporal",
+                        text = stringResource(R.string.weight_chart_title),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = LionTheme.colors.TextPrimary
                     )
@@ -80,7 +82,7 @@ fun WeightChartCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "kg",
+                            text = stringResource(R.string.unit_kg),
                             style = MaterialTheme.typography.bodyMedium,
                             color = LionTheme.colors.TextSecondary,
                             modifier = Modifier.padding(bottom = 6.dp)
@@ -88,13 +90,15 @@ fun WeightChartCard(
                     }
                 }
 
-                // Change Badge
+                // Change Badge (kept as is, assumes weightChange passed in is localized or number)
+
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(100.dp))
                         .background(if (isWeightDown) LionTheme.colors.AccentGreen.copy(alpha = 0.1f) else LionTheme.colors.AccentRed.copy(alpha = 0.1f))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
+                    // ... icon ...
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (isWeightDown) {
                             Icon(
@@ -115,7 +119,7 @@ fun WeightChartCard(
             }
 
             Text(
-                text = "Últimos 30 días",
+                text = stringResource(R.string.weight_chart_last_30_days),
                 style = MaterialTheme.typography.labelSmall,
                 color = LionTheme.colors.TextSecondary,
                 modifier = Modifier.align(Alignment.End)
@@ -138,7 +142,12 @@ fun WeightChartCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                val dates = listOf("1 Ene", "8 Ene", "15 Ene", "22 Ene", "29 Ene", "5 Feb")
+                // Localized Mock Dates
+                val jan = stringResource(R.string.month_short_jan)
+                val feb = stringResource(R.string.month_short_feb)
+                val dates = listOf(
+                    "1 $jan", "8 $jan", "15 $jan", "22 $jan", "29 $jan", "5 $feb"
+                )
                 dates.forEach { date ->
                     Text(
                         text = date,
