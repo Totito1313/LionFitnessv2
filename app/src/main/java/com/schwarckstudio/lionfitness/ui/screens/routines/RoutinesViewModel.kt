@@ -248,7 +248,13 @@ class RoutinesViewModel @Inject constructor(
             isActive = program.isActive,
             phases = phasesList,
             difficulty = (program.difficulty.value + 1).toFloat(), // BEGINNER=1, INTERMEDIATE=2, ADVANCED=3
-            isImported = program.isImported
+            isImported = program.isImported,
+            currentWeek = if (program.isActive && program.startDate != null) {
+                val diff = System.currentTimeMillis() - program.startDate
+                val weeks = (diff / (7L * 24 * 60 * 60 * 1000)) + 1
+                weeks.toInt().coerceIn(1, (crossRefs.maxOfOrNull { it.weekNumber } ?: 1))
+            } else 0,
+            focus = crossRefs.mapNotNull { it.phaseFocus }.distinct().joinToString(" • ")
         )
     }
     private val _userMessage = MutableSharedFlow<String>()

@@ -45,7 +45,9 @@ data class ProgramCardData(
     val weeksDuration: Int,
     val daysPerWeek: Int,
     val difficulty: Float,
-    val isImported: Boolean = false
+    val isImported: Boolean = false,
+    val currentWeek: Int = 0, // New field for progress
+    val focus: String = "" // New field for program focus (e.g. from phases)
 )
 
 data class ProgramPhaseSummary(
@@ -242,6 +244,33 @@ fun ProgramCard(
                 }
             }
 
+            // --- PROGRESS BAR (Active Only) ---
+            if (data.isActive && data.weeksDuration > 0) {
+                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                     Row(
+                         modifier = Modifier.fillMaxWidth(),
+                         horizontalArrangement = Arrangement.SpaceBetween
+                     ) {
+                         Text(
+                             text = "Progreso",
+                             style = LionTypography.labelSmall,
+                             color = subTextColor
+                         )
+                         Text(
+                             text = "Semana ${data.currentWeek} de ${data.weeksDuration}",
+                             style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                             color = contentColor
+                         )
+                     }
+                     LinearProgressIndicator(
+                         progress = { (data.currentWeek.toFloat() / data.weeksDuration).coerceIn(0f, 1f) },
+                         modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                         color = LionTheme.colors.OnPrimary,
+                         trackColor = LionTheme.colors.OnPrimary.copy(alpha = 0.3f),
+                     )
+                 }
+            }
+
             // --- FOOTER ---
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -249,44 +278,83 @@ fun ProgramCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Stats
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Duration
+                    // Primary Stats
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
-                        Icon(
-                            imageVector = SamsungIcons.Calendar,
-                            contentDescription = null,
-                            tint = subTextColor,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = "${data.weeksDuration} Semanas",
-                            style = LionTypography.bodyMedium,
-                            color = subTextColor
-                        )
+                        // Duration
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        ) {
+                            Icon(
+                                imageVector = SamsungIcons.Calendar,
+                                contentDescription = null,
+                                tint = subTextColor,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "${data.weeksDuration} Semanas",
+                                style = LionTypography.bodyMedium,
+                                color = subTextColor
+                            )
+                        }
+
+                        // Days/Week
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        ) {
+                            Icon(
+                                imageVector = SamsungIcons.Bolt,
+                                contentDescription = null,
+                                tint = subTextColor,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "${data.daysPerWeek} d/sem",
+                                style = LionTypography.bodyMedium,
+                                color = subTextColor
+                            )
+                        }
                     }
 
-                    // Days/Week
+                    // Secondary Stats (Details)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = SamsungIcons.Bolt,
-                            contentDescription = null,
-                            tint = subTextColor,
-                            modifier = Modifier.size(16.dp)
-                        )
-                         Text(
-                            text = "${data.daysPerWeek} d/sem",
-                            style = LionTypography.bodyMedium,
+                        // Phases
+                        Text(
+                            text = "${data.phases.size} Fases",
+                            style = LionTypography.labelSmall,
                             color = subTextColor
                         )
+
+                        Box(modifier = Modifier.size(3.dp).background(subTextColor, CircleShape))
+
+                        // Level
+                        Text(
+                            text = data.level,
+                            style = LionTypography.labelSmall,
+                            color = subTextColor
+                        )
+
+                        if (data.focus.isNotBlank()) {
+                            Box(modifier = Modifier.size(3.dp).background(subTextColor, CircleShape))
+                            Text(
+                                text = data.focus,
+                                style = LionTypography.labelSmall,
+                                color = subTextColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 100.dp)
+                            )
+                        }
                     }
                 }
 
@@ -336,31 +404,6 @@ fun ProgramCard(
                             Text(
                                 text = "Iniciar",
                                 style = LionTypography.labelMedium
-                            )
-                        }
-                    }
-
-                    // Details
-                    Surface(
-                        onClick = onDetailsClick,
-                        color = if(data.isActive) LionTheme.colors.OnPrimary else LionTheme.colors.SurfaceVariant,
-                        contentColor = if(data.isActive) LionTheme.colors.Primary else LionTheme.colors.TextPrimary,
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier.height(36.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = Spacing.md)
-                        ) {
-                            Text(
-                                text = "Detalles",
-                                style = LionTypography.labelMedium
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.xs))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }

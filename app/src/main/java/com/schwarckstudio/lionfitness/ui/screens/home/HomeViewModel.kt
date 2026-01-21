@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 import androidx.compose.ui.graphics.Color
 
@@ -44,7 +46,9 @@ class HomeViewModel @Inject constructor(
         // Logic: Program takes precedence
         if (activeProgram != null) {
             // Determine CURRENT WEEK index
-            val startDate = LocalDate.ofEpochDay(activeProgram.program.startDate)
+            val startDate = Instant.ofEpochMilli(activeProgram.program.startDate)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
             val today = LocalDate.now()
             val daysDiff = ChronoUnit.DAYS.between(startDate, today)
             val currentWeekIndex = (daysDiff / 7).toInt().coerceAtLeast(0)
@@ -155,7 +159,9 @@ class HomeViewModel @Inject constructor(
                     // If LastPerformed >= StartOfThisDay
                     val lastPerf = routine.lastPerformed
                     if (lastPerf != null) {
-                         val lastDate = LocalDate.ofEpochDay(lastPerf)
+                         val lastDate = Instant.ofEpochMilli(lastPerf)
+                             .atZone(ZoneId.systemDefault())
+                             .toLocalDate()
                          // If we executed it TODAY or on the specific date this card represents?
                          // If the card represents "This Week", and today is Wednesday.
                          // Monday's workout (Completed) should have lastPerformed == Monday's Date.

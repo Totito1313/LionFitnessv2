@@ -315,31 +315,6 @@ fun WeeklyRutineCard(
                             )
                         }
                     }
-
-                    // VER DETALLES Button
-                    Surface(
-                        onClick = onDetailsClick,
-                        color =  if(data.isActive) LionTheme.colors.OnPrimary else LionTheme.colors.SurfaceVariant,
-                        contentColor = if(data.isActive) LionTheme.colors.Primary else LionTheme.colors.TextPrimary,
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier.height(36.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = Spacing.md)
-                        ) {
-                            Text(
-                                text = "Ver Detalles",
-                                style = LionTypography.labelMedium
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.xs))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
                 }
             }
         }
