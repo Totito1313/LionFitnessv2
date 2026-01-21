@@ -80,7 +80,11 @@ object ExportMapper {
                 weekNumber = ref.weekNumber,
                 phaseNumber = ref.phaseNumber,
                 phaseName = ref.phaseName,
-                phaseFocus = ref.phaseFocus
+                phaseFocus = ref.phaseFocus,
+                phaseDescription = ref.phaseDescription,
+                phaseCalories = ref.phaseCalories,
+                phaseDietType = ref.phaseDietType,
+                phaseSupplements = ref.phaseSupplements
             )
         }
 

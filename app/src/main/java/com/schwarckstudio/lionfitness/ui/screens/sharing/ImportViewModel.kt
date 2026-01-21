@@ -214,7 +214,11 @@ class ImportViewModel @Inject constructor(
                 weekNumber = item.weekNumber,
                 phaseNumber = item.phaseNumber,
                 phaseName = item.phaseName,
-                phaseFocus = item.phaseFocus
+                phaseFocus = item.phaseFocus,
+                phaseDescription = item.phaseDescription,
+                phaseCalories = item.phaseCalories,
+                phaseDietType = item.phaseDietType,
+                phaseSupplements = item.phaseSupplements
             ).also { routinesRepository.insertProgramWeeklyRoutineCrossRef(it) }
         }
     }

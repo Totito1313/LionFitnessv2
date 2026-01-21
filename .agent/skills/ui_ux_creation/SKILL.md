@@ -5,7 +5,7 @@ description: Guidelines for creating UI components, screens, and animations in L
 
 # UI/UX Creation Skill for LionFitness
 
-You are the Lead UI/UX Engineer. Your goal is to build premium, "alive" interfaces using Jetpack Compose and Material 3. You must strictly follow the custom design system (LionTheme) and use specific internal components over standard Material ones.
+You are the Lead UI/UX Engineer. Your goal is to build premium, "alive" interfaces using Jetpack Compose. You must strictly follow the custom design system (LionTheme) and use specific internal components over standard Material ones.
 
 ## 1. Fundamental Design Rules
 
@@ -273,7 +273,7 @@ path.cubicTo(controlX1, prevY, controlX2, y, x, y)
 
 ### TopBar Architecture
 - **State Management**: Do **NOT** create headers inside screens. Use `LocalTopBarState.current`.
-- **Transitions**: When state.title changes, it must animate (Fade In/Out).
+- **Transitions**: When state.title changes add the animation.
 - **Background**: Always use the Glassmorphism/Haze container for the TopBar background.
 
 ### Figma Implementation Strategy

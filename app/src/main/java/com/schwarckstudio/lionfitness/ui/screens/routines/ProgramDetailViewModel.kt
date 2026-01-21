@@ -11,13 +11,19 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.serialization.json.Json
+import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
 
 data class ProgramPhaseUi(
     val number: Int,
     val name: String,
     val weekRange: String,
     val focus: String,
-    val weeklyRoutines: List<WeeklyRoutineEntity>
+    val weeklyRoutines: List<WeeklyRoutineEntity>,
+    val description: String = "",
+    val calories: Int? = null,
+    val dietType: String? = null,
+    val supplements: List<PhaseSupplement> = emptyList()
 )
 
 data class ProgramDetailUiState(
@@ -130,12 +136,25 @@ class ProgramDetailViewModel @Inject constructor(
                                 List(count) { entity }
                             }
                             
+                            // Parse supplements JSON
+                            val supplementsList = try {
+                                if (!firstRef.phaseSupplements.isNullOrBlank()) {
+                                    Json.decodeFromString<List<PhaseSupplement>>(firstRef.phaseSupplements)
+                                } else emptyList()
+                            } catch (e: Exception) {
+                                emptyList()
+                            }
+
                             ProgramPhaseUi(
                                 number = phaseNum,
                                 name = phaseName,
                                 weekRange = weekRange,
                                 focus = phaseFocus,
-                                weeklyRoutines = phaseWeeklyRoutines
+                                weeklyRoutines = phaseWeeklyRoutines,
+                                description = firstRef.phaseDescription ?: "",
+                                calories = firstRef.phaseCalories,
+                                dietType = firstRef.phaseDietType,
+                                supplements = supplementsList
                             )
                         }
                         

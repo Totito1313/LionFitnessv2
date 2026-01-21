@@ -32,5 +32,9 @@ data class ProgramWeeklyRoutineCrossRef(
     val weekNumber: Int, // 1, 2, 3...
     val phaseNumber: Int = 1, // Phase this week belongs to
     val phaseName: String = "", // Name of the phase
-    val phaseFocus: String = "" // Focus of the phase (e.g., "Hipertrofia")
+    val phaseFocus: String = "", // Focus of the phase (e.g., "Hipertrofia")
+    val phaseDescription: String? = null,
+    val phaseCalories: Int? = null,
+    val phaseDietType: String? = null,
+    val phaseSupplements: String? = null // JSON String List
 )

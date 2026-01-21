@@ -276,7 +276,13 @@ fun ProgramDetailScreen(
                                                     phaseName = phase.name,
                                                     weekRange = phase.weekRange,
                                                     focus = phase.focus,
-                                                    weeklyRoutinesCount = phase.weeklyRoutines.distinctBy { it.id }.size,
+                                                    weeklyRoutinesCount = phase.weeklyRoutines.size,
+                                                    
+                                                    description = phase.description,
+                                                    calories = phase.calories,
+                                                    dietType = phase.dietType,
+                                                    supplements = phase.supplements,
+                                                    
                                                     onClick = {
                                                         // TODO: Navigate to phase detail or expand
                                                     }
@@ -295,7 +301,7 @@ fun ProgramDetailScreen(
                                                 
                                                 // Show weekly routines with repetition count
                                                 groupedRoutines.forEach { (weeklyRoutine, count) ->
-                                                    val countText = if (count > 1) " (x$count semanas)" else ""
+                                                    val countText = if (count > 1) " (x$count)" else ""
                                                     RoutineListItem(
                                                         name = weeklyRoutine.name + countText,
                                                         subtitle = weeklyRoutine.difficulty.label,

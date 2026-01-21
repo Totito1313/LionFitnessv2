@@ -17,21 +17,19 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         UserEntity::class,
         RoutineEntity::class,
         ExerciseEntity::class,
+        RoutineExerciseCrossRef::class,
         WeeklyRoutineEntity::class,
+        WeeklyRoutineRoutineCrossRef::class,
+        WeeklyRoutineExecutionEntity::class,
         ProgramEntity::class,
-        ExerciseStatsEntity::class,
-        // Ghost Data
+        ProgramWeeklyRoutineCrossRef::class,
+        ProgramExecutionEntity::class,
         RoutineGhostDataEntity::class,
         WeeklyRoutineGhostDataEntity::class,
         ProgramGhostDataEntity::class,
-        // Relations (Bridge Tables)
-        RoutineExerciseCrossRef::class,
-        WeeklyRoutineRoutineCrossRef::class,
-        ProgramWeeklyRoutineCrossRef::class,
-        ProgramExecutionEntity::class,
-        WeeklyRoutineExecutionEntity::class
+        ExerciseStatsEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)

@@ -24,5 +24,9 @@ data class ProgramScheduleItemDto(
     val weekNumber: Int,
     val phaseNumber: Int,
     val phaseName: String,
-    val phaseFocus: String
+    val phaseFocus: String,
+    val phaseDescription: String? = null,
+    val phaseCalories: Int? = null,
+    val phaseDietType: String? = null,
+    val phaseSupplements: String? = null
 )

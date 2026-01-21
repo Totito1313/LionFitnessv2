@@ -1290,4 +1290,106 @@ object SamsungIcons {
                 close()
             }
         }.build()
+    val Fire: ImageVector
+        get() = ImageVector.Builder(
+            name = "Fire",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Path 1 (Light Blue)
+            path(
+                fill = SolidColor(Color(0xFF79D0E3)),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(9.34258f, 7.41065f)
+                verticalLineTo(5.71445f)
+                curveTo(9.34258f, 5.11145f, 8.85538f, 4.62305f, 8.25418f, 4.62305f)
+                curveTo(7.65358f, 4.62305f, 7.16638f, 5.11145f, 7.16638f, 5.71445f)
+                verticalLineTo(7.42445f)
+                curveTo(7.25758f, 7.41545f, 7.34998f, 7.41065f, 7.44298f, 7.41065f)
+                horizontalLineTo(9.34258f)
+                close()
+                moveTo(16.8336f, 7.42085f)
+                verticalLineTo(5.71505f)
+                curveTo(16.8336f, 5.11205f, 16.3464f, 4.62305f, 15.7452f, 4.62305f)
+                curveTo(15.1446f, 4.62305f, 14.6574f, 5.11205f, 14.6574f, 5.71505f)
+                verticalLineTo(7.41065f)
+                horizontalLineTo(16.6224f)
+                curveTo(16.6938f, 7.41065f, 16.7634f, 7.41545f, 16.8336f, 7.42085f)
+                close()
+            }
+            // Path 2 (Blue Body)
+            path(
+                fill = SolidColor(Color(0xFF409EFC)),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(19.2498f, 9.97018f)
+                curveTo(19.2498f, 8.62318f, 18.171f, 7.52098f, 16.8006f, 7.41718f)
+                curveTo(16.731f, 7.41178f, 16.6608f, 7.40698f, 16.59f, 7.40698f)
+                horizontalLineTo(14.625f)
+                horizontalLineTo(9.30964f)
+                horizontalLineTo(7.41004f)
+                curveTo(7.31704f, 7.40698f, 7.22464f, 7.41178f, 7.13404f, 7.42078f)
+                curveTo(5.79484f, 7.55398f, 4.75024f, 8.64418f, 4.75024f, 9.97018f)
+                verticalLineTo(12.3204f)
+                horizontalLineTo(4.75384f)
+                curveTo(4.75384f, 12.3444f, 4.75024f, 12.3678f, 4.75024f, 12.3918f)
+                curveTo(4.75024f, 16.2498f, 7.99624f, 19.377f, 12f, 19.377f)
+                curveTo(16.0038f, 19.377f, 19.2498f, 16.2498f, 19.2498f, 12.3918f)
+                curveTo(19.2498f, 12.3678f, 19.2462f, 12.3444f, 19.2462f, 12.3204f)
+                horizontalLineTo(19.2498f)
+                verticalLineTo(9.97018f)
+                close()
+            }
+            // Path 3 (White Detail)
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(13.3315f, 9.76325f)
+                lineTo(9.69125f, 13.3368f)
+                curveTo(9.57785f, 13.4478f, 9.65825f, 13.6374f, 9.81845f, 13.6374f)
+                horizontalLineTo(11.2633f)
+                curveTo(11.3899f, 13.6374f, 11.4769f, 13.7628f, 11.4307f, 13.878f)
+                lineTo(10.3735f, 16.5636f)
+                curveTo(10.3039f, 16.7406f, 10.5301f, 16.8864f, 10.6681f, 16.752f)
+                lineTo(14.3089f, 13.1778f)
+                curveTo(14.4223f, 13.0668f, 14.3419f, 12.8772f, 14.1817f, 12.8772f)
+                horizontalLineTo(12.7363f)
+                curveTo(12.6109f, 12.8772f, 12.5233f, 12.7518f, 12.5689f, 12.6366f)
+                lineTo(13.6261f, 9.95165f)
+                curveTo(13.6771f, 9.82265f, 13.5715f, 9.71045f, 13.4563f, 9.71045f)
+                curveTo(13.4137f, 9.71045f, 13.3693f, 9.72665f, 13.3315f, 9.76325f)
+                close()
+            }
+        }.build()
+
+    val InfoOutline: ImageVector
+        get() = ImageVector.Builder(
+            name = "InfoOutline",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.White),
+                strokeLineWidth = 1.5f
+            ) {
+                 moveTo(12.375f, 3.25f)
+                 curveTo(17.4083f, 3.25f, 21.5f, 7.34284f, 21.5f, 12.375f)
+                 curveTo(21.5f, 17.4072f, 17.4083f, 21.5f, 12.375f, 21.5f)
+                 curveTo(7.34279f, 21.5f, 3.25f, 17.4072f, 3.25f, 12.375f)
+                 curveTo(3.25f, 7.34279f, 7.34279f, 3.25f, 12.375f, 3.25f)
+                 close()
+                 moveTo(12.375f, 7.86816f)
+                 curveTo(12.2372f, 7.86816f, 12.125f, 7.98038f, 12.125f, 8.11816f)
+                 curveTo(12.1251f, 8.25588f, 12.2373f, 8.36816f, 12.375f, 8.36816f)
+                 curveTo(12.5132f, 8.36816f, 12.6249f, 8.25636f, 12.625f, 8.11816f)
+                 curveTo(12.625f, 7.97989f, 12.5133f, 7.86816f, 12.375f, 7.86816f)
+                 close()
+            }
+        }.build()
 }

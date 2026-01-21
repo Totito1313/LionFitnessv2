@@ -23,22 +23,31 @@ object DatabaseMigrations {
     /**
      * Migration from version 12 to 13: Add imageUrl column to routines, weekly_routines, and programs
      */
-    val MIGRATION_12_13: Migration = object : Migration(12, 13) {
+    val MIGRATION_12_13 = object : Migration(12, 13) {
         override fun migrate(database: SupportSQLiteDatabase) {
-            // Add imageUrl to routines
-            database.execSQL("ALTER TABLE routines ADD COLUMN imageUrl TEXT")
-            // Add imageUrl to weekly_routines
-            database.execSQL("ALTER TABLE weekly_routines ADD COLUMN imageUrl TEXT")
-            // Add imageUrl to programs
-            database.execSQL("ALTER TABLE programs ADD COLUMN imageUrl TEXT")
+            // RoutineEntity
+            database.execSQL("ALTER TABLE routine ADD COLUMN imageUrl TEXT")
+            // WeeklyRoutineEntity
+            database.execSQL("ALTER TABLE weekly_routine ADD COLUMN imageUrl TEXT")
+            // ProgramEntity
+            database.execSQL("ALTER TABLE program ADD COLUMN imageUrl TEXT")
         }
     }
 
+    val MIGRATION_13_14 = object : Migration(13, 14) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseDescription TEXT")
+            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseCalories INTEGER")
+            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseDietType TEXT")
+            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseSupplements TEXT")
+        }
+    }
     /**
      * Lista de todas las migraciones disponibles
      */
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_11_12,
-        MIGRATION_12_13
+        MIGRATION_12_13,
+        MIGRATION_13_14
     )
 }

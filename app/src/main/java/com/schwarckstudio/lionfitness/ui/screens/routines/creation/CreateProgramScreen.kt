@@ -145,6 +145,12 @@ fun CreateProgramScreen(
                 durationWeeks = phase.durationWeeks,
                 selectedTab = phase.selectedTab,
                 routines = phase.weeklyRoutines,
+                // Details Data
+                description = phase.description,
+                calories = phase.calories,
+                dietType = phase.dietType,
+                supplements = phase.supplements,
+
                 isExpanded = phase.isExpanded,
                 onToggleExpand = { viewModel.togglePhaseExpansion(phase.id) },
                 onImportClick = { 
@@ -153,14 +159,22 @@ fun CreateProgramScreen(
                 },
                 onBuildClick = { 
                     pendingPhaseId = phase.id
-                navigator.navigate(Screen.CreateWeeklyRoutine())
+                    navigator.navigate(Screen.CreateWeeklyRoutine())
                 },
                 onFocusChange = { focus -> viewModel.updatePhaseFocus(phase.id, focus) },
                 onTabChange = { tab -> viewModel.togglePhaseTab(phase.id, tab) },
                 onNameChange = { name -> viewModel.updatePhaseName(phase.id, name) },
                 onRemoveRoutine = { routineIndex -> viewModel.removeWeeklyRoutineFromPhase(phase.id, routineIndex) },
                 onDuplicate = { viewModel.duplicatePhase(phase.id) },
-                onDelete = { viewModel.deletePhase(phase.id) }
+                onDelete = { viewModel.deletePhase(phase.id) },
+                
+                // Details Callbacks
+                onDescriptionChange = { viewModel.updatePhaseDescription(phase.id, it) },
+                onCaloriesChange = { viewModel.updatePhaseCalories(phase.id, it) },
+                onDietTypeChange = { viewModel.updatePhaseDietType(phase.id, it) },
+                onAddSupplement = { viewModel.addPhaseSupplement(phase.id) },
+                onUpdateSupplement = { idx, supp -> viewModel.updatePhaseSupplement(phase.id, idx, supp) },
+                onRemoveSupplement = { idx -> viewModel.removePhaseSupplement(phase.id, idx) }
             )
         }
         

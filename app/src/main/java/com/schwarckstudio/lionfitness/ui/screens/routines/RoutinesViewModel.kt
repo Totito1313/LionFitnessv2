@@ -43,7 +43,8 @@ class RoutinesViewModel @Inject constructor(
             weeklyRoutines = weeklyRoutines.map { it.toUiModel(weeklyCrossRefs) },
             programs = programs.map { programData -> 
                 val currentProgramCrossRefs = programCrossRefs.filter { it.programId == programData.program.id }
-                programData.toUiModel(currentProgramCrossRefs)
+
+                programData.toUiModel(currentProgramCrossRefs, weeklyCrossRefs)
             }
         )
     }.stateIn(
@@ -96,13 +97,25 @@ class RoutinesViewModel @Inject constructor(
      * Usa el campo daysPerWeek de cada WeeklyRoutineEntity.
      */
     private fun calculateProgramDaysPerWeek(
-        weeklyRoutines: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity>
+        weeklyRoutines: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity>,
+        allWeeklyRoutineCrossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef>
     ): Int {
         if (weeklyRoutines.isEmpty()) return 0
-        // Usar el promedio de días de todas las rutinas semanales del programa
-        val totalDays = weeklyRoutines.sumOf { it.daysPerWeek }
+        
+        // Calculate days per week for each weekly routine DYNAMICALLY checking the cross refs
+        val daysPerWeeklyRoutine = weeklyRoutines.map { routine ->
+             allWeeklyRoutineCrossRefs
+                .filter { it.weeklyRoutineId == routine.id }
+                .map { it.dayOfWeek }
+                .distinct()
+                .size
+        }
+        
+        // Use the average of days of all weekly routines
+        val totalDays = daysPerWeeklyRoutine.sum()
         return if (weeklyRoutines.isNotEmpty()) {
-            (totalDays / weeklyRoutines.size).coerceAtLeast(1)
+            // Use Math.round to get nearest integer instead of flooring
+            (totalDays.toFloat() / weeklyRoutines.size).let { Math.round(it) }.coerceAtLeast(1)
         } else 0
     }
 
@@ -165,7 +178,10 @@ class RoutinesViewModel @Inject constructor(
         )
     }
 
-    private fun ProgramWithWeeklyRoutines.toUiModel(crossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef>): ProgramCardData {
+    private fun ProgramWithWeeklyRoutines.toUiModel(
+        crossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef>,
+        allWeeklyRoutineCrossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef>
+    ): ProgramCardData {
         
         // Organize Phases
         // 1. Group by phaseName or phaseNumber if names are weak
@@ -227,7 +243,7 @@ class RoutinesViewModel @Inject constructor(
             id = program.id,
             name = program.name,
             weeksDuration = crossRefs.maxOfOrNull { it.weekNumber } ?: 0,
-            daysPerWeek = calculateProgramDaysPerWeek(weeklyRoutines),
+            daysPerWeek = calculateProgramDaysPerWeek(weeklyRoutines, allWeeklyRoutineCrossRefs),
             level = program.difficulty.label,
             isActive = program.isActive,
             phases = phasesList,

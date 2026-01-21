@@ -37,6 +37,14 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.DetailValueCard
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.SupplementItem
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.ui.draw.rotate
 
 /**
  * Stat card for detail screens (Premium look)
@@ -442,12 +450,22 @@ fun PhaseDetailCard(
     weekRange: String,
     focus: String,
     weeklyRoutinesCount: Int,
+    description: String = "",
+    calories: Int? = null,
+    dietType: String? = null,
+    supplements: List<PhaseSupplement> = emptyList(),
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
+    var isExpanded by remember { mutableStateOf(false) }
+    val rotationState by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f, 
+        label = "arrowRotation"
+    )
+
     Surface(
         modifier = modifier.fillMaxWidth(),
-        onClick = onClick,
+        onClick = onClick, // Only external click handler, remove expansion toggle from here
         shape = RoundedCornerShape(24.dp),
         color = LionTheme.colors.CardBackground,
         border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.5f))
@@ -519,18 +537,120 @@ fun PhaseDetailCard(
                     )
                 }
                 
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = stringResource(R.string.nav_routines).uppercase(),
-                        style = LionTypography.labelSmall,
-                        color = LionTheme.colors.TextSecondary.copy(alpha = 0.8f)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "$weeklyRoutinesCount",
-                        style = LionTypography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = LionTheme.colors.TextPrimary
-                    )
+                // Show expand icon instead of routines count if detailed info exists, or next to it
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = stringResource(R.string.nav_routines).uppercase(),
+                            style = LionTypography.labelSmall,
+                            color = LionTheme.colors.TextSecondary.copy(alpha = 0.8f)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "$weeklyRoutinesCount",
+                            style = LionTypography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = LionTheme.colors.TextPrimary
+                        )
+                    }
+                    
+                    if (description.isNotBlank() || calories != null || dietType != null || supplements.isNotEmpty()) {
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(16.dp))
+                        // Wrap icon in a Box with localized click (or IconButton)
+                        Box(
+                            modifier = Modifier
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = ripple(bounded = false, radius = 24.dp), // Initial bounded ripple
+                                    onClick = { isExpanded = !isExpanded }
+                                )
+                                .padding(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ExpandMore,
+                                contentDescription = "Expand",
+                                tint = LionTheme.colors.TextSecondary,
+                                modifier = Modifier.rotate(rotationState)
+                            )
+                        }
+                    }
+                }
+            }
+            
+            // Expanded Details
+            AnimatedVisibility(
+                visible = isExpanded && (description.isNotBlank() || calories != null || dietType != null || supplements.isNotEmpty()),
+                enter = expandVertically(),
+                exit = shrinkVertically()
+            ) {
+                Column(modifier = Modifier.padding(top = 16.dp)) {
+                    Divider(color = LionTheme.colors.CardBorder.copy(alpha = 0.3f), thickness = 1.dp)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    // Description
+                    if (description.isNotBlank()) {
+                        Text(
+                            text = "NOTAS DE LA FASE",
+                            style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = LionTheme.colors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = description,
+                            style = LionTypography.bodyMedium,
+                            color = LionTheme.colors.TextPrimary
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    
+                    // Nutrition
+                    if (calories != null || dietType != null) {
+                        Text(
+                            text = "NUTRICIÓN",
+                            style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = LionTheme.colors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                             // Calories
+                            DetailValueCard(
+                                modifier = Modifier.weight(1f),
+                                iconVector = SamsungIcons.Fire,
+                                iconTint = Color(0xFFFF9800),
+                                mainValue = calories?.toString() ?: "—",
+                                subLabel = "KCAL DIARIAS",
+                                showEdit = false
+                            )
+                            // Diet Type
+                            DetailValueCard(
+                                modifier = Modifier.weight(1f),
+                                iconVector = SamsungIcons.InfoOutline,
+                                iconTint = Color(0xFF4CAF50),
+                                mainValue = dietType?.takeIf { it.isNotBlank() } ?: "—",
+                                subLabel = "TIPO DE DIETA",
+                                showEdit = false
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    
+                    // Supplements
+                    if (supplements.isNotEmpty()) {
+                        Text(
+                            text = "SUPLEMENTACIÓN",
+                            style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = LionTheme.colors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            supplements.forEach { supp ->
+                                SupplementItem(
+                                    supplement = supp,
+                                    onClick = {} 
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -44,13 +44,18 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseTab
 
 import androidx.compose.material.icons.outlined.LibraryBooks
-import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 
 // Data classes for UI state
 data class WeeklyRoutineUi(
     val id: String,
+    val listId: String = java.util.UUID.randomUUID().toString(), // Unique ID for UI list rendering
     val name: String,
     val daysCount: Int,
     val focus: String
@@ -65,6 +70,13 @@ fun PhaseItem(
     durationWeeks: Int,
     selectedTab: PhaseTab,
     routines: List<WeeklyRoutineUi>,
+    
+    // Details Data
+    description: String,
+    calories: Int?,
+    dietType: String?,
+    supplements: List<com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement>,
+    
     isExpanded: Boolean,
     onToggleExpand: () -> Unit,
     onImportClick: () -> Unit,
@@ -75,6 +87,15 @@ fun PhaseItem(
     onRemoveRoutine: (Int) -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
+    
+    // Details Callbacks
+    onDescriptionChange: (String) -> Unit,
+    onCaloriesChange: (Int) -> Unit,
+    onDietTypeChange: (String) -> Unit,
+    onAddSupplement: () -> Unit,
+    onUpdateSupplement: (Int, com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement) -> Unit,
+    onRemoveSupplement: (Int) -> Unit,
+    
     modifier: Modifier = Modifier
 ) {
     val rotationState by animateFloatAsState(
@@ -86,8 +107,8 @@ fun PhaseItem(
     var showFocusMenu by remember { mutableStateOf(false) }
     
     // Routine count label (e.g., "3 Semanas" based on assigned routines)
-    val routineCount = routines.size
-    val weekLabel = if (routineCount == 1) "$routineCount Semana" else "$routineCount Semanas"
+    // Duration label from props (synced with list size in VM)
+    val weekLabel = if (durationWeeks == 1) "$durationWeeks Semana" else "$durationWeeks Semanas"
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -244,7 +265,7 @@ fun PhaseItem(
 
             AnimatedVisibility(visible = isExpanded) {
                 Column(modifier = Modifier.padding(top = 24.dp)) {
-                    // Segmented Control (Entrenamiento / Descarga)
+                    // Segmented Control (Entrenamiento / Detalles)
                     PhaseTabSelector(
                         selectedTab = selectedTab,
                         onTabChange = onTabChange
@@ -270,8 +291,19 @@ fun PhaseItem(
                                     onRemoveRoutine = onRemoveRoutine
                                 )
                             }
-                            PhaseTab.DELOAD -> {
-                                DeloadTabContent()
+                            PhaseTab.DETAILS -> {
+                                DetailsTabContent(
+                                    description = description,
+                                    calories = calories,
+                                    dietType = dietType,
+                                    supplements = supplements,
+                                    onDescriptionChange = onDescriptionChange,
+                                    onCaloriesChange = onCaloriesChange,
+                                    onDietTypeChange = onDietTypeChange,
+                                    onAddSupplement = onAddSupplement,
+                                    onUpdateSupplement = onUpdateSupplement,
+                                    onRemoveSupplement = onRemoveSupplement
+                                )
                             }
                         }
                     }
@@ -338,7 +370,7 @@ private fun PhaseTabSelector(
                 )
             }
             
-            // Descarga Tab
+            // Detalles Tab
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -347,15 +379,15 @@ private fun PhaseTabSelector(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = ripple()
-                    ) { onTabChange(PhaseTab.DELOAD) },
+                    ) { onTabChange(PhaseTab.DETAILS) },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    stringResource(R.string.create_program_deload_tab),
+                    "Detalles", // Hardcoded per user request/design
                     style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = if (selectedTab == PhaseTab.DELOAD) FontWeight.Bold else FontWeight.Normal
+                        fontWeight = if (selectedTab == PhaseTab.DETAILS) FontWeight.Bold else FontWeight.Normal
                     ),
-                    color = if (selectedTab == PhaseTab.DELOAD) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary
+                    color = if (selectedTab == PhaseTab.DETAILS) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary
                 )
             }
         }
@@ -372,16 +404,18 @@ private fun TrainingTabContent(
     Column {
         Text(
             text = "RUTINAS SEMANALES ASIGNADAS",
-            style = LionTypography.labelSmall,
+            style = MaterialTheme.typography.labelSmall,
             color = LionTheme.colors.TextSecondary,
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
         routines.forEachIndexed { index, routine ->
-            WeeklyRoutineItem(
-                routine = routine,
-                onRemove = { onRemoveRoutine(index) }
-            )
+            key(routine.listId) { // Use strictly listId to support duplicates
+                WeeklyRoutineItem(
+                    routine = routine,
+                    onRemove = { onRemoveRoutine(index) }
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
         }
 
@@ -437,55 +471,421 @@ private fun TrainingTabContent(
 }
 
 @Composable
-private fun DeloadTabContent() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = LionTheme.colors.Primary.copy(alpha = 0.1f)
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Bolt Icon
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(LionTheme.colors.Primary.copy(alpha = 0.15f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = SamsungIcons.Bolt,
-                    contentDescription = null,
-                    tint = LionTheme.colors.Primary,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Text(
-                text = "Semana de Descarga Activa",
-                style = MaterialTheme.typography.titleMedium,
-                color = LionTheme.colors.Primary,
-                fontWeight = FontWeight.SemiBold
+private fun DetailsTabContent(
+    description: String,
+    calories: Int?,
+    dietType: String?,
+    supplements: List<com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement>,
+    onDescriptionChange: (String) -> Unit,
+    onCaloriesChange: (Int) -> Unit,
+    onDietTypeChange: (String) -> Unit,
+    onAddSupplement: () -> Unit,
+    onUpdateSupplement: (Int, com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement) -> Unit,
+    onRemoveSupplement: (Int) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        
+        // 1. Phase Notes
+        Column {
+            LabelText(
+                icon = SamsungIcons.EditOutline, // TODO: Replace with specific icon if needed
+                text = "NOTAS DE LA FASE"
             )
-            
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = description,
+                onValueChange = onDescriptionChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp),
+                placeholder = { 
+                    Text("Escribe aquí las notas importantes (ej: enfocar en técnica, tempo lento...)", 
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LionTheme.colors.TextSecondary.copy(alpha = 0.5f))
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = LionTheme.colors.Primary,
+                    unfocusedBorderColor = LionTheme.colors.CardBorder,
+                    focusedContainerColor = LionTheme.colors.Surface,
+                    unfocusedContainerColor = LionTheme.colors.Surface
+                ),
+                textStyle = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        // 2. Nutrition
+        Column {
+            LabelText(
+                icon = SamsungIcons.Fire, // TODO: Replace with specific icon if needed
+                text = "INDICACIONES NUTRICIONALES"
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Calories Card
+                var showCalorieDialog by remember { mutableStateOf(false) }
+                
+                DetailValueCard(
+                    modifier = Modifier.weight(1f).clickable { showCalorieDialog = true },
+                    iconVector = SamsungIcons.Fire, // TODO: Replace with specific icon if needed
+                    iconTint = Color(0xFFFF9800), // Orange
+                    mainValue = calories?.toString() ?: "—",
+                    subLabel = "KCAL DIARIAS",
+                    showEdit = true
+                )
+                
+                if (showCalorieDialog) {
+                    SingleInputDialog(
+                        title = "Calorías Diarias",
+                        initialValue = calories?.toString() ?: "",
+                        inputType = androidx.compose.ui.text.input.KeyboardType.Number,
+                        onDismiss = { showCalorieDialog = false },
+                        onConfirm = { inputValue -> 
+                             val num = inputValue.toIntOrNull()
+                             if (num != null) onCaloriesChange(num)
+                             showCalorieDialog = false
+                        }
+                    )
+                }
+
+                // Diet Type Card
+                var showDietDialog by remember { mutableStateOf(false) }
+
+                DetailValueCard(
+                    modifier = Modifier.weight(1f).clickable { showDietDialog = true },
+                    iconVector = SamsungIcons.InfoOutline, // TODO: Replace with specific icon if needed
+                    iconTint = Color(0xFF4CAF50), // Green
+                    mainValue = dietType?.takeIf { it.isNotBlank() } ?: "—",
+                    subLabel = "TIPO DE DIETA",
+                    showEdit = true
+                )
+                
+                 if (showDietDialog) {
+                    SingleInputDialog(
+                        title = "Tipo de Dieta",
+                        initialValue = dietType ?: "",
+                        inputType = androidx.compose.ui.text.input.KeyboardType.Text,
+                        onDismiss = { showDietDialog = false },
+                        onConfirm = { inputValue -> 
+                             onDietTypeChange(inputValue)
+                             showDietDialog = false
+                        }
+                    )
+                }
+            }
+        }
+
+        // 3. Supplementation
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                LabelText(
+                    icon = SamsungIcons.Bolt, // TODO: Replace with specific icon if needed
+                    text = "SUPLEMENTACIÓN"
+                )
+                
+                Button(
+                    onClick = onAddSupplement,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = LionTheme.colors.Surface,
+                        contentColor = LionTheme.colors.TextSecondary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.height(28.dp)
+                ) {
+                    Text("+ AÑADIR", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                }
+            }
             Spacer(modifier = Modifier.height(8.dp))
             
+            if (supplements.isEmpty()) {
+                Text(
+                    "No hay suplementos añadidos.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LionTheme.colors.TextSecondary,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    supplements.forEachIndexed { index, supp ->
+                        var showSuppDialog by remember { mutableStateOf(false) }
+                        
+                        SupplementItem(
+                            supplement = supp,
+                            onClick = { showSuppDialog = true }
+                        )
+                        
+                        if (showSuppDialog) {
+                             // TODO: Allow user to select icon for supplement in this dialog
+                             SupplementDialog(
+                                 initialSupplement = supp,
+                                 onDismiss = { showSuppDialog = false },
+                                 onConfirm = { updatedSupp ->
+                                     onUpdateSupplement(index, updatedSupp)
+                                     showSuppDialog = false
+                                 },
+                                 onDelete = {
+                                     onRemoveSupplement(index)
+                                     showSuppDialog = false
+                                 }
+                             )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SupplementItem(
+    supplement: com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .background(LionTheme.colors.Surface, RoundedCornerShape(12.dp))
+            .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Icon Circle
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .background(LionTheme.colors.Primary.copy(alpha = 0.1f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+             Icon(
+                imageVector = SamsungIcons.Bolt, // TODO: Replace with selected icon
+                contentDescription = null,
+                tint = LionTheme.colors.Primary,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+        
+        Spacer(modifier = Modifier.width(12.dp))
+        
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Se reducirá el volumen e intensidad en un 50% automáticamente para favorecer la recuperación del sistema nervioso central.",
-                style = MaterialTheme.typography.bodySmall,
-                color = LionTheme.colors.TextSecondary,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                text = supplement.name,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = LionTheme.colors.TextPrimary
+            )
+            Text(
+                text = supplement.timing,
+                style = MaterialTheme.typography.labelSmall,
+                color = LionTheme.colors.TextSecondary
+            )
+        }
+        
+        Surface(
+             color = LionTheme.colors.Background,
+             shape = RoundedCornerShape(6.dp),
+             border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.CardBorder)
+        ) {
+            Text(
+                text = supplement.dose,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = LionTheme.colors.TextPrimary,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
             )
         }
     }
 }
+
+@Composable
+fun DetailValueCard(
+    modifier: Modifier = Modifier,
+    iconVector: androidx.compose.ui.graphics.vector.ImageVector,
+    iconTint: Color,
+    mainValue: String,
+    subLabel: String,
+    showEdit: Boolean = false
+) {
+    Box(
+        modifier = modifier
+            .background(LionTheme.colors.Surface, RoundedCornerShape(12.dp))
+            .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(12.dp))
+            .padding(12.dp)
+            .height(80.dp) // Fixed height for alignment
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Icon(
+                imageVector = iconVector,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(20.dp)
+            )
+            
+            Column {
+                 Text(
+                    text = mainValue,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Default, // Should use Oswald if available
+                        fontWeight = FontWeight.Bold
+                    ), // Big number
+                    color = LionTheme.colors.TextPrimary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    color = LionTheme.colors.TextSecondary
+                )
+            }
+        }
+        
+        if (showEdit) {
+            Icon(
+                imageVector = SamsungIcons.EditOutline,
+                contentDescription = "Edit",
+                tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun LabelText(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = LionTheme.colors.TextSecondary,
+            modifier = Modifier.size(14.dp)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+            color = LionTheme.colors.TextSecondary
+        )
+    }
+}
+
+@Composable
+fun SingleInputDialog(
+    title: String,
+    initialValue: String,
+    inputType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var value by remember { mutableStateOf(initialValue) }
+    
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
+        text = {
+            OutlinedTextField(
+                value = value,
+                onValueChange = { value = it },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = inputType),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(value) }
+            ) {
+                Text("OK")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar")
+            }
+        },
+        containerColor = LionTheme.colors.CardBackground,
+        titleContentColor = LionTheme.colors.TextPrimary,
+        textContentColor = LionTheme.colors.TextPrimary
+    )
+}
+
+@Composable
+fun SupplementDialog(
+    initialSupplement: com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement,
+    onConfirm: (com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement) -> Unit,
+    onDelete: (() -> Unit)? = null,
+    onDismiss: () -> Unit
+) {
+    var name by remember { mutableStateOf(initialSupplement.name) }
+    var dose by remember { mutableStateOf(initialSupplement.dose) }
+    var timing by remember { mutableStateOf(initialSupplement.timing) }
+    
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (onDelete != null) "Editar Suplemento" else "Añadir Suplemento", style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Nombre (ej: Creatina)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = dose,
+                    onValueChange = { dose = it },
+                    label = { Text("Dosis (ej: 5g)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = timing,
+                    onValueChange = { timing = it },
+                    label = { Text("Momento (ej: Pre-entreno)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                
+                // TODO: Add Icon Selection UI here (allow user to pick from a list of icons)
+            }
+        },
+        confirmButton = {
+            Row {
+                if (onDelete != null) {
+                    TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = LionTheme.colors.Error)) {
+                        Text("Eliminar")
+                    }
+                }
+                TextButton(
+                    onClick = { onConfirm(initialSupplement.copy(name = name, dose = dose, timing = timing)) }
+                ) {
+                    Text("Guardar")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar")
+            }
+        },
+        containerColor = LionTheme.colors.CardBackground,
+        titleContentColor = LionTheme.colors.TextPrimary,
+        textContentColor = LionTheme.colors.TextPrimary
+    )
+}
+
 
 @Composable
 fun WeeklyRoutineItem(
