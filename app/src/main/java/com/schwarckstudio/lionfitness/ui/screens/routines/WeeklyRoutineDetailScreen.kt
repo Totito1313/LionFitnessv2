@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.*
+import com.schwarckstudio.lionfitness.ui.components.common.ExpandableText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -142,36 +143,61 @@ fun WeeklyRoutineDetailScreen(
                     ) {
                         Spacer(modifier = Modifier.height(70.dp)) // Safe area for TopBar
                         
-                        // Weekly Routine Name
-                        Text(
-                            text = weeklyRoutine.name,
-                            style = LionTypography.displaySmall,
-                            color = LionTheme.colors.TextPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
+                        // Hero Section with gradient and tags
+                        val tags = buildList {
+                            if (weeklyRoutine.isAiCreated) add(DetailTag.AI_CREATED)
+                            if (weeklyRoutine.isImported) add(DetailTag.IMPORTED)
+                            if (weeklyRoutine.isActive) add(DetailTag.IN_USE)
+                        }
                         
-                        // Stats Row
+                        DetailHeroSection(
+                            title = weeklyRoutine.name,
+                            subtitle = "${uiState.daysWithRoutines.count { it.routines.isNotEmpty() }} días • ${uiState.totalRoutines} rutinas",
+                            difficulty = weeklyRoutine.difficulty,
+                            tags = tags,
+                            imageUrl = weeklyRoutine.imageUrl,
+                            accentColor = LionTheme.colors.AccentBlue
+                        )
+
+
+
+                        if (!weeklyRoutine.description.isNullOrBlank()) {
+                            ExpandableText(
+                                text = weeklyRoutine.description,
+                                modifier = Modifier.padding(horizontal = 4.dp)
+                            )
+                        }
+                        
+                        // Stats Row (expanded)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             DetailStatCard(
-                                label = stringResource(R.string.program_difficulty_label),
-                                value = weeklyRoutine.difficulty.label,
-                                icon = SamsungIcons.EnergyScore,
-                                modifier = Modifier.weight(1f)
-                            )
-                            DetailStatCard(
-                                label = stringResource(R.string.weekly_routine_days_label),
+                                label = "Días",
                                 value = "${uiState.daysWithRoutines.count { it.routines.isNotEmpty() }}/7",
                                 icon = SamsungIcons.TimeOutline,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = stringResource(R.string.weekly_routine_executions_label),
-                                value = "${weeklyRoutine.executionCount}",
+                                label = "Tiempo",
+                                value = "${uiState.totalTime / 60000} min",
                                 icon = SamsungIcons.Workout,
                                 modifier = Modifier.weight(1f)
+                            )
+                            DetailStatCard(
+                                label = "Balance",
+                                value = "${(uiState.compositionQuality * 100).toInt()}%",
+                                icon = SamsungIcons.EnergyScore,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        
+                        // Muscle Focus Radar Chart
+                        if (uiState.muscleFocus.isNotEmpty()) {
+                            MuscleFocusRadarCard(
+                                muscleFocus = uiState.muscleFocus,
+                                title = stringResource(R.string.routine_muscle_focus_title)
                             )
                         }
                         

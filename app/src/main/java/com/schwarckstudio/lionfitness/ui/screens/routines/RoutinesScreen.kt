@@ -89,6 +89,7 @@ fun RoutinesScreen(
     onCopyRoutine: (String) -> Unit = {},
     onEditRoutine: (String) -> Unit = {},
     onEditWeeklyRoutine: (String) -> Unit = {},
+    onEditProgram: (String) -> Unit = {},
     viewModel: RoutinesViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
@@ -228,6 +229,7 @@ fun RoutinesScreen(
                         onProgramClick = onNavigateToProgram,
                         onActivateProgram = { programId -> showActivationDialog = programId },
                         onStopProgram = { programId -> showStopDialog = programId },
+                        onEditProgram = onEditProgram,
                         onDeleteProgram = { programId -> viewModel.onDeleteProgram(programId) }
                     )
                 }
@@ -345,8 +347,8 @@ fun RoutinesScreen(
 
         if (showWeeklyActivationDialog != null) {
             LionConfirmationDialog(
-                title = stringResource(R.string.program_activate_title), // Reuse or create new string
-                message = "Al activar esta rutina semanal, se desactivarán otras rutinas activas. ¿Deseas continuar?", // TODO: Add string resource
+                title = stringResource(R.string.weekly_routine_activate_title),
+                message = stringResource(R.string.weekly_routine_activate_message),
                 confirmText = stringResource(R.string.common_accept),
                 cancelText = stringResource(R.string.common_cancel),
                 onConfirm = {
@@ -360,8 +362,8 @@ fun RoutinesScreen(
 
         if (showWeeklyStopDialog != null) {
             LionInputDialog(
-                title = stringResource(R.string.program_stop_title), // Reuse or create new string
-                message = "Para detener la rutina, por favor indica el motivo (máximo 30 palabras):", // TODO: Add string resource
+                title = stringResource(R.string.weekly_routine_stop_title),
+                message = stringResource(R.string.weekly_routine_stop_message),
                 confirmText = stringResource(R.string.common_accept),
                 cancelText = stringResource(R.string.common_cancel),
                 onConfirm = { reason ->
@@ -595,6 +597,7 @@ private fun ProgramsTab(
     onProgramClick: (String) -> Unit,
     onActivateProgram: (String) -> Unit,
     onStopProgram: (String) -> Unit,
+    onEditProgram: (String) -> Unit,
     onDeleteProgram: (String) -> Unit
 ) {
     if (programs.isEmpty()) {
@@ -624,7 +627,7 @@ private fun ProgramsTab(
                         onActionClick = { 
                             if (program.isActive) onStopProgram(program.id) else onActivateProgram(program.id)
                         },
-                        onEditClick = { /* Edit logic */ },
+                        onEditClick = { onEditProgram(program.id) },
                         onDeleteClick = { onDeleteProgram(program.id) }
                     )
                 }
@@ -645,7 +648,7 @@ private fun ProgramsTab(
                         onActionClick = { 
                             if (program.isActive) onStopProgram(program.id) else onActivateProgram(program.id)
                         },
-                        onEditClick = { /* Edit logic */ },
+                        onEditClick = { onEditProgram(program.id) },
                         onDeleteClick = { onDeleteProgram(program.id) }
                     )
                 }

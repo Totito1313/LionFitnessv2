@@ -423,11 +423,12 @@ fun LionFitnessNavHost(
                                 onNavigateToProgram = { id -> navigator.navigate(Screen.ProgramDetail(id)) },
                                 onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) },
                                 onCreateWeeklyRoutine = { navigator.navigate(Screen.CreateWeeklyRoutine()) },
-                                onCreateProgram = { navigator.navigate(Screen.CreateProgram) },
+                                onCreateProgram = { navigator.navigate(Screen.CreateProgram()) },
                                 onCreateAiRoutine = { navigator.navigate(Screen.CreateAIRoutine) },
                                 onCopyRoutine = { id -> navigator.navigate(Screen.CreateRoutine(routineId = id, isEditMode = false)) },
                                 onEditRoutine = { id -> navigator.navigate(Screen.CreateRoutine(routineId = id, isEditMode = true)) },
-                                onEditWeeklyRoutine = { id -> navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId = id, isEditMode = true)) }
+                                onEditWeeklyRoutine = { id -> navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId = id, isEditMode = true)) },
+                                onEditProgram = { id -> navigator.navigate(Screen.CreateProgram(programId = id, isEditMode = true)) }
                             )
                             Screen.BodyMeasurements -> BodyMeasurementsScreen()
                             Screen.VisualComposition -> VisualCompositionScreen()
@@ -458,7 +459,11 @@ fun LionFitnessNavHost(
                                 weeklyRoutineId = target.weeklyRoutineId,
                                 isEditMode = target.isEditMode
                             )
-                            Screen.CreateProgram -> CreateProgramScreen(onBack = { navigator.back() })
+                            is Screen.CreateProgram -> CreateProgramScreen(
+                                programId = target.programId,
+                                isEditMode = target.isEditMode,
+                                onBack = { navigator.back() }
+                            )
                             Screen.Exercises -> ExercisesScreen()
                             is Screen.ExerciseDetail -> ExerciseDetailScreen(exerciseId = target.exerciseId)
                             Screen.CreateCustomExercise -> CreateCustomExerciseScreen()
@@ -610,7 +615,7 @@ fun LionFitnessNavHost(
                             when (routinesSelectedTab) {
                                 0 -> navigator.navigate(Screen.CreateRoutine())
                                 1 -> navigator.navigate(Screen.CreateWeeklyRoutine())
-                                2 -> navigator.navigate(Screen.CreateProgram)
+                                2 -> navigator.navigate(Screen.CreateProgram())
                             }
                         },
                         onAiClick = { 

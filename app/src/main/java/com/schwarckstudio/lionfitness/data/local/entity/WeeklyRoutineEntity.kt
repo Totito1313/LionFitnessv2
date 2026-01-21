@@ -22,6 +22,7 @@ data class WeeklyRoutineEntity(
     val aiAnalysis: String,
     val executionCount: Int,
     val userNotes: String,
+    val imageUrl: String? = null, // Added in v13
     val description: String?,
     val isActive: Boolean, // Added field
     val startDate: Long,
@@ -41,6 +42,8 @@ data class WeeklyRoutineEntity(
     val setVolume: Int,
     val dailyCalories: Map<String, Int>,
     val weeklyBpm: Map<String, Int>,
-    val avgRir: Float
+    val avgRir: Float,
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val daysPerWeek: Int = 0
     // val ghostData: String -> Removed (Use WeeklyRoutineGhostDataEntity)
 )

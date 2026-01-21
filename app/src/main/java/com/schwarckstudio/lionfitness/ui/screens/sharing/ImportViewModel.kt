@@ -212,6 +212,7 @@ class ImportViewModel @Inject constructor(
                 programId = newId,
                 weeklyRoutineId = newWrId,
                 weekNumber = item.weekNumber,
+                phaseNumber = item.phaseNumber,
                 phaseName = item.phaseName,
                 phaseFocus = item.phaseFocus
             ).also { routinesRepository.insertProgramWeeklyRoutineCrossRef(it) }

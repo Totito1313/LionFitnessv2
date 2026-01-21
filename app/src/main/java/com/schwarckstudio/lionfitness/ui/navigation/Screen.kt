@@ -78,7 +78,11 @@ sealed interface Screen {
         val weeklyRoutineId: String? = null,
         val isEditMode: Boolean = false
     ) : Screen
-    @Serializable data object CreateProgram : Screen
+    @Serializable 
+    data class CreateProgram(
+        val programId: String? = null,
+        val isEditMode: Boolean = false
+    ) : Screen
     @Serializable data object CreateAIRoutine : Screen
     
     companion object {

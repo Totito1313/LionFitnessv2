@@ -68,8 +68,6 @@ fun CreateWeeklyRoutineScreen(
             onBackClick = { navigator.back() },
             onActionClick = { 
                 viewModel.saveRoutine(
-                    isEditMode = isEditMode,
-                    existingId = weeklyRoutineId,
                     onSuccess = { navigator.back() }
                 )
             },
@@ -245,7 +243,7 @@ fun CreateWeeklyRoutineScreen(
                     expandedDayIndex = if (isExpanded) null else index
                 },
                 onToggleRest = { isRestSelected ->
-                    viewModel.toggleRestDay(index, isRestSelected)
+                    viewModel.setRestDay(index, isRestSelected)
                 },
                 onImportClick = {
                     viewModel.setPendingDaySelection(index)
@@ -256,7 +254,9 @@ fun CreateWeeklyRoutineScreen(
                     navigator.navigate(Screen.CreateRoutine())
                 },
                 onRemoveClick = { routineIndex ->
-                    viewModel.removeRoutineFromDay(index, routineIndex)
+                    if (routineIndex in assignedRoutines.indices) {
+                        viewModel.removeRoutineFromDay(index, assignedRoutines[routineIndex].id)
+                    }
                 }
             )
         }

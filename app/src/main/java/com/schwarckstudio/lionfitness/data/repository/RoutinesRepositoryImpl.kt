@@ -207,6 +207,10 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.deleteWeeklyRoutineCrossRefs(weeklyRoutineId)
     }
 
+    override suspend fun deleteProgramWeeklyRoutineCrossRefs(programId: String) {
+        routineDao.deleteProgramWeeklyRoutineCrossRefs(programId)
+    }
+
     override suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity> {
         return routineDao.getWeeklyRoutinesUsingRoutine(routineId)
     }

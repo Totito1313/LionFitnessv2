@@ -444,6 +444,17 @@
     <string name="program_stop_title">¿Detener Programa?</string>
     <string name="program_stop_message_warning">El historial se guardará, pero no podrás reanudar el progreso desde este punto exacto si lo detienes ahora.</string>
     
+    <!-- Weekly Routine Activation/Stop -->
+    <string name="weekly_routine_activate_title">¿Activar Rutina Semanal?</string>
+    <string name="weekly_routine_activate_message">Al activar esta rutina semanal, se desactivarán otras rutinas activas. ¿Deseas continuar?</string>
+    <string name="weekly_routine_stop_title">¿Detener Rutina Semanal?</string>
+    <string name="weekly_routine_stop_message">Para detener la rutina, por favor indica el motivo (máximo 30 palabras):</string>
+
+    <!-- Routine Detail Screen -->
+    <string name="routine_muscle_focus_title">Enfoque Muscular</string>
+    <string name="routine_total_sets">Series Totales</string>
+    <string name="routine_estimated_calories">Calorías Est.</string>
+
 
     <string name="active_workout_ongoing_title">Entrenando</string>
     <string name="workouts_empty_title">Sin entrenamientos</string>

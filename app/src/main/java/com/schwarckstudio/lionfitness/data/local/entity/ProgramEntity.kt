@@ -20,6 +20,7 @@ data class ProgramEntity(
     val isSynced: Boolean,
     val isImported: Boolean = false, // Added for Import feature
     val userNotes: String,
+    val imageUrl: String? = null, // Added in v13
     val description: String?,
     val aiAnalysis: String,
     val compositionQuality: Float,

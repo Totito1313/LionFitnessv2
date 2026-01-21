@@ -16,6 +16,9 @@ data class RoutineDetailUiState(
     val routine: RoutineEntity? = null,
     val exercises: List<com.schwarckstudio.lionfitness.data.model.RoutineExerciseDetails> = emptyList(),
     val usedIn: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity> = emptyList(),
+    val muscleFocus: Map<String, Float> = emptyMap(), // For Radar Chart
+    val totalSets: Int = 0,
+    val estimatedCalories: Int = 0,
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -68,11 +71,34 @@ class RoutineDetailViewModel @Inject constructor(
 
                 combine(routineFlow, exercisesFlow) { routineWithExercises, exercisesDetails ->
                     if (routineWithExercises != null) {
+                        // Calculate muscle focus from exercises
+                        val muscleGroups = mutableMapOf<String, Int>()
+                        val exercises = routineWithExercises.exercises
+                        exercises.forEach { exercise ->
+                            // Use 'target' field which is the primary muscle
+                            val group = exercise.target.lowercase()
+                            muscleGroups[group] = muscleGroups.getOrDefault(group, 0) + 1
+                        }
+                        val total = muscleGroups.values.sum().toFloat().coerceAtLeast(1f)
+                        val muscleFocus = muscleGroups.mapValues { (_, count) -> count / total }
+                        
+                        // Calculate total sets
+                        val totalSets = exercisesDetails.sumOf { it.sets }
+                        
+                        // Estimate calories (5 cal/min for strength, 8 for cardio)
+                        val durationMinutes = (routineWithExercises.routine.suggestedDuration / 60000).toInt()
+                        val hasCardio = exercises.any { it.category.lowercase().contains("cardio") }
+                        val caloriesPerMin = if (hasCardio) 8 else 5
+                        val estimatedCalories = durationMinutes * caloriesPerMin
+                        
                         _uiState.update {
                             it.copy(
                                 routine = routineWithExercises.routine,
                                 exercises = exercisesDetails,
                                 usedIn = usedInList,
+                                muscleFocus = muscleFocus,
+                                totalSets = totalSets,
+                                estimatedCalories = estimatedCalories,
                                 isLoading = false,
                                 error = null
                             )

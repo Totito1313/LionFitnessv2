@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.UUID
+import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 /**
@@ -209,32 +210,81 @@ class CreateProgramViewModel @Inject constructor(
         }
     }
 
+    private var currentProgramId: String? = null
+    
+    fun loadProgram(id: String) {
+        currentProgramId = id
+        viewModelScope.launch {
+            val program = routinesRepository.getProgramWithWeeklyRoutines(id).firstOrNull()?.program
+            if (program != null) {
+                _programName.value = program.name
+                _selectedDifficulty.value = program.difficulty
+            }
+
+            val crossRefs = routinesRepository.getProgramWeeklyRoutineCrossRefs(id).firstOrNull() ?: emptyList()
+            // Map structure
+            // Group by phaseNumber
+            val phasesMap = crossRefs.groupBy { it.phaseNumber }.toSortedMap()
+            
+            val loadedPhases = phasesMap.map { (phaseNum, refs) ->
+                val firstRef = refs.first()
+                val sortedRefs = refs.sortedBy { it.weekNumber }
+                val startWeek = sortedRefs.first().weekNumber
+                // Duration is the number of weeks in this phase (max - min + 1)
+                val minWeek = sortedRefs.minOf { it.weekNumber }
+                val maxWeek = sortedRefs.maxOf { it.weekNumber }
+                val duration = maxWeek - minWeek + 1
+                
+                // Map weekly routines - preserve the order and repetitions!
+                // Each crossRef represents one week, so we need to load each one
+                val weeklyRoutineUis = sortedRefs.mapNotNull { ref ->
+                    val wrDetails = routinesRepository.getWeeklyRoutineWithRoutines(ref.weeklyRoutineId).firstOrNull()
+                    if (wrDetails != null) {
+                        com.schwarckstudio.lionfitness.ui.components.routines.creation.WeeklyRoutineUi(
+                            id = wrDetails.weeklyRoutine.id,
+                            name = wrDetails.weeklyRoutine.name,
+                            daysCount = wrDetails.routines.size,
+                            focus = wrDetails.weeklyRoutine.difficulty.label
+                        )
+                    } else null
+                }
+                
+                ProgramPhase(
+                    id = UUID.randomUUID().toString(), // Transient ID for UI
+                    name = firstRef.phaseName,
+                    focus = PhaseFocus.values().find { it.label == firstRef.phaseFocus } ?: PhaseFocus.HIPERTROFIA,
+                    startWeek = startWeek,
+                    durationWeeks = duration,
+                    weeklyRoutines = weeklyRoutineUis
+                )
+            }
+            _phases.value = loadedPhases
+        }
+    }
+
     fun saveProgram(onSuccess: () -> Unit) {
         val name = _programName.value
         if (name.isBlank()) return 
 
         viewModelScope.launch {
-            val programId = UUID.randomUUID().toString()
+            val programId = currentProgramId ?: UUID.randomUUID().toString()
             val entity = ProgramEntity(
                 id = programId,
                 name = name,
                 description = "",
-                // imageUrl deleted (not in entity)
                 executionCount = 0,
                 isActive = false,
                 isAiCreated = false,
                 isSynced = false,
+                isImported = false, // If editing, keep original? Or overwrite? 
+                                    // If we are editing, we are likely owner.
                 userNotes = "",
                 aiAnalysis = "",
                 compositionQuality = 0f,
                 lastPerformed = null,
-                startDate = 0L,
-                // Store target duration in endDate relative to 0 start, so derived duration works
-                endDate = (_phases.value.sumOf { it.durationWeeks } * 7L * 24 * 60 * 60 * 1000), 
+                startDate = System.currentTimeMillis(),
+                endDate = System.currentTimeMillis() + (_phases.value.sumOf { it.durationWeeks } * 7L * 24 * 60 * 60 * 1000), 
                 difficulty = _selectedDifficulty.value,
-                // durationWeeks deleted (not in entity, derived from dates)
-                // tags deleted (not in entity)
-
                 recordsInProgram = emptyList(),
                 weightVolume = 0.0,
                 setVolume = 0,
@@ -243,6 +293,11 @@ class CreateProgramViewModel @Inject constructor(
             )
             
             routinesRepository.insertProgram(entity)
+
+            // If editing, clear old cross refs first
+            if (currentProgramId != null) {
+                routinesRepository.deleteProgramWeeklyRoutineCrossRefs(programId)
+            }
 
             // Link Weekly Routines to Program via CrossRefs with phase data
             var currentWeekNumber = 1

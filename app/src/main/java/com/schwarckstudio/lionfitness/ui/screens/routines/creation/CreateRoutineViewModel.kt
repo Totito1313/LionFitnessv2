@@ -303,7 +303,7 @@ class CreateRoutineViewModel @Inject constructor(
                 weightVolume = 0.0,
                 setVolume = exercisesList.sumOf { it.sets.size },
                 achievedRecords = emptyList(),
-                caloriesBurned = (durationMillis / 60000 * 5).toInt(), 
+                caloriesBurned = calculateEstimatedCalories(durationMillis, exercisesList), 
                 userBpm = 0,
                 avgRir = 0f,
                 activeDuration = 0,
@@ -342,5 +342,20 @@ class CreateRoutineViewModel @Inject constructor(
         }
     }
     
+    /**
+     * Calcula las calorías estimadas considerando el tipo de ejercicios.
+     * Cardio: ~8 cal/min, Fuerza: ~5 cal/min
+     */
+    private fun calculateEstimatedCalories(
+        durationMillis: Long, 
+        exercises: List<com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineExercise>
+    ): Int {
+        val durationMinutes = durationMillis / 60000
+        val hasCardio = exercises.any { 
+            MuscleGroup.parse(it.muscleGroup) == MuscleGroup.CARDIO 
+        }
+        val multiplier = if (hasCardio) 8 else 5
+        return (durationMinutes * multiplier).toInt()
+    }
 
 }

@@ -71,7 +71,9 @@ class RoutinesViewModel @Inject constructor(
             exercisesCount = exercises.size,
             estimatedMinutes = (routine.suggestedDuration / 60000).toInt(), // assuming ms
             accentColor = accentColor,
-            isActive = false, // Logic for active state could be checking execution status
+            isActive = routine.lastPerformed?.let { 
+                System.currentTimeMillis() - it < 24 * 60 * 60 * 1000 // Activa si se usó en las últimas 24 horas
+            } ?: false,
             muscleFocus = calculateMuscleFocus(exercises),
             isImported = routine.isImported
         )
@@ -87,6 +89,21 @@ class RoutinesViewModel @Inject constructor(
         // Normalize (divide by total exercises to get percentage/ratio)
         val total = exercises.size.toFloat()
         return counts.mapValues { it.value / total }
+    }
+
+    /**
+     * Calcula el promedio de días por semana de un programa basándose en sus rutinas semanales.
+     * Usa el campo daysPerWeek de cada WeeklyRoutineEntity.
+     */
+    private fun calculateProgramDaysPerWeek(
+        weeklyRoutines: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity>
+    ): Int {
+        if (weeklyRoutines.isEmpty()) return 0
+        // Usar el promedio de días de todas las rutinas semanales del programa
+        val totalDays = weeklyRoutines.sumOf { it.daysPerWeek }
+        return if (weeklyRoutines.isNotEmpty()) {
+            (totalDays / weeklyRoutines.size).coerceAtLeast(1)
+        } else 0
     }
 
     private fun WeeklyRoutineWithRoutines.toUiModel(allCrossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef>): WeeklyRoutineData {
@@ -142,7 +159,7 @@ class RoutinesViewModel @Inject constructor(
             workouts = workoutsList,
             daysPerWeek = distinctDays,
             totalWorkouts = workoutsList.size,
-            difficulty = weeklyRoutine.difficulty.value.toFloat() + 0.5f,
+            difficulty = (weeklyRoutine.difficulty.value + 1).toFloat(), // BEGINNER=1, INTERMEDIATE=2, ADVANCED=3
             quality = weeklyRoutine.compositionQuality,
             isImported = weeklyRoutine.isImported
         )
@@ -210,12 +227,11 @@ class RoutinesViewModel @Inject constructor(
             id = program.id,
             name = program.name,
             weeksDuration = crossRefs.maxOfOrNull { it.weekNumber } ?: 0,
-            daysPerWeek = 0, // This is hard to calc generally without inspecting every routine detail, defaulting to 0 or average? Or we can sum total workouts / weeks.
-                             // Actually we can get max days from weekly routines.
+            daysPerWeek = calculateProgramDaysPerWeek(weeklyRoutines),
             level = program.difficulty.label,
             isActive = program.isActive,
             phases = phasesList,
-            difficulty = program.difficulty.value.toFloat() + 0.5f, // arbitrary for visuals
+            difficulty = (program.difficulty.value + 1).toFloat(), // BEGINNER=1, INTERMEDIATE=2, ADVANCED=3
             isImported = program.isImported
         )
     }

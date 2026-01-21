@@ -19,6 +19,7 @@ data class RoutineEntity(
     val isImported: Boolean = false, // Added for Import feature
     val executionCount: Int,
     val userNotes: String,
+    val imageUrl: String? = null, // Added in v13
     val description: String?,
     val muscleGroups: List<MuscleGroup>, // List<String> -> List<MuscleGroup>
     val equipmentUsed: List<String>,

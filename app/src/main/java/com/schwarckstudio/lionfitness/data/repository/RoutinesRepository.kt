@@ -46,6 +46,7 @@ interface RoutinesRepository {
     suspend fun updateRoutine(routine: RoutineEntity)
     suspend fun deleteRoutineExerciseCrossRefs(routineId: String)
     suspend fun clearWeeklyRoutineCrossRefs(weeklyRoutineId: String)
+    suspend fun deleteProgramWeeklyRoutineCrossRefs(programId: String)
     
     // Helper to check if data exists (for seeding)
     suspend fun hasRoutines(): Boolean

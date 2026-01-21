@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.*
+import com.schwarckstudio.lionfitness.ui.components.common.ExpandableText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -141,15 +142,31 @@ fun RoutineDetailScreen(
                     ) {
                         Spacer(modifier = Modifier.height(70.dp)) // Safe area for TopBar
                         
-                        // Routine Name
-                        Text(
-                            text = routine.name,
-                            style = LionTypography.displaySmall,
-                            color = LionTheme.colors.TextPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
+                        // Hero Section with gradient and tags
+                        val tags = buildList {
+                            if (routine.isAiCreated) add(DetailTag.AI_CREATED)
+                            if (routine.isImported) add(DetailTag.IMPORTED)
+                        }
                         
-                        // Stats Row
+                        DetailHeroSection(
+                            title = routine.name,
+                            subtitle = "${routine.suggestedDuration / 60000} min • ${uiState.exercises.size} ejercicios",
+                            difficulty = routine.difficulty,
+                            tags = tags,
+                            imageUrl = routine.imageUrl,
+                            accentColor = LionTheme.colors.Primary
+                        )
+
+
+
+                        if (!routine.description.isNullOrBlank()) {
+                            ExpandableText(
+                                text = routine.description,
+                                modifier = Modifier.padding(horizontal = 4.dp)
+                            )
+                        }
+                        
+                        // Stats Row (expanded with more stats)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -161,16 +178,24 @@ fun RoutineDetailScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = stringResource(R.string.routine_level_label),
-                                value = routine.difficulty.label,
-                                icon = SamsungIcons.EnergyScore,
+                                label = "Series",
+                                value = "${uiState.totalSets}",
+                                icon = SamsungIcons.Workout,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = stringResource(R.string.routine_exercises_label),
-                                value = "${uiState.exercises.size}",
-                                icon = SamsungIcons.Workout, 
+                                label = "Calorías",
+                                value = "~${uiState.estimatedCalories}",
+                                icon = SamsungIcons.EnergyScore,
                                 modifier = Modifier.weight(1f)
+                            )
+                        }
+                        
+                        // Muscle Focus Radar Chart
+                        if (uiState.muscleFocus.isNotEmpty()) {
+                            MuscleFocusRadarCard(
+                                muscleFocus = uiState.muscleFocus,
+                                title = stringResource(R.string.routine_muscle_focus_title)
                             )
                         }
                         

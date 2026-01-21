@@ -22,6 +22,7 @@ data class ProgramExportDto(
 data class ProgramScheduleItemDto(
     val weeklyRoutineId: String,
     val weekNumber: Int,
+    val phaseNumber: Int,
     val phaseName: String,
     val phaseFocus: String
 )

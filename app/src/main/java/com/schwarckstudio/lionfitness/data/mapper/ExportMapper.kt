@@ -78,6 +78,7 @@ object ExportMapper {
             ProgramScheduleItemDto(
                 weeklyRoutineId = ref.weeklyRoutineId,
                 weekNumber = ref.weekNumber,
+                phaseNumber = ref.phaseNumber,
                 phaseName = ref.phaseName,
                 phaseFocus = ref.phaseFocus
             )

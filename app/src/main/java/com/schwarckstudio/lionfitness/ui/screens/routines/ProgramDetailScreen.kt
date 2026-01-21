@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.*
+import com.schwarckstudio.lionfitness.ui.components.common.ExpandableText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -132,35 +133,90 @@ fun ProgramDetailScreen(
                     ) {
                         Spacer(modifier = Modifier.height(70.dp)) // Safe area for TopBar
                         
-                        // Program Name
-                        Text(
-                            text = program.name,
-                            style = LionTypography.displaySmall,
-                            color = LionTheme.colors.TextPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
+                        // Hero Section with gradient and tags
+                        val tags = buildList {
+                            if (program.isAiCreated) add(DetailTag.AI_CREATED)
+                            if (program.isImported) add(DetailTag.IMPORTED)
+                            if (program.isActive) add(DetailTag.IN_USE)
+                        }
                         
-                        // Stats Row
+                        DetailHeroSection(
+                            title = program.name,
+                            subtitle = "${uiState.totalWeeks} semanas • ${uiState.phases.size} fases",
+                            difficulty = program.difficulty,
+                            tags = tags,
+                            imageUrl = program.imageUrl,
+                            accentColor = LionTheme.colors.AccentGreen
+                        )
+
+
+
+                        if (!program.description.isNullOrBlank()) {
+                            ExpandableText(
+                                text = program.description,
+                                modifier = Modifier.padding(horizontal = 4.dp)
+                            )
+                        }
+                        
+                        // Progress Bar
+                        val currentWeek = if (program.isActive && program.startDate > 0) {
+                            ((System.currentTimeMillis() - program.startDate) / (7L * 24 * 60 * 60 * 1000)).toInt().coerceIn(1, uiState.totalWeeks)
+                        } else {
+                            0
+                        }
+                        val progress = if (uiState.totalWeeks > 0) currentWeek.toFloat() / uiState.totalWeeks.toFloat() else 0f
+                        
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = if (program.isActive) "Semana $currentWeek de ${uiState.totalWeeks}" else "No iniciado",
+                                    style = LionTypography.labelMedium,
+                                    color = LionTheme.colors.TextSecondary
+                                )
+                                Text(
+                                    text = "${(progress * 100).toInt()}%",
+                                    style = LionTypography.labelMedium,
+                                    color = if (program.isActive) LionTheme.colors.AccentGreen else LionTheme.colors.TextSecondary
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(8.dp)
+                                    .background(LionTheme.colors.SurfaceVariant, RoundedCornerShape(4.dp)),
+                                color = if (program.isActive) LionTheme.colors.AccentGreen else LionTheme.colors.TextSecondary,
+                                trackColor = LionTheme.colors.SurfaceVariant
+                            )
+                        }
+                        
+                        // Stats Row (expanded)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             DetailStatCard(
-                                label = stringResource(R.string.program_difficulty_label),
-                                value = program.difficulty.label,
-                                icon = SamsungIcons.EnergyScore,
-                                modifier = Modifier.weight(1f)
-                            )
-                            DetailStatCard(
-                                label = stringResource(R.string.program_duration_label),
-                                value = "${uiState.totalWeeks} ${stringResource(R.string.program_weeks_suffix)}",
+                                label = "Duración",
+                                value = "${uiState.totalWeeks} sem",
                                 icon = SamsungIcons.TimeOutline,
                                 modifier = Modifier.weight(1f)
                             )
                             DetailStatCard(
-                                label = stringResource(R.string.program_phases_label),
+                                label = "Fases",
                                 value = "${uiState.phases.size}",
                                 icon = SamsungIcons.Workout,
+                                modifier = Modifier.weight(1f)
+                            )
+                            DetailStatCard(
+                                label = "Ejecuciones",
+                                value = "${program.executionCount}",
+                                icon = SamsungIcons.EnergyScore,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -220,16 +276,28 @@ fun ProgramDetailScreen(
                                                     phaseName = phase.name,
                                                     weekRange = phase.weekRange,
                                                     focus = phase.focus,
-                                                    weeklyRoutinesCount = phase.weeklyRoutines.size,
+                                                    weeklyRoutinesCount = phase.weeklyRoutines.distinctBy { it.id }.size,
                                                     onClick = {
                                                         // TODO: Navigate to phase detail or expand
                                                     }
                                                 )
                                                 
-                                                // Show weekly routines within each phase
-                                                phase.weeklyRoutines.forEach { weeklyRoutine ->
+                                                // Group consecutive identical routines and show count
+                                                val groupedRoutines = mutableListOf<Pair<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity, Int>>()
+                                                phase.weeklyRoutines.forEach { routine ->
+                                                    val last = groupedRoutines.lastOrNull()
+                                                    if (last != null && last.first.id == routine.id) {
+                                                        groupedRoutines[groupedRoutines.size - 1] = last.first to (last.second + 1)
+                                                    } else {
+                                                        groupedRoutines.add(routine to 1)
+                                                    }
+                                                }
+                                                
+                                                // Show weekly routines with repetition count
+                                                groupedRoutines.forEach { (weeklyRoutine, count) ->
+                                                    val countText = if (count > 1) " (x$count semanas)" else ""
                                                     RoutineListItem(
-                                                        name = weeklyRoutine.name,
+                                                        name = weeklyRoutine.name + countText,
                                                         subtitle = weeklyRoutine.difficulty.label,
                                                         onClick = {
                                                             navigator.navigate(Screen.WeeklyRoutineDetail(weeklyRoutine.id))

@@ -27,7 +27,8 @@ object AppModule {
             LionDatabase::class.java,
             "lion_fitness.db"
         )
-        .fallbackToDestructiveMigration() // For development only
+        .addMigrations(*com.schwarckstudio.lionfitness.data.local.DatabaseMigrations.ALL_MIGRATIONS)
+        .fallbackToDestructiveMigration() // For development only - fallback if migration fails
         .build()
     }
 

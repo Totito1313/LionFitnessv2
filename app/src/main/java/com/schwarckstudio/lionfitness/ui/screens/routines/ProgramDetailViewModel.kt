@@ -103,17 +103,32 @@ class ProgramDetailViewModel @Inject constructor(
                             
                             // Calculate week range for this phase
                             val minWeek = phaseRefs.minOf { it.weekNumber }
-                            val maxWeek = phaseRefs.maxOf { it.weekNumber }
-                            val weekRange = if (minWeek == maxWeek) {
+                            val maxWeekInPhase = phaseRefs.maxOf { it.weekNumber }
+                            val weekRange = if (minWeek == maxWeekInPhase) {
                                 "Semana $minWeek"
                             } else {
-                                "Semanas $minWeek-$maxWeek"
+                                "Semanas $minWeek-$maxWeekInPhase"
                             }
                             
-                            // Get unique weekly routines for this phase
-                            val phaseWeeklyRoutines = phaseRefs
-                                .mapNotNull { ref -> weeklyMap[ref.weeklyRoutineId] }
-                                .distinctBy { it.id }
+                            // Get weekly routines WITH their week counts (not distinct!)
+                            // Group by weeklyRoutineId to get counts, then map to entity
+                            val routinesWithCounts = phaseRefs
+                                .groupBy { it.weeklyRoutineId }
+                                .mapNotNull { (wrId, refs) ->
+                                    weeklyMap[wrId]?.let { entity ->
+                                        // Create a copy with metadata about how many weeks it spans
+                                        // We'll add repetition info in the UI layer
+                                        entity to refs.size
+                                    }
+                                }
+                            
+                            // For now, expand the list to show each occurrence
+                            // This preserves the full structure while allowing UI to show "x4 semanas"
+                            val phaseWeeklyRoutines = routinesWithCounts.flatMap { (entity, count) ->
+                                // Return the entity once per week it appears
+                                // The UI will group consecutive identical routines
+                                List(count) { entity }
+                            }
                             
                             ProgramPhaseUi(
                                 number = phaseNum,

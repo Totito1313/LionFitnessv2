@@ -27,10 +27,19 @@ import com.schwarckstudio.lionfitness.R
 
 @Composable
 fun CreateProgramScreen(
+    programId: String? = null,
+    isEditMode: Boolean = false,
     onBack: () -> Unit,
     viewModel: CreateProgramViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
+    
+    // Load data if editing
+    LaunchedEffect(programId) {
+        if (programId != null && isEditMode) {
+             viewModel.loadProgram(programId)
+        }
+    }
     val topBarState = LocalTopBarState.current
     
     val programName by viewModel.programName.collectAsState()

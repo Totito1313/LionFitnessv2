@@ -22,6 +22,9 @@ data class WeeklyRoutineDetailUiState(
     val weeklyRoutine: WeeklyRoutineEntity? = null,
     val daysWithRoutines: List<DayWithRoutines> = emptyList(),
     val totalRoutines: Int = 0,
+    val muscleFocus: Map<String, Float> = emptyMap(), // For Radar Chart
+    val totalTime: Long = 0L, // Estimated weekly time
+    val compositionQuality: Float = 0f, // Balance score
     val executions: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity> = emptyList(),
     val usedIn: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity> = emptyList(),
     val isLoading: Boolean = true,
@@ -111,11 +114,58 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                             )
                         }
                         
+                        // Calculate totalTime from routines if stored value is 0
+                        val storedTotalTime = weeklyWithRoutines.weeklyRoutine.totalTime
+                        val calculatedTotalTime = if (storedTotalTime > 0) {
+                            storedTotalTime
+                        } else {
+                            // Sum suggestedDuration of all routines across days
+                            daysWithRoutines.flatMap { it.routines }
+                                .sumOf { it.suggestedDuration }
+                        }
+                        
+                        // Calculate compositionQuality if stored value is 0
+                        val storedQuality = weeklyWithRoutines.weeklyRoutine.compositionQuality
+                        val calculatedQuality = if (storedQuality > 0f) {
+                            storedQuality
+                        } else {
+                            // Calculate based on muscle group distribution
+                            val muscleFocus = weeklyWithRoutines.weeklyRoutine.muscleFocusStats
+                            if (muscleFocus.isNotEmpty()) {
+                                // More balanced = higher quality (inverse of variance)
+                                val avg = muscleFocus.values.average().toFloat()
+                                val variance = muscleFocus.values.map { (it - avg) * (it - avg) }.average().toFloat()
+                                (1f - variance.coerceIn(0f, 1f)).coerceIn(0f, 1f)
+                            } else {
+                                0.5f // Default if no data
+                            }
+                        }
+                        
+                        // Calculate muscleFocus if stored is empty
+                        val storedMuscleFocus = weeklyWithRoutines.weeklyRoutine.muscleFocusStats
+                        val calculatedMuscleFocus = if (storedMuscleFocus.isNotEmpty()) {
+                            storedMuscleFocus
+                        } else {
+                            // Aggregate from all routines' muscleGroups
+                            val muscleGroups = mutableMapOf<String, Int>()
+                            weeklyWithRoutines.routines.forEach { routine ->
+                                routine.muscleGroups.forEach { group ->
+                                    val key = group.id
+                                    muscleGroups[key] = muscleGroups.getOrDefault(key, 0) + 1
+                                }
+                            }
+                            val total = muscleGroups.values.sum().toFloat().coerceAtLeast(1f)
+                            muscleGroups.mapValues { (_, count) -> count / total }
+                        }
+                        
                         _uiState.update {
                             it.copy(
                                 weeklyRoutine = weeklyWithRoutines.weeklyRoutine,
                                 daysWithRoutines = daysWithRoutines,
                                 totalRoutines = weeklyWithRoutines.routines.size,
+                                muscleFocus = calculatedMuscleFocus,
+                                totalTime = calculatedTotalTime,
+                                compositionQuality = calculatedQuality,
                                 executions = history,
                                 usedIn = usedInList,
                                 isLoading = false,
