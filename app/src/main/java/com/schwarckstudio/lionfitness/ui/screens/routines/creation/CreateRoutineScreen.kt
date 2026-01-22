@@ -76,8 +76,8 @@ fun CreateRoutineScreen(
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     val reorderableState = sh.calvin.reorderable.rememberReorderableLazyGridState(gridState) { from, to ->
-        // Adjust indices because exercises start at index 3 (Name, Radar, Metrics)
-        val exerciseStartIndex = 3
+        // Adjust indices because exercises start at index 4 (Name, Radar, Metrics, List Header)
+        val exerciseStartIndex = 4
         val adjustedFrom = from.index - exerciseStartIndex
         val adjustedTo = to.index - exerciseStartIndex
         

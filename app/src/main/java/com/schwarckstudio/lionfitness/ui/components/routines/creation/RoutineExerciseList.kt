@@ -117,6 +117,7 @@ fun androidx.compose.foundation.lazy.grid.LazyGridScope.routineExerciseListItems
                             .padding(bottom = 16.dp)
                             .shadow(elevation.value)
                             .longPressDraggableHandle() // Drag via long press on the container
+                            .animateItem()
                     ) {
                         RoutineExerciseCard(
                             exercise = exercise,
