@@ -79,7 +79,7 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateRoutine
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateWeeklyRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.SettingsScreen
 import com.schwarckstudio.lionfitness.ui.screens.statistics.StatisticsScreen
-import com.schwarckstudio.lionfitness.ui.screens.workouts.ActiveTrainingScreen
+import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingScreen
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsScreen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
@@ -276,7 +276,10 @@ fun LionFitnessNavHost(
                 onBackClick = { navigator.back() }
             )
             // Onboarding - Hide TopBar
-             is Screen.GetStarted, is Screen.Login -> topBarState.hide()
+            is Screen.GetStarted, is Screen.Login -> topBarState.hide()
+            
+            // Active Training - Hide Global TopBar
+            is Screen.ActiveTraining, is Screen.ActiveWorkout -> topBarState.hide()
             
             else -> {
                 // Default handling for other screens if needed
@@ -469,13 +472,26 @@ fun LionFitnessNavHost(
                             Screen.CreateCustomExercise -> CreateCustomExerciseScreen()
                             Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true)
                             Screen.CreateAIRoutine -> CreateAIRoutineScreen()
-                            Screen.ActiveTraining -> ActiveTrainingScreen()
+                            Screen.ActiveTraining -> ActiveTrainingScreen(
+                                onNavigateBack = { navigator.back() },
+                                onNavigateToSummary = { id -> navigator.replace(Screen.WorkoutSummary(id)) }
+                            )
                             is Screen.RoutineDetail -> RoutineDetailScreen(routineId = target.routineId)
                             is Screen.WeeklyRoutineDetail -> WeeklyRoutineDetailScreen(weeklyRoutineId = target.weeklyRoutineId)
                             is Screen.ProgramDetail -> ProgramDetailScreen(programId = target.programId)
                             is Screen.WorkoutDetail -> { }
-                            is Screen.ActiveWorkout -> { }
-                            is Screen.WorkoutSummary -> { }
+                            is Screen.ActiveWorkout -> ActiveTrainingScreen(
+                                routineId = target.routineId,
+                                onNavigateBack = { navigator.back() },
+                                onNavigateToSummary = { id -> navigator.replace(Screen.WorkoutSummary(id)) }
+                            )
+                            is Screen.WorkoutSummary -> com.schwarckstudio.lionfitness.ui.screens.training.summary.WorkoutSummaryScreen(
+                                workoutId = target.workoutId,
+                                onNavigateHome = {
+                                    navigator.replaceAll(Screen.Home)
+                                }
+                            )
+                            Screen.ImportRoutine -> { }
 
                         }
                     }

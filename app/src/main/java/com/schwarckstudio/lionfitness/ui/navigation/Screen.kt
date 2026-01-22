@@ -83,6 +83,9 @@ sealed interface Screen {
         val programId: String? = null,
         val isEditMode: Boolean = false
     ) : Screen
+    @Serializable    data object ImportRoutine : Screen {
+        fun createRoute(routineJson: String) = "import_routine/$routineJson"
+    }
     @Serializable data object CreateAIRoutine : Screen
     
     companion object {

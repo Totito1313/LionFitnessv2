@@ -149,8 +149,9 @@ class CreateRoutineViewModel @Inject constructor(
         viewModelScope.launch {
             val routineFlow = routinesRepository.getRoutineWithExercises(routineId)
             val exercisesFlow = routinesRepository.getRoutineExercisesDetails(routineId)
+            val setsFlow = routinesRepository.getRoutineSets(routineId)
                 
-            combine(routineFlow, exercisesFlow) { routineWithExercises, exerciseDetails ->
+            combine(routineFlow, exercisesFlow, setsFlow) { routineWithExercises, exerciseDetails, routineSets ->
                 if (routineWithExercises != null) {
                     val routine = routineWithExercises.routine
                     
@@ -166,13 +167,32 @@ class CreateRoutineViewModel @Inject constructor(
                     
                     // Populate exercises using DETAILED data
                     val mappedExercises = exerciseDetails.map { detail ->
-                        // Reconstruct sets based on stored count and reps string
-                        val setsList = (1..detail.sets).map { index ->
-                            ExerciseSet(
-                                id = index,
-                                reps = detail.reps, // Apply "10-12" to all sets
-                                weight = "" // Not stored in definition
-                            )
+                        val exerciseId = detail.exercise.id
+                        
+                        // Find sets for this exercise
+                        val specificSets = routineSets.filter { it.exerciseId == exerciseId }.sortedBy { it.setNumber }
+                        
+                        val setsList = if (specificSets.isNotEmpty()) {
+                             specificSets.map { rs ->
+                                 ExerciseSet(
+                                     id = rs.setNumber,
+                                     weight = rs.targetWeight?.toString() ?: "", // Load target weight if saved
+                                     reps = if(rs.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE) "" else rs.repsMin.toString(),
+                                     repsMin = rs.repsMin.toString(),
+                                     repsMax = rs.repsMax?.toString() ?: "",
+                                     type = rs.type,
+                                     repsType = rs.repsType
+                                 )
+                             }
+                        } else {
+                            // Fallback to CrossRef data (Legacy)
+                            (1..detail.sets).map { index ->
+                                ExerciseSet(
+                                    id = index,
+                                    reps = detail.reps, 
+                                    weight = ""
+                                )
+                            }
                         }
                     
                         RoutineExercise(
@@ -181,7 +201,7 @@ class CreateRoutineViewModel @Inject constructor(
                             name = detail.exercise.name,
                             difficulty = detail.exercise.difficulty,
                             muscleGroup = detail.exercise.target,
-                            sets = setsList.ifEmpty { listOf(ExerciseSet(id = 1)) } // Fallback
+                            sets = setsList.ifEmpty { listOf(ExerciseSet(id = 1)) }
                         )
                     }
                     _exercises.value = mappedExercises
@@ -321,18 +341,37 @@ class CreateRoutineViewModel @Inject constructor(
                 routinesRepository.insertRoutine(routineEntity)
             }
 
-            // Insert Cross References
+            // Insert Cross References AND Detailed Sets
             exercisesList.forEachIndexed { index, routineExercise ->
                 val repsString = routineExercise.sets.firstOrNull()?.reps ?: "0"
                 
+                // 1. Insert Cross Ref (Compat / Order)
                 val crossRef = com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef(
                     routineId = routineIdToUse,
                     exerciseId = routineExercise.exerciseId,
                     orderIndex = index,
                     sets = routineExercise.sets.size,
-                    reps = repsString 
+                    reps = repsString // Fallback string representation
                 )
                 routinesRepository.insertRoutineExerciseCrossRef(crossRef)
+                
+                // 2. Insert Detailed Routine Sets
+                routineExercise.sets.forEach { setUi ->
+                    val min = setUi.repsMin.toIntOrNull() ?: setUi.reps.toIntOrNull() ?: 0
+                    val max = setUi.repsMax.toIntOrNull()
+                    
+                    val routineSetEntity = com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity(
+                        routineId = routineIdToUse,
+                        exerciseId = routineExercise.exerciseId,
+                        setNumber = setUi.id,
+                        type = setUi.type,
+                        repsType = setUi.repsType,
+                        repsMin = min,
+                        repsMax = max,
+                        targetWeight = setUi.weight.toDoubleOrNull()
+                    )
+                    routinesRepository.insertRoutineSet(routineSetEntity)
+                }
             }
             
             // Set Result for Weekly Routine Screen

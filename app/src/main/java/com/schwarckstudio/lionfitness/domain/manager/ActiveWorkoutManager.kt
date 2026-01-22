@@ -1,0 +1,285 @@
+package com.schwarckstudio.lionfitness.domain.manager
+
+import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class ActiveWorkoutManager @Inject constructor(
+    private val workoutRepository: com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository,
+    private val wearableManager: WearableManager
+) {
+
+    private val _state = MutableStateFlow(ActiveWorkoutState())
+    val state: StateFlow<ActiveWorkoutState> = _state.asStateFlow()
+    
+    private var timerJob: Job? = null
+    private var restTimerJob: Job? = null
+    private val scope = CoroutineScope(Dispatchers.Main)
+
+    fun startWorkout(routineName: String, exercises: List<ActiveWorkoutExercise>) {
+        if (_state.value.isActive) return 
+
+        scope.launch {
+            // 1. Fetch History for each exercise
+            val exercisesWithHistory = exercises.map { exercise ->
+                val lastSession = workoutRepository.getLastSessionForExercise(exercise.exerciseId)
+                
+                if (lastSession != null) {
+                    // Map history sets to current sets based on index
+                    // (Simple heuristic: match by index 0->0, 1->1, etc)
+                    val historySets = lastSession.sets.filter { it.exerciseId == exercise.exerciseId }.sortedBy { it.setNumber }
+                    
+                    val updatedSets = exercise.sets.mapIndexed { index, set ->
+                        val historySet = historySets.getOrNull(index)
+                        set.copy(
+                            previousWeight = historySet?.weight,
+                            previousReps = historySet?.reps
+                        )
+                    }
+                    exercise.copy(sets = updatedSets)
+                } else {
+                    exercise
+                }
+            }
+            
+            _state.value = ActiveWorkoutState(
+                isActive = true,
+                sessionId = UUID.randomUUID().toString(),
+                routineName = routineName,
+                startTime = System.currentTimeMillis(),
+                exercises = exercisesWithHistory
+            )
+            
+            startGlobalTimer()
+        }
+    }
+    
+    fun pauseWorkout() {
+        _state.update { it.copy(isPaused = !it.isPaused) }
+    }
+    
+    fun pauseResumeTimer() {
+        if (_state.value.isActive) {
+             _state.update { it.copy(isPaused = !it.isPaused) }
+        }
+    }
+
+    fun finishWorkout() {
+        stopTimers()
+        _state.update { it.copy(isFinished = true, isActive = false) }
+        // Note: Saving to DB will be handled by UseCase observing this or calling separate method
+    }
+    
+    fun cancelWorkout() {
+        stopTimers()
+        _state.value = ActiveWorkoutState() // Reset
+    }
+
+    // --- Set Management ---
+
+    fun completeSet(exerciseId: String, setIndex: Int, weight: Double, reps: Int, rpe: Float?) {
+        // 1. Optimistic Update
+        _state.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.exerciseId == exerciseId) {
+                    val updatedSets = exercise.sets.toMutableList()
+                    if (setIndex in updatedSets.indices) {
+                        val oldSet = updatedSets[setIndex]
+                        updatedSets[setIndex] = oldSet.copy(
+                            isCompleted = !oldSet.isCompleted, // Toggle
+                            weight = weight,
+                            reps = reps,
+                            rpe = rpe,
+                            completedAt = if (!oldSet.isCompleted) System.currentTimeMillis() else null,
+                            isPersonalRecord = false // Reset initially
+                        )
+                        
+                        // Start rest timer if checking (not unchecking)
+                        if (!oldSet.isCompleted) {
+                            startRestTimer(90) // TODO: Get rest time from settings or set
+                        } else {
+                            cancelRestTimer()
+                        }
+                    }
+                    exercise.copy(sets = updatedSets)
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+
+        // 2. Async Check for PR
+        scope.launch {
+            // Only check if we just marked it as completed
+            val isCompleted = _state.value.exercises.find { it.exerciseId == exerciseId }
+                ?.sets?.getOrNull(setIndex)?.isCompleted == true
+            
+            if (isCompleted) {
+                try {
+                    val maxWeight = workoutRepository.getMaxWeight(exerciseId) ?: 0.0
+                    // Check if current weight is greater than historical max
+                    // AND greater than any other set in THIS session (to avoid multiple PR badges for same weight)
+                    // For simplicity, just check vs history for now.
+                    if (weight > maxWeight) {
+                        markSetAsPR(exerciseId, setIndex)
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }
+    }
+    
+    private fun markSetAsPR(exerciseId: String, setIndex: Int) {
+         _state.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.exerciseId == exerciseId) {
+                    val updatedSets = exercise.sets.toMutableList()
+                    if (setIndex in updatedSets.indices) {
+                        updatedSets[setIndex] = updatedSets[setIndex].copy(isPersonalRecord = true)
+                        exercise.copy(sets = updatedSets)
+                    } else {
+                        exercise
+                    }
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+    }
+    
+    fun addSet(exerciseId: String, type: SetType = SetType.NORMAL) {
+         _state.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.exerciseId == exerciseId) {
+                    val newSet = ActiveWorkoutSet(
+                        exerciseId = exerciseId,
+                        setNumber = exercise.sets.size + 1,
+                        type = type,
+                        weight = null,
+                        reps = null
+                    )
+                    exercise.copy(sets = exercise.sets + newSet)
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+    }
+
+    fun removeSet(exerciseId: String, setIndex: Int) {
+         _state.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.exerciseId == exerciseId) {
+                    val updatedSets = exercise.sets.toMutableList()
+                    if (setIndex in updatedSets.indices) {
+                        updatedSets.removeAt(setIndex)
+                        // Re-number sets
+                        val reindexedSets = updatedSets.mapIndexed { index, set ->
+                             set.copy(setNumber = index + 1)
+                        }
+                        exercise.copy(sets = reindexedSets)
+                    } else {
+                        exercise
+                    }
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+    }
+
+    fun updateSetType(exerciseId: String, setIndex: Int, type: SetType) {
+        _state.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.exerciseId == exerciseId) {
+                    val updatedSets = exercise.sets.toMutableList()
+                    if (setIndex in updatedSets.indices) {
+                        updatedSets[setIndex] = updatedSets[setIndex].copy(type = type)
+                        exercise.copy(sets = updatedSets)
+                    } else {
+                        exercise
+                    }
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+    }
+
+    // --- Timers ---
+
+    private fun startGlobalTimer() {
+        timerJob?.cancel()
+        timerJob = scope.launch {
+            while (isActive) {
+                delay(1000)
+                if (!_state.value.isPaused) {
+                    _state.update { it.copy(durationSeconds = it.durationSeconds + 1) }
+                    
+                    // Sync with WearOS
+                    val s = _state.value
+                    if (s.sessionId != null) {
+                        wearableManager.sendActiveWorkoutData(
+                            s.sessionId!!,
+                            s.routineName,
+                            s.durationSeconds
+                        )
+                    }
+                }
+            }
+        }
+    }
+    
+    private fun startRestTimer(seconds: Int) {
+        restTimerJob?.cancel()
+        _state.update { it.copy(isRestTimerRunning = true, restTimeRemaining = seconds) }
+        
+        restTimerJob = scope.launch {
+            while (_state.value.restTimeRemaining > 0) {
+                delay(1000)
+                _state.update { it.copy(restTimeRemaining = it.restTimeRemaining - 1) }
+            }
+            _state.update { it.copy(isRestTimerRunning = false) }
+        }
+    }
+    
+    fun cancelRestTimer() {
+        restTimerJob?.cancel()
+        _state.update { it.copy(isRestTimerRunning = false, restTimeRemaining = 0) }
+    }
+
+    fun addRestTime(seconds: Int) {
+        _state.update { it.copy(restTimeRemaining = it.restTimeRemaining + seconds) }
+    }
+    
+    private fun stopTimers() {
+        timerJob?.cancel()
+        restTimerJob?.cancel()
+    }
+    
+    // --- WearOS Updates ---
+    
+    fun updateBiometrics(hr: Int, kcal: Int) {
+        _state.update { it.copy(heartRate = hr, calories = kcal) }
+    }
+}

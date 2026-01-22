@@ -184,4 +184,14 @@ interface RoutineDao {
 
     @Query("SELECT * FROM programs WHERE id IN (SELECT programId FROM program_weekly_routine_cross_ref WHERE weeklyRoutineId = :weeklyRoutineId)")
     suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity>
+
+    // --- Routine Sets (Detailed Planning) ---
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRoutineSet(routineSet: RoutineSetEntity)
+
+    @Query("DELETE FROM routine_sets WHERE routineId = :routineId")
+    suspend fun deleteRoutineSets(routineId: String)
+
+    @Query("SELECT * FROM routine_sets WHERE routineId = :routineId ORDER BY exerciseId ASC, setNumber ASC")
+    fun getRoutineSets(routineId: String): Flow<List<RoutineSetEntity>>
 }

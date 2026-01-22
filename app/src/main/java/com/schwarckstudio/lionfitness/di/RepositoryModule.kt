@@ -39,5 +39,17 @@ abstract class RepositoryModule {
     abstract fun bindSharedContentRepository(
         sharedContentRepositoryImpl: com.schwarckstudio.lionfitness.data.repository.SharedContentRepositoryImpl
     ): com.schwarckstudio.lionfitness.data.repository.SharedContentRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWorkoutRepository(
+        workoutRepositoryImpl: com.schwarckstudio.lionfitness.data.repository.WorkoutRepositoryImpl
+    ): com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWearableManager(
+        wearableManagerImpl: com.schwarckstudio.lionfitness.data.manager.WearableManagerImpl
+    ): com.schwarckstudio.lionfitness.domain.manager.WearableManager
 }
 

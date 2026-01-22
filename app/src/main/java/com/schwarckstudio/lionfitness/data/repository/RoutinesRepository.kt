@@ -31,6 +31,7 @@ interface RoutinesRepository {
     suspend fun insertProgram(program: ProgramEntity)
 
     suspend fun insertRoutineExerciseCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef)
+    suspend fun insertRoutineSet(routineSet: com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity)
     suspend fun insertWeeklyRoutineRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef)
     suspend fun insertProgramWeeklyRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef)
     
@@ -61,4 +62,7 @@ interface RoutinesRepository {
     // Dependency Checks
     suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity>
     suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity>
+
+    // Active Training Support
+    fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>
 }

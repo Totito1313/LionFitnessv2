@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
+import com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
 import com.schwarckstudio.lionfitness.data.local.dao.UserDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
@@ -39,6 +40,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideRoutineDao(db: LionDatabase): RoutineDao = db.routineDao()
+
+    @Provides
+    @Singleton
+    fun provideWorkoutDao(database: LionDatabase): WorkoutDao = database.workoutDao()
 
     @Provides
     @Singleton

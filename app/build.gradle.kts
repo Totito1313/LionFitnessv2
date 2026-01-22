@@ -97,6 +97,7 @@ dependencies {
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 
     // Haze (Backdrop Blur)
 
@@ -131,6 +132,9 @@ dependencies {
     // Zxing (QR Code)
     implementation("com.google.zxing:core:3.5.2")
     implementation(libs.play.services.code.scanner)
+    
+    // WearOS Data Layer
+    implementation("com.google.android.gms:play-services-wearable:18.1.0")
 
     // Testing
     testImplementation(libs.junit)

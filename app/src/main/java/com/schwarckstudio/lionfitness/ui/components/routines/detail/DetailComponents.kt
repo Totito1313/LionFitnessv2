@@ -664,18 +664,22 @@ fun PhaseDetailCard(
 fun StartWorkoutButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    text: String? = null
+    text: String? = null,
+    enabled: Boolean = true
 ) {
     val buttonText = text ?: stringResource(R.string.active_workout_start_button)
     
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = LionTheme.colors.Primary,
-            contentColor = LionTheme.colors.OnPrimary
+            contentColor = LionTheme.colors.OnPrimary,
+            disabledContainerColor = LionTheme.colors.CardBorder,
+            disabledContentColor = LionTheme.colors.TextSecondary
         ),
         shape = RoundedCornerShape(28.dp),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 1.dp)

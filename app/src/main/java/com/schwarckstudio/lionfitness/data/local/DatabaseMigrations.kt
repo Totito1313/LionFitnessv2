@@ -42,12 +42,89 @@ object DatabaseMigrations {
             database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseSupplements TEXT")
         }
     }
+    val MIGRATION_14_15 = object : Migration(14, 15) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            // Create WorkoutSessionEntity table
+            database.execSQL("""
+                CREATE TABLE IF NOT EXISTS `workout_sessions` (
+                    `id` TEXT NOT NULL,
+                    `routineId` TEXT,
+                    `name` TEXT NOT NULL,
+                    `startTime` INTEGER NOT NULL,
+                    `endTime` INTEGER,
+                    `note` TEXT,
+                    `source` TEXT NOT NULL,
+                    `totalCalories` INTEGER NOT NULL,
+                    `avgHeartRate` INTEGER NOT NULL,
+                    `maxHeartRate` INTEGER NOT NULL,
+                    `totalVolumeKg` REAL NOT NULL,
+                    `durationSeconds` INTEGER NOT NULL,
+                    `isSynced` INTEGER NOT NULL,
+                    `updatedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+            """)
+
+            // Create WorkoutSetEntity table
+            database.execSQL("""
+                CREATE TABLE IF NOT EXISTS `workout_sets` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `sessionId` TEXT NOT NULL,
+                    `exerciseId` TEXT NOT NULL,
+                    `setNumber` INTEGER NOT NULL,
+                    `type` TEXT NOT NULL,
+                    `weight` REAL NOT NULL,
+                    `reps` INTEGER NOT NULL,
+                    `rpe` REAL,
+                    `heartRateAtCompletion` INTEGER,
+                    `completedAt` INTEGER NOT NULL,
+                    FOREIGN KEY(`sessionId`) REFERENCES `workout_sessions`(`id`) ON DELETE CASCADE,
+                    FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON DELETE NO ACTION
+                )
+            """)
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sets_sessionId` ON `workout_sets` (`sessionId`)")
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sets_exerciseId` ON `workout_sets` (`exerciseId`)")
+
+            // Create RoutineSetEntity table
+            database.execSQL("""
+                CREATE TABLE IF NOT EXISTS `routine_sets` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `routineId` TEXT NOT NULL,
+                    `exerciseId` TEXT NOT NULL,
+                    `setNumber` INTEGER NOT NULL,
+                    `type` TEXT NOT NULL,
+                    `repsType` TEXT NOT NULL,
+                    `repsMin` INTEGER NOT NULL,
+                    `repsMax` INTEGER,
+                    `targetWeight` REAL,
+                    `targetRpe` REAL,
+                    `restTimeSeconds` INTEGER,
+                    FOREIGN KEY(`routineId`) REFERENCES `routines`(`id`) ON DELETE CASCADE,
+                    FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON DELETE CASCADE
+                )
+            """)
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_routine_sets_routineId` ON `routine_sets` (`routineId`)")
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_routine_sets_exerciseId` ON `routine_sets` (`exerciseId`)")
+
+            // Index for workout_sessions
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sessions_routineId` ON `workout_sessions` (`routineId`)")
+        }
+    }
+
+    val MIGRATION_15_16 = object : Migration(15, 16) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE workout_sets ADD COLUMN isPersonalRecord INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
     /**
      * Lista de todas las migraciones disponibles
      */
     val ALL_MIGRATIONS = arrayOf(
         MIGRATION_11_12,
         MIGRATION_12_13,
-        MIGRATION_13_14
+        MIGRATION_13_14,
+        MIGRATION_14_15,
+        MIGRATION_15_16
     )
 }

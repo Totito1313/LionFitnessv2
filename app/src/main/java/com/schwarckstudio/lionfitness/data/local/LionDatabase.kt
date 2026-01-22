@@ -27,9 +27,12 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         RoutineGhostDataEntity::class,
         WeeklyRoutineGhostDataEntity::class,
         ProgramGhostDataEntity::class,
-        ExerciseStatsEntity::class
+        ExerciseStatsEntity::class,
+        RoutineSetEntity::class,
+        WorkoutSessionEntity::class,
+        WorkoutSetEntity::class
     ],
-    version = 14,
+    version = 16,
     exportSchema = false
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)
@@ -38,4 +41,5 @@ abstract class LionDatabase : RoomDatabase() {
     abstract fun routineDao(): RoutineDao
     abstract fun exerciseDao(): ExerciseDao
     abstract fun exerciseStatsDao(): ExerciseStatsDao
+    abstract fun workoutDao(): com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
 }

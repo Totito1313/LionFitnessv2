@@ -1,0 +1,19 @@
+package com.schwarckstudio.lionfitness.domain.repository
+
+import com.schwarckstudio.lionfitness.data.local.relation.WorkoutSessionWithSets
+import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
+import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
+import kotlinx.coroutines.flow.Flow
+
+interface WorkoutRepository {
+    suspend fun insertSession(session: WorkoutSessionEntity)
+    suspend fun insertSet(set: WorkoutSetEntity)
+    suspend fun updateSession(session: WorkoutSessionEntity)
+    suspend fun deleteSession(sessionId: String)
+    
+    fun getSessionWithSets(sessionId: String): Flow<WorkoutSessionWithSets?>
+    fun getAllSessions(): Flow<List<WorkoutSessionEntity>>
+    
+    suspend fun getMaxWeight(exerciseId: String): Double?
+    suspend fun getLastSessionForExercise(exerciseId: String): WorkoutSessionWithSets?
+}

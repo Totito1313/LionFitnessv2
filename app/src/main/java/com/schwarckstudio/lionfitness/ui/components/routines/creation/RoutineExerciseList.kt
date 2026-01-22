@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.draw.scale
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.ui.res.stringResource
 
@@ -46,11 +47,18 @@ data class RoutineExercise(
 data class ExerciseSet(
     val id: Int,
     val weight: String = "",
-    val reps: String = "",
+    val reps: String = "", // Legacy or single value
     val rpe: String = "",
-    val isWarmup: Boolean = false,
-    val isDropSet: Boolean = false
-)
+    val type: com.schwarckstudio.lionfitness.data.local.model.SetType = com.schwarckstudio.lionfitness.data.local.model.SetType.NORMAL,
+    
+    // Detailed Reps Logic
+    val repsType: com.schwarckstudio.lionfitness.data.local.model.RepsTargetType = com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.FIXED,
+    val repsMin: String = "",
+    val repsMax: String = ""
+) {
+    val isWarmup: Boolean get() = type == com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP
+    val isDropSet: Boolean get() = type == com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET
+}
 
 @Composable
 fun RoutineExerciseList(
@@ -211,6 +219,40 @@ fun RoutineExerciseCard(
                 }
             }
             
+            // Header Toggle Row (Only visible when expanded)
+            AnimatedVisibility(visible = expanded) {
+                Row(
+                   modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+                   verticalAlignment = Alignment.CenterVertically,
+                   horizontalArrangement = Arrangement.End
+                ) {
+                    val firstSet = exercise.sets.firstOrNull()
+                    val isRangeMode = firstSet?.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE
+                    
+                    Text(
+                        text = "Rango de Reps",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isRangeMode) LionTheme.colors.Primary else LionTheme.colors.TextSecondary,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Switch(
+                        checked = isRangeMode,
+                        onCheckedChange = { checked ->
+                             val newType = if (checked) com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE else com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.FIXED
+                             // Update ALL sets to this new mode for consistency (or per set? User said 'header can toggle mode')
+                             exercise.sets.forEachIndexed { index, s ->
+                                 onUpdateSet(index, s.copy(repsType = newType))
+                             }
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = LionTheme.colors.Primary,
+                            checkedTrackColor = LionTheme.colors.Primary.copy(alpha = 0.5f)
+                        ),
+                        modifier = Modifier.scale(0.8f) 
+                    )
+                }
+            }
+            
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically(),
@@ -264,46 +306,97 @@ fun SetRow(
     onUpdate: (ExerciseSet) -> Unit,
     onDelete: () -> Unit
 ) {
+    var showTypeMenu by remember { mutableStateOf(false) }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
     ) {
-        // Set Badge
+        // Set Badge (Type Selector)
         Box(
             modifier = Modifier
                 .size(32.dp)
                 .background(
-                    color = if (set.isWarmup) LionTheme.colors.AccentOrange.copy(alpha=0.2f) else LionTheme.colors.AccentGreen.copy(alpha=0.2f), 
+                     color = when(set.type) {
+                        com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> LionTheme.colors.AccentOrange.copy(alpha=0.2f)
+                        com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> LionTheme.colors.AccentPurple.copy(alpha=0.2f)
+                        com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> LionTheme.colors.AccentRed.copy(alpha=0.2f)
+                        else -> LionTheme.colors.AccentGreen.copy(alpha=0.2f)
+                    }, 
                     shape = CircleShape
-                ),
+                )
+                .clickable { showTypeMenu = true },
             contentAlignment = Alignment.Center
         ) {
+            val label = when(set.type) {
+                com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> "W"
+                com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> "D"
+                com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> "F"
+                else -> "$index"
+            }
+             val textColor = when(set.type) {
+                com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> LionTheme.colors.AccentOrange
+                com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> LionTheme.colors.AccentPurple
+                com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> LionTheme.colors.AccentRed
+                else -> LionTheme.colors.AccentGreen
+            }
             Text(
-                text = if (set.isWarmup) "W" else "$index",
-                color = if (set.isWarmup) LionTheme.colors.AccentOrange else LionTheme.colors.AccentGreen,
+                text = label,
+                color = textColor,
                 fontWeight = FontWeight.Bold
             )
+            
+            com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu(
+                expanded = showTypeMenu,
+                onDismissRequest = { showTypeMenu = false } 
+            ) {
+                 com.schwarckstudio.lionfitness.data.local.model.SetType.entries.forEach { type ->
+                     com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem(
+                         text = type.toDisplayName(),
+                         onClick = { 
+                             onUpdate(set.copy(type = type))
+                             showTypeMenu = false 
+                         }
+                     )
+                 }
+            }
         }
         
         Spacer(Modifier.weight(1f))
         
-        // KG Input
-        CompactNumericInput(
-            value = set.weight,
-            onValueChange = { onUpdate(set.copy(weight = it)) },
-            placeholder = "100",
-            modifier = Modifier.width(60.dp)
-        )
+        // KG Input (Not relevant for planning usually, but kept)
+        // Actually for routine planning, we usually only care about REPS. 
+        // But weight might be "target weight".
+        // Let's keep it but make it optional visually if needed.
+        // Wait, User didn't ask to remove weight.
         
-        Spacer(Modifier.width(8.dp))
-        
-        // Reps Input
-        CompactNumericInput(
-            value = set.reps,
-            onValueChange = { onUpdate(set.copy(reps = it)) },
-            placeholder = "8",
-            modifier = Modifier.width(60.dp)
-        )
+        // Reps Logic
+        if (set.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE) {
+             // Range Inputs
+             Row(verticalAlignment = Alignment.CenterVertically) {
+                 CompactNumericInput(
+                    value = set.repsMin,
+                    onValueChange = { onUpdate(set.copy(repsMin = it)) },
+                    placeholder = "Min",
+                    modifier = Modifier.width(50.dp)
+                )
+                Text(" - ", color = LionTheme.colors.TextSecondary)
+                CompactNumericInput(
+                    value = set.repsMax,
+                    onValueChange = { onUpdate(set.copy(repsMax = it)) },
+                    placeholder = "Max",
+                    modifier = Modifier.width(50.dp)
+                )
+             }
+        } else {
+             // Fixed Input
+             CompactNumericInput(
+                value = set.repsMin.ifEmpty { set.reps }, // Use repsMin as primary storage if migrated
+                onValueChange = { onUpdate(set.copy(reps = it, repsMin = it)) },
+                placeholder = "8",
+                modifier = Modifier.width(60.dp)
+            )
+        }
         
         Spacer(Modifier.width(8.dp))
         

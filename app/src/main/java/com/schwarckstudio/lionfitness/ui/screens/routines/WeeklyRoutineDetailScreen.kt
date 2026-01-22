@@ -326,12 +326,18 @@ fun WeeklyRoutineDetailScreen(
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 32.dp, start = 16.dp, end = 16.dp)
                     ) {
-                        // ... (Existing buttons)
-                         if (weeklyRoutine.isActive) {
-                             // ..
-                        } else {
-                            // ..
-                        }
+                        val todaysRoutine = uiState.daysWithRoutines.find { it.dayIndex == todayIndex }?.routines?.firstOrNull()
+                        
+                        StartWorkoutButton(
+                            text = if (todaysRoutine != null) "Iniciar Entrenamiento" else "Día de Descanso",
+                            onClick = { 
+                                todaysRoutine?.let { routine ->
+                                    navigator.navigate(Screen.ActiveWorkout(routine.id))
+                                }
+                            },
+                            enabled = todaysRoutine != null,
+                            modifier = Modifier.shadow(16.dp, RoundedCornerShape(28.dp))
+                        )
                     }
 
                     // Dialog

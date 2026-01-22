@@ -34,6 +34,7 @@ data class LionColors(
     val AccentBlue: Color,
     val AccentOrange: Color,
     val AccentRed: Color,
+    val AccentPurple: Color,
     val AccentUser: Color,
     
     // Heat Map Colors
@@ -89,6 +90,7 @@ val LightLionColors = LionColors(
     AccentBlue = Color(0xFF2196F3),
     AccentOrange = Color(0xFFFF9800),
     AccentRed = Color(0xFFF44336),
+    AccentPurple = Color(0xFF9C27B0),
     AccentUser = Color(0xFF00BCD4),
     
     HeatLevel0 = Color(0xFFEBEDF0),
@@ -141,6 +143,7 @@ val DarkLionColors = LionColors(
     AccentBlue = Color(0xFF42A5F5),
     AccentOrange = Color(0xFFFFCA28),
     AccentRed = Color(0xFFEF5350),
+    AccentPurple = Color(0xFFBA68C8),
     AccentUser = Color(0xFF00BCD4),
     
     HeatLevel0 = Color(0xFF2D2D2D), // Dark empty cell
