@@ -126,16 +126,17 @@ class ActiveWorkoutManager @Inject constructor(
         // 2. Async Check for PR
         scope.launch {
             // Only check if we just marked it as completed
-            val isCompleted = _state.value.exercises.find { it.exerciseId == exerciseId }
-                ?.sets?.getOrNull(setIndex)?.isCompleted == true
+            val exercise = _state.value.exercises.find { it.exerciseId == exerciseId }
+            val set = exercise?.sets?.getOrNull(setIndex)
             
-            if (isCompleted) {
+            if (set?.isCompleted == true && set.weight != null) {
                 try {
+                    // Fetch existing max weight (excluding current session potentially? 
+                    // No, usually DB has history, current session is in memory/ActiveWorkoutState until saved)
                     val maxWeight = workoutRepository.getMaxWeight(exerciseId) ?: 0.0
+                    
                     // Check if current weight is greater than historical max
-                    // AND greater than any other set in THIS session (to avoid multiple PR badges for same weight)
-                    // For simplicity, just check vs history for now.
-                    if (weight > maxWeight) {
+                    if (set.weight > maxWeight) {
                         markSetAsPR(exerciseId, setIndex)
                     }
                 } catch (e: Exception) {

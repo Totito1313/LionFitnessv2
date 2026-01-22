@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ExpandLess
@@ -33,6 +35,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.ui.draw.scale
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.shadow
+import sh.calvin.reorderable.ReorderableItem
+import androidx.compose.foundation.lazy.grid.items
+import sh.calvin.reorderable.ReorderableLazyGridState
 
 // Placeholder data classes
 data class RoutineExercise(
@@ -60,75 +66,90 @@ data class ExerciseSet(
     val isDropSet: Boolean get() = type == com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET
 }
 
-@Composable
-fun RoutineExerciseList(
+// Extension for LazyGridScope to support Reordering
+fun androidx.compose.foundation.lazy.grid.LazyGridScope.routineExerciseListItems(
     exercises: List<RoutineExercise>,
+    reorderableState: sh.calvin.reorderable.ReorderableLazyGridState,
     onAddExercise: () -> Unit,
     onRemoveExercise: (String) -> Unit,
     onUpdateSet: (String, Int, ExerciseSet) -> Unit,
     onAddSet: (String) -> Unit,
-    onRemoveSet: (String, Int) -> Unit,
-    modifier: Modifier = Modifier
+    onRemoveSet: (String, Int) -> Unit
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
         if (exercises.isEmpty()) {
-            EmptyExerciseListPlaceholder(onAddExercise)
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                EmptyExerciseListPlaceholder(onAddExercise)
+            }
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "${stringResource(R.string.nav_exercises)} (${exercises.size})",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = LionTheme.colors.TextPrimary
-                )
-                
-                Button(
-                    onClick = onAddExercise,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = LionTheme.colors.Primary.copy(alpha = 0.1f),
-                        contentColor = LionTheme.colors.Primary
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.height(32.dp)
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.common_add), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        text = "${stringResource(R.string.nav_exercises)} (${exercises.size})",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = LionTheme.colors.TextPrimary
+                    )
+                    
+                    Button(
+                        onClick = onAddExercise,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = LionTheme.colors.Primary.copy(alpha = 0.1f),
+                            contentColor = LionTheme.colors.Primary
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.height(32.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.common_add), style = MaterialTheme.typography.labelMedium)
+                    }
                 }
             }
             
-            exercises.forEach { exercise ->
-                RoutineExerciseCard(
-                    exercise = exercise,
-                    onUpdateSet = { idx, set -> onUpdateSet(exercise.id, idx, set) },
-                    onAddSet = { onAddSet(exercise.id) },
-                    onRemoveSet = { idx -> onRemoveSet(exercise.id, idx) },
-                    onRemoveExercise = { onRemoveExercise(exercise.id) }
-                )
-                Spacer(modifier = Modifier.height(16.dp))
+            items(exercises, key = { it.id }) { exercise ->
+                ReorderableItem(reorderableState, key = exercise.id) { isDragging ->
+                    val elevation = androidx.compose.animation.core.animateDpAsState(if (isDragging) 8.dp else 0.dp)
+                    
+                    Box(
+                        modifier = Modifier
+                            .padding(bottom = 16.dp)
+                            .shadow(elevation.value)
+                            .longPressDraggableHandle() // Drag via long press on the container
+                    ) {
+                        RoutineExerciseCard(
+                            exercise = exercise,
+                            onUpdateSet = { idx, set -> onUpdateSet(exercise.id, idx, set) },
+                            onAddSet = { onAddSet(exercise.id) },
+                            onRemoveSet = { idx -> onRemoveSet(exercise.id, idx) },
+                            onRemoveExercise = { onRemoveExercise(exercise.id) },
+                            dragModifier = Modifier // No specific handle needed, keeping param for compatibility/visuals
+                        )
+                    }
+                }
             }
             
-            // Add Exercise Button (Large)
-            OutlinedButton(
-                onClick = onAddExercise,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(28.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.CardBorder),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = LionTheme.colors.TextSecondary
-                )
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.create_routine_add_exercise))
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                // Add Exercise Button (Large)
+                OutlinedButton(
+                    onClick = onAddExercise,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.CardBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = LionTheme.colors.TextSecondary
+                    )
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.create_routine_add_exercise))
+                }
             }
         }
-    }
 }
 
 @Composable
@@ -155,7 +176,8 @@ fun RoutineExerciseCard(
     onUpdateSet: (Int, ExerciseSet) -> Unit,
     onAddSet: () -> Unit,
     onRemoveSet: (Int) -> Unit,
-    onRemoveExercise: () -> Unit
+    onRemoveExercise: () -> Unit,
+    dragModifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(true) }
     
@@ -171,6 +193,16 @@ fun RoutineExerciseCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
+                // Drag Handle
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.DragHandle,
+                    contentDescription = "Reorder",
+                    tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
+                    modifier = dragModifier
+                        .padding(end = 12.dp)
+                        .size(24.dp)
+                )
+
                 // Icon Placeholder
                 Box(
                     modifier = Modifier
@@ -260,12 +292,16 @@ fun RoutineExerciseCard(
             ) {
                 Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     // Headers
+                    // Determine mode for header alignment
+                    val firstSet = exercise.sets.firstOrNull()
+                    val isRangeMode = firstSet?.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE
+
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                         Text(stringResource(R.string.exercise_set_label), modifier = Modifier.width(50.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.weight(1f))
                         Text(stringResource(R.string.exercise_kg_label), modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.exercise_reps_label), modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.exercise_reps_label), modifier = Modifier.width(if (isRangeMode) 130.dp else 60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.width(48.dp)) // Delete placeholder space
                     }
                     
@@ -312,94 +348,107 @@ fun SetRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
     ) {
-        // Set Badge (Type Selector)
+        // Set Badge (Centered in 50dp like header)
         Box(
-            modifier = Modifier
-                .size(32.dp)
-                .background(
-                     color = when(set.type) {
-                        com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> LionTheme.colors.AccentOrange.copy(alpha=0.2f)
-                        com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> LionTheme.colors.AccentPurple.copy(alpha=0.2f)
-                        com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> LionTheme.colors.AccentRed.copy(alpha=0.2f)
-                        else -> LionTheme.colors.AccentGreen.copy(alpha=0.2f)
-                    }, 
-                    shape = CircleShape
-                )
-                .clickable { showTypeMenu = true },
+            modifier = Modifier.width(50.dp),
             contentAlignment = Alignment.Center
         ) {
-            val label = when(set.type) {
-                com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> "W"
-                com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> "D"
-                com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> "F"
-                else -> "$index"
-            }
-             val textColor = when(set.type) {
-                com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> LionTheme.colors.AccentOrange
-                com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> LionTheme.colors.AccentPurple
-                com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> LionTheme.colors.AccentRed
-                else -> LionTheme.colors.AccentGreen
-            }
-            Text(
-                text = label,
-                color = textColor,
-                fontWeight = FontWeight.Bold
-            )
-            
-            com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu(
-                expanded = showTypeMenu,
-                onDismissRequest = { showTypeMenu = false } 
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(
+                        color = when (set.type) {
+                            com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> LionTheme.colors.AccentOrange.copy(alpha = 0.2f)
+                            com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> LionTheme.colors.AccentPurple.copy(alpha = 0.2f)
+                            com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> LionTheme.colors.AccentRed.copy(alpha = 0.2f)
+                            else -> LionTheme.colors.AccentGreen.copy(alpha = 0.2f)
+                        },
+                        shape = CircleShape
+                    )
+                    .clickable { showTypeMenu = true },
+                contentAlignment = Alignment.Center
             ) {
-                 com.schwarckstudio.lionfitness.data.local.model.SetType.entries.forEach { type ->
-                     com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem(
-                         text = type.toDisplayName(),
-                         onClick = { 
-                             onUpdate(set.copy(type = type))
-                             showTypeMenu = false 
-                         }
-                     )
-                 }
+                val label = when (set.type) {
+                    com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> "W"
+                    com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> "D"
+                    com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> "F"
+                    else -> "$index"
+                }
+                val textColor = when (set.type) {
+                    com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP -> LionTheme.colors.AccentOrange
+                    com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET -> LionTheme.colors.AccentPurple
+                    com.schwarckstudio.lionfitness.data.local.model.SetType.FAILURE -> LionTheme.colors.AccentRed
+                    else -> LionTheme.colors.AccentGreen
+                }
+                Text(
+                    text = label,
+                    color = textColor,
+                    fontWeight = FontWeight.Bold
+                )
+
+                com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu(
+                    expanded = showTypeMenu,
+                    onDismissRequest = { showTypeMenu = false }
+                ) {
+                    com.schwarckstudio.lionfitness.data.local.model.SetType.entries.forEach { type ->
+                        com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem(
+                            text = type.toDisplayName(),
+                            onClick = {
+                                onUpdate(set.copy(type = type))
+                                showTypeMenu = false
+                            }
+                        )
+                    }
+                }
             }
         }
-        
+
         Spacer(Modifier.weight(1f))
-        
-        // KG Input (Not relevant for planning usually, but kept)
-        // Actually for routine planning, we usually only care about REPS. 
-        // But weight might be "target weight".
-        // Let's keep it but make it optional visually if needed.
-        // Wait, User didn't ask to remove weight.
-        
+
+        // Weight Input (Re-added)
+        CompactNumericInput(
+            value = set.weight,
+            onValueChange = { onUpdate(set.copy(weight = it)) },
+            placeholder = "—", // Dash or 0
+            modifier = Modifier.width(60.dp)
+        )
+
+        Spacer(Modifier.width(8.dp))
+
         // Reps Logic
         if (set.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE) {
-             // Range Inputs
-             Row(verticalAlignment = Alignment.CenterVertically) {
-                 CompactNumericInput(
+            // Range Inputs - Displaces layout naturally
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CompactNumericInput(
                     value = set.repsMin,
                     onValueChange = { onUpdate(set.copy(repsMin = it)) },
                     placeholder = "Min",
-                    modifier = Modifier.width(50.dp)
+                    modifier = Modifier.width(55.dp)
                 )
-                Text(" - ", color = LionTheme.colors.TextSecondary)
+                Text(
+                    " - ",
+                    color = LionTheme.colors.TextSecondary,
+                    modifier = Modifier.padding(horizontal = 2.dp)
+                )
                 CompactNumericInput(
                     value = set.repsMax,
                     onValueChange = { onUpdate(set.copy(repsMax = it)) },
                     placeholder = "Max",
-                    modifier = Modifier.width(50.dp)
+                    modifier = Modifier.width(55.dp)
                 )
-             }
+            }
         } else {
-             // Fixed Input
-             CompactNumericInput(
-                value = set.repsMin.ifEmpty { set.reps }, // Use repsMin as primary storage if migrated
+            // Fixed Input
+            CompactNumericInput(
+                value = set.repsMin.ifEmpty { set.reps },
                 onValueChange = { onUpdate(set.copy(reps = it, repsMin = it)) },
                 placeholder = "8",
                 modifier = Modifier.width(60.dp)
             )
         }
-        
+
         Spacer(Modifier.width(8.dp))
-        
+
         // Delete Button
         IconButton(
             onClick = onDelete,
@@ -408,7 +457,7 @@ fun SetRow(
                 .background(LionTheme.colors.AccentRed.copy(alpha = 0.1f), CircleShape)
         ) {
             Icon(
-                Icons.Default.Delete, 
+                Icons.Default.Delete,
                 contentDescription = stringResource(R.string.common_delete),
                 tint = LionTheme.colors.AccentRed,
                 modifier = Modifier.size(20.dp)

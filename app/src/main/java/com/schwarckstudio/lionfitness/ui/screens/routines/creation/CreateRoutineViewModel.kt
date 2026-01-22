@@ -137,6 +137,18 @@ class CreateRoutineViewModel @Inject constructor(
         recalculateDifficulty()
     }
     
+    fun moveExercise(from: Int, to: Int) {
+        _exercises.update { list ->
+            // Reorder immutable list
+            val newList = list.toMutableList()
+            if (from in newList.indices && to in newList.indices) {
+                val item = newList.removeAt(from)
+                newList.add(to, item)
+            }
+            newList
+        }
+    }
+    
     /**
      * Load an existing routine for editing or duplicating
      * @param routineId The ID of the routine to load

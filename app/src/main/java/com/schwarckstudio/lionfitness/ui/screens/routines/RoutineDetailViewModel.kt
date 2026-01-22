@@ -65,11 +65,12 @@ class RoutineDetailViewModel @Inject constructor(
                 // Load routine with exercises
                 val routineFlow = routinesRepository.getRoutineWithExercises(routineId)
                 val exercisesFlow = routinesRepository.getRoutineExercisesDetails(routineId)
+                val setsFlow = routinesRepository.getRoutineSets(routineId)
 
                 // Fetch usage (not a flow usually, but suspend function)
                 val usedInList = routinesRepository.getWeeklyRoutinesUsingRoutine(routineId)
 
-                combine(routineFlow, exercisesFlow) { routineWithExercises, exercisesDetails ->
+                combine(routineFlow, exercisesFlow, setsFlow) { routineWithExercises, exercisesDetails, routineSets ->
                     if (routineWithExercises != null) {
                         // Calculate muscle focus from exercises
                         val muscleGroups = mutableMapOf<String, Int>()
@@ -82,8 +83,22 @@ class RoutineDetailViewModel @Inject constructor(
                         val total = muscleGroups.values.sum().toFloat().coerceAtLeast(1f)
                         val muscleFocus = muscleGroups.mapValues { (_, count) -> count / total }
                         
+                        // Enhance exercises details with logic for Reps Range / Real Sets count
+                        val enhancedExercises = exercisesDetails.map { detail ->
+                            val exerciseSets = routineSets.filter { it.exerciseId == detail.exercise.id }
+                            if (exerciseSets.isNotEmpty()) {
+                                val setsCount = exerciseSets.size
+                                val minRep = exerciseSets.minOf { it.repsMin }
+                                val maxRep = exerciseSets.maxOf { it.repsMax ?: it.repsMin }
+                                val repsString = if (minRep == maxRep) "$minRep" else "$minRep-$maxRep"
+                                detail.copy(sets = setsCount, reps = repsString)
+                            } else {
+                                detail
+                            }
+                        }
+
                         // Calculate total sets
-                        val totalSets = exercisesDetails.sumOf { it.sets }
+                        val totalSets = enhancedExercises.sumOf { it.sets }
                         
                         // Estimate calories (5 cal/min for strength, 8 for cardio)
                         val durationMinutes = (routineWithExercises.routine.suggestedDuration / 60000).toInt()
@@ -94,7 +109,7 @@ class RoutineDetailViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 routine = routineWithExercises.routine,
-                                exercises = exercisesDetails,
+                                exercises = enhancedExercises,
                                 usedIn = usedInList,
                                 muscleFocus = muscleFocus,
                                 totalSets = totalSets,

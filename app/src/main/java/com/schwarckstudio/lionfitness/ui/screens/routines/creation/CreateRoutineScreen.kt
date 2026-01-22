@@ -3,7 +3,6 @@ package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -16,7 +15,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
-import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineExerciseList
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.routineExerciseListItems
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineMetricsSelectors
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineNameInput
 import com.schwarckstudio.lionfitness.ui.components.statistics.RadarChart
@@ -73,7 +72,22 @@ fun CreateRoutineScreen(
         }
     }
 
-    LazyColumn(
+    // LazyGrid State for Drag and Drop
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    val reorderableState = sh.calvin.reorderable.rememberReorderableLazyGridState(gridState) { from, to ->
+        // Adjust indices because exercises start at index 3 (Name, Radar, Metrics)
+        val exerciseStartIndex = 3
+        val adjustedFrom = from.index - exerciseStartIndex
+        val adjustedTo = to.index - exerciseStartIndex
+        
+        viewModel.moveExercise(adjustedFrom, adjustedTo)
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+    }
+
+    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(1),
+        state = gridState,
         modifier = Modifier
             .fillMaxSize()
             .background(LionTheme.colors.Background),
@@ -81,7 +95,7 @@ fun CreateRoutineScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         // 1. Routine Name Input
-        item {
+        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
             RoutineNameInput(
                 value = routineName,
                 onValueChange = viewModel::onRoutineNameChange
@@ -89,7 +103,7 @@ fun CreateRoutineScreen(
         }
         
         // 2. Radar Chart Card
-        item {
+        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
              Box(
                  modifier = Modifier
                      .fillMaxWidth()
@@ -103,7 +117,6 @@ fun CreateRoutineScreen(
                  // Using the RadarChart component we analyzed
                  RadarChart(
                      data = radarData,
-                     // We can add ghost data here if we have expected balance
                      modifier = Modifier.fillMaxSize()
                  )
                  
@@ -124,7 +137,7 @@ fun CreateRoutineScreen(
         }
         
         // 3. Metrics Selectors (Duration, Level)
-        item {
+        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
             RoutineMetricsSelectors(
                 duration = duration,
                 level = level,
@@ -133,17 +146,15 @@ fun CreateRoutineScreen(
             )
         }
         
-        // 4. Exercise List
-        item {
-            RoutineExerciseList(
-                exercises = exercises,
-                onAddExercise = { navigator.navigate(Screen.ExerciseSelection) },
-                onRemoveExercise = viewModel::removeExercise,
-                onUpdateSet = viewModel::updateSet,
-                onAddSet = viewModel::addSet,
-                onRemoveSet = viewModel::removeSet,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
+        // 4. Exercise List (Reorderable Extension)
+        routineExerciseListItems(
+            exercises = exercises,
+            reorderableState = reorderableState,
+            onAddExercise = { navigator.navigate(Screen.ExerciseSelection) },
+            onRemoveExercise = viewModel::removeExercise,
+            onUpdateSet = viewModel::updateSet,
+            onAddSet = viewModel::addSet,
+            onRemoveSet = viewModel::removeSet
+        )
     }
 }
