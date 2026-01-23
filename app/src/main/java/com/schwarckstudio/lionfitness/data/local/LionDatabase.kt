@@ -32,7 +32,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         WorkoutSessionEntity::class,
         WorkoutSetEntity::class
     ],
-    version = 16,
+    version = 17,
     exportSchema = false
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)

@@ -28,19 +28,22 @@ fun ExerciseProgressChart(
         modifier = modifier
             .fillMaxWidth()
             .height(200.dp)
-            .background(Color.White, RoundedCornerShape(24.dp))
+            .background(LionTheme.colors.CardBackground, RoundedCornerShape(24.dp))
             .padding(16.dp)
     ) {
         Column {
             Text(
                 text = stringResource(R.string.exercise_load_progress),
                 style = LionTypography.bodyLarge,
-                color = Color.Black
+                color = LionTheme.colors.TextPrimary
             )
             
             Spacer(modifier = Modifier.height(16.dp))
             
             // Mock Chart Drawing
+            // Fix: Access color in Composable context, not inside Canvas draw block
+            val strokeColor = LionTheme.colors.TextPrimary
+
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val width = size.width
                 val height = size.height
@@ -75,7 +78,7 @@ fun ExerciseProgressChart(
                 // Draw Stroke
                 drawPath(
                     path = path,
-                    color = Color.Black,
+                    color = strokeColor,
                     style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                 )
 
@@ -90,7 +93,7 @@ fun ExerciseProgressChart(
                     path = fillPath,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.1f),
+                            strokeColor.copy(alpha = 0.1f),
                             Color.Transparent
                         ),
                         startY = 0f,

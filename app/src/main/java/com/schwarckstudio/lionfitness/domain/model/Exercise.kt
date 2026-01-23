@@ -12,5 +12,7 @@ data class Exercise(
     val category: String,
     val description: String?,
     val difficulty: String,
-    val language: String
+    val language: String,
+    val isCustom: Boolean = false,
+    val userNotes: String? = null
 )

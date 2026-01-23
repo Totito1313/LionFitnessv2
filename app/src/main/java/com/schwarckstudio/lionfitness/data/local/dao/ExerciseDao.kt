@@ -25,4 +25,7 @@ interface ExerciseDao {
 
     @Query("SELECT COUNT(*) FROM exercises WHERE language = :language")
     suspend fun getExerciseCount(language: String): Int
+
+    @Query("SELECT * FROM exercises WHERE isCustom = 0 AND localMediaPath IS NULL AND language = :language")
+    suspend fun getExercisesWithoutMedia(language: String): List<ExerciseEntity>
 }

@@ -5,7 +5,13 @@ enum class SetType {
     WARMUP,
     DROP_SET,
     FAILURE,
-    TABATA;
+    TABATA,
+    // Nuevos tipos
+    PARTIAL_REPS,
+    MYO_REPS,
+    FEEDER_SET,
+    TOP_SET,
+    BACK_OFF_SET;
 
     fun toDisplayName(): String {
         return when (this) {
@@ -14,6 +20,11 @@ enum class SetType {
             DROP_SET -> "Drop Set"
             FAILURE -> "Fallo"
             TABATA -> "Tabata"
+            PARTIAL_REPS -> "Parciales"
+            MYO_REPS -> "Myo Reps"
+            FEEDER_SET -> "Feeder"
+            TOP_SET -> "Top Set"
+            BACK_OFF_SET -> "Back-off"
         }
     }
     
@@ -25,6 +36,11 @@ enum class SetType {
             DROP_SET -> "D"
             FAILURE -> "F"
             TABATA -> "T"
+            PARTIAL_REPS -> "P"
+            MYO_REPS -> "M"
+            FEEDER_SET -> "FS"
+            TOP_SET -> "TS"
+            BACK_OFF_SET -> "B"
         }
     }
 }

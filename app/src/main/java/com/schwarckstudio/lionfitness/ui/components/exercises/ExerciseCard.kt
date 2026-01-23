@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,35 +29,50 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import coil.compose.AsyncImage
+import coil.imageLoader
+import androidx.compose.ui.platform.LocalContext
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.PaddingValues
+
 @Composable
 fun ExercisesGrid(
+    modifier: Modifier = Modifier,
     exercises: List<Exercise>,
     title: String? = null,
     titleIconPath: String? = null,
     onExerciseClick: (Exercise) -> Unit,
-    modifier: Modifier = Modifier
 ) {
+    // State to track which exercise is currently playing its GIF
+    var playingExerciseId by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
     ) {
         if (title != null) {
             Row(
                 verticalAlignment = Alignment.CenterVertically, 
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp) // Align title with content padding
             ) {
                 Text(
                     text = title,
@@ -65,7 +82,7 @@ fun ExercisesGrid(
                 if (titleIconPath != null) {
                     DrawSvgPath(
                         pathData = titleIconPath, 
-                        color = LionTheme.colors.AccentBlue, // Use generic accent or TextPrimary
+                        color = LionTheme.colors.AccentBlue, 
                         viewportWidth = 24f, 
                         viewportHeight = 24f, 
                         modifier = Modifier.size(24.dp)
@@ -74,38 +91,22 @@ fun ExercisesGrid(
             }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    color = LionTheme.colors.CardBackground,
-                    shape = RoundedCornerShape(28.dp)
-                )
-                .padding(10.dp)
+        // Horizontal Carousel
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp), // Standard padding, items scroll edge-to-edge
+            modifier = Modifier.fillMaxWidth()
         ) {
-            androidx.compose.foundation.layout.Column(
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(11.dp)
-            ) {
-                // Use 2 columns to accommodate ExerciseCard content
-                val chunkedItems = exercises.chunked(2)
-                chunkedItems.forEach { rowItems ->
-                    androidx.compose.foundation.layout.Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
-                    ) {
-                        rowItems.forEach { exercise ->
-                            ExerciseCard(
-                                exercise = exercise,
-                                onClick = { onExerciseClick(exercise) },
-                                modifier = Modifier.weight(1f).height(100.dp)
-                            )
-                        }
-                        // Fill empty space
-                        repeat(2 - rowItems.size) {
-                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
+            items(exercises) { exercise ->
+                 ExerciseCard(
+                     exercise = exercise,
+                     isPlaying = exercise.id == playingExerciseId,
+                     onPlayToggle = { shouldPlay ->
+                         playingExerciseId = if (shouldPlay) exercise.id else null
+                     },
+                     onClick = { onExerciseClick(exercise) },
+                     modifier = Modifier.width(170.dp) // Smaller, more compact width
+                 )
             }
         }
     }
@@ -114,101 +115,165 @@ fun ExercisesGrid(
 @Composable
 fun ExerciseCard(
     exercise: Exercise,
+    isPlaying: Boolean = false,
+    onPlayToggle: ((Boolean) -> Unit)? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val staticImageLoader = context.imageLoader
+    val gifImageLoader = androidx.compose.runtime.remember(context) {
+        coil.ImageLoader.Builder(context)
+            .components {
+                if (android.os.Build.VERSION.SDK_INT >= 28) {
+                    add(coil.decode.ImageDecoderDecoder.Factory())
+                } else {
+                    add(coil.decode.GifDecoder.Factory())
+                }
+            }
+            .build()
+    }
+
+    // Modern "Polaroid" Style Card
+    Column(
         modifier = modifier
-            .background(LionTheme.colors.Surface, RoundedCornerShape(23.dp))
-            .clip(RoundedCornerShape(23.dp))
+            // Shadow for depth
+            .shadow(
+                elevation = 6.dp,
+                shape = RoundedCornerShape(20.dp),
+                spotColor = LionTheme.colors.ShadowColor.copy(alpha = 0.2f),
+                ambientColor = LionTheme.colors.ShadowColor.copy(alpha = 0.1f)
+            )
+            .background(LionTheme.colors.CardBackground, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(20.dp))
             .clickable { onClick() }
     ) {
-        // Background Image
-        if (exercise.gifUrl != null) {
-            AsyncImage(
-                model = exercise.gifUrl,
-                contentDescription = exercise.name,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-            // Gradient Overlay for text visibility
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.6f)
-                            )
-                        )
-                    )
-            )
-        } else {
-            // Fallback icon centered if no image
-            Box(
-                 modifier = Modifier.fillMaxSize(),
-                 contentAlignment = Alignment.Center
-            ) {
-                 Icon(
-                    imageVector = Icons.Default.FitnessCenter,
-                    contentDescription = null,
-                    tint = LionTheme.colors.TextSecondary.copy(alpha = 0.2f),
-                    modifier = Modifier.size(32.dp)
+        // 1. Image Area (Square Aspect Ratio)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f) // Square image
+                .background(Color.White)
+        ) {
+            if (exercise.gifUrl != null) {
+                // Static Layer
+                AsyncImage(
+                    model = coil.request.ImageRequest.Builder(context)
+                        .data(exercise.gifUrl)
+                        .crossfade(true)
+                        .size(coil.size.Size.ORIGINAL)
+                        .build(),
+                    imageLoader = staticImageLoader,
+                    contentDescription = exercise.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit
                 )
+
+                // Playing Layer
+                if (isPlaying) {
+                     AsyncImage(
+                        model = coil.request.ImageRequest.Builder(context)
+                            .data(exercise.gifUrl)
+                            .crossfade(false)
+                            .setParameter("playing", "true")
+                            .size(coil.size.Size.ORIGINAL)
+                            .build(),
+                        imageLoader = gifImageLoader,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+
+                 // Play Button Overlay (Top Right of Image)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .zIndex(2f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp) // Smaller play button
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(LionTheme.colors.GlassBackground.copy(alpha = 0.1f))
+                            .background(Color.Black.copy(alpha = 0.05f))
+                            .clickable(
+                                interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                onPlayToggle?.invoke(!isPlaying)
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Default.PlayArrow,
+                            contentDescription = if (isPlaying) "Stop" else "Play",
+                            tint = Color.Black,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+                
+            } else {
+                // Placeholder
+                Box(
+                     modifier = Modifier.fillMaxSize().background(LionTheme.colors.SurfaceVariant),
+                     contentAlignment = Alignment.Center
+                ) {
+                     Icon(
+                        imageVector = Icons.Default.FitnessCenter,
+                        contentDescription = null,
+                        tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
             }
         }
 
-        // Top Left: Body Part (Replacing Icon)
-        Text(
-            text = exercise.bodyPart.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-            color = if (exercise.gifUrl != null) Color.White else LionTheme.colors.AccentUser,
+        // 2. Info Area (Bottom)
+        Column(
             modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(12.dp)
-        )
-        
-        // Bottom Left: Exercise Name (Replacing Title)
-        Text(
-            text = exercise.name.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            color = if (exercise.gifUrl != null) Color.White else LionTheme.colors.TextPrimary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
-        )
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+             // Body Part Tag
+            Box(
+                modifier = Modifier
+                    .background(LionTheme.colors.Primary.copy(alpha = 0.1f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = exercise.bodyPart.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold, 
+                        fontSize = 10.sp
+                    ),
+                    color = LionTheme.colors.Primary,
+                    maxLines = 1
+                )
+            }
+            
+            // Exercise Name with Fixed Height for Consistency
+            // Estimating height for 2 lines: ~40.dp (14.sp * 1.4 line height * 2 lines)
+            Box(modifier = Modifier.height(40.dp)) {
+                Text(
+                    text = exercise.name.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp
+                    ),
+                    color = LionTheme.colors.TextPrimary,
+                    maxLines = 2,
+                    minLines = 2, // Ensure it reserves space for 2 lines (Compose 1.5+)
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 
-@Preview
-@Composable
-private fun PreviewExerciseCard() {
-    val sampleExercise = Exercise(
-        id = "1",
-        name = "Bench Press",
-        bodyPart = "chest",
-        equipment = "barbell",
-        target = "pectorals",
-        gifUrl = null,
-        secondaryMuscles = listOf("triceps"),
-        instructions = listOf("Push up"),
-        category = "strength",
-        description = "Standard bench press",
-        difficulty = "intermediate",
-        language = "en"
-    )
-    
-    LionFitnessTheme {
-        ExerciseCard(
-            exercise = sampleExercise,
-            onClick = {}
-        )
-    }
-}
 
 @Composable
 private fun DrawSvgPath(
@@ -222,7 +287,7 @@ private fun DrawSvgPath(
         val path = PathParser().parsePathString(pathData).toPath()
         val scaleX = size.width / viewportWidth
         val scaleY = size.height / viewportHeight
-        
+
         scale(scaleX, scaleY, pivot = Offset.Zero) {
             drawPath(path = path, color = color)
         }

@@ -68,7 +68,7 @@ fun UserExercisesScreen(
                     title = stringResource(R.string.user_exercises_recommended),
                     titleIconPath = AiIconPath,
                     onExerciseClick = { navigator.navigate(Screen.ExerciseDetail(it.id)) },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(vertical = 8.dp) // Removed horizontal padding for edge-to-edge carousel
                 )
             }
 

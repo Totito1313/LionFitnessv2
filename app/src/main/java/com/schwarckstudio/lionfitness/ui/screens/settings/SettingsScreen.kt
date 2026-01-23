@@ -44,6 +44,7 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     // Map internal values to display labels
     val languageLabel = if (state.language == "es") stringResource(R.string.settings_language_spanish) else stringResource(R.string.settings_language_english)
@@ -142,6 +143,20 @@ fun SettingsScreen(
                     currentValue = state.bodyFont,
                     options = listOf("One UI Sans", "Quicksand"),
                     onOptionSelected = { viewModel.updateBodyFont(it) }
+                )
+                
+                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
+
+                // Download Resources
+                SettingsActionItem(
+                    icon = painterResource(R.drawable.ic_settings_appearance), // Using appearance icon as placeholder
+                    title = "Descargar recursos (GIFs)",
+                    onClick = {
+                        android.widget.Toast.makeText(context, "Iniciando descarga...", android.widget.Toast.LENGTH_SHORT).show()
+                        viewModel.downloadGifs {
+                            android.widget.Toast.makeText(context, "Descarga completada", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
                 )
             }
 

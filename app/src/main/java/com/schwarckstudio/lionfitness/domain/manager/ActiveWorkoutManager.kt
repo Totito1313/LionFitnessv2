@@ -1,9 +1,10 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
-import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
+import com.schwarckstudio.lionfitness.data.local.model.SetType
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,6 +21,7 @@ import javax.inject.Singleton
 @Singleton
 class ActiveWorkoutManager @Inject constructor(
     private val workoutRepository: com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository,
+    private val exerciseRepository: com.schwarckstudio.lionfitness.data.repository.ExerciseRepository,
     private val wearableManager: WearableManager
 ) {
 
@@ -30,7 +32,7 @@ class ActiveWorkoutManager @Inject constructor(
     private var restTimerJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Main)
 
-    fun startWorkout(routineName: String, exercises: List<ActiveWorkoutExercise>) {
+    fun startWorkout(routineName: String, exercises: List<ActiveWorkoutExercise>, routineId: String? = null) {
         if (_state.value.isActive) return 
 
         scope.launch {
@@ -59,12 +61,41 @@ class ActiveWorkoutManager @Inject constructor(
             _state.value = ActiveWorkoutState(
                 isActive = true,
                 sessionId = UUID.randomUUID().toString(),
+                routineId = routineId,
                 routineName = routineName,
                 startTime = System.currentTimeMillis(),
                 exercises = exercisesWithHistory
             )
             
+            recalculateStats()
             startGlobalTimer()
+        }
+    }
+
+    fun addExercise(exerciseId: String) {
+        scope.launch {
+            val exercise = exerciseRepository.getExerciseById(exerciseId).firstOrNull() ?: return@launch
+            
+            // Create ActiveWorkoutExercise with one default set
+            val activeExercise = ActiveWorkoutExercise(
+                exerciseId = exercise.id,
+                exerciseName = exercise.name,
+                exerciseImageUrl = exercise.gifUrl,
+                sets = listOf(
+                    ActiveWorkoutSet(
+                        exerciseId = exercise.id,
+                        setNumber = 1,
+                        type = SetType.NORMAL,
+                        weight = null,
+                        reps = null
+                    )
+                )
+            )
+            
+            _state.update { 
+                it.copy(exercises = it.exercises + activeExercise) 
+            }
+            recalculateStats()
         }
     }
     
@@ -122,6 +153,8 @@ class ActiveWorkoutManager @Inject constructor(
             }
             currentState.copy(exercises = updatedExercises)
         }
+        
+        recalculateStats()
 
         // 2. Async Check for PR
         scope.launch {
@@ -131,8 +164,7 @@ class ActiveWorkoutManager @Inject constructor(
             
             if (set?.isCompleted == true && set.weight != null) {
                 try {
-                    // Fetch existing max weight (excluding current session potentially? 
-                    // No, usually DB has history, current session is in memory/ActiveWorkoutState until saved)
+                    // Fetch existing max weight (excluding current session)
                     val maxWeight = workoutRepository.getMaxWeight(exerciseId) ?: 0.0
                     
                     // Check if current weight is greater than historical max
@@ -183,6 +215,7 @@ class ActiveWorkoutManager @Inject constructor(
             }
             currentState.copy(exercises = updatedExercises)
         }
+        recalculateStats()
     }
 
     fun removeSet(exerciseId: String, setIndex: Int) {
@@ -206,6 +239,7 @@ class ActiveWorkoutManager @Inject constructor(
             }
             currentState.copy(exercises = updatedExercises)
         }
+        recalculateStats()
     }
 
     fun updateSetType(exerciseId: String, setIndex: Int, type: SetType) {
@@ -225,17 +259,89 @@ class ActiveWorkoutManager @Inject constructor(
             }
             currentState.copy(exercises = updatedExercises)
         }
+        // No stats impact unless type affects volume calculation rules
+    }
+
+    fun updateExerciseNote(exerciseId: String, note: String) {
+        // 1. Update State
+        _state.update { currentState ->
+            val updatedExercises = currentState.exercises.map { exercise ->
+                if (exercise.exerciseId == exerciseId) {
+                    exercise.copy(note = note)
+                } else {
+                    exercise
+                }
+            }
+            currentState.copy(exercises = updatedExercises)
+        }
+
+        // 2. Persist to DB (Fire and Forget)
+        scope.launch {
+            val exercise = exerciseRepository.getExerciseById(exerciseId).firstOrNull()
+            if (exercise != null) {
+                exerciseRepository.upsertExercise(exercise.copy(userNotes = note))
+            }
+        }
+    }
+
+    // --- Stats Calculation ---
+    
+    private fun recalculateStats() {
+        val s = _state.value
+        var totalVolume = 0.0
+        var totalSets = 0
+        var totalReps = 0
+        
+        s.exercises.forEach { ex ->
+            ex.sets.forEach { set ->
+                if (set.isCompleted) {
+                    val w = set.weight ?: 0.0
+                    val r = set.reps ?: 0
+                    if (set.type != SetType.WARMUP) {
+                        totalVolume += (w * r)
+                        totalSets++
+                        totalReps += r
+                    }
+                }
+            }
+        }
+        
+        // Simple calorie heuristic if no watch: ~5 kcal per heavy set? Or based on time?
+        // For now, let's keep it simple or rely on watch.
+        // If watch is not connected, maybe we estimate?
+        var kcal = s.liveStats.calories 
+        if (!s.isWatchConnected) {
+             // Heuristic: 0.1 kcal per kg lifted? Or 350kcal/hr * duration?    
+             // Let's use duration if no volume, or simple volume factor.
+             // (Simple Heuristic for user feedback)
+             kcal = (totalVolume * 0.05).toInt() 
+        }
+
+        _state.update { 
+            it.copy(
+                liveStats = it.liveStats.copy(
+                    totalVolumeKg = totalVolume,
+                    totalSets = totalSets,
+                    totalReps = totalReps,
+                    calories = kcal
+                )
+            ) 
+        }
     }
 
     // --- Timers ---
-
+    
     private fun startGlobalTimer() {
         timerJob?.cancel()
         timerJob = scope.launch {
             while (isActive) {
                 delay(1000)
                 if (!_state.value.isPaused) {
-                    _state.update { it.copy(durationSeconds = it.durationSeconds + 1) }
+                    _state.update { 
+                        it.copy(
+                            liveStats = it.liveStats.copy(durationSeconds = it.liveStats.durationSeconds + 1)
+                        ) 
+                    }
                     
                     // Sync with WearOS
                     val s = _state.value
@@ -243,7 +349,7 @@ class ActiveWorkoutManager @Inject constructor(
                         wearableManager.sendActiveWorkoutData(
                             s.sessionId!!,
                             s.routineName,
-                            s.durationSeconds
+                            s.liveStats.durationSeconds
                         )
                     }
                 }
@@ -281,6 +387,13 @@ class ActiveWorkoutManager @Inject constructor(
     // --- WearOS Updates ---
     
     fun updateBiometrics(hr: Int, kcal: Int) {
-        _state.update { it.copy(heartRate = hr, calories = kcal) }
+        _state.update { 
+            it.copy(
+                liveStats = it.liveStats.copy(
+                    heartRate = hr,
+                    calories = kcal
+                )
+            ) 
+        }
     }
 }

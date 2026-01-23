@@ -121,7 +121,8 @@ class CreateRoutineViewModel @Inject constructor(
                 exerciseId = exercise.id, // Store original ID
                 name = exercise.name,
                 difficulty = exercise.difficulty,
-                muscleGroup = exercise.target
+                muscleGroup = exercise.target,
+                gifUrl = exercise.gifUrl // Map GIF URL
             )
         }
         _exercises.update { it + mappedExercises }
@@ -213,7 +214,8 @@ class CreateRoutineViewModel @Inject constructor(
                             name = detail.exercise.name,
                             difficulty = detail.exercise.difficulty,
                             muscleGroup = detail.exercise.target,
-                            sets = setsList.ifEmpty { listOf(ExerciseSet(id = 1)) }
+                            sets = setsList.ifEmpty { listOf(ExerciseSet(id = 1)) },
+                            gifUrl = detail.exercise.gifUrl // Map GIF URL from detail
                         )
                     }
                     _exercises.value = mappedExercises

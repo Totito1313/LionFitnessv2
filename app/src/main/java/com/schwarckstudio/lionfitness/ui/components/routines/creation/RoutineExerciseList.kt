@@ -35,6 +35,12 @@ import androidx.compose.ui.draw.scale
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.decode.ImageDecoderDecoder
+import coil.decode.GifDecoder
 import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.foundation.lazy.grid.items
 import sh.calvin.reorderable.ReorderableLazyGridState
@@ -46,7 +52,8 @@ data class RoutineExercise(
     val name: String,
     val difficulty: String, // Calculated from source Exercise
     val muscleGroup: String, // Use for icon logic
-    val sets: List<ExerciseSet> = listOf(ExerciseSet(1))
+    val sets: List<ExerciseSet> = listOf(ExerciseSet(1)),
+    val gifUrl: String? = null
 )
 
 data class ExerciseSet(
@@ -193,29 +200,54 @@ fun RoutineExerciseCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Drag Handle
-                Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Rounded.DragHandle,
-                    contentDescription = "Reorder",
-                    tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
-                    modifier = dragModifier
-                        .padding(end = 12.dp)
-                        .size(24.dp)
-                )
+                // Drag Handle removed per user request
+                // Dragging is handled by longPressDraggableHandle on the container
 
-                // Icon Placeholder
+                // Image / Icon
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
-                        .background(LionTheme.colors.SurfaceVariant, CircleShape),
+                        .size(50.dp) // Slightly larger for better visibility
+                        .aspectRatio(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(LionTheme.colors.SurfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                         imageVector = SamsungIcons.Gym, 
-                         contentDescription = null,
-                         tint = LionTheme.colors.TextSecondary,
-                         modifier = Modifier.size(24.dp)
-                    )
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    if (exercise.gifUrl != null) {
+                        val imageLoader = androidx.compose.runtime.remember(context) {
+                             coil.ImageLoader.Builder(context)
+                                 .components {
+                                     if (android.os.Build.VERSION.SDK_INT >= 28) {
+                                         add(coil.decode.ImageDecoderDecoder.Factory())
+                                     } else {
+                                         add(coil.decode.GifDecoder.Factory())
+                                     }
+                                 }
+                                 .build()
+                         }
+
+                        AsyncImage(
+                            model = coil.request.ImageRequest.Builder(context)
+                                .data(exercise.gifUrl)
+                                .crossfade(true)
+                                .size(coil.size.Size.ORIGINAL)
+                                .build(),
+                            imageLoader = imageLoader,
+                            contentDescription = exercise.name,
+                            contentScale = ContentScale.Fit, // Ensure full content visible
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.White) // White bg for GIFs
+                        )
+                    } else {
+                        // Fallback Icon
+                         Icon(
+                             imageVector = SamsungIcons.Gym, 
+                             contentDescription = null,
+                             tint = LionTheme.colors.TextSecondary,
+                             modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
                 
                 Spacer(modifier = Modifier.width(16.dp))

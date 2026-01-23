@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.data.repository
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.mapper.toDomain
+import com.schwarckstudio.lionfitness.data.mapper.toEntity
 import com.schwarckstudio.lionfitness.data.remote.dto.ExerciseDto
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import io.github.jan.supabase.SupabaseClient
@@ -12,10 +13,16 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+import io.github.jan.supabase.storage.storage
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
 @Singleton
 class ExerciseRepository @Inject constructor(
     private val exerciseDao: ExerciseDao,
-    private val supabase: SupabaseClient
+    private val supabase: SupabaseClient,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
 ) {
 
     fun getExercises(language: String): Flow<List<Exercise>> {
@@ -34,8 +41,9 @@ class ExerciseRepository @Inject constructor(
         return exerciseDao.getExerciseById(id).map { it?.toDomain() }
     }
 
-    suspend fun insertExercise(exercise: ExerciseEntity) {
-        exerciseDao.upsertExercise(exercise)
+    suspend fun upsertExercise(exercise: Exercise) {
+        // We use the toEntity mapper here
+        exerciseDao.upsertExercise(exercise.toEntity())
     }
 
     suspend fun syncExercisesIfNeeded(language: String) {
@@ -53,6 +61,44 @@ class ExerciseRepository @Inject constructor(
         } catch (e: Exception) {
             e.printStackTrace()
             // Fallback: If network fails, we stick with local data
+
+        }
+        
+        // Trigger background download of missing GIFs
+        downloadMissingGifs(language)
+    }
+
+    suspend fun downloadMissingGifs(language: String) {
+        withContext(Dispatchers.IO) {
+            try {
+                val missing = exerciseDao.getExercisesWithoutMedia(language)
+                if (missing.isEmpty()) return@withContext
+
+                val storage = supabase.storage.from("gifts")
+                val exercisesDir = File(context.filesDir, "exercises")
+                if (!exercisesDir.exists()) exercisesDir.mkdirs()
+
+                missing.forEach { exercise ->
+                    try {
+                        val fileName = "${exercise.id}.gif"
+                        val file = File(exercisesDir, fileName)
+                        
+                        // Download if not exists locally or if forcing update (though here we only check missing in DB)
+                        // If file exists but DB says missing, we just update DB.
+                        if (!file.exists()) {
+                            val bytes = storage.downloadPublic(fileName)
+                            file.writeBytes(bytes)
+                        }
+                        
+                        // Update DB
+                        exerciseDao.upsertExercise(exercise.copy(localMediaPath = file.absolutePath))
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 

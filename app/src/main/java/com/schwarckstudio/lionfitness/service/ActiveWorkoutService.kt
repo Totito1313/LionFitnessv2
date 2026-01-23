@@ -51,7 +51,7 @@ class ActiveWorkoutService : Service() {
                 stopForegroundService()
                 return@onEach
             }
-            updateNotification(state.durationSeconds, state.isPaused)
+            updateNotification(state.liveStats.durationSeconds, state.isPaused)
         }.launchIn(serviceScope)
 
         startForeground(NOTIFICATION_ID, buildNotification("00:00", false))

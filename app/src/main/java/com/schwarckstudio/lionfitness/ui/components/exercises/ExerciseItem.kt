@@ -25,25 +25,49 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import coil.imageLoader
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.ui.draw.clip
 
 @Composable
 fun ExerciseItem(
     exercise: Exercise,
     isSelectionMode: Boolean = false,
     isSelected: Boolean = false,
+    isPlaying: Boolean = false,
+    onPlayToggle: ((Boolean) -> Unit)? = null,
     onClick: () -> Unit,
     onActionClick: (() -> Unit)? = null
 ) {
+    // Use local context for ImageLoaders
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val staticImageLoader = context.imageLoader
+    
+    // GIF Loader
+    val gifImageLoader = remember(context) {
+        coil.ImageLoader.Builder(context)
+            .components {
+                if (android.os.Build.VERSION.SDK_INT >= 28) {
+                    add(coil.decode.ImageDecoderDecoder.Factory())
+                } else {
+                    add(coil.decode.GifDecoder.Factory())
+                }
+            }
+            .build()
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)) // Fix: Clip ripple to shape
             .clickable { onClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
@@ -59,23 +83,51 @@ fun ExerciseItem(
         ) {
             // Exercise Image/Thumbnail
             Card(
-                modifier = Modifier.size(80.dp),
+                modifier = Modifier
+                    .size(80.dp)
+                     // Toggle Play on Thumbnail Click
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { 
+                        onPlayToggle?.invoke(!isPlaying)
+                    },
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = LionTheme.colors.Background
                 )
             ) {
                 if (exercise.gifUrl != null) {
-                    coil.compose.AsyncImage(
-                        model = coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
-                            .data(exercise.gifUrl)
-                            .crossfade(true)
-                            .size(coil.size.Size.ORIGINAL) // Or specific size to avoid resizing artifacts if needed
-                            .build(),
-                        contentDescription = exercise.name,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                    )
+                    Box(modifier = Modifier.fillMaxSize()) {
+                         // 1. Static Image
+                        coil.compose.AsyncImage(
+                            model = coil.request.ImageRequest.Builder(context)
+                                .data(exercise.gifUrl)
+                                .crossfade(true)
+                                .size(coil.size.Size.ORIGINAL) 
+                                .build(),
+                            imageLoader = staticImageLoader,
+                            contentDescription = exercise.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        )
+                        
+                        // 2. GIF Layer
+                        if (isPlaying) {
+                            coil.compose.AsyncImage(
+                                model = coil.request.ImageRequest.Builder(context)
+                                    .data(exercise.gifUrl)
+                                    .crossfade(false)
+                                    .setParameter("playing", "true")
+                                    .size(coil.size.Size.ORIGINAL)
+                                    .build(),
+                                imageLoader = gifImageLoader,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                            )
+                        }
+                    }
                 } else {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -124,7 +176,15 @@ fun ExerciseItem(
                         color = if (isSelected) LionTheme.colors.Primary else if (isSelectionMode) LionTheme.colors.SurfaceVariant else LionTheme.colors.Background,
                         shape = androidx.compose.foundation.shape.CircleShape
                     )
-                    .clickable { onActionClick?.invoke() }, // Forward action click if provided
+                    // Explicitly define interaction source to contain ripple here
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = androidx.compose.material3.ripple(bounded = true, radius = 20.dp)
+                    ) { 
+                        // Invoke action and consumed event to prevent propagation? 
+                        // In Compose, clickable surfaces capture the event by default, so specific ripple is enough.
+                        onActionClick?.invoke() 
+                    }, 
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

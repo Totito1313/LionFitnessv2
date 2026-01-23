@@ -35,6 +35,14 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorDialog
+import androidx.compose.material.icons.filled.Calculate
 
 @Composable
 fun ActiveTrainingScreen(
@@ -47,6 +55,25 @@ fun ActiveTrainingScreen(
         if (routineId != null) {
             viewModel.startRoutine(routineId)
         }
+    }
+    
+    val navigator = LocalNavigator.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    
+    // Observer for Exercise Selection Result
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                 val result = NavigationResultManager.consumeResult()
+                 if (!result.isNullOrEmpty()) {
+                     result.forEach { exercise ->
+                         viewModel.onEvent(ActiveTrainingEvent.AddNewExercise(exercise.id))
+                     }
+                 }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val state by viewModel.state.collectAsState()
@@ -63,7 +90,9 @@ fun ActiveTrainingScreen(
             topBar = {
                 ActiveWorkoutTopBar(
                     routineName = state.routineName,
-                    durationSeconds = state.durationSeconds,
+                    durationSeconds = state.liveStats.durationSeconds,
+                    calories = state.liveStats.calories,
+                    heartRate = state.liveStats.heartRate,
                     onFinish = { viewModel.onEvent(ActiveTrainingEvent.FinishWorkout) },
                     onNavigateBack = onNavigateBack
                 )
@@ -92,13 +121,16 @@ fun ActiveTrainingScreen(
                             },
                             onSetTypeChange = { index, type ->
                                 viewModel.onEvent(ActiveTrainingEvent.UpdateSetType(exercise.exerciseId, index, type))
+                            },
+                            onUpdateNote = { note ->
+                                viewModel.onEvent(ActiveTrainingEvent.UpdateExerciseNote(exercise.exerciseId, note))
                             }
                         )
                     }
                     // Add Exercise Button (Global)
                     item {
                          OutlinedButton(
-                            onClick = { /* TODO: Open add exercise sheet */ },
+                            onClick = { navigator.navigate(Screen.ExerciseSelection) },
                             modifier = Modifier.fillMaxWidth().height(56.dp),
                             shape = RoundedCornerShape(16.dp),
                             border = BorderStroke(1.dp, com.schwarckstudio.lionfitness.ui.theme.LionTheme.colors.CardBorder)
@@ -136,11 +168,12 @@ fun ActiveTrainingScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActiveWorkoutTopBar(
     routineName: String?,
     durationSeconds: Long,
+    calories: Int,
+    heartRate: Int,
     onFinish: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
@@ -190,6 +223,30 @@ fun ActiveWorkoutTopBar(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+        
+        // Helper Tools Row
+        Row(
+           modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+           horizontalArrangement = Arrangement.End
+        ) {
+             var showCalculator by remember { mutableStateOf(false) }
+             
+             if (showCalculator) {
+                 PlateCalculatorDialog(onDismiss = { showCalculator = false })
+             }
+
+             FilledTonalButton(
+                 onClick = { showCalculator = true },
+                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                 modifier = Modifier.height(32.dp)
+             ) {
+                 Icon(Icons.Default.Calculate, contentDescription = null, modifier = Modifier.size(16.dp))
+                 Spacer(modifier = Modifier.width(4.dp))
+                 Text("Calculadora", fontSize = 12.sp)
+             }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         // Row 2: Timer
         Text(
@@ -210,7 +267,7 @@ fun ActiveWorkoutTopBar(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Row 3: Biometrics (Placeholder)
+        // Row 3: Biometrics
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
@@ -223,7 +280,7 @@ fun ActiveWorkoutTopBar(
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = "320", // Placeholder
+                text = "$calories",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -234,31 +291,33 @@ fun ActiveWorkoutTopBar(
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
-            Divider(
-                modifier = Modifier.height(16.dp).width(1.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-            Spacer(modifier = Modifier.width(16.dp))
+            if (heartRate > 0) {
+                Spacer(modifier = Modifier.width(16.dp))
+                HorizontalDivider(
+                    modifier = Modifier.height(16.dp).width(1.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                Spacer(modifier = Modifier.width(16.dp))
 
-            Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.Favorite, // Heart
-                contentDescription = null,
-                tint = com.schwarckstudio.lionfitness.ui.theme.LionTheme.colors.AccentRed,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "128", // Placeholder
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = " BPM",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Bold
-            )
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.Favorite, // Heart
+                    contentDescription = null,
+                    tint = com.schwarckstudio.lionfitness.ui.theme.LionTheme.colors.AccentRed,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "$heartRate",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = " BPM",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
@@ -269,7 +328,9 @@ fun ActiveExerciseCard(
     onAddSet: () -> Unit,
     onRemoveSet: (Int) -> Unit,
     onCompleteSet: (Int, Double, Int, Float?) -> Unit,
-    onSetTypeChange: (Int, SetType) -> Unit
+
+    onSetTypeChange: (Int, SetType) -> Unit,
+    onUpdateNote: (String) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -351,6 +412,28 @@ fun ActiveExerciseCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("AGREGAR SERIE", fontWeight = FontWeight.Bold)
             }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // User Note (Pinned)
+            var noteText by remember(exercise.note) { mutableStateOf(exercise.note ?: "") }
+            
+            OutlinedTextField(
+                value = noteText,
+                onValueChange = { 
+                     noteText = it
+                     onUpdateNote(it)
+                },
+                label = { Text("Nota fijada (Instrucciones, Setup...)") }, // "Pinned Note"
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = LocalTextStyle.current.copy(fontSize = 14.sp),
+                singleLine = false,
+                maxLines = 3,
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    focusedBorderColor = com.schwarckstudio.lionfitness.ui.theme.LionTheme.colors.AccentBlue
+                )
+            )
         }
     }
 }
@@ -385,16 +468,26 @@ fun ActiveSetRow(
             contentAlignment = Alignment.Center
         ) {
             val typeColor = when(set.type) {
-                SetType.WARMUP -> Color(0xFFFFCC80) // Light Orange
-                SetType.DROP_SET -> Color(0xFFCE93D8) // Light Purple
-                SetType.FAILURE -> Color(0xFFEF9A9A) // Light Red
-                SetType.NORMAL -> if (set.isCompleted) Color(0xFFA5D6A7) else Color(0xFFE8F5E9) // Green tint
+                SetType.WARMUP -> Color(0xFFFFCC80)
+                SetType.DROP_SET -> Color(0xFFCE93D8)
+                SetType.FAILURE -> Color(0xFFEF9A9A)
+                SetType.PARTIAL_REPS -> Color(0xFFBCAAA4) // Brownish
+                SetType.MYO_REPS -> Color(0xFF90CAF9) // Blue
+                SetType.FEEDER_SET -> Color(0xFFA5D6A7) // Light Green
+                SetType.TOP_SET -> Color(0xFFFFF59D) // Yellow
+                SetType.BACK_OFF_SET -> Color(0xFFB0BEC5) // Blue Grey
+                SetType.NORMAL -> if (set.isCompleted) Color(0xFFA5D6A7) else Color(0xFFE8F5E9)
                 else -> Color.Gray
             }
              val textColor = when(set.type) {
-                SetType.WARMUP -> Color(0xFFE65100) 
-                SetType.DROP_SET -> Color(0xFF4A148C) 
-                SetType.FAILURE -> Color(0xFFB71C1C) 
+                SetType.WARMUP -> Color(0xFFE65100)
+                SetType.DROP_SET -> Color(0xFF4A148C)
+                SetType.FAILURE -> Color(0xFFB71C1C)
+                SetType.PARTIAL_REPS -> Color(0xFF3E2723)
+                SetType.MYO_REPS -> Color(0xFF0D47A1)
+                SetType.FEEDER_SET -> Color(0xFF1B5E20)
+                SetType.TOP_SET -> Color(0xFFF57F17)
+                SetType.BACK_OFF_SET -> Color(0xFF263238)
                 SetType.NORMAL -> if (set.isCompleted) Color(0xFF2E7D32) else Color(0xFF1B5E20)
                 else -> Color.Black
             }
@@ -411,6 +504,11 @@ fun ActiveSetRow(
                     SetType.WARMUP -> "W"
                     SetType.DROP_SET -> "D"
                     SetType.FAILURE -> "F"
+                    SetType.PARTIAL_REPS -> "P"
+                    SetType.MYO_REPS -> "M"
+                    SetType.FEEDER_SET -> "FS"
+                    SetType.TOP_SET -> "TS"
+                    SetType.BACK_OFF_SET -> "B"
                     else -> "${set.setNumber}"
                 }
                 Text(label, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = textColor)
@@ -420,7 +518,7 @@ fun ActiveSetRow(
                 expanded = showTypeSelector,
                 onDismissRequest = { showTypeSelector = false }
             ) {
-                SetType.entries.forEach { type ->
+                SetType.values().forEach { type ->
                     LionDropdownMenuItem(
                         text = type.toDisplayName(),
                         onClick = { onChangeType(type); showTypeSelector = false }
@@ -546,15 +644,8 @@ fun PillInput(
     )
 }
 
-fun SetType.toDisplayName(): String {
-    return when(this) {
-        SetType.NORMAL -> "Normal"
-        SetType.WARMUP -> "Calentamiento"
-        SetType.DROP_SET -> "Drop Set"
-        SetType.FAILURE -> "Fallo"
-        SetType.TABATA -> "Tabata"
-    }
-}
+// SetType.toDisplayName() removed
+
 
 private fun formatTime(seconds: Long): String {
     val m = seconds / 60

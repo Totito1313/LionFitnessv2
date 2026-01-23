@@ -117,6 +117,12 @@ object DatabaseMigrations {
         }
     }
 
+    val MIGRATION_16_17 = object : Migration(16, 17) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE exercises ADD COLUMN user_notes TEXT DEFAULT NULL")
+        }
+    }
+
     /**
      * Lista de todas las migraciones disponibles
      */
@@ -125,6 +131,7 @@ object DatabaseMigrations {
         MIGRATION_12_13,
         MIGRATION_13_14,
         MIGRATION_14_15,
-        MIGRATION_15_16
+        MIGRATION_15_16,
+        MIGRATION_16_17
     )
 }

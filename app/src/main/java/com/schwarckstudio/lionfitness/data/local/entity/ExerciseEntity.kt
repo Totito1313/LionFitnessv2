@@ -22,5 +22,6 @@ data class ExerciseEntity(
     val language: String, // "en" or "es"
     val isCustom: Boolean = false,
     val userId: String? = null,
-    val localMediaPath: String? = null
+    val localMediaPath: String? = null,
+    @androidx.room.ColumnInfo(name = "user_notes") val userNotes: String? = null
 )

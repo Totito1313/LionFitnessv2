@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import coil.imageLoader
 import coil.compose.AsyncImage
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
@@ -40,40 +41,91 @@ fun ExerciseMediaHeader(
     imageUrl: String?,
     contentDescription: String?
 ) {
+    var isPlaying by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    // GIF ImageLoader (created once and remembered)
+    val gifImageLoader = remember {
+        coil.ImageLoader.Builder(context)
+            .components {
+                if (android.os.Build.VERSION.SDK_INT >= 28) {
+                    add(coil.decode.ImageDecoderDecoder.Factory())
+                } else {
+                    add(coil.decode.GifDecoder.Factory())
+                }
+            }
+            .build()
+    }
+    
+    // Static LOADER (default) - Use context.imageLoader to avoid deprecation warning
+    val staticImageLoader = context.imageLoader
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(260.dp) // Adjusted height from designs
+            .aspectRatio(1f) // Square 1:1
             .clip(RoundedCornerShape(30.dp))
-            .background(LionTheme.colors.CardBackground),
+            .background(LionTheme.colors.CardBackground)
+            .clickable { isPlaying = !isPlaying }, // Toggle play state
         contentAlignment = Alignment.Center
     ) {
         if (!imageUrl.isNullOrEmpty()) {
+            
+            // 1. Static Image (Base Layer - Always Visible)
+            // Use context.imageLoader to avoid deprecation warnings
+            val staticModel = coil.request.ImageRequest.Builder(context)
+                .data(imageUrl)
+                .crossfade(true)
+                .build()
+
             AsyncImage(
-                model = imageUrl,
+                model = staticModel,
+                imageLoader = staticImageLoader,
                 contentDescription = contentDescription,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Fit 
             )
+
+            // 2. GIF Image (Overlay - Visible only when playing)
+            if (isPlaying) {
+                // Key fix: Different parameter to force non-static decoding logic if needed by cache
+                // But mainly, the distinct Loader handles it.
+                val gifModel = coil.request.ImageRequest.Builder(context)
+                    .data(imageUrl)
+                    .crossfade(false) // No crossfade to avoid "blink" from transparent
+                    .setParameter("playing", "true") 
+                    .build()
+
+                AsyncImage(
+                    model = gifModel,
+                    imageLoader = gifImageLoader,
+                    contentDescription = null, // Decorative overlay
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit 
+                )
+            }
+
         } else {
             // Placeholder
             Box(Modifier.fillMaxSize().background(Color.LightGray))
         }
 
-        // Play Button Overlay
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .background(LionTheme.colors.GlassBackground.copy(alpha=0.5f), CircleShape)
-                .padding(12.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = SamsungIcons.Play, // Using SamsungIcons
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(24.dp)
-            )
+        // Play Button Overlay (Visible when NOT playing)
+        if (!isPlaying) {
+             Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .background(LionTheme.colors.GlassBackground.copy(alpha=0.5f), CircleShape)
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = SamsungIcons.Play, // Using SamsungIcons
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
     }
 }
@@ -106,7 +158,7 @@ fun ExerciseTabs(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp) // Slightly taller for better touch target
-            .background(Color.White, RoundedCornerShape(28.dp)) // White background wrapper
+            .background(LionTheme.colors.CardBackground, RoundedCornerShape(28.dp)) // Theme background Wrapper
             .padding(4.dp)
     ) {
         val maxWidth = maxWidth
@@ -119,14 +171,16 @@ fun ExerciseTabs(
             label = "TabIndicatorOffset"
         )
         
-        // 1. Sliding Indicator (The Black Pill)
+        // 1. Sliding Indicator (Theme Primary or Inverse Surface)
+        // In this specific design, it's a "pill" that usually is black in light mode.
+        // We can use TextPrimary for the pill background to invert against the card background.
         Box(
             modifier = Modifier
                 .offset(x = indicatorOffset)
                 .width(tabWidth)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color.Black)
+                .background(LionTheme.colors.TextPrimary) 
         )
 
         // 2. Tab Text Items (Clickable Layer)
@@ -139,9 +193,14 @@ fun ExerciseTabs(
                 val isSelected = selectedTabIndex == index
                 
                 // Animate text color
-                val unselectedColor = LionTheme.colors.TextSecondary
+                // If selected, it sits on TextPrimary(Black/White) -> needs to be CardBackground(White/Black)
+                // If unselected, it sits on CardBackground -> needs to be TextSecondary
+                
+                val selectedTextColor = LionTheme.colors.CardBackground 
+                val unselectedTextColor = LionTheme.colors.TextSecondary
+                
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) Color.White else unselectedColor,
+                    targetValue = if (isSelected) selectedTextColor else unselectedTextColor,
                     animationSpec = tween(durationMillis = 300),
                     label = "TabTextColor"
                 )

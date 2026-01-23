@@ -17,13 +17,13 @@ class FinishWorkoutUseCase @Inject constructor(
         // 1. Create Session Entity
         val sessionEntity = WorkoutSessionEntity(
             id = state.sessionId,
-            routineId = null, // we could store the original routine ID if we kept it in state
+            routineId = state.routineId,
             name = state.routineName,
             startTime = state.startTime,
             endTime = System.currentTimeMillis(),
-            durationSeconds = state.durationSeconds,
-            totalCalories = state.calories,
-            avgHeartRate = state.heartRate, // Should calculate real average if we had samples
+            durationSeconds = state.liveStats.durationSeconds,
+            totalCalories = state.liveStats.calories,
+            avgHeartRate = state.liveStats.heartRate, // Should calculate real average if we had samples
             source = com.schwarckstudio.lionfitness.data.local.entity.DeviceSource.PHONE
         )
 

@@ -34,7 +34,7 @@ fun ExerciseStatCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(16.dp))
+            .background(LionTheme.colors.CardBackground, RoundedCornerShape(16.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.Center
     ) {
@@ -47,7 +47,7 @@ fun ExerciseStatCard(
         Text(
             text = value,
             style = LionTypography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = Color.Black // Force black on white card as per design
+            color = LionTheme.colors.TextPrimary 
         )
     }
 }
@@ -93,13 +93,13 @@ fun ExerciseInstructionItem(
         Box(
             modifier = Modifier
                 .size(24.dp)
-                .background(Color.Black, CircleShape),
+                .background(LionTheme.colors.TextPrimary, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stepNumber.toString(),
                 style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = Color.White
+                color = LionTheme.colors.CardBackground
             )
         }
         

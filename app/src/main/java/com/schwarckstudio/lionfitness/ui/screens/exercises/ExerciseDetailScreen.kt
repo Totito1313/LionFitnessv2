@@ -147,13 +147,13 @@ fun ExerciseDetailScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                                        .background(LionTheme.colors.CardBackground, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
                                         .padding(24.dp)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.exercise_instructions),
                                         style = LionTypography.titleLarge,
-                                        color = Color.Black
+                                        color = LionTheme.colors.TextPrimary
                                     )
                                     Spacer(modifier = Modifier.height(16.dp))
                                     

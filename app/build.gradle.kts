@@ -128,6 +128,7 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.coil.compose)
+    implementation(libs.coil.gif)
 
     // Zxing (QR Code)
     implementation("com.google.zxing:core:3.5.2")

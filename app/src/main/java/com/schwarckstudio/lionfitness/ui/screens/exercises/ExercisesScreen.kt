@@ -203,6 +203,9 @@ private fun GlobalExercisesList(
     // Selection State
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     
+    // Playback State (Only one playing at a time)
+    var playingExerciseId by remember { mutableStateOf<String?>(null) }
+    
     // Title resolved here (Composable context)
     val addLabel = stringResource(R.string.common_add)
     val exercisesTitle = stringResource(R.string.exercises_title)
@@ -304,6 +307,10 @@ private fun GlobalExercisesList(
                         exercise = exercise,
                         isSelectionMode = isSelectionMode,
                         isSelected = isSelected,
+                        isPlaying = exercise.id == playingExerciseId,
+                        onPlayToggle = { shouldPlay ->
+                             playingExerciseId = if (shouldPlay) exercise.id else null
+                        },
                         onClick = { 
                             if (isSelectionMode) {
                                 selectedIds = if (isSelected) selectedIds - exercise.id else selectedIds + exercise.id

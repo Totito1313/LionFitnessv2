@@ -73,10 +73,11 @@ class StartRoutineUseCase @Inject constructor(
                 exerciseId = detail.exercise.id,
                 exerciseName = detail.exercise.name,
                 exerciseImageUrl = detail.exercise.gifUrl,
-                sets = activeSets
+                sets = activeSets,
+                note = detail.exercise.userNotes
             )
         }
 
-        activeWorkoutManager.startWorkout(routineName, activeExercises)
+        activeWorkoutManager.startWorkout(routineName, activeExercises, routineId)
     }
 }

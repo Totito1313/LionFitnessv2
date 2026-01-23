@@ -2,7 +2,7 @@ package com.schwarckstudio.lionfitness.ui.screens.exercises
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,24 +66,24 @@ class CreateCustomExerciseViewModel @Inject constructor(
         viewModelScope.launch {
             _isSaving.value = true
             try {
-                val newExercise = ExerciseEntity(
+                val newExercise = Exercise(
                     id = UUID.randomUUID().toString(),
                     name = _name.value,
                     bodyPart = _muscle.value.lowercase(), 
                     equipment = _equipment.value.lowercase(),
                     target = _muscle.value.lowercase(), // Default target to bodyPart for now
-                    difficulty = _level.value,
+                    difficulty = _level.value.ifEmpty { "beginner" },
                     instructions = listOf(_instructions.value),
-                    isCustom = true,
-                    localMediaPath = _mediaUri.value,
                     language = "es", // Defaulting to Spanish context
                     // Default values for required fields
                     gifUrl = null,
                     secondaryMuscles = emptyList(),
-                    category = "strength",
-                    description = null
+                    category = "custom", // was "strength" or similar, "custom" is likely safer or keep "strength"
+                    description = null,
+                    isCustom = true,
+                    userNotes = null
                 )
-                exerciseRepository.insertExercise(newExercise)
+                exerciseRepository.upsertExercise(newExercise)
                 onSuccess()
             } catch (e: Exception) {
                 e.printStackTrace()

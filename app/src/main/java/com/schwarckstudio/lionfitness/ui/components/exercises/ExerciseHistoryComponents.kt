@@ -40,7 +40,7 @@ fun ExerciseSummaryStat(
 
     Column(
         modifier = modifier
-            .background(Color.White, RoundedCornerShape(16.dp))
+            .background(LionTheme.colors.CardBackground, RoundedCornerShape(16.dp))
             .padding(vertical = 16.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -62,7 +62,7 @@ fun ExerciseSummaryStat(
         Text(
             text = value,
             style = LionTypography.titleMedium.copy(fontSize = 16.sp), // Slightly bigger
-            color = Color.Black
+            color = LionTheme.colors.TextPrimary
         )
         Text(
             text = label,
@@ -126,7 +126,7 @@ fun ExerciseHistoryItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(24.dp))
+            .background(LionTheme.colors.CardBackground, RoundedCornerShape(24.dp))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -151,7 +151,7 @@ fun ExerciseHistoryItem(
             Text(
                 text = date,
                 style = LionTypography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.Black
+                color = LionTheme.colors.TextPrimary
             )
             Text(
                 text = details,
@@ -163,7 +163,7 @@ fun ExerciseHistoryItem(
         Text(
             text = weight,
             style = LionTypography.titleMedium,
-            color = Color.Black
+            color = LionTheme.colors.TextPrimary
         )
     }
 }

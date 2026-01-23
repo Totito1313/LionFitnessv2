@@ -10,13 +10,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val exerciseRepository: com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -139,6 +141,17 @@ class SettingsViewModel @Inject constructor(
     fun updateBodyFont(fontName: String) {
         viewModelScope.launch {
             repository.setBodyFont(fontName)
+        }
+    }
+
+    fun downloadGifs(onComplete: () -> Unit) {
+        viewModelScope.launch {
+            // Trigger download for current language (assuming "es" or get from state)
+            val language = uiState.value.language
+            exerciseRepository.downloadMissingGifs(language)
+            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                onComplete()
+            }
         }
     }
 }

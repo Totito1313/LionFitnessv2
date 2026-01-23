@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
+import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
 
 /**
  * Represents the state of the current active workout.
@@ -8,11 +9,13 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 data class ActiveWorkoutState(
     val isActive: Boolean = false,
     val sessionId: String? = null,
+    val routineId: String? = null,
     val routineName: String = "",
     val startTime: Long = 0,
-    val durationSeconds: Long = 0,
+    // Live Stats
+    val liveStats: LiveWorkoutStats = LiveWorkoutStats(),
     val exercises: List<ActiveWorkoutExercise> = emptyList(),
-    
+
     // Timer State
     val isRestTimerRunning: Boolean = false,
     val restTimeRemaining: Int = 0,
@@ -22,7 +25,5 @@ data class ActiveWorkoutState(
     val isFinished: Boolean = false,
     
     // WearOS Connection
-    val isWatchConnected: Boolean = false,
-    val heartRate: Int = 0,
-    val calories: Int = 0
+    val isWatchConnected: Boolean = false
 )

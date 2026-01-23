@@ -65,6 +65,8 @@ class ActiveTrainingViewModel @Inject constructor(
                     rpe = event.rpe
                 )
             }
+            is ActiveTrainingEvent.AddNewExercise -> activeWorkoutManager.addExercise(event.exerciseId)
+            is ActiveTrainingEvent.UpdateExerciseNote -> activeWorkoutManager.updateExerciseNote(event.exerciseId, event.note)
         }
     }
 
@@ -93,4 +95,7 @@ sealed class ActiveTrainingEvent {
         val reps: Int, 
         val rpe: Float?
     ) : ActiveTrainingEvent()
+    
+    data class AddNewExercise(val exerciseId: String) : ActiveTrainingEvent()
+    data class UpdateExerciseNote(val exerciseId: String, val note: String) : ActiveTrainingEvent()
 }
