@@ -34,6 +34,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.ui.draw.scale
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -283,40 +284,8 @@ fun RoutineExerciseCard(
                 }
             }
             
-            // Header Toggle Row (Only visible when expanded)
-            AnimatedVisibility(visible = expanded) {
-                Row(
-                   modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
-                   verticalAlignment = Alignment.CenterVertically,
-                   horizontalArrangement = Arrangement.End
-                ) {
-                    val firstSet = exercise.sets.firstOrNull()
-                    val isRangeMode = firstSet?.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE
-                    
-                    Text(
-                        text = "Rango de Reps",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isRangeMode) LionTheme.colors.Primary else LionTheme.colors.TextSecondary,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Switch(
-                        checked = isRangeMode,
-                        onCheckedChange = { checked ->
-                             val newType = if (checked) com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE else com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.FIXED
-                             // Update ALL sets to this new mode for consistency (or per set? User said 'header can toggle mode')
-                             exercise.sets.forEachIndexed { index, s ->
-                                 onUpdateSet(index, s.copy(repsType = newType))
-                             }
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = LionTheme.colors.Primary,
-                            checkedTrackColor = LionTheme.colors.Primary.copy(alpha = 0.5f)
-                        ),
-                        modifier = Modifier.scale(0.8f) 
-                    )
-                }
-            }
-            
+            // Header Toggle Row Removed
+
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically(),
@@ -324,16 +293,75 @@ fun RoutineExerciseCard(
             ) {
                 Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     // Headers
-                    // Determine mode for header alignment
                     val firstSet = exercise.sets.firstOrNull()
                     val isRangeMode = firstSet?.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE
+                    
+                    var showRepsTypeMenu by remember { mutableStateOf(false) }
+                    val repsColumnWidth by androidx.compose.animation.core.animateDpAsState(
+                        targetValue = if (isRangeMode) 130.dp else 60.dp,
+                        label = "repsWidth"
+                    )
+                    val arrowRotation by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (showRepsTypeMenu) 180f else 0f,
+                        label = "arrowRotation"
+                    )
 
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                         Text(stringResource(R.string.exercise_set_label), modifier = Modifier.width(50.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.weight(1f))
                         Text(stringResource(R.string.exercise_kg_label), modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.exercise_reps_label), modifier = Modifier.width(if (isRangeMode) 130.dp else 60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        
+                        // Interactive Reps Header
+                        Box(
+                             modifier = Modifier
+                                 .width(repsColumnWidth)
+                                 .clickable { showRepsTypeMenu = true },
+                             contentAlignment = Alignment.Center
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                Text(
+                                    stringResource(R.string.exercise_reps_label), 
+                                    style = MaterialTheme.typography.labelSmall, 
+                                    color = LionTheme.colors.Primary
+                                )
+                                Icon(
+                                    Icons.Default.ExpandMore, 
+                                    contentDescription = null, 
+                                    tint = LionTheme.colors.Primary, 
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .rotate(arrowRotation)
+                                )
+                            }
+                            
+                            com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu(
+                                 expanded = showRepsTypeMenu,
+                                 onDismissRequest = { showRepsTypeMenu = false }
+                            ) {
+                                com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem(
+                                    text = "Reps Fijas",
+                                    onClick = {
+                                        val newType = com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.FIXED
+                                        exercise.sets.forEachIndexed { index, s ->
+                                            onUpdateSet(index, s.copy(repsType = newType))
+                                        }
+                                        showRepsTypeMenu = false
+                                    }
+                                )
+                                com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem(
+                                    text = "Rango de Reps",
+                                    onClick = {
+                                         val newType = com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE
+                                         exercise.sets.forEachIndexed { index, s ->
+                                             onUpdateSet(index, s.copy(repsType = newType))
+                                         }
+                                         showRepsTypeMenu = false
+                                    }
+                                )
+                            }
+                        }
+                        
                         Spacer(Modifier.width(48.dp)) // Delete placeholder space
                     }
                     
@@ -366,6 +394,7 @@ fun RoutineExerciseCard(
         }
     }
 }
+
 
 @Composable
 fun SetRow(
@@ -447,36 +476,41 @@ fun SetRow(
 
         Spacer(Modifier.width(8.dp))
 
-        // Reps Logic
-        if (set.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE) {
-            // Range Inputs - Displaces layout naturally
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        // Reps Logic with Animation
+        androidx.compose.animation.AnimatedContent(
+            targetState = set.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE,
+            label = "repsInputAnim"
+        ) { isRange ->
+            if (isRange) {
+                // Range Inputs - Displaces layout naturally
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CompactNumericInput(
+                        value = set.repsMin,
+                        onValueChange = { onUpdate(set.copy(repsMin = it)) },
+                        placeholder = "Min",
+                        modifier = Modifier.width(55.dp)
+                    )
+                    Text(
+                        " - ",
+                        color = LionTheme.colors.TextSecondary,
+                        modifier = Modifier.padding(horizontal = 2.dp)
+                    )
+                    CompactNumericInput(
+                        value = set.repsMax,
+                        onValueChange = { onUpdate(set.copy(repsMax = it)) },
+                        placeholder = "Max",
+                        modifier = Modifier.width(55.dp)
+                    )
+                }
+            } else {
+                // Fixed Input
                 CompactNumericInput(
-                    value = set.repsMin,
-                    onValueChange = { onUpdate(set.copy(repsMin = it)) },
-                    placeholder = "Min",
-                    modifier = Modifier.width(55.dp)
-                )
-                Text(
-                    " - ",
-                    color = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = 2.dp)
-                )
-                CompactNumericInput(
-                    value = set.repsMax,
-                    onValueChange = { onUpdate(set.copy(repsMax = it)) },
-                    placeholder = "Max",
-                    modifier = Modifier.width(55.dp)
+                    value = set.repsMin.ifEmpty { set.reps },
+                    onValueChange = { onUpdate(set.copy(reps = it, repsMin = it)) },
+                    placeholder = "8",
+                    modifier = Modifier.width(60.dp)
                 )
             }
-        } else {
-            // Fixed Input
-            CompactNumericInput(
-                value = set.repsMin.ifEmpty { set.reps },
-                onValueChange = { onUpdate(set.copy(reps = it, repsMin = it)) },
-                placeholder = "8",
-                modifier = Modifier.width(60.dp)
-            )
         }
 
         Spacer(Modifier.width(8.dp))
