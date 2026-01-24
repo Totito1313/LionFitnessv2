@@ -1,9 +1,13 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,15 +17,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.schwarckstudio.lionfitness.ui.components.dialogs.IconPickerDialog
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.*
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 
@@ -49,8 +58,10 @@ fun CreateProgramScreen(
     
     // Dialog state
     var showWeeklyRoutineDialog by remember { mutableStateOf(false) }
+    var showIconPicker by remember { mutableStateOf(false) }
     var pendingPhaseId by remember { mutableStateOf<String?>(null) }
     val availableWeeklyRoutines by viewModel.availableWeeklyRoutines.collectAsState()
+    val selectedIconKey by viewModel.selectedIconKey.collectAsState()
     
     // Title must be resolved here (Composable context)
     val screenTitle = stringResource(R.string.create_program_title)
@@ -91,6 +102,16 @@ fun CreateProgramScreen(
         )
     }
 
+    // Icon Picker Dialog
+    if (showIconPicker) {
+        IconPickerDialog(
+            selectedIconKey = selectedIconKey,
+            onIconSelected = { viewModel.onIconSelected(it) },
+            onDismiss = { showIconPicker = false },
+            hazeState = null // TODO: pass hazeState if available
+        )
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -99,13 +120,50 @@ fun CreateProgramScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         
-        // 1. Program Name Input
+        // 1. Icon + Program Name Input
         item {
-            RoutineNameInput(
-                value = programName,
-                onValueChange = viewModel::onProgramNameChange,
-                placeholder = "Ej: Pierna Hipertrofia"
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Icon Button
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(LionTheme.colors.CardBackground)
+                        .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(16.dp))
+                        .clickable { showIconPicker = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    val iconResId = selectedIconKey?.let { LionIcons.getDrawableResId(it) }
+                    if (iconResId != null) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(id = iconResId),
+                            contentDescription = "Seleccionar icono",
+                            tint = LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = SamsungIcons.Workout,
+                            contentDescription = "Seleccionar icono",
+                            tint = LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+                }
+                
+                // Name Input (takes remaining space)
+                Box(modifier = Modifier.weight(1f)) {
+                    RoutineNameInput(
+                        value = programName,
+                        onValueChange = viewModel::onProgramNameChange,
+                        placeholder = "Ej: Pierna Hipertrofia"
+                    )
+                }
+            }
         }
 
         // 2. Stats (Duration, Level)

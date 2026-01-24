@@ -35,6 +35,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import com.schwarckstudio.lionfitness.ui.theme.LionIcons
+import androidx.compose.ui.res.painterResource
 
 data class ProgramCardData(
     val id: String,
@@ -47,7 +49,8 @@ data class ProgramCardData(
     val difficulty: Float,
     val isImported: Boolean = false,
     val currentWeek: Int = 0, // New field for progress
-    val focus: String = "" // New field for program focus (e.g. from phases)
+    val focus: String = "", // New field for program focus (e.g. from phases)
+    val iconKey: String? = null // Custom icon for program
 )
 
 data class ProgramPhaseSummary(
@@ -99,9 +102,31 @@ fun ProgramCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Icon
+                    val iconResId = data.iconKey?.let { LionIcons.getDrawableResId(it) }
+                    if (iconResId != null) {
+                        Icon(
+                            painter = painterResource(id = iconResId),
+                            contentDescription = null,
+                            tint = if (data.isActive) LionTheme.colors.OnPrimary else LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = SamsungIcons.Workout,
+                            contentDescription = null,
+                            tint = if (data.isActive) LionTheme.colors.OnPrimary else LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
+                    
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
                     if (data.isActive) {
                         Surface(
                             color = LionTheme.colors.OnPrimary.copy(alpha = 0.15f),
@@ -130,6 +155,7 @@ fun ProgramCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    }
                 }
 
                 Box {

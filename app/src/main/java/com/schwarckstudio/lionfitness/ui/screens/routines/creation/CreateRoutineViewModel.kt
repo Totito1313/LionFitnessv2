@@ -43,6 +43,10 @@ class CreateRoutineViewModel @Inject constructor(
     private val _radarData = MutableStateFlow<List<RadarDataPoint>>(emptyList())
     val radarData: StateFlow<List<RadarDataPoint>> = _radarData.asStateFlow()
     
+// Selected Icon for Routine
+private val _selectedIconKey = MutableStateFlow<String?>(null)
+val selectedIconKey: StateFlow<String?> = _selectedIconKey.asStateFlow()
+
     // Edit Mode State
     private var isEditMode: Boolean = false
     private var originalRoutineId: String? = null
@@ -113,6 +117,10 @@ class CreateRoutineViewModel @Inject constructor(
         // Recalculate based on exercises instead of hardcoding
         recalculateDifficulty()
     }
+fun onIconSelected(iconKey: String) {
+    _selectedIconKey.value = iconKey
+}
+
 
     fun addExercises(newExercises: List<com.schwarckstudio.lionfitness.domain.model.Exercise>) {
         val mappedExercises = newExercises.map { exercise ->
@@ -176,6 +184,11 @@ class CreateRoutineViewModel @Inject constructor(
                         com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER -> "Principiante"
                         com.schwarckstudio.lionfitness.data.model.Difficulty.ADVANCED -> "Avanzado"
                         else -> "Intermedio"
+                    }
+                    
+                    // Load icon key if editing (not duplicating)
+                    if (forEdit) {
+                        _selectedIconKey.value = routine.iconKey
                     }
                     
                     // Populate exercises using DETAILED data
@@ -342,7 +355,8 @@ class CreateRoutineViewModel @Inject constructor(
                 avgRir = 0f,
                 activeDuration = 0,
                 userDuration = 0,
-                suggestedDuration = durationMillis
+                suggestedDuration = durationMillis,
+                iconKey = _selectedIconKey.value
             )
 
             if (isEditMode && originalRoutineId != null) {

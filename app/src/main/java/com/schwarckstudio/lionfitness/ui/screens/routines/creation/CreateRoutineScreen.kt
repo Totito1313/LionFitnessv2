@@ -2,8 +2,10 @@ package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,8 +21,11 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.routineExe
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineMetricsSelectors
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineNameInput
 import com.schwarckstudio.lionfitness.ui.components.statistics.RadarChart
+import com.schwarckstudio.lionfitness.ui.components.dialogs.IconPickerDialog
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 
@@ -38,6 +43,10 @@ fun CreateRoutineScreen(
     val level by viewModel.level.collectAsState()
     val exercises by viewModel.exercises.collectAsState()
     val radarData by viewModel.radarData.collectAsState()
+    val selectedIconKey by viewModel.selectedIconKey.collectAsState()
+    
+    // Icon Picker Dialog State
+    var showIconPicker by remember { mutableStateOf(false) }
     
     // Title must be resolved here (Composable context)
     val screenTitle = if (isEditMode) stringResource(R.string.common_edit) + " " + stringResource(R.string.nav_routines) else stringResource(R.string.create_routine_title)
@@ -72,6 +81,15 @@ fun CreateRoutineScreen(
         }
     }
 
+    // Icon Picker Dialog
+    if (showIconPicker) {
+        IconPickerDialog(
+            selectedIconKey = selectedIconKey,
+            onIconSelected = { key -> viewModel.onIconSelected(key) },
+            onDismiss = { showIconPicker = false }
+        )
+    }
+
     // LazyGrid State for Drag and Drop
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -94,12 +112,49 @@ fun CreateRoutineScreen(
         contentPadding = PaddingValues(top = 100.dp, bottom = 100.dp, start = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // 1. Routine Name Input
+        // 1. Icon Selector + Routine Name Input
         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-            RoutineNameInput(
-                value = routineName,
-                onValueChange = viewModel::onRoutineNameChange
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Icon Button
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(LionTheme.colors.CardBackground)
+                        .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(16.dp))
+                        .clickable { showIconPicker = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    val iconResId = selectedIconKey?.let { LionIcons.getDrawableResId(it) }
+                    if (iconResId != null) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(id = iconResId),
+                            contentDescription = "Seleccionar icono",
+                            tint = LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = SamsungIcons.Workout,
+                            contentDescription = "Seleccionar icono",
+                            tint = LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+                }
+                
+                // Name Input (takes remaining space)
+                Box(modifier = Modifier.weight(1f)) {
+                    RoutineNameInput(
+                        value = routineName,
+                        onValueChange = viewModel::onRoutineNameChange
+                    )
+                }
+            }
         }
         
         // 2. Radar Chart Card

@@ -124,6 +124,25 @@ object DatabaseMigrations {
     }
 
     /**
+     * Migration from version 17 to 18: Add iconKey column to routines and programs
+     */
+    val MIGRATION_17_18 = object : Migration(17, 18) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE routines ADD COLUMN iconKey TEXT DEFAULT NULL")
+            database.execSQL("ALTER TABLE programs ADD COLUMN iconKey TEXT DEFAULT NULL")
+        }
+    }
+
+    /**
+     * Migration from version 18 to 19: Add iconKey column to weekly_routines
+     */
+    val MIGRATION_18_19 = object : Migration(18, 19) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+            database.execSQL("ALTER TABLE weekly_routines ADD COLUMN iconKey TEXT DEFAULT NULL")
+        }
+    }
+
+    /**
      * Lista de todas las migraciones disponibles
      */
     val ALL_MIGRATIONS = arrayOf(
@@ -132,6 +151,8 @@ object DatabaseMigrations {
         MIGRATION_13_14,
         MIGRATION_14_15,
         MIGRATION_15_16,
-        MIGRATION_16_17
+        MIGRATION_16_17,
+        MIGRATION_17_18,
+        MIGRATION_18_19
     )
 }

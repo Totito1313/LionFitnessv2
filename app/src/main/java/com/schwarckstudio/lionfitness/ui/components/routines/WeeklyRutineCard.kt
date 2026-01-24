@@ -36,6 +36,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import com.schwarckstudio.lionfitness.ui.theme.LionIcons
+import androidx.compose.ui.res.painterResource
 
 data class WeeklyRoutineData(
     val id: String,
@@ -47,7 +49,8 @@ data class WeeklyRoutineData(
     val totalWorkouts: Int,
     val difficulty: Float, // New field for difficulty star/score
     val quality: Float, // New field for composition quality
-    val isImported: Boolean = false
+    val isImported: Boolean = false,
+    val iconKey: String? = null // Custom icon for weekly routine
 )
 
 data class WeeklyRoutineWorkout(
@@ -96,9 +99,31 @@ fun WeeklyRutineCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Icon
+                    val iconResId = data.iconKey?.let { LionIcons.getDrawableResId(it) }
+                    if (iconResId != null) {
+                        Icon(
+                            painter = painterResource(id = iconResId),
+                            contentDescription = null,
+                            tint = if (data.isActive) LionTheme.colors.OnPrimary else LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = SamsungIcons.Workout,
+                            contentDescription = null,
+                            tint = if (data.isActive) LionTheme.colors.OnPrimary else LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
+                    
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
                     if (data.isActive) {
                         Surface(
                             color = LionTheme.colors.OnPrimary.copy(alpha = 0.15f),
@@ -127,6 +152,7 @@ fun WeeklyRutineCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    }
                 }
 
                 Box {

@@ -76,7 +76,8 @@ class RoutinesViewModel @Inject constructor(
                 System.currentTimeMillis() - it < 24 * 60 * 60 * 1000 // Activa si se usó en las últimas 24 horas
             } ?: false,
             muscleFocus = calculateMuscleFocus(exercises),
-            isImported = routine.isImported
+            isImported = routine.isImported,
+            iconKey = routine.iconKey
         )
     }
 
@@ -174,7 +175,8 @@ class RoutinesViewModel @Inject constructor(
             totalWorkouts = workoutsList.size,
             difficulty = (weeklyRoutine.difficulty.value + 1).toFloat(), // BEGINNER=1, INTERMEDIATE=2, ADVANCED=3
             quality = weeklyRoutine.compositionQuality,
-            isImported = weeklyRoutine.isImported
+            isImported = weeklyRoutine.isImported,
+            iconKey = weeklyRoutine.iconKey
         )
     }
 
@@ -254,7 +256,8 @@ class RoutinesViewModel @Inject constructor(
                 val weeks = (diff / (7L * 24 * 60 * 60 * 1000)) + 1
                 weeks.toInt().coerceIn(1, (crossRefs.maxOfOrNull { it.weekNumber } ?: 1))
             } else 0,
-            focus = crossRefs.mapNotNull { it.phaseFocus }.distinct().joinToString(" • ")
+            focus = crossRefs.mapNotNull { it.phaseFocus }.distinct().joinToString(" • "),
+            iconKey = program.iconKey
         )
     }
     private val _userMessage = MutableSharedFlow<String>()

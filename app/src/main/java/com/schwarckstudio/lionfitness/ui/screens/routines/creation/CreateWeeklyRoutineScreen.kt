@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Difficulty
+import com.schwarckstudio.lionfitness.ui.components.dialogs.IconPickerDialog
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -25,6 +26,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineNam
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.WeeklyPlanItem
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineSelectionDialog
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
@@ -44,6 +46,7 @@ fun CreateWeeklyRoutineScreen(
     val isRestDay by viewModel.isRestDay.collectAsState()
     val totalDurationMinutes by viewModel.totalDurationMinutes.collectAsState()
     val selectedDifficulty by viewModel.selectedDifficulty.collectAsState()
+    val selectedIconKey by viewModel.selectedIconKey.collectAsState()
 
     val pendingDaySelection by viewModel.pendingDaySelection.collectAsState()
     
@@ -82,6 +85,9 @@ fun CreateWeeklyRoutineScreen(
     // Manage expanded state locally to allow accordion effect
     var expandedDayIndex by remember { mutableStateOf<Int?>(0) } // Default Monday expanded
     
+    // State for Icon Picker
+    var showIconPicker by remember { mutableStateOf(false) }
+    
     // Day names resolved in Composable context
     val dayNames = listOf(
         stringResource(R.string.day_monday),
@@ -115,6 +121,16 @@ fun CreateWeeklyRoutineScreen(
             }
         )
     }
+    
+    // Icon Picker Dialog
+    if (showIconPicker) {
+        IconPickerDialog(
+            selectedIconKey = selectedIconKey,
+            onIconSelected = { viewModel.onIconSelected(it) },
+            onDismiss = { showIconPicker = false },
+            hazeState = null
+        )
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -123,13 +139,50 @@ fun CreateWeeklyRoutineScreen(
         contentPadding = PaddingValues(top = 100.dp, bottom = 100.dp, start = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Routine Name Input
+        // 1. Icon + Routine Name Input
         item {
-            RoutineNameInput(
-                value = routineName,
-                onValueChange = viewModel::onRoutineNameChange,
-                placeholder = "Ej: Push Pull Legs"
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Icon Button
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(LionTheme.colors.CardBackground)
+                        .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(16.dp))
+                        .clickable { showIconPicker = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    val iconResId = selectedIconKey?.let { LionIcons.getDrawableResId(it) }
+                    if (iconResId != null) {
+                        Icon(
+                            painter = painterResource(id = iconResId),
+                            contentDescription = "Seleccionar icono",
+                            tint = LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = SamsungIcons.Workout,
+                            contentDescription = "Seleccionar icono",
+                            tint = LionTheme.colors.AccentUser,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+                }
+                
+                // Name Input (takes remaining space)
+                Box(modifier = Modifier.weight(1f)) {
+                    RoutineNameInput(
+                        value = routineName,
+                        onValueChange = viewModel::onRoutineNameChange,
+                        placeholder = "Ej: Push Pull Legs"
+                    )
+                }
+            }
         }
         
         // 2. Info Cards (Duration & Level)

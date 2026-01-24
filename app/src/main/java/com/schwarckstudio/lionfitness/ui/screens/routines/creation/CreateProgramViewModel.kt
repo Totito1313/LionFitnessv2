@@ -7,6 +7,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCros
 import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.WeeklyRoutineUi
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.WeeklyRoutineForSelection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -78,6 +79,14 @@ class CreateProgramViewModel @Inject constructor(
 
     private val _selectedDifficulty = MutableStateFlow(Difficulty.INTERMEDIATE)
     val selectedDifficulty: StateFlow<Difficulty> = _selectedDifficulty.asStateFlow()
+    
+    // Icon selection for program
+    private val _selectedIconKey = MutableStateFlow<String?>(null)
+    val selectedIconKey: StateFlow<String?> = _selectedIconKey.asStateFlow()
+    
+    fun onIconSelected(iconKey: String) {
+        _selectedIconKey.value = iconKey
+    }
     
     // Available weekly routines for selection
     private val _availableWeeklyRoutines = MutableStateFlow<List<com.schwarckstudio.lionfitness.ui.components.routines.creation.WeeklyRoutineForSelection>>(emptyList())
@@ -312,6 +321,7 @@ class CreateProgramViewModel @Inject constructor(
             if (program != null) {
                 _programName.value = program.name
                 _selectedDifficulty.value = program.difficulty
+                _selectedIconKey.value = program.iconKey
             }
 
             val crossRefs = routinesRepository.getProgramWeeklyRoutineCrossRefs(id).firstOrNull() ?: emptyList()
@@ -391,6 +401,7 @@ class CreateProgramViewModel @Inject constructor(
                 startDate = System.currentTimeMillis(),
                 endDate = System.currentTimeMillis() + (_phases.value.sumOf { it.durationWeeks } * 7L * 24 * 60 * 60 * 1000), 
                 difficulty = _selectedDifficulty.value,
+                iconKey = _selectedIconKey.value,
                 recordsInProgram = emptyList(),
                 weightVolume = 0.0,
                 setVolume = 0,

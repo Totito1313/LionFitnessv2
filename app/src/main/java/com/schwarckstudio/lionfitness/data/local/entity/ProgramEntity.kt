@@ -32,6 +32,7 @@ data class ProgramEntity(
     val weightVolume: Double,
     val setVolume: Int,
     val weeklyCalories: Map<String, Int>,
-    val programBpm: Map<String, Int>
+    val programBpm: Map<String, Int>,
+    val iconKey: String? = null // Icon key for program customization (e.g., "ICON_909")
     // val ghostData: String -> Removed (Use ProgramGhostDataEntity)
 )

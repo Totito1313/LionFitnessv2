@@ -39,6 +39,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 
 data class Routine(
     val id: String,
@@ -51,7 +52,8 @@ data class Routine(
     val difficulty: String = "Intermedio", // Now populated from DB
     val isActive: Boolean = false,
     val isImported: Boolean = false,
-    val muscleFocus: Map<String, Float> = emptyMap() // key: Muscle Name (e.g. "Pecho"), value: 0-1 normalized score
+    val muscleFocus: Map<String, Float> = emptyMap(), // key: Muscle Name (e.g. "Pecho"), value: 0-1 normalized score
+    val iconKey: String? = null // Custom icon key for routine
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -93,12 +95,22 @@ fun RoutineCard(
                 verticalAlignment = Alignment.Top
             ) {
                 // Icon
-                Icon(
-                    imageVector = SamsungIcons.Workout,
-                    contentDescription = null,
-                    tint = LionTheme.colors.AccentUser,
-                    modifier = Modifier.size(32.dp)
-                )
+                val iconResId1 = routine.iconKey?.let { LionIcons.getDrawableResId(it) }
+                if (iconResId1 != null) {
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(id = iconResId1),
+                        contentDescription = null,
+                        tint = LionTheme.colors.AccentUser,
+                        modifier = Modifier.size(32.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = SamsungIcons.Workout,
+                        contentDescription = null,
+                        tint = LionTheme.colors.AccentUser,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
 
                 // Info
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -244,12 +256,22 @@ fun RoutineCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // 1. Icon
-                Icon(
-                    imageVector = SamsungIcons.Workout,
-                    contentDescription = null,
-                    tint = LionTheme.colors.AccentUser,
-                    modifier = Modifier.size(32.dp)
-                )
+                val iconResId2 = routine.iconKey?.let { LionIcons.getDrawableResId(it) }
+                if (iconResId2 != null) {
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(id = iconResId2),
+                        contentDescription = null,
+                        tint = LionTheme.colors.AccentUser,
+                        modifier = Modifier.size(32.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = SamsungIcons.Workout,
+                        contentDescription = null,
+                        tint = LionTheme.colors.AccentUser,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
 
                 // 2. Info
                 Column(

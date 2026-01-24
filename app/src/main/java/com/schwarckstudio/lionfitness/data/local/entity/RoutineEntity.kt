@@ -35,6 +35,7 @@ data class RoutineEntity(
     val avgRir: Float,
     val activeDuration: Long,
     val userDuration: Long,
-    val suggestedDuration: Long
+    val suggestedDuration: Long,
+    val iconKey: String? = null // Icon key for routine customization (e.g., "ICON_909")
     // val ghostData: String -> Removed (Use RoutineGhostDataEntity)
 )

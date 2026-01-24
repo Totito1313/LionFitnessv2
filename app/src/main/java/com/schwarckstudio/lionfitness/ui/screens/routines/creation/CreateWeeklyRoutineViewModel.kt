@@ -42,6 +42,14 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
 
     private val _selectedDifficulty = MutableStateFlow(Difficulty.INTERMEDIATE)
     val selectedDifficulty: StateFlow<Difficulty> = _selectedDifficulty.asStateFlow()
+    
+    // Icon selection for weekly routine
+    private val _selectedIconKey = MutableStateFlow<String?>(null)
+    val selectedIconKey: StateFlow<String?> = _selectedIconKey.asStateFlow()
+    
+    fun onIconSelected(iconKey: String) {
+        _selectedIconKey.value = iconKey
+    }
 
     // Derived duration in minutes (sum of routines)
     private val _totalDurationMinutes = MutableStateFlow(0)
@@ -164,6 +172,7 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
                  val entity = weeklyWithRoutines.weeklyRoutine
                  _routineName.value = entity.name
                  _selectedDifficulty.value = entity.difficulty
+                 _selectedIconKey.value = entity.iconKey
                  // _isRestDay.value = emptyMap() // Logic for rest days could be improved
                  
                  val crossRefs = routinesRepository.getWeeklyRoutineCrossRefs(id).firstOrNull() ?: emptyList()
@@ -210,6 +219,7 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
                 setVolume = totalSetVolume,
                 daysPerWeek = daysPerWeek,
                 imageUrl = null,
+                iconKey = _selectedIconKey.value,
                 
                 // Missing fields required by entity
                 isProgramExecution = false,

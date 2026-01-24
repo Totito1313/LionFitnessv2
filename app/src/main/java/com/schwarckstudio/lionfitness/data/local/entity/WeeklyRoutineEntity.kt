@@ -44,6 +44,8 @@ data class WeeklyRoutineEntity(
     val weeklyBpm: Map<String, Int>,
     val avgRir: Float,
     @androidx.room.ColumnInfo(defaultValue = "0")
-    val daysPerWeek: Int = 0
+    val daysPerWeek: Int = 0,
+    @androidx.room.ColumnInfo(defaultValue = "NULL")
+    val iconKey: String? = null
     // val ghostData: String -> Removed (Use WeeklyRoutineGhostDataEntity)
 )
