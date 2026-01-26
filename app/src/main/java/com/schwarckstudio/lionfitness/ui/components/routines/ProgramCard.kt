@@ -70,6 +70,7 @@ fun ProgramCard(
     onDetailsClick: () -> Unit,
     onActionClick: () -> Unit, // Start or Stop
     onEditClick: (String) -> Unit = {},
+    onCopyClick: (String) -> Unit = {},
     onDeleteClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -125,7 +126,7 @@ fun ProgramCard(
                     }
                     
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                     if (data.isActive) {
                         Surface(
@@ -185,6 +186,16 @@ fun ProgramCard(
                             onClick = {
                                 isMenuExpanded = false
                                 onEditClick(data.id)
+                            }
+                        )
+                        LionDropdownMenuItem(
+                            text = "Duplicar",
+                            icon = SamsungIcons.Copy,
+                            textColor = LionTheme.colors.TextPrimary,
+                            iconColor = LionTheme.colors.TextPrimary,
+                            onClick = {
+                                isMenuExpanded = false
+                                onCopyClick(data.id)
                             }
                         )
                         LionDropdownMenuItem(

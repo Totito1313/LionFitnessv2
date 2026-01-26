@@ -56,10 +56,10 @@ fun CreateWeeklyRoutineScreen(
     else 
         stringResource(R.string.create_weekly_routine_title)
 
-    // Load data if editing
+    // Load data if editing OR copying (isEditMode differentiates between Update vs Create New)
     LaunchedEffect(weeklyRoutineId) {
-        if (isEditMode && weeklyRoutineId != null) {
-            viewModel.loadWeeklyRoutine(weeklyRoutineId)
+        if (weeklyRoutineId != null) {
+            viewModel.loadWeeklyRoutine(weeklyRoutineId, forEdit = isEditMode)
         }
     }
 

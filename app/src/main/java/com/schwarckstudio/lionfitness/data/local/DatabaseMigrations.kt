@@ -3,49 +3,59 @@ package com.schwarckstudio.lionfitness.data.local
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-/**
- * Contiene todas las migraciones de la base de datos.
- */
+/** Contiene todas las migraciones de la base de datos. */
 object DatabaseMigrations {
-    
-    /**
-     * Migration from version 11 to 12: Add daysPerWeek column to weekly_routines
-     */
-    val MIGRATION_11_12: Migration = object : Migration(11, 12) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL("ALTER TABLE weekly_routines ADD COLUMN daysPerWeek INTEGER NOT NULL DEFAULT 0")
-        }
-    }
-    
-    /**
-     * Lista de todas las migraciones disponibles
-     */
-    /**
-     * Migration from version 12 to 13: Add imageUrl column to routines, weekly_routines, and programs
-     */
-    val MIGRATION_12_13 = object : Migration(12, 13) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            // RoutineEntity
-            database.execSQL("ALTER TABLE routine ADD COLUMN imageUrl TEXT")
-            // WeeklyRoutineEntity
-            database.execSQL("ALTER TABLE weekly_routine ADD COLUMN imageUrl TEXT")
-            // ProgramEntity
-            database.execSQL("ALTER TABLE program ADD COLUMN imageUrl TEXT")
-        }
-    }
 
-    val MIGRATION_13_14 = object : Migration(13, 14) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseDescription TEXT")
-            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseCalories INTEGER")
-            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseDietType TEXT")
-            database.execSQL("ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseSupplements TEXT")
-        }
-    }
-    val MIGRATION_14_15 = object : Migration(14, 15) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            // Create WorkoutSessionEntity table
-            database.execSQL("""
+    /** Migration from version 11 to 12: Add daysPerWeek column to weekly_routines */
+    val MIGRATION_11_12: Migration =
+            object : Migration(11, 12) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                            "ALTER TABLE weekly_routines ADD COLUMN daysPerWeek INTEGER NOT NULL DEFAULT 0"
+                    )
+                }
+            }
+
+    /** Lista de todas las migraciones disponibles */
+    /**
+     * Migration from version 12 to 13: Add imageUrl column to routines, weekly_routines, and
+     * programs
+     */
+    val MIGRATION_12_13 =
+            object : Migration(12, 13) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    // RoutineEntity
+                    db.execSQL("ALTER TABLE routine ADD COLUMN imageUrl TEXT")
+                    // WeeklyRoutineEntity
+                    db.execSQL("ALTER TABLE weekly_routine ADD COLUMN imageUrl TEXT")
+                    // ProgramEntity
+                    db.execSQL("ALTER TABLE program ADD COLUMN imageUrl TEXT")
+                }
+            }
+
+    val MIGRATION_13_14 =
+            object : Migration(13, 14) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                            "ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseDescription TEXT"
+                    )
+                    db.execSQL(
+                            "ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseCalories INTEGER"
+                    )
+                    db.execSQL(
+                            "ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseDietType TEXT"
+                    )
+                    db.execSQL(
+                            "ALTER TABLE program_weekly_routine_cross_ref ADD COLUMN phaseSupplements TEXT"
+                    )
+                }
+            }
+    val MIGRATION_14_15 =
+            object : Migration(14, 15) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    // Create WorkoutSessionEntity table
+                    db.execSQL(
+                            """
                 CREATE TABLE IF NOT EXISTS `workout_sessions` (
                     `id` TEXT NOT NULL,
                     `routineId` TEXT,
@@ -63,10 +73,12 @@ object DatabaseMigrations {
                     `updatedAt` INTEGER NOT NULL,
                     PRIMARY KEY(`id`)
                 )
-            """)
+            """
+                    )
 
-            // Create WorkoutSetEntity table
-            database.execSQL("""
+                    // Create WorkoutSetEntity table
+                    db.execSQL(
+                            """
                 CREATE TABLE IF NOT EXISTS `workout_sets` (
                     `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                     `sessionId` TEXT NOT NULL,
@@ -81,12 +93,18 @@ object DatabaseMigrations {
                     FOREIGN KEY(`sessionId`) REFERENCES `workout_sessions`(`id`) ON DELETE CASCADE,
                     FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON DELETE NO ACTION
                 )
-            """)
-            database.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sets_sessionId` ON `workout_sets` (`sessionId`)")
-            database.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sets_exerciseId` ON `workout_sets` (`exerciseId`)")
+            """
+                    )
+                    db.execSQL(
+                            "CREATE INDEX IF NOT EXISTS `index_workout_sets_sessionId` ON `workout_sets` (`sessionId`)"
+                    )
+                    db.execSQL(
+                            "CREATE INDEX IF NOT EXISTS `index_workout_sets_exerciseId` ON `workout_sets` (`exerciseId`)"
+                    )
 
-            // Create RoutineSetEntity table
-            database.execSQL("""
+                    // Create RoutineSetEntity table
+                    db.execSQL(
+                            """
                 CREATE TABLE IF NOT EXISTS `routine_sets` (
                     `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                     `routineId` TEXT NOT NULL,
@@ -102,57 +120,65 @@ object DatabaseMigrations {
                     FOREIGN KEY(`routineId`) REFERENCES `routines`(`id`) ON DELETE CASCADE,
                     FOREIGN KEY(`exerciseId`) REFERENCES `exercises`(`id`) ON DELETE CASCADE
                 )
-            """)
-            database.execSQL("CREATE INDEX IF NOT EXISTS `index_routine_sets_routineId` ON `routine_sets` (`routineId`)")
-            database.execSQL("CREATE INDEX IF NOT EXISTS `index_routine_sets_exerciseId` ON `routine_sets` (`exerciseId`)")
+            """
+                    )
+                    db.execSQL(
+                            "CREATE INDEX IF NOT EXISTS `index_routine_sets_routineId` ON `routine_sets` (`routineId`)"
+                    )
+                    db.execSQL(
+                            "CREATE INDEX IF NOT EXISTS `index_routine_sets_exerciseId` ON `routine_sets` (`exerciseId`)"
+                    )
 
-            // Index for workout_sessions
-            database.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_sessions_routineId` ON `workout_sessions` (`routineId`)")
-        }
-    }
+                    // Index for workout_sessions
+                    db.execSQL(
+                            "CREATE INDEX IF NOT EXISTS `index_workout_sessions_routineId` ON `workout_sessions` (`routineId`)"
+                    )
+                }
+            }
 
-    val MIGRATION_15_16 = object : Migration(15, 16) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL("ALTER TABLE workout_sets ADD COLUMN isPersonalRecord INTEGER NOT NULL DEFAULT 0")
-        }
-    }
+    val MIGRATION_15_16 =
+            object : Migration(15, 16) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                            "ALTER TABLE workout_sets ADD COLUMN isPersonalRecord INTEGER NOT NULL DEFAULT 0"
+                    )
+                }
+            }
 
-    val MIGRATION_16_17 = object : Migration(16, 17) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL("ALTER TABLE exercises ADD COLUMN user_notes TEXT DEFAULT NULL")
-        }
-    }
+    val MIGRATION_16_17 =
+            object : Migration(16, 17) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN user_notes TEXT DEFAULT NULL")
+                }
+            }
 
-    /**
-     * Migration from version 17 to 18: Add iconKey column to routines and programs
-     */
-    val MIGRATION_17_18 = object : Migration(17, 18) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL("ALTER TABLE routines ADD COLUMN iconKey TEXT DEFAULT NULL")
-            database.execSQL("ALTER TABLE programs ADD COLUMN iconKey TEXT DEFAULT NULL")
-        }
-    }
+    /** Migration from version 17 to 18: Add iconKey column to routines and programs */
+    val MIGRATION_17_18 =
+            object : Migration(17, 18) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE routines ADD COLUMN iconKey TEXT DEFAULT NULL")
+                    db.execSQL("ALTER TABLE programs ADD COLUMN iconKey TEXT DEFAULT NULL")
+                }
+            }
 
-    /**
-     * Migration from version 18 to 19: Add iconKey column to weekly_routines
-     */
-    val MIGRATION_18_19 = object : Migration(18, 19) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL("ALTER TABLE weekly_routines ADD COLUMN iconKey TEXT DEFAULT NULL")
-        }
-    }
+    /** Migration from version 18 to 19: Add iconKey column to weekly_routines */
+    val MIGRATION_18_19 =
+            object : Migration(18, 19) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE weekly_routines ADD COLUMN iconKey TEXT DEFAULT NULL")
+                }
+            }
 
-    /**
-     * Lista de todas las migraciones disponibles
-     */
-    val ALL_MIGRATIONS = arrayOf(
-        MIGRATION_11_12,
-        MIGRATION_12_13,
-        MIGRATION_13_14,
-        MIGRATION_14_15,
-        MIGRATION_15_16,
-        MIGRATION_16_17,
-        MIGRATION_17_18,
-        MIGRATION_18_19
-    )
+    /** Lista de todas las migraciones disponibles */
+    val ALL_MIGRATIONS =
+            arrayOf(
+                    MIGRATION_11_12,
+                    MIGRATION_12_13,
+                    MIGRATION_13_14,
+                    MIGRATION_14_15,
+                    MIGRATION_15_16,
+                    MIGRATION_16_17,
+                    MIGRATION_17_18,
+                    MIGRATION_18_19
+            )
 }

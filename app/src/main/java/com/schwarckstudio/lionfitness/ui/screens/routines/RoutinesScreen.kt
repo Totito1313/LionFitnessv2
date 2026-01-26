@@ -11,10 +11,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,6 +21,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.max
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf // Keeping some just in case, but HazeState and RoutineFloatingToolbar should go if not used elsewhere
@@ -87,6 +92,8 @@ fun RoutinesScreen(
     onCreateProgram: () -> Unit = {},
     onCreateAiRoutine: () -> Unit = {},
     onCopyRoutine: (String) -> Unit = {},
+    onCopyWeeklyRoutine: (String) -> Unit = {},
+    onCopyProgram: (String) -> Unit = {},
     onEditRoutine: (String) -> Unit = {},
     onEditWeeklyRoutine: (String) -> Unit = {},
     onEditProgram: (String) -> Unit = {},
@@ -211,25 +218,28 @@ fun RoutinesScreen(
                     routines = weeklyRoutines,
                     onWeeklyRoutineClick = onNavigateToWeeklyRoutine,
                     onCreateWeeklyRoutine = onCreateWeeklyRoutine,
-                    onToggleActive = { id, isActive -> 
-                        if (isActive) {
-                             // User wants to deactivate (currently active)
-                             showWeeklyStopDialog = id
-                        } else {
-                             // User wants to activate (currently inactive)
+                    onToggleActive = { id, newActiveState -> 
+                        if (newActiveState) {
+                             // User wants to activate (newActiveState = true)
                              showWeeklyActivationDialog = id
+                        } else {
+                             // User wants to deactivate (newActiveState = false)
+                             showWeeklyStopDialog = id
                         }
                     },
                     onDelete = { id, name -> viewModel.onTryDeleteWeeklyRoutine(id, name) },
-                    onEdit = { id -> onEditWeeklyRoutine(id) }
+                    onEdit = { id -> onEditWeeklyRoutine(id) },
+                    onCopy = { id -> onCopyWeeklyRoutine(id) }
                 )
                 2 -> {
                     ProgramsTab(
+                        
                         programs = programs,
                         onProgramClick = onNavigateToProgram,
                         onActivateProgram = { programId -> showActivationDialog = programId },
                         onStopProgram = { programId -> showStopDialog = programId },
                         onEditProgram = onEditProgram,
+                        onCopyProgram = { programId -> onCopyProgram(programId) },
                         onDeleteProgram = { programId -> viewModel.onDeleteProgram(programId) }
                     )
                 }
@@ -375,31 +385,37 @@ fun RoutinesScreen(
             )
         }
 
-        // Floating Tabs Layer
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 100.dp + Spacing.lg)
-                .fillMaxWidth()
-        ) {
+            val density = LocalDensity.current
+            val initialPaddingPx = with(density) { (100.dp + Spacing.lg).toPx() }
+            val scrollValue = scrollState.value
+            
+            // Calculate dynamic padding:
+            // Starts at initialPadding (approx 116dp).
+            // As we scroll down (scrollValue increases), the padding decreases.
+            // It clamps at 16.dp (Spacing.lg) or 0.dp as desired. 
+            // The goal is for it to stick at some point.
+            // If we want it to stick at the very top (status bar + small padding), we target that.
+            // Let's assume we want it to stick at `Spacing.lg` (approx 16dp from top) or just 0 if we want it fully flush.
+            // Given the TopBar disappears, we probably want it at the top.
+            
+            val topPadding = remember(scrollValue) {
+                // Ensure it doesn't go below Spacing.lg or 0.dp
+                 max(50.dp, (100.dp + Spacing.lg) - with(density) { scrollValue.toDp() })
+            }
+
+            // Floating Tabs Layer
+            Box(
+                modifier = Modifier
+                    .zIndex(2f)
+                    .align(Alignment.TopCenter)
+                    .padding(top = topPadding)
+                    .fillMaxWidth()
+            ) {
             val isBlurEnabled = LionTheme.blurEnabled
             val bgAlpha = if (isBlurEnabled) 0.5f else 1f
 
-            TabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = Color.Transparent, // Color handled by background modifier for blur support
-                contentColor = LionTheme.colors.TextPrimary,
-                divider = {},
-                indicator = { tabPositions ->
-                    Box(
-                        modifier = Modifier
-                            .tabIndicatorOffset(tabPositions[selectedTab])
-                            .fillMaxSize()
-                            .padding(5.dp)
-                            .background(Color.Black, CircleShape)
-                            .zIndex(0f)
-                    )
-                },
+            // Custom Sliding Pill TabBar
+            Box(
                 modifier = Modifier
                     .padding(horizontal = Spacing.screenHorizontal)
                     .fillMaxWidth()
@@ -423,23 +439,62 @@ fun RoutinesScreen(
                         } else Modifier
                     )
                     .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
+                    .padding(5.dp) // Padding for the indicator to be inside container
             ) {
-                tabs.forEachIndexed { index, title ->
-                    val isSelected = selectedTab == index
-                    Tab(
-                        selected = isSelected,
-                        onClick = { onTabSelected(index) },
-                        modifier = Modifier
-                            .zIndex(1f)
-                            .clip(CircleShape),
-                        text = {
+                val totalTabs = tabs.size
+
+                // Indicator Bias Animation
+                val indicatorBias by animateFloatAsState(
+                    targetValue = if (totalTabs > 1) {
+                        (selectedTab.toFloat() / (totalTabs - 1)) * 2 - 1
+                    } else 0f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessLow
+                    ),
+                    label = "indicatorBias"
+                )
+
+                // Indicator (Black Pill)
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(1f / totalTabs)
+                        .align(BiasAlignment(indicatorBias, 0f))
+                        .background(Color.Black, CircleShape)
+                        .zIndex(0f)
+                )
+
+                // Tab Items
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabs.forEachIndexed { index, title ->
+                        val isSelected = selectedTab == index
+                        
+                        val textColor by animateColorAsState(
+                            targetValue = if (isSelected) Color.White else Color.Gray,
+                            label = "textColor"
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(CircleShape)
+                                .clickable { onTabSelected(index) }
+                                .zIndex(1f),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
                                 text = title,
                                 style = LionTypography.labelLarge,
-                                color = if (isSelected) Color.White else Color.Gray
+                                color = textColor
                             )
                         }
-                    )
+                    }
                 }
             }
         }
@@ -454,7 +509,8 @@ private fun WeeklyRoutinesTab(
     onCreateWeeklyRoutine: () -> Unit,
     onToggleActive: (String, Boolean) -> Unit,
     onDelete: (String, String) -> Unit,
-    onEdit: (String) -> Unit
+    onEdit: (String) -> Unit,
+    onCopy: (String) -> Unit
 ) {
     if (routines.isEmpty()) {
         EmptyState(
@@ -488,6 +544,7 @@ private fun WeeklyRoutinesTab(
                             onToggleActive(routine.id, !routine.isActive) 
                         },
                         onEditClick = { onEdit(routine.id) },
+                        onCopyClick = { onCopy(routine.id) },
                         onDeleteClick = { onDelete(routine.id, routine.title) }
                     )
                 }
@@ -510,6 +567,7 @@ private fun WeeklyRoutinesTab(
                             onToggleActive(routine.id, !routine.isActive) 
                         },
                         onEditClick = { onEdit(routine.id) },
+                        onCopyClick = { onCopy(routine.id) },
                         onDeleteClick = { onDelete(routine.id, routine.title) }
                     )
                  }
@@ -598,6 +656,7 @@ private fun ProgramsTab(
     onActivateProgram: (String) -> Unit,
     onStopProgram: (String) -> Unit,
     onEditProgram: (String) -> Unit,
+    onCopyProgram: (String) -> Unit,
     onDeleteProgram: (String) -> Unit
 ) {
     if (programs.isEmpty()) {
@@ -628,6 +687,7 @@ private fun ProgramsTab(
                             if (program.isActive) onStopProgram(program.id) else onActivateProgram(program.id)
                         },
                         onEditClick = { onEditProgram(program.id) },
+                        onCopyClick = { onCopyProgram(program.id) },
                         onDeleteClick = { onDeleteProgram(program.id) }
                     )
                 }
@@ -649,6 +709,7 @@ private fun ProgramsTab(
                             if (program.isActive) onStopProgram(program.id) else onActivateProgram(program.id)
                         },
                         onEditClick = { onEditProgram(program.id) },
+                        onCopyClick = { onCopyProgram(program.id) },
                         onDeleteClick = { onDeleteProgram(program.id) }
                     )
                 }

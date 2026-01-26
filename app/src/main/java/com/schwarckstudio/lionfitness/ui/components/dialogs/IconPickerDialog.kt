@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -54,29 +55,29 @@ fun IconPickerDialog(
         
         Box(
             modifier = Modifier
-                .padding(horizontal = 24.dp)
                 .widthIn(max = 380.dp)
-                .heightIn(max = 520.dp)
+                .heightIn(max = 520.dp) // Standard dialog width or customizable
+                .shadow(
+                    elevation = 8.dp,
+                    shape = shape,
+                    spotColor = LionTheme.colors.ShadowColor,
+                    ambientColor = LionTheme.colors.ShadowColor
+                )
                 .clip(shape)
                 .then(
                     if (isBlurEnabled && hazeState != null) {
                         Modifier.hazeChild(
                             state = hazeState,
-                            style = HazeStyle(
+                            style = dev.chrisbanes.haze.HazeStyle(
                                 backgroundColor = LionTheme.colors.fondoMenus,
-                                blurRadius = LionTheme.effects.blurHigh,
-                                tints = listOf(
-                                    HazeTint(
-                                        color = LionTheme.colors.fondoMenus.copy(alpha = 0.7f)
-                                    )
-                                )
+                                blurRadius = 50.dp,
+                                tints = emptyList()
                             )
                         )
-                    } else {
-                        Modifier.background(LionTheme.colors.fondoMenus)
-                    }
+                    } else Modifier
                 )
-                .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.15f), shape)
+                .background(LionTheme.colors.fondoMenus.copy(alpha = if (isBlurEnabled && hazeState != null) 0.85f else 1f))
+                .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), shape)
                 .padding(Spacing.lg)
         ) {
             Column(

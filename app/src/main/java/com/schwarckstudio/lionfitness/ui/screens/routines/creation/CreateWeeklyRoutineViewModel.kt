@@ -164,13 +164,15 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
         recalculateStats()
     }
 
-    fun loadWeeklyRoutine(id: String) {
-        _editingId = id
+    fun loadWeeklyRoutine(id: String, forEdit: Boolean = true) {
+        // Only set editingId if we're editing (not copying)
+        _editingId = if (forEdit) id else null
         viewModelScope.launch {
              val weeklyWithRoutines = routinesRepository.getWeeklyRoutineWithRoutines(id).firstOrNull()
              if (weeklyWithRoutines != null) {
                  val entity = weeklyWithRoutines.weeklyRoutine
-                 _routineName.value = entity.name
+                 // Append "(copia)" to name if copying
+                 _routineName.value = if (forEdit) entity.name else "${entity.name} (copia)"
                  _selectedDifficulty.value = entity.difficulty
                  _selectedIconKey.value = entity.iconKey
                  // _isRestDay.value = emptyMap() // Logic for rest days could be improved

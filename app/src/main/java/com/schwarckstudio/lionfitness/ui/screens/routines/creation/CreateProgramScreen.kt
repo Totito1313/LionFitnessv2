@@ -43,10 +43,10 @@ fun CreateProgramScreen(
 ) {
     val navigator = LocalNavigator.current
     
-    // Load data if editing
+    // Load data if editing OR copying (isEditMode differentiates between Update vs Create New)
     LaunchedEffect(programId) {
-        if (programId != null && isEditMode) {
-             viewModel.loadProgram(programId)
+        if (programId != null) {
+            viewModel.loadProgram(programId, forEdit = isEditMode)
         }
     }
     val topBarState = LocalTopBarState.current

@@ -429,6 +429,8 @@ fun LionFitnessNavHost(
                                 onCreateProgram = { navigator.navigate(Screen.CreateProgram()) },
                                 onCreateAiRoutine = { navigator.navigate(Screen.CreateAIRoutine) },
                                 onCopyRoutine = { id -> navigator.navigate(Screen.CreateRoutine(routineId = id, isEditMode = false)) },
+                                onCopyWeeklyRoutine = { id -> navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId = id, isEditMode = false)) },
+                                onCopyProgram = { id -> navigator.navigate(Screen.CreateProgram(programId = id, isEditMode = false)) },
                                 onEditRoutine = { id -> navigator.navigate(Screen.CreateRoutine(routineId = id, isEditMode = true)) },
                                 onEditWeeklyRoutine = { id -> navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId = id, isEditMode = true)) },
                                 onEditProgram = { id -> navigator.navigate(Screen.CreateProgram(programId = id, isEditMode = true)) }

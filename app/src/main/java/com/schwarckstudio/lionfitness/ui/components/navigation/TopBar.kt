@@ -1,7 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
 import androidx.compose.material3.ripple
-
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -14,7 +13,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.border
@@ -25,13 +23,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,26 +49,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
+
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.common.DeviceChip
 import com.schwarckstudio.lionfitness.ui.components.common.MetricChip
 import com.schwarckstudio.lionfitness.ui.components.common.TrainingStatusChip
-import androidx.compose.ui.platform.LocalDensity
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 
 /**
  * ============================================================================================
@@ -473,7 +460,7 @@ fun TopBar(
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(top = 7.dp)
         ) {
-            AnimatedLeftActions(state = leftActionState, hazeState = hazeState)
+            AnimatedLeftActions(state = leftActionState, hazeState = hazeState, scrollOffset = uiState.scrollOffset)
         }
 
         // 3. OVERLAY RIGHT ACTIONS
@@ -486,7 +473,7 @@ fun TopBar(
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(top = 7.dp) 
         ) {
-            AnimatedRightActions(state = rightActionState, hazeState = hazeState)
+            AnimatedRightActions(state = rightActionState, hazeState = hazeState, scrollOffset = uiState.scrollOffset)
         }
 
         // 4. CUSTOM DROPDOWN MENU
@@ -578,10 +565,21 @@ private sealed interface LeftActionState {
 private fun AnimatedLeftActions(
     state: LeftActionState,
     hazeState: HazeState? = null,
+    scrollOffset: Float = 0f,
     modifier: Modifier = Modifier
 ) {
     val isVisible = state !is LeftActionState.None
     
+    // Translation from Scroll (Parallax + Move Up)
+    val scrollTranslationY = remember(scrollOffset) { 
+        -(scrollOffset * 0.5f).coerceIn(0f, 200f) 
+    }
+    
+    // Fade out from Scroll
+    val scrollAlpha = remember(scrollOffset) {
+         (1f - (scrollOffset / 300f)).coerceIn(0f, 1f)
+    }
+
     // Animación de desplazamiento lateral (entra desde -20dp)
     val offsetX by animateDpAsState(
         targetValue = if (isVisible) 0.dp else (-20).dp,
@@ -589,21 +587,27 @@ private fun AnimatedLeftActions(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
     )
 
-    // Animación de opacidad
-    val alpha by animateFloatAsState(
+    // Animación de opacidad (Combine structural alpha with scroll alpha)
+    val structuralAlpha by animateFloatAsState(
         targetValue = if (isVisible) 1f else 0f,
         label = "LeftActionAlpha",
         animationSpec = tween(200)
     )
     
-    if (!isVisible && alpha == 0f) return
+    val finalAlpha = structuralAlpha * scrollAlpha
+    
+    if (!isVisible && structuralAlpha == 0f) return
 
     val shadowPadding = 40.dp 
     
     Box(
         modifier = modifier
-            .offset(x = offsetX - shadowPadding, y = -shadowPadding)
-            .graphicsLayer(alpha = alpha, clip = false)
+            .offset(x = offsetX - shadowPadding, y = -shadowPadding) // Static Offset
+            .graphicsLayer {
+                translationY = scrollTranslationY // Pixel Translation
+                alpha = finalAlpha
+                clip = false
+            } 
             .layout { measurable, constraints ->
                 // Infleta el tamaño para que la sombra no se corte
                 val paddingPx = shadowPadding.roundToPx()
@@ -652,11 +656,22 @@ private sealed interface RightActionState {
 private fun AnimatedRightActions(
     state: RightActionState,
     hazeState: HazeState? = null,
+    scrollOffset: Float = 0f,
     modifier: Modifier = Modifier
 ) {
     val items = if (state is RightActionState.Multiple) state.actions else emptyList()
     val count = items.size
     
+    // Translation from Scroll
+    val scrollTranslationY = remember(scrollOffset) { 
+        -(scrollOffset * 0.5f).coerceIn(0f, 200f) 
+    }
+    
+    // Fade out from Scroll
+    val scrollAlpha = remember(scrollOffset) {
+         (1f - (scrollOffset / 300f)).coerceIn(0f, 1f)
+    }
+
     // Anima el ancho total
     val totalWidth by animateDpAsState(
         targetValue = if (count > 0) (count * 50).dp else 0.dp,
@@ -666,68 +681,83 @@ private fun AnimatedRightActions(
 
     if (totalWidth < 1.dp) return
 
-    val isBlurEnabled = LionTheme.blurEnabled
-    val bgAlpha = if (isBlurEnabled) 0.5f else 1f
-
-    // Contenedor 'Isla' que agrupa los botones
+    val shadowPadding = 40.dp
+    
+    // Apply scroll effects
     Box(
         modifier = modifier
-            .size(width = totalWidth, height = 50.dp)
-            .advancedShadow(
+             .offset(x = shadowPadding, y = -shadowPadding) // Compensate for layout inflation (TopEnd alignment requires +x, -y)
+             .graphicsLayer {
+                 translationY = scrollTranslationY
+                 alpha = scrollAlpha
+                 clip = false
+             }
+             .layout { measurable, constraints ->
+                val paddingPx = shadowPadding.roundToPx()
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width + paddingPx * 2, placeable.height + paddingPx * 2) {
+                    placeable.place(paddingPx, paddingPx)
+                }
+             }
+             // Move shadow here (Outer Box, unclipped)
+             .advancedShadow(
                 color = LionTheme.colors.ShadowColor, 
                 alpha = 0.25f,
                 cornersRadius = 25.dp,
                 shadowBlurRadius = 25.dp
-            )
-            .clip(RoundedCornerShape(25.dp))
-            .then(
-                if (hazeState != null && isBlurEnabled) {
-                    Modifier.hazeChild(
-                        state = hazeState, 
-                        style = dev.chrisbanes.haze.HazeStyle(
-                            backgroundColor = LionTheme.colors.fondoMenus,
-                            blurRadius = 50.dp,
-                            tint = null
-                        )
-                    )
-                } else Modifier
-            )
-            .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
-            .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), RoundedCornerShape(25.dp))
+             )
     ) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            items.forEachIndexed { index, item ->
-                 Box(
-                     modifier = Modifier
-                        .width(50.dp)
-                        .fillMaxHeight()
-                        .clip(RectangleShape)
-                 ) {
+        val isBlurEnabled = LionTheme.blurEnabled
+        val bgAlpha = if (isBlurEnabled) 0.5f else 1f
+    
+        // Contenedor 'Isla' que agrupa los botones
+        Box(
+            modifier = Modifier
+                .size(width = totalWidth, height = 50.dp)
+                // Shadow removed from here
+                .clip(RoundedCornerShape(25.dp))
+                .then(
+                    if (hazeState != null && isBlurEnabled) {
+                        Modifier.hazeChild(
+                            state = hazeState, 
+                            style = dev.chrisbanes.haze.HazeStyle(
+                                backgroundColor = LionTheme.colors.fondoMenus,
+                                blurRadius = 50.dp,
+                                tint = null
+                            )
+                        )
+                    } else Modifier
+                )
+                .background(LionTheme.colors.fondoMenus.copy(alpha = bgAlpha))
+                .border(1.dp, LionTheme.colors.CardBorder.copy(alpha = 0.1f), RoundedCornerShape(25.dp))
+        ) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                items.forEachIndexed { index, item ->
                      Box(
                          modifier = Modifier
-                             .fillMaxSize()
-                             .padding(4.dp)
-                             .clip(CircleShape)
-                             .bounceClick(onClick = item.onClick),
-                         contentAlignment = Alignment.Center
+                            .width(50.dp)
+                            .fillMaxHeight()
+                            .clip(RectangleShape)
                      ) {
-                          // Icon Animation Wrapper
-                          AnimatedContent(
-                              targetState = item,
-                              label = "IconAnim_$index",
-                              contentKey = { it.iconKey ?: it.type },
-                              transitionSpec = {
-                                  fadeIn(animationSpec = tween(220)) + scaleIn(initialScale = 0.9f) togetherWith fadeOut(animationSpec = tween(100))
-                              }
-                          ) { targetItem ->
-                              targetItem.icon()
-                          }
+                         Box(
+                             modifier = Modifier
+                                 .fillMaxSize()
+                                 .padding(4.dp)
+                                 .clip(CircleShape)
+                                 .bounceClick(onClick = item.onClick),
+                             contentAlignment = Alignment.Center
+                         ) {
+                               // Simple Icon Render without complex transition
+                               item.icon()
+                         }
                      }
-                 }
+                }
             }
         }
     }
 }
+
+
 
 
 /**
