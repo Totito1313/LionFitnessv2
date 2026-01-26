@@ -235,13 +235,11 @@ fun RoutineDetailScreen(
                                         // Exercises list
                                         DetailSectionHeader(title = stringResource(R.string.routine_exercises_section, uiState.exercises.size))
                                         
-                                        uiState.exercises.forEach { detail ->
-                                            ExercisePreviewItem(
-                                                name = detail.exercise.name,
-                                                sets = detail.sets,
-                                                reps = detail.reps,
+                                        uiState.exercises.forEach { detailUiModel ->
+                                            RoutineDetailExerciseCard(
+                                                uiModel = detailUiModel,
                                                 onClick = { 
-                                                    navigator.navigate(Screen.ExerciseDetail(detail.exercise.id))
+                                                    navigator.navigate(Screen.ExerciseDetail(detailUiModel.exercise.id))
                                                 }
                                             )
                                         }

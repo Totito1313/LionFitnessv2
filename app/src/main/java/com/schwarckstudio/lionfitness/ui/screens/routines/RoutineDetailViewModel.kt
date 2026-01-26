@@ -14,13 +14,18 @@ import javax.inject.Inject
 
 data class RoutineDetailUiState(
     val routine: RoutineEntity? = null,
-    val exercises: List<com.schwarckstudio.lionfitness.data.model.RoutineExerciseDetails> = emptyList(),
+    val exercises: List<RoutineDetailExerciseUiModel> = emptyList(),
     val usedIn: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity> = emptyList(),
     val muscleFocus: Map<String, Float> = emptyMap(), // For Radar Chart
     val totalSets: Int = 0,
     val estimatedCalories: Int = 0,
     val isLoading: Boolean = true,
     val error: String? = null
+)
+
+data class RoutineDetailExerciseUiModel(
+    val exercise: ExerciseEntity,
+    val sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>
 )
 
 @HiltViewModel
@@ -83,22 +88,17 @@ class RoutineDetailViewModel @Inject constructor(
                         val total = muscleGroups.values.sum().toFloat().coerceAtLeast(1f)
                         val muscleFocus = muscleGroups.mapValues { (_, count) -> count / total }
                         
-                        // Enhance exercises details with logic for Reps Range / Real Sets count
-                        val enhancedExercises = exercisesDetails.map { detail ->
-                            val exerciseSets = routineSets.filter { it.exerciseId == detail.exercise.id }
-                            if (exerciseSets.isNotEmpty()) {
-                                val setsCount = exerciseSets.size
-                                val minRep = exerciseSets.minOf { it.repsMin }
-                                val maxRep = exerciseSets.maxOf { it.repsMax ?: it.repsMin }
-                                val repsString = if (minRep == maxRep) "$minRep" else "$minRep-$maxRep"
-                                detail.copy(sets = setsCount, reps = repsString)
-                            } else {
-                                detail
-                            }
+                        // Map to UI Model containing full sets list
+                        val exercisesUiList = exercisesDetails.map { detail ->
+                            val exerciseSets = routineSets.filter { it.exerciseId == detail.exercise.id }.sortedBy { it.setNumber }
+                            RoutineDetailExerciseUiModel(
+                                exercise = detail.exercise,
+                                sets = exerciseSets
+                            )
                         }
 
                         // Calculate total sets
-                        val totalSets = enhancedExercises.sumOf { it.sets }
+                        val totalSets = exercisesUiList.sumOf { it.sets.size }
                         
                         // Estimate calories (5 cal/min for strength, 8 for cardio)
                         val durationMinutes = (routineWithExercises.routine.suggestedDuration / 60000).toInt()
@@ -109,7 +109,7 @@ class RoutineDetailViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 routine = routineWithExercises.routine,
-                                exercises = enhancedExercises,
+                                exercises = exercisesUiList,
                                 usedIn = usedInList,
                                 muscleFocus = muscleFocus,
                                 totalSets = totalSets,
@@ -128,7 +128,12 @@ class RoutineDetailViewModel @Inject constructor(
                     }
                 }.collect()
             } catch (e: Exception) {
-                // ...
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = "Error al cargar rutina: ${e.message}"
+                    )
+                }
             }
         }
     }

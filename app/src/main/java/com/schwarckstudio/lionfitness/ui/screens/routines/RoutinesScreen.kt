@@ -7,20 +7,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
@@ -30,7 +24,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.max
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf // Keeping some just in case, but HazeState and RoutineFloatingToolbar should go if not used elsewhere
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,12 +37,8 @@ import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCardData
 import com.schwarckstudio.lionfitness.ui.components.routines.Routine
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
-import com.schwarckstudio.lionfitness.ui.components.routines.HighlightedCard
-import com.schwarckstudio.lionfitness.ui.components.routines.HighlightedCardData
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRutineCard
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineData
-import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyRoutineWorkout
-import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.Spacing
@@ -61,7 +50,6 @@ import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import androidx.compose.runtime.collectAsState
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.schwarckstudio.lionfitness.ui.screens.routines.RoutinesViewModel
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
@@ -71,10 +59,6 @@ import com.schwarckstudio.lionfitness.ui.components.dialogs.LionInputDialog
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import kotlinx.coroutines.flow.collectLatest
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 
 /**
  * Routines Screen
@@ -158,6 +142,23 @@ fun RoutinesScreen(
         val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
         val context = LocalContext.current
         
+        // Pager State for smooth Apple-style swipe gestures
+        val pagerState = rememberPagerState(initialPage = selectedTab) { tabs.size }
+        
+        // Sync pager with tab button clicks
+        LaunchedEffect(selectedTab) {
+            if (pagerState.currentPage != selectedTab) {
+                pagerState.animateScrollToPage(selectedTab)
+            }
+        }
+        
+        // Sync tab selection with pager swipe
+        LaunchedEffect(pagerState.settledPage) {
+            if (pagerState.settledPage != selectedTab) {
+                onTabSelected(pagerState.settledPage)
+            }
+        }
+        
         // Scanner
         val scanner = remember { 
             com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(context) 
@@ -194,46 +195,61 @@ fun RoutinesScreen(
             topBarState.scrollOffset = scrollState.value.toFloat()
         }
 
-        Column(
+        // Main content container - HorizontalPager fills entire screen
+        // Each page scrolls independently with content going behind TopBar/TabBar
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier
                 .fillMaxSize()
                 .haze(state = hazeState)
-                .verticalScroll(scrollState)
-                .padding(horizontal = Spacing.screenHorizontal)
-        ) {
-            // Spacer for TopBar + Tabs + Spacing
-            // TopBar (100.dp) + Spacing.lg + Tabs (50.dp) + Spacing.lg
-            Spacer(modifier = Modifier.height(100.dp + Spacing.lg + 50.dp + Spacing.lg))
-
-            when (selectedTab) {
-                0 -> RoutinesTab(
-                    routines = routines,
-                    onRoutineClick = onNavigateToRoutine,
-                    onCreateRoutine = onCreateRoutine,
-                    onDeleteRoutine = { id, name -> viewModel.onTryDeleteRoutine(id, name) },
-                    onCopyRoutine = onCopyRoutine,
-                    onEditRoutine = onEditRoutine
-                )
-                1 -> WeeklyRoutinesTab(
-                    routines = weeklyRoutines,
-                    onWeeklyRoutineClick = onNavigateToWeeklyRoutine,
-                    onCreateWeeklyRoutine = onCreateWeeklyRoutine,
-                    onToggleActive = { id, newActiveState -> 
-                        if (newActiveState) {
-                             // User wants to activate (newActiveState = true)
-                             showWeeklyActivationDialog = id
-                        } else {
-                             // User wants to deactivate (newActiveState = false)
-                             showWeeklyStopDialog = id
+        ) { page ->
+            // Each page gets its own scroll state for independent scrolling
+            val pageScrollState = rememberScrollState()
+            
+            // Update TopBar scroll offset based on current page's scroll
+            LaunchedEffect(page, pagerState.currentPage) {
+                if (page == pagerState.currentPage) {
+                    snapshotFlow { pageScrollState.value }
+                        .collect { scrollValue ->
+                            topBarState.scrollOffset = scrollValue.toFloat()
                         }
-                    },
-                    onDelete = { id, name -> viewModel.onTryDeleteWeeklyRoutine(id, name) },
-                    onEdit = { id -> onEditWeeklyRoutine(id) },
-                    onCopy = { id -> onCopyWeeklyRoutine(id) }
-                )
-                2 -> {
-                    ProgramsTab(
-                        
+                }
+            }
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(pageScrollState)
+            ) {
+                // Spacer for TopBar + Tabs + Spacing (scrolls up behind them)
+                // TopBar (100.dp) + Spacing.lg + Tabs (50.dp) + Spacing.lg
+                Spacer(modifier = Modifier.height(100.dp + Spacing.lg + 50.dp + Spacing.lg))
+                
+                when (page) {
+                    0 -> RoutinesTab(
+                        routines = routines,
+                        onRoutineClick = onNavigateToRoutine,
+                        onCreateRoutine = onCreateRoutine,
+                        onDeleteRoutine = { id, name -> viewModel.onTryDeleteRoutine(id, name) },
+                        onCopyRoutine = onCopyRoutine,
+                        onEditRoutine = onEditRoutine
+                    )
+                    1 -> WeeklyRoutinesTab(
+                        routines = weeklyRoutines,
+                        onWeeklyRoutineClick = onNavigateToWeeklyRoutine,
+                        onCreateWeeklyRoutine = onCreateWeeklyRoutine,
+                        onToggleActive = { id, newActiveState -> 
+                            if (newActiveState) {
+                                    showWeeklyActivationDialog = id
+                            } else {
+                                    showWeeklyStopDialog = id
+                            }
+                        },
+                        onDelete = { id, name -> viewModel.onTryDeleteWeeklyRoutine(id, name) },
+                        onEdit = { id -> onEditWeeklyRoutine(id) },
+                        onCopy = { id -> onCopyWeeklyRoutine(id) }
+                    )
+                    2 -> ProgramsTab(
                         programs = programs,
                         onProgramClick = onNavigateToProgram,
                         onActivateProgram = { programId -> showActivationDialog = programId },
@@ -243,10 +259,10 @@ fun RoutinesScreen(
                         onDeleteProgram = { programId -> viewModel.onDeleteProgram(programId) }
                     )
                 }
+                
+                // Bottom padding for navbar (inside each page's scroll)
+                Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
             }
-            
-            // Bottom padding for navbar
-            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
         }
 
 
@@ -387,7 +403,8 @@ fun RoutinesScreen(
 
             val density = LocalDensity.current
             val initialPaddingPx = with(density) { (100.dp + Spacing.lg).toPx() }
-            val scrollValue = scrollState.value
+            // Use topBarState.scrollOffset which is updated by the current page's scroll
+            val scrollValue = topBarState.scrollOffset.toInt()
             
             // Calculate dynamic padding:
             // Starts at initialPadding (approx 116dp).
@@ -502,6 +519,7 @@ fun RoutinesScreen(
     }
 }
 
+
 @Composable
 private fun WeeklyRoutinesTab(
     routines: List<WeeklyRoutineData>,
@@ -525,6 +543,7 @@ private fun WeeklyRoutinesTab(
         val importedRoutines = routines.filter { it.isImported }
         
         Column(
+            modifier = Modifier.padding(horizontal = Spacing.screenHorizontal),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             // My Routines Section
@@ -606,6 +625,7 @@ private fun RoutinesTab(
         val importedRoutines = routines.filter { it.isImported }
 
         Column(
+            modifier = Modifier.padding(horizontal = Spacing.screenHorizontal),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             
@@ -670,6 +690,7 @@ private fun ProgramsTab(
         val importedPrograms = programs.filter { it.isImported }
         
         Column(
+            modifier = Modifier.padding(horizontal = Spacing.screenHorizontal),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             if (myPrograms.isNotEmpty()) {

@@ -15,7 +15,8 @@ data class ProgramExportDto(
     // Full contained data
     val weeklyRoutines: List<WeeklyRoutineExportDto>, 
     // Structure
-    val schedule: List<ProgramScheduleItemDto>
+    val schedule: List<ProgramScheduleItemDto>,
+    val iconKey: String? = null // Icon key for program customization
 ) : ExportDto()
 
 @Serializable

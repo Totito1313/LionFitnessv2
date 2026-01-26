@@ -88,7 +88,8 @@ class ImportViewModel @Inject constructor(
             avgRir = 0f,
             activeDuration = 0L,
             userDuration = 0L,
-            suggestedDuration = dto.estimatedDurationMs
+            suggestedDuration = dto.estimatedDurationMs,
+            iconKey = dto.iconKey
         )
         routinesRepository.insertRoutine(entity)
 
@@ -148,7 +149,8 @@ class ImportViewModel @Inject constructor(
             setVolume = 0,
             dailyCalories = emptyMap(),
             weeklyBpm = emptyMap(),
-            avgRir = 0f
+            avgRir = 0f,
+            iconKey = dto.iconKey
         )
         routinesRepository.insertWeeklyRoutine(entity)
 
@@ -202,7 +204,8 @@ class ImportViewModel @Inject constructor(
             weightVolume = 0.0,
             setVolume = 0,
             weeklyCalories = emptyMap(),
-            programBpm = emptyMap()
+            programBpm = emptyMap(),
+            iconKey = dto.iconKey
         )
         routinesRepository.insertProgram(entity)
 

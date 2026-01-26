@@ -1079,6 +1079,11 @@ fun StandardHeader(
         modifier = Modifier.fillMaxWidth()
     ) {
         val gradientColor = LionTheme.colors.Background
+        
+        // Fade out from Scroll (Synced with Title/Buttons: 300f)
+        val scrollAlpha = remember(scrollOffset) {
+             (1f - (scrollOffset / 300f)).coerceIn(0f, 1f)
+        }
          
          // Fondo Degradado y Blur
          Box(
@@ -1087,7 +1092,7 @@ fun StandardHeader(
                 .height(120.dp)
                 .align(Alignment.TopCenter)
                 .zIndex(-1f)
-                .graphicsLayer { alpha = 0.99f }
+                .graphicsLayer { alpha = 0.99f * scrollAlpha }
                 .drawWithContent {
                     drawContent()
                     drawRect(

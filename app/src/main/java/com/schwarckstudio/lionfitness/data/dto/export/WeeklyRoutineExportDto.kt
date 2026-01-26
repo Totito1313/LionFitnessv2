@@ -16,7 +16,8 @@ data class WeeklyRoutineExportDto(
     // We include the FULL routine data here to make it self-contained
     val routines: List<RoutineExportDto>,
     // Mapping of which routine goes to which day/slot
-    val schedule: List<WeeklyScheduleItemDto>
+    val schedule: List<WeeklyScheduleItemDto>,
+    val iconKey: String? = null // Icon key for weekly routine customization
 ) : ExportDto()
 
 @Serializable

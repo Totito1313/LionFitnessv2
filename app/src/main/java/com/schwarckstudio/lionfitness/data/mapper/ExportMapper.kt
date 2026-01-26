@@ -30,7 +30,8 @@ object ExportMapper {
                 )
             },
             estimatedDurationMs = routine.routine.suggestedDuration,
-            notes = "" // We typically don't share user private notes
+            notes = "", // We typically don't share user private notes
+            iconKey = routine.routine.iconKey
         )
     }
 
@@ -64,7 +65,8 @@ object ExportMapper {
             difficulty = weeklyRoutine.weeklyRoutine.difficulty,
             muscleFocus = weeklyRoutine.weeklyRoutine.muscleFocusStats,
             routines = uniqueRoutines, 
-            schedule = schedule
+            schedule = schedule,
+            iconKey = weeklyRoutine.weeklyRoutine.iconKey
         )
     }
 
@@ -95,7 +97,8 @@ object ExportMapper {
             difficulty = program.program.difficulty,
             durationWeeks = (program.program.endDate - program.program.startDate).toInt(), // Approximation or just rely on schedule max week
             weeklyRoutines = weeklyRoutinesData,
-            schedule = schedule
+            schedule = schedule,
+            iconKey = program.program.iconKey
         )
     }
 }
