@@ -101,6 +101,21 @@ class ImportViewModel @Inject constructor(
                 sets = exerciseDto.sets,
                 reps = exerciseDto.reps
             ).also { routinesRepository.insertRoutineExerciseCrossRef(it) }
+
+            // Save detailed sets if available
+            exerciseDto.setsDetails.forEach { setDto ->
+                com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity(
+                    routineId = newId,
+                    exerciseId = exerciseDto.exerciseId,
+                    setNumber = setDto.setNumber,
+                    type = setDto.type,
+                    repsType = setDto.repsType,
+                    repsMin = setDto.repsMin,
+                    repsMax = setDto.repsMax,
+                    targetWeight = setDto.targetWeight,
+                    restTimeSeconds = setDto.restTimeSeconds
+                ).also { routinesRepository.insertRoutineSet(it) }
+            }
         }
         return newId
     }

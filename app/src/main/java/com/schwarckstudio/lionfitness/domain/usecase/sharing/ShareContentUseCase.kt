@@ -30,7 +30,8 @@ class ShareContentUseCase @Inject constructor(
                     val routine = routinesRepository.getRoutineWithExercises(id).first()
                         ?: return Resource.Error("Routine not found")
                     val details = routinesRepository.getRoutineExercisesDetails(id).first()
-                    ExportMapper.mapToExportDto(routine, details)
+                    val setDetails = routinesRepository.getRoutineSets(id).first()
+                    ExportMapper.mapToExportDto(routine, details, setDetails)
                 }
                 ExportType.WEEKLY_ROUTINE -> {
                     val weekly = routinesRepository.getWeeklyRoutineWithRoutines(id).first()
@@ -43,7 +44,12 @@ class ShareContentUseCase @Inject constructor(
                         routine.id to details
                     }
 
-                    ExportMapper.mapToExportDto(weekly, crossRefs, routineDetailsMap)
+                    val routineSetsMap = weekly.routines.associate { routine ->
+                        val sets = routinesRepository.getRoutineSets(routine.id).first()
+                        routine.id to sets
+                    }
+
+                    ExportMapper.mapToExportDto(weekly, crossRefs, routineDetailsMap, routineSetsMap)
                 }
                 ExportType.PROGRAM -> {
                     val program = routinesRepository.getProgramWithWeeklyRoutines(id).first()
@@ -65,8 +71,13 @@ class ShareContentUseCase @Inject constructor(
                             val details = routinesRepository.getRoutineExercisesDetails(routine.id).first()
                             routine.id to details
                         }
+
+                        val routineSetsMap = wrDetails.routines.associate { routine ->
+                             val sets = routinesRepository.getRoutineSets(routine.id).first()
+                             routine.id to sets
+                        }
                         
-                        ExportMapper.mapToExportDto(wrDetails, wrCrossRefs, routineDetailsMap)
+                        ExportMapper.mapToExportDto(wrDetails, wrCrossRefs, routineDetailsMap, routineSetsMap)
                     }
 
                     ExportMapper.mapToExportDto(program, weeklyExportList, crossRefs)
