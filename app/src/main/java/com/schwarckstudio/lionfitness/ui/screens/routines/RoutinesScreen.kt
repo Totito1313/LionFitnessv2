@@ -15,10 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
+
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalDensity
@@ -30,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import kotlin.math.abs
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.common.EmptyState
@@ -461,16 +460,10 @@ fun RoutinesScreen(
                 val totalTabs = tabs.size
 
                 // Indicator Bias Animation
-                val indicatorBias by animateFloatAsState(
-                    targetValue = if (totalTabs > 1) {
-                        (selectedTab.toFloat() / (totalTabs - 1)) * 2 - 1
-                    } else 0f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioLowBouncy,
-                        stiffness = Spring.StiffnessLow
-                    ),
-                    label = "indicatorBias"
-                )
+                val currentTab = pagerState.currentPage + pagerState.currentPageOffsetFraction
+                val indicatorBias = if (totalTabs > 1) {
+                    (currentTab / (totalTabs - 1)) * 2 - 1
+                } else 0f
 
                 // Indicator (Black Pill)
                 Box(
@@ -489,11 +482,11 @@ fun RoutinesScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     tabs.forEachIndexed { index, title ->
-                        val isSelected = selectedTab == index
-                        
-                        val textColor by animateColorAsState(
-                            targetValue = if (isSelected) Color.White else Color.Gray,
-                            label = "textColor"
+                        val distance = abs(currentTab - index)
+                        val textColor = lerp(
+                            start = Color.White, 
+                            stop = Color.Gray, 
+                            fraction = distance.coerceIn(0f, 1f)
                         )
 
                         Box(
