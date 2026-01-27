@@ -12,7 +12,9 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.snapshotFlow
+import android.util.Log
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -147,19 +149,31 @@ fun RoutinesScreen(
         
         // Flag to track if the scroll was initiated by user interaction (swipe)
         var isUserSwipe by remember { mutableStateOf(false) }
+        var lastTabClickTime by remember { mutableLongStateOf(0L) }
         val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
 
         LaunchedEffect(isDragged) {
+            Log.d("PagerDebug", "isDragged changed to: $isDragged")
             if (isDragged) {
                 isUserSwipe = true
+                Log.d("PagerDebug", "isUserSwipe set to: true (due to drag)")
+            } else {
+                Log.d("PagerDebug", "isDragged ended")
             }
         }
 
         // Sync pager with tab button clicks
-        LaunchedEffect(selectedTab) {
-            // Only manual scroll if not swiping OR if the target doesn't match (e.g. tap during swipe)
-            if (!isUserSwipe || pagerState.targetPage != selectedTab) {
+        LaunchedEffect(selectedTab, lastTabClickTime) {
+            val timeSinceClick = System.currentTimeMillis() - lastTabClickTime
+            Log.d("PagerDebug", "Tab selected manually: $selectedTab. isUserSwipe=$isUserSwipe, timeSinceClick=$timeSinceClick")
+            
+            // Allow animation if it's NOT a swipe OR if the user just clicked (override ghost swipe)
+            if (!isUserSwipe || timeSinceClick < 300) {
+                Log.d("PagerDebug", "Animating scroll to page: $selectedTab")
+                isUserSwipe = false // Force reset just in case
                 pagerState.animateScrollToPage(selectedTab)
+            } else {
+                Log.d("PagerDebug", "Skipping manual scroll (isUserSwipe is true)")
             }
         }
 
@@ -167,7 +181,10 @@ fun RoutinesScreen(
         LaunchedEffect(pagerState) {
             snapshotFlow { pagerState.targetPage }
                 .collect { target ->
-                    if (isUserSwipe && target != selectedTab) {
+                    Log.d("PagerDebug", "Target page changed to: $target. isUserSwipe=$isUserSwipe, isDragged=$isDragged, currentTab=$selectedTab")
+                    // Update if it's a swipe (flag set) OR if actively dragging (flag might be pending)
+                    if ((isUserSwipe || isDragged) && target != selectedTab) {
+                        Log.d("PagerDebug", "Updating tab selection from target: $target")
                         onTabSelected(target)
                     }
                 }
@@ -176,7 +193,10 @@ fun RoutinesScreen(
         // Reset the flag once settled
         LaunchedEffect(pagerState.isScrollInProgress, isDragged) {
             if (!pagerState.isScrollInProgress && !isDragged) {
+                Log.d("PagerDebug", "Scroll settled and no longer dragging. isUserSwipe reset to false.")
                 isUserSwipe = false
+            } else {
+                 Log.d("PagerDebug", "Still active: ScrollInProgress=${pagerState.isScrollInProgress}, isDragged=$isDragged")
             }
         }
         
@@ -517,7 +537,11 @@ fun RoutinesScreen(
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .clip(CircleShape)
-                                .clickable { onTabSelected(index) }
+                                .clickable { 
+                                    isUserSwipe = false // Force reset
+                                    lastTabClickTime = System.currentTimeMillis()
+                                    onTabSelected(index) 
+                                }
                                 .zIndex(1f),
                             contentAlignment = Alignment.Center
                         ) {
