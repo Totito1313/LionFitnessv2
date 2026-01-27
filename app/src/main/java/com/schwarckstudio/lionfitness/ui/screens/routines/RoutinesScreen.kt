@@ -15,7 +15,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalDensity
@@ -144,17 +145,38 @@ fun RoutinesScreen(
         // Pager State for smooth Apple-style swipe gestures
         val pagerState = rememberPagerState(initialPage = selectedTab) { tabs.size }
         
+        // Flag to track if the scroll was initiated by user interaction (swipe)
+        var isUserSwipe by remember { mutableStateOf(false) }
+        val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+
+        LaunchedEffect(isDragged) {
+            if (isDragged) {
+                isUserSwipe = true
+            }
+        }
+
         // Sync pager with tab button clicks
         LaunchedEffect(selectedTab) {
-            if (pagerState.currentPage != selectedTab) {
+            // Only manual scroll if not swiping OR if the target doesn't match (e.g. tap during swipe)
+            if (!isUserSwipe || pagerState.targetPage != selectedTab) {
                 pagerState.animateScrollToPage(selectedTab)
             }
         }
-        
-        // Sync tab selection with pager swipe
-        LaunchedEffect(pagerState.settledPage) {
-            if (pagerState.settledPage != selectedTab) {
-                onTabSelected(pagerState.settledPage)
+
+        // Sync tab selection with pager target (sticky headers)
+        LaunchedEffect(pagerState) {
+            snapshotFlow { pagerState.targetPage }
+                .collect { target ->
+                    if (isUserSwipe && target != selectedTab) {
+                        onTabSelected(target)
+                    }
+                }
+        }
+
+        // Reset the flag once settled
+        LaunchedEffect(pagerState.isScrollInProgress, isDragged) {
+            if (!pagerState.isScrollInProgress && !isDragged) {
+                isUserSwipe = false
             }
         }
         
@@ -198,6 +220,7 @@ fun RoutinesScreen(
         // Each page scrolls independently with content going behind TopBar/TabBar
         HorizontalPager(
             state = pagerState,
+            flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.15f),
             modifier = Modifier
                 .fillMaxSize()
                 .haze(state = hazeState)
