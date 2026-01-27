@@ -231,4 +231,8 @@ class RoutinesRepositoryImpl @Inject constructor(
     override fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>> {
         return routineDao.getRoutineSets(routineId)
     }
+
+    override suspend fun deleteRoutineSets(routineId: String) {
+        routineDao.deleteRoutineSets(routineId)
+    }
 }

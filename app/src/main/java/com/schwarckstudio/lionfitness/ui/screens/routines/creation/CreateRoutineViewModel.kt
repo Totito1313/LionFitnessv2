@@ -50,6 +50,7 @@ constructor(
     // Edit Mode State
     private var isEditMode: Boolean = false
     private var originalRoutineId: String? = null
+    private var loadedIsImported: Boolean = false
 
     private fun recalculateDuration() {
         val totalSets = _exercises.value.sumOf { it.sets.size }
@@ -181,7 +182,10 @@ constructor(
                             exerciseDetails,
                             routineSets ->
                         if (routineWithExercises != null) {
-                            val routine = routineWithExercises.routine
+                            val routine = routineWithExercises.routine // Capture routine
+                            
+                            // Capture IMPORTED state (fix bug: routine leaves IMPORTED section)
+                            loadedIsImported = if (forEdit) routine.isImported else false
 
                             // Populate name
                             _routineName.value =
@@ -202,10 +206,14 @@ constructor(
                                 _selectedIconKey.value = routine.iconKey
                             }
 
-                            // Populate exercises using DETAILED data
+                            // Create Map for Robust Lookup (Fix missing GIF)
+                            val exercisesMap = routineWithExercises.exercises.associateBy { it.id }
+
+                            // Populate exercises using DETAILED data but LOOKUP entity for robustness
                             val mappedExercises =
                                     exerciseDetails.map { detail ->
                                         val exerciseId = detail.exercise.id
+                                        val robustExercise = exercisesMap[exerciseId] ?: detail.exercise
 
                                         // Find sets for this exercise
                                         val specificSets =
@@ -218,11 +226,9 @@ constructor(
                                                     specificSets.map { rs ->
                                                         ExerciseSet(
                                                                 id = rs.setNumber,
-                                                                weight = rs.targetWeight?.toString()
-                                                                                ?: "", // Load
-                                                                // target
-                                                                // weight if
-                                                                // saved
+                                                                weight = rs.targetWeight?.let { 
+                                                                    if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() 
+                                                                } ?: "",
                                                                 reps =
                                                                         if (rs.repsType ==
                                                                                         com.schwarckstudio
@@ -255,18 +261,19 @@ constructor(
 
                                         RoutineExercise(
                                                 id = java.util.UUID.randomUUID().toString(),
-                                                exerciseId = detail.exercise.id,
-                                                name = detail.exercise.name,
-                                                difficulty = detail.exercise.difficulty,
-                                                muscleGroup = detail.exercise.target,
+                                                exerciseId = robustExercise.id,
+                                                name = robustExercise.name,
+                                                difficulty = robustExercise.difficulty,
+                                                muscleGroup = robustExercise.target,
                                                 sets =
                                                         setsList.ifEmpty {
                                                             listOf(ExerciseSet(id = 1))
                                                         },
-                                                gifUrl =
-                                                        detail.exercise
-                                                                .gifUrl // Map GIF URL from detail
-                                        )
+                                                gifUrl = robustExercise.gifUrl, // Robust URL
+                                                localMediaPath = robustExercise.localMediaPath
+                                        ).also {
+                                            android.util.Log.d("DEBUG_GIF", "Mapped Exercise: ${it.name}, ID: ${it.exerciseId}, GIF: ${it.gifUrl}, LOCAL: ${it.localMediaPath}")
+                                        }
                                     }
                             _exercises.value = mappedExercises
 
@@ -282,7 +289,22 @@ constructor(
         _exercises.update { list ->
             list.map { exercise ->
                 if (exercise.id == exerciseId) {
-                    val newSet = ExerciseSet(id = exercise.sets.size + 1)
+                    val lastSet = exercise.sets.lastOrNull()
+                    val newSetId = exercise.sets.size + 1
+                    
+                    val newSet = if (lastSet != null) {
+                        // Copy previous set configuration
+                        ExerciseSet(
+                            id = newSetId,
+                            repsType = lastSet.repsType,
+                            repsMin = lastSet.repsMin,
+                            repsMax = lastSet.repsMax,
+                            weight = lastSet.weight
+                        )
+                    } else {
+                        ExerciseSet(id = newSetId)
+                    }
+                    
                     exercise.copy(sets = exercise.sets + newSet)
                 } else {
                     exercise
@@ -408,14 +430,18 @@ constructor(
                             activeDuration = 0,
                             userDuration = 0,
                             suggestedDuration = durationMillis,
-                            iconKey = _selectedIconKey.value
+
+                            iconKey = _selectedIconKey.value,
+                            isImported = loadedIsImported // Use captured state
                     )
 
             if (isEditMode && originalRoutineId != null) {
                 // Update existing routine
                 routinesRepository.updateRoutine(routineEntity)
                 // Delete old cross refs and insert new ones
+                // Delete old cross refs and duplicate sets
                 routinesRepository.deleteRoutineExerciseCrossRefs(originalRoutineId!!)
+                routinesRepository.deleteRoutineSets(originalRoutineId!!)
             } else {
                 // Insert new routine
                 routinesRepository.insertRoutine(routineEntity)

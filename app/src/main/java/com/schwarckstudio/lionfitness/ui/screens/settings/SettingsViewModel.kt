@@ -32,43 +32,52 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    private val _isDownloading = MutableStateFlow(false)
+    private val _downloadProgress = MutableStateFlow(0f)
+    private val _downloadCount = MutableStateFlow(0)
+    private val _downloadTotal = MutableStateFlow(0)
+
     val uiState: StateFlow<SettingsUiState> = combine(
         repository.language,
         repository.unitSystem,
-        repository.themeMode
-    ) { language, unitSystem, themeMode ->
-        Triple(language, unitSystem, themeMode)
-    }.combine(
-        combine(
-            repository.keepScreenOn,
-            repository.notificationsEnabled,
-            repository.soundEffects
-        ) { keep, notif, sound -> Triple(keep, notif, sound) }
-    ) { (language, unitSystem, themeMode), (keepScreenOn, notificationsEnabled, soundEffects) ->
-        SettingsData(
-            language,
-            UnitSystem.from(unitSystem),
-            ThemeMode.from(themeMode),
-            keepScreenOn,
-            notificationsEnabled,
-            soundEffects
-        )
-    }.combine(repository.hapticFeedback) { data, hapticFeedback ->
-        data to hapticFeedback
-    }.combine(repository.titleFont) { (data, hapticFeedback), titleFont ->
-        Triple(data, hapticFeedback, titleFont)
-    }.combine(repository.bodyFont) { (data, hapticFeedback, titleFont), bodyFont ->
-        SettingsIntermediateState(data, hapticFeedback, titleFont, bodyFont)
-    }.combine(combinedUserFlow) { intermediate, (authUser, localUser) ->
+        repository.themeMode,
+        repository.keepScreenOn,
+        repository.notificationsEnabled,
+        repository.soundEffects,
+        repository.hapticFeedback,
+        repository.titleFont,
+        repository.bodyFont,
+        combinedUserFlow,
+        _isDownloading,
+        _downloadProgress,
+        _downloadCount,
+        _downloadTotal
+    ) { args ->
+        val language = args[0] as String
+        val unitSystem = args[1] as String
+        val themeMode = args[2] as String
+        val keepScreenOn = args[3] as Boolean
+        val notificationsEnabled = args[4] as Boolean
+        val soundEffects = args[5] as Boolean
+        val hapticFeedback = args[6] as Boolean
+        val titleFont = args[7] as String
+        val bodyFont = args[8] as String
+        val flowResult = args[9] as Pair<io.github.jan.supabase.auth.user.UserInfo?, com.schwarckstudio.lionfitness.data.local.entity.UserEntity?>
+        val isDownloading = args[10] as Boolean
+        val downloadProgress = args[11] as Float
+        val downloadCount = args[12] as Int
+        val downloadTotal = args[13] as Int
+        
+        val authUser = flowResult.first
+        val localUser = flowResult.second
+
         val userTier = try {
             val tierStr = localUser?.tier ?: "FREE"
-            // Handle legacy "PLUS" if necessary, otherwise straight map
             if (tierStr == "PLUS") UserTier.PRO else UserTier.valueOf(tierStr)
         } catch (e: Exception) {
             UserTier.FREE
         }
         
-        // Fallback logic similar to WelcomeViewModel
         val displayName = localUser?.displayName 
             ?: authUser?.userMetadata?.get("full_name")?.toString()?.replace("\"", "")
             ?: "Usuario"
@@ -77,19 +86,23 @@ class SettingsViewModel @Inject constructor(
             ?: authUser?.userMetadata?.get("avatar_url")?.toString()?.replace("\"", "")
         
         SettingsUiState(
-            language = intermediate.data.language,
-            unitSystem = intermediate.data.unitSystem,
-            themeMode = intermediate.data.themeMode,
-            keepScreenOn = intermediate.data.keepScreenOn,
-            notificationsEnabled = intermediate.data.notificationsEnabled,
-            soundEffects = intermediate.data.soundEffects,
-            hapticFeedback = intermediate.hapticFeedback,
-            titleFont = intermediate.titleFont,
-            bodyFont = intermediate.bodyFont,
+            language = language,
+            unitSystem = UnitSystem.from(unitSystem),
+            themeMode = ThemeMode.from(themeMode),
+            keepScreenOn = keepScreenOn,
+            notificationsEnabled = notificationsEnabled,
+            soundEffects = soundEffects,
+            hapticFeedback = hapticFeedback,
+            titleFont = titleFont,
+            bodyFont = bodyFont,
             userName = displayName,
             userEmail = localUser?.email ?: authUser?.email ?: "",
             userTier = userTier,
-            userProfileUrl = photoUrl
+            userProfileUrl = photoUrl,
+            isDownloading = isDownloading,
+            downloadProgress = downloadProgress,
+            downloadCount = downloadCount,
+            downloadTotal = downloadTotal
         )
     }.stateIn(
         scope = viewModelScope,
@@ -146,9 +159,17 @@ class SettingsViewModel @Inject constructor(
 
     fun downloadGifs(onComplete: () -> Unit) {
         viewModelScope.launch {
-            // Trigger download for current language (assuming "es" or get from state)
-            val language = uiState.value.language
-            exerciseRepository.downloadMissingGifs(language)
+            _isDownloading.value = true
+            _downloadProgress.value = 0f
+            
+            val languageCode = uiState.value.language
+            exerciseRepository.downloadMissingGifs(languageCode) { progress, current, total ->
+                _downloadProgress.value = progress
+                _downloadCount.value = current
+                _downloadTotal.value = total
+            }
+            
+            _isDownloading.value = false
             withContext(kotlinx.coroutines.Dispatchers.Main) {
                 onComplete()
             }
@@ -185,7 +206,11 @@ data class SettingsUiState(
     val userName: String = "",
     val userEmail: String = "",
     val userTier: UserTier = UserTier.FREE,
-    val userProfileUrl: String? = null
+    val userProfileUrl: String? = null,
+    val isDownloading: Boolean = false,
+    val downloadProgress: Float = 0f,
+    val downloadCount: Int = 0,
+    val downloadTotal: Int = 0
 )
 
 enum class UnitSystem(val value: String) {

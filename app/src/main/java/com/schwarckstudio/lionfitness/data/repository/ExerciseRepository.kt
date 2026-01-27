@@ -68,36 +68,88 @@ class ExerciseRepository @Inject constructor(
         downloadMissingGifs(language)
     }
 
-    suspend fun downloadMissingGifs(language: String) {
+    suspend fun downloadMissingGifs(
+        language: String,
+        onProgress: ((progress: Float, current: Int, total: Int) -> Unit)? = null
+    ) {
         withContext(Dispatchers.IO) {
             try {
                 val missing = exerciseDao.getExercisesWithoutMedia(language)
-                if (missing.isEmpty()) return@withContext
+                val total = missing.size
+                android.util.Log.d("DEBUG_GIF", "Download - Missing count: $total for language: $language")
+                
+                if (missing.isEmpty()) {
+                    onProgress?.invoke(1f, 0, 0)
+                    return@withContext
+                }
 
-                val storage = supabase.storage.from("gifts")
                 val exercisesDir = File(context.filesDir, "exercises")
                 if (!exercisesDir.exists()) exercisesDir.mkdirs()
 
-                missing.forEach { exercise ->
+                missing.forEachIndexed { index, exercise ->
                     try {
                         val fileName = "${exercise.id}.gif"
                         val file = File(exercisesDir, fileName)
                         
-                        // Download if not exists locally or if forcing update (though here we only check missing in DB)
-                        // If file exists but DB says missing, we just update DB.
                         if (!file.exists()) {
-                            val bytes = storage.downloadPublic(fileName)
-                            file.writeBytes(bytes)
+                            android.util.Log.d("DEBUG_GIF", "Download - Attempting download for: $fileName")
+                            
+                            var success = false
+                            
+                            // Method 1: Supabase Storage (Preferred)
+                            try {
+                                val storage = supabase.storage.from("gifts")
+                                val bytes = storage.downloadPublic(fileName)
+                                file.writeBytes(bytes)
+                                success = true
+                                android.util.Log.d("DEBUG_GIF", "Download - [Supabase] Saved: $fileName")
+                            } catch (e: Exception) {
+                                android.util.Log.w("DEBUG_GIF", "Download - [Supabase] Failed for $fileName: ${e.message}. Trying fallback...")
+                            }
+                            
+                            // Method 2: Manual Fallback (If Supabase DNS/Ktor fails)
+                            if (!success) {
+                                try {
+                                    val fallbackUrl = "https://piwqnjuzludqpsmevxjc.supabase.co/storage/v1/object/public/gifts/$fileName"
+                                    val connection = java.net.URL(fallbackUrl).openConnection() as java.net.HttpURLConnection
+                                    connection.connectTimeout = 30000
+                                    connection.readTimeout = 30000
+                                    
+                                    if (connection.responseCode == 200) {
+                                        val bytes = connection.inputStream.readBytes()
+                                        file.writeBytes(bytes)
+                                        success = true
+                                        android.util.Log.d("DEBUG_GIF", "Download - [Fallback] Saved: $fileName")
+                                    } else {
+                                        android.util.Log.e("DEBUG_GIF", "Download - [Fallback] Error ${connection.responseCode} for $fileName")
+                                    }
+                                    connection.disconnect()
+                                } catch (e: Exception) {
+                                    android.util.Log.e("DEBUG_GIF", "Download - [Fallback] CRITICAL ERROR for $fileName: ${e.message}")
+                                }
+                            }
+                        } else {
+                            // File already exists locally, but DB doesn't have the path
+                            android.util.Log.d("DEBUG_GIF", "Download - File already exists: ${file.absolutePath}")
                         }
                         
-                        // Update DB
-                        exerciseDao.upsertExercise(exercise.copy(localMediaPath = file.absolutePath))
-                    } catch (e: Exception) {
-                        e.printStackTrace()
+                        // Update DB if we have a file now
+                        if (file.exists()) {
+                            android.util.Log.d("DEBUG_GIF", "Download - Updating DB for ID: ${exercise.id}")
+                            exerciseDao.upsertExercise(exercise.copy(localMediaPath = file.absolutePath))
+                        }
+                    } catch (e: Throwable) {
+                        // Use Throwable to catch EVERYTHING and prevent app crash
+                        android.util.Log.e("DEBUG_GIF", "Download - UNEXPECTED ERROR for ID: ${exercise.id}: ${e.message}")
+                    } finally {
+                        // Always report progress
+                        val current = index + 1
+                        val progress = current.toFloat() / total
+                        onProgress?.invoke(progress, current, total)
                     }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                android.util.Log.e("DEBUG_GIF", "Download - Global process failed: ${e.message}")
             }
         }
     }

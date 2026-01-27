@@ -23,8 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import coil.decode.GifDecoder
-import coil.decode.ImageDecoderDecoder
+import coil.imageLoader
 import coil.request.ImageRequest
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
@@ -67,42 +66,14 @@ fun RoutineDetailExerciseCard(
                         .background(LionTheme.colors.SurfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    val imageUrl = exercise.gifUrl ?: exercise.localMediaPath
-                    if (imageUrl != null) {
-                        val imageLoader = remember(context) {
-                            coil.ImageLoader.Builder(context)
-                                .components {
-                                    if (android.os.Build.VERSION.SDK_INT >= 28) {
-                                        add(ImageDecoderDecoder.Factory())
-                                    } else {
-                                        add(GifDecoder.Factory())
-                                    }
-                                }
-                                .build()
-                        }
-
-                        AsyncImage(
-                            model = ImageRequest.Builder(context)
-                                .data(imageUrl)
-                                .crossfade(true)
-                                .size(coil.size.Size.ORIGINAL)
-                                .build(),
-                            imageLoader = imageLoader,
-                            contentDescription = exercise.name,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.White)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = SamsungIcons.Gym,
-                            contentDescription = null,
-                            tint = LionTheme.colors.TextSecondary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseImage(
+                        gifUrl = exercise.gifUrl,
+                        localMediaPath = null, // Domain model merges local path into gifUrl if present
+                        contentDescription = exercise.name,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.White)
+                    )
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))

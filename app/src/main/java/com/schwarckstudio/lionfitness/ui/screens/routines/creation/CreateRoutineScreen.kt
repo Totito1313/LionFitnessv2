@@ -49,7 +49,7 @@ fun CreateRoutineScreen(
     var showIconPicker by remember { mutableStateOf(false) }
     
     // Title must be resolved here (Composable context)
-    val screenTitle = if (isEditMode) stringResource(R.string.common_edit) + " " + stringResource(R.string.nav_routines) else stringResource(R.string.create_routine_title)
+    val screenTitle = if (isEditMode || routineId != null) stringResource(R.string.common_edit) + " " + stringResource(R.string.nav_routines) else stringResource(R.string.create_routine_title)
 
     // Setup TopBar
     LaunchedEffect(Unit) {

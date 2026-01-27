@@ -65,4 +65,5 @@ interface RoutinesRepository {
 
     // Active Training Support
     fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>
+    suspend fun deleteRoutineSets(routineId: String)
 }

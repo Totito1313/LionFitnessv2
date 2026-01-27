@@ -6,6 +6,8 @@ import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.model.Difficulty
+import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.data.mapper.toDomain
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -24,7 +26,7 @@ data class RoutineDetailUiState(
 )
 
 data class RoutineDetailExerciseUiModel(
-    val exercise: ExerciseEntity,
+    val exercise: com.schwarckstudio.lionfitness.domain.model.Exercise,
     val sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>
 )
 
@@ -89,12 +91,20 @@ class RoutineDetailViewModel @Inject constructor(
                         val muscleFocus = muscleGroups.mapValues { (_, count) -> count / total }
                         
                         // Map to UI Model containing full sets list
+                        // Create Map for Robust Lookup (Fix missing GIF)
+                        val exercisesMap = exercises.associateBy { it.id }
+
                         val exercisesUiList = exercisesDetails.map { detail ->
                             val exerciseSets = routineSets.filter { it.exerciseId == detail.exercise.id }.sortedBy { it.setNumber }
+                            val entityExercise = exercisesMap[detail.exercise.id] ?: detail.exercise
+                            val robustExercise = entityExercise.toDomain()
+
                             RoutineDetailExerciseUiModel(
-                                exercise = detail.exercise,
+                                exercise = robustExercise,
                                 sets = exerciseSets
-                            )
+                            ).also {
+                                android.util.Log.d("DEBUG_GIF", "Detail - Exercise: ${it.exercise.name}, ID: ${it.exercise.id}, GIF: ${it.exercise.gifUrl}, ENTITY_LOCAL: ${entityExercise.localMediaPath}")
+                            }
                         }
 
                         // Calculate total sets

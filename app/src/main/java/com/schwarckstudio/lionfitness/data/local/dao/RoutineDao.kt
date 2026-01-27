@@ -39,7 +39,8 @@ interface RoutineDao {
     @Transaction
     @Query("""
         SELECT 
-            e.*, 
+            e.*,
+            e.localMediaPath,
             cref.sets, 
             cref.reps, 
             cref.orderIndex 

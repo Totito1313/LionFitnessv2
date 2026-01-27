@@ -151,6 +151,10 @@ fun SettingsScreen(
                 SettingsActionItem(
                     icon = painterResource(R.drawable.ic_settings_appearance), // Using appearance icon as placeholder
                     title = "Descargar recursos (GIFs)",
+                    isDownloading = state.isDownloading,
+                    progress = state.downloadProgress,
+                    downloadCount = state.downloadCount,
+                    downloadTotal = state.downloadTotal,
                     onClick = {
                         android.widget.Toast.makeText(context, "Iniciando descarga...", android.widget.Toast.LENGTH_SHORT).show()
                         viewModel.downloadGifs {
@@ -384,34 +388,75 @@ fun SettingsActionItem(
     icon: Painter? = null,
     title: String,
     titleColor: Color = LionTheme.colors.TextPrimary,
+    isDownloading: Boolean = false,
+    progress: Float = 0f,
+    downloadCount: Int = 0,
+    downloadTotal: Int = 0,
     onClick: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+            .clickable(enabled = !isDownloading, onClick = onClick)
+            .padding(16.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                Icon(
-                    painter = icon,
-                    contentDescription = null,
-                    tint = if(titleColor == LionTheme.colors.AccentRed) titleColor else LionTheme.colors.TextPrimary, // Tint matches content unless error
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(16.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                if (icon != null) {
+                    Icon(
+                        painter = icon,
+                        contentDescription = null,
+                        tint = if (titleColor == LionTheme.colors.AccentRed) titleColor else LionTheme.colors.TextPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                }
+                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = titleColor)
             }
-            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = titleColor)
+            
+            if (!isDownloading) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_settings_chevron),
+                    contentDescription = null,
+                    tint = LionTheme.colors.TextSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
-        Icon(
-            painter = painterResource(R.drawable.ic_settings_chevron),
-            contentDescription = null,
-            tint = LionTheme.colors.TextSecondary, // Subtle chevron
-            modifier = Modifier.size(20.dp)
-        )
+
+        if (isDownloading) {
+            Spacer(modifier = Modifier.height(Spacing.md))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Progreso",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = LionTheme.colors.TextSecondary
+                    )
+                    Text(
+                        text = "$downloadCount de $downloadTotal",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = LionTheme.colors.TextPrimary
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = LionTheme.colors.Primary,
+                    trackColor = LionTheme.colors.Primary.copy(alpha = 0.2f),
+                )
+            }
+        }
     }
 }
 

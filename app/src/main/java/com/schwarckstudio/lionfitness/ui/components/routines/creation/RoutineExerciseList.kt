@@ -54,7 +54,8 @@ data class RoutineExercise(
     val difficulty: String, // Calculated from source Exercise
     val muscleGroup: String, // Use for icon logic
     val sets: List<ExerciseSet> = listOf(ExerciseSet(1)),
-    val gifUrl: String? = null
+    val gifUrl: String? = null,
+    val localMediaPath: String? = null
 )
 
 data class ExerciseSet(
@@ -214,41 +215,15 @@ fun RoutineExerciseCard(
                     contentAlignment = Alignment.Center
                 ) {
                     val context = androidx.compose.ui.platform.LocalContext.current
-                    if (exercise.gifUrl != null) {
-                        val imageLoader = androidx.compose.runtime.remember(context) {
-                             coil.ImageLoader.Builder(context)
-                                 .components {
-                                     if (android.os.Build.VERSION.SDK_INT >= 28) {
-                                         add(coil.decode.ImageDecoderDecoder.Factory())
-                                     } else {
-                                         add(coil.decode.GifDecoder.Factory())
-                                     }
-                                 }
-                                 .build()
-                         }
-
-                        AsyncImage(
-                            model = coil.request.ImageRequest.Builder(context)
-                                .data(exercise.gifUrl)
-                                .crossfade(true)
-                                .size(coil.size.Size.ORIGINAL)
-                                .build(),
-                            imageLoader = imageLoader,
-                            contentDescription = exercise.name,
-                            contentScale = ContentScale.Fit, // Ensure full content visible
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.White) // White bg for GIFs
-                        )
-                    } else {
-                        // Fallback Icon
-                         Icon(
-                             imageVector = SamsungIcons.Gym, 
-                             contentDescription = null,
-                             tint = LionTheme.colors.TextSecondary,
-                             modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    
+                    com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseImage(
+                        gifUrl = exercise.gifUrl,
+                        localMediaPath = exercise.localMediaPath,
+                        contentDescription = exercise.name,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.White)
+                    )
                 }
                 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -309,7 +284,7 @@ fun RoutineExerciseCard(
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                         Text(stringResource(R.string.exercise_set_label), modifier = Modifier.width(50.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.weight(1f))
-                        Text(stringResource(R.string.exercise_kg_label), modifier = Modifier.width(60.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.exercise_kg_label), modifier = Modifier.width(70.dp), style = MaterialTheme.typography.labelSmall, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
                         Spacer(Modifier.width(8.dp))
                         
                         // Interactive Reps Header
@@ -471,7 +446,7 @@ fun SetRow(
             value = set.weight,
             onValueChange = { onUpdate(set.copy(weight = it)) },
             placeholder = "—", // Dash or 0
-            modifier = Modifier.width(60.dp)
+            modifier = Modifier.width(70.dp)
         )
 
         Spacer(Modifier.width(8.dp))
