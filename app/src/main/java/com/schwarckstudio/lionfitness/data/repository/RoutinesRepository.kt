@@ -66,4 +66,12 @@ interface RoutinesRepository {
     // Active Training Support
     fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>
     suspend fun deleteRoutineSets(routineId: String)
+
+    // Progress Tracking
+    suspend fun findActiveExecutionForRoutine(routineId: String): com.schwarckstudio.lionfitness.data.local.dao.ActiveExecutionInfo?
+    suspend fun insertDailyCompletion(completion: com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity)
+    suspend fun updateProgramProgress(executionId: String, week: Int, day: String?)
+    suspend fun getActiveWeeklyRoutineExecution(weeklyRoutineId: String): com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity?
+    suspend fun getActiveProgramExecution(programId: String): com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity?
+    fun getCompletionsForExecution(executionId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity>>
 }

@@ -279,7 +279,7 @@ fun LionFitnessNavHost(
             is Screen.GetStarted, is Screen.Login -> topBarState.hide()
             
             // Active Training - Hide Global TopBar
-            is Screen.ActiveTraining, is Screen.ActiveWorkout -> topBarState.hide()
+            is Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> topBarState.hide()
             
             else -> {
                 // Default handling for other screens if needed
@@ -299,7 +299,15 @@ fun LionFitnessNavHost(
                         isVisible = true,
                         onBackClick = { navigator.back() }
                     )
-                     }
+                 } else if (currentScreen is Screen.WorkoutDetail) {
+                    // TopBar managed internally by screen, or we can set hidden here
+                     topBarState.update(
+                         variant = TopBarVariant.Detail,
+                         title = "Detalle de Entrenamiento",
+                         isVisible = true,
+                         onBackClick = { navigator.back() }
+                     ) 
+                 }
                  else {
                      // Keep previous state or hide
                  }
@@ -438,7 +446,14 @@ fun LionFitnessNavHost(
                             Screen.BodyMeasurements -> BodyMeasurementsScreen()
                             Screen.VisualComposition -> VisualCompositionScreen()
                             Screen.Workouts -> WorkoutsScreen(
-                                onNavigateToWorkout = { id -> navigator.navigate(Screen.WorkoutDetail(id)) }
+                                onNavigateToWorkout = { id -> navigator.navigate(Screen.WorkoutDetail(id)) },
+                                onStartEmptyWorkout = { navigator.navigate(Screen.ActiveTraining) },
+                                onRepeatWorkout = { sessionId -> 
+                                    navigator.navigate(Screen.RepeatWorkout(sessionId)) 
+                                },
+                                onCreateRoutineFromWorkout = { exerciseIds ->
+                                    navigator.navigate(Screen.CreateRoutine(preloadedExerciseIds = exerciseIds))
+                                }
                             )
                             Screen.Profile -> ProfileScreen()
                             Screen.Community -> CommunityScreen()
@@ -458,7 +473,8 @@ fun LionFitnessNavHost(
                             is Screen.License -> com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen()
                             is Screen.CreateRoutine -> CreateRoutineScreen(
                                 routineId = target.routineId,
-                                isEditMode = target.isEditMode
+                                isEditMode = target.isEditMode,
+                                preloadedExerciseIds = target.preloadedExerciseIds
                             )
                             is Screen.CreateWeeklyRoutine -> CreateWeeklyRoutineScreen(
                                 weeklyRoutineId = target.weeklyRoutineId,
@@ -481,9 +497,18 @@ fun LionFitnessNavHost(
                             is Screen.RoutineDetail -> RoutineDetailScreen(routineId = target.routineId)
                             is Screen.WeeklyRoutineDetail -> WeeklyRoutineDetailScreen(weeklyRoutineId = target.weeklyRoutineId)
                             is Screen.ProgramDetail -> ProgramDetailScreen(programId = target.programId)
-                            is Screen.WorkoutDetail -> { }
+                            is Screen.WorkoutDetail -> com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutDetailsScreen(
+                                sessionId = target.workoutId,
+                                onNavigateBack = { navigator.back() },
+                                hazeState = hazeState
+                            )
                             is Screen.ActiveWorkout -> ActiveTrainingScreen(
                                 routineId = target.routineId,
+                                onNavigateBack = { navigator.back() },
+                                onNavigateToSummary = { id -> navigator.replace(Screen.WorkoutSummary(id)) }
+                            )
+                            is Screen.RepeatWorkout -> ActiveTrainingScreen(
+                                repeatSessionId = target.sessionId,
                                 onNavigateBack = { navigator.back() },
                                 onNavigateToSummary = { id -> navigator.replace(Screen.WorkoutSummary(id)) }
                             )

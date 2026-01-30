@@ -38,6 +38,10 @@ class WorkoutRepositoryImpl @Inject constructor(
         return workoutDao.getAllSessions()
     }
 
+    override fun getAllSessionsWithSets(): Flow<List<WorkoutSessionWithSets>> {
+        return workoutDao.getAllSessionsWithSets()
+    }
+
     override suspend fun getMaxWeight(exerciseId: String): Double? {
         return workoutDao.getMaxWeight(exerciseId)
     }

@@ -195,4 +195,33 @@ interface RoutineDao {
 
     @Query("SELECT * FROM routine_sets WHERE routineId = :routineId ORDER BY exerciseId ASC, setNumber ASC")
     fun getRoutineSets(routineId: String): Flow<List<RoutineSetEntity>>
+
+    // --- Daily Routine Completions (Progress Tracking) ---
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDailyCompletion(completion: DailyRoutineCompletionEntity)
+
+    @Query("SELECT * FROM daily_routine_completions WHERE executionId = :executionId ORDER BY completedAt")
+    fun getCompletionsForExecution(executionId: String): Flow<List<DailyRoutineCompletionEntity>>
+
+    @Query("SELECT * FROM daily_routine_completions WHERE executionId = :executionId AND dayOfWeek = :day")
+    suspend fun getCompletionsForDay(executionId: String, day: String): List<DailyRoutineCompletionEntity>
+
+    @Query("DELETE FROM daily_routine_completions WHERE executionId = :executionId")
+    suspend fun deleteCompletionsForExecution(executionId: String)
+
+    // --- Program Progress Updates ---
+    @Query("UPDATE program_executions SET currentWeek = :week, currentDayOfWeek = :day, totalRoutinesCompleted = totalRoutinesCompleted + 1 WHERE executionId = :executionId")
+    suspend fun updateProgramProgress(executionId: String, week: Int, day: String?)
+
+    // --- Find Active Execution for Routine ---
+    @Query("""
+        SELECT we.executionId as weeklyExecutionId, pe.executionId as programExecutionId
+        FROM weekly_routine_executions we
+        INNER JOIN weekly_routine_routine_cross_ref wrc ON we.weeklyRoutineId = wrc.weeklyRoutineId
+        LEFT JOIN program_weekly_routine_cross_ref pwc ON pwc.weeklyRoutineId = we.weeklyRoutineId
+        LEFT JOIN program_executions pe ON pe.programId = pwc.programId AND pe.status = 'ACTIVE'
+        WHERE wrc.routineId = :routineId AND we.status = 'ACTIVE'
+        LIMIT 1
+    """)
+    suspend fun findActiveExecutionForRoutine(routineId: String): ActiveExecutionInfo?
 }

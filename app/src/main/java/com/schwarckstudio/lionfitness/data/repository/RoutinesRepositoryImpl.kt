@@ -235,4 +235,29 @@ class RoutinesRepositoryImpl @Inject constructor(
     override suspend fun deleteRoutineSets(routineId: String) {
         routineDao.deleteRoutineSets(routineId)
     }
+
+    // --- Progress Tracking ---
+    override suspend fun findActiveExecutionForRoutine(routineId: String): com.schwarckstudio.lionfitness.data.local.dao.ActiveExecutionInfo? {
+        return routineDao.findActiveExecutionForRoutine(routineId)
+    }
+
+    override suspend fun insertDailyCompletion(completion: com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity) {
+        routineDao.insertDailyCompletion(completion)
+    }
+
+    override suspend fun updateProgramProgress(executionId: String, week: Int, day: String?) {
+        routineDao.updateProgramProgress(executionId, week, day)
+    }
+
+    override suspend fun getActiveWeeklyRoutineExecution(weeklyRoutineId: String): com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity? {
+        return routineDao.getActiveWeeklyRoutineExecution(weeklyRoutineId)
+    }
+
+    override suspend fun getActiveProgramExecution(programId: String): com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity? {
+        return routineDao.getActiveProgramExecution(programId)
+    }
+
+    override fun getCompletionsForExecution(executionId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity>> {
+        return routineDao.getCompletionsForExecution(executionId)
+    }
 }

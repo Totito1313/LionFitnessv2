@@ -24,7 +24,9 @@ class CreateRoutineViewModel
 @Inject
 constructor(
         private val routinesRepository:
-                com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+                com.schwarckstudio.lionfitness.data.repository.RoutinesRepository,
+        private val exerciseRepository:
+                com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 ) : ViewModel() {
 
     private val _routineName = MutableStateFlow("")
@@ -160,6 +162,37 @@ constructor(
                 newList.add(to, item)
             }
             newList
+        }
+    }
+
+    /**
+     * Load exercises by their IDs when creating routine from workout history.
+     * @param exerciseIds List of exercise IDs to preload
+     */
+    fun preloadExercises(exerciseIds: List<String>) {
+        viewModelScope.launch {
+            // Set a default name for the new routine
+            _routineName.value = "Nueva Rutina"
+            
+            exerciseIds.forEach { exerciseId ->
+                val exerciseFlow = exerciseRepository.getExerciseById(exerciseId)
+                exerciseFlow.firstOrNull()?.let { exercise ->
+                    val routineExercise = RoutineExercise(
+                        id = java.util.UUID.randomUUID().toString(),
+                        exerciseId = exercise.id,
+                        name = exercise.name,
+                        difficulty = exercise.difficulty,
+                        muscleGroup = exercise.target,
+                        gifUrl = exercise.gifUrl
+                        // localMediaPath will be loaded from DB on display
+                    )
+                    _exercises.update { it + routineExercise }
+                }
+            }
+            
+            recalculateDuration()
+            updateRadarData()
+            recalculateDifficulty()
         }
     }
 

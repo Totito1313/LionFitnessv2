@@ -72,6 +72,82 @@ class ActiveWorkoutManager @Inject constructor(
         }
     }
 
+    /**
+     * Start a workout by copying exercises from a previous session.
+     * This creates a new workout with the same exercises but fresh sets.
+     */
+    fun startFromPreviousSession(sessionId: String) {
+        if (_state.value.isActive) return
+        
+        scope.launch {
+            val sessionWithSets = workoutRepository.getSessionWithSets(sessionId).firstOrNull()
+            if (sessionWithSets == null) return@launch
+            
+            val session = sessionWithSets.session
+            
+            // Get unique exerciseIds from the session's sets
+            val exerciseIds = sessionWithSets.sets
+                .map { it.exerciseId }
+                .distinct()
+            
+            // Build exercises with their sets from the previous session
+            val exercises = exerciseIds.mapNotNull { exerciseId ->
+                val exercise = exerciseRepository.getExerciseById(exerciseId).firstOrNull()
+                    ?: return@mapNotNull null
+                
+                // Get sets for this exercise from the previous session as targets
+                val previousSets = sessionWithSets.sets
+                    .filter { it.exerciseId == exerciseId }
+                    .sortedBy { it.setNumber }
+                
+                // Create new sets copying the previous for reference
+                val sets = previousSets.mapIndexed { index, prevSet ->
+                    ActiveWorkoutSet(
+                        exerciseId = exerciseId,
+                        setNumber = index + 1,
+                        type = prevSet.type,
+                        weight = null, // Fresh input
+                        reps = null,   // Fresh input
+                        targetWeight = prevSet.weight,  // Previous as target
+                        targetReps = prevSet.reps.toString(), // Previous as target
+                        previousWeight = prevSet.weight,
+                        previousReps = prevSet.reps
+                    )
+                }.ifEmpty {
+                    // Fallback: one default set
+                    listOf(ActiveWorkoutSet(
+                        exerciseId = exerciseId, 
+                        setNumber = 1, 
+                        type = SetType.NORMAL,
+                        weight = null,
+                        reps = null
+                    ))
+                }
+                
+                ActiveWorkoutExercise(
+                    exerciseId = exercise.id,
+                    exerciseName = exercise.name,
+                    exerciseImageUrl = exercise.gifUrl,
+                    sets = sets
+                )
+            }
+            
+            if (exercises.isEmpty()) return@launch
+            
+            _state.value = ActiveWorkoutState(
+                isActive = true,
+                sessionId = UUID.randomUUID().toString(),
+                routineId = session.routineId, // Keep the same routine reference
+                routineName = session.name,
+                startTime = System.currentTimeMillis(),
+                exercises = exercises
+            )
+            
+            recalculateStats()
+            startGlobalTimer()
+        }
+    }
+
     fun addExercise(exerciseId: String) {
         scope.launch {
             val exercise = exerciseRepository.getExerciseById(exerciseId).firstOrNull() ?: return@launch

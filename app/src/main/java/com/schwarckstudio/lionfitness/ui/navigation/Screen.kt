@@ -50,6 +50,9 @@ sealed interface Screen {
     @Serializable 
     data class WorkoutSummary(val workoutId: String) : Screen
     
+    @Serializable 
+    data class RepeatWorkout(val sessionId: String) : Screen
+    
     // Settings & Profile
     @Serializable data object Profile : Screen
     @Serializable data object Settings : Screen
@@ -71,7 +74,8 @@ sealed interface Screen {
     @Serializable 
     data class CreateRoutine(
         val routineId: String? = null,
-        val isEditMode: Boolean = false
+        val isEditMode: Boolean = false,
+        val preloadedExerciseIds: List<String> = emptyList() // For creating from workout history
     ) : Screen
     @Serializable 
     data class CreateWeeklyRoutine(

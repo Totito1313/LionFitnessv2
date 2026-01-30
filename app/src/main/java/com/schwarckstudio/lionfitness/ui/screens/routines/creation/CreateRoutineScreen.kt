@@ -33,6 +33,7 @@ import com.schwarckstudio.lionfitness.R
 fun CreateRoutineScreen(
     routineId: String? = null,
     isEditMode: Boolean = false,
+    preloadedExerciseIds: List<String> = emptyList(),
     viewModel: CreateRoutineViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -56,6 +57,9 @@ fun CreateRoutineScreen(
         // Load existing routine if editing or duplicating
         if (routineId != null) {
             viewModel.loadRoutine(routineId, isEditMode)
+        } else if (preloadedExerciseIds.isNotEmpty()) {
+            // Load preloaded exercises from workout history
+            viewModel.preloadExercises(preloadedExerciseIds)
         }
         
         topBarState.update(

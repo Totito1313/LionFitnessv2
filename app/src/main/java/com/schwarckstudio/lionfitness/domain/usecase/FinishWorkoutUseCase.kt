@@ -2,13 +2,16 @@ package com.schwarckstudio.lionfitness.domain.usecase
 
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import javax.inject.Inject
 
 class FinishWorkoutUseCase @Inject constructor(
     private val workoutRepository: WorkoutRepository,
-    private val activeWorkoutManager: ActiveWorkoutManager
+    private val activeWorkoutManager: ActiveWorkoutManager,
+    private val routinesRepository: RoutinesRepository,
+    private val completeRoutineInPlanUseCase: CompleteRoutineInPlanUseCase
 ) {
     suspend operator fun invoke() {
         val state = activeWorkoutManager.state.value
@@ -55,7 +58,20 @@ class FinishWorkoutUseCase @Inject constructor(
             workoutRepository.insertSet(it)
         }
 
-        // 4. Reset Manager
+        // 4. Update plan progress if routine belongs to an active plan
+        if (state.routineId != null) {
+            val activeExecution = routinesRepository.findActiveExecutionForRoutine(state.routineId)
+            if (activeExecution != null) {
+                completeRoutineInPlanUseCase(
+                    workoutSessionId = state.sessionId,
+                    routineId = state.routineId,
+                    weeklyExecutionId = activeExecution.weeklyExecutionId,
+                    programExecutionId = activeExecution.programExecutionId
+                )
+            }
+        }
+
+        // 5. Reset Manager
         activeWorkoutManager.finishWorkout()
     }
 }

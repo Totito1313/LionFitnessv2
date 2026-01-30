@@ -22,6 +22,10 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout_sessions WHERE id = :sessionId")
     fun getSessionWithSets(sessionId: String): Flow<WorkoutSessionWithSets?>
 
+    @Transaction
+    @Query("SELECT * FROM workout_sessions ORDER BY startTime DESC")
+    fun getAllSessionsWithSets(): Flow<List<WorkoutSessionWithSets>>
+
     @Query("SELECT * FROM workout_sessions ORDER BY startTime DESC")
     fun getAllSessions(): Flow<List<WorkoutSessionEntity>>
 

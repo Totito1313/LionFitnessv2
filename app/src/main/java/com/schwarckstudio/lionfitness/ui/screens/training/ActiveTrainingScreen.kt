@@ -47,13 +47,15 @@ import androidx.compose.material.icons.filled.Calculate
 @Composable
 fun ActiveTrainingScreen(
     routineId: String? = null,
+    repeatSessionId: String? = null,
     onNavigateBack: () -> Unit,
     onNavigateToSummary: (String) -> Unit = {},
     viewModel: ActiveTrainingViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(routineId) {
-        if (routineId != null) {
-            viewModel.startRoutine(routineId)
+    LaunchedEffect(routineId, repeatSessionId) {
+        when {
+            routineId != null -> viewModel.startRoutine(routineId)
+            repeatSessionId != null -> viewModel.startFromPreviousSession(repeatSessionId)
         }
     }
     

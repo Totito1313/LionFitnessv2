@@ -12,6 +12,7 @@ interface WorkoutRepository {
     suspend fun deleteSession(sessionId: String)
     
     fun getSessionWithSets(sessionId: String): Flow<WorkoutSessionWithSets?>
+    fun getAllSessionsWithSets(): Flow<List<WorkoutSessionWithSets>>
     fun getAllSessions(): Flow<List<WorkoutSessionEntity>>
     
     suspend fun getMaxWeight(exerciseId: String): Double?

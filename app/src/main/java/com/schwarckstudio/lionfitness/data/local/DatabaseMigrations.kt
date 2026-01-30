@@ -169,6 +169,31 @@ object DatabaseMigrations {
                 }
             }
 
+    /** Migration from version 19 to 20: Add DailyRoutineCompletionEntity table and new columns for progress tracking */
+    val MIGRATION_19_20 =
+            object : Migration(19, 20) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    // Create new table for daily routine completions
+                    db.execSQL("""
+                        CREATE TABLE IF NOT EXISTS `daily_routine_completions` (
+                            `id` TEXT NOT NULL PRIMARY KEY,
+                            `executionId` TEXT NOT NULL,
+                            `dayOfWeek` TEXT NOT NULL,
+                            `routineId` TEXT NOT NULL,
+                            `workoutSessionId` TEXT,
+                            `completedAt` INTEGER NOT NULL,
+                            `orderInDay` INTEGER NOT NULL,
+                            FOREIGN KEY (`executionId`) REFERENCES `weekly_routine_executions`(`executionId`) ON DELETE CASCADE
+                        )
+                    """)
+                    db.execSQL("CREATE INDEX IF NOT EXISTS `index_daily_routine_completions_executionId` ON `daily_routine_completions` (`executionId`)")
+                    
+                    // Add new columns to program_executions
+                    db.execSQL("ALTER TABLE program_executions ADD COLUMN currentDayOfWeek TEXT DEFAULT NULL")
+                    db.execSQL("ALTER TABLE program_executions ADD COLUMN totalRoutinesCompleted INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -179,6 +204,7 @@ object DatabaseMigrations {
                     MIGRATION_15_16,
                     MIGRATION_16_17,
                     MIGRATION_17_18,
-                    MIGRATION_18_19
+                    MIGRATION_18_19,
+                    MIGRATION_19_20
             )
 }

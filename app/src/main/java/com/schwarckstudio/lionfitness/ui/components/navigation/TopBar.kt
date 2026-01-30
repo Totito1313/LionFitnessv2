@@ -969,7 +969,8 @@ fun GlassActionGroup(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable(onClick = onFirstClick),
+                    .clip(CircleShape)
+                    .bounceClick(onClick = onFirstClick),
                 contentAlignment = Alignment.Center
             ) {
                 firstIcon()
@@ -978,7 +979,8 @@ fun GlassActionGroup(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable(onClick = onSecondClick),
+                    .clip(CircleShape)
+                    .bounceClick(onClick = onSecondClick),
                 contentAlignment = Alignment.Center
             ) {
                 secondIcon()

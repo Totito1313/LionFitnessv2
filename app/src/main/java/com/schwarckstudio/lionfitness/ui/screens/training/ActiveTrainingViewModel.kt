@@ -36,6 +36,13 @@ class ActiveTrainingViewModel @Inject constructor(
             startRoutineUseCase(routineId)
         }
     }
+    
+    /**
+     * Start workout by loading exercises from a previous session.
+     */
+    fun startFromPreviousSession(sessionId: String) {
+        activeWorkoutManager.startFromPreviousSession(sessionId)
+    }
 
     val state: StateFlow<ActiveWorkoutState> = activeWorkoutManager.state
         .stateIn(

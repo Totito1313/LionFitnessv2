@@ -461,6 +461,13 @@
     <string name="workouts_empty_desc">Aún no has completado ningún entrenamiento. ¡Empieza uno ahora!</string>
     <string name="workouts_this_week">Esta Semana</string>
     <string name="workouts_last_week">Semana Pasada</string>
+    <string name="workouts_older">Anteriores</string>
+    <string name="workout_records_achieved">récords batidos</string>
+    <string name="workout_more_exercises">ejercicios más</string>
+    <string name="workout_repeat">Repetir entrenamiento</string>
+    <string name="workout_create_routine">Crear Rutina</string>
+    <string name="workout_start_empty">Iniciar Entrenamiento</string>
+    <string name="workout_add_exercise">Agregar Ejercicio</string>
 
     <string name="body_fat_label">Grasa Corporal</string>
     <string name="body_muscle_label">Masa Muscular</string>

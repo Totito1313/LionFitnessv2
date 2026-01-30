@@ -25,6 +25,10 @@ data class ProgramExecutionEntity(
     val endDate: Long? = null,
     val status: ExecutionStatus,
     val currentWeek: Int = 1,
+    @androidx.room.ColumnInfo(defaultValue = "NULL")
+    val currentDayOfWeek: String? = null,  // "L", "M", "X"... día actual en la semana
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val totalRoutinesCompleted: Int = 0,   // Total de rutinas completadas en el programa
     val cancellationReason: String? = null,
     val endWeek: Int? = null,
     val endDay: Int? = null
