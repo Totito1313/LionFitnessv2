@@ -244,7 +244,7 @@ private fun PreviewWorkoutCardLight() {
     }
 }
 
-@Preview(showBackground = true, name = "Dark Mode", backgroundColor = 0xFF000000)
+@Preview(showBackground = true, name = "Dark Mode", backgroundColor = 0xFF000000, apiLevel = 35)
 @Composable
 private fun PreviewWorkoutCardDark() {
     LionFitnessTheme(darkTheme = true) {
