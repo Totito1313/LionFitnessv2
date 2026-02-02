@@ -126,7 +126,7 @@ fun WorkoutCard(
                             Icon(
                                 imageVector = SamsungIcons.Bolt,
                                 contentDescription = null,
-                                tint = LionTheme.colors.AccentOrange, // Keep tint for bolt as it was white in SVG but user wants accent
+                                tint = LionTheme.colors.AccentOrange,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -244,7 +244,7 @@ private fun PreviewWorkoutCardLight() {
     }
 }
 
-@Preview(showBackground = true, name = "Dark Mode", backgroundColor = 0xFF000000, apiLevel = 35)
+@Preview(showBackground = true, name = "Dark Mode", backgroundColor = 0xFF000000L, apiLevel = 35)
 @Composable
 private fun PreviewWorkoutCardDark() {
     LionFitnessTheme(darkTheme = true) {
