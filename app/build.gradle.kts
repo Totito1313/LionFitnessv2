@@ -9,9 +9,7 @@ plugins {
 
 android {
     namespace = "com.schwarckstudio.lionfitness"
-    compileSdk = 36
-
-    // buildToolsVersion = "35.0.0" // Let AGP choose the default for SDK 36
+    compileSdk = 36 // Intentamos mantener 35 para que funcionen las Previews
 
     defaultConfig {
         applicationId = "com.schwarckstudio.lionfitness"
@@ -36,8 +34,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // TODO: Configure a proper Release Keystore for production builds.
-            // Currently using debug key for performance testing only.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -60,68 +56,62 @@ android {
 }
 
 dependencies {
-    // Core Android
-    implementation(libs.androidx.core.ktx)
+    // --- Core Android ---
+    // Usamos 1.15.0 estable para compatibilidad
+    implementation("androidx.core:core-ktx:1.15.0")
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.datastore.preferences)
 
-    // Compose BOM
+    // --- Compose BOM ---
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.ui.text.google.fonts)
+
+    // Herramientas de UI (Esenciales para ver los botones de Preview)
     implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.extended)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
-    implementation(libs.navigation.compose)
-    implementation(libs.navigation3.runtime)
-    implementation(libs.navigation3.ui)
-    implementation(libs.lifecycle.viewmodel.navigation3)
-    implementation(libs.adaptive.navigation3)
 
-    // Hilt
+    // --- NAVIGATION 3 (ESTABLE 1.0.0) ---
+    // Usamos las versiones explicitas para evitar errores del catalogo
+    implementation("androidx.navigation3:navigation3-runtime:1.0.0")
+    implementation("androidx.navigation3:navigation3-ui-android:1.0.0")
+
+    // Opcional: Si usas ViewModel con Nav3
+    // implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:1.0.0")
+
+    // --- Hilt ---
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.navigation.compose)
 
-    // Room
+    // --- Room ---
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
-    // Coroutines
+    // --- Coroutines ---
     implementation(libs.kotlinx.coroutines.android)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 
-    // Haze (Backdrop Blur)
-
-
-    // Haze (Backdrop Blur)
+    // --- UI Libraries ---
     implementation(libs.haze)
-
-    // Rive
     implementation(libs.rive.android)
-
-    // Shimmer
     implementation(libs.compose.shimmer)
-
-    // Confetti
     implementation(libs.confetti.compose)
-
-    // Telephoto
     implementation(libs.telephoto.zoomable.image.coil)
-
-    // Reorderable (Drag and Drop)
     implementation(libs.reorderable)
 
-
-    // Supabase
+    // --- Supabase & Network ---
     implementation(libs.supabase.auth)
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.storage)
@@ -130,14 +120,12 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.gif)
 
-    // Zxing (QR Code)
+    // --- Utils ---
     implementation("com.google.zxing:core:3.5.2")
     implementation(libs.play.services.code.scanner)
-    
-    // WearOS Data Layer
     implementation("com.google.android.gms:play-services-wearable:18.1.0")
 
-    // Testing
+    // --- Testing ---
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -147,8 +135,10 @@ dependencies {
 
 configurations.all {
     resolutionStrategy {
+        // Forzamos versiones estables para evitar conflictos
         force("androidx.activity:activity-ktx:1.10.0")
         force("androidx.activity:activity:1.10.0")
         force("androidx.activity:activity-compose:1.10.0")
+        force("androidx.core:core-ktx:1.15.0")
     }
 }

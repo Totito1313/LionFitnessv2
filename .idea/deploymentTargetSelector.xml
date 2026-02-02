@@ -2,12 +2,12 @@
 <project version="4">
   <component name="deploymentTargetSelector">
     <selectionStates>
-      <SelectionState runConfigName="LionFitness">
+      <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-01-20T03:24:24.943284300Z">
+        <DropdownSelection timestamp="2026-02-01T22:43:21.714319400Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\Schwa\.android\avd\S24_Ultra.avd" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=R5CX12DA7ND" />
             </handle>
           </Target>
         </DropdownSelection>

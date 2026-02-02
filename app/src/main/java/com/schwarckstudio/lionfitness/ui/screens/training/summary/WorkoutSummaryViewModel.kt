@@ -1,12 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.summary
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
+
 import com.schwarckstudio.lionfitness.data.local.relation.WorkoutSessionWithSets
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
-import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
