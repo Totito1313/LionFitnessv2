@@ -35,10 +35,36 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
                             routinesRepository.getAllWeeklyRoutines(),
                             routinesRepository.getAllPrograms(),
                             routinesRepository.getAllProgramWeeklyRoutineCrossRefs(),
-                            routinesRepository.getAllWeeklyRoutineCrossRefs()
-                    ) { routines, weeklyRoutines, programs, programCrossRefs, weeklyCrossRefs ->
+                            routinesRepository.getAllWeeklyRoutineCrossRefs(),
+                            routinesRepository.getAllRoutineExerciseCrossRefs()
+                    ) { args ->
+                        @Suppress("UNCHECKED_CAST")
+                        val routines = args[0] as List<RoutineWithExercises>
+                        @Suppress("UNCHECKED_CAST")
+                        val weeklyRoutines = args[1] as List<WeeklyRoutineWithRoutines>
+                        @Suppress("UNCHECKED_CAST")
+                        val programs = args[2] as List<ProgramWithWeeklyRoutines>
+                        @Suppress("UNCHECKED_CAST")
+                        val programCrossRefs =
+                                args[3]
+                                        as List<
+                                                com.schwarckstudio.lionfitness.data.local.entity
+                                                .ProgramWeeklyRoutineCrossRef>
+                        @Suppress("UNCHECKED_CAST")
+                        val weeklyCrossRefs =
+                                args[4]
+                                        as List<
+                                                com.schwarckstudio.lionfitness.data.local.entity
+                                                .WeeklyRoutineRoutineCrossRef>
+                        @Suppress("UNCHECKED_CAST")
+                        val routineCrossRefs =
+                                args[5]
+                                        as List<
+                                                com.schwarckstudio.lionfitness.data.local.entity
+                                                .RoutineExerciseCrossRef>
+
                         RoutinesUiState(
-                                routines = routines.map { it.toUiModel() },
+                                routines = routines.map { it.toUiModel(routineCrossRefs) },
                                 weeklyRoutines =
                                         weeklyRoutines.map { it.toUiModel(weeklyCrossRefs) },
                                 programs =
@@ -63,7 +89,9 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
 
     // --- Mappers ---
 
-    private fun RoutineWithExercises.toUiModel(): Routine {
+    private fun RoutineWithExercises.toUiModel(
+        allCrossRefs: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef>
+    ): Routine {
         // Map pseudo-random colors based on ID for visual consistency
         val accentColor =
                 when (routine.id.hashCode() % 4) {
@@ -72,6 +100,22 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
                     2 -> Color(0xFF10B981) // Emerald
                     else -> Color(0xFFF59E0B) // Amber
                 }
+        
+        // Map exercises with sets/reps from CrossRef
+        val myCrossRefs = allCrossRefs.filter { it.routineId == routine.id }
+        val exerciseSummaries = exercises.mapNotNull { exercise ->
+            val crossRef = myCrossRefs.find { it.exerciseId == exercise.id }
+            if (crossRef != null) {
+                com.schwarckstudio.lionfitness.ui.components.routines.RoutineExerciseSummary(
+                    id = exercise.id,
+                    name = exercise.name,
+                    sets = crossRef.sets,
+                    reps = crossRef.reps
+                ) to crossRef.orderIndex
+            } else {
+                null
+            }
+        }.sortedBy { it.second }.map { it.first }
 
         return Routine(
                 id = routine.id,
@@ -81,6 +125,7 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
                 exercisesCount = exercises.size,
                 estimatedMinutes = (routine.suggestedDuration / 60000).toInt(), // assuming ms
                 accentColor = accentColor,
+                difficulty = routine.difficulty.label,
                 isActive =
                         routine.lastPerformed?.let {
                             System.currentTimeMillis() - it <
@@ -89,7 +134,8 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
                                 ?: false,
                 muscleFocus = calculateMuscleFocus(exercises),
                 isImported = routine.isImported,
-                iconKey = routine.iconKey
+                iconKey = routine.iconKey,
+                exercises = exerciseSummaries
         )
     }
 

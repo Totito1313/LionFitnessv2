@@ -26,6 +26,8 @@ interface RoutinesRepository {
     fun getProgramWeeklyRoutineCrossRefs(id: String): Flow<List<ProgramWeeklyRoutineCrossRef>>
     fun getAllProgramWeeklyRoutineCrossRefs(): Flow<List<ProgramWeeklyRoutineCrossRef>>
 
+    fun getAllRoutineExerciseCrossRefs(): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef>>
+
     suspend fun insertRoutine(routine: RoutineEntity)
     suspend fun insertWeeklyRoutine(weeklyRoutine: WeeklyRoutineEntity)
     suspend fun insertProgram(program: ProgramEntity)

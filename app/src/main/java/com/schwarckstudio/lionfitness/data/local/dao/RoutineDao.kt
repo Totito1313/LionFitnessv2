@@ -52,6 +52,10 @@ interface RoutineDao {
     fun getRoutineExercisesDetails(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.model.RoutineExerciseDetails>>
 
 
+    @Query("SELECT * FROM routine_exercise_cross_ref")
+    fun getAllRoutineExerciseCrossRefs(): Flow<List<RoutineExerciseCrossRef>>
+
+
     // --- Weekly Routines ---
     @Transaction
     @Query("SELECT * FROM weekly_routines WHERE isDeleted = 0")

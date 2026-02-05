@@ -61,6 +61,10 @@ class RoutinesRepositoryImpl @Inject constructor(
         return routineDao.getAllProgramWeeklyRoutineCrossRefs()
     }
 
+    override fun getAllRoutineExerciseCrossRefs(): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef>> {
+        return routineDao.getAllRoutineExerciseCrossRefs()
+    }
+
     override suspend fun insertRoutine(routine: RoutineEntity) {
         routineDao.insertRoutine(routine)
     }
