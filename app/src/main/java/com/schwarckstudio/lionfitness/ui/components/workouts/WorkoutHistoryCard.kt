@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,7 +33,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
@@ -42,7 +40,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
 
 /**
  * Workout History Card Component
@@ -96,18 +93,13 @@ fun WorkoutHistoryCard(
 
     // Animation for corner radius
     val cornerRadius by animateDpAsState(
-        targetValue = if (expanded) 32.dp else 50.dp, // 32dp matches the large roundness in image
+        targetValue = if (expanded) 24.dp else 50.dp, // Matches RoutineCard
         label = "cornerRadius"
     )
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = if(expanded) 0.dp else 0.dp, // Flat look in image
-                shape = RoundedCornerShape(cornerRadius),
-                spotColor = LionTheme.colors.ShadowColor.copy(alpha = 0.1f)
-            )
             .clip(RoundedCornerShape(cornerRadius))
             .background(LionTheme.colors.CardBackground)
             .combinedClickable(
@@ -117,14 +109,14 @@ fun WorkoutHistoryCard(
                     expanded = !expanded
                 }
             )
-            .padding(12.dp) // Generous padding from image
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .animateContentSize(
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessLow
                 )
             ),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (expanded) {
             // =================================================================
@@ -396,10 +388,10 @@ fun WorkoutHistoryCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                 WorkoutIcon(
+                WorkoutIcon(
                     iconKey = workout.iconKey,
                     accentColor = workout.accentColor,
-                    size = 42
+                    size = 32
                 )
                 
                 Column(modifier = Modifier.weight(1f)) {
