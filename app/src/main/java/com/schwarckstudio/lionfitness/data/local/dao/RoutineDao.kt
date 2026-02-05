@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 interface RoutineDao {
     // --- Individual Routines ---
     @Transaction
-    @Query("SELECT * FROM routines")
+    @Query("SELECT * FROM routines WHERE isDeleted = 0")
     fun getAllIndividualRoutines(): Flow<List<RoutineWithExercises>>
 
     @Transaction
@@ -54,7 +54,7 @@ interface RoutineDao {
 
     // --- Weekly Routines ---
     @Transaction
-    @Query("SELECT * FROM weekly_routines")
+    @Query("SELECT * FROM weekly_routines WHERE isDeleted = 0")
     fun getAllWeeklyRoutines(): Flow<List<WeeklyRoutineWithRoutines>>
 
     @Transaction
@@ -110,7 +110,7 @@ interface RoutineDao {
 
     // --- Programs ---
     @Transaction
-    @Query("SELECT * FROM programs")
+    @Query("SELECT * FROM programs WHERE isDeleted = 0")
     fun getAllPrograms(): Flow<List<ProgramWithWeeklyRoutines>>
 
     @Transaction
@@ -224,4 +224,42 @@ interface RoutineDao {
         LIMIT 1
     """)
     suspend fun findActiveExecutionForRoutine(routineId: String): ActiveExecutionInfo?
+
+    // --- Soft-Delete ---
+    @Query("UPDATE routines SET isDeleted = 1, deletedAt = :timestamp WHERE id = :id")
+    suspend fun softDeleteRoutine(id: String, timestamp: Long = System.currentTimeMillis())
+
+    @Query("UPDATE weekly_routines SET isDeleted = 1, deletedAt = :timestamp WHERE id = :id")
+    suspend fun softDeleteWeeklyRoutine(id: String, timestamp: Long = System.currentTimeMillis())
+
+    @Query("UPDATE programs SET isDeleted = 1, deletedAt = :timestamp WHERE id = :id")
+    suspend fun softDeleteProgram(id: String, timestamp: Long = System.currentTimeMillis())
+
+    @Query("UPDATE routines SET isDeleted = 0, deletedAt = NULL WHERE id = :id")
+    suspend fun restoreRoutine(id: String)
+
+    @Query("UPDATE weekly_routines SET isDeleted = 0, deletedAt = NULL WHERE id = :id")
+    suspend fun restoreWeeklyRoutine(id: String)
+
+    @Query("UPDATE programs SET isDeleted = 0, deletedAt = NULL WHERE id = :id")
+    suspend fun restoreProgram(id: String)
+
+    @Query("SELECT * FROM routines WHERE isDeleted = 1 ORDER BY deletedAt DESC")
+    fun getDeletedRoutines(): Flow<List<RoutineEntity>>
+
+    @Query("SELECT * FROM weekly_routines WHERE isDeleted = 1 ORDER BY deletedAt DESC")
+    fun getDeletedWeeklyRoutines(): Flow<List<WeeklyRoutineEntity>>
+
+    @Query("SELECT * FROM programs WHERE isDeleted = 1 ORDER BY deletedAt DESC")
+    fun getDeletedPrograms(): Flow<List<ProgramEntity>>
+
+    // --- Favorites ---
+    @Query("UPDATE routines SET isFavorite = NOT isFavorite WHERE id = :id")
+    suspend fun toggleRoutineFavorite(id: String)
+
+    @Query("UPDATE weekly_routines SET isFavorite = NOT isFavorite WHERE id = :id")
+    suspend fun toggleWeeklyRoutineFavorite(id: String)
+
+    @Query("UPDATE programs SET isFavorite = NOT isFavorite WHERE id = :id")
+    suspend fun toggleProgramFavorite(id: String)
 }

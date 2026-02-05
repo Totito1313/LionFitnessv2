@@ -29,6 +29,7 @@ import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 @Composable
 fun RoutineDetailScreen(
     routineId: String,
+    isActive: Boolean = true,
     viewModel: RoutineDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -69,12 +70,14 @@ fun RoutineDetailScreen(
     }
 
 
-    // Configure TopBar
+    // Configure TopBar - Only when active (prevents race conditions during navigation transitions)
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
-        title = stringResource(R.string.routine_detail_title),
+        title = "Detalles",
+        subtitle = "Rutina Individual",
         onBackClick = { navigator.back() },
         onMenuClick = { }, // Activates the menu button
+        enabled = isActive,
         menuItems = listOf(
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
                 text = stringResource(R.string.common_delete),

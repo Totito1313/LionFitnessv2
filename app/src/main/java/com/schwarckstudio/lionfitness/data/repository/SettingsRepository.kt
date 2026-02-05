@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,6 +27,7 @@ interface SettingsRepository {
     val titleFont: Flow<String> // "Anton" or "Bebas Neue"
     val bodyFont: Flow<String> // "One UI Sans" or "Google Sans"
     val isFirstRun: Flow<Boolean>
+    val restTimerDuration: Flow<Int> // Default: 90 seconds
 
     suspend fun setLanguage(language: String)
     suspend fun setUnitSystem(unitSystem: String)
@@ -37,6 +39,7 @@ interface SettingsRepository {
     suspend fun setTitleFont(fontName: String)
     suspend fun setBodyFont(fontName: String)
     suspend fun setFirstRunCompleted()
+    suspend fun setRestTimerDuration(seconds: Int)
 }
 
 @Singleton
@@ -57,6 +60,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val TITLE_FONT = stringPreferencesKey("title_font")
         val BODY_FONT = stringPreferencesKey("body_font")
         val FIRST_RUN = booleanPreferencesKey("first_run")
+        val REST_TIMER_DURATION = intPreferencesKey("rest_timer_duration")
     }
 
     override val isFirstRun: Flow<Boolean> = dataStore.data.map { preferences ->
@@ -137,5 +141,13 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setFirstRunCompleted() {
         dataStore.edit { it[Keys.FIRST_RUN] = false }
+    }
+
+    override val restTimerDuration: Flow<Int> = dataStore.data.map { preferences ->
+        preferences[Keys.REST_TIMER_DURATION] ?: 90
+    }
+
+    override suspend fun setRestTimerDuration(seconds: Int) {
+        dataStore.edit { it[Keys.REST_TIMER_DURATION] = seconds }
     }
 }

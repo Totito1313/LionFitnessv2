@@ -66,6 +66,7 @@ fun ExercisesScreen(
     // Actually we should remove it to prevent misuse.
     // If I remove it, calls in NavHost (which I already updated) are fine.
     isSelectionMode: Boolean = false,
+    isActive: Boolean = true, // Flag to control TopBar updates during AnimatedContent transitions
     viewModel: ExercisesViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -87,7 +88,8 @@ fun ExercisesScreen(
             0 -> GlobalExercisesList(
                 viewModel = viewModel,
                 uiState = uiState,
-                isSelectionMode = isSelectionMode
+                isSelectionMode = isSelectionMode,
+                isActive = isActive
             )
             1 -> UserExercisesScreen(
                 uiState = uiState,
@@ -145,7 +147,8 @@ fun ExercisesScreen(
 private fun GlobalExercisesList(
     viewModel: ExercisesViewModel,
     uiState: ExercisesUiState,
-    isSelectionMode: Boolean
+    isSelectionMode: Boolean,
+    isActive: Boolean = true
 ) {
     val navigator = LocalNavigator.current
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -217,26 +220,29 @@ private fun GlobalExercisesList(
         navigator.back()
     }
 
-    LaunchedEffect(isSearchActive, showFilters, isSelectionMode, selectedIds) {
-        topBarState.update(
-            variant = TopBarVariant.Standard,
-            title = if (isSelectionMode) "$addLabel (${selectedIds.size})" else exercisesTitle,
-            isVisible = true,
-            // Custom Back Handler to Reset State
-            onBackClick = { 
-                viewModel.resetPersistence()
-                navigator.back() 
-            },
-            
-            // Search Logic
-            onSearchClick = if (!isSearchActive) { { viewModel.setSearchActive(true) } } else null,
-            
-            // Action Logic (Filter or Done)
-            rightIcon = if (isSelectionMode) com.schwarckstudio.lionfitness.R.drawable.ic_samsung_save else com.schwarckstudio.lionfitness.R.drawable.ic_samsung_filter,
-            rightIconVector = if (isSelectionMode) androidx.compose.material.icons.Icons.Default.Check else null,
-            onActionClick = if (isSelectionMode) onDoneClick else { { viewModel.setShowFilters(!showFilters) } },
-            onFilterClick = if (isSelectionMode) { { viewModel.setShowFilters(!showFilters) } } else null
-        )
+    // Only update TopBar when this screen is the active target (prevents race conditions during AnimatedContent transitions)
+    SideEffect {
+        if (isActive) {
+            topBarState.update(
+                variant = TopBarVariant.Standard,
+                title = if (isSelectionMode) "$addLabel (${selectedIds.size})" else exercisesTitle,
+                isVisible = true,
+                // Custom Back Handler to Reset State
+                onBackClick = { 
+                    viewModel.resetPersistence()
+                    navigator.back() 
+                },
+                
+                // Search Logic
+                onSearchClick = if (!isSearchActive) { { viewModel.setSearchActive(true) } } else null,
+                
+                // Action Logic (Filter or Done)
+                rightIcon = if (isSelectionMode) com.schwarckstudio.lionfitness.R.drawable.ic_samsung_save else com.schwarckstudio.lionfitness.R.drawable.ic_samsung_filter,
+                rightIconVector = if (isSelectionMode) androidx.compose.material.icons.Icons.Default.Check else null,
+                onActionClick = if (isSelectionMode) onDoneClick else { { viewModel.setShowFilters(!showFilters) } },
+                onFilterClick = if (isSelectionMode) { { viewModel.setShowFilters(!showFilters) } } else null
+            )
+        }
     }
 
     // LIST State Persistence

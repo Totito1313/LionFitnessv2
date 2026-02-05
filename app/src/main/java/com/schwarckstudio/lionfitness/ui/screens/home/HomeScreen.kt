@@ -256,19 +256,19 @@ private fun generateQuickRoutines(
 private fun generateHistory(): List<WorkoutHistoryData> {
     return listOf(
         WorkoutHistoryData(
-            id = "1", routineName = "Nombre de Rutina", date = "Fecha", dayOfWeek = "Lun",
-            durationMinutes = 60, exerciseCount = 5, setCount = 15, volumeKg = 1000, caloriesBurned = 320,
-            accentColor = Color(0xFF6366F1)
+            id = "1", routineName = "Nombre de Rutina", date = "Fecha",
+            durationMinutes = 60, activeMinutes = 45, exerciseCount = 5, volumeKg = "1.0k", caloriesBurned = 320,
+            accentColor = Color(0xFF6366F1), muscleGroups = listOf("Pecho", "Tríceps")
         ),
         WorkoutHistoryData(
-            id = "2", routineName = "Pierna", date = "Ayer", dayOfWeek = "Lun",
-            durationMinutes = 45, exerciseCount = 6, setCount = 18, volumeKg = 2000, caloriesBurned = 280,
-            accentColor = Color(0xFF22C9A6)
+            id = "2", routineName = "Pierna", date = "Ayer",
+            durationMinutes = 45, activeMinutes = 30, exerciseCount = 6, volumeKg = "2.0k", caloriesBurned = 280,
+            accentColor = Color(0xFF22C9A6), muscleGroups = listOf("Cuádriceps", "Femoral")
         ),
         WorkoutHistoryData(
-            id = "3", routineName = "Full Body", date = "Hace 2 días", dayOfWeek = "Dom",
-            durationMinutes = 70, exerciseCount = 8, setCount = 24, volumeKg = 3000, caloriesBurned = 450,
-            accentColor = Color(0xFFF59E0B)
+            id = "3", routineName = "Full Body", date = "Hace 2 días",
+            durationMinutes = 70, activeMinutes = 60, exerciseCount = 8, volumeKg = "3.0k", caloriesBurned = 450,
+            accentColor = Color(0xFFF59E0B), isPr = true, prCount = 3, muscleGroups = listOf("Todo el cuerpo")
         )
     )
 }

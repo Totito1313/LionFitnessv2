@@ -3,7 +3,9 @@ package com.schwarckstudio.lionfitness.domain.manager
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,7 +24,8 @@ import javax.inject.Singleton
 class ActiveWorkoutManager @Inject constructor(
     private val workoutRepository: com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository,
     private val exerciseRepository: com.schwarckstudio.lionfitness.data.repository.ExerciseRepository,
-    private val wearableManager: WearableManager
+    private val wearableManager: WearableManager,
+    private val settingsRepository: SettingsRepository
 ) {
 
     private val _state = MutableStateFlow(ActiveWorkoutState())
@@ -217,7 +220,10 @@ class ActiveWorkoutManager @Inject constructor(
                         
                         // Start rest timer if checking (not unchecking)
                         if (!oldSet.isCompleted) {
-                            startRestTimer(90) // TODO: Get rest time from settings or set
+                            scope.launch {
+                                val restTime = settingsRepository.restTimerDuration.first()
+                                startRestTimer(restTime)
+                            }
                         } else {
                             cancelRestTimer()
                         }

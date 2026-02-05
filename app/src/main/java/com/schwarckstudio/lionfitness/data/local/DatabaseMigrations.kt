@@ -194,6 +194,27 @@ object DatabaseMigrations {
                 }
             }
 
+    /** Migration from version 20 to 21: Add isFavorite, isDeleted, deletedAt columns for soft-delete and favorites */
+    val MIGRATION_20_21 =
+            object : Migration(20, 21) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    // RoutineEntity - Favorites & Soft-Delete
+                    db.execSQL("ALTER TABLE routines ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE routines ADD COLUMN isDeleted INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE routines ADD COLUMN deletedAt INTEGER DEFAULT NULL")
+                    
+                    // WeeklyRoutineEntity - Favorites & Soft-Delete
+                    db.execSQL("ALTER TABLE weekly_routines ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE weekly_routines ADD COLUMN isDeleted INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE weekly_routines ADD COLUMN deletedAt INTEGER DEFAULT NULL")
+                    
+                    // ProgramEntity - Favorites & Soft-Delete
+                    db.execSQL("ALTER TABLE programs ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE programs ADD COLUMN isDeleted INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE programs ADD COLUMN deletedAt INTEGER DEFAULT NULL")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -205,6 +226,7 @@ object DatabaseMigrations {
                     MIGRATION_16_17,
                     MIGRATION_17_18,
                     MIGRATION_18_19,
-                    MIGRATION_19_20
+                    MIGRATION_19_20,
+                    MIGRATION_20_21
             )
 }

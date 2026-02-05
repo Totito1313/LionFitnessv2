@@ -36,6 +36,13 @@ data class RoutineEntity(
     val activeDuration: Long,
     val userDuration: Long,
     val suggestedDuration: Long,
-    val iconKey: String? = null // Icon key for routine customization (e.g., "ICON_909")
+    val iconKey: String? = null, // Icon key for routine customization (e.g., "ICON_909")
+    // Favorites & Soft-Delete
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val isFavorite: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val isDeleted: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "NULL")
+    val deletedAt: Long? = null
     // val ghostData: String -> Removed (Use RoutineGhostDataEntity)
 )

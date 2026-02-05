@@ -49,8 +49,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -867,18 +869,21 @@ fun TitleContainer(title: String, subtitle: String? = null, scrollOffset: Float 
                 color = LionTheme.colors.TextPrimary
             )
         }
-        if (subtitle != null) {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
+        val truncatedSubtitle = subtitle?.let { if (it.length > 30) it.take(30) + "..." else it }
+        AnimatedVisibility(
+            visible = !truncatedSubtitle.isNullOrBlank(),
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            if (truncatedSubtitle != null) {
                 Text(
-                    text = subtitle,
+                    text = truncatedSubtitle,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
                     color = LionTheme.colors.TextSecondary,
-                    lineHeight = 14.sp
+                    lineHeight = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -1039,7 +1044,14 @@ fun StandardHeaderContainer(
                         Modifier.blur(30.dp)
                     }
                 )
-                .background(LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.8f else 1f))
+                .background(
+                    brush = Brush.verticalGradient(
+                        0.0f to LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.8f else 1f),
+                        0.65f to LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.8f else 1f),
+                        0.85f to LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.6f else 0.8f),
+                        1.5f to LionTheme.colors.Background.copy(alpha = 0f) 
+                    )
+                )
         )
 
         // Contenido del Header
@@ -1371,7 +1383,14 @@ fun ActiveTrainingHeader(
                     }
 
                 )
-                .background(LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.8f else 1f))
+                .background(
+                    brush = Brush.verticalGradient(
+                        0.0f to LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.8f else 1f),
+                        0.65f to LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.8f else 1f),
+                        0.85f to LionTheme.colors.Background.copy(alpha = if (hazeState != null) 0.6f else 0.8f),
+                        1.5f to LionTheme.colors.Background.copy(alpha = 0f) 
+                    )
+                )
         )
         
         Column(

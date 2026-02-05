@@ -272,9 +272,96 @@ path.cubicTo(controlX1, prevY, controlX2, y, x, y)
 ## 6. Structure & Workflow
 
 ### TopBar Architecture
-- **State Management**: Do **NOT** create headers inside screens. Use `LocalTopBarState.current`.
-- **Transitions**: When state.title changes add the animation.
-- **Background**: Always use the Glassmorphism/Haze container for the TopBar background.
+
+> [!IMPORTANT]
+> The TopBar state is managed globally via `LocalTopBarState.current`. Screens configure their TopBar using the `ConfigureTopBar` composable.
+
+#### Using ConfigureTopBar
+
+All screens that need a custom TopBar must use `ConfigureTopBar`:
+
+```kotlin
+com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
+    variant = TopBarVariant.Detail,  // or .Standard, .Home, .Training
+    title = "Detalles",
+    subtitle = "Optional subtitle",
+    onBackClick = { navigator.back() },
+    enabled = isActive  // CRITICAL for AnimatedContent transitions
+)
+```
+
+#### The `isActive` Pattern (Race Condition Prevention)
+
+> [!CAUTION]
+> During `AnimatedContent` transitions, both the entering AND exiting screens are in the composition tree simultaneously. Without the `isActive` flag, the exiting screen's `SideEffect` can overwrite the TopBar state.
+
+**For Detail Screens:**
+
+1. **Add `isActive` parameter** to the screen composable:
+```kotlin
+@Composable
+fun MyDetailScreen(
+    itemId: String,
+    isActive: Boolean = true,  // Add this parameter
+    viewModel: MyViewModel = hiltViewModel()
+) {
+    // ...
+    ConfigureTopBar(
+        variant = TopBarVariant.Detail,
+        title = "Detalles",
+        subtitle = item?.name,
+        onBackClick = { navigator.back() },
+        enabled = isActive  // Pass the flag here
+    )
+}
+```
+
+2. **Pass `isActive` from NavHost:**
+```kotlin
+// In LionFitnessNavHost.kt, inside AnimatedContent { target -> ... }
+is Screen.MyDetail -> MyDetailScreen(
+    itemId = target.itemId,
+    isActive = (target == currentScreen)  // Only true for the target screen
+)
+```
+
+**For List Screens with SideEffect:**
+
+If a screen updates the TopBar via `SideEffect` (like `ExercisesScreen`), wrap the update:
+
+```kotlin
+SideEffect {
+    if (isActive) {
+        topBarState.update(
+            variant = TopBarVariant.Standard,
+            title = "Mi Pantalla",
+            // ... other params
+        )
+    }
+}
+```
+
+#### TopBar Variants
+
+| Variant | Usage | Features |
+|---------|-------|----------|
+| `Home` | Main home screen | User greeting, profile picture |
+| `Standard` | List screens | Title, search, filter buttons |
+| `Detail` | Detail screens | Back button, title, subtitle |
+| `Training` | Active workout | Timer, heart rate display |
+
+### Screen Creation Checklist
+
+When creating a new screen:
+
+- [ ] Add `isActive: Boolean = true` parameter if screen uses `ConfigureTopBar`
+- [ ] Pass `enabled = isActive` to `ConfigureTopBar`
+- [ ] Update `LionFitnessNavHost.kt` to pass `isActive = (target == currentScreen)`
+- [ ] Use `LocalNavigator.current` for navigation (not navController)
+- [ ] Apply `LionTheme.colors` for all colors
+- [ ] Use `SamsungIcons` for icons
+- [ ] Apply `bounceClick` modifier to clickable elements
+- [ ] Apply `advancedShadow` to floating elements
 
 ### Figma Implementation Strategy
 1.  **Analyze**: Check layers and auto-layout.

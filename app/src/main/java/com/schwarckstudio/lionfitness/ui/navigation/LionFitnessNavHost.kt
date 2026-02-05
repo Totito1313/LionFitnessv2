@@ -275,43 +275,34 @@ fun LionFitnessNavHost(
                 isVisible = true,
                 onBackClick = { navigator.back() }
             )
+            is Screen.TrashBin -> topBarState.update(
+                variant = TopBarVariant.Detail,
+                title = "Papelera",
+                isVisible = true,
+                onBackClick = { navigator.back() }
+            )
             // Onboarding - Hide TopBar
             is Screen.GetStarted, is Screen.Login -> topBarState.hide()
             
             // Active Training - Hide Global TopBar
             is Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> topBarState.hide()
             
-            else -> {
-                // Default handling for other screens if needed
-                // E.g. Detail screens usually show Back button + Title
-                     // Note: RoutineDetail, WeeklyRoutineDetail, and ProgramDetail now manage their own TopBar via ConfigureTopBar
-                     if (currentScreen is Screen.ExerciseDetail) {
-                     topBarState.update(
-                         variant = TopBarVariant.Detail,
-                         title = "Detalles", // Simplified title
-                         isVisible = true,
-                         onBackClick = { navigator.back() }
-                     )
-                 } else if (currentScreen is Screen.CreateCustomExercise) {
-                    topBarState.update(
-                        variant = TopBarVariant.Detail,
-                        title = "Detalles", // Simplified title
-                        isVisible = true,
-                        onBackClick = { navigator.back() }
-                    )
-                 } else if (currentScreen is Screen.WorkoutDetail) {
-                    // TopBar managed internally by screen, or we can set hidden here
-                     topBarState.update(
-                         variant = TopBarVariant.Detail,
-                         title = "Detalle de Entrenamiento",
-                         isVisible = true,
-                         onBackClick = { navigator.back() }
-                     ) 
-                 }
-                 else {
-                     // Keep previous state or hide
-                 }
-            }
+                else -> {
+                    // Default handling for other screens if needed
+                    // E.g. Detail screens usually show Back button + Title
+                    // Note: RoutineDetail, WeeklyRoutineDetail, ProgramDetail, ExerciseDetail, and WorkoutDetail now manage their own TopBar via ConfigureTopBar
+                    if (currentScreen is Screen.CreateCustomExercise) {
+                        topBarState.update(
+                            variant = TopBarVariant.Detail,
+                            title = "Detalles", // Simplified title
+                            isVisible = true,
+                            onBackClick = { navigator.back() }
+                        )
+                    }
+                    else {
+                        // Keep previous state or hide
+                    }
+                }
         }
     }
 
@@ -462,6 +453,7 @@ fun LionFitnessNavHost(
                                 onNavigateToGetStarted = { navigator.navigate(Screen.GetStarted) },
                                 onNavigateToLicense = { navigator.navigate(Screen.License) },
                                 onNavigateToProfile = { navigator.navigate(Screen.Profile) },
+                                onNavigateToTrashBin = { navigator.navigate(Screen.TrashBin) },
                                 onLoggedOut = {
                                     // Fix: Add Login FIRST, then clear the rest to avoid empty stack crash
                                     navigator.navigate(Screen.Login)
@@ -471,6 +463,7 @@ fun LionFitnessNavHost(
                                 }
                             )
                             is Screen.License -> com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen()
+                            is Screen.TrashBin -> com.schwarckstudio.lionfitness.ui.screens.settings.TrashBinScreen()
                             is Screen.CreateRoutine -> CreateRoutineScreen(
                                 routineId = target.routineId,
                                 isEditMode = target.isEditMode,
@@ -485,22 +478,23 @@ fun LionFitnessNavHost(
                                 isEditMode = target.isEditMode,
                                 onBack = { navigator.back() }
                             )
-                            Screen.Exercises -> ExercisesScreen()
-                            is Screen.ExerciseDetail -> ExerciseDetailScreen(exerciseId = target.exerciseId)
+                            Screen.Exercises -> ExercisesScreen(isActive = (target == currentScreen))
+                            is Screen.ExerciseDetail -> ExerciseDetailScreen(exerciseId = target.exerciseId, isActive = (target == currentScreen))
                             Screen.CreateCustomExercise -> CreateCustomExerciseScreen()
-                            Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true)
+                            Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true, isActive = (target == currentScreen))
                             Screen.CreateAIRoutine -> CreateAIRoutineScreen()
                             Screen.ActiveTraining -> ActiveTrainingScreen(
                                 onNavigateBack = { navigator.back() },
                                 onNavigateToSummary = { id -> navigator.replace(Screen.WorkoutSummary(id)) }
                             )
-                            is Screen.RoutineDetail -> RoutineDetailScreen(routineId = target.routineId)
-                            is Screen.WeeklyRoutineDetail -> WeeklyRoutineDetailScreen(weeklyRoutineId = target.weeklyRoutineId)
-                            is Screen.ProgramDetail -> ProgramDetailScreen(programId = target.programId)
+                            is Screen.RoutineDetail -> RoutineDetailScreen(routineId = target.routineId, isActive = (target == currentScreen))
+                            is Screen.WeeklyRoutineDetail -> WeeklyRoutineDetailScreen(weeklyRoutineId = target.weeklyRoutineId, isActive = (target == currentScreen))
+                            is Screen.ProgramDetail -> ProgramDetailScreen(programId = target.programId, isActive = (target == currentScreen))
                             is Screen.WorkoutDetail -> com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutDetailsScreen(
                                 sessionId = target.workoutId,
                                 onNavigateBack = { navigator.back() },
-                                hazeState = hazeState
+                                hazeState = hazeState,
+                                isActive = (target == currentScreen)
                             )
                             is Screen.ActiveWorkout -> ActiveTrainingScreen(
                                 routineId = target.routineId,

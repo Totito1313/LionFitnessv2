@@ -82,9 +82,12 @@ class WorkoutsViewModel @Inject constructor(
         val exerciseNameMap = exercises.associate { 
             it.id to it.name 
         }
+        val exerciseMuscleMap = exercises.associate {
+            it.id to it.bodyPart
+        }
         
         val mappedWorkouts = sessionsWithSets.map { sessionWithSets -> 
-            mapSessionToHistoryData(sessionWithSets, routineIconMap, exerciseNameMap) 
+            mapSessionToHistoryData(sessionWithSets, routineIconMap, exerciseNameMap, exerciseMuscleMap) 
         }
         
         WorkoutsUiState(
@@ -221,13 +224,14 @@ class WorkoutsViewModel @Inject constructor(
     private fun mapSessionToHistoryData(
         sessionWithSets: com.schwarckstudio.lionfitness.data.local.relation.WorkoutSessionWithSets,
         routineIconMap: Map<String, String?>,
-        exerciseNameMap: Map<String, String>
+        exerciseNameMap: Map<String, String>,
+        exerciseMuscleMap: Map<String, String>
     ): WorkoutHistoryDataWithTimestamp {
         val session = sessionWithSets.session
         val sets = sessionWithSets.sets
         
         val dateFormat = SimpleDateFormat("d 'de' MMMM, yyyy", Locale("es", "ES"))
-        val dayFormat = SimpleDateFormat("EEE", Locale("es", "ES"))
+        // dayOfWeek removed from data class
         
         val date = Date(session.startTime)
         val colorIndex = session.name.hashCode().mod(accentColors.size).let { 
@@ -239,7 +243,7 @@ class WorkoutsViewModel @Inject constructor(
         // 1. Calculate Records
         val recordsCount = sets.count { it.isPersonalRecord }
         
-        // 2. Map Exercises
+        // 2. Map Exercises & Muscle Groups
         // Group by exerciseId
         val setsByExercise = sets.groupBy { it.exerciseId }
         val exercisesList = setsByExercise.map { (exerciseId, exerciseSets) ->
@@ -251,11 +255,13 @@ class WorkoutsViewModel @Inject constructor(
                 maxWeight = exerciseSets.maxOfOrNull { it.weight }
             )
         }
+
+        // Get unique muscle groups from exercises in this workout
+        val muscleGroups = sets.mapNotNull { set -> 
+            exerciseMuscleMap[set.exerciseId] 
+        }.distinct().take(3) // Limit to 3 tags for UI
         
         // 3. Performance Graph Data
-        // Calculate volume per exercise as data points
-        // Preserving order of appearance in the workout is usually best
-        // We need to order the groups by the min(completedAt) of their sets to keep chronological order
         val sortedExercises = setsByExercise.entries.sortedBy { entry ->
             entry.value.minOfOrNull { it.completedAt } ?: 0L
         }
@@ -264,21 +270,29 @@ class WorkoutsViewModel @Inject constructor(
             sets.sumOf { it.weight * it.reps }.toFloat()
         }
 
+        val volumeVal = session.totalVolumeKg.toInt()
+        val volumeString = if (volumeVal >= 1000) {
+           String.format(Locale.US, "%.1fk", volumeVal / 1000f)
+        } else {
+           "$volumeVal"
+        }
+
         return WorkoutHistoryDataWithTimestamp(
             data = WorkoutHistoryData(
                 id = session.id,
                 routineName = session.name,
                 date = dateFormat.format(date),
-                dayOfWeek = dayFormat.format(date).replaceFirstChar { it.uppercase() },
                 durationMinutes = (session.durationSeconds / 60).toInt(),
+                activeMinutes = (session.durationSeconds / 60).toInt(), // Placeholder using total duration
                 exerciseCount = exercisesList.size,
-                setCount = sets.size,
-                volumeKg = session.totalVolumeKg.toInt(),
+                volumeKg = volumeString,
                 caloriesBurned = session.totalCalories,
                 accentColor = accentColors[colorIndex],
                 iconKey = iconKey,
+                muscleGroups = muscleGroups,
+                isPr = recordsCount > 0,
+                prCount = recordsCount,
                 exercises = exercisesList,
-                recordsAchieved = recordsCount,
                 performanceGraphData = graphData
             ),
             timestamp = session.startTime

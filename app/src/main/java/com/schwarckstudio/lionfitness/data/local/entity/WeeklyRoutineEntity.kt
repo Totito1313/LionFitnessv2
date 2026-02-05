@@ -46,6 +46,13 @@ data class WeeklyRoutineEntity(
     @androidx.room.ColumnInfo(defaultValue = "0")
     val daysPerWeek: Int = 0,
     @androidx.room.ColumnInfo(defaultValue = "NULL")
-    val iconKey: String? = null
+    val iconKey: String? = null,
+    // Favorites & Soft-Delete
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val isFavorite: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val isDeleted: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "NULL")
+    val deletedAt: Long? = null
     // val ghostData: String -> Removed (Use WeeklyRoutineGhostDataEntity)
 )

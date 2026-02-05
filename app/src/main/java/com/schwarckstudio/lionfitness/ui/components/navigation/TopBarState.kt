@@ -107,31 +107,35 @@ fun ConfigureTopBar(
     onFilterClick: (() -> Unit)? = null,
     onMenuClick: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
-    isVisible: Boolean = true
+    isVisible: Boolean = true,
+    enabled: Boolean = true // Controls whether updates are applied (prevents race conditions during AnimatedContent transitions)
 ) {
     val topBarState = LocalTopBarState.current
     
-    // Use DisposableEffect for immediate execution on composition
-    DisposableEffect(variant, title, subtitle, isVisible, menuItems, rightIcon, rightIconVector, onActionClick, onMenuClick) {
-        topBarState.update(
-            variant = variant,
-            title = title,
-            subtitle = subtitle,
-            showUserSubtitle = showUserSubtitle,
-            userName = userName,
-            duration = duration,
-            heartRate = heartRate,
-            onBackClick = onBackClick, 
-            onMenuClick = onMenuClick,
-            onActionClick = onActionClick,
-            onSearchClick = onSearchClick,
-            onFilterClick = onFilterClick,
-            isVisible = isVisible,
-            menuItems = menuItems,
-            rightIcon = rightIcon,
-            rightIconVector = rightIconVector,
-            profilePicture = profilePicture
-        )
-        onDispose { }
+    // Use SideEffect for synchronous execution after every successful recomposition
+    // This prevents race conditions during rapid navigation as all screens
+    // update the TopBar in the same composition phase
+    SideEffect {
+        if (enabled) {
+            topBarState.update(
+                variant = variant,
+                title = title,
+                subtitle = subtitle,
+                showUserSubtitle = showUserSubtitle,
+                userName = userName,
+                duration = duration,
+                heartRate = heartRate,
+                onBackClick = onBackClick, 
+                onMenuClick = onMenuClick,
+                onActionClick = onActionClick,
+                onSearchClick = onSearchClick,
+                onFilterClick = onFilterClick,
+                isVisible = isVisible,
+                menuItems = menuItems,
+                rightIcon = rightIcon,
+                rightIconVector = rightIconVector,
+                profilePicture = profilePicture
+            )
+        }
     }
 }

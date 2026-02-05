@@ -147,4 +147,18 @@ class RoutineDetailViewModel @Inject constructor(
             }
         }
     }
+
+    fun softDeleteRoutine(routineId: String, onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            routinesRepository.softDeleteRoutine(routineId)
+            onDeleted()
+        }
+    }
+
+    fun toggleFavorite(routineId: String) {
+        viewModelScope.launch {
+            routinesRepository.toggleRoutineFavorite(routineId)
+            loadRoutine(routineId) // Refresh UI
+        }
+    }
 }

@@ -191,4 +191,18 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
             }
         }
     }
+
+    fun softDeleteWeeklyRoutine(weeklyRoutineId: String, onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            routinesRepository.softDeleteWeeklyRoutine(weeklyRoutineId)
+            onDeleted()
+        }
+    }
+
+    fun toggleFavorite(weeklyRoutineId: String) {
+        viewModelScope.launch {
+            routinesRepository.toggleWeeklyRoutineFavorite(weeklyRoutineId)
+            loadWeeklyRoutine(weeklyRoutineId) // Refresh UI
+        }
+    }
 }

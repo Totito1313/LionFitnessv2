@@ -355,15 +355,15 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
     }
 
     fun onDeleteWeeklyRoutine(id: String) {
-        viewModelScope.launch { routinesRepository.deleteWeeklyRoutine(id) }
+        viewModelScope.launch { routinesRepository.softDeleteWeeklyRoutine(id) }
     }
 
     fun onDeleteRoutine(id: String) {
-        viewModelScope.launch { routinesRepository.deleteRoutine(id) }
+        viewModelScope.launch { routinesRepository.softDeleteRoutine(id) }
     }
 
     fun onDeleteProgram(id: String) {
-        viewModelScope.launch { routinesRepository.deleteProgram(id) }
+        viewModelScope.launch { routinesRepository.softDeleteProgram(id) }
     }
     fun onScanResult(url: String) {
         // Expected format: lionfitness://share/<uuid>

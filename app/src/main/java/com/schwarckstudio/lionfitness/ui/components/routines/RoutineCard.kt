@@ -329,8 +329,7 @@ fun RoutineCard(
                                 modifier = Modifier.size(14.dp)
                         )
                         Text(
-                                text =
-                                        "${routine.exercisesCount} ${stringResource(R.string.nav_exercises_short)}...",
+                                text = "${routine.exercisesCount} Ejer...",
                                 style = LionTypography.labelMedium.copy(fontSize = 12.sp),
                                 color = LionTheme.colors.TextSecondary,
                                 maxLines = 1,

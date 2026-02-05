@@ -121,32 +121,35 @@ fun CreateRoutineScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(LionTheme.spacing.md)
             ) {
                 // Icon Button
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .size(56.dp) // Standard component height
+                        .clip(RoundedCornerShape(LionTheme.radius.lg))
                         .background(LionTheme.colors.CardBackground)
-                        .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(16.dp))
+                        .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(LionTheme.radius.lg))
                         .clickable { showIconPicker = true },
                     contentAlignment = Alignment.Center
                 ) {
                     val iconResId = selectedIconKey?.let { LionIcons.getDrawableResId(it) }
+                    // Using standard icon size 32.dp (IconSize.lg)
+                    val iconModifier = Modifier.size(32.dp)
+
                     if (iconResId != null) {
                         Icon(
                             painter = androidx.compose.ui.res.painterResource(id = iconResId),
                             contentDescription = "Seleccionar icono",
                             tint = LionTheme.colors.AccentUser,
-                            modifier = Modifier.size(32.dp)
+                            modifier = iconModifier
                         )
                     } else {
                         Icon(
                             imageVector = SamsungIcons.Workout,
                             contentDescription = "Seleccionar icono",
                             tint = LionTheme.colors.AccentUser,
-                            modifier = Modifier.size(32.dp)
+                            modifier = iconModifier
                         )
                     }
                 }

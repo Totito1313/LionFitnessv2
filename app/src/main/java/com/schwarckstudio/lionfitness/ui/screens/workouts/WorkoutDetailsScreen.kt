@@ -45,6 +45,7 @@ fun WorkoutDetailsScreen(
     sessionId: String,
     onNavigateBack: () -> Unit,
     hazeState: HazeState? = null,
+    isActive: Boolean = true,
     viewModel: WorkoutsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -61,6 +62,15 @@ fun WorkoutDetailsScreen(
             workoutData = found
         }
     }
+
+    // Configure TopBar - Only when active (prevents race conditions during navigation transitions)
+    com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
+        variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
+        title = "Detalles",
+        subtitle = workoutData?.let { "Entrenamiento: ${it.date}" },
+        onBackClick = { onNavigateBack() },
+        enabled = isActive
+    )
 
     Box(
         modifier = Modifier
@@ -151,13 +161,13 @@ fun WorkoutDetailsHeader(workout: WorkoutHistoryData, hazeState: HazeState?) {
             )
             StatItem(
                 icon = SamsungIcons.EnergyScore,
-                value = "${workout.volumeKg} kg",
+                value = workout.volumeKg,
                 label = "Volumen",
                 tint = LionTheme.colors.AccentPurple
             )
             StatItem(
                 icon = SamsungIcons.Star,
-                value = "${workout.recordsAchieved}",
+                value = "${workout.prCount}",
                 label = "Récords",
                 tint = LionTheme.colors.AccentUser
             )

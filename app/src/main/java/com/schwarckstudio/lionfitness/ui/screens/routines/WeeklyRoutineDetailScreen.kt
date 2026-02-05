@@ -33,6 +33,7 @@ import java.util.Calendar
 @Composable
 fun WeeklyRoutineDetailScreen(
     weeklyRoutineId: String,
+    isActive: Boolean = true,
     viewModel: WeeklyRoutineDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -55,12 +56,14 @@ fun WeeklyRoutineDetailScreen(
         }
     }
 
-    // Configure TopBar
+    // Configure TopBar - Only when active (prevents race conditions during navigation transitions)
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
-        title = stringResource(R.string.weekly_routine_detail_title),
+        title = "Detalles",
+        subtitle = "Rutina Semanal",
         onBackClick = { navigator.back() },
         onMenuClick = { },
+        enabled = isActive,
         menuItems = listOf(
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
                 text = stringResource(R.string.common_delete),

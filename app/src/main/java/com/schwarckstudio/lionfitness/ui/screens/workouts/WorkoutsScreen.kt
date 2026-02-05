@@ -249,14 +249,15 @@ private fun WorkoutsScreenPreviewContent() {
             id = "1",
             routineName = "Push Day",
             date = "4 de Enero, 2026",
-            dayOfWeek = "Sáb",
             durationMinutes = 58,
+            activeMinutes = 45,
             exerciseCount = 6,
-            setCount = 24,
-            volumeKg = 4500,
+            volumeKg = "4.5k",
             caloriesBurned = 320,
             accentColor = Color(0xFF6366F1),
-            recordsAchieved = 2,
+            isPr = true,
+            prCount = 2,
+            muscleGroups = listOf("Pecho", "Hombro", "Tríceps"),
             exercises = listOf(
                 WorkoutExerciseSummary("1", "Press Banca", 4, 32, 80.0),
                 WorkoutExerciseSummary("2", "Press Inclinado", 3, 24, 60.0)
@@ -266,13 +267,13 @@ private fun WorkoutsScreenPreviewContent() {
             id = "2",
             routineName = "Pull Day",
             date = "3 de Enero, 2026",
-            dayOfWeek = "Vie",
             durationMinutes = 52,
+            activeMinutes = 40,
             exerciseCount = 6,
-            setCount = 22,
-            volumeKg = 3800,
+            volumeKg = "3.8k",
             caloriesBurned = 290,
-            accentColor = Color(0xFFEC4899)
+            accentColor = Color(0xFFEC4899),
+            muscleGroups = listOf("Espalda", "Bíceps")
         )
     )
     

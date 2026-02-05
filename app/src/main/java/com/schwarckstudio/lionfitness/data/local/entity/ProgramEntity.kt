@@ -33,6 +33,13 @@ data class ProgramEntity(
     val setVolume: Int,
     val weeklyCalories: Map<String, Int>,
     val programBpm: Map<String, Int>,
-    val iconKey: String? = null // Icon key for program customization (e.g., "ICON_909")
+    val iconKey: String? = null, // Icon key for program customization (e.g., "ICON_909")
+    // Favorites & Soft-Delete
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val isFavorite: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val isDeleted: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "NULL")
+    val deletedAt: Long? = null
     // val ghostData: String -> Removed (Use ProgramGhostDataEntity)
 )

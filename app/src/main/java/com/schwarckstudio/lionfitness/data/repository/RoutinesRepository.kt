@@ -74,4 +74,23 @@ interface RoutinesRepository {
     suspend fun getActiveWeeklyRoutineExecution(weeklyRoutineId: String): com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity?
     suspend fun getActiveProgramExecution(programId: String): com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity?
     fun getCompletionsForExecution(executionId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity>>
+
+    // Soft-Delete
+    suspend fun softDeleteRoutine(id: String)
+    suspend fun softDeleteWeeklyRoutine(id: String)
+    suspend fun softDeleteProgram(id: String)
+    suspend fun restoreRoutine(id: String)
+    suspend fun restoreWeeklyRoutine(id: String)
+    suspend fun restoreProgram(id: String)
+    suspend fun permanentlyDeleteRoutine(id: String)
+    suspend fun permanentlyDeleteWeeklyRoutine(id: String)
+    suspend fun permanentlyDeleteProgram(id: String)
+    fun getDeletedRoutines(): Flow<List<RoutineEntity>>
+    fun getDeletedWeeklyRoutines(): Flow<List<WeeklyRoutineEntity>>
+    fun getDeletedPrograms(): Flow<List<ProgramEntity>>
+
+    // Favorites
+    suspend fun toggleRoutineFavorite(id: String)
+    suspend fun toggleWeeklyRoutineFavorite(id: String)
+    suspend fun toggleProgramFavorite(id: String)
 }

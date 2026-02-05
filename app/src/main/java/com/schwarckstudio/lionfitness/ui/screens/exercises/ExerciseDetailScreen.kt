@@ -33,6 +33,7 @@ import com.schwarckstudio.lionfitness.R
 fun ExerciseDetailScreen(
     navController: Nothing? = null,
     exerciseId: String,
+    isActive: Boolean = true, // Flag to control TopBar updates during AnimatedContent transitions
     viewModel: ExerciseDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -44,6 +45,15 @@ fun ExerciseDetailScreen(
     
     // Tab State
     var selectedTab by remember { mutableIntStateOf(0) }
+
+    // Configure TopBar - Only when this screen is the active target (enabled = isActive prevents race conditions)
+    com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
+        variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
+        title = "Detalles",
+        subtitle = exercise?.name,
+        onBackClick = { navigator.back() },
+        enabled = isActive
+    )
 
     Scaffold(
         containerColor = LionTheme.colors.Background,

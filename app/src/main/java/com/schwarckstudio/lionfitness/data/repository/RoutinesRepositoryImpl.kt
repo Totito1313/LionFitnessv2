@@ -260,4 +260,66 @@ class RoutinesRepositoryImpl @Inject constructor(
     override fun getCompletionsForExecution(executionId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity>> {
         return routineDao.getCompletionsForExecution(executionId)
     }
+
+    // --- Soft-Delete ---
+    override suspend fun softDeleteRoutine(id: String) {
+        routineDao.softDeleteRoutine(id)
+    }
+
+    override suspend fun softDeleteWeeklyRoutine(id: String) {
+        routineDao.softDeleteWeeklyRoutine(id)
+    }
+
+    override suspend fun softDeleteProgram(id: String) {
+        routineDao.softDeleteProgram(id)
+    }
+
+    override suspend fun restoreRoutine(id: String) {
+        routineDao.restoreRoutine(id)
+    }
+
+    override suspend fun restoreWeeklyRoutine(id: String) {
+        routineDao.restoreWeeklyRoutine(id)
+    }
+
+    override suspend fun restoreProgram(id: String) {
+        routineDao.restoreProgram(id)
+    }
+
+    override suspend fun permanentlyDeleteRoutine(id: String) {
+        deleteRoutine(id) // Reuse existing hard delete
+    }
+
+    override suspend fun permanentlyDeleteWeeklyRoutine(id: String) {
+        deleteWeeklyRoutine(id) // Reuse existing hard delete
+    }
+
+    override suspend fun permanentlyDeleteProgram(id: String) {
+        deleteProgram(id) // Reuse existing hard delete
+    }
+
+    override fun getDeletedRoutines(): Flow<List<RoutineEntity>> {
+        return routineDao.getDeletedRoutines()
+    }
+
+    override fun getDeletedWeeklyRoutines(): Flow<List<WeeklyRoutineEntity>> {
+        return routineDao.getDeletedWeeklyRoutines()
+    }
+
+    override fun getDeletedPrograms(): Flow<List<ProgramEntity>> {
+        return routineDao.getDeletedPrograms()
+    }
+
+    // --- Favorites ---
+    override suspend fun toggleRoutineFavorite(id: String) {
+        routineDao.toggleRoutineFavorite(id)
+    }
+
+    override suspend fun toggleWeeklyRoutineFavorite(id: String) {
+        routineDao.toggleWeeklyRoutineFavorite(id)
+    }
+
+    override suspend fun toggleProgramFavorite(id: String) {
+        routineDao.toggleProgramFavorite(id)
+    }
 }

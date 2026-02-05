@@ -189,4 +189,25 @@ class ProgramDetailViewModel @Inject constructor(
             }
         }
     }
+
+    fun activateProgram(programId: String) {
+        viewModelScope.launch {
+            routinesRepository.activateProgram(programId)
+            loadProgram(programId) // Refresh UI
+        }
+    }
+
+    fun softDeleteProgram(programId: String, onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            routinesRepository.softDeleteProgram(programId)
+            onDeleted()
+        }
+    }
+
+    fun toggleFavorite(programId: String) {
+        viewModelScope.launch {
+            routinesRepository.toggleProgramFavorite(programId)
+            loadProgram(programId) // Refresh UI
+        }
+    }
 }

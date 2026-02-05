@@ -28,9 +28,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 
 // --- COLORES DEL DISEÑO REACT ---
 private val GradientStart = Color(0xFF66A1F3) // #66a1f3
@@ -314,5 +316,18 @@ fun rememberCloseIcon(): ImageVector {
                 close()
             }
         }.build()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TrainingActivePillPreview() {
+    LionFitnessTheme {
+        TrainingActivePill(
+            duration = "12:30",
+            heartRate = "145",
+            onClick = {},
+            onDismiss = {}
+        )
     }
 }

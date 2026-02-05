@@ -35,6 +35,7 @@ import dev.chrisbanes.haze.HazeStyle
 @Composable
 fun ProgramDetailScreen(
     programId: String,
+    isActive: Boolean = true,
     viewModel: ProgramDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -57,12 +58,14 @@ fun ProgramDetailScreen(
         }
     }
 
-    // Configure TopBar
+    // Configure TopBar - Only when active (prevents race conditions during navigation transitions)
     com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
         variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Detail,
-        title = stringResource(R.string.program_detail_title),
+        title = "Detalles",
+        subtitle = "Programa",
         onBackClick = { navigator.back() },
         onMenuClick = { },
+        enabled = isActive,
         menuItems = listOf(
             com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem(
                 text = stringResource(R.string.common_delete),
@@ -394,7 +397,19 @@ fun ProgramDetailScreen(
                             StartWorkoutButton(
                                 text = stringResource(R.string.program_continue_button),
                                 onClick = { 
-                                    // TODO: Navigate to current week/phase
+                                    // Navigate to current week's weekly routine
+                                    // Get current week from active execution or default to 1
+                                    val activeExecution = uiState.executions.find { it.status == com.schwarckstudio.lionfitness.data.model.ExecutionStatus.ACTIVE }
+                                    val currentWeekNum = activeExecution?.currentWeek ?: 1
+                                    val phaseIndex = if (uiState.phases.isNotEmpty() && uiState.totalWeeks > 0) {
+                                        val weeksPerPhase = (uiState.totalWeeks / uiState.phases.size.coerceAtLeast(1))
+                                        ((currentWeekNum - 1) / weeksPerPhase.coerceAtLeast(1)).coerceIn(0, uiState.phases.size - 1)
+                                    } else 0
+                                    val currentPhase = uiState.phases.getOrNull(phaseIndex)
+                                    val currentRoutine = currentPhase?.weeklyRoutines?.firstOrNull()
+                                    currentRoutine?.let {
+                                        navigator.navigate(Screen.WeeklyRoutineDetail(it.id))
+                                    }
                                 },
                                 modifier = Modifier.shadow(16.dp, RoundedCornerShape(28.dp))
                             )
@@ -402,7 +417,7 @@ fun ProgramDetailScreen(
                             StartWorkoutButton(
                                 text = stringResource(R.string.program_start_button),
                                 onClick = { 
-                                    // TODO: Activate program
+                                    viewModel.activateProgram(programId)
                                 },
                                 modifier = Modifier.shadow(16.dp, RoundedCornerShape(28.dp))
                             )

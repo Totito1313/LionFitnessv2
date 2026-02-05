@@ -100,7 +100,6 @@ fun LionFitnessTheme(
         LocalIconSize provides IconSize,
         LocalComponentSize provides ComponentSize,
         LocalTitleFontFamily provides titleFontFamily,
-        LocalTitleFontFamily provides titleFontFamily,
         LocalBodyFontFamily provides bodyFontFamily,
         LocalBlurEnabled provides isBlurEnabled
     ) {

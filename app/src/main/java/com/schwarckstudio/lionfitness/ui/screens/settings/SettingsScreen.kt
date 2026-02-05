@@ -39,6 +39,7 @@ fun SettingsScreen(
     onNavigateToGetStarted: () -> Unit,
     onNavigateToLicense: () -> Unit,
     onNavigateToProfile: () -> Unit,
+    onNavigateToTrashBin: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -262,6 +263,18 @@ fun SettingsScreen(
                             onLoggedOut() 
                         }
                     }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.sectionGap))
+
+            // Data & Storage
+            SettingsSection(title = "Datos y Almacenamiento") {
+                // Trash Bin
+                SettingsActionItem(
+                    icon = null,
+                    title = "Papelera",
+                    onClick = onNavigateToTrashBin
                 )
             }
         }
