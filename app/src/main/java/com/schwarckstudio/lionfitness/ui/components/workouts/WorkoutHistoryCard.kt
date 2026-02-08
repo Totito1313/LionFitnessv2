@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -135,7 +136,7 @@ fun WorkoutHistoryCard(
                     WorkoutIcon(
                         iconKey = workout.iconKey,
                         accentColor = workout.accentColor,
-                        size = 48
+                        iconSize = 48
                     )
 
                     // Info
@@ -413,7 +414,7 @@ fun WorkoutHistoryCard(
                     WorkoutIcon(
                         iconKey = workout.iconKey,
                         accentColor = workout.accentColor,
-                        size = 32
+                        iconSize = 32
                     )
 
                     Column(modifier = Modifier.weight(1f)) {
@@ -647,8 +648,31 @@ private fun StatsBubble(
 private fun WorkoutIcon(
     iconKey: String?,
     accentColor: Color,
-    size: Int
+    iconSize: Int,
+    svgPath: String? = null // Add support for SVG Path
 ) {
+    // Priority: 1. SVG Path, 2. Drawable Resource (via key), 3. Fallback
+
+    if (svgPath != null) {
+        androidx.compose.foundation.Canvas(modifier = Modifier.size(iconSize.dp)) {
+            val canvasWidth = this.size.width
+            val canvasHeight = this.size.height
+            
+            // Standard viewport is 24x24 for these paths usually? Or maybe we should just scale to fit.
+            // Assuming 24x24 viewbox.
+            val scaleX = canvasWidth / 24f
+            val scaleY = canvasHeight / 24f
+            
+            withTransform({
+                scale(scaleX, scaleY, pivot = androidx.compose.ui.geometry.Offset.Zero)
+            }) {
+                val path = androidx.compose.ui.graphics.vector.PathParser().parsePathString(svgPath).toPath()
+                drawPath(path = path, color = accentColor)
+            }
+        }
+        return
+    }
+
     val iconResId = iconKey?.let { LionIcons.getDrawableResId(it) }
 
     if (iconResId != null) {
@@ -656,15 +680,33 @@ private fun WorkoutIcon(
             painter = painterResource(id = iconResId),
             contentDescription = null,
             colorFilter = ColorFilter.tint(LionTheme.colors.AccentUser),
-            modifier = Modifier.size(size.dp)
+            modifier = Modifier.size(iconSize.dp)
         )
     } else {
-        Icon(
-            imageVector = SamsungIcons.Workout,
-            contentDescription = null,
-            tint = LionTheme.colors.AccentUser,
-            modifier = Modifier.size(size.dp)
-        )
+        // Fallback or if key is actually an SVG path (legacy/mistake handling)
+        if (iconKey != null && iconKey.startsWith("M")) {
+             androidx.compose.foundation.Canvas(modifier = Modifier.size(iconSize.dp)) {
+                 val canvasWidth = this.size.width
+                 val canvasHeight = this.size.height
+                 
+                 val scaleX = canvasWidth / 24f
+                 val scaleY = canvasHeight / 24f
+
+                 withTransform({
+                     scale(scaleX, scaleY, pivot = androidx.compose.ui.geometry.Offset.Zero)
+                 }) {
+                     val path = androidx.compose.ui.graphics.vector.PathParser().parsePathString(iconKey).toPath()
+                     drawPath(path = path, color = accentColor)
+                 }
+             }
+        } else {
+             // Gray fallback circle
+             Box(
+                 modifier = Modifier
+                     .size(iconSize.dp)
+                     .background(LionTheme.colors.TextSecondary.copy(alpha = 0.2f), androidx.compose.foundation.shape.CircleShape)
+             )
+        }
     }
 }
 

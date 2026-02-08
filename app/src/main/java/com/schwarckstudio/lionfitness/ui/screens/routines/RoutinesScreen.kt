@@ -274,7 +274,8 @@ fun RoutinesScreen(
                         onCreateRoutine = onCreateRoutine,
                         onDeleteRoutine = { id, name -> viewModel.onTryDeleteRoutine(id, name) },
                         onCopyRoutine = onCopyRoutine,
-                        onEditRoutine = onEditRoutine
+                        onEditRoutine = onEditRoutine,
+                        onToggleFavorite = { id -> viewModel.onToggleRoutineFavorite(id) }
                     )
                     1 -> WeeklyRoutinesTab(
                         routines = weeklyRoutines,
@@ -650,7 +651,8 @@ private fun RoutinesTab(
     onCreateRoutine: () -> Unit,
     onDeleteRoutine: (String, String) -> Unit,
     onCopyRoutine: (String) -> Unit,
-    onEditRoutine: (String) -> Unit
+    onEditRoutine: (String) -> Unit,
+    onToggleFavorite: (String) -> Unit
 ) {
     if (routines.isEmpty()) {
         EmptyState(
@@ -661,14 +663,40 @@ private fun RoutinesTab(
             onAction = onCreateRoutine
         )
     } else {
-        val myRoutines = routines.filter { !it.isImported }
-        val importedRoutines = routines.filter { it.isImported }
+        val favoriteRoutines = routines.filter { it.isFavorite }
+        val otherRoutines = routines.filter { !it.isFavorite } // Show all non-favorites in "Mis Rutinas", imported flag check logic adjusting below
+
+        // Split "Other" into My and Imported for the non-favorites
+        val myRoutines = otherRoutines.filter { !it.isImported }
+        val importedRoutines = otherRoutines.filter { it.isImported }
 
         Column(
             modifier = Modifier.padding(horizontal = Spacing.screenHorizontal),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             
+            // Favorites Section
+            if (favoriteRoutines.isNotEmpty()) {
+                Text(
+                    text = "Favoritos",
+                    style = LionTypography.titleMedium,
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                )
+                favoriteRoutines.forEach { routine ->
+                    RoutineCard(
+                        routine = routine,
+                        onClick = { onRoutineClick(routine.id) },
+                        onCopyClick = { onCopyRoutine(routine.id) },
+                        onEditClick = { onEditRoutine(routine.id) },
+                        onDeleteClick = { onDeleteRoutine(routine.id, routine.name) },
+                        onToggleFavorite = { onToggleFavorite(routine.id) }
+                    )
+                }
+                Spacer(modifier = Modifier.height(Spacing.sm))
+            }
+
+            // My Routines Section
             if (myRoutines.isNotEmpty()) {
                 Text(
                     text = "Mis Rutinas",
@@ -682,11 +710,13 @@ private fun RoutinesTab(
                         onClick = { onRoutineClick(routine.id) },
                         onCopyClick = { onCopyRoutine(routine.id) },
                         onEditClick = { onEditRoutine(routine.id) },
-                        onDeleteClick = { onDeleteRoutine(routine.id, routine.name) }
+                        onDeleteClick = { onDeleteRoutine(routine.id, routine.name) },
+                        onToggleFavorite = { onToggleFavorite(routine.id) }
                     )
                 }
             }
 
+            // Imported Section
             if (importedRoutines.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(Spacing.md))
                 Text(
@@ -701,7 +731,8 @@ private fun RoutinesTab(
                         onClick = { onRoutineClick(routine.id) },
                         onCopyClick = { onCopyRoutine(routine.id) },
                         onEditClick = { onEditRoutine(routine.id) },
-                        onDeleteClick = { onDeleteRoutine(routine.id, routine.name) }
+                        onDeleteClick = { onDeleteRoutine(routine.id, routine.name) },
+                        onToggleFavorite = { onToggleFavorite(routine.id) }
                     )
                 }
             }

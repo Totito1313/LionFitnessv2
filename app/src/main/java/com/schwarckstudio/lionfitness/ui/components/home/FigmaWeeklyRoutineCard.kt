@@ -14,7 +14,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,13 +65,16 @@ data class FigmaWeeklyRoutine(
     val completedCount: Int = 0,
     val totalWorkoutDays: Int = 5,
     val gradientStart: Color = Color(0xFF66A1F3),
-    val gradientEnd: Color = Color(0xFF22C9A6)
+    val gradientEnd: Color = Color(0xFF22C9A6),
+    val isActive: Boolean = false
 )
 
 @Composable
 fun FigmaWeeklyRoutineCard(
     routine: FigmaWeeklyRoutine,
     onClick: () -> Unit = {},
+    onCreateRoutineClick: () -> Unit = {},
+    onActivateWeeklyClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Main Card Container
@@ -178,6 +183,45 @@ fun FigmaWeeklyRoutineCard(
                 color = LionTheme.colors.TextSecondary, // Cool Gray
                 fontWeight = FontWeight.Medium
             )
+        }
+
+        // 4. Action Buttons
+        // Only show "Activate" button if NOT active. If active, maybe show "Stop" or nothing?
+        // Original logic had "Crear" always and "Activate" if !active.
+        // User wants "Crear" gone.
+        
+        if (!routine.isActive) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(routine.gradientStart, routine.gradientEnd)
+                        )
+                    )
+                    .clickable { onActivateWeeklyClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = SamsungIcons.Calendar, // Or a check/activate icon
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Activar",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White,
+                        fontSize = 13.sp
+                    )
+                }
+            }
         }
     }
 }
@@ -299,6 +343,8 @@ private fun FigmaDayItem(day: FigmaRoutineDay) {
 fun FigmaWeeklyRoutineSection(
     routines: List<FigmaWeeklyRoutine>,
     onRoutineClick: (String) -> Unit = {},
+    onCreateRoutineClick: () -> Unit = {},
+    onActivateWeeklyClick: () -> Unit = {},
     initialScrollIndex: Int = 0,
     modifier: Modifier = Modifier
 ) {
@@ -310,13 +356,15 @@ fun FigmaWeeklyRoutineSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Section title
+        // Section title removed (Moved to HomeScreen for persistence)
+        /*
         Text(
             text = androidx.compose.ui.res.stringResource(com.schwarckstudio.lionfitness.R.string.weekly_routine_card_title),
             style = MaterialTheme.typography.headlineMedium,
             color = LionTheme.colors.TextPrimary,
             modifier = Modifier.padding(start = Spacing.screenHorizontal)
         )
+        */
         
         // Horizontal scroll of cards
         androidx.compose.foundation.lazy.LazyRow(
@@ -328,7 +376,9 @@ fun FigmaWeeklyRoutineSection(
             items(routines) { routine ->
                 FigmaWeeklyRoutineCard(
                     routine = routine,
-                    onClick = { onRoutineClick(routine.id) }
+                    onClick = { onRoutineClick(routine.id) },
+                    onCreateRoutineClick = onCreateRoutineClick,
+                    onActivateWeeklyClick = onActivateWeeklyClick
                 )
             }
         }

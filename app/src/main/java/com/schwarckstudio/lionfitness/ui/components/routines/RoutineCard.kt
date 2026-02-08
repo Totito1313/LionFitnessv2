@@ -62,7 +62,8 @@ data class Routine(
         val muscleFocus: Map<String, Float> =
                 emptyMap(), // key: Muscle Name (e.g. "Pecho"), value: 0-1 normalized score
         val iconKey: String? = null, // Custom icon key for routine
-        val exercises: List<RoutineExerciseSummary> = emptyList() // Added for expanded view
+        val exercises: List<RoutineExerciseSummary> = emptyList(), // Added for expanded view
+        val isFavorite: Boolean = false // Added favorite field
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -74,6 +75,7 @@ fun RoutineCard(
         onEditClick: () -> Unit = {},
         onStartRoutineClick: () -> Unit = {},
         onDeleteClick: () -> Unit = {},
+        onToggleFavorite: () -> Unit = {}, // Added callback
         modifier: Modifier = Modifier,
         isExpandedDefault: Boolean = false
 ) {
@@ -312,17 +314,25 @@ fun RoutineCard(
                                             onEditClick()
                                         }
                                 )
-                                LionDropdownMenuItem(
-                                        text = stringResource(R.string.common_delete),
-                                        icon = SamsungIcons.DeleteOutline,
-                                        textColor = LionTheme.colors.AccentRed,
-                                        iconColor = LionTheme.colors.AccentRed,
-                                        onClick = {
-                                            showMenu = false
-                                            onDeleteClick()
-                                        }
-                                )
-                            }
+                                    LionDropdownMenuItem(
+                                            text = if (routine.isFavorite) "Eliminar de favoritos" else "Agregar a favoritos",
+                                            icon = if (routine.isFavorite) SamsungIcons.Star else SamsungIcons.StarOutline,
+                                            onClick = {
+                                                showMenu = false
+                                                onToggleFavorite()
+                                            }
+                                    )
+                                    LionDropdownMenuItem(
+                                            text = stringResource(R.string.common_delete),
+                                            icon = SamsungIcons.DeleteOutline,
+                                            textColor = LionTheme.colors.AccentRed,
+                                            iconColor = LionTheme.colors.AccentRed,
+                                            onClick = {
+                                                showMenu = false
+                                                onDeleteClick()
+                                            }
+                                    )
+                                }
                         }
                     }
                 }
@@ -491,17 +501,25 @@ fun RoutineCard(
                                             onEditClick()
                                         }
                                 )
-                                LionDropdownMenuItem(
-                                        text = stringResource(R.string.common_delete),
-                                        icon = SamsungIcons.DeleteOutline,
-                                        textColor = LionTheme.colors.AccentRed,
-                                        iconColor = LionTheme.colors.AccentRed,
-                                        onClick = {
-                                            showMenu = false
-                                            onDeleteClick()
-                                        }
-                                )
-                            }
+                                    LionDropdownMenuItem(
+                                            text = if (routine.isFavorite) "Eliminar de favoritos" else "Agregar a favoritos",
+                                            icon = if (routine.isFavorite) SamsungIcons.Star else SamsungIcons.StarOutline,
+                                            onClick = {
+                                                showMenu = false
+                                                onToggleFavorite()
+                                            }
+                                    )
+                                    LionDropdownMenuItem(
+                                            text = stringResource(R.string.common_delete),
+                                            icon = SamsungIcons.DeleteOutline,
+                                            textColor = LionTheme.colors.AccentRed,
+                                            iconColor = LionTheme.colors.AccentRed,
+                                            onClick = {
+                                                showMenu = false
+                                                onDeleteClick()
+                                            }
+                                    )
+                                }
                         }
                     }
                 }

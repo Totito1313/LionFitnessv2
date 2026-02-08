@@ -11,16 +11,22 @@ import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Pool
 import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.border
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaHeatMap
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaRoutineDay
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutine
@@ -57,31 +63,21 @@ fun HomeScreen(
     onStartWorkout: (String) -> Unit = {},
     onNavigateToAllRoutines: () -> Unit = {},
     onNavigateToActiveTraining: () -> Unit = {},
+    onNavigateToCreateRoutine: () -> Unit = {},
+    onNavigateToWorkouts: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val activeRoutine by viewModel.activeWeeklyRoutine.collectAsState()
     
-    val heatMapData = remember { generateHeatMapData() }
-    val routines = if (activeRoutine != null) listOf(activeRoutine!!) else emptyList()
+    // Collect new StateFlows
+    val heatMapData by viewModel.heatMapData.collectAsState()
+    val quickRoutines by viewModel.quickRoutines.collectAsState()
+    val workoutHistory by viewModel.workoutHistory.collectAsState()
 
-    // Localized strings for quick routines
-    val legs = stringResource(R.string.body_part_legs)
-    val arms = stringResource(R.string.body_part_arms)
-    val upper = stringResource(R.string.body_part_upper_body)
-    val abs = stringResource(R.string.body_part_abs)
-    val cardio = stringResource(R.string.body_part_cardio)
-    val routinesStr = stringResource(R.string.nav_routines)
-
-    val quickRoutines = remember(legs, arms, upper, abs, cardio, routinesStr) { 
-        generateQuickRoutines(legs, arms, upper, abs, cardio, routinesStr) 
-    }
-    val history = remember { generateHistory() }
-    val hasMissedWorkout = remember { true }
-    
-    // String resources resolved in Composable context
+    // Localized strings
     val routinesLabel = stringResource(R.string.nav_routines)
-    
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -106,128 +102,200 @@ fun HomeScreen(
                     .fillMaxSize()
                     .verticalScroll(scrollState)
             ) {
-            // TopBar
-
-    
-            // Spacer for TopBar (overlay)
-            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.lg))
-            
-            Spacer(modifier = Modifier.height(40.dp))
-            
-            // Missed Workout Card (conditional)
-            if (hasMissedWorkout) {
-                MissedWorkoutCard(
-                    routineName = stringResource(R.string.home_missed_workout),
-                    onStartWorkout = { onStartWorkout("missed") },
-                    onPostpone = { onNavigateToActiveTraining() },
-                    onDismiss = { /* dismiss */ },
+                // TopBar Overlay Spacer
+                Spacer(modifier = Modifier.height(Spacing.massive + Spacing.lg))
+                Spacer(modifier = Modifier.height(40.dp))
+                
+                // Missed Workout Card (Placeholder logic for now)
+                val hasMissedWorkout = remember { false } // TODO: Connect to VM
+                if (hasMissedWorkout) {
+                    MissedWorkoutCard(
+                        routineName = stringResource(R.string.home_missed_workout),
+                        onStartWorkout = { onStartWorkout("missed") },
+                        onPostpone = { onNavigateToActiveTraining() },
+                        onDismiss = { /* dismiss */ },
+                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+                
+                // Heat Map Section
+                FigmaHeatMap(
+                    data = heatMapData,
                     modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
                 )
                 
                 Spacer(modifier = Modifier.height(24.dp))
-            }
-            
-            // Heat Map Section
-            FigmaHeatMap(
-                data = heatMapData,
-                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Weekly Routine Section
-            if (routines.isNotEmpty()) {
-                FigmaWeeklyRoutineSection(
-                    routines = routines,
-                    onRoutineClick = onNavigateToRoutine
-                )
-                 Spacer(modifier = Modifier.height(24.dp))
-            } else {
-                 // Empty State (Implicitly just don't show the section, or show a placeholder?)
-                 // Request said: "si no hay ni programas ni rutinas semanales activas usaremos un empty state"
-                 // For now, if empty list, we effectively hide it or show an empty box?
-                 // The easiest "Empty State" is a card saying "No Active Routine".
-                 // Let's integrate a placeholder card if needed, or just hide.
-                 // The prompt specifically asks for an Empty State.
-                 // I will add a simple placeholder Card if list is empty.
-                 Box(
-                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.screenHorizontal)
-                        .height(180.dp) // Approx card height
-                        .background(LionTheme.colors.Surface, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
-                        .padding(16.dp),
-                     contentAlignment = Alignment.Center
-                 ) {
-                     Text(
-                        text = "Sin rutina activa",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = LionTheme.colors.TextSecondary
-                     )
-                 }
-                 Spacer(modifier = Modifier.height(24.dp))
-            }
-            
-            // Quick Routines Section
-            QuickRoutinesGrid(
-                items = quickRoutines,
-                onItemClick = { title ->
-                    if (title == routinesLabel) {
-                        onNavigateToAllRoutines()
-                    } else {
-                        // Handle other quick routines
-                    }
-                },
-                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Workout History Section
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.screenHorizontal),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+                
+                // Weekly Routine Section
+                // Persistent Title
                 Text(
-                    text = stringResource(R.string.home_workout_history),
+                    text = "Próxima rutina",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = LionTheme.colors.TextPrimary
+                    color = LionTheme.colors.TextPrimary,
+                    modifier = Modifier.padding(start = Spacing.screenHorizontal)
                 )
                 
-                history.forEach { item ->
-                    WorkoutHistoryCard(
-                        workout = item,
-                        onClick = { /* Detail */ }
+                Spacer(modifier = Modifier.height(12.dp))
+
+                if (activeRoutine != null) {
+                    FigmaWeeklyRoutineSection(
+                        routines = listOf(activeRoutine!!),
+                        onRoutineClick = onNavigateToRoutine,
+                        onCreateRoutineClick = onNavigateToCreateRoutine,
+                        onActivateWeeklyClick = { /* TODO: Implement logic */ }
                     )
+                     Spacer(modifier = Modifier.height(24.dp))
+                } else {
+                     // Empty State (Redesigned)
+                     Box(
+                         modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.screenHorizontal)
+                            .background(
+                                color = LionTheme.colors.CardBackground,
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+                            )
+                            .padding(20.dp),
+                         contentAlignment = Alignment.Center
+                     ) {
+                         Column(
+                             horizontalAlignment = Alignment.CenterHorizontally,
+                             verticalArrangement = Arrangement.spacedBy(16.dp)
+                         ) {
+                             // Icon & Text
+                             Column(
+                                 horizontalAlignment = Alignment.CenterHorizontally,
+                                 verticalArrangement = Arrangement.spacedBy(8.dp)
+                             ) {
+                                 Icon(
+                                     imageVector = SamsungIcons.Calendar,
+                                     contentDescription = null,
+                                     tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
+                                     modifier = Modifier.size(32.dp)
+                                 )
+                                 Text(
+                                    text = "Sin rutina semanal activa",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = LionTheme.colors.TextSecondary
+                                 )
+                             }
+
+                             // Action Buttons Row
+                             Row(
+                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                 verticalAlignment = Alignment.CenterVertically
+                             ) {
+                                 // Crear Rutina Button (Outlined/Secondary Style)
+                                 Box(
+                                     modifier = Modifier
+                                         .weight(1f)
+                                         .height(44.dp)
+                                         .border(
+                                             width = 1.dp, 
+                                             color = LionTheme.colors.AccentUser, 
+                                             shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+                                         )
+                                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                                         .clickable { onNavigateToCreateRoutine() },
+                                     contentAlignment = Alignment.Center
+                                 ) {
+                                      Text(
+                                         text = "Crear",
+                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                         color = LionTheme.colors.AccentUser
+                                      )
+                                 }
+
+                                 // Seleccionar Rutina Button (Filled/Primary Style)
+                                 Box(
+                                     modifier = Modifier
+                                         .weight(1f)
+                                         .height(44.dp)
+                                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                                         .background(LionTheme.colors.AccentUser)
+                                         .clickable { onNavigateToAllRoutines() },
+                                     contentAlignment = Alignment.Center
+                                 ) {
+                                      Text(
+                                         text = "Seleccionar",
+                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                         color = Color.White
+                                      )
+                                 }
+                             }
+                         }
+                     }
+                     Spacer(modifier = Modifier.height(24.dp))
                 }
+                
+                // Quick Routines Section
+                QuickRoutinesGrid(
+                    items = quickRoutines,
+                    onItemClick = { title ->
+                        if (title == routinesLabel) {
+                            onNavigateToAllRoutines()
+                        } else {
+                            onNavigateToRoutine(title)
+                        }
+                    },
+                    onCreateClick = onNavigateToCreateRoutine,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                )
+                
+                Spacer(modifier = Modifier.height(24.dp))
+                
+                // Workout History Section
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.screenHorizontal),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                     Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_workout_history),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = LionTheme.colors.TextPrimary
+                        )
+                        
+                        Text(
+                            text = "Ver más",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = LionTheme.colors.AccentUser,
+                            modifier = Modifier.clickable { onNavigateToWorkouts() }
+                        )
+                    }
+                    
+                    if (workoutHistory.isEmpty()) {
+                        Text(
+                            text = "No hay historial reciente",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LionTheme.colors.TextSecondary,
+                            modifier = Modifier.padding(vertical = 10.dp)
+                        )
+                    } else {
+                        workoutHistory.forEach { item ->
+                            WorkoutHistoryCard(
+                                workout = item,
+                                onClick = { /* Navigate to details */ }
+                            )
+                        }
+                    }
+                }
+                
+                // Bottom padding for navbar
+                Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
             }
-            
-            // Bottom padding for navbar
-            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
         }
     }
-}
 }
 
-private fun generateHeatMapData(): List<HeatMapDay> {
-    val today = LocalDate.now()
-    return buildList {
-        repeat(105) { daysAgo ->
-            val date = today.minusDays(daysAgo.toLong())
-            val dayOfWeek = date.dayOfWeek.value
-            val intensity = when {
-                dayOfWeek == 7 -> 0
-                daysAgo % 7 == 0 -> (0..1).random()
-                daysAgo % 3 == 0 -> (2..4).random()
-                daysAgo % 2 == 0 -> (1..3).random()
-                else -> (0..2).random()
-            }
-            add(HeatMapDay(date, intensity))
-        }
-    }
-}
+// generateHeatMapData moved to ViewModel
 
 // generateRoutines() removed as it is no longer used by the main screen logic, 
 // strictly speaking we should remove the function definition to clean up, 

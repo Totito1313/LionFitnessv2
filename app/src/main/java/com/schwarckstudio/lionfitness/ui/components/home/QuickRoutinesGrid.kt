@@ -47,26 +47,43 @@ data class QuickRoutineItem(
     val iconPath: String? = null,
     val iconVector: ImageVector? = null,
     val count: Int? = null,
-    val color: Color = Color.Unspecified
+    val color: Color = Color.Unspecified,
+    val isRecommendation: Boolean = false // Added flag
 )
 
 @Composable
 fun QuickRoutinesGrid(
     items: List<QuickRoutineItem>,
     onItemClick: (String) -> Unit = {},
+    onCreateClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Check if we have recommendations
+    val hasRecommendations = items.any { it.isRecommendation }
+    val titleText = if (hasRecommendations) "Recomendado por IA" else "Rutinas favoritas"
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Section title
-        Text(
-            text = "Rutinas rápidas",
-            style = MaterialTheme.typography.headlineMedium,
-            color = colors.TextPrimary,
-            modifier = Modifier.padding(start = 0.dp) // Aligned with content usually
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = titleText,
+                style = MaterialTheme.typography.headlineMedium,
+                color = colors.TextPrimary,
+                modifier = Modifier.padding(start = 0.dp)
+            )
+            
+            // Optional: If recommendations are shown, maybe show a "Create" text button here?
+            if (hasRecommendations) {
+               // Could add an action here
+            }
+        }
         
         // Grid Container
         Box(
@@ -78,25 +95,59 @@ fun QuickRoutinesGrid(
                 )
                 .padding(10.dp)
         ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(11.dp)
-            ) {
-                val chunkedItems = items.chunked(3)
-                chunkedItems.forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        rowItems.forEach { item ->
-                            QuickRoutineCard(
-                                item = item,
-                                onClick = { onItemClick(item.title) },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        // Fill empty space if row is incomplete
-                        repeat(3 - rowItems.size) {
-                            Spacer(modifier = Modifier.weight(1f))
+            if (items.isEmpty()) {
+                // Empty State (True empty, case should be covered by ViewModel returning recommendations)
+                // But just in case
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.FitnessCenter, 
+                        contentDescription = null,
+                        tint = colors.TextSecondary.copy(alpha = 0.5f),
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Text(
+                        text = "No tienes rutinas favoritas",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.TextSecondary
+                    )
+                }
+            } else {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(11.dp)
+                ) {
+                    // Recommendation Header Message
+                    if (hasRecommendations) {
+                        Text(
+                            text = "No tienes favoritos aún. Prueba estas rutinas:",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    val chunkedItems = items.chunked(3)
+                    chunkedItems.forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            rowItems.forEach { item ->
+                                QuickRoutineCard(
+                                    item = item,
+                                    onClick = { onItemClick(item.title) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            // Fill empty space if row is incomplete
+                            repeat(3 - rowItems.size) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
@@ -146,6 +197,8 @@ fun QuickRoutineCard(
             text = item.title,
             fontSize = 13.sp,
             color = colors.TextPrimary,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(bottom = 2.dp)

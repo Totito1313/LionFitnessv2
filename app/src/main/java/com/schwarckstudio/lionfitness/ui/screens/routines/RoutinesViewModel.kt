@@ -135,7 +135,8 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
                 muscleFocus = calculateMuscleFocus(exercises),
                 isImported = routine.isImported,
                 iconKey = routine.iconKey,
-                exercises = exerciseSummaries
+                exercises = exerciseSummaries,
+                isFavorite = routine.isFavorite
         )
     }
 
@@ -461,6 +462,12 @@ class RoutinesViewModel @Inject constructor(private val routinesRepository: Rout
             } else {
                 onDeleteWeeklyRoutine(weeklyRoutineId)
             }
+        }
+    }
+
+    fun onToggleRoutineFavorite(routineId: String) {
+        viewModelScope.launch {
+            routinesRepository.toggleRoutineFavorite(routineId)
         }
     }
 }
