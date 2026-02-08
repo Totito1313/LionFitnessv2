@@ -91,43 +91,22 @@ class HomeViewModel @Inject constructor(
         .map { routines ->
             val favorites = routines.filter { it.routine.isFavorite }
 
-            val quickItems = if (favorites.isNotEmpty()) {
-                favorites.take(5).map { routineWithExercises ->
-                    com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem(
-                        title = routineWithExercises.routine.name,
-                        iconPath = getRoutineIcon(routineWithExercises.routine.name, routineWithExercises.routine.iconKey),
-                        color = Color(0xFF30A198)
-                    )
-                }.toMutableList()
-            } else {
-                // Empty State: AI Recommendations
-                mutableListOf(
-                    com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem(
-                        title = "Full Body",
-                        iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore,
-                        color = Color(0xFF30A198), // Teal
-                        isRecommendation = true
-                    ),
-                    com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem(
-                        title = "Core",
-                        iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running, // Placeholder
-                        color = Color(0xFF30A198),
-                        isRecommendation = true
-                    ),
-                   com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem(
-                        title = "Cardio HIIT",
-                        iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running,
-                        color = Color(0xFF30A198),
-                        isRecommendation = true
-                    )
+            val quickItems = favorites.take(5).map { routineWithExercises ->
+                com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem(
+                    id = routineWithExercises.routine.id,
+                    title = routineWithExercises.routine.name,
+                    iconKey = routineWithExercises.routine.iconKey,
+                    // Fallback to path if key is missing/invalid, or just use key logic in UI
+                    iconPath = if (routineWithExercises.routine.iconKey == null) getRoutineIcon(routineWithExercises.routine.name, null) else null,
+                    color = Color(0xFF30A198)
                 )
-            }
+            }.toMutableList()
 
-            // Always add "All Routines" folder at the end if there are routines (or valid recommendations context)
-            // If favorites are empty, we show recommendations, maybe "All Routines" is still useful to see non-favorites.
+            // Always add "All Routines" folder if there are routines
             if (routines.isNotEmpty()) {
                  quickItems.add(
                      com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem(
+                        id = "all",
                         title = "Ver todas",
                         iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.FolderRoot,
                         count = routines.size,
@@ -136,6 +115,27 @@ class HomeViewModel @Inject constructor(
                  )
             }
             quickItems
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // 5. AI Recommendations (Random user routines for now)
+    val aiRoutines: StateFlow<List<com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem>> = routinesRepository.getAllIndividualRoutines()
+        .map { routines ->
+            if (routines.isEmpty()) {
+                emptyList()
+            } else {
+                // Randomly select 3 routines
+                routines.shuffled().take(3).map { routineWithExercises ->
+                    com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem(
+                        id = routineWithExercises.routine.id,
+                        title = routineWithExercises.routine.name,
+                        iconKey = routineWithExercises.routine.iconKey,
+                        iconPath = if (routineWithExercises.routine.iconKey == null) getRoutineIcon(routineWithExercises.routine.name, null) else null,
+                        color = Color(0xFF30A198),
+                        isRecommendation = true
+                    )
+                }
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

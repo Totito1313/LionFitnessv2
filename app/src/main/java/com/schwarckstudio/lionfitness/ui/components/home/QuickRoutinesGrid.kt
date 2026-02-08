@@ -43,24 +43,30 @@ object SamsungQuickRoutineIcons {
 }
 
 data class QuickRoutineItem(
+    val id: String = "", // Added ID for navigation
     val title: String,
+    val iconKey: String? = null, // Added iconKey for correct icon rendering
     val iconPath: String? = null,
     val iconVector: ImageVector? = null,
     val count: Int? = null,
     val color: Color = Color.Unspecified,
-    val isRecommendation: Boolean = false // Added flag
+    val isRecommendation: Boolean = false
 )
 
 @Composable
 fun QuickRoutinesGrid(
     items: List<QuickRoutineItem>,
-    onItemClick: (String) -> Unit = {},
+    title: String = "Rutinas favoritas",
+    emptyStateText: String = "No tienes rutinas favoritas",
+    emptyStateButtonText: String = "Seleccionar",
+    onItemClick: (QuickRoutineItem) -> Unit = {},
     onCreateClick: () -> Unit = {},
+    onSeeAllClick: () -> Unit = {},
+    onEmptyStateClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // Check if we have recommendations
-    val hasRecommendations = items.any { it.isRecommendation }
-    val titleText = if (hasRecommendations) "Recomendado por IA" else "Rutinas favoritas"
+    
+
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -73,16 +79,14 @@ fun QuickRoutinesGrid(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = titleText,
+                text = title,
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.TextPrimary,
                 modifier = Modifier.padding(start = 0.dp)
             )
             
             // Optional: If recommendations are shown, maybe show a "Create" text button here?
-            if (hasRecommendations) {
-               // Could add an action here
-            }
+
         }
         
         // Grid Container
@@ -112,24 +116,39 @@ fun QuickRoutinesGrid(
                         modifier = Modifier.size(48.dp)
                     )
                     Text(
-                        text = "No tienes rutinas favoritas",
+                        text = emptyStateText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.TextSecondary
                     )
+                     // Action Buttons Row
+                     Row(
+                         horizontalArrangement = Arrangement.spacedBy(12.dp),
+                         verticalAlignment = Alignment.CenterVertically
+                     ) {
+                         // Action Button (Filled/Primary Style)
+                         Box(
+                             modifier = Modifier
+                                 .height(36.dp)
+                                 .clip(RoundedCornerShape(50))
+                                 .background(colors.AccentUser)
+                                 .clickable { onEmptyStateClick() }
+                                 .padding(horizontal = 16.dp),
+                             contentAlignment = Alignment.Center
+                         ) {
+                              Text(
+                                 text = emptyStateButtonText,
+                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                 color = Color.White
+                              )
+                         }
+                     }
                 }
             } else {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(11.dp)
                 ) {
                     // Recommendation Header Message
-                    if (hasRecommendations) {
-                        Text(
-                            text = "No tienes favoritos aún. Prueba estas rutinas:",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-                        )
-                    }
+
 
                     val chunkedItems = items.chunked(3)
                     chunkedItems.forEach { rowItems ->
@@ -140,7 +159,7 @@ fun QuickRoutinesGrid(
                             rowItems.forEach { item ->
                                 QuickRoutineCard(
                                     item = item,
-                                    onClick = { onItemClick(item.title) },
+                                    onClick = { onItemClick(item) },
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -172,7 +191,20 @@ fun QuickRoutineCard(
             .padding(12.dp)
     ) {
         // Icon top left
-        if (item.iconPath != null) {
+        // Icon top left
+        // Prioritize iconKey lookup
+        val iconResId = item.iconKey?.let { com.schwarckstudio.lionfitness.ui.theme.LionIcons.getDrawableResId(it) }
+        
+        if (iconResId != null) {
+             Icon(
+                painter = androidx.compose.ui.res.painterResource(id = iconResId),
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier
+                    .size(24.dp)
+                    .align(Alignment.TopStart)
+            )
+        } else if (item.iconPath != null) {
             androidx.compose.foundation.Canvas(modifier = Modifier
                 .size(24.dp)
                 .align(Alignment.TopStart)) {
@@ -223,12 +255,12 @@ fun QuickRoutineCard(
 @Composable
 private fun PreviewQuickRoutinesGrid() {
     val items = listOf(
-        QuickRoutineItem("Piernas", iconPath = SamsungQuickRoutineIcons.Running, color = Color(0xFF30A198)),
-        QuickRoutineItem("Brazos", iconPath = SamsungQuickRoutineIcons.EnergyScore, color = Color(0xFF30A198)),
-        QuickRoutineItem("Tren Superior", iconPath = SamsungQuickRoutineIcons.EnergyScore, color = Color(0xFF30A198)),
-        QuickRoutineItem("Abdomen", iconPath = SamsungQuickRoutineIcons.EnergyScore, color = Color(0xFF30A198)),
-        QuickRoutineItem("Cardio", iconPath = SamsungQuickRoutineIcons.Running, color = Color(0xFF30A198)),
-        QuickRoutineItem("Rutinas", iconPath = SamsungQuickRoutineIcons.FolderRoot, count = 1, color = Color(0xFF30A198))
+        QuickRoutineItem(id = "1", title = "Piernas", iconPath = SamsungQuickRoutineIcons.Running, color = Color(0xFF30A198)),
+        QuickRoutineItem(id = "2", title = "Brazos", iconPath = SamsungQuickRoutineIcons.EnergyScore, color = Color(0xFF30A198)),
+        QuickRoutineItem(id = "3", title = "Tren Superior", iconPath = SamsungQuickRoutineIcons.EnergyScore, color = Color(0xFF30A198)),
+        QuickRoutineItem(id = "4", title = "Abdomen", iconPath = SamsungQuickRoutineIcons.EnergyScore, color = Color(0xFF30A198)),
+        QuickRoutineItem(id = "5", title = "Cardio", iconPath = SamsungQuickRoutineIcons.Running, color = Color(0xFF30A198)),
+        QuickRoutineItem(id = "all", title = "Rutinas", iconPath = SamsungQuickRoutineIcons.FolderRoot, count = 1, color = Color(0xFF30A198))
     )
     
     LionFitnessTheme {

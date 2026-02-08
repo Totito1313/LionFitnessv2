@@ -64,6 +64,7 @@ fun HomeScreen(
     onNavigateToAllRoutines: () -> Unit = {},
     onNavigateToActiveTraining: () -> Unit = {},
     onNavigateToCreateRoutine: () -> Unit = {},
+    onNavigateToCreateAIRoutine: () -> Unit = {},
     onNavigateToWorkouts: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -73,6 +74,8 @@ fun HomeScreen(
     // Collect new StateFlows
     val heatMapData by viewModel.heatMapData.collectAsState()
     val quickRoutines by viewModel.quickRoutines.collectAsState()
+
+    val aiRoutines by viewModel.aiRoutines.collectAsState()
     val workoutHistory by viewModel.workoutHistory.collectAsState()
 
     // Localized strings
@@ -229,17 +232,37 @@ fun HomeScreen(
                      Spacer(modifier = Modifier.height(24.dp))
                 }
                 
-                // Quick Routines Section
+                // Quick Routines Section (Favorites)
                 QuickRoutinesGrid(
                     items = quickRoutines,
-                    onItemClick = { title ->
-                        if (title == routinesLabel) {
+                    title = "Rutinas favoritas",
+                    emptyStateText = "No tienes rutinas favoritas",
+                    emptyStateButtonText = "Seleccionar",
+                    onItemClick = { item ->
+                        if (item.id == "all" || item.title == routinesLabel) {
                             onNavigateToAllRoutines()
                         } else {
-                            onNavigateToRoutine(title)
+                            onNavigateToRoutine(item.title) // Keeping title for now if that's what's expected, can switch to id
                         }
                     },
                     onCreateClick = onNavigateToCreateRoutine,
+                    onSeeAllClick = onNavigateToAllRoutines,
+                    onEmptyStateClick = onNavigateToAllRoutines,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // AI Recommendations Section
+                QuickRoutinesGrid(
+                    items = aiRoutines,
+                    title = "Recomendado por IA",
+                    emptyStateText = "No tienes rutinas IA",
+                    emptyStateButtonText = "Crear rutina IA",
+                    onItemClick = { item -> 
+                        onNavigateToRoutine(item.title)
+                    },
+                    onEmptyStateClick = onNavigateToCreateAIRoutine,
                     modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
                 )
                 
@@ -302,24 +325,7 @@ fun HomeScreen(
 // but let's just leave it out of the replacement scope or replace it with empty if I want to delete it.
 // I will replace the function body with a comment or remove it.
 
-private fun generateQuickRoutines(
-    legs: String,
-    arms: String,
-    upperBody: String,
-    abs: String,
-    cardio: String,
-    routines: String
-): List<QuickRoutineItem> {
-    // Note: Colors are just placeholders/defaults for now, adapting existing logic
-    return listOf(
-        QuickRoutineItem(legs, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
-        QuickRoutineItem(arms, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
-        QuickRoutineItem(upperBody, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
-        QuickRoutineItem(abs, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.EnergyScore),
-        QuickRoutineItem(cardio, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.Running),
-        QuickRoutineItem(routines, iconPath = com.schwarckstudio.lionfitness.ui.components.home.SamsungQuickRoutineIcons.FolderRoot, count = 1)
-    )
-}
+
 
 private fun generateHistory(): List<WorkoutHistoryData> {
     return listOf(
