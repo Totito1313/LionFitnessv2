@@ -36,6 +36,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryData
 import com.schwarckstudio.lionfitness.ui.components.home.MissedWorkoutCard
 import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem
+import com.schwarckstudio.lionfitness.ui.components.home.AIRoutinesGrid
 import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutinesGrid
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
@@ -64,6 +65,8 @@ fun HomeScreen(
     onNavigateToAllRoutines: () -> Unit = {},
     onNavigateToActiveTraining: () -> Unit = {},
     onNavigateToCreateRoutine: () -> Unit = {},
+    onNavigateToCreateWeeklyRoutine: () -> Unit = {},
+    onNavigateToCreateProgram: () -> Unit = {},
     onNavigateToCreateAIRoutine: () -> Unit = {},
     onNavigateToWorkouts: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -94,6 +97,7 @@ fun HomeScreen(
         } else {
             val scrollState = rememberScrollState()
             val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
+            var showCreateDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
             
             // Pass scroll offset to TopBar for animation
             androidx.compose.runtime.LaunchedEffect(scrollState.value) {
@@ -245,7 +249,7 @@ fun HomeScreen(
                             onNavigateToRoutine(item.title) // Keeping title for now if that's what's expected, can switch to id
                         }
                     },
-                    onCreateClick = onNavigateToCreateRoutine,
+                    onCreateClick = { showCreateDialog = true },
                     onSeeAllClick = onNavigateToAllRoutines,
                     onEmptyStateClick = onNavigateToAllRoutines,
                     modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
@@ -254,7 +258,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // AI Recommendations Section
-                QuickRoutinesGrid(
+                AIRoutinesGrid(
                     items = aiRoutines,
                     title = "Recomendado por IA",
                     emptyStateText = "No tienes rutinas IA",
@@ -313,6 +317,27 @@ fun HomeScreen(
                 
                 // Bottom padding for navbar
                 Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
+            }
+            if (showCreateDialog) {
+                com.schwarckstudio.lionfitness.ui.components.home.CreateRoutineSelectionDialog(
+                    onDismissRequest = { showCreateDialog = false },
+                    onCreateRoutine = {
+                        showCreateDialog = false
+                        onNavigateToCreateRoutine()
+                    },
+                    onCreateWeeklyRoutine = {
+                        showCreateDialog = false
+                        onNavigateToCreateWeeklyRoutine()
+                    },
+                    onCreateProgram = {
+                        showCreateDialog = false
+                        onNavigateToCreateProgram()
+                    },
+                    onCreateAIRoutine = {
+                        showCreateDialog = false
+                        onNavigateToCreateAIRoutine()
+                    }
+                )
             }
         }
     }

@@ -106,7 +106,7 @@ fun QuickRoutinesGrid(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        imageVector = SamsungIcons.ListAI,
+                        imageVector = SamsungIcons.ShowRoutineList,
                         contentDescription = null,
                         tint = colors.TextSecondary.copy(alpha = 0.5f),
                         modifier = Modifier.size(48.dp)
