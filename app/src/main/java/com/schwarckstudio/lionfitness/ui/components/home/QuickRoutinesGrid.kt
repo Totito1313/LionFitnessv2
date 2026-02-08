@@ -1,16 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.components.home
 
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsRun
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Pool
-import androidx.compose.material.icons.filled.SelfImprovement
+
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,9 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.schwarckstudio.lionfitness.ui.theme.LionColors
+
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme.colors
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 
 /**
  * Quick Routines Grid
@@ -100,8 +97,7 @@ fun QuickRoutinesGrid(
                 .padding(10.dp)
         ) {
             if (items.isEmpty()) {
-                // Empty State (True empty, case should be covered by ViewModel returning recommendations)
-                // But just in case
+                
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -110,7 +106,7 @@ fun QuickRoutinesGrid(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.FitnessCenter, 
+                        imageVector = SamsungIcons.ListAI,
                         contentDescription = null,
                         tint = colors.TextSecondary.copy(alpha = 0.5f),
                         modifier = Modifier.size(48.dp)

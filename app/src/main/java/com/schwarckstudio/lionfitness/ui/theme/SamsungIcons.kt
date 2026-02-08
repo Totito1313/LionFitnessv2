@@ -1585,6 +1585,141 @@ object SamsungIcons {
                 close()
             }
         }.build()
+
+    val ListAI: ImageVector
+        get() = ImageVector.Builder(
+            name = "ListAI",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Path 1
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.EvenOdd
+            ) {
+                moveTo(7.73608f, 15.1797f)
+                curveTo(8.42608f, 15.1797f, 8.98608f, 15.7397f, 8.98608f, 16.4297f)
+                curveTo(8.98608f, 17.1197f, 8.42608f, 17.6797f, 7.73608f, 17.6797f)
+                curveTo(7.04608f, 17.6797f, 6.48608f, 17.1197f, 6.48608f, 16.4297f)
+                curveTo(6.48608f, 15.7397f, 7.04608f, 15.1797f, 7.73608f, 15.1797f)
+                close()
+                moveTo(7.73608f, 6.33691f)
+                curveTo(8.42608f, 6.33691f, 8.98608f, 6.89691f, 8.98608f, 7.58691f)
+                curveTo(8.98608f, 8.27691f, 8.42608f, 8.83691f, 7.73608f, 8.83691f)
+                curveTo(7.04608f, 8.83691f, 6.48608f, 8.27691f, 6.48608f, 7.58691f)
+                curveTo(6.48608f, 6.89691f, 7.04608f, 6.33691f, 7.73608f, 6.33691f)
+                close()
+            }
+            // Path 2
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.NonZero
+            ) {
+                moveTo(15.7274f, 15.9704f)
+                curveTo(15.7971f, 15.8515f, 15.995f, 15.8515f, 16.0647f, 15.9704f)
+                lineTo(16.3271f, 16.5426f)
+                curveTo(16.5323f, 16.9901f, 16.8953f, 17.3461f, 17.3467f, 17.5426f)
+                lineTo(17.7921f, 17.7366f)
+                curveTo(17.9307f, 17.7971f, 17.9307f, 17.9661f, 17.7921f, 18.0259f)
+                lineTo(17.3467f, 18.2198f)
+                curveTo(16.8953f, 18.4163f, 16.5323f, 18.7724f, 16.3271f, 19.2198f)
+                lineTo(16.0647f, 19.792f)
+                curveTo(15.995f, 19.9109f, 15.7971f, 19.9109f, 15.7274f, 19.792f)
+                lineTo(15.465f, 19.2198f)
+                curveTo(15.2598f, 18.7724f, 14.8968f, 18.4163f, 14.4454f, 18.2198f)
+                lineTo(14f, 18.0259f)
+                curveTo(13.8614f, 17.966f, 13.8614f, 17.7971f, 14f, 17.7366f)
+                lineTo(14.4454f, 17.5426f)
+                curveTo(14.8968f, 17.3461f, 15.2598f, 16.9901f, 15.465f, 16.5426f)
+                lineTo(15.7274f, 15.9704f)
+                close()
+            }
+            // Path 3
+            path(
+                fill = SolidColor(Color.White),
+                pathFillType = PathFillType.NonZero
+            ) {
+                moveTo(19.1593f, 12f)
+                curveTo(19.2472f, 11.852f, 19.4935f, 11.852f, 19.5814f, 12f)
+                lineTo(19.989f, 12.8893f)
+                curveTo(20.1943f, 13.337f, 20.5576f, 13.6933f, 21.0093f, 13.8898f)
+                lineTo(21.7407f, 14.2079f)
+                curveTo(21.9136f, 14.283f, 21.9136f, 14.495f, 21.7407f, 14.5701f)
+                lineTo(21.0092f, 14.8883f)
+                curveTo(20.5576f, 15.0847f, 20.1943f, 15.4409f, 19.989f, 15.8885f)
+                lineTo(19.5814f, 16.7774f)
+                curveTo(19.4935f, 16.9262f, 19.2472f, 16.9262f, 19.1593f, 16.7774f)
+                lineTo(18.7517f, 15.8885f)
+                curveTo(18.5464f, 15.4409f, 18.1831f, 15.0847f, 17.7315f, 14.8883f)
+                lineTo(17f, 14.5701f)
+                curveTo(16.8271f, 14.495f, 16.8271f, 14.283f, 17f, 14.2079f)
+                lineTo(17.7314f, 13.8898f)
+                curveTo(18.1831f, 13.6933f, 18.5464f, 13.337f, 18.7517f, 12.8893f)
+                lineTo(19.1593f, 12f)
+                close()
+            }
+            // Path 4
+            path(
+                stroke = SolidColor(Color.White),
+                strokeLineWidth = 1.0f,
+                strokeLineCap = StrokeCap.Round
+            ) {
+                moveTo(13.3904f, 19.792f)
+                horizontalLineTo(6.5004f)
+                curveTo(5.1194f, 19.792f, 4.0004f, 18.673f, 4.0004f, 17.292f)
+                verticalLineTo(15.563f)
+                curveTo(4.0004f, 14.183f, 5.1194f, 13.063f, 6.5004f, 13.063f)
+                lineTo(13.3904f, 13.092f)
+                moveTo(6.5f, 10.9492f)
+                curveTo(5.119f, 10.9492f, 4f, 9.83022f, 4f, 8.44922f)
+                verticalLineTo(6.72021f)
+                curveTo(4f, 5.34021f, 5.119f, 4.22021f, 6.5f, 4.22021f)
+                horizontalLineTo(17.5f)
+                curveTo(18.881f, 4.22021f, 20f, 5.34021f, 20f, 6.72021f)
+                verticalLineTo(8.44922f)
+                curveTo(20f, 9.83022f, 18.881f, 10.9492f, 17.5f, 10.9492f)
+                horizontalLineTo(6.5f)
+                close()
+                moveTo(15.7274f, 15.9704f)
+                curveTo(15.7971f, 15.8515f, 15.995f, 15.8515f, 16.0647f, 15.9704f)
+                lineTo(16.3271f, 16.5426f)
+                curveTo(16.5323f, 16.9901f, 16.8953f, 17.3461f, 17.3467f, 17.5426f)
+                lineTo(17.7921f, 17.7366f)
+                curveTo(17.9307f, 17.7971f, 17.9307f, 17.9661f, 17.7921f, 18.0259f)
+                lineTo(17.3467f, 18.2198f)
+                curveTo(16.8953f, 18.4163f, 16.5323f, 18.7724f, 16.3271f, 19.2198f)
+                lineTo(16.0647f, 19.792f)
+                curveTo(15.995f, 19.9109f, 15.7971f, 19.9109f, 15.7274f, 19.792f)
+                lineTo(15.465f, 19.2198f)
+                curveTo(15.2598f, 18.7724f, 14.8968f, 18.4163f, 14.4454f, 18.2198f)
+                lineTo(14f, 18.0259f)
+                curveTo(13.8614f, 17.966f, 13.8614f, 17.7971f, 14f, 17.7366f)
+                lineTo(14.4454f, 17.5426f)
+                curveTo(14.8968f, 17.3461f, 15.2598f, 16.9901f, 15.465f, 16.5426f)
+                lineTo(15.7274f, 15.9704f)
+                close()
+                moveTo(19.1593f, 12f)
+                curveTo(19.2472f, 11.852f, 19.4935f, 11.852f, 19.5814f, 12f)
+                lineTo(19.989f, 12.8893f)
+                curveTo(20.1943f, 13.337f, 20.5576f, 13.6933f, 21.0093f, 13.8898f)
+                lineTo(21.7407f, 14.2079f)
+                curveTo(21.9136f, 14.283f, 21.9136f, 14.495f, 21.7407f, 14.5701f)
+                lineTo(21.0092f, 14.8883f)
+                curveTo(20.5576f, 15.0847f, 20.1943f, 15.4409f, 19.989f, 15.8885f)
+                lineTo(19.5814f, 16.7774f)
+                curveTo(19.4935f, 16.9262f, 19.2472f, 16.9262f, 19.1593f, 16.7774f)
+                lineTo(18.7517f, 15.8885f)
+                curveTo(18.5464f, 15.4409f, 18.1831f, 15.0847f, 17.7315f, 14.8883f)
+                lineTo(17f, 14.5701f)
+                curveTo(16.8271f, 14.495f, 16.8271f, 14.283f, 17f, 14.2079f)
+                lineTo(17.7314f, 13.8898f)
+                curveTo(18.1831f, 13.6933f, 18.5464f, 13.337f, 18.7517f, 12.8893f)
+                lineTo(19.1593f, 12f)
+                close()
+            }
+        }.build()
 }
 
 
