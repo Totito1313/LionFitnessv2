@@ -137,6 +137,7 @@ fun QuickRoutinesGrid(
                                  color = Color.White
                               )
                          }
+                          
                      }
                 }
             } else {

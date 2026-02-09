@@ -31,12 +31,14 @@ import com.schwarckstudio.lionfitness.ui.components.home.FigmaHeatMap
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaRoutineDay
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutine
 import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutineSection
+import com.schwarckstudio.lionfitness.ui.components.home.NoActiveWeeklyRoutineCard
 import com.schwarckstudio.lionfitness.ui.components.home.HeatMapDay
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryData
 import com.schwarckstudio.lionfitness.ui.components.home.MissedWorkoutCard
 import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem
 import com.schwarckstudio.lionfitness.ui.components.home.AIRoutinesGrid
+import com.schwarckstudio.lionfitness.ui.components.home.CreateRoutineSelectionDialog
 import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutinesGrid
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
@@ -46,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Spacing
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.hilt.navigation.compose.hiltViewModel
 import java.time.LocalDate
@@ -155,84 +158,10 @@ fun HomeScreen(
                      Spacer(modifier = Modifier.height(24.dp))
                 } else {
                      // Empty State (Redesigned)
-                     Box(
-                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Spacing.screenHorizontal)
-                            .background(
-                                color = LionTheme.colors.CardBackground,
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
-                            )
-                            .padding(20.dp),
-                         contentAlignment = Alignment.Center
-                     ) {
-                         Column(
-                             horizontalAlignment = Alignment.CenterHorizontally,
-                             verticalArrangement = Arrangement.spacedBy(16.dp)
-                         ) {
-                             // Icon & Text
-                             Column(
-                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                 verticalArrangement = Arrangement.spacedBy(8.dp)
-                             ) {
-                                 Icon(
-                                     imageVector = SamsungIcons.Calendar,
-                                     contentDescription = null,
-                                     tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
-                                     modifier = Modifier.size(32.dp)
-                                 )
-                                 Text(
-                                    text = "Sin rutina semanal activa",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = LionTheme.colors.TextSecondary
-                                 )
-                             }
-
-                             // Action Buttons Row
-                             Row(
-                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                 verticalAlignment = Alignment.CenterVertically
-                             ) {
-                                 // Crear Rutina Button (Outlined/Secondary Style)
-                                 Box(
-                                     modifier = Modifier
-                                         .weight(1f)
-                                         .height(44.dp)
-                                         .border(
-                                             width = 1.dp, 
-                                             color = LionTheme.colors.AccentUser, 
-                                             shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
-                                         )
-                                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
-                                         .clickable { onNavigateToCreateRoutine() },
-                                     contentAlignment = Alignment.Center
-                                 ) {
-                                      Text(
-                                         text = "Crear",
-                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                         color = LionTheme.colors.AccentUser
-                                      )
-                                 }
-
-                                 // Seleccionar Rutina Button (Filled/Primary Style)
-                                 Box(
-                                     modifier = Modifier
-                                         .weight(1f)
-                                         .height(44.dp)
-                                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
-                                         .background(LionTheme.colors.AccentUser)
-                                         .clickable { onNavigateToAllRoutines() },
-                                     contentAlignment = Alignment.Center
-                                 ) {
-                                      Text(
-                                         text = "Seleccionar",
-                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                         color = Color.White
-                                      )
-                                 }
-                             }
-                         }
-                     }
+                    NoActiveWeeklyRoutineCard(
+                        onCreateRoutineClick = onNavigateToCreateRoutine,
+                        onSelectRoutineClick = onNavigateToAllRoutines
+                    )
                      Spacer(modifier = Modifier.height(24.dp))
                 }
                 

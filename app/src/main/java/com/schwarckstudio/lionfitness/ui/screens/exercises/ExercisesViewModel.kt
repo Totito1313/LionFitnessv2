@@ -74,6 +74,7 @@ class ExercisesViewModel @Inject constructor(
         _showFilters.value = false
         _searchQuery.value = ""
         _selectedFilter.value = null
+        _selectedIds.value = emptySet()
     }
     
 
@@ -126,6 +127,25 @@ class ExercisesViewModel @Inject constructor(
             isLoading = exercises.isEmpty() && query.isNotEmpty(),
             exercises = filtered
         )
+    }
+
+    // Selection Persistence
+    private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
+    val selectedIds: StateFlow<Set<String>> = _selectedIds
+
+    fun toggleSelection(exerciseId: String) {
+        _selectedIds.value = if (_selectedIds.value.contains(exerciseId)) {
+            _selectedIds.value - exerciseId
+        } else {
+            _selectedIds.value + exerciseId
+        }
+    }
+
+    fun confirmSelection() {
+        val allExercises = exercisesFlow.value
+        val selected = allExercises.filter { it.id in _selectedIds.value }
+        com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager.setResult(selected)
+        _selectedIds.value = emptySet()
     }
 
     fun onSearchQueryChanged(query: String) {

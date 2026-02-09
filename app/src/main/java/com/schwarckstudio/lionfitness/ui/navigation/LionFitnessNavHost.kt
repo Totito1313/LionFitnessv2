@@ -414,7 +414,12 @@ fun LionFitnessNavHost(
                                 onNavigateToAllRoutines = { 
                                     navigator.navigate(Screen.Routines) 
                                 },
-                                onNavigateToActiveTraining = { navigator.navigate(Screen.ActiveTraining) }
+                                onNavigateToActiveTraining = { navigator.navigate(Screen.ActiveTraining) },
+                                onNavigateToCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) },
+                                onNavigateToCreateWeeklyRoutine = { navigator.navigate(Screen.CreateWeeklyRoutine()) },
+                                onNavigateToCreateProgram = { navigator.navigate(Screen.CreateProgram()) },
+                                onNavigateToCreateAIRoutine = { navigator.navigate(Screen.CreateAIRoutine) },
+                                onNavigateToWorkouts = { navigator.navigate(Screen.Workouts) }
                             )
                             Screen.Statistics -> StatisticsScreen()
                             Screen.Routines -> RoutinesScreen(

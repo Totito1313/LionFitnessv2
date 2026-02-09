@@ -367,19 +367,146 @@ fun FigmaWeeklyRoutineSection(
         */
         
         // Horizontal scroll of cards
-        androidx.compose.foundation.lazy.LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            state = listState,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(horizontal = Spacing.screenHorizontal) // Use Spacing.screenHorizontal
-        ) {
-            items(routines) { routine ->
-                FigmaWeeklyRoutineCard(
-                    routine = routine,
-                    onClick = { onRoutineClick(routine.id) },
-                    onCreateRoutineClick = onCreateRoutineClick,
-                    onActivateWeeklyClick = onActivateWeeklyClick
+        // Horizontal scroll of cards
+        if (routines.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    imageVector = SamsungIcons.Calendar,
+                    contentDescription = null,
+                    tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
+                    modifier = Modifier.size(48.dp)
                 )
+                Text(
+                    text = "No tienes rutinas semanales",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LionTheme.colors.TextSecondary
+                )
+                 // Action Buttons Row
+                 Row(
+                     horizontalArrangement = Arrangement.spacedBy(12.dp),
+                     verticalAlignment = Alignment.CenterVertically
+                 ) {
+                     // Action Button (Filled/Primary Style)
+                     Box(
+                         modifier = Modifier
+                             .height(36.dp)
+                             .clip(RoundedCornerShape(50))
+                             .background(LionTheme.colors.AccentUser)
+                             .clickable { onCreateRoutineClick() }
+                             .padding(horizontal = 16.dp),
+                         contentAlignment = Alignment.Center
+                     ) {
+                           Text(
+                              text = "Crear rutina semanal",
+                              style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                              color = Color.White
+                           )
+                     }
+                 }
+            }
+        } else {
+            androidx.compose.foundation.lazy.LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                state = listState,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(horizontal = Spacing.screenHorizontal) // Use Spacing.screenHorizontal
+            ) {
+                items(routines) { routine ->
+                    FigmaWeeklyRoutineCard(
+                        routine = routine,
+                        onClick = { onRoutineClick(routine.id) },
+                        onCreateRoutineClick = onCreateRoutineClick,
+                        onActivateWeeklyClick = onActivateWeeklyClick
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NoActiveWeeklyRoutineCard(
+    onCreateRoutineClick: () -> Unit,
+    onSelectRoutineClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .background(
+                color = LionTheme.colors.CardBackground,
+                shape = RoundedCornerShape(28.dp)
+            )
+            .padding(10.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = SamsungIcons.Calendar,
+                contentDescription = null,
+                tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
+                modifier = Modifier.size(48.dp)
+            )
+            Text(
+                text = "Sin rutina semanal activa",
+                style = MaterialTheme.typography.bodyMedium,
+                color = LionTheme.colors.TextSecondary
+            )
+
+            // Action Buttons Row
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Crear Rutina Button (Outlined/Secondary Style)
+                Box(
+                    modifier = Modifier
+                        .height(36.dp)
+                        .border(
+                            width = 1.dp,
+                            color = LionTheme.colors.AccentUser,
+                            shape = RoundedCornerShape(50)
+                        )
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onCreateRoutineClick() }
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Crear",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = LionTheme.colors.AccentUser
+                    )
+                }
+
+                // Seleccionar Rutina Button (Filled/Primary Style)
+                Box(
+                    modifier = Modifier
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(LionTheme.colors.AccentUser)
+                        .clickable { onSelectRoutineClick() }
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Seleccionar",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White
+                    )
+                }
             }
         }
     }

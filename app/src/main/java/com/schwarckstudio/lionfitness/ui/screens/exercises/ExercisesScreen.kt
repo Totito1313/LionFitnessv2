@@ -203,8 +203,8 @@ private fun GlobalExercisesList(
         options.toList()
     }
     
-    // Selection State
-    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Selection State (Moved to ViewModel)
+    val selectedIds by viewModel.selectedIds.collectAsState()
     
     // Playback State (Only one playing at a time)
     var playingExerciseId by remember { mutableStateOf<String?>(null) }
@@ -215,13 +215,12 @@ private fun GlobalExercisesList(
     
     // Handle Done Action
     val onDoneClick = {
-        val selectedExercises = uiState.exercises.filter { it.id in selectedIds }
-        com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager.setResult(selectedExercises)
+        viewModel.confirmSelection()
         navigator.back()
     }
 
-    // Only update TopBar when this screen is the active target (prevents race conditions during AnimatedContent transitions)
-    SideEffect {
+    // Use LaunchedEffect to ensure TopBar updates when selection changes
+    LaunchedEffect(selectedIds.size, isSelectionMode, isActive) {
         if (isActive) {
             topBarState.update(
                 variant = TopBarVariant.Standard,
@@ -319,14 +318,14 @@ private fun GlobalExercisesList(
                         },
                         onClick = { 
                             if (isSelectionMode) {
-                                selectedIds = if (isSelected) selectedIds - exercise.id else selectedIds + exercise.id
+                                viewModel.toggleSelection(exercise.id)
                             } else {
                                 navigator.navigate(Screen.ExerciseDetail(exercise.id)) 
                             }
                         },
                         onActionClick = {
                             if (isSelectionMode) {
-                                selectedIds = if (isSelected) selectedIds - exercise.id else selectedIds + exercise.id
+                                viewModel.toggleSelection(exercise.id)
                             } else {
                                 navigator.navigate(Screen.ExerciseDetail(exercise.id))
                             }
