@@ -43,6 +43,38 @@ import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorDialog
 import androidx.compose.material.icons.filled.Calculate
+import com.schwarckstudio.lionfitness.ui.components.routines.ExerciseCardData
+import com.schwarckstudio.lionfitness.ui.components.routines.ExerciseCardMode
+import com.schwarckstudio.lionfitness.ui.components.routines.SetRowData
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineExerciseCard as GlobalRoutineExerciseCard
+
+/**
+ * Mapper: ActiveWorkoutSet -> SetRowData
+ */
+fun ActiveWorkoutSet.toSetRowData(): SetRowData = SetRowData(
+    id = this.id.hashCode().toLong(),
+    setNumber = this.setNumber,
+    setType = this.type,
+    targetWeight = this.targetWeight,
+    targetReps = this.targetReps?.toIntOrNull(),
+    performedWeight = this.weight,
+    performedReps = this.reps,
+    rpe = this.rpe,
+    isCompleted = this.isCompleted,
+    previousWeight = this.previousWeight,
+    previousReps = this.previousReps
+)
+
+/**
+ * Mapper: ActiveWorkoutExercise -> ExerciseCardData
+ */
+fun ActiveWorkoutExercise.toExerciseCardData(): ExerciseCardData = ExerciseCardData(
+    exerciseId = this.exerciseId.toLongOrNull() ?: 0L,
+    exerciseName = this.exerciseName,
+    gifUrl = this.exerciseImageUrl,
+    sets = this.sets.map { it.toSetRowData() },
+    notes = this.note.orEmpty()
+)
 
 @Composable
 fun ActiveTrainingScreen(
@@ -114,17 +146,24 @@ fun ActiveTrainingScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(state.exercises) { exercise ->
-                        ActiveExerciseCard(
-                            exercise = exercise,
+                        GlobalRoutineExerciseCard(
+                            data = exercise.toExerciseCardData(),
+                            mode = ExerciseCardMode.ACTIVE,
                             onAddSet = { viewModel.onEvent(ActiveTrainingEvent.AddSet(exercise.exerciseId)) },
-                            onRemoveSet = { index -> viewModel.onEvent(ActiveTrainingEvent.RemoveSet(exercise.exerciseId, index)) },
-                            onCompleteSet = { index, weight, reps, rpe ->
-                                viewModel.onEvent(ActiveTrainingEvent.CompleteSet(exercise.exerciseId, index, weight, reps, rpe))
+                            onSetDeleted = { index -> viewModel.onEvent(ActiveTrainingEvent.RemoveSet(exercise.exerciseId, index)) },
+                            onSetCompleted = { index, isCompleted ->
+                                // Get current values from state and complete
+                                val set = exercise.sets.getOrNull(index)
+                                if (set != null && isCompleted) {
+                                    val weight = set.weight ?: set.targetWeight ?: 0.0
+                                    val reps = set.reps ?: set.targetReps?.toIntOrNull() ?: 0
+                                    viewModel.onEvent(ActiveTrainingEvent.CompleteSet(exercise.exerciseId, index, weight, reps, set.rpe))
+                                }
                             },
-                            onSetTypeChange = { index, type ->
+                            onSetTypeChanged = { index, type ->
                                 viewModel.onEvent(ActiveTrainingEvent.UpdateSetType(exercise.exerciseId, index, type))
                             },
-                            onUpdateNote = { note ->
+                            onNotesChanged = { note ->
                                 viewModel.onEvent(ActiveTrainingEvent.UpdateExerciseNote(exercise.exerciseId, note))
                             }
                         )

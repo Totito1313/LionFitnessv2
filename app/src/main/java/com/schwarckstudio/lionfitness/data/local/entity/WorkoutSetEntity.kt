@@ -37,6 +37,10 @@ data class WorkoutSetEntity(
     // Intensity / Advanced
     val rpe: Float? = null, // 1-10
     
+    // Time-based exercises (Timer/Cardio)
+    val timeDuration: Int? = null, // Actual duration in seconds
+    val distance: Double? = null, // Actual distance in meters
+    
     // Biometrics (WearOS snapshot)
     val heartRateAtCompletion: Int? = null,
     

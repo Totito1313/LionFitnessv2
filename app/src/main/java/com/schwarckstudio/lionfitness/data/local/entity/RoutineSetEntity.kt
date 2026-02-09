@@ -45,5 +45,9 @@ data class RoutineSetEntity(
     
     val targetWeight: Double? = null, // Optional target weight
     val targetRpe: Float? = null, // Rate of Perceived Exertion target
-    val restTimeSeconds: Int? = null // Specific rest time for this set (overrides global)
+    val restTimeSeconds: Int? = null, // Specific rest time for this set (overrides global)
+    
+    // Time-based exercises (Timer/Cardio)
+    val timeDuration: Int? = null, // Target duration in seconds (for Timer/Cardio types)
+    val distance: Double? = null // Target distance in meters (for Cardio type)
 )

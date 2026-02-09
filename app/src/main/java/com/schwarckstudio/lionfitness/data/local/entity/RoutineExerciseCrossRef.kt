@@ -31,5 +31,6 @@ data class RoutineExerciseCrossRef(
     val exerciseId: String, // Updated to String
     val orderIndex: Int,
     val sets: Int,
-    val reps: String // "10-12" or "8"
+    val reps: String, // "10-12" or "8"
+    val supersetGroupId: String? = null // UUID for grouping exercises into supersets
 )

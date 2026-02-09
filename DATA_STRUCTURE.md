@@ -192,6 +192,7 @@ Este documento es la referencia técnica completa de la estructura de datos de l
 | `orderIndex` | `Int`         | Posición en la lista (1, 2, 3...)            |
 | `sets`       | `Int`         | Número de series objetivo                    |
 | `reps`       | `String`      | Repeticiones objetivo. Ej: `"10-12"` o `"8"` |
+| `supersetGroupId` | `String?` | UUID para agrupar ejercicios en superseries |
 
 ---
 

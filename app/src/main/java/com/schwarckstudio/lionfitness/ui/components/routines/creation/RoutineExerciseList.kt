@@ -45,6 +45,10 @@ import coil.decode.GifDecoder
 import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.foundation.lazy.grid.items
 import sh.calvin.reorderable.ReorderableLazyGridState
+import com.schwarckstudio.lionfitness.ui.components.routines.ExerciseCardData
+import com.schwarckstudio.lionfitness.ui.components.routines.ExerciseCardMode
+import com.schwarckstudio.lionfitness.ui.components.routines.SetRowData
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineExerciseCard as GlobalRoutineExerciseCard
 
 // Placeholder data classes
 data class RoutineExercise(
@@ -73,6 +77,42 @@ data class ExerciseSet(
     val isWarmup: Boolean get() = type == com.schwarckstudio.lionfitness.data.local.model.SetType.WARMUP
     val isDropSet: Boolean get() = type == com.schwarckstudio.lionfitness.data.local.model.SetType.DROP_SET
 }
+
+/**
+ * Extension to convert local ExerciseSet to global SetRowData.
+ */
+fun ExerciseSet.toSetRowData(index: Int): SetRowData = SetRowData(
+    id = this.id.toLong(),
+    setNumber = index + 1,
+    setType = this.type,
+    targetWeight = this.weight.toDoubleOrNull(),
+    targetReps = this.repsMin.toIntOrNull() ?: this.reps.toIntOrNull(),
+    rpe = this.rpe.toFloatOrNull()
+)
+
+/**
+ * Extension to convert local RoutineExercise to global ExerciseCardData.
+ */
+fun RoutineExercise.toExerciseCardData(): ExerciseCardData = ExerciseCardData(
+    exerciseId = this.exerciseId.toLongOrNull() ?: 0L,
+    exerciseName = this.name,
+    muscleGroup = this.muscleGroup,
+    gifUrl = this.gifUrl,
+    localMediaPath = this.localMediaPath,
+    sets = this.sets.mapIndexed { index, set -> set.toSetRowData(index) }
+)
+
+/**
+ * Extension to convert global SetRowData back to local ExerciseSet.
+ */
+fun SetRowData.toExerciseSet(): ExerciseSet = ExerciseSet(
+    id = this.setNumber,
+    weight = this.targetWeight?.toString() ?: "",
+    reps = this.targetReps?.toString() ?: "",
+    type = this.setType,
+    repsMin = this.targetReps?.toString() ?: "",
+    rpe = this.rpe?.toString() ?: ""
+)
 
 // Extension for LazyGridScope to support Reordering
 fun androidx.compose.foundation.lazy.grid.LazyGridScope.routineExerciseListItems(
@@ -125,16 +165,19 @@ fun androidx.compose.foundation.lazy.grid.LazyGridScope.routineExerciseListItems
                         modifier = Modifier
                             .padding(bottom = 16.dp)
                             .shadow(elevation.value)
-                            .longPressDraggableHandle() // Drag via long press on the container
+                            .longPressDraggableHandle()
                             .animateItem()
                     ) {
-                        RoutineExerciseCard(
-                            exercise = exercise,
-                            onUpdateSet = { idx, set -> onUpdateSet(exercise.id, idx, set) },
+                        GlobalRoutineExerciseCard(
+                            data = exercise.toExerciseCardData(),
+                            mode = ExerciseCardMode.CREATION,
+                            showDragHandle = false,
+                            onSetChanged = { idx, setRowData ->
+                                onUpdateSet(exercise.id, idx, setRowData.toExerciseSet())
+                            },
                             onAddSet = { onAddSet(exercise.id) },
-                            onRemoveSet = { idx -> onRemoveSet(exercise.id, idx) },
-                            onRemoveExercise = { onRemoveExercise(exercise.id) },
-                            dragModifier = Modifier // No specific handle needed, keeping param for compatibility/visuals
+                            onSetDeleted = { idx -> onRemoveSet(exercise.id, idx) },
+                            onMenuClicked = { onRemoveExercise(exercise.id) }
                         )
                     }
                 }

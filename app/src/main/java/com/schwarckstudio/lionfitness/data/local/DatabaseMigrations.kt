@@ -215,6 +215,23 @@ object DatabaseMigrations {
                 }
             }
 
+    /** Migration from version 21 to 22: Add Timer/Cardio support and supersets */
+    val MIGRATION_21_22 =
+            object : Migration(21, 22) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    // RoutineSetEntity - Timer/Cardio support
+                    db.execSQL("ALTER TABLE routine_sets ADD COLUMN timeDuration INTEGER DEFAULT NULL")
+                    db.execSQL("ALTER TABLE routine_sets ADD COLUMN distance REAL DEFAULT NULL")
+                    
+                    // WorkoutSetEntity - Timer/Cardio support
+                    db.execSQL("ALTER TABLE workout_sets ADD COLUMN timeDuration INTEGER DEFAULT NULL")
+                    db.execSQL("ALTER TABLE workout_sets ADD COLUMN distance REAL DEFAULT NULL")
+                    
+                    // RoutineExerciseCrossRef - Superset support
+                    db.execSQL("ALTER TABLE routine_exercise_cross_ref ADD COLUMN supersetGroupId TEXT DEFAULT NULL")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -227,6 +244,7 @@ object DatabaseMigrations {
                     MIGRATION_17_18,
                     MIGRATION_18_19,
                     MIGRATION_19_20,
-                    MIGRATION_20_21
+                    MIGRATION_20_21,
+                    MIGRATION_21_22
             )
 }
