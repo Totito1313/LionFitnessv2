@@ -73,6 +73,7 @@ class StartRoutineUseCase @Inject constructor(
                 exerciseId = detail.exercise.id,
                 exerciseName = detail.exercise.name,
                 exerciseImageUrl = detail.exercise.gifUrl,
+                localMediaPath = detail.exercise.localMediaPath,
                 sets = activeSets,
                 note = detail.exercise.userNotes
             )

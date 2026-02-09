@@ -14,167 +14,184 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTypography
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-/**
- * Data for a single set in history.
- */
-data class HistorySetData(
-    val setNumber: Int,
+// Placeholder model for history entry, match with actual domain model if exists
+data class ExerciseHistoryEntry(
+    val date: Long,
+    val sets: List<HistorySet>,
+    val workoutName: String
+)
+
+data class HistorySet(
     val weight: Double,
     val reps: Int,
     val rpe: Float? = null
 )
 
-/**
- * Data for a single session in history.
- */
-data class HistorySessionData(
-    val date: String, // Formatted date string "15 Feb 2025"
-    val sets: List<HistorySetData>,
-    val totalVolume: Double
+// Mock Data Source for UI dev
+val MOCK_HISTORY_ENTRIES = listOf(
+    ExerciseHistoryEntry(
+        date = System.currentTimeMillis() - 86400000 * 2,
+        sets = listOf(
+            HistorySet(100.0, 10, 8f),
+            HistorySet(100.0, 8, 9f),
+            HistorySet(90.0, 12, 10f)
+        ),
+        workoutName = "Push Day"
+    ),
+    ExerciseHistoryEntry(
+        date = System.currentTimeMillis() - 86400000 * 5,
+        sets = listOf(
+            HistorySet(95.0, 10, 8f),
+            HistorySet(95.0, 10, 8.5f),
+            HistorySet(95.0, 9, 9f)
+        ),
+        workoutName = "Push Day"
+    )
 )
 
-/**
- * Summary stats for the exercise history.
- */
-data class ExerciseHistorySummary(
-    val bestWeight: Double?,
-    val bestVolume: Double?,
-    val estimated1RM: Double?
-)
-
-/**
- * ExerciseHistorySheet - BottomSheet showing past session data for an exercise.
- * 
- * Features:
- * - Header with exercise name
- * - Summary cards: Best Weight (Blue), Best Volume (Orange), Est. 1RM (Green)
- * - Session list with date, sets, RPE badges, total volume
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseHistorySheet(
+    exerciseId: Long,
     exerciseName: String,
-    summary: ExerciseHistorySummary,
-    sessions: List<HistorySessionData>,
-    onDismiss: () -> Unit,
+    onClose: () -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 ) {
+    // In real app, fetch history based on exerciseId. Using Mock for now.
+    val history = MOCK_HISTORY_ENTRIES
+
+    val bestWeight = remember(history) {
+        history.flatMap { it.sets }.maxOfOrNull { it.weight } ?: 0.0
+    }
+    
+    val bestVolume = remember(history) {
+        history.maxOfOrNull { entry -> 
+            entry.sets.sumOf { it.weight * it.reps }
+        } ?: 0.0
+    }
+    
+    val est1RM = remember(history) {
+        history.flatMap { it.sets }.maxOfOrNull { set ->
+            if (set.reps <= 12) set.weight * (1 + set.reps / 30.0) else 0.0
+        } ?: 0.0
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = onClose,
         sheetState = sheetState,
         containerColor = LionTheme.colors.Surface,
-        shape = RoundedCornerShape(topStart = LionTheme.radius.xl, topEnd = LionTheme.radius.xl),
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 12.dp)
-                    .size(width = 40.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(LionTheme.colors.TextSecondary.copy(alpha = 0.3f))
-            )
-        }
+        shape = RoundedCornerShape(topStart = LionTheme.radius.xl, topEnd = LionTheme.radius.xl)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = LionTheme.spacing.md)
                 .padding(bottom = LionTheme.spacing.lg)
         ) {
             // Header
-            Text(
-                text = exerciseName,
-                style = LionTypography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = LionTheme.colors.TextPrimary,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
-            
-            Text(
-                text = "Historial",
-                style = LionTypography.labelMedium,
-                color = LionTheme.colors.TextSecondary,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
-            
-            Spacer(modifier = Modifier.height(LionTheme.spacing.md))
-            
-            // Summary Cards Row
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = LionTheme.spacing.md, vertical = LionTheme.spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                SummaryCard(
-                    label = "Mejor Peso",
-                    value = summary.bestWeight?.let { "${it.toInt()} kg" } ?: "—",
-                    color = LionTheme.colors.AccentBlue
-                )
-                SummaryCard(
-                    label = "Mejor Vol.",
-                    value = summary.bestVolume?.let { formatVolume(it) } ?: "—",
-                    color = LionTheme.colors.Primary // Orange
-                )
-                SummaryCard(
-                    label = "Est. 1RM",
-                    value = summary.estimated1RM?.let { "${it.toInt()} kg" } ?: "—",
-                    color = LionTheme.colors.AccentGreen
-                )
+                Column {
+                    Text(
+                        text = "History",
+                        style = LionTypography.titleMedium,
+                        color = LionTheme.colors.TextPrimary
+                    )
+                    Text(
+                        text = exerciseName,
+                        style = LionTypography.labelSmall,
+                        color = LionTheme.colors.TextSecondary
+                    )
+                }
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Close",
+                        tint = LionTheme.colors.TextSecondary
+                    )
+                }
             }
             
-            Spacer(modifier = Modifier.height(LionTheme.spacing.md))
-            
-            // Sessions List
-            if (sessions.isEmpty()) {
-                Box(
+            // Stats Row
+            if (history.isNotEmpty()) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(150.dp),
-                    contentAlignment = Alignment.Center
+                        .padding(horizontal = LionTheme.spacing.md, vertical = LionTheme.spacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(LionTheme.spacing.sm)
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = SamsungIcons.Time,
-                            contentDescription = null,
-                            tint = LionTheme.colors.TextSecondary.copy(alpha = 0.5f),
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Spacer(modifier = Modifier.height(LionTheme.spacing.sm))
+                    StatCard(
+                        value = "${bestWeight.toInt()}kg",
+                        label = "Best Weight",
+                        color = LionTheme.colors.AccentBlue,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatCard(
+                        value = "${bestVolume.toInt()}kg",
+                        label = "Best Volume",
+                        color = LionTheme.colors.AccentOrange,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatCard(
+                        value = "${est1RM.toInt()}kg",
+                        label = "Est. 1RM",
+                        color = LionTheme.colors.AccentGreen,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(LionTheme.spacing.sm))
+            
+            // History List
+            LazyColumn(
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = LionTheme.spacing.md),
+                verticalArrangement = Arrangement.spacedBy(LionTheme.spacing.sm)
+            ) {
+                if (history.isEmpty()) {
+                    item {
                         Text(
-                            text = "Sin historial",
-                            style = LionTypography.bodyMedium,
+                            text = "No history available",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = LionTheme.spacing.xl),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             color = LionTheme.colors.TextSecondary
                         )
                     }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.height(300.dp),
-                    verticalArrangement = Arrangement.spacedBy(LionTheme.spacing.sm)
-                ) {
-                    items(sessions) { session ->
-                        SessionCard(session = session)
+                } else {
+                    items(history) { entry ->
+                        HistoryEntryCard(entry)
                     }
                 }
             }
@@ -182,139 +199,142 @@ fun ExerciseHistorySheet(
     }
 }
 
-/**
- * Summary stat card (Best Weight, Best Volume, Est. 1RM).
- */
 @Composable
-private fun SummaryCard(
-    label: String,
+private fun StatCard(
     value: String,
-    color: Color
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(LionTheme.radius.md))
-            .background(color.copy(alpha = 0.1f))
-            .padding(horizontal = LionTheme.spacing.md, vertical = LionTheme.spacing.sm),
+            .background(color.copy(alpha = 0.08f))
+            .padding(LionTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = value,
-            fontSize = 20.sp,
+            style = LionTypography.labelLarge, // Larger?
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = color
         )
-        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = label,
             style = LionTypography.labelSmall,
+            fontSize = 10.sp,
             color = LionTheme.colors.TextSecondary
         )
     }
 }
 
-/**
- * Individual session card in the history list.
- */
 @Composable
-private fun SessionCard(session: HistorySessionData) {
+private fun HistoryEntryCard(entry: ExerciseHistoryEntry) {
+    val dateFormat = SimpleDateFormat("MMM d", Locale.getDefault())
+    val dateStr = dateFormat.format(Date(entry.date))
+    val volume = entry.sets.sumOf { it.weight * it.reps }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(LionTheme.radius.md))
-            .background(LionTheme.colors.SurfaceVariant)
-            .padding(LionTheme.spacing.sm)
+            .background(LionTheme.colors.SurfaceVariant.copy(alpha = 0.5f))
+            .padding(LionTheme.spacing.md)
     ) {
-        // Date header row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.CalendarToday,
+                    contentDescription = null,
+                    tint = LionTheme.colors.TextSecondary,
+                    modifier = Modifier.size(12.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = dateStr,
+                    style = LionTypography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = LionTheme.colors.TextPrimary
+                )
+            }
+            
             Text(
-                text = session.date,
-                style = LionTypography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = LionTheme.colors.TextPrimary
+                text = "${daysAgo(entry.date)}",
+                style = LionTypography.labelSmall,
+                color = LionTheme.colors.TextSecondary,
+                modifier = Modifier
+                    .background(LionTheme.colors.SurfaceVariant, RoundedCornerShape(100))
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
             )
+        }
+        
+        Spacer(modifier = Modifier.height(LionTheme.spacing.sm))
+        
+        // Sets
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            entry.sets.forEachIndexed { index, set ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${index + 1}",
+                        modifier = Modifier.width(24.dp),
+                        style = LionTypography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = LionTheme.colors.TextSecondary
+                    )
+                    Text(
+                        text = "${set.weight.toInt()}kg x ${set.reps}",
+                        modifier = Modifier.weight(1f),
+                        style = LionTypography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = LionTheme.colors.TextPrimary
+                    )
+                    
+                    if (set.rpe != null) {
+                        Text(
+                            text = "RPE ${set.rpe}",
+                            style = LionTypography.labelSmall,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = LionTheme.colors.AccentOrange,
+                            modifier = Modifier
+                                .background(LionTheme.colors.AccentOrange.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(LionTheme.spacing.sm))
+        androidx.compose.material3.HorizontalDivider(color = LionTheme.colors.CardBorder.copy(alpha = 0.5f))
+        Spacer(modifier = Modifier.height(LionTheme.spacing.xs))
+        
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.TrendingUp, null, tint = LionTheme.colors.TextSecondary, modifier = Modifier.size(12.dp))
+            Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = "Vol: ${formatVolume(session.totalVolume)}",
+                text = "Vol: ${volume.toInt()}kg",
                 style = LionTypography.labelSmall,
                 color = LionTheme.colors.TextSecondary
             )
         }
-        
-        Spacer(modifier = Modifier.height(LionTheme.spacing.xs))
-        
-        HorizontalDivider(
-            color = LionTheme.colors.CardBorder.copy(alpha = 0.5f),
-            thickness = 1.dp
-        )
-        
-        Spacer(modifier = Modifier.height(LionTheme.spacing.xs))
-        
-        // Sets summary
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(LionTheme.spacing.sm)
-        ) {
-            session.sets.forEach { set ->
-                SetHistoryChip(set = set)
-            }
-        }
     }
 }
 
-/**
- * Compact chip showing set data: weight x reps with optional RPE badge.
- */
-@Composable
-private fun SetHistoryChip(set: HistorySetData) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(LionTheme.radius.sm))
-            .background(LionTheme.colors.Background)
-            .padding(horizontal = LionTheme.spacing.xs, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "${set.weight.toInt()} x ${set.reps}",
-            style = LionTypography.labelSmall,
-            color = LionTheme.colors.TextPrimary
-        )
-        
-        // RPE badge if present
-        if (set.rpe != null) {
-            Spacer(modifier = Modifier.width(4.dp))
-            Box(
-                modifier = Modifier
-                    .size(16.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(getRpeColor(set.rpe.toInt()).copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = set.rpe.toInt().toString(),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = getRpeColor(set.rpe.toInt())
-                )
-            }
-        }
+private fun daysAgo(dateMillis: Long): String {
+    val diff = System.currentTimeMillis() - dateMillis
+    val days = diff / (1000 * 60 * 60 * 24)
+    return when (days) {
+        0L -> "Today"
+        1L -> "Yesterday"
+        else -> "${days}d ago"
     }
 }
-
-/**
- * Format volume for display (abbreviated for large numbers).
- */
-private fun formatVolume(kg: Double): String {
-    return if (kg >= 1000) {
-        String.format("%.1fk kg", kg / 1000)
-    } else {
-        "${kg.toInt()} kg"
-    }
-}
-
-// TODO: Add pagination for sessions
-// TODO: Add sorting options (by date, by weight, by volume)
-// TODO: Add workout link to view full workout details

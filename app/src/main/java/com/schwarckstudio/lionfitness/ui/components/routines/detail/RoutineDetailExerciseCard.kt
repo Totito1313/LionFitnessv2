@@ -24,7 +24,10 @@ fun RoutineSetEntity.toSetRowData(): SetRowData = SetRowData(
     },
     performedWeight = null,
     performedReps = null,
-    rpe = null,
+    repsMin = this.repsMin,
+    repsMax = this.repsMax,
+    repsType = this.repsType,
+    rpe = this.targetRpe,
     isCompleted = false,
     previousWeight = null,
     previousReps = null
@@ -40,6 +43,7 @@ fun RoutineDetailExerciseUiModel.toExerciseCardData(): ExerciseCardData = Exerci
     gifUrl = this.exercise.gifUrl,
     localMediaPath = null, // Domain model merges local path into gifUrl
     sets = this.sets.sortedBy { it.setNumber }.map { it.toSetRowData() },
+    restTimerSeconds = this.sets.firstNotNullOfOrNull { it.restTimeSeconds } ?: 90,
     notes = ""
 )
 

@@ -184,36 +184,40 @@ private fun RpeButton(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val baseColor = getRpeColor(option.value)
+    
     val backgroundColor = if (isSelected) {
-        getRpeColor(option.value)
+        baseColor.copy(alpha = 0.15f)
     } else {
         LionTheme.colors.SurfaceVariant
     }
     
     val textColor = if (isSelected) {
-        Color.White
+        baseColor
     } else {
         LionTheme.colors.TextPrimary
     }
     
     val borderColor = if (isSelected) {
-        getRpeColor(option.value)
+        baseColor
     } else {
-        LionTheme.colors.CardBorder
+        Color.Transparent
     }
     
+    val modifier = Modifier
+        .fillMaxWidth()
+        .height(64.dp)
+        .clip(RoundedCornerShape(LionTheme.radius.md))
+        .background(backgroundColor)
+        .border(
+            width = if (isSelected) 2.dp else 0.dp,
+            color = borderColor,
+            shape = RoundedCornerShape(LionTheme.radius.md)
+        )
+        .clickable(onClick = onClick)
+
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .clip(RoundedCornerShape(LionTheme.radius.md))
-            .background(backgroundColor)
-            .border(
-                width = 1.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(LionTheme.radius.md)
-            )
-            .clickable(onClick = onClick),
+        modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -224,12 +228,12 @@ private fun RpeButton(
                 text = option.value.toString(),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (isSelected) textColor else getRpeColor(option.value)
+                color = textColor
             )
             Text(
                 text = option.shortDescription,
                 style = LionTypography.labelSmall,
-                color = textColor.copy(alpha = if (isSelected) 0.9f else 0.6f),
+                color = textColor.copy(alpha = if (isSelected) 1f else 0.6f),
                 textAlign = TextAlign.Center
             )
         }

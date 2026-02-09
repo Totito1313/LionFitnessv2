@@ -131,6 +131,7 @@ class ActiveWorkoutManager @Inject constructor(
                     exerciseId = exercise.id,
                     exerciseName = exercise.name,
                     exerciseImageUrl = exercise.gifUrl,
+                    localMediaPath = exercise.localMediaPath,
                     sets = sets
                 )
             }
@@ -160,6 +161,7 @@ class ActiveWorkoutManager @Inject constructor(
                 exerciseId = exercise.id,
                 exerciseName = exercise.name,
                 exerciseImageUrl = exercise.gifUrl,
+                localMediaPath = exercise.localMediaPath,
                 sets = listOf(
                     ActiveWorkoutSet(
                         exerciseId = exercise.id,

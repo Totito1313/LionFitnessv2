@@ -14,5 +14,6 @@ data class Exercise(
     val difficulty: String,
     val language: String,
     val isCustom: Boolean = false,
-    val userNotes: String? = null
+    val userNotes: String? = null,
+    val localMediaPath: String? = null
 )

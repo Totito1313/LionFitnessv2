@@ -7,6 +7,7 @@ data class ActiveWorkoutExercise(
     val exerciseId: String,
     val exerciseName: String,
     val exerciseImageUrl: String? = null,
+    val localMediaPath: String? = null,
     val sets: List<ActiveWorkoutSet> = emptyList(),
     val note: String? = null
 )

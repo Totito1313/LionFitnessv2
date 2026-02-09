@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -22,18 +23,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 
 /**
  * SetBadge - Circular badge displaying the set number with color-coded type indication.
- * 
- * Colors by SetType:
- * - NORMAL: Blue (AccentBlue)
- * - WARMUP: Orange (Primary/Warning)
- * - DROP_SET: Purple (AccentPurple)
- * - FAILURE: Red (AccentRed)
- * - Others: Various accent colors
- * 
- * Can be interactive (click to change type) or static (display only).
+ * Matches Figma design: Transparent background with colored border and text.
  */
 @Composable
 fun SetBadge(
@@ -42,16 +37,32 @@ fun SetBadge(
     modifier: Modifier = Modifier,
     size: Dp = 28.dp,
     isClickable: Boolean = false,
+    isActive: Boolean = false,
+    isCompleted: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
+    val style = getSetBadgeStyle(setType, isCompleted)
+    
     val backgroundColor by animateColorAsState(
-        targetValue = getSetTypeColor(setType),
+        targetValue = style.containerColor,
         animationSpec = spring(),
-        label = "badgeColor"
+        label = "badgeBg"
+    )
+    
+    val borderColor by animateColorAsState(
+        targetValue = style.borderColor,
+        animationSpec = spring(),
+        label = "badgeBorder"
+    )
+
+    val textColor by animateColorAsState(
+        targetValue = style.textColor,
+        animationSpec = spring(),
+        label = "badgeText"
     )
     
     val scale by animateFloatAsState(
-        targetValue = if (isClickable) 1f else 1f,
+        targetValue = if (isActive && !isCompleted) 1.1f else 1f,
         animationSpec = spring(),
         label = "badgeScale"
     )
@@ -62,6 +73,7 @@ fun SetBadge(
             .scale(scale)
             .clip(CircleShape)
             .background(backgroundColor)
+            .border(1.dp, borderColor, CircleShape)
             .then(
                 if (isClickable && onClick != null) {
                     Modifier.clickable(onClick = onClick)
@@ -69,44 +81,91 @@ fun SetBadge(
             ),
         contentAlignment = Alignment.Center
     ) {
-        val displayText = getSetBadgeText(setNumber, setType)
-        Text(
-            text = displayText,
-            color = Color.White,
-            fontSize = when {
-                size <= 24.dp -> 10.sp
-                size <= 28.dp -> 11.sp
-                else -> 12.sp
-            },
-            fontWeight = FontWeight.Bold
+        val displayText = if (isCompleted) null else getSetBadgeText(setNumber, setType)
+        
+        if (isCompleted) {
+            androidx.compose.material3.Icon(
+                imageVector = androidx.compose.material.icons.Icons.Filled.Check,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(size * 0.5f)
+            )
+        } else {
+            Text(
+                text = displayText ?: "",
+                color = textColor,
+                fontSize = when {
+                    size <= 24.dp -> 10.sp
+                    size <= 28.dp -> 11.sp
+                    else -> 12.sp
+                },
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+data class SetBadgeStyle(
+    val textColor: Color,
+    val containerColor: Color,
+    val borderColor: Color
+)
+
+@Composable
+fun getSetBadgeStyle(type: SetType, isCompleted: Boolean): SetBadgeStyle {
+    val colors = LionTheme.colors
+    
+    if (isCompleted) {
+        return SetBadgeStyle(
+            textColor = Color.White,
+            containerColor = colors.AccentGreen,
+            borderColor = colors.AccentGreen
+        )
+    }
+
+    return when (type) {
+        SetType.NORMAL -> SetBadgeStyle(
+            textColor = colors.AccentBlue,
+            containerColor = colors.AccentBlue.copy(alpha = 0.1f),
+            borderColor = colors.AccentBlue.copy(alpha = 0.2f)
+        )
+        SetType.WARMUP -> SetBadgeStyle(
+            textColor = colors.AccentOrange, // Using AccentOrange instead of Primary for consistency
+            containerColor = colors.AccentOrange.copy(alpha = 0.1f),
+            borderColor = colors.AccentOrange.copy(alpha = 0.2f)
+        )
+        SetType.DROP_SET -> SetBadgeStyle(
+            textColor = colors.AccentPurple,
+            containerColor = colors.AccentPurple.copy(alpha = 0.1f),
+            borderColor = colors.AccentPurple.copy(alpha = 0.2f)
+        )
+        SetType.FAILURE -> SetBadgeStyle(
+            textColor = colors.AccentRed,
+            containerColor = colors.AccentRed.copy(alpha = 0.1f),
+            borderColor = colors.AccentRed.copy(alpha = 0.2f)
+        )
+        SetType.TABATA -> SetBadgeStyle(
+            textColor = colors.AccentGreen,
+            containerColor = colors.AccentGreen.copy(alpha = 0.1f),
+            borderColor = colors.AccentGreen.copy(alpha = 0.2f)
+        )
+        // Defaults for others
+        else -> SetBadgeStyle(
+            textColor = colors.TextSecondary,
+            containerColor = colors.TextSecondary.copy(alpha = 0.1f),
+            borderColor = colors.TextSecondary.copy(alpha = 0.2f)
         )
     }
 }
 
 /**
- * Returns the appropriate color for each SetType following the Figma design.
+ * Legacy helper for direct color access if needed elsewhere
  */
 @Composable
 fun getSetTypeColor(setType: SetType): Color {
-    return when (setType) {
-        SetType.NORMAL -> LionTheme.colors.AccentBlue
-        SetType.WARMUP -> LionTheme.colors.Primary // Orange
-        SetType.DROP_SET -> LionTheme.colors.AccentPurple
-        SetType.FAILURE -> LionTheme.colors.AccentRed
-        SetType.TABATA -> LionTheme.colors.AccentGreen
-        SetType.PARTIAL_REPS -> LionTheme.colors.AccentOrange
-        SetType.MYO_REPS -> LionTheme.colors.AccentPurple.copy(alpha = 0.8f)
-        SetType.FEEDER_SET -> LionTheme.colors.AccentBlue.copy(alpha = 0.7f)
-        SetType.TOP_SET -> LionTheme.colors.AccentGreen
-        SetType.BACK_OFF_SET -> LionTheme.colors.TextSecondary
-    }
+    return getSetBadgeStyle(setType, false).textColor
 }
 
-/**
- * Returns the text to display in the badge.
- * For NORMAL sets: just the number
- * For special sets: the short code (W, D, F, etc.)
- */
 private fun getSetBadgeText(setNumber: Int, setType: SetType): String {
     val shortCode = setType.toShortCode()
     return if (shortCode.isEmpty()) {
@@ -116,4 +175,3 @@ private fun getSetBadgeText(setNumber: Int, setType: SetType): String {
     }
 }
 
-// TODO: Add SetTypePicker component for dropdown selection of SetType

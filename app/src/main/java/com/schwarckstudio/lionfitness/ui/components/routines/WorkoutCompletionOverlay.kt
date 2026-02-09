@@ -1,12 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.routines
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,18 +11,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -39,193 +33,135 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.schwarckstudio.lionfitness.ui.components.ConfettiEffect
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 
-/**
- * Data class containing workout completion statistics.
- */
-data class WorkoutCompletionStats(
-    val totalSets: Int,
-    val totalVolumeKg: Double,
-    val durationMinutes: Int,
-    val personalRecords: Int = 0
-)
-
-/**
- * WorkoutCompletionOverlay - Fullscreen celebration dialog shown when workout finishes.
- * 
- * Features:
- * - Confetti animation
- * - Trophy icon with gold gradient
- * - Stats summary: Sets (Blue), Volume (Orange), Duration (Green)
- * - "Done" button with blue gradient
- */
 @Composable
 fun WorkoutCompletionOverlay(
-    isVisible: Boolean,
-    stats: WorkoutCompletionStats,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    show: Boolean,
+    totalSets: Int,
+    totalVolume: Int,
+    elapsedTime: String,
+    onClose: () -> Unit
 ) {
-    AnimatedVisibility(
-        visible = isVisible,
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
+    if (show) {
         Dialog(
-            onDismissRequest = { /* Prevent dismiss by tap outside */ },
+            onDismissRequest = onClose,
             properties = DialogProperties(
-                usePlatformDefaultWidth = false,
-                dismissOnBackPress = false,
-                dismissOnClickOutside = false
+                usePlatformDefaultWidth = false, // Full screen
+                decorFitsSystemWindows = false
             )
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(LionTheme.colors.Background.copy(alpha = 0.95f)),
-                contentAlignment = Alignment.Center
+                    .background(Color.Black.copy(alpha = 0.5f)) // Dim background
             ) {
-                // Confetti layer
-                ConfettiEffect(modifier = Modifier.fillMaxSize())
-                
-                // Content
-                Column(
+                // Confetti in background
+                ConfettiEffect()
+
+                // Content Card
+                Surface(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(LionTheme.spacing.lg),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .align(Alignment.Center)
+                        .padding(horizontal = 24.dp)
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(32.dp),
+                    color = LionTheme.colors.Surface,
+                    shadowElevation = 16.dp
                 ) {
-                    // Trophy icon with scale animation
-                    val scale by animateFloatAsState(
-                        targetValue = if (isVisible) 1f else 0.5f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow
-                        ),
-                        label = "trophyScale"
-                    )
-                    
-                    Box(
-                        modifier = Modifier
-                            .size(120.dp)
-                            .scale(scale)
-                            .clip(RoundedCornerShape(60.dp))
-                            .background(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(
-                                        Color(0xFFFFD700), // Gold
-                                        Color(0xFFFFA500)  // Orange-gold
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
+                    Column(
+                        modifier = Modifier.padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            imageVector = SamsungIcons.Bolt,
-                            contentDescription = "Trophy",
-                            tint = Color.White,
-                            modifier = Modifier.size(64.dp)
-                        )
-                    }
-                    
-                    Spacer(modifier = Modifier.height(LionTheme.spacing.lg))
-                    
-                    // Title
-                    Text(
-                        text = "¡Entrenamiento Completado!",
-                        style = LionTypography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = LionTheme.colors.TextPrimary,
-                        textAlign = TextAlign.Center
-                    )
-                    
-                    Spacer(modifier = Modifier.height(LionTheme.spacing.sm))
-                    
-                    Text(
-                        text = "¡Excelente trabajo! Sigue así.",
-                        style = LionTypography.bodyMedium,
-                        color = LionTheme.colors.TextSecondary,
-                        textAlign = TextAlign.Center
-                    )
-                    
-                    Spacer(modifier = Modifier.height(LionTheme.spacing.xl))
-                    
-                    // Stats row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        // Sets (Blue)
-                        StatItem(
-                            value = stats.totalSets.toString(),
-                            label = "Series",
-                            color = LionTheme.colors.AccentBlue
-                        )
-                        
-                        // Volume (Orange)
-                        StatItem(
-                            value = formatVolume(stats.totalVolumeKg),
-                            label = "Volumen",
-                            color = LionTheme.colors.Primary
-                        )
-                        
-                        // Duration (Green)
-                        StatItem(
-                            value = formatDuration(stats.durationMinutes),
-                            label = "Duración",
-                            color = LionTheme.colors.AccentGreen
-                        )
-                    }
-                    
-                    // Personal records badge (if any)
-                    if (stats.personalRecords > 0) {
-                        Spacer(modifier = Modifier.height(LionTheme.spacing.md))
-                        
-                        Row(
+                        // Trophy Icon with Gold Gradient
+                        Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(LionTheme.colors.AccentOrange.copy(alpha = 0.2f))
-                                .padding(horizontal = LionTheme.spacing.md, vertical = LionTheme.spacing.sm),
-                            verticalAlignment = Alignment.CenterVertically
+                                .size(80.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(
+                                            Color(0xFFFFD60A), // Gold light
+                                            Color(0xFFFF9500)  // Gold dark
+                                        )
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = SamsungIcons.EnergyScore,
-                                contentDescription = null,
-                                tint = LionTheme.colors.AccentOrange,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(LionTheme.spacing.xs))
-                            Text(
-                                text = "${stats.personalRecords} Récord${if (stats.personalRecords > 1) "s" else ""} Personal${if (stats.personalRecords > 1) "es" else ""}",
-                                style = LionTypography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = LionTheme.colors.AccentOrange
+                                imageVector = androidx.compose.material.icons.Icons.Filled.EmojiEvents, 
+                                contentDescription = "Trophy",
+                                tint = Color.White,
+                                modifier = Modifier.size(36.dp)
                             )
                         }
-                    }
-                    
-                    Spacer(modifier = Modifier.height(LionTheme.spacing.xxl))
-                    
-                    // Done button
-                    Button(
-                        onClick = onDismiss,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = LionTheme.colors.AccentBlue
-                        ),
-                        shape = RoundedCornerShape(LionTheme.radius.md)
-                    ) {
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
                         Text(
-                            text = "Continuar",
-                            style = LionTypography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            text = "Workout Complete!",
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = LionTheme.colors.TextPrimary
+                            )
                         )
+                        Text(
+                            text = "Great job finishing your session",
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontSize = 14.sp,
+                                color = LionTheme.colors.TextSecondary
+                            ),
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Stats Row
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            StatsBox("Sets", totalSets.toString(), LionTheme.colors.AccentBlue, Modifier.weight(1f))
+                            StatsBox("Volume", "${totalVolume}kg", LionTheme.colors.AccentOrange, Modifier.weight(1f))
+                            StatsBox("Duration", elapsedTime, LionTheme.colors.AccentGreen, Modifier.weight(1f))
+                        }
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Done Button
+                        Button(
+                            onClick = onClose,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Transparent
+                            ),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(),
+                            shape = CircleShape
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.linearGradient(
+                                            colors = listOf(
+                                                Color(0xFF0381FE),
+                                                Color(0xFF0066CC)
+                                            )
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Done",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -233,49 +169,30 @@ fun WorkoutCompletionOverlay(
     }
 }
 
-/**
- * Individual stat item for the completion overlay.
- */
 @Composable
-private fun StatItem(
-    value: String,
+private fun StatsBox(
     label: String,
-    color: Color
+    value: String,
+    color: Color,
+    modifier: Modifier = Modifier
 ) {
     Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(LionTheme.radius.md))
+            .background(LionTheme.colors.SurfaceVariant)
+            .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = value,
-            fontSize = 28.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = color
         )
         Text(
             text = label,
-            style = LionTypography.labelSmall,
+            fontSize = 10.sp,
             color = LionTheme.colors.TextSecondary
         )
     }
 }
-
-private fun formatVolume(kg: Double): String {
-    return if (kg >= 1000) {
-        String.format("%.1fk", kg / 1000)
-    } else {
-        String.format("%.0f kg", kg)
-    }
-}
-
-private fun formatDuration(minutes: Int): String {
-    return if (minutes >= 60) {
-        val hours = minutes / 60
-        val mins = minutes % 60
-        "${hours}h ${mins}m"
-    } else {
-        "${minutes}m"
-    }
-}
-
-// TODO: Add share functionality
-// TODO: Add workout comparison with previous sessions

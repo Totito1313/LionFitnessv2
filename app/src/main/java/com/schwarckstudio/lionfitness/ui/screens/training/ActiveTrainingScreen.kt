@@ -47,6 +47,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.ExerciseCardData
 import com.schwarckstudio.lionfitness.ui.components.routines.ExerciseCardMode
 import com.schwarckstudio.lionfitness.ui.components.routines.SetRowData
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineExerciseCard as GlobalRoutineExerciseCard
+import com.schwarckstudio.lionfitness.ui.components.routines.WorkoutCompletionOverlay
 
 /**
  * Mapper: ActiveWorkoutSet -> SetRowData
@@ -59,6 +60,9 @@ fun ActiveWorkoutSet.toSetRowData(): SetRowData = SetRowData(
     targetReps = this.targetReps?.toIntOrNull(),
     performedWeight = this.weight,
     performedReps = this.reps,
+    repsMin = this.reps, // Active mode uses performed reps as min for display consistency
+    repsMax = null,
+    repsType = com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.FIXED,
     rpe = this.rpe,
     isCompleted = this.isCompleted,
     previousWeight = this.previousWeight,
@@ -72,6 +76,7 @@ fun ActiveWorkoutExercise.toExerciseCardData(): ExerciseCardData = ExerciseCardD
     exerciseId = this.exerciseId.toLongOrNull() ?: 0L,
     exerciseName = this.exerciseName,
     gifUrl = this.exerciseImageUrl,
+    localMediaPath = this.localMediaPath,
     sets = this.sets.map { it.toSetRowData() },
     notes = this.note.orEmpty()
 )
@@ -113,9 +118,11 @@ fun ActiveTrainingScreen(
     val state by viewModel.state.collectAsState()
 
     // Handle finish navigation
+    var showCompletionOverlay by remember { mutableStateOf(false) }
+
     LaunchedEffect(state.isFinished) {
         if (state.isFinished) {
-             state.sessionId?.let { onNavigateToSummary(it) } ?: onNavigateBack()
+             showCompletionOverlay = true
         }
     }
 
@@ -204,6 +211,20 @@ fun ActiveTrainingScreen(
                 secondsRemaining = state.restTimeRemaining,
                 onAddSeconds = { viewModel.onEvent(ActiveTrainingEvent.AddRestTime(it)) },
                 onSkip = { viewModel.onEvent(ActiveTrainingEvent.CancelRestTimer) }
+            )
+        }
+        
+        // Completion Overlay
+        if (showCompletionOverlay) {
+            WorkoutCompletionOverlay(
+                show = true,
+                totalSets = state.exercises.sumOf { it.sets.count { set -> set.isCompleted } },
+                totalVolume = state.liveStats.totalVolumeKg.toInt(), // Corrected field name
+                elapsedTime = formatTime(state.liveStats.durationSeconds),
+                onClose = {
+                    showCompletionOverlay = false
+                    state.sessionId?.let { onNavigateToSummary(it) } ?: onNavigateBack()
+                }
             )
         }
     }
@@ -363,350 +384,7 @@ fun ActiveWorkoutTopBar(
     }
 }
 
-@Composable
-fun ActiveExerciseCard(
-    exercise: ActiveWorkoutExercise,
-    onAddSet: () -> Unit,
-    onRemoveSet: (Int) -> Unit,
-    onCompleteSet: (Int, Double, Int, Float?) -> Unit,
 
-    onSetTypeChange: (Int, SetType) -> Unit,
-    onUpdateNote: (String) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(24.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                 // No image in new design, just text
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = exercise.exerciseName,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                         color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Ver historial",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = com.schwarckstudio.lionfitness.ui.theme.LionTheme.colors.AccentBlue,
-                        modifier = Modifier.clickable { /* Show history */ }
-                    )
-                }
-                
-                IconButton(onClick = { /* Exercise Menu */ }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Opciones", tint = Color.Gray)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Sets Header Table
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("SERIE", modifier = Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-                Text("PREVIO", modifier = Modifier.weight(2f), textAlign = TextAlign.Center, fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-                Text("KG", modifier = Modifier.weight(1.5f), textAlign = TextAlign.Center, fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-                Text("REPS", modifier = Modifier.weight(1.5f), textAlign = TextAlign.Center, fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-                Text("RPE", modifier = Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-                Text("OK", modifier = Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-            }
-            
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Sets List
-            exercise.sets.forEachIndexed { index, set ->
-                ActiveSetRow(
-                    index = index,
-                    set = set,
-                    onUpdate = { w, r, rpe -> },
-                    onComplete = { w, r -> onCompleteSet(index, w, r, null) },
-                    onRemove = { onRemoveSet(index) },
-                    onChangeType = { newType -> onSetTypeChange(index, newType) }
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-            
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Add Set Button
-            Button(
-                onClick = onAddSet,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant, // Light gray
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                elevation = ButtonDefaults.buttonElevation(0.dp)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("AGREGAR SERIE", fontWeight = FontWeight.Bold)
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // User Note (Pinned)
-            var noteText by remember(exercise.note) { mutableStateOf(exercise.note ?: "") }
-            
-            OutlinedTextField(
-                value = noteText,
-                onValueChange = { 
-                     noteText = it
-                     onUpdateNote(it)
-                },
-                label = { Text("Nota fijada (Instrucciones, Setup...)") }, // "Pinned Note"
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = LocalTextStyle.current.copy(fontSize = 14.sp),
-                singleLine = false,
-                maxLines = 3,
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedBorderColor = com.schwarckstudio.lionfitness.ui.theme.LionTheme.colors.AccentBlue
-                )
-            )
-        }
-    }
-}
-
-@Composable
-fun ActiveSetRow(
-    index: Int,
-    set: ActiveWorkoutSet,
-    onUpdate: (Double, Int, Float?) -> Unit,
-    onComplete: (Double, Int) -> Unit,
-    onRemove: () -> Unit,
-    onChangeType: (SetType) -> Unit
-) {
-    var weightText by remember(set.weight) { mutableStateOf(set.weight?.toString() ?: "") }
-    var repsText by remember(set.reps) { mutableStateOf(set.reps?.toString() ?: "") }
-    var rpeText by remember(set.rpe) { mutableStateOf(set.rpe?.toString() ?: "") }
-    var showTypeSelector by remember { mutableStateOf(false) }
-    
-    // Auto-fill defaults
-    LaunchedEffect(Unit) {
-        if (weightText.isEmpty() && set.targetWeight != null) weightText = set.targetWeight.toString()
-        if (repsText.isEmpty() && set.targetReps != null) repsText = set.targetReps.toString()
-    }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // 1. SET INDICATOR (Circle)
-        Box(
-            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally),
-            contentAlignment = Alignment.Center
-        ) {
-            val typeColor = when(set.type) {
-                SetType.WARMUP -> Color(0xFFFFCC80)
-                SetType.DROP_SET -> Color(0xFFCE93D8)
-                SetType.FAILURE -> Color(0xFFEF9A9A)
-                SetType.PARTIAL_REPS -> Color(0xFFBCAAA4) // Brownish
-                SetType.MYO_REPS -> Color(0xFF90CAF9) // Blue
-                SetType.FEEDER_SET -> Color(0xFFA5D6A7) // Light Green
-                SetType.TOP_SET -> Color(0xFFFFF59D) // Yellow
-                SetType.BACK_OFF_SET -> Color(0xFFB0BEC5) // Blue Grey
-                SetType.NORMAL -> if (set.isCompleted) Color(0xFFA5D6A7) else Color(0xFFE8F5E9)
-                else -> Color.Gray
-            }
-             val textColor = when(set.type) {
-                SetType.WARMUP -> Color(0xFFE65100)
-                SetType.DROP_SET -> Color(0xFF4A148C)
-                SetType.FAILURE -> Color(0xFFB71C1C)
-                SetType.PARTIAL_REPS -> Color(0xFF3E2723)
-                SetType.MYO_REPS -> Color(0xFF0D47A1)
-                SetType.FEEDER_SET -> Color(0xFF1B5E20)
-                SetType.TOP_SET -> Color(0xFFF57F17)
-                SetType.BACK_OFF_SET -> Color(0xFF263238)
-                SetType.NORMAL -> if (set.isCompleted) Color(0xFF2E7D32) else Color(0xFF1B5E20)
-                else -> Color.Black
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(typeColor)
-                    .clickable { showTypeSelector = true },
-                contentAlignment = Alignment.Center
-            ) {
-                 val label = when(set.type) {
-                    SetType.WARMUP -> "W"
-                    SetType.DROP_SET -> "D"
-                    SetType.FAILURE -> "F"
-                    SetType.PARTIAL_REPS -> "P"
-                    SetType.MYO_REPS -> "M"
-                    SetType.FEEDER_SET -> "FS"
-                    SetType.TOP_SET -> "TS"
-                    SetType.BACK_OFF_SET -> "B"
-                    else -> "${set.setNumber}"
-                }
-                Text(label, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = textColor)
-            }
-            
-            LionDropDownMenu(
-                expanded = showTypeSelector,
-                onDismissRequest = { showTypeSelector = false }
-            ) {
-                SetType.values().forEach { type ->
-                    LionDropdownMenuItem(
-                        text = type.toDisplayName(),
-                        onClick = { onChangeType(type); showTypeSelector = false }
-                    )
-                }
-                
-                LionDropdownMenuItem(
-                    text = "Eliminar Serie",
-                    textColor = Color.Red,
-                    onClick = { onRemove(); showTypeSelector = false }
-                )
-            }
-        }
-
-        // 2. PREVIOUS (History)
-        Column(
-            modifier = Modifier.weight(2f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            val prevText = if (set.previousWeight != null && set.previousReps != null) {
-                "${set.previousWeight}kg x${set.previousReps}"
-            } else {
-                "-"
-            }
-            Text(prevText, fontSize = 11.sp, color = Color.Gray, fontWeight = FontWeight.SemiBold)
-        }
-
-        // 3. KG INPUT (Pill)
-        Box(modifier = Modifier.weight(1.5f).padding(horizontal = 4.dp)) {
-            PillInput(
-                value = weightText,
-                onValueChange = { weightText = it },
-                placeholder = set.targetWeight?.toString() ?: "-"
-            )
-        }
-
-        // 4. REPS INPUT (Pill)
-        Box(modifier = Modifier.weight(1.5f).padding(horizontal = 4.dp)) {
-            PillInput(
-                value = repsText,
-                onValueChange = { repsText = it },
-                placeholder = set.targetReps?.toString() ?: "-"
-            )
-        }
-
-        // 5. RPE INPUT (Small Pill/Text)
-        Box(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
-            PillInput(
-                value = rpeText,
-                onValueChange = { rpeText = it },
-                placeholder = "-" // "RPE"
-            )
-        }
-
-        // 6. CHECK BUTTON
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.Center
-        ) {
-            val isChecked = set.isCompleted
-            val checkColor = if (isChecked) Color(0xFF00C853) else Color(0xFFE0E0E0) // Green vs Gray
-            
-            IconButton(
-                onClick = {
-                    val w = weightText.toDoubleOrNull() ?: 0.0
-                    val r = repsText.toIntOrNull() ?: 0
-                    val rpeVal = rpeText.toFloatOrNull()
-                    if (w > 0 && r > 0) {
-                        onComplete(w, r)
-                        val updatedW = weightText.toDoubleOrNull() ?: set.weight ?: 0.0
-                        val updatedR = repsText.toIntOrNull() ?: set.reps ?: 0
-                        onUpdate(updatedW, updatedR, rpeVal)
-                    }
-                },
-                modifier = Modifier
-                    .size(24.dp) // Reduced from 32dp
-                    .clip(CircleShape)
-                    .background(checkColor)
-            ) {
-                 if (isChecked) {
-                     Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) // Reduced icon
-                 } else {
-                     Icon(Icons.Default.Check, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(14.dp))
-                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun PillInput(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String
-) {
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        textStyle = LocalTextStyle.current.copy(
-            textAlign = TextAlign.Center,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        ),
-        singleLine = true,
-        decorationBox = { innerTextField ->
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.5f)), // Light gray pill
-                contentAlignment = Alignment.Center
-            ) {
-                if (value.isEmpty()) {
-                    Text(placeholder, color = Color.Gray, fontSize = 14.sp)
-                }
-                innerTextField()
-            }
-        }
-    )
-}
-
-// SetType.toDisplayName() removed
-
-
-private fun formatTime(seconds: Long): String {
-    val m = seconds / 60
-    val s = seconds % 60
-    return "%02d:%02d".format(m, s)
-}
-
-// Extension for fractional width
-fun Modifier.weight(weight: Float, fill: Boolean = true): Modifier = this.then(Modifier.weight(weight, fill))
-
-@Composable
-fun CellText(text: String, width: Float, textAlign: TextAlign, fontSize: androidx.compose.ui.unit.TextUnit) {
-   androidx.compose.material3.Text(
-       text = text, 
-       modifier = Modifier.fillMaxWidth(width),
-       textAlign = textAlign,
-       fontSize = fontSize,
-       color = Color.Gray
-   )
-}
 
 @Composable
 fun RestTimerOverlay(
@@ -750,5 +428,16 @@ fun RestTimerOverlay(
                 }
             }
         }
+    }
+}
+
+private fun formatTime(seconds: Long): String {
+    val hours = seconds / 3600
+    val minutes = (seconds % 3600) / 60
+    val secs = seconds % 60
+    return if (hours > 0) {
+        String.format("%d:%02d:%02d", hours, minutes, secs)
+    } else {
+        String.format("%02d:%02d", minutes, secs)
     }
 }
