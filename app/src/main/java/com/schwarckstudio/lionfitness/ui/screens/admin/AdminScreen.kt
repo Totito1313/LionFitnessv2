@@ -119,6 +119,7 @@ private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: Ad
         AdminPage.Catalog -> CatalogPage()
         AdminPage.Setup -> SetupPage(state, viewModel::apply)
         AdminPage.Island -> {
+            IslandKinds(state.tokens, state.island, viewModel::update)
             val navigator = LocalNavigator.current
             LionRowGroup(null) {
                 LionRow(AdminTexts.islandContents, icon = UiIcons.Layers, subtitle = AdminTexts.islandContentsNote, onClick = { navigator.navigate(Screen.Island) })

@@ -108,9 +108,17 @@ data class BottomFadeTokens(
     val overhang: Float = 24f
 )
 
+/** Dónde se alterna entre las dos caras de una sección: encima de la isla, dentro de su opción o en una píldora que se le separa. */
+enum class IslandStyle { Above, Nested, Mitosis }
+
+/** Dónde va el botón de lo que más se hace en una pantalla. Redondo, solo lleva el ícono, junto a la píldora. */
+enum class ActionPlace { Start, End, Round }
+
 @Immutable
 @Serializable
 data class IslandTokens(
+    val style: IslandStyle = IslandStyle.Above,
+    val action: ActionPlace = ActionPlace.Start,
     val height: Float = 64f,
     val maxWidth: Float = 380f,
     val side: Float = 16f,
@@ -140,9 +148,22 @@ data class IslandTokens(
     val rowHeight: Float = 58f,
     val rowGap: Float = 10f,
     val pillItem: Float = 54f,
+    /** La píldora de dentro de la isla: la ancha o la delgada, y lo que mide cada una. */
+    val nestedWide: Boolean = true,
+    val nestedWidth: Float = 103f,
+    val nestedSlimWidth: Float = 88f,
+    /** Lo que separa la píldora de la isla al dividirse, y qué parte del camino aguanta el cuello antes de cortarse. */
+    val splitGap: Float = 8f,
+    val splitHold: Float = 0.55f,
+    /** El resorte con el que se abre la píldora de dentro y se divide la isla. */
+    val morphDamping: Float = 0.7f,
+    val morphStiffness: Float = 240f,
     /** El aire entre lo último de una pantalla y la isla. */
     val clearance: Float = 28f
-)
+) {
+    /** Lo que mide la píldora de las dos caras, y con ella el botón de la acción. */
+    val pillWidth: Float get() = (pillItem + padding) * 2
+}
 
 @Immutable
 @Serializable

@@ -833,4 +833,19 @@
     <string name="block_week">Your week</string>
     <string name="block_summary">Summary</string>
     <string name="block_with_data">Shows up when there is something to show</string>
+
+    <!-- Tipos de barra de navegación -->
+    <string name="quick_new_feminine">New</string>
+    <string name="quick_new">New</string>
+    <string name="island_kind">Kind of bar</string>
+    <string name="island_kind_names">With names</string>
+    <string name="island_kind_names_note">Workouts and Routines switch in a pill above the island</string>
+    <string name="island_kind_plain">No names</string>
+    <string name="island_kind_plain_note">Shorter, icons only, with a round add button on the right</string>
+    <string name="island_kind_nested">Pill inside a pill</string>
+    <string name="island_kind_nested_note">The section opens inside the island and Routines grows out of Workouts</string>
+    <string name="island_kind_mitosis">Mitosis</string>
+    <string name="island_kind_mitosis_note">The island narrows, splits and the pill breaks off to the right</string>
+    <string name="island_wide">Wide pill</string>
+    <string name="island_wide_note">Off, the slim one</string>
 </resources>

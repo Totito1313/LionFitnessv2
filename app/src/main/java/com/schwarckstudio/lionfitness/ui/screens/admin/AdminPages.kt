@@ -69,8 +69,8 @@ internal enum class AdminPage(
     ),
     Island(
         AdminSection.Bars, { UiIcons.More }, "Isla de navegación", "Navigation island",
-        "Tamaño, material, sombra y movimiento", "Size, material, shadow and motion",
-        listOf(KnobGroups.islandSize, KnobGroups.islandMaterial, KnobGroups.islandMotion, KnobGroups.islandRow)
+        "Tipo de barra, tamaño, material y movimiento", "Kind of bar, size, material and motion",
+        listOf(KnobGroups.islandKind, KnobGroups.islandSize, KnobGroups.islandMaterial, KnobGroups.islandMotion, KnobGroups.islandRow)
     ),
     Motion(
         AdminSection.Bars, { UiIcons.Repeat }, "Movimiento", "Motion",

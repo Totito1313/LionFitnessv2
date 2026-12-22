@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.label
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.screens.admin.AdminViewModel
+import com.schwarckstudio.lionfitness.ui.screens.admin.IslandKinds
 import com.schwarckstudio.lionfitness.ui.screens.admin.KnobCard
 import com.schwarckstudio.lionfitness.ui.screens.admin.KnobGroups
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -55,6 +57,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 fun IslandScreen(viewModel: AdminViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    var face by rememberSaveable { mutableIntStateOf(0) }
     var shown by rememberSaveable { mutableStateOf(Destination.Home) }
     var menuShown by rememberSaveable { mutableStateOf(false) }
     val preview = rememberPinnedHeader(estimate = (LionTheme.tokens.island.height + 24f).dp) {
@@ -62,7 +65,8 @@ fun IslandScreen(viewModel: AdminViewModel = hiltViewModel()) {
         Box(Modifier.fillMaxWidth().padding(horizontal = island.side.dp).padding(top = 8.dp, bottom = 16.dp), contentAlignment = Alignment.Center) {
             FloatingNavBar(
                 items = state.island, current = shown, isMenuOpen = menuShown,
-                onNavigate = { shown = it; menuShown = false }, onMenuClick = { menuShown = !menuShown }, hazeState = null
+                onNavigate = { shown = it; face = 0; menuShown = false }, onMenuClick = { menuShown = !menuShown }, hazeState = null,
+                face = face, onFace = { face = it }
             )
         }
     }
@@ -108,13 +112,14 @@ fun IslandScreen(viewModel: AdminViewModel = hiltViewModel()) {
                 )
             }
         }
+        IslandKinds(state.tokens, state.island, viewModel::update)
         KnobCard(KnobGroups.islandEssentials, state.tokens, viewModel::update)
-        if (state.island != IslandLayout.default || KnobGroups.islandEssentials.knobs.any { it.changed(state.tokens) }) {
+        if (state.island != IslandLayout.default || KnobGroups.islandKind.knobs.any { it.changed(state.tokens) } || KnobGroups.islandEssentials.knobs.any { it.changed(state.tokens) }) {
             LionButton(
                 stringResource(R.string.island_reset),
                 {
                     viewModel.setIsland(IslandLayout.default)
-                    viewModel.update { KnobGroups.islandEssentials.knobs.fold(it) { tokens, knob -> knob.reset(tokens) } }
+                    viewModel.update { (KnobGroups.islandKind.knobs + KnobGroups.islandEssentials.knobs).fold(it) { tokens, knob -> knob.reset(tokens) } }
                 },
                 Modifier.fillMaxWidth(), LionButtonStyle.Danger, icon = UiIcons.Undo
             )

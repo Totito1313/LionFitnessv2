@@ -12,20 +12,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -69,20 +63,17 @@ import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropPhase
 import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
-import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
-import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
-import com.schwarckstudio.lionfitness.ui.components.navigation.FloatingNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalHasIsland
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
+import com.schwarckstudio.lionfitness.ui.components.navigation.NavigationBars
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
-import com.schwarckstudio.lionfitness.ui.components.navigation.QuickActionButton
-import com.schwarckstudio.lionfitness.ui.components.navigation.SvgPaths
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TrainingActivePill
 import com.schwarckstudio.lionfitness.ui.components.navigation.destination
+import com.schwarckstudio.lionfitness.ui.components.navigation.faces
 import com.schwarckstudio.lionfitness.ui.components.navigation.screen
 import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
@@ -289,42 +280,24 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, actio
         if (menuOpen) {
             Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { menuOpen = false })
         }
-        Column(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = island.side.dp).padding(bottom = island.bottom.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            AnimatedVisibility(
-                section != null && !menuOpen,
-                enter = fadeIn(tween(220)) + slideInVertically { it / 2 },
-                exit = fadeOut(tween(160)) + slideOutVertically { it / 2 }
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(bottom = island.rowGap.dp),
-                    horizontalArrangement = Arrangement.spacedBy(island.rowGap.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(Modifier.weight(1f)) {
-                        if (workout.isActive) TrainingActivePill(workout, { navigator.navigate(Screen.ActiveTraining) })
-                        else if (action != null) QuickActionButton(action)
-                    }
-                    SectionPill(screen, hazeState, navigator)
-                }
-            }
-            AnimatedVisibility(section != null, enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
-                FloatingNavBar(
-                    items = items,
-                    current = section,
-                    isMenuOpen = menuOpen,
-                    onNavigate = {
-                        menuOpen = false
-                        if (it != section) navigator.replaceAll(it.screen)
-                    },
-                    onMenuClick = { menuOpen = !menuOpen },
-                    hazeState = hazeState,
-                    compact = scrollingDown
-                )
-            }
-        }
+        val faces = section?.faces.orEmpty()
+        NavigationBars(
+            items = items,
+            current = section,
+            isMenuOpen = menuOpen,
+            onNavigate = {
+                menuOpen = false
+                if (it != section) navigator.replaceAll(it.screen)
+            },
+            onMenuClick = { menuOpen = !menuOpen },
+            hazeState = hazeState,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = island.side.dp).padding(bottom = island.bottom.dp),
+            face = faces.indexOfFirst { it.screen == screen }.coerceAtLeast(0),
+            onFace = { navigator.replace(faces[it].screen) },
+            action = action,
+            workout = if (workout.isActive) { { TrainingActivePill(workout, { navigator.navigate(Screen.ActiveTraining) }) } } else null,
+            compact = scrollingDown
+        )
         val corner = TransformOrigin(1f, 1f)
         AnimatedVisibility(
             visible = menuOpen,
@@ -343,10 +316,11 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, actio
 /** Lo que más se hace en la pantalla; el resto de pantallas no tiene. */
 @Composable
 private fun quickAction(screen: Screen, routinesTab: Int, navigator: LionNavigator, onMeasure: () -> Unit): QuickAction? = when (screen) {
-    Screen.BodyMeasurements -> QuickAction(stringResource(R.string.body_log), UiIcons.Plus, onMeasure)
+    Screen.BodyMeasurements -> QuickAction(stringResource(R.string.body_log), UiIcons.Plus, onClick = onMeasure)
     Screen.Workouts -> QuickAction(stringResource(R.string.quick_train), UiIcons.Play) { navigator.navigate(Screen.ActiveTraining) }
     Screen.Routines -> QuickAction(
-        stringResource(listOf(R.string.quick_new_routine, R.string.quick_new_weekly, R.string.quick_new_program)[routinesTab]), UiIcons.Plus
+        stringResource(if (routinesTab == 0) R.string.quick_new_feminine else R.string.quick_new), UiIcons.Plus,
+        stringResource(listOf(R.string.quick_new_routine, R.string.quick_new_weekly, R.string.quick_new_program)[routinesTab])
     ) { navigator.navigate(newPlanScreen(routinesTab)) }
     else -> null
 }
@@ -356,22 +330,6 @@ fun newPlanScreen(routinesTab: Int): Screen = when (routinesTab) {
     0 -> Screen.CreateRoutine()
     1 -> Screen.CreateWeeklyRoutine()
     else -> Screen.CreateProgram()
-}
-
-@Composable
-private fun SectionPill(screen: Screen, hazeState: HazeState, navigator: LionNavigator) {
-    val (screens, options) = when (screen.destination) {
-        Destination.Training -> listOf(Screen.Workouts, Screen.Routines) to listOf(
-            ContextualOption(stringResource(R.string.nav_workouts), SvgPaths.WORKOUT_LOG),
-            ContextualOption(stringResource(R.string.nav_routines), SvgPaths.ROUTINE_LIST)
-        )
-        Destination.Body -> listOf(Screen.BodyMeasurements, Screen.VisualComposition) to listOf(
-            ContextualOption(stringResource(R.string.nav_body_metrics), SvgPaths.BODY_METRICS),
-            ContextualOption(stringResource(R.string.nav_body_composition), SvgPaths.BODY_FIGURE)
-        )
-        else -> return
-    }
-    ContextualNavBar(options, screens.indexOf(screen).coerceAtLeast(0), { navigator.replace(screens[it]) }, hazeState)
 }
 
 @Composable

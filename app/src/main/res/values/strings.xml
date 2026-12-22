@@ -854,4 +854,19 @@
     <string name="block_week">Tu semana</string>
     <string name="block_summary">Resumen</string>
     <string name="block_with_data">Sale cuando haya algo que mostrar</string>
+
+    <!-- Tipos de barra de navegación -->
+    <string name="quick_new_feminine">Nueva</string>
+    <string name="quick_new">Nuevo</string>
+    <string name="island_kind">Tipo de barra</string>
+    <string name="island_kind_names">Con nombres</string>
+    <string name="island_kind_names_note">Entrenos y Rutinas se alternan en una píldora encima de la isla</string>
+    <string name="island_kind_plain">Sin nombres</string>
+    <string name="island_kind_plain_note">Más baja, solo íconos, con el botón de agregar redondo a la derecha</string>
+    <string name="island_kind_nested">Píldora dentro de píldora</string>
+    <string name="island_kind_nested_note">La sección se abre dentro de la isla y Rutinas nace de Entrenos</string>
+    <string name="island_kind_mitosis">Mitosis</string>
+    <string name="island_kind_mitosis_note">La isla se estrecha, se corta y la píldora se separa a la derecha</string>
+    <string name="island_wide">Píldora ancha</string>
+    <string name="island_wide_note">Apagado, la delgada</string>
 </resources>

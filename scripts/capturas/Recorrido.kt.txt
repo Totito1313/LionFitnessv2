@@ -122,6 +122,8 @@ abstract class Tour(private val dark: Boolean) {
         compose.runOnUiThread { systemBars() }
         shadowOf(Looper.getMainLooper()).idle(); compose.mainClock.advanceTimeBy(150); Thread.sleep(20)
     }
+    /** Un momento de una animación: [ms] después de lo último. */
+    fun frame(ms: Long) { pause = 0; shadowOf(Looper.getMainLooper()).idle(); compose.mainClock.advanceTimeBy(ms); shadowOf(Looper.getMainLooper()).idle() }
     private fun windows() = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().map { (it.root as ViewRootForTest).view.rootView }.distinct()
 
     /** Las barras del sistema de un teléfono: sin ellas, lo que flota arriba y abajo queda pegado al borde. */

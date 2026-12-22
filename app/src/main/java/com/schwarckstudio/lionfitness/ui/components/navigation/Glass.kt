@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ClipOp
@@ -20,13 +21,14 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.kit.BlurFade
 import com.schwarckstudio.lionfitness.ui.components.kit.blurBehind
@@ -48,8 +50,18 @@ fun Modifier.glass(hazeState: HazeState?, shape: Shape = CircleShape): Modifier 
         .clip(shape)
         .then(if (blurred) Modifier.blurBehind(hazeState, fill, tokens.blur.dp) else Modifier)
         .background(fill.copy(alpha = if (blurred) tokens.tint else 1f))
-        .then(if (tokens.border > 0f) Modifier.border(tokens.border.dp, LionTheme.colors.Hairline, shape) else Modifier)
+        .then(if (tokens.border > 0f) Modifier.outlined(tokens.border.dp, LionTheme.colors.Hairline, shape) else Modifier)
 }
+
+/** El borde por dentro. Una silueta que cambia a cada momento se traza directamente: [border] la dibujaría aparte cada vez. */
+private fun Modifier.outlined(width: Dp, color: Color, shape: Shape): Modifier =
+    if (shape !is SplitShape) border(width, color, shape) else drawWithCache {
+        val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+        onDrawWithContent {
+            drawContent()
+            drawPath(path, color, style = Stroke(width.toPx() * 2))
+        }
+    }
 
 /** La sombra de todo lo que flota sobre el contenido con la isla. */
 @Composable

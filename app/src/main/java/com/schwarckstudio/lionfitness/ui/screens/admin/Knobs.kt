@@ -1,8 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import com.schwarckstudio.lionfitness.ui.theme.ActionPlace
 import com.schwarckstudio.lionfitness.ui.theme.BarMaterial
 import com.schwarckstudio.lionfitness.ui.theme.CardShadow
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
+import com.schwarckstudio.lionfitness.ui.theme.IslandStyle
 import com.schwarckstudio.lionfitness.ui.theme.IslandTokens
 import com.schwarckstudio.lionfitness.ui.theme.TypeTokens
 import com.schwarckstudio.lionfitness.util.inLanguage
@@ -196,6 +198,26 @@ internal object KnobGroups {
         dp("Largo", "Length", 0f..64f, 2f, { length }, { copy(length = it) })
         dp("Desenfoque", "Blur", 0f..40f, read = { blur }, write = { copy(blur = it) })
         number("Largo del desenfoque", "Blur length", 1f..3f, 0.1f, KnobUnit.Times, { blurReach }, { copy(blurReach = it) })
+    }
+
+    val islandKind = group("Caras de una sección", "Faces of a section", Island) {
+        choice(
+            "Dónde se alternan", "Where they switch",
+            listOf(Triple(IslandStyle.Above, "Encima", "Above"), Triple(IslandStyle.Nested, "Dentro", "Inside"), Triple(IslandStyle.Mitosis, "Mitosis", "Mitosis")),
+            { style }, { copy(style = it) }
+        )
+        choice(
+            "Botón de la acción", "Action button",
+            listOf(Triple(ActionPlace.Start, "Izquierda", "Left"), Triple(ActionPlace.End, "Derecha", "Right"), Triple(ActionPlace.Round, "Redondo", "Round")),
+            { action }, { copy(action = it) }
+        )
+        switch("Píldora ancha", "Wide pill", "La de dentro de la isla; apagado, la delgada", "The one inside the island; off, the slim one", { nestedWide }, { copy(nestedWide = it) })
+        dp("Ancho de la ancha", "Width of the wide one", 90f..130f, read = { nestedWidth }, write = { copy(nestedWidth = it) })
+        dp("Ancho de la delgada", "Width of the slim one", 80f..110f, read = { nestedSlimWidth }, write = { copy(nestedSlimWidth = it) })
+        dp("Separación de la mitosis", "Mitosis spacing", 2f..20f, read = { splitGap }, write = { copy(splitGap = it) })
+        percent("Cuánto aguanta el cuello", "How long the neck holds", 0.3f..0.8f, read = { splitHold }, write = { copy(splitHold = it) })
+        number("Rebote al abrirse", "Bounce when opening", 0.4f..1f, 0.05f, KnobUnit.Plain, { morphDamping }, { copy(morphDamping = it) })
+        number("Fuerza al abrirse", "Strength when opening", 80f..800f, 20f, KnobUnit.Plain, { morphStiffness }, { copy(morphStiffness = it) })
     }
 
     val islandSize = group("Tamaño y posición", "Size and position", Island) {
