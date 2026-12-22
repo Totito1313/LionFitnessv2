@@ -34,7 +34,7 @@ fun LionEmpty(
     message: String,
     modifier: Modifier = Modifier,
     hero: Boolean = false,
-    color: Color = LionTheme.colors.TextPrimary,
+    color: Color = if (hero) LionTheme.colors.AccentText else LionTheme.colors.TextPrimary,
     action: @Composable (() -> Unit)? = null
 ) {
     Column(
@@ -44,9 +44,9 @@ fun LionEmpty(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (hero) {
-            Box(Modifier.size(150.dp).background(color.copy(alpha = 0.05f), CircleShape), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(112.dp).background(color.copy(alpha = 0.06f), CircleShape), contentAlignment = Alignment.Center) {
-                    IconCircle(icon, size = 72.dp, color = color)
+            Box(Modifier.size(160.dp).background(color.copy(alpha = 0.08f), CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(128.dp).background(color.copy(alpha = 0.13f), CircleShape), contentAlignment = Alignment.Center) {
+                    IconCircle(icon, size = 88.dp, color = color, background = LionTheme.colors.Background)
                 }
             }
         } else {
