@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,7 +49,6 @@ fun WorkoutHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.Background)
             .statusBarsPadding()
             .padding(horizontal = 16.dp)
             .padding(top = 8.dp, bottom = 12.dp)

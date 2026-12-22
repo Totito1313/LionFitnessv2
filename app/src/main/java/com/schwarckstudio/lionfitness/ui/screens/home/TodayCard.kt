@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -33,7 +32,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -125,7 +124,7 @@ private fun HeroCard(
 ) {
     Box(
         modifier.fillMaxWidth().clip(LionShapes.Card)
-            .background(Brush.linearGradient(listOf(LionTheme.colors.HeroStart, LionTheme.colors.HeroEnd)))
+            .background(LionGradients.AquaDeep.diagonal)
     ) {
         Icon(
             icon, null, tint = Color.White.copy(alpha = 0.10f),

@@ -28,7 +28,7 @@ room = "2.6.1"
 coroutines = "1.9.0"
 
 # Haze (Backdrop Blur)
-haze = "1.1.0"
+haze = "1.5.3"
 
 # Serialization
 serialization = "2.0.21"

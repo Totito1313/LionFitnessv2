@@ -7,8 +7,13 @@ import com.schwarckstudio.lionfitness.data.repository.AuthRepository
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.ui.theme.Accent
+import com.schwarckstudio.lionfitness.ui.theme.Appearance
+import com.schwarckstudio.lionfitness.ui.theme.Backdrop
+import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,13 +23,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: String = AppLanguage.deviceDefault,
     val titleFont: String = TITLE_FONTS.first(),
     val bodyFont: String = BODY_FONTS.first(),
+    val appearance: Appearance = Appearance(),
     val keepScreenOn: Boolean = false,
     val haptics: Boolean = true,
     val restSeconds: Int = 90,
@@ -68,7 +73,7 @@ class SettingsViewModel @Inject constructor(
         state.copy(keepScreenOn = screen, haptics = haptics, restSeconds = rest)
     }.combine(combine(settings.soundEffects, settings.previousFromSameRoutine, settings.effortAsRir, ::Triple)) { state, (sounds, previous, rir) ->
         state.copy(sounds = sounds, previousFromSameRoutine = previous, effortAsRir = rir)
-    }
+    }.combine(settings.appearance) { state, appearance -> state.copy(appearance = appearance) }
 
     val uiState: StateFlow<SettingsUiState> = combine(
         state, userRepository.profile, authRepository.currentUser.map { it == null }, download
@@ -80,6 +85,10 @@ class SettingsViewModel @Inject constructor(
     fun setLanguage(language: String) = change { setLanguage(language) }
     fun setTitleFont(font: String) = change { setTitleFont(font) }
     fun setBodyFont(font: String) = change { setBodyFont(font) }
+    fun setAccent(accent: Accent) = change { setAccent(accent.name) }
+    fun setBackdrop(backdrop: Backdrop) = change { setBackdrop(backdrop.name) }
+    fun setBackdropMoves(on: Boolean) = change { setBackdropMoves(on) }
+    fun setFrost(on: Boolean) = change { setFrost(on) }
     fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }
     fun setHaptics(on: Boolean) = change { setHapticFeedback(on) }
     fun setSounds(on: Boolean) = change { setSoundEffects(on) }

@@ -1,12 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import kotlin.math.roundToInt
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.geometry.Size
+import com.schwarckstudio.lionfitness.ui.components.kit.BackdropPainter
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.key
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -15,7 +13,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +22,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -41,24 +39,30 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.hazeChild
+import dev.chrisbanes.haze.hazeEffect
+import kotlin.math.roundToInt
 
 internal val BarHeight = 64.dp
 
@@ -80,7 +84,7 @@ fun barsPadding(bottomBar: BottomBar = BottomBar.None, horizontal: Dp = 16.dp, e
 
 /** La barra superior, la misma para toda la app. Cada pantalla la llena con [ConfigureTopBar]. */
 @Composable
-fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, modifier: Modifier = Modifier) {
+fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, backdrop: BackdropPainter, modifier: Modifier = Modifier) {
     val content = state.content?.takeIf { it.screen == currentScreen }
     AnimatedVisibility(content != null, modifier, enter = fadeIn(tween(200)), exit = fadeOut(tween(200))) {
         val shown = content ?: remember { state.content } ?: return@AnimatedVisibility
@@ -88,7 +92,11 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, mod
             val fade = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + BarHeight + 14.dp
             val header = shown.header
             val density = LocalDensity.current
-            EdgeFade(hazeState, { fade + with(density) { (header?.state?.extraPx ?: 0f).toDp() } }, fromTop = true)
+            EdgeFade(
+                hazeState, { fade + with(density) { (header?.state?.extraPx ?: 0f).toDp() } }, fromTop = true, backdrop = backdrop,
+                // Con el encabezado abierto no hay nada debajo que tapar: se ve el fondo tal cual
+                veil = { VeilAlpha * (header?.state?.risen ?: 1f) }
+            )
             // El título se aparta mientras el encabezado sube a su sitio
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().height(BarHeight).padding(horizontal = 16.dp).graphicsLayer {
@@ -120,7 +128,7 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, mod
                 if (shown.actions.isNotEmpty() || shown.menuItems.isNotEmpty()) {
                     GlassButtons(hazeState, Modifier.padding(start = 12.dp)) {
                         shown.actions.forEach { GlassIcon(it.icon, it.label, it.onClick) }
-                        if (shown.menuItems.isNotEmpty()) MoreMenu(shown.menuItems)
+                        if (shown.menuItems.isNotEmpty()) key(currentScreen) { MoreMenu(shown.menuItems) }
                     }
                 }
             }
@@ -187,17 +195,28 @@ private fun MoreMenu(items: List<TopBarMenuItem>) {
     }
 }
 
+/** Lo que tapa el velo de una barra: con menos se lee por detrás del título, con más no se ve el desenfoque. */
+private const val VeilAlpha = 0.84f
+
 /**
  * El desvanecido detrás de las barras: el contenido se desenfoca y se apaga hacia el borde, sin una
  * línea que diga dónde empieza la barra. Arriba y abajo es el mismo, en espejo.
  */
 @Composable
-fun EdgeFade(hazeState: HazeState?, height: () -> Dp, fromTop: Boolean, modifier: Modifier = Modifier) {
+fun EdgeFade(
+    hazeState: HazeState?,
+    height: () -> Dp,
+    fromTop: Boolean,
+    modifier: Modifier = Modifier,
+    backdrop: BackdropPainter? = null,
+    veil: () -> Float = { VeilAlpha }
+) {
     val color = LionTheme.colors.Background
-    // Se apaga en los últimos 32 dp, sea cual sea el alto: lo que hay sobre la barra se lee siempre
+    val screen = LocalWindowInfo.current.containerSize
+    // Se apaga en los últimos 26 dp, sea cual sea el alto: lo que hay sobre la barra se lee siempre
     val stops = arrayOf(0f to 0.94f, 0.35f to 0.72f, 0.65f to 0.3f, 0.85f to 0.08f, 1f to 0f)
     fun DrawScope.brush(tint: Color): Brush {
-        val length = (32.dp.toPx() / size.height).coerceAtMost(1f)
+        val length = (26.dp.toPx() / size.height).coerceAtMost(1f)
         val fading = stops.map { (at, alpha) -> (1f - length + at * length) to tint.copy(alpha = alpha) }
         val colors = (listOf(0f to tint) + fading).map { (at, color) -> (if (fromTop) at else 1f - at) to color }
         return Brush.verticalGradient(*colors.sortedBy { it.first }.toTypedArray())
@@ -215,7 +234,10 @@ fun EdgeFade(hazeState: HazeState?, height: () -> Dp, fromTop: Boolean, modifier
                 drawContent()
                 drawRect(brush(Color.Black), blendMode = BlendMode.DstIn)
             }
-            .then(if (blurred) Modifier.hazeChild(hazeState!!, HazeStyle(backgroundColor = color, blurRadius = 12.dp, tint = null)) else Modifier)
-            .background(color.copy(alpha = if (blurred) 0.84f else 1f))
+            .then(if (blurred) Modifier.hazeEffect(hazeState!!, HazeStyle(backgroundColor = color, blurRadius = 16.dp, tint = null)) else Modifier)
+            .drawBehind {
+                val alpha = if (blurred) veil() else 1f
+                if (backdrop != null) backdrop(Size(size.width, screen.height.toFloat()), alpha) else drawRect(color, alpha = alpha)
+            }
     )
 }

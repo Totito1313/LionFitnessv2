@@ -32,24 +32,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.domain.model.Mark
-import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.util.planText
 
 /** Lo que se puede hacer con un ejercicio del entrenamiento en curso. */

@@ -103,13 +103,13 @@ fun DayRow(dayName: String, routineNames: List<String>, isToday: Boolean, onClic
     DetailRow(
         title = if (rest) stringResource(R.string.weekly_routine_rest_day) else routineNames.joinToString(" + "),
         subtitle = if (isToday) "$dayName · ${stringResource(R.string.detail_today)}" else dayName,
-        subtitleColor = if (isToday) LionTheme.colors.InfoText else LionTheme.colors.TextSecondary,
+        subtitleColor = if (isToday) LionTheme.colors.AccentText else LionTheme.colors.TextSecondary,
         onClick = onClick.takeIf { !rest }
     ) {
         Box(
             Modifier.size(44.dp).background(
                 when {
-                    isToday -> LionTheme.colors.AccentBlue
+                    isToday -> LionTheme.colors.Primary
                     rest -> Color.Transparent
                     else -> LionTheme.colors.Cell
                 }, CircleShape
@@ -120,7 +120,7 @@ fun DayRow(dayName: String, routineNames: List<String>, isToday: Boolean, onClic
                 text = dayName.take(3),
                 style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold),
                 color = when {
-                    isToday -> Color.White
+                    isToday -> LionTheme.colors.OnPrimary
                     rest -> LionTheme.colors.TextTertiary
                     else -> LionTheme.colors.TextPrimary
                 }

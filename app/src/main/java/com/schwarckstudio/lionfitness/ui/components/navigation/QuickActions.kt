@@ -31,14 +31,14 @@ fun QuickActionButton(action: QuickAction, modifier: Modifier = Modifier) {
             .softShadow(CircleShape)
             .height(58.dp)
             .clip(CircleShape)
-            .background(LionTheme.colors.Primary)
+            .background(LionTheme.colors.Cta)
             .padding(start = 18.dp, end = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(action.icon, null, tint = LionTheme.colors.OnPrimary, modifier = Modifier.size(20.dp))
+        Icon(action.icon, null, tint = LionTheme.colors.OnCta, modifier = Modifier.size(20.dp))
         Text(
-            action.label, style = LionType.title, color = LionTheme.colors.OnPrimary,
+            action.label, style = LionType.title, color = LionTheme.colors.OnCta,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }

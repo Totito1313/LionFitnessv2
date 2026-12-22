@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -20,7 +21,6 @@ import androidx.core.view.WindowCompat
 
 /**
  * LionFitness Design System - Theme
- * Light theme only (matching Figma design)
  */
 
 // Custom composition locals for design tokens
@@ -46,9 +46,12 @@ fun LionFitnessTheme(
     dynamicColor: Boolean = false, // Disabled for consistent brand colors
     titleFontFamily: FontFamily = AntonFontFamily, // Default to Anton
     bodyFontFamily: FontFamily = OneUiSansFontFamily, // Default to One UI Sans
+    appearance: Appearance = Appearance(),
     content: @Composable () -> Unit
 ) {
-    val lionColors = if (darkTheme) DarkLionColors else LightLionColors
+    val lionColors = remember(darkTheme, appearance.accent) {
+        (if (darkTheme) DarkLionColors else LightLionColors).withAccent(appearance.accent.color(darkTheme))
+    }
     val lionEffects = if (darkTheme) DarkLionEffects else LightLionEffects
     
     // Disable blur on older devices for performance/compatibility
@@ -84,7 +87,9 @@ fun LionFitnessTheme(
         LocalComponentSize provides ComponentSize,
         LocalTitleFontFamily provides titleFontFamily,
         LocalBodyFontFamily provides bodyFontFamily,
-        LocalBlurEnabled provides isBlurEnabled
+        LocalBlurEnabled provides isBlurEnabled,
+        LocalAppearance provides appearance,
+        LocalMotionEnabled provides systemAllowsMotion()
     ) {
         MaterialTheme(
             colorScheme = materialColorScheme,
@@ -107,11 +112,11 @@ private fun LionColors.toMaterialScheme(dark: Boolean): ColorScheme {
         onPrimaryContainer = TextPrimary,
         inversePrimary = OnPrimary,
         secondary = TextSecondary,
-        onSecondary = OnPrimary,
+        onSecondary = OnCta,
         secondaryContainer = Neutral,
         onSecondaryContainer = TextPrimary,
-        tertiary = AccentUser,
-        onTertiary = Color.White,
+        tertiary = Primary,
+        onTertiary = OnPrimary,
         tertiaryContainer = Neutral,
         onTertiaryContainer = TextPrimary,
         background = Background,

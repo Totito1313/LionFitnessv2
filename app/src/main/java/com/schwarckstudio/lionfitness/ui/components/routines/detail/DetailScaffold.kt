@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,10 +36,11 @@ import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
-import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
@@ -114,7 +114,7 @@ fun DetailScaffold(
 
     if (stopping) StopSheet({ stopping = false }, { stopping = false; actions.onStop?.invoke(it) })
 
-    Box(Modifier.fillMaxSize().background(LionTheme.colors.Background)) {
+    Box(Modifier.fillMaxSize()) {
         when {
             error != null -> LionEmpty(
                 icon = UiIcons.Search,
@@ -124,7 +124,7 @@ fun DetailScaffold(
                 modifier = Modifier.align(Alignment.Center)
             ) { LionButton(stringResource(R.string.train_go_back), onBack) }
 
-            isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = LionTheme.colors.TextPrimary)
+            isLoading -> LionSpinner(Modifier.align(Alignment.Center), size = 32.dp)
 
             else -> {
                 Column(

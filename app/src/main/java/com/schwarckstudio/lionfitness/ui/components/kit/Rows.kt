@@ -1,10 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,21 +9,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,7 +64,7 @@ fun LionRow(
     }
 }
 
-/** La fila entera es el interruptor. */
+/** Una fila con su interruptor. Responde entera, no solo la palanca. */
 @Composable
 fun LionSwitchRow(
     title: String,
@@ -81,21 +72,12 @@ fun LionSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    subtitle: String? = null
+    subtitle: String? = null,
+    enabled: Boolean = true
 ) {
-    val haptics = rememberLionHaptics()
+    val source = remember { MutableInteractionSource() }
     LionRow(
-        title, modifier.toggleable(checked, interactionSource = null, indication = null, role = Role.Switch) { haptics.tick(); onCheckedChange(it) },
-        icon, subtitle, trailing = { LionSwitch(checked) }
+        title, modifier.switchRow(checked, onCheckedChange, source, enabled), icon, subtitle,
+        trailing = { LionSwitch(checked, source, enabled = enabled) }
     )
-}
-
-@Composable
-private fun LionSwitch(checked: Boolean) {
-    val track by animateColorAsState(if (checked) LionTheme.colors.AccentGreen else LionTheme.colors.Track, label = "track")
-    val x by animateDpAsState(if (checked) 23.dp else 3.dp, spring(0.7f, Spring.StiffnessMedium), label = "thumb")
-    Box(Modifier.size(width = 50.dp, height = 30.dp).clip(CircleShape).background(track)) {
-        // La bolita es blanca en los dos temas, como en el sistema
-        Box(Modifier.offset(x = x, y = 3.dp).size(24.dp).background(Color.White, CircleShape))
-    }
 }

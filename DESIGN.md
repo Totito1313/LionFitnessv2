@@ -10,7 +10,7 @@ lo importante abajo y nada que lea como un formulario.
 ## Reglas
 
 1. **La cifra manda.** Cada pantalla de datos abre con un número grande; lo demás lo explica.
-2. **Un color, un significado.** Azul: datos. Verde: hecho o mejor. Dorado: récord. Rojo: borrar. Morado: superserie y programas. Lo demás, negro, blanco y grises.
+2. **Un color, un significado.** Acento: lo elegido, lo encendido y la acción principal. Azul: datos. Verde: hecho o mejor. Dorado: récord. Rojo: borrar. Morado: superserie. Lo demás, negro, blanco y grises.
 3. **Tarjeta sobre fondo, celda dentro de tarjeta.** No se anidan más niveles.
 4. **Estados vacíos honestos**: qué aparecerá aquí y una acción para que aparezca.
 5. **El color nunca va solo**: siempre con texto o icono.
@@ -20,16 +20,33 @@ lo importante abajo y nada que lea como un formulario.
 
 | Uso | Token |
 |---|---|
-| Fondo / tarjeta / celda | `Background`, `CardBackground`, `Cell` |
+| Fondo / tarjeta / celda / hoja | `Background`, `CardBackground`, `Cell`, `Sheet` |
+| Acento, lo que va encima y el acento como texto | `Primary`, `OnPrimary`, `AccentText` |
 | Relleno neutro y opción elegida | `Neutral`, `Segment` |
 | Texto | `TextPrimary`, `TextSecondary`, `TextTertiary` |
 | Texto con significado | `PositiveText`, `NegativeText`, `WarningText`, `InfoText`, `PurpleText`, `GoldText` |
 | Gráficas | `Chart`, `ChartSecond` cuando se comparan dos |
 | Relleno de "hecho" | `SuccessFill` |
-| Héroes | `HeroStart/End` rutina, `WeeklyStart/End` semana, `ProgramStart/End` programa |
+
+**El acento lo elige cada persona** en Ajustes › Apariencia entre ocho (`Accent`); cian si no toca nada. `withAccent` pone
+encima negro o blanco, el que se lea mejor, y oscurece o aclara `AccentText` lo justo. Nunca se pinta texto con `Primary`.
 
 El oscuro es negro puro, así que también sirve a pantallas OLED. Los `*Text` cumplen contraste AA sobre la tarjeta;
 los `Accent*` son para rellenos e iconos.
+
+## Degradados, fondo y Frost
+
+Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre sí.
+
+- **Degradados** (`LionGradients`): agua para la rutina y lo de hoy, brote para la semana, brasa para el programa y el
+  resumen. Los `…Deep` son los de tarjetas grandes con texto blanco. Uno por pantalla, y solo en su pieza principal.
+- **Fondo** (`lionBackdrop`): un resplandor arriba con el color del acento, girado un poco en cada sección (`Aura`).
+  Hay cinco estilos en Ajustes; `Limpio` lo quita. Se mueve lento, y se queda quieto mientras se entrena o si el
+  teléfono tiene las animaciones apagadas. El velo de la barra de arriba usa el mismo dibujo, así que no se nota.
+- **Frost** (`FrostLevel`): hojas y menús (`frostPanel`) y controles sueltos (`frostControl`) dejan ver, desenfocado, lo
+  que tapan. Una sola receta de tinte, desenfoque y grano para toda la app. Dentro de una tarjeta, un control es un velo.
+  Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.
+- Las tarjetas de datos **no** llevan Frost: lo que se lee va sobre un fondo liso.
 
 ## Letra (`LionType`)
 
@@ -45,12 +62,17 @@ Frases con mayúscula solo al principio.
 |---|---|
 | `LionCard`, `LionCell`, `StatCell`, `Hairline`, `SectionTitle`, `Eyebrow` | Superficies y orden |
 | `LionButton`, `LionOutlineButton`, `LionIconButton`, `LionChip`, `LionTabs`, `LionSegments`, `LionTag` | Acciones y elección |
+| `LionSwitch` + `Modifier.switchRow` | Encender y apagar. La fila entera responde, no solo la perilla |
+| `LionSlider` | Elegir un valor de una escala; se pega a sus pasos y vibra en cada uno |
+| `LionSlideToConfirm` | Lo que no debe pasar por un toque sin querer: terminar o descartar un entrenamiento |
+| `LionDropDownMenu`, `LionDropdownMenuItem` | Menús que se abren desde un botón. La opción elegida lleva su marca |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja |
 | `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con margen, siempre abiertas del todo. Borrar o descartar se confirma en una |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
 | `LionEmpty` | Estado vacío |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
+| `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse |
 
 ## Navegación
 

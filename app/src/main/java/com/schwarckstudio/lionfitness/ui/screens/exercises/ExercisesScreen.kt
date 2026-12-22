@@ -1,10 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import kotlinx.coroutines.flow.drop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -33,10 +28,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +56,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.fadeTop
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -67,9 +68,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.equipmentLabel
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.rememberUpdatedState
 
 /**
  * El catálogo de ejercicios. En [isSelectionMode] se marcan varios y se devuelven a quien los
@@ -110,7 +110,7 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
         when {
             state.isLoading -> Unit
             state.exercises.isEmpty() -> NoExercises(state, filter, Modifier.padding(bars), viewModel::sync) { navigator.navigate(Screen.CreateCustomExercise) }
-            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> LazyColumn(Modifier.fillMaxSize().fadeTop(list, header = bars.calculateTopPadding() - 10.dp), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.exercises, key = { it.id }) { item ->
                     ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode && replacing == null }) {
                         if (replacing != null) {
@@ -140,11 +140,9 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
 private fun SearchHeader(
     query: String, onQuery: (String) -> Unit, filters: List<ExerciseFilter>, selected: ExerciseFilter, onFilter: (ExerciseFilter) -> Unit
 ) {
-    val background = LionTheme.colors.Background
     val focus = LocalFocusManager.current
     Column(
-        Modifier.fillMaxWidth().background(Brush.verticalGradient(0f to background, 0.88f to background, 1f to background.copy(alpha = 0f)))
-            .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         LionTextField(

@@ -162,7 +162,7 @@
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_language">Idioma</string>
-    <string name="settings_haptics">Vibración al tocar</string>
+    <string name="settings_haptics">Vibración</string>
     <string name="settings_keep_screen">Pantalla encendida</string>
     <string name="settings_logout">Cerrar sesión</string>
     
@@ -292,7 +292,6 @@
     <string name="train_done_message">Completaste las %d series.</string>
     <string name="train_finish_workout">Terminar entrenamiento</string>
     <string name="train_keep_going">Seguir entrenando</string>
-    <string name="train_finish_save">Terminar y guardar</string>
     <string name="train_discard">Descartar entrenamiento</string>
     <string name="train_finish_empty_title">Aún no hay nada que guardar</string>
     <string name="train_finish_empty_message">No completaste ninguna serie. Si sales ahora, este entrenamiento se descarta.</string>
@@ -617,8 +616,6 @@
     <string name="settings_more">Más</string>
     <string name="settings_rest">Descanso entre series</string>
     <string name="settings_rest_note">Si la rutina no dice otro</string>
-    <string name="settings_rest_less">Menos descanso</string>
-    <string name="settings_rest_more">Más descanso</string>
     <string name="settings_keep_screen_note">Mientras entrenas</string>
     <string name="settings_download">Imágenes de los ejercicios</string>
     <string name="settings_download_note">Descárgalas para verlas sin conexión</string>
@@ -798,4 +795,18 @@
     <string name="backup_too_new">Esa copia es de una versión más nueva de LionFitness. Actualiza la app y vuelve a intentarlo.</string>
     <string name="backup_workout_in_progress">Termina o descarta antes el entrenamiento en curso</string>
     <string name="backup_no_file_app">No hay ninguna app para elegir archivos</string>
+    <string name="settings_accent">Color de acento</string>
+    <string name="settings_backdrop">Fondo</string>
+    <string name="settings_backdrop_moves">Fondo en movimiento</string>
+    <string name="settings_backdrop_moves_note">Se queda quieto mientras entrenas</string>
+    <string name="settings_frost">Efecto Frost</string>
+    <string name="settings_frost_note">Hojas, menús y botones dejan ver lo que tienen detrás</string>
+    <string name="train_slide_finish">Desliza para terminar y guardar</string>
+    <string name="train_slide_discard">Desliza para descartar</string>
+    <string name="stats_nothing_before">Aún no hay con qué comparar</string>
+    <plurals name="plans_days">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
 </resources>

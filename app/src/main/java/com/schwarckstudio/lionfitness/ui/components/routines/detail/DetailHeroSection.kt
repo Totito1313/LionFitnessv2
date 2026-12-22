@@ -32,7 +32,8 @@ import coil.compose.AsyncImage
 import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionGradient
+import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.inLanguage
@@ -47,13 +48,10 @@ enum class DetailTag(private val es: String, private val en: String, val icon: I
 }
 
 /** Un color por tipo de plan, siempre con contraste suficiente para el texto blanco. */
-enum class HeroKind(val icon: ImageVector) { Routine(UiIcons.Barbell), Weekly(UiIcons.Calendar), Program(UiIcons.Layers) }
-
-@Composable
-private fun HeroKind.colors(): List<Color> = when (this) {
-    HeroKind.Routine -> listOf(LionTheme.colors.HeroStart, LionTheme.colors.HeroEnd)
-    HeroKind.Weekly -> listOf(LionTheme.colors.WeeklyStart, LionTheme.colors.WeeklyEnd)
-    HeroKind.Program -> listOf(LionTheme.colors.ProgramStart, LionTheme.colors.ProgramEnd)
+enum class HeroKind(val icon: ImageVector, val gradient: LionGradient) {
+    Routine(UiIcons.Barbell, LionGradients.AquaDeep),
+    Weekly(UiIcons.Calendar, LionGradients.SproutDeep),
+    Program(UiIcons.Layers, LionGradients.EmberDeep)
 }
 
 /** El encabezado de una rutina, un plan semanal o un programa: de qué se trata, de un vistazo. */
@@ -72,7 +70,7 @@ fun DetailHeroSection(
         modifier = modifier
             .fillMaxWidth()
             .clip(LionShapes.Card)
-            .background(Brush.linearGradient(kind.colors()))
+            .background(kind.gradient.diagonal)
     ) {
         if (imageUrl != null) {
             AsyncImage(imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())

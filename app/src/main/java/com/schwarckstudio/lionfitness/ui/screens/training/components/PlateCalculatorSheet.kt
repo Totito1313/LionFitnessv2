@@ -67,7 +67,7 @@ private fun plate(weight: Double) = when (weight) {
     10.0 -> Plate(98.dp, 22.dp, Color(0xFF2E9E4F))
     5.0 -> Plate(80.dp, 20.dp, Color(0xFFF4F4F5))
     2.5 -> Plate(64.dp, 20.dp, Color(0xFF3A3A3F))
-    else -> Plate(52.dp, 20.dp, Color(0xFF9A9AA2))
+    else -> Plate(52.dp, 26.dp, Color(0xFF9A9AA2))
 }
 
 /** Qué discos van a cada lado de la barra para llegar a un peso. */

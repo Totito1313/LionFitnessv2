@@ -280,7 +280,6 @@
     <string name="train_done_message">You completed all %d sets.</string>
     <string name="train_finish_workout">Finish workout</string>
     <string name="train_keep_going">Keep training</string>
-    <string name="train_finish_save">Finish and save</string>
     <string name="train_discard">Discard workout</string>
     <string name="train_finish_empty_title">There’s nothing to save yet</string>
     <string name="train_finish_empty_message">You haven’t completed any set. If you leave now, this workout is discarded.</string>
@@ -595,8 +594,6 @@
     <string name="settings_more">More</string>
     <string name="settings_rest">Rest between sets</string>
     <string name="settings_rest_note">Unless the routine says otherwise</string>
-    <string name="settings_rest_less">Less rest</string>
-    <string name="settings_rest_more">More rest</string>
     <string name="settings_keep_screen_note">While you train</string>
     <string name="settings_download">Exercise images</string>
     <string name="settings_download_note">Download them to see them offline</string>
@@ -778,4 +775,17 @@
     <string name="backup_too_new">That backup comes from a newer version of LionFitness. Update the app and try again.</string>
     <string name="backup_workout_in_progress">Finish or discard your current workout first</string>
     <string name="backup_no_file_app">There’s no app to pick files with</string>
+    <string name="settings_accent">Accent color</string>
+    <string name="settings_backdrop">Background</string>
+    <string name="settings_backdrop_moves">Moving background</string>
+    <string name="settings_backdrop_moves_note">It stays still while you train</string>
+    <string name="settings_frost">Frost effect</string>
+    <string name="settings_frost_note">Sheets, menus and buttons let what is behind show through</string>
+    <string name="train_slide_finish">Slide to finish and save</string>
+    <string name="train_slide_discard">Slide to discard</string>
+    <string name="stats_nothing_before">Nothing to compare with yet</string>
+    <plurals name="plans_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 </resources>

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.routines
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -48,12 +49,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
-import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
 import com.schwarckstudio.lionfitness.data.local.model.SetType
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -61,24 +60,25 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.training.components.EffortSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.color
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortColor
+import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.setText
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
-import com.schwarckstudio.lionfitness.data.model.Measure
-import androidx.annotation.StringRes
-import com.schwarckstudio.lionfitness.util.setText
-import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
 
 /** Una serie planificada: a qué se apunta. Qué cifras cuentan depende de en qué se mida el ejercicio. */
@@ -380,12 +380,12 @@ private fun SetMenu(set: PlannedSet, canDelete: Boolean, onTypeChange: (SetType)
             Icon(UiIcons.ChevronDown, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(10.dp))
         }
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             SetType.entries.forEach { type ->
                 LionDropdownMenuItem(
                     text = type.toDisplayName(),
                     onClick = { onTypeChange(type); open = false },
-                    icon = if (type == set.type) UiIcons.Check else null
+                    selected = type == set.type
                 )
             }
             if (canDelete) {

@@ -72,6 +72,8 @@ class BackupTest {
         assertEquals("foto", photo.readText())
         assertEquals(120, settings.restTimerDuration.first())
         assertEquals(setOf(20.0, 10.0), settings.availablePlates.first())
+        assertEquals("Pink", settings.accent.first())
+        assertFalse(settings.frost.first())
         assertFalse("using the app without an account is a matter of each phone", settings.isGuest.first())
     }
 
@@ -160,6 +162,8 @@ class BackupTest {
         addWorkout("w1", "Empuje")
         settings.setRestTimerDuration(120)
         settings.setAvailablePlates(setOf(20.0, 10.0))
+        settings.setAccent("Pink")
+        settings.setFrost(false)
         settings.setGuest(true)
     }
 
@@ -177,6 +181,8 @@ class BackupTest {
         photo.delete()
         settings.setRestTimerDuration(60)
         settings.setAvailablePlates(setOf(5.0))
+        settings.setAccent("Blue")
+        settings.setFrost(true)
         settings.setGuest(false)
     }
 

@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -36,6 +38,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSlider
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -49,7 +52,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
 
 /** Lo que se elige de una lista en una hoja. */
-private enum class Choice { Language, TitleFont, BodyFont }
+private enum class Choice { Backdrop, Language, TitleFont, BodyFont }
 
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
@@ -68,6 +71,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         )
     }
     when (choosing) {
+        Choice.Backdrop -> BackdropSheet(state.appearance, viewModel::setBackdrop, viewModel::setBackdropMoves, { choosing = null })
         Choice.Language -> ChoiceSheet(stringResource(R.string.settings_language), LANGUAGES.keys.toList(), state.language, { LANGUAGES.getValue(it) }, { choosing = null }, viewModel::setLanguage)
         Choice.TitleFont -> ChoiceSheet(stringResource(R.string.settings_font_title), TITLE_FONTS, state.titleFont, { it }, { choosing = null }, viewModel::setTitleFont)
         Choice.BodyFont -> ChoiceSheet(stringResource(R.string.settings_font_body), BODY_FONTS, state.bodyFont, { it }, { choosing = null }, viewModel::setBodyFont)
@@ -85,6 +89,15 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 listOf(R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark).map { stringResource(it) },
                 state.themeMode.ordinal, { viewModel.setTheme(ThemeMode.entries[it]) }, Modifier.padding(vertical = 10.dp)
             )
+            AccentPicker(state.appearance.accent, viewModel::setAccent)
+            Hairline()
+            LionRow(stringResource(R.string.settings_backdrop), value = state.appearance.backdrop.label, onClick = { choosing = Choice.Backdrop })
+            Hairline()
+            LionSwitchRow(
+                stringResource(R.string.settings_frost), state.appearance.frost, viewModel::setFrost,
+                subtitle = stringResource(R.string.settings_frost_note)
+            )
+            Hairline()
             LionRow(stringResource(R.string.settings_language), value = LANGUAGES[state.language], onClick = { choosing = Choice.Language })
             Hairline()
             LionRow(stringResource(R.string.settings_font_title), value = state.titleFont, onClick = { choosing = Choice.TitleFont })
@@ -93,9 +106,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         }
 
         LionRowGroup(stringResource(R.string.settings_training)) {
-            LionRow(stringResource(R.string.settings_rest), icon = UiIcons.Timer, subtitle = stringResource(R.string.settings_rest_note)) {
-                RestStepper(state.restSeconds, viewModel::setRest)
-            }
+            RestRow(state.restSeconds, viewModel::setRest)
             Hairline()
             LionSwitchRow(
                 stringResource(R.string.settings_sound), state.sounds, viewModel::setSounds,
@@ -158,13 +169,15 @@ private fun AccountCard(state: SettingsUiState, onClick: () -> Unit) {
     }
 }
 
+/** El descanso entre series, de 15 en 15 segundos. */
 @Composable
-private fun RestStepper(seconds: Int, onChange: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        LionIconButton(UiIcons.Minus, stringResource(R.string.settings_rest_less), { onChange(seconds - 15) }, size = 40.dp, iconSize = 15.dp, enabled = seconds > REST_SECONDS.first)
-        Text(clockText(seconds.toLong()), Modifier.widthIn(min = 52.dp), style = LionType.number, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center)
-        LionIconButton(UiIcons.Plus, stringResource(R.string.settings_rest_more), { onChange(seconds + 15) }, size = 40.dp, iconSize = 15.dp, enabled = seconds < REST_SECONDS.last)
+private fun RestRow(seconds: Int, onChange: (Int) -> Unit) {
+    val label = stringResource(R.string.settings_rest)
+    LionRow(label, icon = UiIcons.Timer, subtitle = stringResource(R.string.settings_rest_note)) {
+        Text(clockText(seconds.toLong()), style = LionType.number, color = LionTheme.colors.TextPrimary)
     }
+    LionSlider(seconds, onChange, REST_SECONDS, label, step = 15, valueText = clockText(seconds.toLong()))
+    Spacer(Modifier.height(8.dp))
 }
 
 @Composable
@@ -187,7 +200,7 @@ private fun ChoiceSheet(title: String, options: List<String>, selected: String, 
         options.forEachIndexed { index, option ->
             if (index > 0) Hairline()
             LionRow(label(option), onClick = { onSelect(option); onDismiss() }) {
-                if (option == selected) Icon(UiIcons.Check, stringResource(R.string.common_selected), tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(20.dp))
+                if (option == selected) Icon(UiIcons.Check, stringResource(R.string.common_selected), tint = LionTheme.colors.AccentText, modifier = Modifier.size(20.dp))
             }
         }
     }

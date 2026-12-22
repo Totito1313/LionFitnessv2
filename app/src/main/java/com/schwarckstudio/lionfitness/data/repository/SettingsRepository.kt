@@ -1,25 +1,25 @@
 package com.schwarckstudio.lionfitness.data.repository
 
 import android.content.Context
-import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
-import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.serialization.Serializable
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import androidx.datastore.preferences.core.longPreferencesKey
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -45,6 +45,11 @@ interface SettingsRepository {
     /** Lo que hay en el gimnasio de cada quien, para la calculadora de discos. */
     val barWeight: Flow<Double>
     val availablePlates: Flow<Set<Double>>
+    /** Cómo se ve la app: el nombre del acento y del fondo (null, los de fábrica), y si el fondo se mueve y hay Frost. */
+    val accent: Flow<String?>
+    val backdrop: Flow<String?>
+    val backdropMoves: Flow<Boolean>
+    val frost: Flow<Boolean>
     /** Cuándo se guardó la última copia de seguridad. */
     val lastBackup: Flow<Long?>
 
@@ -64,6 +69,10 @@ interface SettingsRepository {
     suspend fun setEffortAsRir(enabled: Boolean)
     suspend fun setBarWeight(weight: Double)
     suspend fun setAvailablePlates(plates: Set<Double>)
+    suspend fun setAccent(name: String)
+    suspend fun setBackdrop(name: String)
+    suspend fun setBackdropMoves(enabled: Boolean)
+    suspend fun setFrost(enabled: Boolean)
     suspend fun setLastBackup(date: Long)
 
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
@@ -105,6 +114,10 @@ class SettingsRepositoryImpl @Inject constructor(
         val EFFORT_AS_RIR = booleanPreferencesKey("effort_as_rir")
         val BAR_WEIGHT = doublePreferencesKey("bar_weight")
         val PLATES = stringSetPreferencesKey("plates")
+        val ACCENT = stringPreferencesKey("accent")
+        val BACKDROP = stringPreferencesKey("backdrop")
+        val BACKDROP_MOVES = booleanPreferencesKey("backdrop_moves")
+        val FROST = booleanPreferencesKey("frost")
         val LAST_BACKUP = longPreferencesKey("last_backup")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
@@ -210,6 +223,27 @@ class SettingsRepositoryImpl @Inject constructor(
     override val barWeight: Flow<Double> = dataStore.data.map { it[Keys.BAR_WEIGHT] ?: PlateCalculator.BARS.first() }
     override val availablePlates: Flow<Set<Double>> = dataStore.data.map { preferences ->
         preferences[Keys.PLATES]?.mapNotNull { it.toDoubleOrNull() }?.toSet()?.ifEmpty { null } ?: PlateCalculator.PLATES.toSet()
+    }
+
+    override val accent: Flow<String?> = dataStore.data.map { it[Keys.ACCENT] }
+    override val backdrop: Flow<String?> = dataStore.data.map { it[Keys.BACKDROP] }
+    override val backdropMoves: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_MOVES] ?: true }
+    override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
+
+    override suspend fun setAccent(name: String) {
+        dataStore.edit { it[Keys.ACCENT] = name }
+    }
+
+    override suspend fun setBackdrop(name: String) {
+        dataStore.edit { it[Keys.BACKDROP] = name }
+    }
+
+    override suspend fun setBackdropMoves(enabled: Boolean) {
+        dataStore.edit { it[Keys.BACKDROP_MOVES] = enabled }
+    }
+
+    override suspend fun setFrost(enabled: Boolean) {
+        dataStore.edit { it[Keys.FROST] = enabled }
     }
 
     override suspend fun setPreviousFromSameRoutine(enabled: Boolean) {

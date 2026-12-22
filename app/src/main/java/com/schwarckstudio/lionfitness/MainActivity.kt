@@ -1,39 +1,41 @@
 package com.schwarckstudio.lionfitness
 
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.service.ActiveWorkoutService
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
 import com.schwarckstudio.lionfitness.ui.navigation.rememberLionNavigator
-import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.AntonFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.BarlowFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.BebasNeueFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.OneUiSansFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.QuicksandFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.QuicksandTitleFontFamily
-import androidx.compose.ui.text.font.FontFamily
-import io.github.jan.supabase.auth.handleDeeplinks
+import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.jan.supabase.auth.handleDeeplinks
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * Main Activity for LionFitness App
@@ -85,6 +87,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by viewModel.themeMode.collectAsState(initial = "system")
             val isSystemDark = isSystemInDarkTheme()
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
+            val appearance by remember { settingsRepository.appearance }.collectAsState(initial = Appearance())
             val effortAsRir by settingsRepository.effortAsRir.collectAsState(initial = false)
             val language by settingsRepository.language.collectAsState(initial = null)
             androidx.compose.runtime.LaunchedEffect(language) {
@@ -124,7 +127,8 @@ class MainActivity : ComponentActivity() {
                 LionFitnessTheme(
                     darkTheme = darkTheme,
                     titleFontFamily = titleFontFamily,
-                    bodyFontFamily = bodyFontFamily
+                    bodyFontFamily = bodyFontFamily,
+                    appearance = appearance
                 ) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),

@@ -110,6 +110,7 @@ private fun ExerciseHeader(exercise: Exercise) {
                 ExerciseImage(
                     exercise.gifUrl, exercise.localMediaPath, exercise.name, Modifier.fillMaxSize(), playGif = true,
                     contentScale = if (exercise.isCustom) ContentScale.Crop else ContentScale.Fit,
+                    target = exercise.target,
                     onError = { hasMedia = false }
                 )
             }

@@ -15,25 +15,33 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - Copia de seguridad en un archivo, deshacer una recuperación y exportar el historial en CSV.
 - `AGENTS.md`, `DESIGN.md`, el registro y las pruebas en cada push.
 - Tipo de compilación `prueba`: firma release, entra sin cuenta y se instala aparte.
+- Traídos de CeroFiao los controles, el Frost, los degradados, el resplandor de fondo y el color de acento. Todo se ajusta en
+  Ajustes › Apariencia y entra en la copia de seguridad.
+- Capturadas las 77 pantallas y estados, en claro y en oscuro, para corregir flujo y distribución antes de darlas por cerradas.
+- Los ejercicios incluidos ya no desaparecen al bajar el catálogo del servidor, y este ya no arrastra 300 MB de animaciones.
 
 **Decisiones que conviene recordar**
 
 - Las series no guardan en qué se miden: lo dice el ejercicio (`Measure`). Los del servidor no lo traen y se deduce de su equipo.
 - Recuperar una copia sustituye, no mezcla: mezclar rutinas editadas en dos sitios inventaría datos. Antes se guarda lo que había.
 - Ante una base de datos dañada, Android la borra y crea una vacía. Por eso la copia se comprueba antes de que la abra Room.
+- El velo de la barra de arriba pinta el mismo fondo que la pantalla. Con un color liso se veía una franja, y con uno más
+  transparente el texto de debajo se leía a medias.
+- El Frost de una hoja tapa casi el 80 %. Con menos, su texto se perdía sobre un degradado o un botón negro.
 - Las fotos de free-exercise-db no tienen licencia clara: del original solo se usan los textos.
 
 **Sin comprobar**
 
 - Nada se ha visto en un teléfono: falta la notificación, el sonido con música, el desenfoque, instalar el APK de prueba y
   elegir archivos en Drive al guardar o recuperar una copia.
-- Nada contra el servidor: el proyecto de Supabase está en pausa. Tampoco compartir con enlace ni las animaciones del catálogo.
+- Contra el servidor solo se consultó cuánto hay (1324 ejercicios por idioma). Falta probar la cuenta, compartir con enlace y
+  las animaciones del catálogo.
+- La fluidez del Frost y la batería que gasta el fondo en movimiento: las capturas no lo dicen.
 - La versión reducida (con R8) no se ha probado; hoy `release` no reduce el código.
 
 **Pendiente de decidir**
 
-- Restaurar el proyecto de Supabase.
 - Dónde guardar la llave de firma de prueba. Las sesiones en la nube no pueden crear *releases* en GitHub: el APK se manda por
   el chat, o lo publicaría GitHub Actions con la llave en los secretos del repo.
 
-**Por dónde seguir:** LF-109, kilos o libras.
+**Por dónde seguir:** las correcciones de las pantallas (LF-904) y después LF-109, kilos o libras.

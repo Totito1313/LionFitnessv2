@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
+import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,9 +27,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,13 +57,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
@@ -67,26 +76,17 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.planText
+import com.schwarckstudio.lionfitness.util.setText
+import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
-import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.domain.model.Mark
-import com.schwarckstudio.lionfitness.domain.model.SetInput
-import android.os.SystemClock
-import androidx.annotation.StringRes
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import kotlinx.coroutines.delay
+import com.schwarckstudio.lionfitness.util.toSecondsOrNull
 import kotlin.math.ceil
 import kotlin.math.floor
-import com.schwarckstudio.lionfitness.util.text
-import com.schwarckstudio.lionfitness.util.setText
-import com.schwarckstudio.lionfitness.util.planText
-import com.schwarckstudio.lionfitness.util.clockText
-import com.schwarckstudio.lionfitness.util.toSecondsOrNull
+import kotlinx.coroutines.delay
 
 private const val WEIGHT_STEP = 2.5
 private const val KM_STEP = 0.5
@@ -99,7 +99,7 @@ fun SetType.color(): Color = when (this) {
     SetType.DROP_SET, SetType.MYO_REPS -> LionTheme.colors.PurpleText
     SetType.FAILURE -> LionTheme.colors.NegativeText
     SetType.TOP_SET, SetType.FEEDER_SET -> LionTheme.colors.InfoText
-    SetType.TABATA, SetType.PARTIAL_REPS, SetType.BACK_OFF_SET -> LionTheme.colors.AccentText
+    SetType.TABATA, SetType.PARTIAL_REPS, SetType.BACK_OFF_SET -> LionTheme.colors.TealText
 }
 
 /**
@@ -486,12 +486,12 @@ private fun SetTypePicker(set: ActiveWorkoutSet, canDelete: Boolean, onTypeChang
             onClick = { open = true }
         )
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             SetType.entries.forEach { type ->
                 LionDropdownMenuItem(
                     text = type.toDisplayName(),
                     onClick = { onTypeChange(type); open = false },
-                    icon = if (type == set.type) UiIcons.Check else null
+                    selected = type == set.type
                 )
             }
             if (canDelete) {

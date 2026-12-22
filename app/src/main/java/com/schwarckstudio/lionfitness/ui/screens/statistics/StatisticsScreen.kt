@@ -129,7 +129,7 @@ private fun statsFigure(stats: Stats, range: StatsRange, metric: StatsMetric, bu
         detail = when {
             bucket != null -> metric.label()
             previous != null -> changeText(total, previous, metric)
-            else -> null
+            else -> stringResource(R.string.stats_nothing_before)
         },
         // Más es verde y menos va neutro: entrenar menos un mes no es un error
         detailColor = if (bucket == null && previous != null && total - previous >= 0.5) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary,

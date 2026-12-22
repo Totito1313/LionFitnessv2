@@ -9,9 +9,13 @@ import androidx.compose.ui.unit.dp
  * Refactored for Light/Dark mode support
  */
 data class LionColors(
-    // Primary Colors
+    // El acento: botones principales, lo elegido y lo encendido. Lo pone [withAccent] según Ajustes
     val Primary: Color,
     val OnPrimary: Color,
+
+    /** La acción que manda en la pantalla: negra en claro, blanca en oscuro. */
+    val Cta: Color,
+    val OnCta: Color,
     
     // Background Colors
     val Background: Color,
@@ -31,11 +35,9 @@ data class LionColors(
     
     // Accent Colors
     val AccentGreen: Color,
-    val AccentBlue: Color,
     val AccentOrange: Color,
     val AccentRed: Color,
     val AccentPurple: Color,
-    val AccentUser: Color,
     
     // Heat Map Colors
     val HeatLevel0: Color,
@@ -62,11 +64,6 @@ data class LionColors(
     // Unified Menu Background
     val fondoMenus: Color,
     
-    // Routine Floating Toolbar
-    val RoutineToolbarGradientStart: Color,
-    val RoutineToolbarGradientEnd: Color,
-    val RoutineToolbarItemBackground: Color,
-    val RoutineToolbarHazeBackground: Color,
 
     // Superficies: la tarjeta es CardBackground; lo que va dentro de ella es una Cell.
     /** Velo del color del texto para una cifra, una fila o un campo dentro de una tarjeta. */
@@ -81,6 +78,8 @@ data class LionColors(
     val Hairline: Color,
     /** Tramo apagado de barras y anillos. */
     val Track: Color,
+    /** La píldora de un interruptor apagado. */
+    val Thumb: Color,
 
     // Texto con contraste AA sobre CardBackground (los Accent* son para rellenos e íconos)
     val TextTertiary: Color,
@@ -88,7 +87,9 @@ data class LionColors(
     val NegativeText: Color,
     val WarningText: Color,
     val InfoText: Color,
+    /** El acento cuando es una letra o un trazo fino. */
     val AccentText: Color,
+    val TealText: Color,
     val PurpleText: Color,
 
     /** Dorado de los récords personales. */
@@ -99,14 +100,6 @@ data class LionColors(
     val Chart: Color,
     val ChartSecond: Color,
 
-    // Degradado de los héroes, uno por tipo de plan; el texto encima va en blanco
-    val HeroStart: Color,
-    val HeroEnd: Color,
-    val WeeklyStart: Color,
-    val WeeklyEnd: Color,
-    val ProgramStart: Color,
-    val ProgramEnd: Color,
-
     /** Verde de "hecho", con contraste para texto blanco encima (4,6:1). */
     val SuccessFill: Color,
     /** El descanso flota sobre todo lo demás: oscuro también en claro. */
@@ -114,8 +107,10 @@ data class LionColors(
 )
 
 val LightLionColors = LionColors(
-    Primary = Color(0xFF000000),
-    OnPrimary = Color(0xFFFFFFFF),
+    Primary = Color(0xFF00B8D4),
+    OnPrimary = Color(0xFF000000),
+    Cta = Color(0xFF000000),
+    OnCta = Color(0xFFFFFFFF),
     
     Background = Color(0xFFF1F1F3),
     Surface = Color(0xFFF1F1F3),
@@ -131,11 +126,9 @@ val LightLionColors = LionColors(
     TextOnDark = Color(0xFFFFFFFF),
     
     AccentGreen = Color(0xFF4CAF50),
-    AccentBlue = Color(0xFF2196F3),
     AccentOrange = Color(0xFFFF9800),
     AccentRed = Color(0xFFF44336),
     AccentPurple = Color(0xFF9C27B0),
-    AccentUser = Color(0xFF00BCD4),
     
     HeatLevel0 = Color(0xFFEBEDF0),
     HeatLevel1 = Color(0xFF9BE9A8),
@@ -156,11 +149,6 @@ val LightLionColors = LionColors(
     
     fondoMenus = Color(0x99FFFFFF), // Same as GlassBackground for now
     
-    // Routine Toolbar (Light)
-    RoutineToolbarGradientStart = Color(102, 161, 243, 204),
-    RoutineToolbarGradientEnd = Color(34, 201, 166, 204),
-    RoutineToolbarItemBackground = Color(234, 234, 234, 204),
-    RoutineToolbarHazeBackground = Color(0xFFFCFCFF),
 
     Cell = Color(0x0E000000),
     Neutral = Color(0xFFE6E6E9),
@@ -169,6 +157,7 @@ val LightLionColors = LionColors(
     Scrim = Color(0x66000000),
     Hairline = Color(0x14000000),
     Track = Color(0xFFE4E4E7),
+    Thumb = Color(0xFFFFFFFF),
 
     TextTertiary = Color(0xFF71717A),
     PositiveText = Color(0xFF1E7F3C),
@@ -176,6 +165,7 @@ val LightLionColors = LionColors(
     WarningText = Color(0xFF9A5B00),
     InfoText = Color(0xFF0B62C4),
     AccentText = Color(0xFF007687),
+    TealText = Color(0xFF007687),
     PurpleText = Color(0xFF8A22A0),
 
     Gold = Color(0xFFF5B301),
@@ -183,20 +173,15 @@ val LightLionColors = LionColors(
     Chart = Color(0xFF0B7FE0),
     ChartSecond = Color(0xFFE06A00),
 
-    HeroStart = Color(0xFF0B7FE0),
-    HeroEnd = Color(0xFF0A4BD6),
-    WeeklyStart = Color(0xFF00808F),
-    WeeklyEnd = Color(0xFF00505E),
-    ProgramStart = Color(0xFF7A3FD0),
-    ProgramEnd = Color(0xFF46209A),
-
     SuccessFill = Color(0xFF24833F),
     Dock = Color(0xFF0B0B0C)
 )
 
 val DarkLionColors = LionColors(
-    Primary = Color(0xFFFFFFFF),
+    Primary = Color(0xFF00E5FF),
     OnPrimary = Color(0xFF000000),
+    Cta = Color(0xFFFFFFFF),
+    OnCta = Color(0xFF000000),
     
     Background = Color(0xFF000000),
     Surface = Color(0xFF000000),
@@ -212,11 +197,9 @@ val DarkLionColors = LionColors(
     TextOnDark = Color(0xFFFFFFFF),
     
     AccentGreen = Color(0xFF66BB6A), // Lighter for dark mode
-    AccentBlue = Color(0xFF42A5F5),
     AccentOrange = Color(0xFFFFCA28),
     AccentRed = Color(0xFFEF5350),
     AccentPurple = Color(0xFFBA68C8),
-    AccentUser = Color(0xFF00BCD4),
     
     HeatLevel0 = Color(0xFF2D2D2D), // Dark empty cell
     HeatLevel1 = Color(0xFF0E4429), // Dark green shades
@@ -237,11 +220,6 @@ val DarkLionColors = LionColors(
     
     fondoMenus = Color(0xFA181818),
     
-    // Routine Toolbar (Dark) - Adapted
-    RoutineToolbarGradientStart = Color(102, 161, 243, 80), // Lower alpha for dark mode to be less intense?
-    RoutineToolbarGradientEnd = Color(34, 201, 166, 80),
-    RoutineToolbarItemBackground = Color(60, 60, 60, 204), // Darker item background
-    RoutineToolbarHazeBackground = Color(0xFF1E1E1E), // Dark haze background
 
     Cell = Color(0x12FFFFFF),
     Neutral = Color(0xFF26262A),
@@ -250,6 +228,7 @@ val DarkLionColors = LionColors(
     Scrim = Color(0x99000000),
     Hairline = Color(0x14FFFFFF),
     Track = Color(0xFF2A2A2E),
+    Thumb = Color(0xFF85858D),
 
     TextTertiary = Color(0xFF8E8E93),
     PositiveText = Color(0xFF4CD964),
@@ -257,6 +236,7 @@ val DarkLionColors = LionColors(
     WarningText = Color(0xFFFFB340),
     InfoText = Color(0xFF64B5FF),
     AccentText = Color(0xFF4DD0E1),
+    TealText = Color(0xFF4DD0E1),
     PurpleText = Color(0xFFD08BE0),
 
     Gold = Color(0xFFFFC83D),
@@ -264,15 +244,15 @@ val DarkLionColors = LionColors(
     Chart = Color(0xFF3987E5),
     ChartSecond = Color(0xFFD97A1A),
 
-    HeroStart = Color(0xFF0A6CC2),
-    HeroEnd = Color(0xFF0A3CAF),
-    WeeklyStart = Color(0xFF00808F),
-    WeeklyEnd = Color(0xFF00505E),
-    ProgramStart = Color(0xFF7A3FD0),
-    ProgramEnd = Color(0xFF46209A),
-
     SuccessFill = Color(0xFF24833F),
     Dock = Color(0xFF242428)
+)
+
+/** La paleta con el acento elegido en Ajustes. */
+fun LionColors.withAccent(accent: Color): LionColors = copy(
+    Primary = accent,
+    OnPrimary = contentColorOn(accent),
+    AccentText = accent.readableOn(Background).readableOn(CardBackground)
 )
 
 // Extension for alpha modification

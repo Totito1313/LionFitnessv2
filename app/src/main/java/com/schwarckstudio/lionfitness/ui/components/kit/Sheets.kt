@@ -24,10 +24,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,6 +43,9 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import dev.chrisbanes.haze.hazeSource
+
+private val SheetShape = RoundedCornerShape(30.dp)
 
 /**
  * La hoja que sube desde abajo. Flota: va separada de los lados y del borde inferior, con las
@@ -69,7 +72,7 @@ fun LionSheet(
         scrimColor = LionTheme.colors.Scrim,
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
     ) {
-        val margin = 10.dp
+        val margin = 12.dp
         val bars = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
         LionSheetCard(
@@ -86,7 +89,10 @@ fun LionSheet(
     }
 }
 
-/** El cuerpo de la hoja, sin su ventana: asa, título con ✕ y contenido. */
+/**
+ * El cuerpo de la hoja, sin su ventana: asa, título con ✕ y contenido. Con Frost desenfoca la pantalla que
+ * tapa y, a la vez, es fuente para el menú o la hoja que se abra encima.
+ */
 @Composable
 fun LionSheetCard(
     modifier: Modifier = Modifier,
@@ -96,40 +102,38 @@ fun LionSheetCard(
     contentPadding: PaddingValues = PaddingValues(start = 18.dp, end = 18.dp, bottom = 18.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(32.dp)
-    Column(
-        modifier = modifier
-            .shadow(16.dp, shape, clip = false)
-            .clip(shape)
-            .background(LionTheme.colors.Sheet)
-    ) {
-        Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(LionTheme.colors.TextPrimary.copy(alpha = 0.16f)))
-        }
-        if (title != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = LionType.section,
-                        color = LionTheme.colors.TextPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    if (subtitle != null) {
-                        Text(subtitle, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val depth = LocalFrostDepth.current
+    val source = LocalFrostSource.current
+    CompositionLocalProvider(LocalFrostDepth provides depth + 1, LocalCardDepth provides LocalCardDepth.current + 1) {
+        Column(modifier.then(if (source != null) Modifier.hazeSource(source, zIndex = 2f + depth) else Modifier).frostPanel(SheetShape)) {
+            Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(LionTheme.colors.TextPrimary.copy(alpha = 0.16f)))
+            }
+            if (title != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = title,
+                            style = LionType.section,
+                            color = LionTheme.colors.TextPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                        if (subtitle != null) {
+                            Text(subtitle, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (onClose != null) {
+                        LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose, size = 40.dp, iconSize = 18.dp)
                     }
                 }
-                if (onClose != null) {
-                    LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose, size = 40.dp, iconSize = 18.dp)
-                }
             }
+            Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
         }
-        Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
     }
 }
 

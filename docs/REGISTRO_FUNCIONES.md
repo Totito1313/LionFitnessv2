@@ -13,13 +13,14 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 2 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
-| 3 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
-| 4 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 5 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Depende de restaurar el proyecto de Supabase |
-| 6 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 7 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Correcciones de las pantallas | LF-904 | Salen de la revisión de todas las pantallas con los componentes nuevos |
+| 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
+| 3 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
+| 4 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
+| 5 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 6 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
+| 7 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
+| 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
 
@@ -64,8 +65,9 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-301 | 192 ejercicios incluidos, con indicaciones en español e inglés | ✅ | Docs | Se generan con `scripts/build_exercise_catalog.py` |
 | LF-302 | Buscar por nombre, músculo y equipo; recientes | ✅ | Pedido | |
 | LF-303 | Ejercicios propios con foto y notas | ✅ | App | |
-| LF-304 | Animación de cada ejercicio | 🟡 | App | Dependen del servidor y de aclarar su licencia |
+| LF-304 | Animación de cada ejercicio | 🟡 | App | Son unos 300 MB: cada una se carga al verla y solo se bajan todas desde Ajustes. Falta aclarar su licencia |
 | LF-305 | Llegar a 300 ejercicios | ⬜ | Docs | |
+| LF-307 | Unir el catálogo del servidor (1324) con el incluido | 🟡 | Repaso | Los incluidos van primero. Falta quitar repetidos y rehacer los nombres del servidor, traducidos por máquina |
 | LF-306 | Vídeo de una serie propia | 🧊 | Docs | Pesa mucho sin una copia fuera del teléfono |
 
 ## 4xx · Progreso y cuerpo
@@ -97,7 +99,7 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-600 | Usar la app sin cuenta | ✅ | Repaso | Al crear una, se lleva lo que ya se contó |
-| LF-601 | Esquema del servidor en el repo, con permisos por fila | ⬜ | Repaso | El proyecto está en pausa |
+| LF-601 | Esquema del servidor en el repo, con permisos por fila | ⬜ | Repaso | |
 | LF-602 | Sincronizar en segundo plano | ⬜ | Docs | Gana el último cambio de cada fila |
 | LF-603 | Recuperar la contraseña y borrar la cuenta | ⬜ | Repaso | Google Play exige lo segundo |
 | LF-604 | Enlaces de compartir con la app cerrada | 🟡 | App | Falta probarlo con el servidor en marcha |
@@ -122,3 +124,13 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-803 | Licencias de las animaciones, la letra One UI Sans y los iconos | ⬜ | Repaso | Sin aclararlas no se debe publicar |
 | LF-804 | Repaso con TalkBack en un teléfono | ⬜ | Repaso | |
 | LF-805 | Limpiar la raíz del repo | ⬜ | Repaso | Archivos ajenos al código, uno de 15 MB |
+
+## 9xx · Interfaz y marca
+
+| Código | Función | Estado | Origen | Falta o detalle |
+|---|---|---|---|---|
+| LF-900 | Controles de CeroFiao: interruptor, botones, desplegables, pestañas, chips, deslizador, deslizar para confirmar y hojas | ✅ | Pedido | |
+| LF-901 | Frost en hojas, menús y controles, con su ajuste para apagarlo | 🟡 | Pedido | Falta medir su fluidez en un teléfono |
+| LF-902 | Degradados de la marca y cinco fondos de pantalla | 🟡 | Pedido | Falta medir cuánta batería gasta el fondo en movimiento |
+| LF-903 | Color de acento a elegir entre ocho | ✅ | Pedido | |
+| LF-904 | Corregir flujo, distribución y diseño de las pantallas | 🟡 | Pedido | Las 77 están capturadas en claro y oscuro; faltan las correcciones |

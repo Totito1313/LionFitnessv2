@@ -5,11 +5,11 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -17,82 +17,95 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.ui.theme.LionGradient
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
-/** Pestañas a todo el ancho: una píldora clara se desliza bajo la elegida sobre una pista gris. */
+private val TabHeight = 36.dp
+private val TabSpring = spring<Dp>(dampingRatio = 0.8f, stiffness = 400f)
+
+/**
+ * Pestañas a todo el ancho: una píldora se desliza bajo la elegida. Todas llevan el mismo tamaño de letra, el
+ * mayor con el que cabe la más larga. Con [gradient] la píldora es de color; si no, del tono de la tarjeta.
+ */
 @Composable
 fun LionTabs(
     options: List<String>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    gradient: LionGradient? = null
 ) {
     val colors = LionTheme.colors
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(46.dp)
-            .clip(LionShapes.Pill)
-            .background(colors.Neutral)
-            .padding(4.dp)
-    ) {
-        val tabWidth = maxWidth / options.size.coerceAtLeast(1)
-        val offset by animateDpAsState(
-            targetValue = tabWidth * selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
-            animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
-            label = "tab"
-        )
+    val style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold)
+    BoxWithConstraints(modifier.fillMaxWidth().frostControl(LionShapes.Pill).padding(4.dp).selectableGroup()) {
+        val width = maxWidth / options.size.coerceAtLeast(1)
+        val shared = rememberSharedTextSize(options, style, width - 12.dp)
+        val x by animateDpAsState(width * selectedIndex.coerceIn(0, options.lastIndex.coerceAtLeast(0)), TabSpring, label = "tab")
+        val start by animateColorAsState(gradient?.start ?: colors.Segment, tween(200), label = "tabStart")
+        val end by animateColorAsState(gradient?.end ?: colors.Segment, tween(200), label = "tabEnd")
         Box(
-            Modifier
-                .offset(x = offset)
-                .width(tabWidth)
-                .fillMaxHeight()
-                .shadow(2.dp, LionShapes.Pill)
-                .background(colors.Segment, LionShapes.Pill)
+            Modifier.offset(x = x).width(width).height(TabHeight).shadow(2.dp, LionShapes.Pill)
+                .background(Brush.horizontalGradient(listOf(start, end)), LionShapes.Pill)
         )
         Row(Modifier.fillMaxWidth()) {
             options.forEachIndexed { index, option ->
                 val selected = index == selectedIndex
-                val color by animateColorAsState(if (selected) colors.TextPrimary else colors.TextSecondary, tween(200), label = "tabText")
+                val color by animateColorAsState(
+                    if (selected) gradient?.onTop ?: colors.TextPrimary else colors.TextSecondary, tween(200), label = "tabText"
+                )
                 Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .pressable({ if (!selected) onSelect(index) }, role = Role.Tab)
+                    Modifier.weight(1f).height(TabHeight)
+                        .pressable({ if (!selected) onSelect(index) }, role = Role.Tab, haptic = { if (!selected) tick() })
                         .semantics { this.selected = selected },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = option,
-                        style = LionType.secondary.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
-                        color = color,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Text(option, style = style.copy(fontSize = shared), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
     }
 }
 
-/** Píldora de opción (filtros, selección única o múltiple): llena si está elegida, neutra si no. */
+/** El mayor tamaño, de medio en medio punto y hasta un 70 % del normal, con el que [texts] caben en [width]. */
+@Composable
+private fun rememberSharedTextSize(texts: List<String>, style: TextStyle, width: Dp): TextUnit {
+    val measurer = rememberTextMeasurer()
+    val available = with(LocalDensity.current) { width.roundToPx() }
+    return remember(texts, style, available) {
+        val largest = style.fontSize.value
+        generateSequence(largest) { it - 0.5f }.takeWhile { it > largest * 0.7f }
+            .firstOrNull { size -> texts.all { measurer.measure(it, style.copy(fontSize = size.sp), maxLines = 1).size.width <= available } }
+            .let { (it ?: (largest * 0.7f)).sp }
+    }
+}
+
+/** Píldora de opción (filtros, selección única o múltiple): con el acento si está elegida, neutra si no. */
 @Composable
 fun LionChip(
     text: String,
@@ -102,20 +115,21 @@ fun LionChip(
     icon: ImageVector? = null
 ) {
     val colors = LionTheme.colors
-    val background by animateColorAsState(if (selected) colors.Primary else colors.Neutral, tween(200), label = "chip")
+    val source = remember { MutableInteractionSource() }
+    val background by animateColorAsState(colors.Primary.copy(alpha = if (selected) 1f else 0f), tween(200), label = "chip")
     val content by animateColorAsState(if (selected) colors.OnPrimary else colors.TextPrimary, tween(200), label = "chipText")
     Row(
         modifier = modifier
-            .pressable(onClick, scaleDown = 0.94f)
+            .pressable(onClick, source = source)
             .heightIn(min = 38.dp)
-            .clip(LionShapes.Pill)
+            .frostControl(LionShapes.Pill)
             .background(background)
             .padding(horizontal = 14.dp, vertical = 4.dp)
             .semantics { this.selected = selected },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
     ) {
-        if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(16.dp))
+        if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(16.dp).iconGesture(source, icon))
         Text(text, style = LionType.secondary.copy(fontWeight = FontWeight.Medium), color = content, maxLines = 1)
     }
 }

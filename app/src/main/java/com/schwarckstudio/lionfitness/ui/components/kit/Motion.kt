@@ -1,33 +1,68 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
+import android.os.Build
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled
+import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.sin
 
 /** La curva de la app: sale rápido y frena suave. */
-val LionEasing = CubicBezierEasing(0.25f, 0.95f, 0.25f, 1f)
+val LionEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+private const val PressScale = 0.93f
+private const val PressDamping = 0.45f
 
 /** Las vibraciones de la app, por lo que significan. Con "Hápticos" apagado en Ajustes no suena ninguna. */
 class LionHaptics internal constructor(private val view: View, private val enabled: Boolean) {
-    /** Cambiar de pestaña, un paso de un selector. */
+    /** Cambiar de pestaña, elegir en una lista. */
     fun tick() = play(HapticFeedbackConstants.CLOCK_TICK)
 
     /** Un botón. */
     fun tap() = play(HapticFeedbackConstants.VIRTUAL_KEY)
+
+    /** Un paso de un deslizador o de un contador. */
+    fun step() = play(HapticFeedbackConstants.CLOCK_TICK, since34 = HapticFeedbackConstants.SEGMENT_TICK)
+
+    /** Muchos seguidos y suaves: las cifras que giran. */
+    fun roll() = play(HapticFeedbackConstants.CLOCK_TICK, since34 = HapticFeedbackConstants.SEGMENT_FREQUENT_TICK)
+
+    fun toggle(on: Boolean) = play(
+        HapticFeedbackConstants.VIRTUAL_KEY, since34 = if (on) HapticFeedbackConstants.TOGGLE_ON else HapticFeedbackConstants.TOGGLE_OFF
+    )
+
+    /** Cruzar el punto desde el que soltar confirma. */
+    fun threshold() = play(HapticFeedbackConstants.GESTURE_START, since34 = HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE)
 
     /** Algo quedó hecho: una serie, un entrenamiento. */
     fun confirm() = play(HapticFeedbackConstants.CONFIRM)
@@ -35,8 +70,8 @@ class LionHaptics internal constructor(private val view: View, private val enabl
     /** Algo no se pudo: falta un dato. */
     fun reject() = play(HapticFeedbackConstants.REJECT)
 
-    private fun play(constant: Int) {
-        if (enabled) view.performHapticFeedback(constant)
+    private fun play(constant: Int, since34: Int = constant) {
+        if (enabled) view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 34) since34 else constant)
     }
 }
 
@@ -47,37 +82,117 @@ fun rememberLionHaptics(): LionHaptics {
     return remember(view, enabled) { LionHaptics(view, enabled) }
 }
 
-/** Lo que se toca se encoge mientras se presiona y vuelve con un resorte. Sin "ripple". */
+/** Se encoge mientras se presiona y vuelve con un resorte que rebota. Una pieza grande se encoge menos ([scale]). */
+@Composable
+fun Modifier.pressBounce(source: InteractionSource, scale: Float = PressScale): Modifier {
+    if (!LocalMotionEnabled.current) return this
+    val pressed by source.collectIsPressedAsState()
+    val current by animateFloatAsState(if (pressed) scale else 1f, spring(PressDamping, Spring.StiffnessMedium), label = "press")
+    return graphicsLayer {
+        scaleX = current
+        scaleY = current
+    }
+}
+
+/** Lo que se toca: rebota, vibra y no lleva "ripple". */
 @Composable
 fun Modifier.pressable(
     onClick: () -> Unit,
     enabled: Boolean = true,
-    scaleDown: Float = 0.96f,
+    scaleDown: Float = PressScale,
     role: Role? = Role.Button,
     onClickLabel: String? = null,
+    source: MutableInteractionSource = remember { MutableInteractionSource() },
     haptic: (LionHaptics.() -> Unit)? = { tick() }
 ): Modifier {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
     val haptics = rememberLionHaptics()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) scaleDown else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-        label = "press"
-    )
-    return this
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
+    return pressBounce(source, scaleDown).clickable(source, indication = null, enabled = enabled, role = role, onClickLabel = onClickLabel) {
+        haptic?.invoke(haptics)
+        onClick()
+    }
+}
+
+/** Lo que hace un ícono al tocar el botón que lo lleva; [dx] y [dy], hacia dónde se asoma. */
+enum class IconGesture(internal val dx: Float = 0f, internal val dy: Float = 0f, internal val millis: Int = 360) {
+    Spin(millis = 560), Shake(millis = 460), Pulse, Right(dx = 1f), Left(dx = -1f), Up(dy = -1f), Down(dy = 1f)
+}
+
+/** El gesto que le toca a [icon] por lo que significa. */
+fun gestureFor(icon: ImageVector): IconGesture = when (icon) {
+    UiIcons.Repeat, UiIcons.Undo, UiIcons.History, UiIcons.Plates -> IconGesture.Spin
+    UiIcons.Trash, UiIcons.Bell, UiIcons.Lock, UiIcons.Timer -> IconGesture.Shake
+    UiIcons.Play, UiIcons.Skip, UiIcons.ChevronRight -> IconGesture.Right
+    UiIcons.Back -> IconGesture.Left
+    UiIcons.Share -> IconGesture.Up
+    UiIcons.Save, UiIcons.ChevronDown -> IconGesture.Down
+    else -> IconGesture.Pulse
+}
+
+/** El ícono hace su gesto cada vez que se presiona lo que lo lleva ([source]). Se anima al dibujar, sin recomponer. */
+@Composable
+fun Modifier.iconGesture(source: InteractionSource, icon: ImageVector): Modifier {
+    if (!LocalMotionEnabled.current) return this
+    val gesture = gestureFor(icon)
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(source, gesture) {
+        var running: Job? = null
+        source.interactions.collect {
+            if (it !is PressInteraction.Press) return@collect
+            running?.cancel()
+            running = launch {
+                progress.snapTo(0f)
+                progress.animateTo(1f, tween(gesture.millis, easing = LinearEasing))
+            }
         }
-        .clickable(
-            interactionSource = source,
-            indication = null,
-            enabled = enabled,
-            role = role,
-            onClickLabel = onClickLabel
-        ) {
-            haptic?.invoke(haptics)
-            onClick()
+    }
+    return graphicsLayer {
+        val p = progress.value
+        if (p >= 1f) return@graphicsLayer
+        val wave = sin(p * PI.toFloat())
+        when (gesture) {
+            IconGesture.Spin -> rotationZ = 360f * LionEasing.transform(p)
+            IconGesture.Shake -> rotationZ = sin(p * 4f * PI.toFloat()) * 16f * (1f - p)
+            IconGesture.Pulse -> {
+                val s = 1f + 0.24f * wave * (1f - 0.35f * p)
+                scaleX = s
+                scaleY = s
+            }
+            else -> {
+                translationX = gesture.dx * 4.dp.toPx() * wave
+                translationY = gesture.dy * 4.dp.toPx() * wave
+            }
         }
+    }
+}
+
+/**
+ * Un turno de entrada: lo que aparece mientras dura entra en orden, uno tras otro; lo que aparece después, al
+ * desplazarse, ya está en su sitio. No es estado de Compose: se lee al componer cada pieza.
+ */
+@Stable
+class Stagger internal constructor() {
+    private val startedAt = SystemClock.uptimeMillis()
+    private var claimed = 0
+    internal fun claim(): Int = if (elapsed() < 900) claimed++.coerceAtMost(12) else -1
+    internal fun elapsed(): Long = SystemClock.uptimeMillis() - startedAt
+}
+
+@Composable
+fun rememberStagger(): Stagger = remember { Stagger() }
+
+/** La pieza aparece subiendo [offsetY] hasta su sitio, cuando le toca. */
+@Composable
+fun Modifier.staggerIn(stagger: Stagger, offsetY: Dp = 18.dp): Modifier {
+    if (!LocalMotionEnabled.current) return this
+    val order = remember(stagger) { stagger.claim() }
+    if (order < 0) return this
+    val progress = remember(stagger) { Animatable(0f) }
+    LaunchedEffect(progress) {
+        delay((order * 40L - stagger.elapsed()).coerceAtLeast(0))
+        progress.animateTo(1f, tween(420, easing = LionEasing))
+    }
+    return graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * offsetY.toPx()
+    }
 }

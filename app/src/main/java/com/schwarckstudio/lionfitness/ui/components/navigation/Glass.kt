@@ -33,7 +33,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.hazeChild
+import dev.chrisbanes.haze.hazeEffect
 
 /**
  * El vidrio de las barras: desenfoca lo que pasa por debajo, con un borde fino y una sombra suave
@@ -47,7 +47,7 @@ fun Modifier.glass(hazeState: HazeState?, shape: Shape = CircleShape): Modifier 
         .softShadow(shape)
         .clip(shape)
         .then(
-            if (blurred) Modifier.hazeChild(hazeState!!, HazeStyle(backgroundColor = fill, blurRadius = 28.dp, tint = null))
+            if (blurred) Modifier.hazeEffect(hazeState!!, HazeStyle(backgroundColor = fill, blurRadius = 28.dp, tint = null))
             else Modifier
         )
         .background(fill.copy(alpha = if (blurred) 0.68f else 1f))

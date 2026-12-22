@@ -73,7 +73,7 @@ fun WeeklyCard(weekly: WeeklyItem, today: Int, onClick: () -> Unit, modifier: Mo
         PlanHeader(
             item = weekly,
             fallbackIcon = UiIcons.Calendar,
-            subtitle = "${pluralStringResource(R.plurals.detail_training_days, days, days)}  ·  ${weekly.difficulty.label}",
+            subtitle = "${pluralStringResource(R.plurals.plans_days, days, days)}  ·  ${weekly.difficulty.label}",
             detail = if (weekly.isActive) weekly.days[today]?.let { stringResource(R.string.plans_today, it) } ?: stringResource(R.string.detail_rest_today) else ""
         ) { if (weekly.isActive) InUseTag() }
         Spacer(Modifier.height(12.dp))

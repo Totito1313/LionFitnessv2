@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -64,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.ReportRecords
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportStats
 import com.schwarckstudio.lionfitness.ui.components.workouts.shareWorkout
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsViewModel
+import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -88,7 +88,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
         }
     }
 
-    Box(Modifier.fillMaxSize().background(LionTheme.colors.Background)) {
+    Box(Modifier.fillMaxSize()) {
         if (report == null) return@Box
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 108.dp
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -122,7 +122,7 @@ private fun SummaryHero(report: WorkoutReport) {
     LaunchedEffect(Unit) { progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
     val shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
     Box(
-        Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(listOf(LionTheme.colors.HeroStart, LionTheme.colors.HeroEnd)))
+        Modifier.fillMaxWidth().clip(shape).background(LionGradients.EmberDeep.diagonal)
     ) {
         Icon(
             UiIcons.Barbell, null, tint = Color.White.copy(alpha = 0.12f),

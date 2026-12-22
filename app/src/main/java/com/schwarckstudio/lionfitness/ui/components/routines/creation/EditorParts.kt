@@ -75,7 +75,7 @@ fun EditorScaffold(
     ConfigureTopBar(title = title, onBackClick = onClose, closes = true)
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    Box(Modifier.fillMaxSize().background(LionTheme.colors.Background).imePadding()) {
+    Box(Modifier.fillMaxSize().imePadding()) {
         content(PaddingValues(start = 16.dp, end = 16.dp, top = top + 76.dp, bottom = bottom + 120.dp))
         if (!WindowInsets.isImeVisible) {
             BottomAction(Modifier.align(Alignment.BottomCenter)) {

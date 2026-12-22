@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -39,6 +38,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -54,9 +54,15 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.BuildConfig
+import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.Aura
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
+import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
+import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdrop
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropPhase
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
@@ -104,7 +110,7 @@ import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsScreen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
+import dev.chrisbanes.haze.hazeSource
 
 val LocalNavigator = staticCompositionLocalOf<LionNavigator> { error("No Navigator provided") }
 
@@ -128,6 +134,24 @@ private val Screen.canOpenWorkout: Boolean
         else -> true
     }
 
+/** El color del resplandor de fondo: el de la sección a la que se siente que pertenece cada pantalla. */
+private val Screen.aura: Aura
+    get() = when (this) {
+        Screen.Statistics -> Aura.Statistics
+        Screen.Workouts, is Screen.WorkoutDetail, is Screen.WorkoutSummary,
+        Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> Aura.Workouts
+        Screen.Routines, is Screen.RoutineDetail, is Screen.WeeklyRoutineDetail, is Screen.ProgramDetail,
+        is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
+        Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
+        Screen.BodyMeasurements, Screen.VisualComposition -> Aura.Body
+        Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin -> Aura.Settings
+        else -> Aura.Home
+    }
+
+/** Entrenando la pantalla está encendida una hora: ahí el fondo se queda quieto. */
+private val Screen.backdropMoves: Boolean
+    get() = this != Screen.ActiveTraining && this !is Screen.ActiveWorkout && this !is Screen.RepeatWorkout
+
 private fun stateKey(index: Int, screen: Screen) = "$index:$screen"
 
 /** Las pantallas y las barras que flotan encima de ellas. */
@@ -137,6 +161,8 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     val currentScreen = navigator.currentScreen
     val topBarState = remember { TopBarState() }
     val hazeState = remember { HazeState() }
+    val frostState = remember { HazeState() }
+    val accent = LionTheme.colors.Primary
     var routinesTab by rememberSaveable { mutableIntStateOf(0) }
     var measuring by rememberSaveable { mutableStateOf(false) }
     var scrollingDown by remember { mutableStateOf(false) }
@@ -164,27 +190,33 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
         if (navigator.currentScreen.canOpenWorkout) navigator.navigate(Screen.ActiveTraining)
     }
 
-    CompositionLocalProvider(LocalNavigator provides navigator, LocalTopBarState provides topBarState) {
-        Box(Modifier.fillMaxSize().background(LionTheme.colors.Background)) {
+    val phase = rememberBackdropPhase(allowed = currentScreen.backdropMoves)
+    CompositionLocalProvider(
+        LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState
+    ) {
+        Box(Modifier.fillMaxSize().frostSource(frostState).background(LionTheme.colors.Background)) {
             AnimatedContent(
                 targetState = currentScreen,
                 transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(200)) },
-                modifier = Modifier.fillMaxSize().haze(hazeState).nestedScroll(scrollWatcher),
+                modifier = Modifier.fillMaxSize().hazeSource(hazeState).nestedScroll(scrollWatcher),
                 label = "screen"
             ) { screen ->
                 val key = remember { stateKey(navigator.backStack.lastIndex, screen) }
                 savedScreens.SaveableStateProvider(key) {
+                    val aura = remember(screen, accent) { screen.aura.color(accent) }
                     CompositionLocalProvider(LocalScreen provides screen) {
-                        when (screen) {
-                            Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })
-                            Screen.BodyMeasurements -> BodyMeasurementsScreen(measuring, { measuring = it })
-                            else -> ScreenContent(screen, navigator)
+                        Box(Modifier.fillMaxSize().lionBackdrop(aura, phase = phase)) {
+                            when (screen) {
+                                Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })
+                                Screen.BodyMeasurements -> BodyMeasurementsScreen(measuring, { measuring = it })
+                                else -> ScreenContent(screen, navigator)
+                            }
                         }
                     }
                 }
             }
             BottomBars(navigator, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, hazeState, scrollingDown)
-            TopBar(topBarState, currentScreen, hazeState, Modifier.align(Alignment.TopCenter))
+            TopBar(topBarState, currentScreen, hazeState, rememberBackdrop(currentScreen.aura.color(accent), phase), Modifier.align(Alignment.TopCenter))
         }
         ImportSheet(mainViewModel.shareImportEvent)
     }

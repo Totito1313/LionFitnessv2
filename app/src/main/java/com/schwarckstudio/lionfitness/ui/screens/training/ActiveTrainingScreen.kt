@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,7 +62,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionOutlineButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSlideToConfirm
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.fadeTop
+import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -74,14 +76,13 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseBlo
 import com.schwarckstudio.lionfitness.ui.screens.training.components.HistorySheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestDock
-import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.planText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.schwarckstudio.lionfitness.util.planText
 
 /** Lo que está abierto encima del entrenamiento. */
 private sealed interface TrainingSheet {
@@ -155,7 +156,7 @@ fun ActiveTrainingScreen(
                 hero = true
             ) { LionButton(stringResource(R.string.train_go_back), onNavigateBack) }
         }
-        else -> CenteredMessage { CircularProgressIndicator(color = LionTheme.colors.TextPrimary) }
+        else -> CenteredMessage { LionSpinner(size = 32.dp) }
     }
 }
 
@@ -180,7 +181,7 @@ private fun AskForNotifications() {
 
 @Composable
 private fun CenteredMessage(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(LionTheme.colors.Background), contentAlignment = Alignment.Center) { content() }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -236,7 +237,6 @@ private fun TrainingContent(
     Column(
         Modifier
             .fillMaxSize()
-            .background(LionTheme.colors.Background)
             .imePadding()
     ) {
         WorkoutHeader(
@@ -258,7 +258,7 @@ private fun TrainingContent(
             } else {
                 LazyColumn(
                     state = list,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().fadeTop(list),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -469,14 +469,16 @@ private fun FinishSheet(state: ActiveWorkoutState, onFinish: () -> Unit, onDisca
         )
         Spacer(Modifier.height(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!nothingDone) LionButton(stringResource(R.string.train_finish_save), onFinish, Modifier.fillMaxWidth())
+            if (!nothingDone) LionSlideToConfirm(stringResource(R.string.train_slide_finish), onFinish, icon = UiIcons.Check)
             LionButton(
                 stringResource(R.string.train_keep_going),
                 onDismiss,
                 Modifier.fillMaxWidth(),
                 style = if (nothingDone) LionButtonStyle.Primary else LionButtonStyle.Secondary
             )
-            LionButton(stringResource(R.string.train_discard), onDiscard, Modifier.fillMaxWidth(), style = LionButtonStyle.Danger)
+            // Sin series no hay nada que perder; con ellas, no basta un toque
+            if (nothingDone) LionButton(stringResource(R.string.train_discard), onDiscard, Modifier.fillMaxWidth(), style = LionButtonStyle.Danger)
+            else LionSlideToConfirm(stringResource(R.string.train_slide_discard), onDiscard, color = LionTheme.colors.NegativeText, icon = UiIcons.Trash)
         }
     }
 }
