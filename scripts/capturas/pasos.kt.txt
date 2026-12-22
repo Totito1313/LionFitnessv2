@@ -83,3 +83,4 @@
 "L5_idioma" to { go(Screen.Home); settle(); go(Screen.Settings); settle(); tap("Idioma"); settle() },
 "L6_cambiar_ejercicio" to { go(Screen.ExerciseSelection(replacing = "lf_barbell_bench_press_medium_grip")); settle(24) },
 "L7_rutina_registro" to { go(Screen.RoutineDetail("r1")); settle(16); tap("Registro"); settle() },
+"L8_guardado" to { go(Screen.ActiveWorkout("r1")); settle(20); tap("Completar serie"); tap("Terminar"); settle(); tap("Desliza para terminar y guardar", wait = 2); pause = 1 },

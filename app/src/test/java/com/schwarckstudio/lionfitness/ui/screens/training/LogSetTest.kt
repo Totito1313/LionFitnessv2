@@ -1,25 +1,33 @@
 package com.schwarckstudio.lionfitness.ui.screens.training
 
-import com.schwarckstudio.lionfitness.data.model.Measure
 import android.app.Application
 import android.content.Context
 import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepositoryImpl
@@ -194,7 +202,39 @@ class LogSetTest {
         assertFalse(manager.state.value.exercises.single().sets.single().isCompleted)
     }
 
-    private fun startWorkout(targetWeight: Double? = null, targetReps: String? = null, measure: Measure = Measure.WEIGHT) {
+    @Test
+    fun finishingFromTheSheetSaysItWasSavedAndThenOpensTheSummary() {
+        val opened = mutableListOf<String>()
+        startWorkout(targetWeight = 60.0, targetReps = "10", sets = 2, onSummary = opened::add)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val sessionId = manager.state.value.sessionId!!
+        compose.onAllNodes(isToggleable())[0].performClick()
+        viewModel.onEvent(ActiveTrainingEvent.CancelRestTimer)
+        compose.waitForIdle()
+
+        compose.onNode(hasText(context.getString(R.string.train_finish))).performClick()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription(context.getString(R.string.train_slide_finish)).performSemanticsAction(SemanticsActions.OnClick)
+        waitFor { manager.state.value.isFinished }
+        compose.mainClock.advanceTimeBy(300)
+
+        val slide = compose.onNodeWithContentDescription(context.getString(R.string.train_slide_finish))
+        slide.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.train_saved)))
+        slide.assertIsNotEnabled()
+        compose.onNodeWithContentDescription(context.getString(R.string.train_slide_discard)).assertIsNotEnabled()
+        assertEquals("the sheet is still telling it was saved", emptyList<String>(), opened)
+
+        compose.mainClock.autoAdvance = true
+        waitFor { opened.isNotEmpty() }
+        compose.waitForIdle()
+        assertEquals(listOf(sessionId), opened)
+        assertEquals(1, runBlocking { db.workoutDao().getSessionWithSets(sessionId).first()!!.sets }.size)
+    }
+
+    private fun startWorkout(
+        targetWeight: Double? = null, targetReps: String? = null, measure: Measure = Measure.WEIGHT, sets: Int = 1, onSummary: (String) -> Unit = {}
+    ) {
         manager.startWorkout(
             "Pecho",
             listOf(
@@ -202,17 +242,17 @@ class LogSetTest {
                     exerciseId = benchPress.id,
                     exerciseName = benchPress.name,
                     measure = measure,
-                    sets = listOf(
+                    sets = List(sets) {
                         ActiveWorkoutSet(
                             exerciseId = benchPress.id,
-                            setNumber = 1,
+                            setNumber = it + 1,
                             type = SetType.NORMAL,
                             weight = null,
                             reps = null,
                             targetWeight = targetWeight,
                             targetReps = targetReps
                         )
-                    )
+                    }
                 )
             )
         )
@@ -220,7 +260,7 @@ class LogSetTest {
         compose.setContent {
             CompositionLocalProvider(LocalNavigator provides LionNavigator(Screen.ActiveTraining)) {
                 LionFitnessTheme {
-                    ActiveTrainingScreen(onNavigateBack = {}, viewModel = viewModel)
+                    ActiveTrainingScreen(onNavigateBack = {}, onNavigateToSummary = onSummary, viewModel = viewModel)
                 }
             }
         }

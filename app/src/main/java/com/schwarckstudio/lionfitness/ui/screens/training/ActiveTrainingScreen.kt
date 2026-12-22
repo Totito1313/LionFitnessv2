@@ -64,6 +64,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlideToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.SlideState
 import com.schwarckstudio.lionfitness.ui.components.kit.fadeTop
 import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -114,9 +115,6 @@ fun ActiveTrainingScreen(
 
     LaunchedEffect(routineId, repeatSessionId) { viewModel.start(routineId, repeatSessionId) }
 
-    LaunchedEffect(state.isFinished) {
-        if (state.isFinished) state.sessionId?.let { openSummary(it) }
-    }
     // Al salir, no antes: así la pantalla no se vacía mientras se abre el resumen
     DisposableEffect(Unit) { onDispose { viewModel.forgetFinishedWorkout() } }
 
@@ -142,7 +140,7 @@ fun ActiveTrainingScreen(
     }
 
     when {
-        state.isActive || state.isFinished -> TrainingContent(state, viewModel::onEvent, onNavigateBack) { weight, onClose ->
+        state.isActive || state.isFinished -> TrainingContent(state, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onClose ->
             val bar by viewModel.barWeight.collectAsStateWithLifecycle()
             val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
             PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose)
@@ -189,6 +187,7 @@ private fun TrainingContent(
     state: ActiveWorkoutState,
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
+    onFinished: () -> Unit,
     platesSheet: @Composable (weight: Double, onClose: () -> Unit) -> Unit
 ) {
     val navigator = LocalNavigator.current
@@ -222,6 +221,14 @@ private fun TrainingContent(
         ids.forEach { onEvent(ActiveTrainingEvent.AddNewExercise(it)) }
         // Con un ejercicio a medias se sigue en él; si no queda nada pendiente, se abre el nuevo
         if (state.pendingSets == 0) openId = ids.first()
+    }
+
+    LaunchedEffect(state.isFinished) {
+        if (!state.isFinished) return@LaunchedEffect
+        // Se terminó desde la hoja: que dé tiempo a ver que quedó guardado
+        if (sheet == TrainingSheet.Finish) delay(SAVED_MILLIS)
+        sheet = null
+        onFinished()
     }
 
     val finish = {
@@ -416,7 +423,7 @@ private fun TrainingSheets(
         null -> Unit
         TrainingSheet.Finish -> FinishSheet(
             state = state,
-            onFinish = { onClose(); onEvent(ActiveTrainingEvent.FinishWorkout) },
+            onFinish = { onEvent(ActiveTrainingEvent.FinishWorkout) },
             onDiscard = { onClose(); onEvent(ActiveTrainingEvent.CancelWorkout); onNavigateBack() },
             onDismiss = onClose
         )
@@ -450,11 +457,20 @@ private fun TrainingSheets(
     }
 }
 
+private const val SAVED_MILLIS = 700L
+
 /** Qué pasa con lo que falta: guardar lo hecho, seguir, o tirar el entrenamiento. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FinishSheet(state: ActiveWorkoutState, onFinish: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
     val nothingDone = state.completedSets == 0
+    var sent by remember { mutableStateOf(false) }
+    val saving = when {
+        state.isFinished -> SlideState.Done
+        sent -> SlideState.Working
+        else -> SlideState.Idle
+    }
+    val idle = saving == SlideState.Idle
     LionSheet(
         onDismissRequest = onDismiss,
         title = if (nothingDone) stringResource(R.string.train_finish_empty_title)
@@ -469,18 +485,23 @@ private fun FinishSheet(state: ActiveWorkoutState, onFinish: () -> Unit, onDisca
         )
         Spacer(Modifier.height(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!nothingDone) LionSlideToConfirm(stringResource(R.string.train_slide_finish), onFinish, icon = UiIcons.Check)
+            if (!nothingDone) LionSlideToConfirm(
+                stringResource(R.string.train_slide_finish), { sent = true; onFinish() }, icon = UiIcons.Check,
+                state = saving, doneText = stringResource(R.string.train_saved)
+            )
             LionButton(
                 stringResource(R.string.train_keep_going),
                 onDismiss,
                 Modifier.fillMaxWidth(),
-                style = if (nothingDone) LionButtonStyle.Primary else LionButtonStyle.Secondary
+                style = if (nothingDone) LionButtonStyle.Primary else LionButtonStyle.Secondary,
+                enabled = idle
             )
             // Sin series no hay nada que perder; con ellas, no basta un toque
             if (nothingDone) LionButton(stringResource(R.string.train_discard), onDiscard, Modifier.fillMaxWidth(), style = LionButtonStyle.Danger)
             else LionSlideToConfirm(
                 stringResource(R.string.train_slide_discard), onDiscard,
-                color = LionTheme.colors.DangerFill, onColor = LionTheme.colors.OnDanger, icon = UiIcons.Trash
+                color = LionTheme.colors.DangerFill, onColor = LionTheme.colors.OnDanger, icon = UiIcons.Trash,
+                enabled = idle
             )
         }
     }

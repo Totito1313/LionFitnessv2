@@ -64,7 +64,7 @@ abstract class Tour(private val dark: Boolean) {
         }
         steps().forEach { (name, step) ->
             if (only != null && only.none { name.startsWith(it) }) return@forEach
-            try { step(); settle(); shot(name); println("CAPTURA ok $name") }
+            try { pause = 12; step(); settle(pause); shot(name); println("CAPTURA ok $name") }
             catch (t: Throwable) { println("CAPTURA FALLA $name: ${t::class.simpleName} ${t.message?.take(400)}") }
         }
     }
@@ -72,18 +72,21 @@ abstract class Tour(private val dark: Boolean) {
     open val empty get() = false
     abstract fun steps(): List<Pair<String, () -> Unit>>
 
+    /** Cuánto se espera antes de la foto. Un paso lo acorta para pillar algo que dura poco. */
+    var pause = 12
+
     fun go(screen: Screen) = compose.runOnUiThread { nav.replaceAll(screen) }
     fun drag(dy: Float, from: Float = 0.75f) {
         compose.onAllNodes(isRoot())[0].performTouchInput {
             down(Offset(width / 2f, height * from)); repeat(20) { moveBy(Offset(0f, -dy / 20), 16) }; advanceEventTime(200); up()
         }
     }
-    fun tap(text: String, last: Boolean = false) {
+    fun tap(text: String, last: Boolean = false, wait: Int = 6) {
         val nodes = compose.onAllNodes(hasText(text).or(hasContentDescription(text)).and(hasClickAction()))
         val n = nodes.fetchSemanticsNodes().size
         check(n > 0) { "no hay '$text'" }
         nodes[if (last) n - 1 else 0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        settle(6)
+        settle(wait)
     }
     fun type(hint: String, text: String) {
         val nodes = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())
