@@ -111,7 +111,10 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, mod
         val hasBack = shown.onBack != null
         Box(Modifier.fillMaxWidth()) {
             val pinnedHeight by animateDpAsState(shown.pinned?.height ?: 0.dp, tween(FadeMillis), label = "pinned")
-            BarBackdrop(hazeState, statusBar + BarHeight + pinnedHeight + ContentGap, full = pinnedHeight * 1.5f)
+            // Bajo un subtítulo o una cifra encogida, que son letra pequeña, el fondo aguanta entero hasta más abajo
+            val small = !shown.subtitle.isNullOrBlank() || header != null
+            val underText by animateDpAsState(if (small) statusBar + BarHeight * 0.75f else 0.dp, tween(FadeMillis), label = "underText")
+            BarBackdrop(hazeState, statusBar + BarHeight + pinnedHeight + ContentGap, full = maxOf(pinnedHeight * 1.5f, underText))
             // El título se aparta mientras el encabezado sube a su sitio
             Row(
                 Modifier.fillMaxWidth().padding(top = statusBar).height(BarHeight).padding(horizontal = 16.dp).graphicsLayer {
@@ -259,8 +262,8 @@ private fun Modifier.barGlass(hazeState: HazeState?): Modifier {
 
 /**
  * El fondo de la barra: lo que pasa por debajo se desenfoca del todo arriba de la pantalla y cada vez menos hasta
- * [height], sin una línea que diga dónde empieza. Lo primero ([full]) va entero: con algo fijo bajo la barra, lo
- * que pasa por detrás se mezclaría con su texto. El aura es de la pantalla y se ve a través. Sin desenfoque posible,
+ * [height], sin una línea que diga dónde empieza. Lo primero ([full]) va entero: donde hay letra pequeña, lo que
+ * pasa por detrás se mezclaría con ella. El aura es de la pantalla y se ve a través. Sin desenfoque posible,
  * el color del fondo con la misma curva.
  */
 @Composable
