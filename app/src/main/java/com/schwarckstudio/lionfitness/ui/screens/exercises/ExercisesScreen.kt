@@ -60,6 +60,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.isRootSection
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -87,7 +88,7 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     val list = rememberLazyListState()
     val leave = { viewModel.reset(); navigator.back() }
 
-    androidx.activity.compose.BackHandler(onBack = leave)
+    androidx.activity.compose.BackHandler(enabled = !isRootSection(), onBack = leave)
     val search = rememberPinnedHeader(estimate = 106.dp) { SearchHeader(query, viewModel::setQuery, state.filters, filter, viewModel::setFilter) }
     ConfigureTopBar(
         pinned = search,

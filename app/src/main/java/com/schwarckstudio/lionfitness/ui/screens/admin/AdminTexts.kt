@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.util.inLanguage
 
 /** Lo que dice Administración fuera de sus mandos. Es una herramienta interna: vive junta y no llena `strings.xml`. */
@@ -31,6 +32,17 @@ internal object AdminTexts {
 
     val islandContents get() = inLanguage("Qué lleva la isla", "What the island has")
     val islandContentsNote get() = inLanguage("Las secciones y su orden", "The sections and their order")
+    fun destination(it: Destination) = when (it) {
+        Destination.Home -> inLanguage("Inicio", "Home")
+        Destination.Progress -> inLanguage("Progreso", "Progress")
+        Destination.Training -> inLanguage("Entrenos", "Workouts")
+        Destination.Body -> inLanguage("Cuerpo", "Body")
+        Destination.Profile -> inLanguage("Perfil", "Profile")
+        Destination.Community -> inLanguage("Comunidad", "Community")
+        Destination.Exercises -> inLanguage("Ejercicios", "Exercises")
+        Destination.News -> inLanguage("Noticias", "News")
+        Destination.Settings -> inLanguage("Ajustes", "Settings")
+    }
     val frostSwitchNote get() = inLanguage("Hojas, menús, tarjetas, botones y campos", "Sheets, menus, cards, buttons and fields")
 
     val openSheet get() = inLanguage("Abrir una hoja", "Open a sheet")

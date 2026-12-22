@@ -1,6 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
 import androidx.compose.ui.graphics.Color
+import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.CardShadow
@@ -69,6 +71,14 @@ class AdminTest {
         assertEquals(look, back.appearance)
         assertEquals(6, AdminPage.Setup.changes(tokens, look))
         assertEquals(0, AdminPage.Setup.changes(factory, Appearance()))
+    }
+
+    @Test
+    fun `the setup also carries what the island has`() {
+        val island = listOf(Destination.Training, Destination.Home, Destination.Settings)
+        val text = setupText(factory, Appearance(), "1.0", onlyChanged = true, island = island)
+        assertEquals(1, text.lines().count { it.startsWith("* ") })
+        assertEquals(island, IslandLayout.read(checkNotNull(setupFrom(text)).island))
     }
 
     @Test

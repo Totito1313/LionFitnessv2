@@ -69,6 +69,13 @@ val LocalTopBarState = staticCompositionLocalOf<TopBarState> { error("No TopBarS
 /** La pantalla que se está dibujando. Durante una transición hay dos a la vez y solo una es la actual. */
 val LocalScreen = staticCompositionLocalOf<Screen> { error("No Screen provided") }
 
+/** Si la pantalla que se está dibujando lleva la isla de navegación debajo. */
+val LocalHasIsland = staticCompositionLocalOf { false }
+
+/** Es una sección de la isla y no se llegó desde otra pantalla: no hay a dónde volver. */
+@Composable
+fun isRootSection(): Boolean = LocalHasIsland.current && LocalNavigator.current.backStack.size == 1
+
 /**
  * Lo que muestra la barra superior en esta pantalla. La que no la configura no la tiene.
  * Con [closes], el botón de la izquierda es una ✕: se abandona algo a medio hacer.
@@ -87,7 +94,8 @@ fun ConfigureTopBar(
     val state = LocalTopBarState.current
     val screen = LocalScreen.current
     val isCurrent = LocalNavigator.current.currentScreen == screen
+    val onBack = onBackClick.takeUnless { isRootSection() }
     SideEffect {
-        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBackClick, closes, actions, menuItems, header, pinned)
+        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBack, closes, actions, menuItems, header, pinned)
     }
 }

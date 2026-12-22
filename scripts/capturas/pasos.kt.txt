@@ -107,3 +107,13 @@
 "MK_algo_cambiado" to { go(Screen.Admin("Cards")); settle(); drag(500f); tap("Suave"); settle(16) },
 "ML_indice_cambiado" to { go(Screen.Admin()); settle(16) },
 "MM_volcado_cambiado" to { go(Screen.Admin("Setup")); settle(16) },
+//--
+"N1_isla" to { go(Screen.Island); settle(16) },
+"N2_isla_arrastrando" to { pull("Entrenos", dy = -70f, grab = 236f, release = false) },
+"N3_isla_editada" to { drop(); go(Screen.Home); settle(); go(Screen.Island); settle(16); tap("Quitar Cuerpo de la isla"); tap("Poner Ejercicios en la isla"); tap("Poner Ajustes en la isla"); settle(16) },
+"N4_isla_ordenada" to { pull("Entrenos", dy = -70f, grab = 236f); settle(16) },
+"N5_isla_abajo" to { drag(1400f) },
+"N6_inicio_con_otra_isla" to { go(Screen.Home); settle(16) },
+"N7_ejercicios_en_la_isla" to { tap("Ejercicios", last = true); settle(20) },
+"N8_menu_con_lo_que_falta" to { tap("Menú"); settle() },
+"N9_cuerpo_desde_el_menu" to { tap("Cuerpo", last = true); settle(16) },

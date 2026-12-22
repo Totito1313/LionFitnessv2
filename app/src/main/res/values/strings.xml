@@ -815,4 +815,19 @@
         <item quantity="many">%d días</item>
         <item quantity="other">%d días</item>
     </plurals>
+
+    <!-- La isla de navegación y las listas que se ordenan -->
+    <string name="order_up">Subir</string>
+    <string name="order_down">Bajar</string>
+    <string name="island_title">Isla de navegación</string>
+    <string name="island_row_note">Qué secciones lleva y en qué orden</string>
+    <string name="island_hint">Arrastra cada sección para cambiarla de sitio. Lo que no pongas aquí se abre desde el menú.</string>
+    <string name="island_inside">En la isla</string>
+    <string name="island_in_menu">En el menú</string>
+    <string name="island_menu_note">Siempre al final</string>
+    <string name="island_home_note">Siempre está</string>
+    <string name="island_add">Poner %1$s en la isla</string>
+    <string name="island_remove">Quitar %1$s de la isla</string>
+    <string name="island_full">La isla está completa. Quita una sección para poner otra.</string>
+    <string name="island_reset">Dejarla como venía</string>
 </resources>

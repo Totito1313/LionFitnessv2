@@ -2,23 +2,22 @@ package com.schwarckstudio.lionfitness
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
+import io.github.jan.supabase.auth.status.SessionStatus
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-
-import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
-
-import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -40,6 +39,10 @@ class MainViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = "system"
         )
+
+    /** Lo que lleva la isla de navegación, en su orden. */
+    val island = settingsRepository.island.map(IslandLayout::read)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, IslandLayout.default)
 
     private val _shareImportEvent = kotlinx.coroutines.flow.MutableSharedFlow<String>()
     val shareImportEvent = _shareImportEvent.asSharedFlow()

@@ -59,6 +59,9 @@ sealed interface Screen {
     @Serializable data object License : Screen
     @Serializable data object TrashBin : Screen
 
+    /** Qué lleva la isla de navegación y en qué orden. */
+    @Serializable data object Island : Screen
+
     /** Administración; con [page], una de sus páginas. */
     @Serializable data class Admin(val page: String? = null) : Screen
     @Serializable data object Exercises : Screen

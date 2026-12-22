@@ -60,6 +60,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
@@ -70,6 +72,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
 import com.schwarckstudio.lionfitness.ui.components.navigation.FloatingNavBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.LocalHasIsland
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
@@ -78,6 +81,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.SvgPaths
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TrainingActivePill
+import com.schwarckstudio.lionfitness.ui.components.navigation.destination
+import com.schwarckstudio.lionfitness.ui.components.navigation.screen
 import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen
@@ -100,6 +105,7 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.WeeklyRoutineDetailScr
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateProgramScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateWeeklyRoutineScreen
+import com.schwarckstudio.lionfitness.ui.screens.settings.IslandScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.SettingsScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.TrashBinScreen
@@ -117,17 +123,8 @@ import dev.chrisbanes.haze.hazeSource
 
 val LocalNavigator = staticCompositionLocalOf<LionNavigator> { error("No Navigator provided") }
 
-/** La sección de la isla a la que pertenece una pantalla; null si va a pantalla completa. */
-private enum class Section { Home, Statistics, Training, Body }
-
-private val Screen.section: Section?
-    get() = when (this) {
-        Screen.Home -> Section.Home
-        Screen.Statistics -> Section.Statistics
-        Screen.Workouts, Screen.Routines -> Section.Training
-        Screen.BodyMeasurements, Screen.VisualComposition -> Section.Body
-        else -> null
-    }
+/** La sección a la que pertenece una pantalla con la isla debajo; null si va a pantalla completa. */
+private fun Screen.section(island: List<Destination>): Destination? = destination?.takeIf { IslandLayout.hasIsland(island, it) }
 
 /** No interrumpe la entrada a la app, ni vuelve a abrir el entrenamiento que ya está en pantalla. */
 private val Screen.canOpenWorkout: Boolean
@@ -147,7 +144,7 @@ private val Screen.aura: Aura
         is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
         Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
         Screen.BodyMeasurements, Screen.VisualComposition -> Aura.Body
-        Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin, is Screen.Admin -> Aura.Settings
+        Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
         else -> Aura.Home
     }
 
@@ -188,8 +185,9 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
         savedKeys.clear()
         savedKeys.addAll(alive)
     }
-    BackToHomeThenExit(navigator, activity)
     val mainViewModel = hiltViewModel<MainViewModel>(activity)
+    val island by mainViewModel.island.collectAsStateWithLifecycle()
+    BackToHomeThenExit(navigator, island, activity)
     val openWorkout by mainViewModel.openWorkout.collectAsStateWithLifecycle()
     LaunchedEffect(openWorkout) {
         if (!openWorkout) return@LaunchedEffect
@@ -212,7 +210,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                 val key = remember { stateKey(navigator.backStack.lastIndex, screen) }
                 savedScreens.SaveableStateProvider(key) {
                     val aura = remember(screen, accent) { screen.aura.color(accent) }
-                    CompositionLocalProvider(LocalScreen provides screen) {
+                    CompositionLocalProvider(LocalScreen provides screen, LocalHasIsland provides (screen.section(island) != null)) {
                         Box(Modifier.fillMaxSize().lionBackdrop(aura, phase = phase)) {
                             when (screen) {
                                 Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })
@@ -223,7 +221,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                     }
                 }
             }
-            BottomBars(navigator, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, hazeState, scrollingDown)
+            BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, hazeState, scrollingDown)
             TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter))
         }
         ImportSheet(mainViewModel.shareImportEvent)
@@ -232,13 +230,13 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
 
 /** Desde cualquier raíz se vuelve a Inicio; desde Inicio hay que presionar dos veces para salir. */
 @Composable
-private fun BackToHomeThenExit(navigator: LionNavigator, activity: ComponentActivity) {
+private fun BackToHomeThenExit(navigator: LionNavigator, island: List<Destination>, activity: ComponentActivity) {
     var lastPress by remember { mutableLongStateOf(0L) }
     val hint = stringResource(R.string.nav_exit_hint)
     BackHandler {
         when {
             navigator.backStack.size > 1 -> navigator.back()
-            navigator.currentScreen != Screen.Home && navigator.currentScreen.section != null -> navigator.replaceAll(Screen.Home)
+            navigator.currentScreen != Screen.Home && navigator.currentScreen.section(island) != null -> navigator.replaceAll(Screen.Home)
             System.currentTimeMillis() - lastPress < 2000 -> activity.finish()
             else -> {
                 lastPress = System.currentTimeMillis()
@@ -265,9 +263,9 @@ private class ScrollWatcher(private val onChange: (Boolean) -> Unit, private val
 
 /** La isla de navegación y, encima, lo que cambia con la sección: acción principal, entreno en marcha y píldora. */
 @Composable
-private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState: HazeState, scrollingDown: Boolean) {
+private fun BottomBars(navigator: LionNavigator, items: List<Destination>, action: QuickAction?, hazeState: HazeState, scrollingDown: Boolean) {
     val screen = navigator.currentScreen
-    val section = screen.section
+    val section = screen.section(items)
     var menuOpen by remember { mutableStateOf(false) }
     LaunchedEffect(screen) { menuOpen = false }
     BackHandler(menuOpen) { menuOpen = false }
@@ -307,11 +305,12 @@ private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState
             }
             AnimatedVisibility(section != null, enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
                 FloatingNavBar(
-                    currentScreen = screen,
+                    items = items,
+                    current = section,
                     isMenuOpen = menuOpen,
                     onNavigate = {
                         menuOpen = false
-                        if (it.section != section) navigator.replace(it)
+                        if (it != section) navigator.replaceAll(it.screen)
                     },
                     onMenuClick = { menuOpen = !menuOpen },
                     hazeState = hazeState,
@@ -326,7 +325,10 @@ private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState
             exit = fadeOut(tween(110)) + scaleOut(tween(110), 0.8f, corner),
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = island.side.dp, bottom = (island.bottom + island.height + island.rowGap).dp)
         ) {
-            CornerMenu(hazeState, { menuOpen = false; navigator.navigate(it) })
+            CornerMenu(IslandLayout.inMenu(items), hazeState, {
+                menuOpen = false
+                if (IslandLayout.hasIsland(items, it)) navigator.replaceAll(it.screen) else navigator.navigate(it.screen)
+            })
         }
     }
 }
@@ -351,12 +353,12 @@ fun newPlanScreen(routinesTab: Int): Screen = when (routinesTab) {
 
 @Composable
 private fun SectionPill(screen: Screen, hazeState: HazeState, navigator: LionNavigator) {
-    val (screens, options) = when (screen.section) {
-        Section.Training -> listOf(Screen.Workouts, Screen.Routines) to listOf(
+    val (screens, options) = when (screen.destination) {
+        Destination.Training -> listOf(Screen.Workouts, Screen.Routines) to listOf(
             ContextualOption(stringResource(R.string.nav_workouts), SvgPaths.WORKOUT_LOG),
             ContextualOption(stringResource(R.string.nav_routines), SvgPaths.ROUTINE_LIST)
         )
-        Section.Body -> listOf(Screen.BodyMeasurements, Screen.VisualComposition) to listOf(
+        Destination.Body -> listOf(Screen.BodyMeasurements, Screen.VisualComposition) to listOf(
             ContextualOption(stringResource(R.string.nav_body_metrics), SvgPaths.BODY_METRICS),
             ContextualOption(stringResource(R.string.nav_body_composition), SvgPaths.BODY_FIGURE)
         )
@@ -392,6 +394,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.Settings -> SettingsScreen()
         Screen.License -> LicenseScreen()
         Screen.TrashBin -> TrashBinScreen()
+        Screen.Island -> IslandScreen()
         is Screen.Admin -> AdminScreen(screen.page)
 
         Screen.Exercises -> ExercisesScreen()

@@ -3,6 +3,8 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.ColorToken
@@ -26,7 +28,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-data class AdminUiState(val tokens: DesignTokens = DesignTokens(), val look: Appearance = Appearance(), val ready: Boolean = false)
+data class AdminUiState(
+    val tokens: DesignTokens = DesignTokens(),
+    val look: Appearance = Appearance(),
+    val island: List<Destination> = IslandLayout.default,
+    val ready: Boolean = false
+)
 
 /** Cada cambio se guarda y la app entera lo muestra en el momento. */
 @HiltViewModel
@@ -34,8 +41,11 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
     /** Lo que se está moviendo: el deslizador no puede esperar a que se escriba en el teléfono. */
     private val edited = MutableStateFlow<DesignTokens?>(null)
 
-    val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, edited) { saved, look, mine ->
-        AdminUiState(mine ?: saved, look, ready = true)
+    /** Una fila que se suelta en su sitio nuevo tampoco: volvería atrás un instante. */
+    private val arranged = MutableStateFlow<List<Destination>?>(null)
+
+    val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, settings.island, edited, arranged) { saved, look, island, mine, order ->
+        AdminUiState(mine ?: saved, look, order ?: IslandLayout.read(island), ready = true)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AdminUiState())
 
     init {
@@ -56,9 +66,16 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
     fun setTitleFont(font: TitleFont) = save { setTitleFont(font.label) }
     fun setBodyFont(font: BodyFont) = save { setBodyFont(font.label) }
 
+    /** Lo que lleva la isla. La de fábrica no se guarda. */
+    fun setIsland(items: List<Destination>) {
+        arranged.value = items
+        save { setIsland(IslandLayout.write(items).takeIf { items != IslandLayout.default }) }
+    }
+
     /** Pone un aspecto entero: el que se pegó, o el de fábrica. */
     internal fun apply(setup: AdminSetup) {
         update { setup.design }
+        setIsland(IslandLayout.read(setup.island))
         save {
             val look = setup.appearance
             setAccent(look.accent.name)

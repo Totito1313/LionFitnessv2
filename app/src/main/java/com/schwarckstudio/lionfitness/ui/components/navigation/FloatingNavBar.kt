@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,39 +46,31 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
-import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import dev.chrisbanes.haze.HazeState
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private const val ITEMS = 5
-private const val MENU = 4
-
 /**
  * La isla de navegación. El indicador se desliza de una opción a otra y se estira un poco en el
- * camino. Con [compact] (al bajar por una lista) se encoge para dejar ver el contenido.
+ * camino. Lleva [items] y, al final, el menú. Con [compact] (al bajar por una lista) se encoge para dejar ver el contenido.
  */
 @Composable
 fun FloatingNavBar(
-    currentScreen: Screen?,
+    items: List<Destination>,
+    current: Destination?,
     isMenuOpen: Boolean,
-    onNavigate: (Screen) -> Unit,
+    onNavigate: (Destination) -> Unit,
     onMenuClick: () -> Unit,
-    hazeState: HazeState,
+    hazeState: HazeState?,
     modifier: Modifier = Modifier,
     compact: Boolean = false
 ) {
-    val activeTab = when (currentScreen) {
-        is Screen.Home -> 0
-        is Screen.Statistics -> 1
-        is Screen.Routines, is Screen.Workouts -> 2
-        is Screen.BodyMeasurements, is Screen.VisualComposition -> 3
-        else -> -1
-    }
     val island = LionTheme.tokens.island
-    val target = if (isMenuOpen) MENU else activeTab
+    // Lo que no está en la isla se abre desde el menú: ahí se marca
+    val target = if (current == null && !isMenuOpen) -1 else items.indexOf(current).takeIf { it >= 0 && !isMenuOpen } ?: items.size
     val position by animateFloatAsState(target.coerceAtLeast(0).toFloat(), spring(island.damping, island.stiffness), label = "indicator")
     val indicatorAlpha by animateFloatAsState(if (target < 0) 0f else 1f, tween(LionTheme.tokens.motion.short), label = "indicatorAlpha")
     val shrink by animateFloatAsState(if (compact && island.shrinks && !isMenuOpen) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 380f), label = "compact")
@@ -99,7 +92,7 @@ fun FloatingNavBar(
         Box(
             Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(1f / ITEMS)
+                .fillMaxWidth(1f / (items.size + 1))
                 .graphicsLayer {
                     translationX = position * size.width
                     scaleX = 1f + island.stretch * abs(target - position).coerceAtMost(1f)
@@ -108,23 +101,10 @@ fun FloatingNavBar(
                 .background(LionTheme.colors.TextPrimary.copy(alpha = island.indicator), RoundedCornerShape((island.roundness * 50).roundToInt()))
         )
         Row(Modifier.fillMaxSize().selectableGroup()) {
-            NavItem(stringResource(R.string.nav_home), target == 0, { onNavigate(Screen.Home) }) { color ->
-                DrawSvgPath(SvgPaths.HOME_VECTOR, color, style = "fill_stroke", viewportWidth = 13f, viewportHeight = 15f)
+            items.forEachIndexed { index, item ->
+                key(item) { NavItem(item.label(), target == index, { onNavigate(item) }) { DestinationIcon(item, it) } }
             }
-            NavItem(stringResource(R.string.nav_statistics_short), target == 1, { onNavigate(Screen.Statistics) }) { color ->
-                DrawSvgPath(SvgPaths.STATS_VECTOR, color, style = "stroke")
-            }
-            NavItem(stringResource(R.string.nav_workouts_short), target == 2, { onNavigate(Screen.Workouts) }) { color ->
-                DrawSvgPath(SvgPaths.WORKOUT_VECTOR, color, style = "fill_even_odd")
-            }
-            NavItem(stringResource(R.string.nav_measurements_short), target == 3, { onNavigate(Screen.BodyMeasurements) }) { color ->
-                DrawSvgPath(SvgPaths.MEASURE_FILL, color, style = "fill_even_odd")
-                DrawSvgPath(SvgPaths.MEASURE_STROKE, color, style = "stroke")
-            }
-            NavItem(stringResource(R.string.nav_menu_short), target == MENU, onMenuClick, role = Role.Button) { color ->
-                DrawSvgPath(SvgPaths.MENU_FILL, color, style = "fill")
-                DrawSvgPath(SvgPaths.MENU_STROKE, color, style = "stroke")
-            }
+            NavItem(stringResource(R.string.nav_menu_short), target == items.size, onMenuClick, role = Role.Button) { MenuIcon(it) }
         }
     }
 }

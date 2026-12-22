@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -141,15 +142,19 @@ fun IconCircle(
     size: Dp = 40.dp,
     background: Color = color.copy(alpha = 0.12f),
     contentDescription: String? = null
+) = IconCircle(size, modifier, color, background) { Icon(icon, contentDescription, tint = it, modifier = Modifier.fillMaxSize()) }
+
+/** El mismo círculo con un dibujo que no es un [ImageVector]: los de la isla. */
+@Composable
+fun IconCircle(
+    size: Dp,
+    modifier: Modifier = Modifier,
+    color: Color = LionTheme.colors.TextPrimary,
+    background: Color = color.copy(alpha = 0.12f),
+    icon: @Composable (Color) -> Unit
 ) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(background),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription, tint = color, modifier = Modifier.size(size * 0.5f))
+    Box(modifier.size(size).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(size * 0.5f)) { icon(color) }
     }
 }
 

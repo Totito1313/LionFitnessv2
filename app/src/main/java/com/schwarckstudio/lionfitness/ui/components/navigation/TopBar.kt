@@ -76,7 +76,7 @@ import kotlin.math.roundToInt
 /** Lo que flota abajo en una pantalla: nada, la isla de navegación, o la isla con una fila de botones encima. */
 enum class BottomBar { None, Island, IslandAndRow }
 
-/** El aire que deja una pantalla para las barras que flotan encima. [pinned] es lo que la barra lleva debajo, fijo. */
+/** El aire que deja una pantalla para las barras que flotan encima. La que se pone en la isla deja sitio para ella aunque no lo pida. [pinned] es lo que la barra lleva debajo, fijo. */
 @Composable
 fun barsPadding(
     bottomBar: BottomBar = BottomBar.None,
@@ -87,7 +87,7 @@ fun barsPadding(
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val bar = LionTheme.tokens.topBar
     val island = LionTheme.tokens.island
-    val floating = when (bottomBar) {
+    val floating = when (if (bottomBar == BottomBar.None && LocalHasIsland.current) BottomBar.Island else bottomBar) {
         BottomBar.None -> 0f
         BottomBar.Island -> island.bottom + island.height
         BottomBar.IslandAndRow -> island.bottom + island.height + island.rowGap + island.rowHeight

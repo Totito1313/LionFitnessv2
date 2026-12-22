@@ -54,6 +54,8 @@ interface SettingsRepository {
     val edgeStyle: Flow<String?>
     /** Lo cambiado en Administración, tal como lo escribe el tema (null, nada). */
     val designJson: Flow<String?>
+    /** Lo que lleva la isla de navegación, como lo escribe `IslandLayout` (null, la de fábrica). */
+    val island: Flow<String?>
     /** Cuándo se guardó la última copia de seguridad. */
     val lastBackup: Flow<Long?>
 
@@ -79,6 +81,7 @@ interface SettingsRepository {
     suspend fun setFrost(enabled: Boolean)
     suspend fun setEdgeStyle(name: String)
     suspend fun setDesignJson(json: String?)
+    suspend fun setIsland(items: String?)
     suspend fun setLastBackup(date: Long)
 
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
@@ -126,6 +129,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val FROST = booleanPreferencesKey("frost")
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
+        val ISLAND = stringPreferencesKey("island")
         val LAST_BACKUP = longPreferencesKey("last_backup")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
@@ -239,6 +243,12 @@ class SettingsRepositoryImpl @Inject constructor(
     override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
     override val edgeStyle: Flow<String?> = dataStore.data.map { it[Keys.EDGE_STYLE] }
     override val designJson: Flow<String?> = dataStore.data.map { it[Keys.DESIGN] }
+
+    override val island: Flow<String?> = dataStore.data.map { it[Keys.ISLAND] }
+
+    override suspend fun setIsland(items: String?) {
+        dataStore.edit { if (items == null) it.remove(Keys.ISLAND) else it[Keys.ISLAND] = items }
+    }
 
     override suspend fun setEdgeStyle(name: String) {
         dataStore.edit { it[Keys.EDGE_STYLE] = name }

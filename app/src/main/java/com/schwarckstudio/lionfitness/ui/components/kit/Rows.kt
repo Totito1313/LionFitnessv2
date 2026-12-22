@@ -35,7 +35,7 @@ fun LionRowGroup(title: String?, modifier: Modifier = Modifier, content: @Compos
     }
 }
 
-/** Una fila de ajustes: ícono en su círculo, qué es, y a la derecha su valor o una flecha. */
+/** Una fila de ajustes: ícono en su círculo (o [leading], otro dibujo), qué es, y a la derecha su valor o una flecha. */
 @Composable
 fun LionRow(
     title: String,
@@ -47,13 +47,15 @@ fun LionRow(
     onClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
+    leading: @Composable (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null
 ) {
     Row(
         modifier.then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick) else Modifier).fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null) IconCircle(icon, Modifier.padding(end = 12.dp), color = color, size = 38.dp)
+        if (leading != null) Box(Modifier.padding(end = 12.dp)) { leading() }
+        else if (icon != null) IconCircle(icon, Modifier.padding(end = 12.dp), color = color, size = 38.dp)
         Column(Modifier.weight(1f)) {
             Text(title, style = LionType.body.copy(fontWeight = FontWeight.Medium), color = color)
             if (subtitle != null) Text(subtitle, style = LionType.secondary, color = LionTheme.colors.TextSecondary)

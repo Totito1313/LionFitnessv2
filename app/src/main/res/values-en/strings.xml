@@ -794,4 +794,19 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+
+    <!-- La isla de navegación y las listas que se ordenan -->
+    <string name="order_up">Move up</string>
+    <string name="order_down">Move down</string>
+    <string name="island_title">Navigation island</string>
+    <string name="island_row_note">Which sections it has and in what order</string>
+    <string name="island_hint">Drag a section to move it. Anything you leave out opens from the menu.</string>
+    <string name="island_inside">In the island</string>
+    <string name="island_in_menu">In the menu</string>
+    <string name="island_menu_note">Always last</string>
+    <string name="island_home_note">Always there</string>
+    <string name="island_add">Add %1$s to the island</string>
+    <string name="island_remove">Remove %1$s from the island</string>
+    <string name="island_full">The island is full. Remove a section to add another.</string>
+    <string name="island_reset">Reset the island</string>
 </resources>

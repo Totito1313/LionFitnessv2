@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 import com.schwarckstudio.lionfitness.ui.theme.BarMaterial
 import com.schwarckstudio.lionfitness.ui.theme.CardShadow
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
+import com.schwarckstudio.lionfitness.ui.theme.IslandTokens
 import com.schwarckstudio.lionfitness.ui.theme.TypeTokens
 import com.schwarckstudio.lionfitness.util.inLanguage
 import java.util.Locale
@@ -118,6 +119,13 @@ private class Knobs<T>(private val part: Part<T>) {
 
 private fun <T> group(es: String, en: String, part: Part<T>, build: Knobs<T>.() -> Unit) = KnobGroup(es, en, Knobs(part).apply(build).all)
 
+// Los mandos de la isla que también están en Ajustes
+private fun Knobs<IslandTokens>.height() = dp("Alto", "Height", 48f..80f, read = { height }, write = { copy(height = it) })
+private fun Knobs<IslandTokens>.side() = dp("Margen a los lados", "Side margin", 0f..48f, read = { side }, write = { copy(side = it) })
+private fun Knobs<IslandTokens>.bottom() = dp("Separación de abajo", "Space below", 0f..32f, read = { bottom }, write = { copy(bottom = it) })
+private fun Knobs<IslandTokens>.names() = switch("Nombres bajo los íconos", "Names under the icons", read = { labels }, write = { copy(labels = it) })
+private fun Knobs<IslandTokens>.shrinks() = switch("Se encoge al bajar", "Shrinks on scroll", read = { shrinks }, write = { copy(shrinks = it) })
+
 private fun Knobs<BarMaterial>.material() {
     switch("Vidrio", "Glass", "Desenfoca lo que pasa por debajo; apagado, el color del fondo", "Blurs what passes underneath; off, the background colour", { glass }, { copy(glass = it) })
     switch("Desenfoque progresivo", "Progressive blur", "Se enfoca poco a poco hacia el contenido", "Comes into focus towards the content", { progressive }, { copy(progressive = it) })
@@ -191,16 +199,25 @@ internal object KnobGroups {
     }
 
     val islandSize = group("Tamaño y posición", "Size and position", Island) {
-        dp("Alto", "Height", 48f..80f, read = { height }, write = { copy(height = it) })
+        height()
         dp("Ancho máximo", "Maximum width", 260f..480f, 10f, { maxWidth }, { copy(maxWidth = it) })
-        dp("Margen a los lados", "Side margin", 0f..48f, read = { side }, write = { copy(side = it) })
-        dp("Separación de abajo", "Space below", 0f..32f, read = { bottom }, write = { copy(bottom = it) })
+        side()
+        bottom()
         dp("Corrida a un lado", "Shift sideways", -30f..30f, read = { offsetX }, write = { copy(offsetX = it) })
         percent("Redondez", "Roundness", 0f..1f, 0.05f, { roundness }, { copy(roundness = it) })
         dp("Aire por dentro", "Inner space", 0f..12f, read = { padding }, write = { copy(padding = it) })
         dp("Ícono", "Icon", 16f..32f, read = { icon }, write = { copy(icon = it) })
-        switch("Nombres bajo los íconos", "Names under the icons", read = { labels }, write = { copy(labels = it) })
+        names()
         dp("Aire con el contenido", "Space to content", 0f..64f, 2f, { clearance }, { copy(clearance = it) })
+    }
+
+    /** Lo que más se toca, para la página de la isla en Ajustes. */
+    val islandEssentials = group("Cómo se ve", "How it looks", Island) {
+        names()
+        shrinks()
+        height()
+        side()
+        bottom()
     }
 
     val islandMaterial = group("Material y sombra", "Material and shadow", Island) {
@@ -218,7 +235,7 @@ internal object KnobGroups {
         percent("Estirón al cambiar", "Stretch on change", 0f..0.5f, read = { stretch }, write = { copy(stretch = it) })
         number("Rebote", "Bounce", 0.4f..1f, 0.05f, KnobUnit.Plain, { damping }, { copy(damping = it) })
         number("Fuerza", "Strength", 100f..1200f, 50f, KnobUnit.Plain, { stiffness }, { copy(stiffness = it) })
-        switch("Se encoge al bajar", "Shrinks on scroll", read = { shrinks }, write = { copy(shrinks = it) })
+        shrinks()
         percent("Cuánto se encoge", "How much it shrinks", 0f..0.3f, read = { shrink }, write = { copy(shrink = it) })
     }
 

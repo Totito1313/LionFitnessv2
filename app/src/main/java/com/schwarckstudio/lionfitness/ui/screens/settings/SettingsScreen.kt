@@ -104,6 +104,8 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             Hairline()
             LionRow(stringResource(R.string.settings_edges), value = state.appearance.edges.label, onClick = { choosing = Choice.Edges })
             Hairline()
+            LionRow(stringResource(R.string.island_title), subtitle = stringResource(R.string.island_row_note), onClick = { navigator.navigate(Screen.Island) })
+            Hairline()
             LionRow(stringResource(R.string.settings_language), value = LANGUAGES[state.language], onClick = { choosing = Choice.Language })
             Hairline()
             LionRow(stringResource(R.string.settings_font_title), value = state.appearance.titleFont.label, onClick = { choosing = Choice.TitleFont })

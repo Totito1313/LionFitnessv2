@@ -118,7 +118,13 @@ private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: Ad
         AdminPage.Lab -> LabPage()
         AdminPage.Catalog -> CatalogPage()
         AdminPage.Setup -> SetupPage(state, viewModel::apply)
-        AdminPage.Bars, AdminPage.Island -> Unit
+        AdminPage.Island -> {
+            val navigator = LocalNavigator.current
+            LionRowGroup(null) {
+                LionRow(AdminTexts.islandContents, icon = UiIcons.Layers, subtitle = AdminTexts.islandContentsNote, onClick = { navigator.navigate(Screen.Island) })
+            }
+        }
+        AdminPage.Bars -> Unit
     }
     page.groups.forEach { KnobCard(it, state.tokens, viewModel::update) }
     if (page.groups.any { group -> group.knobs.any { it.changed(state.tokens) } }) {
@@ -175,7 +181,7 @@ private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
     val context = LocalContext.current
     var onlyChanged by rememberSaveable { mutableStateOf(true) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged) }
+    val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged, state.island) }
     val clipboard = remember(context) { context.getSystemService(ClipboardManager::class.java) }
     fun say(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     if (confirming) LionConfirmSheet(

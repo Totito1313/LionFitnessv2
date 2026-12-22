@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
@@ -22,7 +24,8 @@ internal data class AdminSetup(
     val frost: Boolean = true,
     val edges: String = EdgeStyle.Shadow.name,
     val titleFont: String = TitleFont.Anton.label,
-    val bodyFont: String = BodyFont.Quicksand.label
+    val bodyFont: String = BodyFont.Quicksand.label,
+    val island: String = IslandLayout.write(IslandLayout.default)
 ) {
     val appearance: Appearance
         get() = Appearance(
@@ -30,8 +33,9 @@ internal data class AdminSetup(
         )
 
     companion object {
-        fun of(design: DesignTokens, look: Appearance) = AdminSetup(
-            design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label
+        fun of(design: DesignTokens, look: Appearance, island: List<Destination>) = AdminSetup(
+            design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label,
+            IslandLayout.write(island)
         )
     }
 }
@@ -70,14 +74,22 @@ private fun colorLines(tokens: DesignTokens): List<Line> = listOf(false, true).f
     }
 }
 
+private fun islandLine(island: List<Destination>): Line {
+    fun text(items: List<Destination>) = items.joinToString(", ") { AdminTexts.destination(it) }
+    return Line(AdminTexts.islandContents, text(island), text(IslandLayout.default))
+}
+
 /**
  * El aspecto en texto, para leerlo o mandarlo. «*» es lo que no es de fábrica, y entre corchetes va lo de fábrica. La
  * última línea lleva lo mismo para la app: con ella, [setupFrom] lo vuelve a poner.
  */
-internal fun setupText(tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean): String = buildString {
+internal fun setupText(
+    tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean, island: List<Destination> = IslandLayout.default
+): String = buildString {
     val sections = buildList {
         add(inLanguage("Apariencia", "Appearance") to lookLines(look))
         add(AdminPage.Colors.title to colorLines(tokens))
+        add(AdminPage.Island.title to listOf(islandLine(island)))
         AdminPage.entries.forEach { page ->
             page.groups.forEach { group -> add("${page.title} › ${group.title}" to group.knobs.map { Line(it.label, it.text(tokens), it.factory) }) }
         }
@@ -93,7 +105,7 @@ internal fun setupText(tokens: DesignTokens, look: Appearance, version: String, 
         shown.forEach { appendLine(if (it.changed) "* ${it.name}: ${it.value} [${it.factory}]" else "  ${it.name}: ${it.value}") }
     }
     appendLine()
-    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look)))
+    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look, island)))
 }
 
 /** Lo que dejó [setupText], o nada si el texto no lo trae o llegó cortado. */

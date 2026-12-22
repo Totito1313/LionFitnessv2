@@ -53,6 +53,8 @@ abstract class Tour(private val dark: Boolean) {
     @Test
     fun tour() {
         compose.mainClock.autoAdvance = false
+        // Lo que cambió otro recorrido no se queda para este
+        runBlocking { compose.activity.settingsRepository.restore(com.schwarckstudio.lionfitness.data.repository.SettingsSnapshot()) }
         nav = LionNavigator(Screen.Settings)
         compose.runOnUiThread {
             compose.activity.setContent {
@@ -89,6 +91,26 @@ abstract class Tour(private val dark: Boolean) {
         nodes[if (last) n - 1 else 0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         settle(wait)
     }
+    /** Arrastra lo que está en el texto, corrido [dx] y [dy] puntos. Con [hold], primero lo mantiene pulsado. [grab] corre de lado dónde se agarra. */
+    fun pull(text: String, dx: Float = 0f, dy: Float = 0f, hold: Boolean = false, grab: Float = 0f, release: Boolean = true) {
+        val density = compose.activity.resources.displayMetrics.density
+        val nodes = compose.onAllNodes(hasText(text, substring = true).or(hasContentDescription(text)), useUnmergedTree = true).fetchSemanticsNodes()
+        check(nodes.isNotEmpty()) { "no hay '$text'" }
+        val at = nodes.first().boundsInRoot.center + Offset(grab * density, 0f)
+        compose.onAllNodes(isRoot())[0].performTouchInput {
+            down(at)
+            if (hold) advanceEventTime(700)
+        }
+        settle(if (hold) 5 else 1)
+        compose.onAllNodes(isRoot())[0].performTouchInput { moveBy(Offset(0f, 1f), 16) }
+        repeat(20) {
+            compose.onAllNodes(isRoot())[0].performTouchInput { moveBy(Offset(dx * density / 20, dy * density / 20), 16) }
+            if (it % 4 == 0) settle(1)
+        }
+        settle(3)
+        if (release) drop()
+    }
+    fun drop() { compose.onAllNodes(isRoot())[0].performTouchInput { up() } }
     fun type(hint: String, text: String) {
         val nodes = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())
         val n = nodes.fetchSemanticsNodes().size
