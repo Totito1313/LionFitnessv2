@@ -780,7 +780,7 @@
     <string name="settings_backdrop_moves">Moving background</string>
     <string name="settings_backdrop_moves_note">It stays still while you train</string>
     <string name="settings_frost">Frost effect</string>
-    <string name="settings_frost_note">Sheets, menus and buttons let what is behind show through</string>
+    <string name="settings_frost_note">Sheets, menus, cards and buttons let what is behind show through</string>
     <string name="train_slide_finish">Slide to finish and save</string>
     <string name="train_slide_discard">Slide to discard</string>
     <string name="stats_nothing_before">Nothing to compare with yet</string>

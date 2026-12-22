@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -62,6 +61,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.training.components.EffortSheet
@@ -407,7 +407,7 @@ private fun EffortCell(rpe: Float?, modifier: Modifier, onClick: () -> Unit) {
         modifier = modifier
             .pressable(onClick, scaleDown = 0.92f)
             .height(44.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .clip(LionShapes.Field)
             .background(if (rpe == null) LionTheme.colors.Cell else color.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center
     ) {
@@ -450,7 +450,7 @@ private fun PlanField(
         modifier = modifier.semantics { contentDescription = description },
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(13.dp)).background(background).padding(horizontal = 4.dp),
+                Modifier.fillMaxWidth().height(44.dp).clip(LionShapes.Field).background(background).padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (shown.text.isEmpty()) Text("—", style = style, color = LionTheme.colors.TextTertiary)

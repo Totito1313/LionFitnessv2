@@ -1,10 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.statistics
 
-import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
-import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
-import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
-import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,14 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
@@ -45,7 +37,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionBarChart
@@ -59,7 +53,12 @@ import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -72,8 +71,6 @@ import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 
 /** Cómo va el entrenamiento con el tiempo: cuánto, qué músculos y qué récords. */
 @Composable
@@ -101,7 +98,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
     LazyColumn(
         Modifier.fillMaxSize().morphingContent(header),
         contentPadding = barsPadding(BottomBar.Island),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "summary") { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }
         if (stats.muscles.isNotEmpty()) {

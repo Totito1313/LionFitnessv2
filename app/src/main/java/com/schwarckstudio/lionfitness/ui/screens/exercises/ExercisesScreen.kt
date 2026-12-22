@@ -110,7 +110,7 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
         when {
             state.isLoading -> Unit
             state.exercises.isEmpty() -> NoExercises(state, filter, Modifier.padding(bars), viewModel::sync) { navigator.navigate(Screen.CreateCustomExercise) }
-            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(state.exercises, key = { it.id }) { item ->
                     ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode && replacing == null }) {
                         if (replacing != null) {
@@ -178,7 +178,7 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, onClick: () ->
         Modifier.fillMaxWidth().then(
             if (isSelected == null) Modifier else Modifier.semantics { toggleableState = if (isSelected) ToggleableState.On else ToggleableState.Off }
         ),
-        contentPadding = PaddingValues(10.dp), onClick = onClick
+        contentPadding = PaddingValues(12.dp), onClick = onClick
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = 56.dp)

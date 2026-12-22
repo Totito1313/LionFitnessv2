@@ -28,9 +28,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.ui.theme.LionType
 
 /** De verde (sobraba mucho) a rojo (al fallo). */
 @Composable
@@ -75,7 +75,7 @@ private fun EffortGrid(current: Float?, onSelect: (Float) -> Unit) {
                         modifier = Modifier
                             .weight(1f)
                             .pressable({ onSelect(value.toFloat()) }, scaleDown = 0.92f, role = Role.RadioButton)
-                            .clip(LionShapes.Cell)
+                            .clip(LionShapes.Tile)
                             .background(if (selected) color else color.copy(alpha = 0.10f))
                             .semantics(mergeDescendants = true) { this.selected = selected }
                             .padding(vertical = 10.dp),

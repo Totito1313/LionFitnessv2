@@ -112,7 +112,7 @@ fun CreateWeeklyRoutineScreen(
                 )
             }
             item {
-                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp)) {
+                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
                     state.days.forEachIndexed { day, routines ->
                         if (day > 0) Hairline()
                         DayEditor(

@@ -47,7 +47,8 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
   que tapan. Una sola receta para toda la app: tinte 0,6 y desenfoque de 20 dp, sin grano ni borde. Dentro de una tarjeta, un control es un velo.
   Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.
   Dentro de una hoja, las celdas son más densas y los textos se ajustan solos para leerse encima (`onFrostSheet`).
-- Las tarjetas de datos **no** llevan Frost: lo que se lee va sobre un fondo liso.
+- Las tarjetas también lo llevan, sin desenfoque: su color al 78 %, que deja asomar el fondo y se lee igual. Una tarjeta con color
+  propio y los campos de cifras al entrenar siguen lisos.
 
 ## Letra (`LionType`)
 
@@ -81,6 +82,9 @@ parte), `Danger` (rojo suave) y `DangerSolid` (confirmar lo que no se deshace). 
 «Completar serie», de 54 dp: se toca cansado y sin mirar. Chips de 32 dp, etiquetas de 24 e interruptor de 48 × 24.
 Pista del deslizador, 20 dp; deslizar para confirmar, 57. Hojas y menús llevan radio de 28 dp, y un menú, 230 dp de ancho
 como poco.
+
+Tarjetas y celdas llevan radio de 28 dp, 16 de margen interior (12 si dentro va una foto o el panel de una serie) y 12 entre
+una y otra; un cuadro pequeño (`LionShapes.Tile`), 18,7. No tienen borde ni sombra.
 
 ## Navegación
 

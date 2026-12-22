@@ -1,9 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.body
 
-import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
-import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
-import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,7 +43,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -83,7 +83,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     LazyColumn(
         Modifier.fillMaxSize().then(if (hasHistory) Modifier.morphingContent(header) else Modifier),
         contentPadding = barsPadding(BottomBar.IslandAndRow),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "weight") {
             if (weights.isEmpty()) {
@@ -97,7 +97,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             }
         }
         item(key = "composition") {
-            Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionTitle(stringResource(R.string.nav_body_composition))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MetricTile(BodyMetric.FAT, state, Modifier.weight(1f)) { opened = it }

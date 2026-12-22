@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -23,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,7 +31,6 @@ import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
-import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
@@ -151,7 +148,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 @Composable
 private fun AccountCard(state: SettingsUiState, onClick: () -> Unit) {
     val profile = state.profile
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp), onClick = onClick) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ProfilePhoto(profile?.displayName, profile?.photoUrl, 56.dp)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {

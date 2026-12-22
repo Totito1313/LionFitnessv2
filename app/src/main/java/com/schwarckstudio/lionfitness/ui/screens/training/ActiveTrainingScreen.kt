@@ -259,7 +259,7 @@ private fun TrainingContent(
                     state = list,
                     modifier = Modifier.fillMaxSize().fadeTop(list),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val supersets = exercises.map { it.supersetId }
                     itemsIndexed(exercises, key = { _, it -> it.exerciseId }) { position, exercise ->

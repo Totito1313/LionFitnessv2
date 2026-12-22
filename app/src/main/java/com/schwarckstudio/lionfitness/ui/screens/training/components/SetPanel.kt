@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -125,7 +124,6 @@ fun SetPanel(
 
     LionCell(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
         contentPadding = PaddingValues(12.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -417,7 +415,7 @@ internal fun FigureInput(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(LionShapes.Tile)
             .background(edge)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -554,7 +552,7 @@ fun SetRow(
             .fillMaxWidth()
             .pressable(onClick, scaleDown = 0.98f)
             .heightIn(min = 48.dp)
-            .clip(LionShapes.Cell)
+            .clip(LionShapes.Button)
             .background(background)
             .padding(start = 6.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically

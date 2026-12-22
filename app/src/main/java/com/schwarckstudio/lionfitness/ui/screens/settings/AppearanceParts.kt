@@ -100,8 +100,8 @@ private fun BackdropOption(style: Backdrop, selected: Boolean, onClick: () -> Un
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Box(
-            Modifier.fillMaxWidth().height(116.dp).clip(LionShapes.Cell).lionBackdrop(colors.Primary, style = style)
-                .border(if (selected) 2.dp else 1.dp, if (selected) colors.AccentText else colors.Hairline, LionShapes.Cell)
+            Modifier.fillMaxWidth().height(116.dp).clip(LionShapes.Tile).lionBackdrop(colors.Primary, style = style)
+                .border(if (selected) 2.dp else 1.dp, if (selected) colors.AccentText else colors.Hairline, LionShapes.Tile)
         )
         Text(
             style.label, style = LionType.secondary.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),

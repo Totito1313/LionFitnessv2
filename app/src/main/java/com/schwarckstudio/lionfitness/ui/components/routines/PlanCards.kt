@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +44,7 @@ import com.schwarckstudio.lionfitness.util.weekDayLetter
 /** Una rutina en la lista: tocarla la abre, el botón la empieza. */
 @Composable
 fun RoutineCard(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit, modifier: Modifier = Modifier) {
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
         PlanHeader(
             item = routine,
             fallbackIcon = UiIcons.Barbell,
@@ -69,7 +68,7 @@ fun RoutineCard(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit, 
 @Composable
 fun WeeklyCard(weekly: WeeklyItem, today: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val days = weekly.days.count { it != null }
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
         PlanHeader(
             item = weekly,
             fallbackIcon = UiIcons.Calendar,
@@ -88,7 +87,7 @@ fun PlanDays(days: List<String?>, today: Int, modifier: Modifier = Modifier) {
         days.forEachIndexed { index, routine ->
             val isToday = index == today
             Box(
-                Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(12.dp)).background(
+                Modifier.weight(1f).height(34.dp).clip(LionShapes.Field).background(
                     when {
                         isToday && routine != null -> LionTheme.colors.Primary
                         routine != null -> LionTheme.colors.Neutral
@@ -114,7 +113,7 @@ fun PlanDays(days: List<String?>, today: Int, modifier: Modifier = Modifier) {
 /** Un programa: cuánto dura, en qué semana va y cómo se reparten sus fases. */
 @Composable
 fun ProgramCard(program: ProgramItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
         PlanHeader(
             item = program,
             fallbackIcon = UiIcons.Layers,
@@ -154,7 +153,7 @@ private fun PlanHeader(
     trailing: @Composable RowScope.() -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(56.dp).clip(LionShapes.Cell).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(56.dp).clip(LionShapes.Tile).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
             PlanIcon(item.iconKey, fallbackIcon)
         }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

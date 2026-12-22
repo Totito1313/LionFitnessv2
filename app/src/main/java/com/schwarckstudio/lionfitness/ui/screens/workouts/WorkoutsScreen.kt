@@ -83,7 +83,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
     LazyColumn(
         Modifier.fillMaxSize().morphingContent(header),
         contentPadding = barsPadding(BottomBar.IslandAndRow),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         state.history.forEach { (period, workouts) ->
             item(key = period.toString()) { SectionTitle(period.title(), Modifier.padding(top = 8.dp)) }
@@ -167,10 +167,10 @@ fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, pl
 @Composable
 fun WorkoutRow(workout: WorkoutReport, onClick: () -> Unit, onRepeat: (() -> Unit)?, modifier: Modifier = Modifier) {
     val date = workout.startTime.toLocalDate()
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(
-                Modifier.size(width = 52.dp, height = 56.dp).clip(LionShapes.Cell).background(LionTheme.colors.Cell),
+                Modifier.size(width = 52.dp, height = 56.dp).clip(LionShapes.Tile).background(LionTheme.colors.Cell),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {

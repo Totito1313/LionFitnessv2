@@ -100,7 +100,7 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = barsPadding(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { ReportStats(report) }
             if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous) }

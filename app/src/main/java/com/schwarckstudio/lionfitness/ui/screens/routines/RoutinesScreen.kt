@@ -32,10 +32,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.PinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
-import com.schwarckstudio.lionfitness.ui.components.navigation.PinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
@@ -45,8 +45,8 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.newPlanScreen
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import kotlinx.coroutines.flow.drop
 import java.time.LocalDate
+import kotlinx.coroutines.flow.drop
 
 private const val SHARE_LINK = "lionfitness://share/"
 
@@ -128,7 +128,7 @@ private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: P
         }
     }
     val order = listOf(R.string.plans_in_use, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         order.forEach { section ->
             val items = sections[section] ?: return@forEach
             if (sections.size > 1) item(key = section) { SectionTitle(stringResource(section), Modifier.padding(top = 6.dp)) }

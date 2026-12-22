@@ -800,7 +800,7 @@
     <string name="settings_backdrop_moves">Fondo en movimiento</string>
     <string name="settings_backdrop_moves_note">Se queda quieto mientras entrenas</string>
     <string name="settings_frost">Efecto Frost</string>
-    <string name="settings_frost_note">Hojas, menús y botones dejan ver lo que tienen detrás</string>
+    <string name="settings_frost_note">Hojas, menús, tarjetas y botones dejan ver lo que tienen detrás</string>
     <string name="train_slide_finish">Desliza para terminar y guardar</string>
     <string name="train_slide_discard">Desliza para descartar</string>
     <string name="stats_nothing_before">Aún no hay con qué comparar</string>

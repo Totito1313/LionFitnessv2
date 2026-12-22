@@ -41,17 +41,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 
-/** Las formas de la app: la tarjeta, la celda que va dentro de ella y la píldora. */
+/** Las formas de la app: la tarjeta y la celda que va dentro de ella, un cuadro pequeño, los controles y la píldora. */
 object LionShapes {
-    val Card = RoundedCornerShape(26.dp)
-    val Cell = RoundedCornerShape(16.dp)
+    val Card = RoundedCornerShape(28.dp)
+    val Cell = RoundedCornerShape(28.dp)
+    val Tile = RoundedCornerShape(18.7.dp)
     val Button = RoundedCornerShape(24.dp)
     val Field = RoundedCornerShape(12.dp)
     val Pill = RoundedCornerShape(50)
 }
 
-/** La tarjeta: la unidad de casi todas las pantallas. Lo que va dentro es una [LionCell]. */
+/**
+ * La tarjeta: la unidad de casi todas las pantallas. Lo que va dentro es una [LionCell]. Con Frost deja pasar un poco
+ * del fondo; una tarjeta con [color] propio lo conserva entero.
+ */
 @Composable
 fun LionCard(
     modifier: Modifier = Modifier,
@@ -62,12 +67,26 @@ fun LionCard(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
+) = Surface(modifier, shape, color, contentPadding, verticalArrangement, horizontalAlignment, onClick, 0.95f, content)
+
+@Composable
+private fun Surface(
+    modifier: Modifier,
+    shape: Shape,
+    color: Color,
+    contentPadding: PaddingValues,
+    verticalArrangement: Arrangement.Vertical,
+    horizontalAlignment: Alignment.Horizontal,
+    onClick: (() -> Unit)?,
+    pressedScale: Float,
+    content: @Composable ColumnScope.() -> Unit
 ) {
+    val frost = LocalAppearance.current.frost && color == LionTheme.colors.CardBackground
     Column(
         modifier = modifier
-            .then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f) else Modifier)
+            .then(if (onClick != null) Modifier.pressable(onClick, scaleDown = pressedScale) else Modifier)
             .clip(shape)
-            .background(color)
+            .background(if (frost) color.copy(alpha = frostAlpha(FrostLevel.Control)) else color)
             .padding(contentPadding),
         verticalArrangement = verticalArrangement,
         horizontalAlignment = horizontalAlignment
@@ -87,7 +106,7 @@ fun LionCell(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
-) = LionCard(modifier, shape, color, contentPadding, verticalArrangement, horizontalAlignment, onClick, content)
+) = Surface(modifier, shape, color, contentPadding, verticalArrangement, horizontalAlignment, onClick, 0.97f, content)
 
 /** El ícono de un elemento: siempre sobre un círculo del color suave de lo que dice. */
 @Composable

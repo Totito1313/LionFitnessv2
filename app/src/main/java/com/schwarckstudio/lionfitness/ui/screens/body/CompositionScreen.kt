@@ -71,7 +71,7 @@ fun CompositionScreen(viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
         return
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.IslandAndRow)), verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.IslandAndRow)), verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         BreakdownCard(points.last())
         PartCard(stringResource(R.string.composition_lean), points, { it.lean })
@@ -87,7 +87,7 @@ fun CompositionScreen(viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
 private fun BreakdownCard(point: Composition) {
     val lean = LionTheme.colors.Chart
     val fat = LionTheme.colors.ChartSecond
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(18.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
         Text(LocalDate.ofEpochDay(point.day).text("dMMMMy", appLocale), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         Text(figureWithUnit(point.weight.localText(1), "kg"), style = LionType.display(44.sp, 52.sp), color = LionTheme.colors.TextPrimary)
         Spacer(Modifier.height(14.dp))
@@ -125,7 +125,7 @@ private fun PartCard(title: String, points: List<Composition>, value: (Compositi
     fun date(point: Composition) = LocalDate.ofEpochDay(point.day).text("dMMM", locale)
     val delta = value(points.last()) - value(points.first())
     val change = stringResource(R.string.body_change, (if (delta < 0) "−" else "+") + kotlin.math.abs(delta).localText(1), "kg", date(points.first()))
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(18.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
         Text(title, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         Text(figureWithUnit(value(shown).localText(1), "kg"), style = LionType.display(32.sp, 40.sp), color = LionTheme.colors.TextPrimary)
         Text(if (selected == null) change else date(shown), style = LionType.body, color = LionTheme.colors.TextSecondary)

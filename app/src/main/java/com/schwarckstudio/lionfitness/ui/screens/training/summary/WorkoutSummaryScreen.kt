@@ -90,7 +90,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
     Box(Modifier.fillMaxSize()) {
         if (report == null) return@Box
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 108.dp
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { SummaryHero(report) }
             item { ReportStats(report, Modifier.padding(horizontal = 16.dp)) }
             if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous, Modifier.padding(horizontal = 16.dp)) }

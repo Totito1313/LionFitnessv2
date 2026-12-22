@@ -66,7 +66,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = barsPadding(BottomBar.Island),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "today") {
             TodayCard(
@@ -134,7 +134,7 @@ private fun SeeAll(onClick: () -> Unit) =
 /** Una rutina para empezarla sin salir de Inicio. */
 @Composable
 private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit) {
-    LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(14.dp), onClick = onClick) {
+    LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(16.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp), contentAlignment = Alignment.CenterStart) { PlanIcon(routine.iconKey, UiIcons.Barbell) }
             Spacer(Modifier.weight(1f))

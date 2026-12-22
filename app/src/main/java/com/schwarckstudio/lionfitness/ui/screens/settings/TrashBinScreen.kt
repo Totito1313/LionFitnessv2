@@ -70,7 +70,7 @@ fun TrashBinScreen(viewModel: TrashBinViewModel = hiltViewModel()) {
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items(items, key = { it.id }) { item ->
             TrashRow(item, Modifier.animateItem(), { viewModel.restore(item) }, { deleting = listOf(item) })
         }
@@ -86,7 +86,7 @@ private fun TrashRow(item: TrashItem, modifier: Modifier, onRestore: () -> Unit,
             TrashKind.PROGRAM -> R.string.trash_program
         }
     )
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconCircle(
                 when (item.kind) { TrashKind.ROUTINE -> UiIcons.Barbell; TrashKind.WEEKLY -> UiIcons.Calendar; TrashKind.PROGRAM -> UiIcons.Layers }, size = 42.dp

@@ -29,9 +29,9 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 /** Un grupo de filas con su título encima. */
 @Composable
 fun LionRowGroup(title: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (title != null) SectionTitle(title)
-        LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), content = content)
+        LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), content = content)
     }
 }
 
