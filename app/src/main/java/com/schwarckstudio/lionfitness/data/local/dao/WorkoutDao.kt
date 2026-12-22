@@ -36,8 +36,9 @@ interface WorkoutDao {
     @Query("DELETE FROM workout_sessions WHERE id = :sessionId")
     suspend fun deleteSession(sessionId: String)
 
-    @Query("SELECT MAX(weight) FROM workout_sets WHERE exerciseId = :exerciseId")
-    suspend fun getMaxWeight(exerciseId: String): Double?
+    /** Todas las series que cuentan de un ejercicio: con ellas se decide qué es un récord. */
+    @Query("SELECT * FROM workout_sets WHERE exerciseId = :exerciseId AND type != 'WARMUP'")
+    suspend fun getWorkingSets(exerciseId: String): List<WorkoutSetEntity>
 
     /** El último entrenamiento con ese ejercicio; con [routineId], solo entre los de esa rutina. */
     @Transaction

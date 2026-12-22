@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.data.repository.MissingExercise
 
 @HiltViewModel
 class ImportViewModel @Inject constructor(
@@ -98,7 +99,7 @@ class ImportViewModel @Inject constructor(
             suggestedDuration = dto.estimatedDurationMs,
             iconKey = dto.iconKey
         )
-        exerciseRepository.addMissing(dto.exercises.associate { it.exerciseId to it.exerciseName }, settings.language.first())
+        exerciseRepository.addMissing(dto.exercises.map { MissingExercise(it.exerciseId, it.exerciseName, it.measure) }, settings.language.first())
         routinesRepository.saveRoutine(
             entity,
             dto.exercises.map {
@@ -116,7 +117,9 @@ class ImportViewModel @Inject constructor(
                         repsMax = set.repsMax,
                         targetWeight = set.targetWeight,
                         targetRpe = set.targetRpe,
-                        restTimeSeconds = set.restTimeSeconds
+                        restTimeSeconds = set.restTimeSeconds,
+                        timeDuration = set.timeDuration,
+                        distance = set.distance
                     )
                 }
             }

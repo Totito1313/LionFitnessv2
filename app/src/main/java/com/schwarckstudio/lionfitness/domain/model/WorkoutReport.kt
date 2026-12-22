@@ -41,5 +41,6 @@ data class ExerciseReport(
     /** Las de calentamiento no cuentan para el volumen ni para los récords. */
     val workingSets: List<WorkoutSetEntity> get() = sets.filter { it.type != SetType.WARMUP }
     val volumeKg: Double get() = workingSets.sumOf { it.weight * it.reps }
-    val record: WorkoutSetEntity? get() = sets.filter { it.isPersonalRecord }.maxByOrNull { it.weight }
+    val record: WorkoutSetEntity? get() = sets.filter { it.isPersonalRecord }.minWithOrNull(compareBy(bestFirst) { it.mark })
+    val best: WorkoutSetEntity? get() = workingSets.minWithOrNull(compareBy(bestFirst) { it.mark })
 }

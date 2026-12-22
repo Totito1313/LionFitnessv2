@@ -70,8 +70,26 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.SetInput
+import android.os.SystemClock
+import androidx.annotation.StringRes
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.delay
+import kotlin.math.ceil
+import kotlin.math.floor
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.setText
+import com.schwarckstudio.lionfitness.util.planText
+import com.schwarckstudio.lionfitness.util.clockText
+import com.schwarckstudio.lionfitness.util.toSecondsOrNull
 
 private const val WEIGHT_STEP = 2.5
+private const val KM_STEP = 0.5
 
 /** Color de cada tipo de serie, para textos y puntos. */
 @Composable
@@ -84,33 +102,18 @@ fun SetType.color(): Color = when (this) {
     SetType.TABATA, SetType.PARTIAL_REPS, SetType.BACK_OFF_SET -> LionTheme.colors.AccentText
 }
 
-/** "62,5 kg × 9". Sin peso (dominadas, plancha) queda solo "9 reps". */
-@Composable
-fun liftText(weight: Double, reps: String): String =
-    if (weight > 0) "${weight.localText()} kg × $reps" else stringResource(R.string.train_reps_target, reps)
-
-/** Lo que se espera de una serie que aún no se hace, o vacío si no hay ninguna referencia. */
-@Composable
-fun ActiveWorkoutSet.planText(): String {
-    val reps = reps?.toString() ?: targetReps ?: previousReps?.toString()
-    return when {
-        reps != null -> liftText(weightToLog, reps)
-        weightToLog > 0 -> "${weightToLog.localText()} kg"
-        else -> ""
-    }
-}
-
 /**
- * La serie que toca: el peso y las repeticiones en grande, para leerlos y corregirlos con el
- * teléfono en el banco, y un solo botón ancho para darla por hecha.
+ * La serie que toca: sus cifras en grande, para leerlas y corregirlas con el teléfono en el banco, y un
+ * solo botón ancho para darla por hecha. Qué cifras son depende de en qué se mida el ejercicio.
  */
 @Composable
 fun SetPanel(
     set: ActiveWorkoutSet,
+    measure: Measure,
     canDelete: Boolean,
-    onValuesChange: (weight: Double?, reps: Int?, rpe: Float?) -> Unit,
+    onValuesChange: (SetInput) -> Unit,
     onTypeChange: (SetType) -> Unit,
-    onToggleCompleted: () -> Unit,
+    onToggleCompleted: (Mark) -> Unit,
     onDelete: () -> Unit,
     onEffortClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -118,8 +121,10 @@ fun SetPanel(
     val locale = appLocale
     val haptics = rememberLionHaptics()
     val focus = LocalFocusManager.current
-    // Una serie sin repeticiones no se puede guardar: el campo se marca en lugar de anotar un cero
-    var missingReps by remember(set.id) { mutableStateOf(false) }
+    val stopwatch = rememberStopwatch(set)
+    // Una serie sin nada que contar no se puede guardar: el campo se marca en lugar de anotar un cero
+    var missing by remember(set.id) { mutableStateOf(false) }
+    val nothingYet = missing && set.toLog(measure).isEmpty
 
     LionCell(
         modifier = modifier.fillMaxWidth(),
@@ -137,48 +142,34 @@ fun SetPanel(
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FigureInput(
-                label = stringResource(R.string.train_weight_label),
-                text = set.weightToLog.takeIf { set.weight != null || it > 0 }?.toLocalText(locale) ?: "",
-                keyboardType = KeyboardType.Decimal,
-                imeAction = ImeAction.Next,
-                lessDescription = stringResource(R.string.train_weight_less),
-                moreDescription = stringResource(R.string.train_weight_more),
-                canGoLower = set.weightToLog > 0,
-                onType = { onValuesChange(it.toDecimalOrNull(), set.reps, set.rpe) },
-                onStep = { direction ->
-                    // Al múltiplo de 2,5 que sigue: de 61 se pasa a 62,5, no a 63,5
-                    val steps = set.weightToLog / WEIGHT_STEP
-                    val next = if (direction > 0) Math.floor(steps + 1) else Math.ceil(steps - 1)
-                    (next * WEIGHT_STEP).coerceAtLeast(0.0).also { onValuesChange(it, set.reps, set.rpe) }.toLocalText(locale)
-                },
-                modifier = Modifier.weight(1f)
-            )
-            FigureInput(
-                label = stringResource(R.string.train_reps_label),
-                text = set.repsToLog.takeIf { it > 0 }?.toString() ?: "",
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done,
-                lessDescription = stringResource(R.string.train_reps_less),
-                moreDescription = stringResource(R.string.train_reps_more),
-                canGoLower = set.repsToLog > 1,
-                error = missingReps && set.repsToLog == 0,
-                onType = { onValuesChange(set.weight, it.toIntOrNull(), set.rpe) },
-                onStep = { direction ->
-                    (set.repsToLog + direction).coerceAtLeast(1).also { onValuesChange(set.weight, it, set.rpe) }.toString()
-                },
-                modifier = Modifier.weight(1f)
-            )
+            val half = Modifier.weight(1f)
+            val change = { input: SetInput -> onValuesChange(input) }
+            when (measure) {
+                Measure.WEIGHT -> {
+                    WeightInput(set, R.string.train_weight_label, ImeAction.Next, change, half)
+                    RepsInput(set, nothingYet, ImeAction.Done, change, half)
+                }
+                Measure.BODYWEIGHT -> {
+                    RepsInput(set, nothingYet, ImeAction.Next, change, half)
+                    WeightInput(set, R.string.train_extra_weight_label, ImeAction.Done, change, half)
+                }
+                Measure.TIME -> {
+                    TimeInput(set, stopwatch?.seconds, nothingYet, inMinutes = false, change, half)
+                    WeightInput(set, R.string.train_extra_weight_label, ImeAction.Done, change, half)
+                }
+                Measure.DISTANCE -> {
+                    DistanceInput(set, nothingYet, change, half)
+                    TimeInput(set, null, nothingYet, inMinutes = true, change, half)
+                }
+            }
         }
-        val previous = if (set.previousReps != null) {
-            stringResource(R.string.train_previous) + " " + liftText(set.previousWeight ?: 0.0, set.previousReps.toString())
-        } else null
-        val target = set.targetReps?.let { stringResource(R.string.train_target) + " " + stringResource(R.string.train_reps_target, it) }
-        val references = listOfNotNull(previous, target)
+        val previous = setText(locale, set.previousWeight, set.previousReps?.toString(), set.previousSeconds, set.previousMeters)
+        val target = setText(locale, null, set.targetReps.takeIf { measure.hasReps }, set.targetSeconds, set.targetMeters)
+        val references = listOf(R.string.train_previous to previous, R.string.train_target to target).filter { it.second.isNotEmpty() }
         if (references.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             Text(
-                text = references.joinToString("  ·  "),
+                text = references.map { (label, text) -> stringResource(label) + " " + text }.joinToString("  ·  "),
                 style = LionType.secondary,
                 color = LionTheme.colors.TextSecondary,
                 textAlign = TextAlign.Center,
@@ -186,20 +177,168 @@ fun SetPanel(
             )
         }
         Spacer(Modifier.height(12.dp))
-        CompleteButton(
-            completed = set.isCompleted,
-            onToggle = {
-                if (!set.isCompleted && set.repsToLog == 0) {
-                    missingReps = true
-                    haptics.reject()
-                } else {
-                    focus.clearFocus()
-                    if (set.isCompleted) haptics.tick() else haptics.confirm()
-                    onToggleCompleted()
-                }
+        val complete = {
+            // Con el cronómetro en marcha, terminar la serie también lo para
+            val mark = stopwatch?.seconds?.let { set.copy(seconds = it) }?.toLog(measure) ?: set.toLog(measure)
+            if (!set.isCompleted && mark.isEmpty) {
+                missing = true
+                haptics.reject()
+            } else {
+                focus.clearFocus()
+                stopwatch?.stop()
+                if (set.isCompleted) haptics.tick() else haptics.confirm()
+                onToggleCompleted(mark)
             }
-        )
+        }
+        if (measure == Measure.TIME && !set.isCompleted && stopwatch != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                StopwatchButton(stopwatch, onStop = { onValuesChange(set.input.copy(seconds = it)) })
+                Box(Modifier.weight(1f)) { CompleteButton(false, complete) }
+            }
+        } else CompleteButton(set.isCompleted, complete)
     }
+}
+
+@Composable
+private fun WeightInput(set: ActiveWorkoutSet, @StringRes label: Int, imeAction: ImeAction, onChange: (SetInput) -> Unit, modifier: Modifier) {
+    val locale = appLocale
+    FigureInput(
+        label = stringResource(label),
+        text = set.weightToLog.takeIf { it > 0 || (set.weight != null && label == R.string.train_weight_label) }?.toLocalText(locale) ?: "",
+        keyboardType = KeyboardType.Decimal,
+        imeAction = imeAction,
+        lessDescription = stringResource(R.string.train_weight_less),
+        moreDescription = stringResource(R.string.train_weight_more),
+        canGoLower = set.weightToLog > 0,
+        onType = { onChange(set.input.copy(weight = it.toDecimalOrNull())) },
+        // Al múltiplo de 2,5 que sigue: de 61 se pasa a 62,5, no a 63,5
+        onStep = { set.weightToLog.step(it, WEIGHT_STEP).also { onChange(set.input.copy(weight = it)) }.toLocalText(locale) },
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun RepsInput(set: ActiveWorkoutSet, error: Boolean, imeAction: ImeAction, onChange: (SetInput) -> Unit, modifier: Modifier) = FigureInput(
+    label = stringResource(R.string.train_reps_label),
+    text = set.repsToLog.takeIf { it > 0 }?.toString() ?: "",
+    keyboardType = KeyboardType.Number,
+    imeAction = imeAction,
+    lessDescription = stringResource(R.string.train_reps_less),
+    moreDescription = stringResource(R.string.train_reps_more),
+    canGoLower = set.repsToLog > 1,
+    error = error,
+    onType = { onChange(set.input.copy(reps = it.toIntOrNull())) },
+    onStep = { direction -> (set.repsToLog + direction).coerceAtLeast(1).also { onChange(set.input.copy(reps = it)) }.toString() },
+    modifier = modifier
+)
+
+/** El tiempo de la serie. Con el cronómetro en marcha enseña lo que lleva ([running]) y no se escribe. */
+@Composable
+private fun TimeInput(set: ActiveWorkoutSet, running: Int?, error: Boolean, inMinutes: Boolean, onChange: (SetInput) -> Unit, modifier: Modifier) {
+    val step = if (inMinutes) 60 else 5
+    FigureInput(
+        label = stringResource(if (inMinutes) R.string.train_minutes_label else R.string.train_time_label),
+        text = (running ?: set.secondsToLog.takeIf { it > 0 })?.let { clockText(it.toLong()) } ?: "",
+        keyboardType = KeyboardType.Number,
+        imeAction = ImeAction.Done,
+        lessDescription = stringResource(R.string.train_time_less),
+        moreDescription = stringResource(R.string.train_time_more),
+        canGoLower = running == null && set.secondsToLog > step,
+        canGoHigher = running == null,
+        readOnly = running != null,
+        error = error,
+        onType = { onChange(set.input.copy(seconds = it.toSecondsOrNull(inMinutes))) },
+        onStep = { direction ->
+            set.secondsToLog.toDouble().step(direction, step.toDouble()).toInt().coerceAtLeast(step)
+                .also { onChange(set.input.copy(seconds = it)) }.let { clockText(it.toLong()) }
+        },
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun DistanceInput(set: ActiveWorkoutSet, error: Boolean, onChange: (SetInput) -> Unit, modifier: Modifier) {
+    val locale = appLocale
+    val km = set.metersToLog / 1000
+    FigureInput(
+        label = stringResource(R.string.train_distance_label),
+        text = km.takeIf { it > 0 }?.toLocalText(locale) ?: "",
+        keyboardType = KeyboardType.Decimal,
+        imeAction = ImeAction.Next,
+        lessDescription = stringResource(R.string.train_distance_less),
+        moreDescription = stringResource(R.string.train_distance_more),
+        canGoLower = km > 0,
+        error = error,
+        onType = { onChange(set.input.copy(meters = it.toDecimalOrNull()?.let { km -> km * 1000 })) },
+        onStep = { direction -> km.step(direction, KM_STEP).also { onChange(set.input.copy(meters = it * 1000)) }.toLocalText(locale) },
+        modifier = modifier
+    )
+}
+
+/** Al múltiplo de [size] que sigue en esa dirección, sin bajar de cero. */
+private fun Double.step(direction: Int, size: Double): Double {
+    val steps = this / size
+    return ((if (direction > 0) floor(steps + 1) else ceil(steps - 1)) * size).coerceAtLeast(0.0)
+}
+
+/** Cuenta lo que se aguanta en una serie. Mide con el reloj del teléfono: sigue bien aunque se apague la pantalla. */
+@Stable
+private class Stopwatch(private val startedAt: MutableState<Long>) {
+    private var now by mutableLongStateOf(SystemClock.elapsedRealtime())
+    val isRunning: Boolean get() = startedAt.value > 0
+    /** Null si está parado. */
+    val seconds: Int? get() = if (isRunning) ((now - startedAt.value) / 1000).toInt().coerceAtLeast(0) else null
+
+    fun start() {
+        now = SystemClock.elapsedRealtime()
+        startedAt.value = now
+    }
+
+    fun stop() {
+        startedAt.value = 0
+    }
+
+    fun tick() {
+        now = SystemClock.elapsedRealtime()
+    }
+}
+
+/** El de esta serie, o null si ya está hecha. Avisa con una vibración al llegar al objetivo. */
+@Composable
+private fun rememberStopwatch(set: ActiveWorkoutSet): Stopwatch? {
+    val startedAt = rememberSaveable(set.id) { mutableStateOf(0L) }
+    val stopwatch = remember(startedAt) { Stopwatch(startedAt) }
+    val haptics = rememberLionHaptics()
+    LaunchedEffect(stopwatch.isRunning) {
+        while (stopwatch.isRunning) {
+            stopwatch.tick()
+            delay(200)
+        }
+    }
+    val goal = set.targetSeconds ?: set.previousSeconds ?: 0
+    val reached = goal > 0 && (stopwatch.seconds ?: 0) >= goal
+    LaunchedEffect(reached) { if (reached) haptics.confirm() }
+    return stopwatch.takeIf { !set.isCompleted }
+}
+
+@Composable
+private fun StopwatchButton(stopwatch: Stopwatch, onStop: (Int) -> Unit) {
+    val running = stopwatch.isRunning
+    LionIconButton(
+        icon = if (running) UiIcons.Pause else UiIcons.Clock,
+        contentDescription = stringResource(if (running) R.string.train_stopwatch_stop else R.string.train_stopwatch_start),
+        onClick = {
+            val seconds = stopwatch.seconds
+            if (seconds == null) stopwatch.start()
+            else {
+                stopwatch.stop()
+                if (seconds > 0) onStop(seconds)
+            }
+        },
+        size = LionButtonSize.Large.height,
+        background = if (running) LionTheme.colors.InfoText.copy(alpha = 0.16f) else LionTheme.colors.CardBackground,
+        tint = if (running) LionTheme.colors.InfoText else LionTheme.colors.TextPrimary
+    )
 }
 
 @Composable
@@ -247,6 +386,8 @@ internal fun FigureInput(
     onStep: (direction: Int) -> String,
     modifier: Modifier = Modifier,
     error: Boolean = false,
+    canGoHigher: Boolean = true,
+    readOnly: Boolean = false,
     background: Color = LionTheme.colors.CardBackground
 ) {
     val colors = LionTheme.colors
@@ -292,6 +433,7 @@ internal fun FigureInput(
             },
             textStyle = figure,
             singleLine = true,
+            readOnly = readOnly,
             cursorBrush = SolidColor(colors.TextPrimary),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
             interactionSource = source,
@@ -310,7 +452,7 @@ internal fun FigureInput(
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             StepButton(UiIcons.Minus, lessDescription, canGoLower, Modifier.weight(1f)) { step(-1) }
-            StepButton(UiIcons.Plus, moreDescription, true, Modifier.weight(1f)) { step(1) }
+            StepButton(UiIcons.Plus, moreDescription, canGoHigher, Modifier.weight(1f)) { step(1) }
         }
     }
 }
@@ -397,6 +539,7 @@ private fun PanelPill(
 @Composable
 fun SetRow(
     set: ActiveWorkoutSet,
+    measure: Measure,
     onClick: () -> Unit,
     onUncheck: () -> Unit,
     modifier: Modifier = Modifier
@@ -442,8 +585,7 @@ fun SetRow(
         }
         Spacer(Modifier.size(4.dp))
         Text(
-            text = if (set.isCompleted) liftText(set.weight ?: 0.0, (set.reps ?: 0).toString())
-            else set.planText().ifEmpty { name },
+            text = if (set.isCompleted) set.toLog(measure).text() else set.planText(measure).ifEmpty { name },
             style = LionType.number,
             color = if (set.isCompleted) colors.TextPrimary else colors.TextSecondary,
             maxLines = 1,

@@ -7,6 +7,8 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 import com.schwarckstudio.lionfitness.util.inLanguage
+import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
+import com.schwarckstudio.lionfitness.data.mapper.howMeasured
 
 class StartRoutineUseCase @Inject constructor(
     private val routinesRepository: RoutinesRepository,
@@ -47,10 +49,13 @@ class StartRoutineUseCase @Inject constructor(
                         weight = null,
                         reps = null,
                         targetWeight = routineSet.targetWeight,
-                        targetReps = if (routineSet.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE) 
-                            "${routineSet.repsMin}-${routineSet.repsMax ?: "?"}" 
-                        else 
-                            "${routineSet.repsMin}",
+                        targetReps = when {
+                            routineSet.repsType == RepsTargetType.RANGE -> "${routineSet.repsMin}-${routineSet.repsMax ?: "?"}"
+                            routineSet.repsMin > 0 -> routineSet.repsMin.toString()
+                            else -> null
+                        },
+                        targetSeconds = routineSet.timeDuration,
+                        targetMeters = routineSet.distance,
                         restSeconds = routineSet.restTimeSeconds
                     )
                 }
@@ -67,7 +72,7 @@ class StartRoutineUseCase @Inject constructor(
                         weight = null,
                         reps = null,
                         targetWeight = null, // Legacy doesn't store target weight per set usually
-                        targetReps = targetReps
+                        targetReps = targetReps.takeIf { it != "0" }
                     )
                 }
             }
@@ -78,6 +83,7 @@ class StartRoutineUseCase @Inject constructor(
                 exerciseImageUrl = detail.exercise.gifUrl,
                 localMediaPath = detail.exercise.localMediaPath,
                 target = detail.exercise.target,
+                measure = detail.exercise.howMeasured,
                 sets = activeSets,
                 supersetId = detail.supersetGroupId,
                 note = detail.exercise.userNotes

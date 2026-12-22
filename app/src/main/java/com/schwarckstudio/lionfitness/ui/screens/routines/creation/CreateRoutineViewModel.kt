@@ -32,6 +32,8 @@ import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.mapper.howMeasured
+import com.schwarckstudio.lionfitness.data.model.Measure
 
 data class CreateRoutineState(
     val name: String = "",
@@ -41,8 +43,12 @@ data class CreateRoutineState(
 ) {
     val totalSets: Int get() = exercises.sumOf { it.sets.size }
 
-    /** Un minuto de trabajo y tres de descanso por serie. */
-    val minutes: Int get() = totalSets * MINUTES_PER_SET
+    /** Cada serie, lo que dure (un minuto si no se sabe) y tres de descanso. Tras correr no se descansa para otra serie. */
+    val minutes: Int
+        get() = exercises.sumOf { exercise ->
+            val rest = if (exercise.measure == Measure.DISTANCE) 0 else REST_SECONDS
+            exercise.sets.sumOf { (it.durationSeconds ?: SET_SECONDS) + rest }
+        } / 60
 
     /** La dificultad que más se repite entre sus ejercicios. */
     val difficulty: Difficulty? get() = exercises.groupingBy { difficultyOf(it.difficulty) }.eachCount().maxByOrNull { it.value }?.key
@@ -54,7 +60,8 @@ data class CreateRoutineState(
         get() = exercises.map { musclesWorked(it.muscleGroup, secondary = it.secondaryMuscles) to it.sets.size }.totalWork()
 
     private companion object {
-        const val MINUTES_PER_SET = 4
+private const val SET_SECONDS = 60
+private const val REST_SECONDS = 180
 
         fun difficultyOf(text: String): Difficulty = when {
             text.contains("beginner", ignoreCase = true) || text.contains("principiante", ignoreCase = true) -> Difficulty.BEGINNER
@@ -127,6 +134,7 @@ class CreateRoutineViewModel @Inject constructor(
                 difficulty = exercise.difficulty,
                 muscleGroup = exercise.target,
                 secondaryMuscles = exercise.secondaryMuscles,
+                measure = exercise.howMeasured,
                 // Las rutinas antiguas solo guardaban cuántas series y un texto de repeticiones
                 sets = planned.ifEmpty { List(detail.sets.coerceAtLeast(1)) { PlannedSet(it + 1, repsMin = detail.reps.toIntOrNull()) } },
                 gifUrl = exercise.gifUrl,
@@ -154,6 +162,7 @@ class CreateRoutineViewModel @Inject constructor(
                 difficulty = it.difficulty,
                 muscleGroup = it.target,
                 secondaryMuscles = it.secondaryMuscles,
+                measure = it.measure,
                 gifUrl = it.gifUrl,
                 localMediaPath = it.localMediaPath
             )

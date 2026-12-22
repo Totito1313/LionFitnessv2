@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.model
 
+import com.schwarckstudio.lionfitness.data.model.Measure
+
 data class Exercise(
     val id: String,
     val name: String,
@@ -15,5 +17,6 @@ data class Exercise(
     val language: String,
     val isCustom: Boolean = false,
     val userNotes: String? = null,
-    val localMediaPath: String? = null
+    val localMediaPath: String? = null,
+    val measure: Measure = Measure.WEIGHT
 )

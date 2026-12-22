@@ -67,7 +67,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.training.components.EffortSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.color
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortColor
-import com.schwarckstudio.lionfitness.ui.screens.training.components.liftText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -76,8 +75,13 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.data.model.Measure
+import androidx.annotation.StringRes
+import com.schwarckstudio.lionfitness.util.setText
+import com.schwarckstudio.lionfitness.util.clockText
+import com.schwarckstudio.lionfitness.util.toSecondsOrNull
 
-/** Una serie planificada: el peso y las repeticiones a las que se apunta. */
+/** Una serie planificada: a qué se apunta. Qué cifras cuentan depende de en qué se mida el ejercicio. */
 data class PlannedSet(
     val number: Int,
     val type: SetType = SetType.NORMAL,
@@ -86,10 +90,12 @@ data class PlannedSet(
     /** Con un máximo mayor que el mínimo es un rango ("8-12"); sin él, un número fijo. */
     val repsMax: Int? = null,
     val rpe: Float? = null,
-    // No se editan aquí, pero no se pueden perder al guardar
-    val restSeconds: Int? = null,
+    /** El tiempo a aguantar o, si es de distancia, en el que hacerla. */
     val durationSeconds: Int? = null,
-    val distance: Double? = null
+    /** En metros. */
+    val distance: Double? = null,
+    // No se edita aquí, pero no se puede perder al guardar
+    val restSeconds: Int? = null
 ) {
     val repsType: RepsTargetType get() = if (repsRange != null) RepsTargetType.RANGE else RepsTargetType.FIXED
     private val repsRange: Int? get() = repsMax?.takeIf { it > (repsMin ?: 0) }
@@ -105,6 +111,7 @@ data class PlannedExercise(
     val muscleGroup: String = "",
     val gifUrl: String? = null,
     val localMediaPath: String? = null,
+    val measure: Measure = Measure.WEIGHT,
     val sets: List<PlannedSet> = emptyList()
 )
 
@@ -174,7 +181,7 @@ fun RoutineExerciseCard(
         }
         AnimatedVisibility(expanded) {
             Column(Modifier.padding(top = 10.dp)) {
-                if (editor == null) ReadOnlySets(exercise.sets) else EditableSets(exercise.sets, editor)
+                if (editor == null) ReadOnlySets(exercise.sets) else EditableSets(exercise.sets, exercise.measure, editor)
             }
         }
     }
@@ -186,13 +193,8 @@ private fun ReadOnlySets(sets: List<PlannedSet>) {
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp), verticalAlignment = Alignment.CenterVertically) {
             SetNumber(set, Modifier.width(52.dp))
             Spacer(Modifier.width(12.dp))
-            val reps = set.repsText
             Text(
-                text = when {
-                    reps != null -> liftText(set.weight ?: 0.0, reps)
-                    set.weight != null -> "${set.weight.localText()} kg"
-                    else -> "—"
-                },
+                text = setText(appLocale, set.weight, set.repsText, set.durationSeconds, set.distance).ifEmpty { "—" },
                 style = LionType.number,
                 color = LionTheme.colors.TextPrimary,
                 modifier = Modifier.weight(1f)
@@ -224,19 +226,75 @@ private fun SetNumber(set: PlannedSet, modifier: Modifier = Modifier) {
     }
 }
 
-// Columnas de la tabla editable: serie, kg, reps (de … a …) y esfuerzo
+// Columnas de la tabla editable: serie, sus cifras (dos, según en qué se mida) y esfuerzo
 private val SetColumn = 52.dp
 private val EffortColumn = 52.dp
 
+/** Una columna de la tabla: su título, lo que ocupa y la casilla de cada serie. */
+private class PlanColumn(@StringRes val title: Int, val weight: Float, val cell: @Composable (PlannedSet, (PlannedSet) -> Unit, Modifier) -> Unit)
+
+private fun columns(measure: Measure): List<PlanColumn> {
+    val extra = PlanColumn(R.string.train_extra_weight_label, 1f) { set, change, modifier -> WeightCell(set, change, modifier) }
+    val reps = PlanColumn(R.string.plan_reps_range, 1.7f) { set, change, modifier -> RepsCell(set, change, modifier) }
+    return when (measure) {
+        Measure.WEIGHT -> listOf(PlanColumn(R.string.train_weight_label, 1f, extra.cell), reps)
+        Measure.BODYWEIGHT -> listOf(reps, extra)
+        Measure.TIME -> listOf(PlanColumn(R.string.train_time_label, 1f) { set, change, modifier -> TimeCell(set, false, change, modifier) }, extra)
+        Measure.DISTANCE -> listOf(
+            PlanColumn(R.string.train_distance_label, 1f) { set, change, modifier -> DistanceCell(set, change, modifier) },
+            PlanColumn(R.string.train_minutes_label, 1f) { set, change, modifier -> TimeCell(set, true, change, modifier) }
+        )
+    }
+}
+
 @Composable
-private fun EditableSets(sets: List<PlannedSet>, editor: PlannedExerciseEditor) {
-    val locale = appLocale
+private fun WeightCell(set: PlannedSet, onChange: (PlannedSet) -> Unit, modifier: Modifier) = PlanField(
+    text = set.weight?.takeIf { it > 0 }?.toLocalText(appLocale) ?: "",
+    description = stringResource(R.string.plan_weight_of, set.number),
+    keyboardType = KeyboardType.Decimal,
+    modifier = modifier
+) { onChange(set.copy(weight = it.toDecimalOrNull())) }
+
+@Composable
+private fun RepsCell(set: PlannedSet, onChange: (PlannedSet) -> Unit, modifier: Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        PlanField(
+            text = set.repsMin?.takeIf { it > 0 }?.toString() ?: "",
+            description = stringResource(R.string.plan_reps_min_of, set.number),
+            modifier = Modifier.weight(1f)
+        ) { onChange(set.copy(repsMin = it.toIntOrNull())) }
+        Text("–", style = LionType.body, color = LionTheme.colors.TextTertiary)
+        PlanField(
+            text = set.repsMax?.toString() ?: "",
+            description = stringResource(R.string.plan_reps_max_of, set.number),
+            modifier = Modifier.weight(1f)
+        ) { onChange(set.copy(repsMax = it.toIntOrNull())) }
+    }
+}
+
+@Composable
+private fun TimeCell(set: PlannedSet, inMinutes: Boolean, onChange: (PlannedSet) -> Unit, modifier: Modifier) = PlanField(
+    text = set.durationSeconds?.takeIf { it > 0 }?.let { clockText(it.toLong()) } ?: "",
+    description = stringResource(R.string.plan_time_of, set.number),
+    modifier = modifier
+) { onChange(set.copy(durationSeconds = it.toSecondsOrNull(inMinutes))) }
+
+@Composable
+private fun DistanceCell(set: PlannedSet, onChange: (PlannedSet) -> Unit, modifier: Modifier) = PlanField(
+    text = set.distance?.takeIf { it > 0 }?.let { (it / 1000).toLocalText(appLocale) } ?: "",
+    description = stringResource(R.string.plan_distance_of, set.number),
+    keyboardType = KeyboardType.Decimal,
+    modifier = modifier
+) { onChange(set.copy(distance = it.toDecimalOrNull()?.let { km -> km * 1000 })) }
+
+@Composable
+private fun EditableSets(sets: List<PlannedSet>, measure: Measure, editor: PlannedExerciseEditor) {
     var effortFor by remember { mutableStateOf<Int?>(null) }
+    val columns = remember(measure) { columns(measure) }
 
     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ColumnLabel(stringResource(R.string.plan_set), Modifier.width(SetColumn))
-        ColumnLabel(stringResource(R.string.train_weight_label), Modifier.weight(1f))
-        ColumnLabel(stringResource(R.string.plan_reps_range), Modifier.weight(1.7f))
+        columns.forEach { ColumnLabel(stringResource(it.title), Modifier.weight(it.weight)) }
         ColumnLabel(if (LocalEffortAsRir.current) "RIR" else "RPE", Modifier.width(EffortColumn))
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -244,25 +302,7 @@ private fun EditableSets(sets: List<PlannedSet>, editor: PlannedExerciseEditor) 
             val change = { new: PlannedSet -> editor.onSetChange(index, new) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SetMenu(set, canDelete = sets.size > 1, { change(set.copy(type = it)) }, { editor.onDeleteSet(index) })
-                PlanField(
-                    text = set.weight?.toLocalText(locale) ?: "",
-                    description = stringResource(R.string.plan_weight_of, set.number),
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f)
-                ) { change(set.copy(weight = it.toDecimalOrNull())) }
-                Row(Modifier.weight(1.7f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    PlanField(
-                        text = set.repsMin?.takeIf { it > 0 }?.toString() ?: "",
-                        description = stringResource(R.string.plan_reps_min_of, set.number),
-                        modifier = Modifier.weight(1f)
-                    ) { change(set.copy(repsMin = it.toIntOrNull())) }
-                    Text("–", style = LionType.body, color = LionTheme.colors.TextTertiary)
-                    PlanField(
-                        text = set.repsMax?.toString() ?: "",
-                        description = stringResource(R.string.plan_reps_max_of, set.number),
-                        modifier = Modifier.weight(1f)
-                    ) { change(set.copy(repsMax = it.toIntOrNull())) }
-                }
+                columns.forEach { it.cell(set, change, Modifier.weight(it.weight)) }
                 EffortCell(set.rpe, Modifier.width(EffortColumn)) { effortFor = index }
             }
         }

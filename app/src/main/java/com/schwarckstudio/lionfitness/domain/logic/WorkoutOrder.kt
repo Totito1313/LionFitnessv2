@@ -2,10 +2,13 @@ package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
+import com.schwarckstudio.lionfitness.domain.model.Mark
 
 /** La serie que toca y de qué ejercicio es. */
 data class NextSet(val exercise: ActiveWorkoutExercise, val index: Int) {
     val set: ActiveWorkoutSet get() = exercise.sets[index]
+    /** Lo que se guardaría si se diera por hecha ahora. */
+    val mark: Mark get() = set.toLog(exercise.measure)
 }
 
 /** En qué orden se hace un entrenamiento, superseries incluidas. */

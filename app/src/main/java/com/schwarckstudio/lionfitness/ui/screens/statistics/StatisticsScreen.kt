@@ -63,7 +63,6 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import com.schwarckstudio.lionfitness.ui.screens.training.components.liftText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -257,7 +256,7 @@ private fun RecordsCard(records: List<LiftRecord>, onOpenExercise: (String) -> U
                     Text(dayText(record.date, locale), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
                 }
                 Text(
-                    liftText(record.weight, record.reps.toString()), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.GoldText
+                    record.mark.text(), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.GoldText
                 )
             }
         }

@@ -239,6 +239,14 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 23 a la 24: en qué se miden las series de cada ejercicio (kilos, repeticiones, tiempo o distancia) */
+    val MIGRATION_23_24 =
+            object : Migration(23, 24) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN measure TEXT")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -253,6 +261,7 @@ object DatabaseMigrations {
                     MIGRATION_19_20,
                     MIGRATION_20_21,
                     MIGRATION_21_22,
-                    MIGRATION_22_23
+                    MIGRATION_22_23,
+                    MIGRATION_23_24
             )
 }

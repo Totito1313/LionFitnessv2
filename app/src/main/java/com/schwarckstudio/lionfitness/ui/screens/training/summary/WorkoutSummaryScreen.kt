@@ -94,7 +94,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { SummaryHero(report) }
             item { ReportStats(report, Modifier.padding(horizontal = 16.dp)) }
-            if (previous != null) item { ReportComparison(report, previous, Modifier.padding(horizontal = 16.dp)) }
+            if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous, Modifier.padding(horizontal = 16.dp)) }
             if (report.records.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.report_records), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
                 item { ReportRecords(report.records, Modifier.padding(horizontal = 16.dp)) }

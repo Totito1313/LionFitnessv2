@@ -22,6 +22,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.data.model.Measure
 
 /** Un día en que se hizo el ejercicio. */
 data class ExerciseSession(val id: String, val name: String, val date: Long, val sets: List<WorkoutSetEntity>)
@@ -35,6 +36,7 @@ fun estimatedOneRepMax(weight: Double, reps: Int): Double = if (reps <= 1) weigh
 fun HistorySheet(
     exerciseId: String,
     exerciseName: String,
+    measure: Measure,
     onDismiss: () -> Unit,
     viewModel: ExerciseHistoryViewModel = hiltViewModel<ExerciseHistoryViewModel, ExerciseHistoryViewModel.Factory>(
         key = "history_$exerciseId"
@@ -42,12 +44,12 @@ fun HistorySheet(
 ) {
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
     LionSheet(onDismissRequest = onDismiss, title = stringResource(R.string.history_title), subtitle = exerciseName) {
-        sessions?.let { HistoryContent(it) } ?: Spacer(Modifier.fillMaxWidth().height(220.dp))
+        sessions?.let { HistoryContent(it, measure) } ?: Spacer(Modifier.fillMaxWidth().height(220.dp))
     }
 }
 
 @Composable
-private fun HistoryContent(sessions: List<ExerciseSession>) {
+private fun HistoryContent(sessions: List<ExerciseSession>, measure: Measure) {
     if (sessions.isEmpty()) {
         LionEmpty(
             icon = UiIcons.History,
@@ -56,7 +58,7 @@ private fun HistoryContent(sessions: List<ExerciseSession>) {
         )
         return
     }
-    ExerciseHistoryStats(sessions)
+    ExerciseHistoryStats(sessions, measure)
     Spacer(Modifier.height(12.dp))
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 4.dp)) {
         items(sessions, key = { it.id }) { ExerciseSessionCard(it) }

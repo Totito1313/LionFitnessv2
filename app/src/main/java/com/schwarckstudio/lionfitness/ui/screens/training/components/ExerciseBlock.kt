@@ -47,14 +47,18 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.SetInput
+import com.schwarckstudio.lionfitness.util.planText
 
 /** Lo que se puede hacer con un ejercicio del entrenamiento en curso. */
 class ExerciseActions(
     val onExpand: () -> Unit,
     val onSelectSet: (ActiveWorkoutSet) -> Unit,
-    val onValuesChange: (index: Int, weight: Double?, reps: Int?, rpe: Float?) -> Unit,
+    val onValuesChange: (index: Int, SetInput) -> Unit,
     val onTypeChange: (index: Int, SetType) -> Unit,
-    val onToggleSet: (index: Int) -> Unit,
+    val onToggleSet: (index: Int, Mark) -> Unit,
     val onDeleteSet: (index: Int) -> Unit,
     val onAddSet: () -> Unit,
     val onEffort: (index: Int) -> Unit,
@@ -105,7 +109,7 @@ private fun CollapsedExercise(exercise: ActiveWorkoutExercise) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val plan = exercise.sets.firstOrNull { it.type != SetType.WARMUP }?.planText().orEmpty()
+            val plan = exercise.sets.firstOrNull { it.type != SetType.WARMUP }?.planText(exercise.measure).orEmpty()
             Text(
                 text = listOf(pluralStringResource(R.plurals.train_sets_count, exercise.sets.size, exercise.sets.size), plan)
                     .filter { it.isNotEmpty() }
@@ -173,15 +177,16 @@ private fun ExpandedExercise(exercise: ActiveWorkoutExercise, selectedSetId: Str
             if (index == current) {
                 SetPanel(
                     set = set,
+                    measure = exercise.measure,
                     canDelete = exercise.sets.size > 1,
-                    onValuesChange = { weight, reps, rpe -> actions.onValuesChange(index, weight, reps, rpe) },
+                    onValuesChange = { actions.onValuesChange(index, it) },
                     onTypeChange = { actions.onTypeChange(index, it) },
-                    onToggleCompleted = { actions.onToggleSet(index) },
+                    onToggleCompleted = { actions.onToggleSet(index, it) },
                     onDelete = { actions.onDeleteSet(index) },
                     onEffortClick = { actions.onEffort(index) }
                 )
             } else {
-                SetRow(set, onClick = { actions.onSelectSet(set) }, onUncheck = { actions.onToggleSet(index) })
+                SetRow(set, exercise.measure, onClick = { actions.onSelectSet(set) }, onUncheck = { actions.onToggleSet(index, set.toLog(exercise.measure)) })
             }
         }
     }
@@ -204,7 +209,7 @@ private fun ExerciseMenu(exercise: ActiveWorkoutExercise, actions: ExerciseActio
         LionIconButton(UiIcons.More, stringResource(R.string.train_menu, exercise.exerciseName), { open = true }, size = 40.dp)
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
             LionDropdownMenuItem(stringResource(R.string.train_history), { choose(actions.onHistory) }, icon = UiIcons.History)
-            LionDropdownMenuItem(stringResource(R.string.train_plates), { choose(actions.onPlates) }, icon = UiIcons.Plates)
+            if (exercise.measure == Measure.WEIGHT) LionDropdownMenuItem(stringResource(R.string.train_plates), { choose(actions.onPlates) }, icon = UiIcons.Plates)
             LionDropdownMenuItem(
                 stringResource(if (exercise.note.isNullOrBlank()) R.string.train_note_add else R.string.train_note_edit),
                 { choose(actions.onNote) },

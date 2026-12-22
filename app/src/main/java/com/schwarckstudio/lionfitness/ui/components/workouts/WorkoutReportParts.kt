@@ -38,7 +38,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.training.components.color
-import com.schwarckstudio.lionfitness.ui.screens.training.components.liftText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -47,6 +46,10 @@ import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.toLocalText
 import java.util.Locale
 import kotlin.math.abs
+import com.schwarckstudio.lionfitness.domain.model.mark
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.setText
+import com.schwarckstudio.lionfitness.util.appLocale
 
 /** Tiempo, volumen y series: lo que resume cualquier entrenamiento. */
 @Composable
@@ -106,7 +109,7 @@ fun ReportRecords(records: List<ExerciseReport>, modifier: Modifier = Modifier) 
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
                 )
                 exercise.record?.let {
-                    Text(liftText(it.weight, it.reps.toString()), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.GoldText)
+                    Text(it.mark.text(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.GoldText)
                 }
             }
         }
@@ -128,7 +131,7 @@ fun ReportExerciseCard(exercise: ExerciseReport, modifier: Modifier = Modifier, 
                     maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    "${exercise.muscle.label}  ·  ${exercise.volumeKg.localText(0)} kg",
+                    listOf(exercise.muscle.label, exercise.totalText(appLocale)).filter { it.isNotEmpty() }.joinToString("  ·  "),
                     style = LionType.secondary, color = LionTheme.colors.TextSecondary
                 )
             }
@@ -154,7 +157,7 @@ private fun SetRow(number: Int, set: WorkoutSetEntity) {
             textAlign = TextAlign.Center, modifier = Modifier.width(24.dp)
         )
         Text(
-            liftText(set.weight, set.reps.toString()),
+            set.mark.text(),
             style = LionType.body.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
             color = LionTheme.colors.TextPrimary,
             modifier = Modifier.weight(1f).padding(start = 6.dp)
@@ -168,6 +171,18 @@ private fun SetRow(number: Int, set: WorkoutSetEntity) {
 
 @Composable
 fun ExerciseReport.displayName(): String = name ?: stringResource(R.string.report_unknown_exercise)
+
+/** Todo lo hecho en un ejercicio: kilos movidos o, si no se mide en kilos, la distancia, el tiempo o las repeticiones. */
+private fun ExerciseReport.totalText(locale: Locale): String {
+    val marks = workingSets.map { it.mark }
+    val seconds = marks.sumOf { it.seconds ?: 0 }
+    return when {
+        volumeKg > 0 -> "${volumeKg.toLocalText(locale, 0, grouping = true)} kg"
+        seconds > 0 || marks.any { (it.meters ?: 0.0) > 0 } -> setText(locale, null, null, seconds, marks.sumOf { it.meters ?: 0.0 })
+        marks.isNotEmpty() -> "${marks.sumOf { it.reps }} reps"
+        else -> ""
+    }
+}
 
 /** "Pecho, Hombros y 1 más" no cabe en una fila: con los dos principales basta. */
 fun WorkoutReport.mainMuscles(): String = muscles.keys.take(2).joinToString(", ") { it.label }
@@ -184,9 +199,9 @@ fun Context.shareWorkout(report: WorkoutReport, locale: Locale) {
             ).joinToString(" · ")
         )
         report.exercises.forEach { exercise ->
-            val best = exercise.workingSets.maxByOrNull { it.weight } ?: return@forEach
+            val best = exercise.best ?: return@forEach
             val name = exercise.name ?: getString(R.string.report_unknown_exercise)
-            val lift = if (best.weight > 0) "${best.weight.toLocalText(locale)} kg × ${best.reps}" else getString(R.string.train_reps_target, best.reps.toString())
+            val lift = best.mark.text(locale)
             add("• $name: $lift" + if (exercise.record != null) " (${getString(R.string.report_record)})" else "")
         }
     }

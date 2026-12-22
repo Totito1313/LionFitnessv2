@@ -26,6 +26,10 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.Records
+import com.schwarckstudio.lionfitness.domain.model.SetInput
+import com.schwarckstudio.lionfitness.domain.model.mark
 
 @Singleton
 class ActiveWorkoutManager @Inject constructor(
@@ -138,7 +142,10 @@ class ActiveWorkoutManager @Inject constructor(
         return exercise.copy(
             sets = exercise.sets.mapIndexed { index, set ->
                 val last = lastSets.getOrNull(index)
-                set.copy(previousWeight = last?.weight, previousReps = last?.reps)
+                set.copy(
+                    previousWeight = last?.weight, previousReps = last?.reps?.takeIf { it > 0 },
+                    previousSeconds = last?.timeDuration, previousMeters = last?.distance
+                )
             }
         )
     }
@@ -180,9 +187,13 @@ class ActiveWorkoutManager @Inject constructor(
                         weight = null, // Fresh input
                         reps = null,   // Fresh input
                         targetWeight = prevSet.weight,  // Previous as target
-                        targetReps = prevSet.reps.toString(), // Previous as target
+                        targetReps = prevSet.reps.takeIf { it > 0 }?.toString(), // Previous as target
+                        targetSeconds = prevSet.timeDuration,
+                        targetMeters = prevSet.distance,
                         previousWeight = prevSet.weight,
-                        previousReps = prevSet.reps
+                        previousReps = prevSet.reps.takeIf { it > 0 },
+                        previousSeconds = prevSet.timeDuration,
+                        previousMeters = prevSet.distance
                     )
                 }.ifEmpty {
                     // Fallback: one default set
@@ -201,6 +212,7 @@ class ActiveWorkoutManager @Inject constructor(
                     exerciseImageUrl = exercise.gifUrl,
                     localMediaPath = exercise.localMediaPath,
                     target = exercise.target,
+                    measure = exercise.measure,
                     sets = sets
                 )
             }
@@ -237,7 +249,8 @@ class ActiveWorkoutManager @Inject constructor(
                     exerciseImageUrl = exercise.gifUrl,
                     localMediaPath = exercise.localMediaPath,
                     target = exercise.target,
-                    sets = List(if (lastSetCount > 0) lastSetCount else DEFAULT_SETS) { index ->
+                    measure = exercise.measure,
+                    sets = List(if (lastSetCount > 0) lastSetCount else exercise.measure.usualSets) { index ->
                         ActiveWorkoutSet(
                             exerciseId = exercise.id,
                             setNumber = index + 1,
@@ -276,11 +289,15 @@ class ActiveWorkoutManager @Inject constructor(
                     exerciseImageUrl = exercise.gifUrl,
                     localMediaPath = exercise.localMediaPath,
                     target = exercise.target,
+                    measure = exercise.measure,
                     // El peso no se hereda: era el del otro ejercicio
                     sets = pending.mapIndexed { index, set ->
                         ActiveWorkoutSet(
                             exerciseId = exercise.id, setNumber = index + 1, type = set.type, weight = null, reps = null,
-                            targetReps = set.targetReps, restSeconds = set.restSeconds
+                            targetReps = set.targetReps.takeIf { exercise.measure.hasReps },
+                            targetSeconds = set.targetSeconds.takeIf { exercise.measure == old.measure },
+                            targetMeters = set.targetMeters.takeIf { exercise.measure == old.measure },
+                            restSeconds = set.restSeconds
                         )
                     },
                     note = exercise.userNotes,
@@ -333,7 +350,7 @@ class ActiveWorkoutManager @Inject constructor(
 
     // --- Set Management ---
 
-    fun completeSet(exerciseId: String, setIndex: Int, weight: Double, reps: Int, rpe: Float?) {
+    fun completeSet(exerciseId: String, setIndex: Int, mark: Mark, rpe: Float?) {
         // 1. Optimistic Update
         _state.update { currentState ->
             val updatedExercises = currentState.exercises.map { exercise ->
@@ -343,8 +360,10 @@ class ActiveWorkoutManager @Inject constructor(
                         val oldSet = updatedSets[setIndex]
                         updatedSets[setIndex] = oldSet.copy(
                             isCompleted = !oldSet.isCompleted, // Toggle
-                            weight = weight,
-                            reps = reps,
+                            weight = mark.weight,
+                            reps = mark.reps,
+                            seconds = mark.seconds,
+                            meters = mark.meters,
                             rpe = rpe,
                             completedAt = if (!oldSet.isCompleted) System.currentTimeMillis() else null,
                             isPersonalRecord = false // Reset initially
@@ -375,15 +394,15 @@ class ActiveWorkoutManager @Inject constructor(
 
     /** Da por hecha la serie que toca con lo que ya tiene puesto: es lo que hace el botón de la notificación. */
     fun completeNextSet() {
-        val next = WorkoutOrder.next(_state.value.exercises)?.takeIf { it.set.repsToLog > 0 } ?: return
-        completeSet(next.exercise.exerciseId, next.index, next.set.weightToLog, next.set.repsToLog, next.set.rpe)
+        val next = WorkoutOrder.next(_state.value.exercises)?.takeIf { !it.mark.isEmpty } ?: return
+        completeSet(next.exercise.exerciseId, next.index, next.mark, next.set.rpe)
     }
 
     /**
      * Stores the values typed for a set without changing whether it is completed.
      * A completed set always keeps a value: clearing the field leaves the last one logged.
      */
-    fun updateSetValues(exerciseId: String, setIndex: Int, weight: Double?, reps: Int?, rpe: Float?) {
+    fun updateSetValues(exerciseId: String, setIndex: Int, input: SetInput) {
         _state.update { currentState ->
             currentState.copy(
                 exercises = currentState.exercises.map { exercise ->
@@ -392,9 +411,11 @@ class ActiveWorkoutManager @Inject constructor(
                         sets = exercise.sets.mapIndexed { index, set ->
                             if (index != setIndex) return@mapIndexed set
                             set.copy(
-                                weight = weight ?: set.weight.takeIf { set.isCompleted },
-                                reps = reps ?: set.reps.takeIf { set.isCompleted },
-                                rpe = rpe,
+                                weight = input.weight ?: set.weight.takeIf { set.isCompleted },
+                                reps = input.reps ?: set.reps.takeIf { set.isCompleted },
+                                seconds = input.seconds ?: set.seconds.takeIf { set.isCompleted },
+                                meters = input.meters ?: set.meters.takeIf { set.isCompleted },
+                                rpe = input.rpe,
                                 isPersonalRecord = false
                             )
                         }
@@ -406,24 +427,14 @@ class ActiveWorkoutManager @Inject constructor(
         refreshRecord(exerciseId)
     }
 
-    /**
-     * Marks the heaviest completed set of the exercise if it beats every earlier workout. There is
-     * at most one record per exercise, and none the first time it is done: there is nothing to beat.
-     */
+    /** Marca la serie que supera todo lo anterior, si hay una: ver [Records]. */
     private fun refreshRecord(exerciseId: String) {
         scope.launch {
-            val previousMax = try {
-                workoutRepository.getMaxWeight(exerciseId)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                null
-            }
+            val before = workoutRepository.getWorkingSets(exerciseId).map { it.mark }
             updateExercise(exerciseId) { exercise ->
-                val best = exercise.sets
-                    .filter { it.isCompleted && it.type != SetType.WARMUP }
-                    .maxByOrNull { it.weight ?: 0.0 }
-                    ?.takeIf { previousMax != null && previousMax > 0 && (it.weight ?: 0.0) > previousMax }
-                exercise.copy(sets = exercise.sets.map { it.copy(isPersonalRecord = it.id == best?.id) })
+                val done = exercise.sets.filter { it.isCompleted && it.type != SetType.WARMUP }
+                val best = Records.find(exercise.measure, done.map { it.toLog(exercise.measure) }, before)?.let { done[it].id }
+                exercise.copy(sets = exercise.sets.map { it.copy(isPersonalRecord = it.id == best) })
             }
         }
     }
@@ -446,7 +457,9 @@ class ActiveWorkoutManager @Inject constructor(
                     weight = null,
                     reps = null,
                     targetWeight = last?.weightToLog?.takeIf { it > 0 },
-                    targetReps = last?.reps?.toString() ?: last?.targetReps
+                    targetReps = last?.reps?.takeIf { it > 0 }?.toString() ?: last?.targetReps,
+                    targetSeconds = last?.secondsToLog?.takeIf { it > 0 },
+                    targetMeters = last?.metersToLog?.takeIf { it > 0 }
                 )
             )
         }
@@ -625,9 +638,5 @@ class ActiveWorkoutManager @Inject constructor(
                 )
             ) 
         }
-    }
-
-    private companion object {
-        const val DEFAULT_SETS = 3
     }
 }

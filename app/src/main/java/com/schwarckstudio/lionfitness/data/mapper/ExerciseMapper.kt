@@ -3,6 +3,9 @@ package com.schwarckstudio.lionfitness.data.mapper
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.data.local.BUNDLED_PREFIX
+import com.schwarckstudio.lionfitness.data.model.Measure
+
+val ExerciseEntity.howMeasured: Measure get() = Measure.of(measure, bodyPart, equipment)
 
 fun ExerciseEntity.toDomain(): Exercise {
     return Exercise(
@@ -26,7 +29,8 @@ fun ExerciseEntity.toDomain(): Exercise {
         difficulty = difficulty,
         language = language,
         isCustom = isCustom,
-        userNotes = userNotes
+        userNotes = userNotes,
+        measure = howMeasured
     )
 }
 
@@ -46,6 +50,7 @@ fun Exercise.toEntity(): ExerciseEntity {
         language = language,
         isCustom = isCustom,
         userNotes = userNotes,
-        localMediaPath = localMediaPath
+        localMediaPath = localMediaPath,
+        measure = measure
     )
 }

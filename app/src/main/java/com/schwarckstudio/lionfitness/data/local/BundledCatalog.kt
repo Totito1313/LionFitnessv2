@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.schwarckstudio.lionfitness.data.model.Measure
 
 /** Con esto empiezan los ids de los ejercicios que vienen con la app. Las consultas de [ExerciseDao] lo repiten. */
 const val BUNDLED_PREFIX = "lf_"
@@ -43,6 +44,7 @@ private data class BundledExercise(
     val secondary: List<String>,
     val difficulty: String,
     val category: String,
+    val measure: Measure,
     val stepsEs: List<String>,
     val stepsEn: List<String>
 ) {
@@ -60,7 +62,8 @@ private data class BundledExercise(
             category = category,
             description = null,
             difficulty = difficulty,
-            language = language
+            language = language,
+            measure = measure
         )
     }
 }

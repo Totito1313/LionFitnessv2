@@ -45,6 +45,8 @@ class FinishWorkoutUseCase @Inject constructor(
                             weight = set.weight,
                             reps = set.reps,
                             rpe = set.rpe,
+                            timeDuration = set.seconds,
+                            distance = set.meters,
                             completedAt = set.completedAt ?: System.currentTimeMillis(),
                             isPersonalRecord = set.isPersonalRecord
                         )

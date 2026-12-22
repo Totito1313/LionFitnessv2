@@ -35,7 +35,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         DailyRoutineCompletionEntity::class,
         BodyMeasurementEntity::class
     ],
-    version = 23,
+    version = 24,
     exportSchema = true
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)

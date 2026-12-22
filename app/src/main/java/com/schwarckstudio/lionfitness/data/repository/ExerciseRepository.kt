@@ -17,6 +17,10 @@ import io.github.jan.supabase.storage.storage
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.schwarckstudio.lionfitness.data.model.Measure
+
+/** Un ejercicio que llega dentro de una rutina compartida y puede no estar en este teléfono. */
+data class MissingExercise(val id: String, val name: String, val measure: Measure? = null)
 
 @Singleton
 class ExerciseRepository @Inject constructor(
@@ -47,12 +51,13 @@ class ExerciseRepository @Inject constructor(
      * Una rutina compartida puede traer ejercicios que aquí no existen (los creó quien la compartió): se
      * añaden como propios, con su nombre, para que la rutina quede completa.
      */
-    suspend fun addMissing(names: Map<String, String>, language: String) {
-        val known = exerciseDao.getExercisesByIds(names.keys.toList()).map { it.id }.toSet()
-        exerciseDao.upsertExercises(names.filterKeys { it !in known }.map { (id, name) ->
+    suspend fun addMissing(exercises: List<MissingExercise>, language: String) {
+        val known = exerciseDao.getExercisesByIds(exercises.map { it.id }).map { it.id }.toSet()
+        exerciseDao.upsertExercises(exercises.filter { it.id !in known }.map { (id, name, measure) ->
             ExerciseEntity(
                 id = id, name = name, bodyPart = "other", equipment = "other", target = "other", gifUrl = null, secondaryMuscles = emptyList(),
-                instructions = emptyList(), category = "strength", description = null, difficulty = "", language = language, isCustom = true
+                instructions = emptyList(), category = "strength", description = null, difficulty = "", language = language, isCustom = true,
+                measure = measure
             )
         })
     }

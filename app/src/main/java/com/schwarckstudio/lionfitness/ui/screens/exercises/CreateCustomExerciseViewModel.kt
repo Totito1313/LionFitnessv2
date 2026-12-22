@@ -22,6 +22,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.data.model.Measure
 
 data class ExerciseDraft(
     val name: String = "",
@@ -29,11 +30,15 @@ data class ExerciseDraft(
     /** Como lo guarda el catálogo ("barbell"). */
     val equipment: String? = null,
     val level: Difficulty? = null,
+    /** Null mientras no se elija: entonces se deduce del equipo. */
+    val measure: Measure? = null,
     /** Un paso por línea. */
     val instructions: String = "",
     val photo: Uri? = null,
     val isSaving: Boolean = false
-)
+) {
+    val measureToSave: Measure get() = Measure.of(measure, muscle?.id.orEmpty(), equipment.orEmpty())
+}
 
 @HiltViewModel
 class CreateCustomExerciseViewModel @Inject constructor(
@@ -75,6 +80,7 @@ class CreateCustomExerciseViewModel @Inject constructor(
                     // La lista solo enseña los del idioma en uso
                     language = settingsRepository.language.first(),
                     isCustom = true,
+                    measure = draft.measureToSave,
                     localMediaPath = draft.photo?.let { savePhoto(id, it) }
                 )
             )

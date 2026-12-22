@@ -14,6 +14,8 @@ import com.schwarckstudio.lionfitness.domain.logic.NextSet
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.util.planText
 
 /**
  * La notificación del entrenamiento en curso: qué serie toca, cuánto queda de descanso, y los botones
@@ -65,7 +67,7 @@ class WorkoutNotification(private val context: Context) {
                     .setContentTitle(next?.exercise?.exerciseName ?: context.getString(if (state.completedSets > 0) R.string.notif_all_done else R.string.notif_training))
                     .setContentText(next?.let(::describeSet))
                     .clock(System.currentTimeMillis() - state.liveStats.durationSeconds * 1000, countDown = false)
-                if (next != null && next.set.repsToLog > 0) builder.addAction(action(R.string.notif_set_done, ActiveWorkoutService.ACTION_COMPLETE))
+                if (next != null && !next.mark.isEmpty) builder.addAction(action(R.string.notif_set_done, ActiveWorkoutService.ACTION_COMPLETE))
                 builder.addAction(action(R.string.notif_pause, ActiveWorkoutService.ACTION_TOGGLE_PAUSE))
             }
         }
@@ -78,13 +80,7 @@ class WorkoutNotification(private val context: Context) {
     private fun describeSet(next: NextSet): String {
         val number = context.getString(R.string.train_set_of, next.index + 1, next.exercise.sets.size)
         val locale = context.resources.configuration.locales[0]
-        val reps = next.set.reps?.toString() ?: next.set.targetReps ?: next.set.previousReps?.toString()
-        val weight = next.set.weightToLog.takeIf { it > 0 }?.let { "${it.toLocalText(locale)} kg" }
-        val plan = when {
-            reps != null && weight != null -> "$weight × $reps"
-            reps != null -> context.getString(R.string.train_reps_target, reps)
-            else -> weight
-        }
+        val plan = next.set.planText(next.exercise.measure, locale).ifEmpty { null }
         return listOfNotNull(number, plan).joinToString(" · ")
     }
 
@@ -114,7 +110,7 @@ class WorkoutNotification(private val context: Context) {
     /** Lo que, al cambiar, obliga a volver a publicarla. Los segundos no están: los cuenta el sistema. */
     data class Key(
         val isActive: Boolean, val isPaused: Boolean, val restEndsAt: Long?, val name: String,
-        val exercise: String?, val index: Int?, val sets: Int?, val weight: Double?, val reps: String?
+        val exercise: String?, val index: Int?, val sets: Int?, val mark: Mark?, val target: String?
     )
 
     companion object {
@@ -128,8 +124,7 @@ class WorkoutNotification(private val context: Context) {
             val next = WorkoutOrder.next(state.exercises)
             return Key(
                 state.isActive, state.isPaused, state.restEndsAt.takeIf { state.isRestTimerRunning }, state.routineName,
-                next?.exercise?.exerciseName, next?.index, next?.exercise?.sets?.size, next?.set?.weightToLog,
-                next?.set?.let { it.reps?.toString() ?: it.targetReps }
+                next?.exercise?.exerciseName, next?.index, next?.exercise?.sets?.size, next?.mark, next?.set?.targetReps
             )
         }
     }

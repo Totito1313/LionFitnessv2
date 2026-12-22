@@ -571,7 +571,7 @@
     <string name="exercise_no_steps_message">This exercise has no written steps.</string>
     <string name="exercise_sessions">Every time you did it</string>
     <string name="exercise_one_rm_estimate">Estimated one-rep max</string>
-    <string name="exercise_progress_description">Estimated one-rep max: from %1$s to %2$s kg</string>
+    <string name="exercise_progress_description">%1$s: from %2$s to %3$s %4$s</string>
     <string name="create_exercise_save">Save exercise</string>
     <string name="create_exercise_needs_name">Give it a name</string>
     <string name="create_exercise_needs_muscle">Pick the main muscle</string>
@@ -720,4 +720,28 @@
     <string name="body_map_description">Muscles worked, most to least: %s</string>
     <string name="exercise_mainly_works">Mainly works</string>
     <string name="exercises_recent">Recent</string>
+    <string name="train_extra_weight_label">+ Kg</string>
+    <string name="train_time_label">Time</string>
+    <string name="train_minutes_label">Minutes</string>
+    <string name="train_distance_label">Km</string>
+    <string name="train_time_less">Less time</string>
+    <string name="train_time_more">More time</string>
+    <string name="train_distance_less">Less distance</string>
+    <string name="train_distance_more">More distance</string>
+    <string name="train_stopwatch_start">Start stopwatch</string>
+    <string name="train_stopwatch_stop">Stop the stopwatch</string>
+    <string name="history_most_reps">Most reps</string>
+    <string name="history_total_reps">Total reps</string>
+    <string name="history_most_extra">Most added</string>
+    <string name="history_longest">Longest</string>
+    <string name="history_total_time">In total</string>
+    <string name="history_farthest">Farthest</string>
+    <string name="history_best_pace">Best pace</string>
+    <string name="exercise_most_reps">Most reps in one set</string>
+    <string name="exercise_longest">Longest set</string>
+    <string name="exercise_day_distance">Distance that day</string>
+    <string name="plan_reps_of">Reps for set %d</string>
+    <string name="plan_time_of">Time for set %d</string>
+    <string name="plan_distance_of">Distance for set %d</string>
+    <string name="create_exercise_measure">Measured in</string>
 </resources>

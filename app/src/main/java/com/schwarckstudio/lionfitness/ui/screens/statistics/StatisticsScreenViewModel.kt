@@ -18,6 +18,9 @@ import java.time.LocalDate
 import javax.inject.Inject
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.mark
+import com.schwarckstudio.lionfitness.domain.model.bestFirst
 
 /** Cuánto se mira hacia atrás y en qué trozos se parte. */
 enum class StatsRange(val buckets: Int, val monthly: Boolean) {
@@ -42,7 +45,7 @@ enum class StatsMetric { Workouts, Volume, Time, Sets;
 
 data class StatsBucket(val start: LocalDate, val values: Map<StatsMetric, Double>)
 
-data class LiftRecord(val exercise: ExerciseReport, val weight: Double, val reps: Int, val date: Long)
+data class LiftRecord(val exercise: ExerciseReport, val mark: Mark, val date: Long)
 
 data class Stats(
     val buckets: List<StatsBucket>,
@@ -100,7 +103,7 @@ fun statsOf(reports: List<WorkoutReport>, range: StatsRange, today: LocalDate): 
         previous = StatsMetric.entries.associateWith { it.of(previous) }.takeIf { previous.isNotEmpty() },
         muscles = inRange.flatMap { it.muscles.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() }.toList().sortedByDescending { it.second },
         muscleWork = inRange.map { it.muscleWork to 1 }.totalWork(),
-        records = inRange.flatMap { report -> report.records.mapNotNull { exercise -> exercise.record?.let { LiftRecord(exercise, it.weight, it.reps, report.startTime) } } }
-            .groupBy { it.exercise.exerciseId }.map { (_, list) -> list.maxBy { it.weight } }.sortedByDescending { it.date }
+        records = inRange.flatMap { report -> report.records.mapNotNull { exercise -> exercise.record?.let { LiftRecord(exercise, it.mark, report.startTime) } } }
+            .groupBy { it.exercise.exerciseId }.map { (_, list) -> list.minWith(compareBy(bestFirst) { it.mark }) }.sortedByDescending { it.date }
     )
 }

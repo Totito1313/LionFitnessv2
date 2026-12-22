@@ -103,7 +103,7 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item { ReportStats(report) }
-            if (previous != null) item { ReportComparison(report, previous) }
+            if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous) }
             if (!report.session.note.isNullOrBlank()) item {
                 LionCard(Modifier.fillMaxWidth()) { Text(report.session.note, style = LionType.body, color = LionTheme.colors.TextPrimary) }
             }

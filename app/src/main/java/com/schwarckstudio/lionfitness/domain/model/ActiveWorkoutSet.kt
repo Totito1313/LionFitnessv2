@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.domain.model
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import kotlinx.serialization.Serializable
 import java.util.UUID
+import com.schwarckstudio.lionfitness.data.model.Measure
 
 /**
  * Represents a set being performed or completed in an active workout.
@@ -15,6 +16,8 @@ data class ActiveWorkoutSet(
     val type: SetType,
     val weight: Double?,
     val reps: Int?,
+    val seconds: Int? = null,
+    val meters: Double? = null,
     val rpe: Float? = null,
     val isCompleted: Boolean = false,
     val completedAt: Long? = null,
@@ -22,6 +25,8 @@ data class ActiveWorkoutSet(
     // Planning Data
     val targetWeight: Double? = null,
     val targetReps: String? = null, // "8" or "8-12"
+    val targetSeconds: Int? = null,
+    val targetMeters: Double? = null,
     /** Rest planned after this set; null uses the one in Settings. */
     val restSeconds: Int? = null,
     
@@ -30,7 +35,9 @@ data class ActiveWorkoutSet(
     
     // History
     val previousWeight: Double? = null,
-    val previousReps: Int? = null
+    val previousReps: Int? = null,
+    val previousSeconds: Int? = null,
+    val previousMeters: Double? = null
 ) {
     /** What to log when the set is completed: what the user typed or, failing that, the target or the last time. */
     val weightToLog: Double get() = weight ?: targetWeight ?: previousWeight ?: 0.0
@@ -38,4 +45,17 @@ data class ActiveWorkoutSet(
     /** For a "8-12" target this is the lower bound. */
     val repsToLog: Int
         get() = reps ?: targetReps?.substringBefore('-')?.trim()?.toIntOrNull() ?: previousReps ?: 0
+
+    val secondsToLog: Int get() = seconds ?: targetSeconds ?: previousSeconds ?: 0
+    val metersToLog: Double get() = meters ?: targetMeters ?: previousMeters ?: 0.0
+
+    /** Lo que se guarda al darla por hecha, según en qué se mida el ejercicio. */
+    fun toLog(measure: Measure): Mark = when (measure) {
+        Measure.WEIGHT, Measure.BODYWEIGHT -> Mark(weightToLog, repsToLog)
+        Measure.TIME -> Mark(weightToLog, seconds = secondsToLog)
+        Measure.DISTANCE -> Mark(seconds = secondsToLog.takeIf { it > 0 }, meters = metersToLog.takeIf { it > 0 })
+    }
+
+    /** Lo escrito hasta ahora, para cambiar una cifra sin tocar las demás. */
+    val input: SetInput get() = SetInput(weight, reps, seconds, meters, rpe)
 }

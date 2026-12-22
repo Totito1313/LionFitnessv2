@@ -51,6 +51,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.EQUIPMENT_OPTIONS
 import com.schwarckstudio.lionfitness.util.equipmentLabel
+import com.schwarckstudio.lionfitness.data.model.Measure
 
 /** Añadir al catálogo un ejercicio propio. Solo el nombre y el músculo son obligatorios. */
 @Composable
@@ -90,6 +91,8 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
             )
             Choice(stringResource(R.string.create_exercise_muscle), MuscleGroup.entries - MuscleGroup.OTHER, draft.muscle, { it.label }) { viewModel.edit { copy(muscle = it) } }
             Choice(stringResource(R.string.create_exercise_equipment), EQUIPMENT_OPTIONS, draft.equipment, ::equipmentLabel) { viewModel.edit { copy(equipment = it) } }
+            // Siempre hay una elegida: es lo que se preguntará al entrenar
+            Choice(stringResource(R.string.create_exercise_measure), Measure.entries, draft.measureToSave, { it.label }) { chosen -> viewModel.edit { copy(measure = chosen) } }
             Choice(stringResource(R.string.create_exercise_level), Difficulty.entries, draft.level, { it.label }) { viewModel.edit { copy(level = it) } }
             LionTextField(
                 draft.instructions, { viewModel.edit { copy(instructions = it.take(2000)) } }, label = stringResource(R.string.create_exercise_steps),

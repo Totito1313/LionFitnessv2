@@ -76,12 +76,12 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalcul
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestDock
 import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
-import com.schwarckstudio.lionfitness.ui.screens.training.components.planText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.schwarckstudio.lionfitness.util.planText
 
 /** Lo que está abierto encima del entrenamiento. */
 private sealed interface TrainingSheet {
@@ -274,13 +274,11 @@ private fun TrainingContent(
                             actions = ExerciseActions(
                                 onExpand = { open(exercise) },
                                 onSelectSet = { selectedSetId = it.id },
-                                onValuesChange = { index, weight, reps, rpe ->
-                                    onEvent(ActiveTrainingEvent.UpdateSetValues(id, index, weight, reps, rpe))
-                                },
+                                onValuesChange = { index, input -> onEvent(ActiveTrainingEvent.UpdateSetValues(id, index, input)) },
                                 onTypeChange = { index, type -> onEvent(ActiveTrainingEvent.UpdateSetType(id, index, type)) },
-                                onToggleSet = { index ->
+                                onToggleSet = { index, mark ->
                                     val set = exercise.sets[index]
-                                    onEvent(ActiveTrainingEvent.CompleteSet(id, index, set.weightToLog, set.repsToLog, set.rpe))
+                                    onEvent(ActiveTrainingEvent.CompleteSet(id, index, mark, set.rpe))
                                     selectedSetId = null
                                     // Si lo que sigue es otro ejercicio (se acabó este, o toca el otro de la superserie)
                                     // se pasa a él, tras dejar ver la marca verde
@@ -368,7 +366,7 @@ private fun List<ActiveWorkoutExercise>.withSetDone(exerciseId: String, setIndex
 private fun nextSetText(state: ActiveWorkoutState, current: ActiveWorkoutExercise?): String? {
     val (exercise, index) = current?.let { WorkoutOrder.after(state.exercises, it.exerciseId) } ?: return null
     val set = exercise.sets[index]
-    val plan = set.planText()
+    val plan = set.planText(exercise.measure)
     return when {
         exercise.exerciseId != current?.exerciseId || set.setNumber == 1 -> listOf(exercise.exerciseName, plan)
         else -> listOf(stringResource(R.string.train_set, set.setNumber), plan)
@@ -427,14 +425,14 @@ private fun TrainingSheets(
             EffortSheet(
                 current = set?.rpe,
                 onSelect = { rpe ->
-                    onEvent(ActiveTrainingEvent.UpdateSetValues(sheet.exerciseId, sheet.setIndex, set?.weight, set?.reps, rpe))
+                    set?.let { onEvent(ActiveTrainingEvent.UpdateSetValues(sheet.exerciseId, sheet.setIndex, it.input.copy(rpe = rpe))) }
                     onClose()
                 },
                 onDismiss = onClose
             )
         }
         is TrainingSheet.Plates -> platesSheet(sheet.weight, onClose)
-        is TrainingSheet.History -> HistorySheet(sheet.exercise.exerciseId, sheet.exercise.exerciseName, onClose)
+        is TrainingSheet.History -> HistorySheet(sheet.exercise.exerciseId, sheet.exercise.exerciseName, sheet.exercise.measure, onClose)
         is TrainingSheet.Note -> NoteSheet(
             exercise = sheet.exercise,
             onSave = { onEvent(ActiveTrainingEvent.UpdateExerciseNote(sheet.exercise.exerciseId, it)); onClose() },

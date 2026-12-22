@@ -592,7 +592,7 @@
     <string name="exercise_no_steps_message">Este ejercicio no tiene pasos escritos.</string>
     <string name="exercise_sessions">Cada vez que lo hiciste</string>
     <string name="exercise_one_rm_estimate">Repetición máxima estimada</string>
-    <string name="exercise_progress_description">Repetición máxima estimada: de %1$s a %2$s kg</string>
+    <string name="exercise_progress_description">%1$s: de %2$s a %3$s %4$s</string>
     <string name="create_exercise_save">Guardar ejercicio</string>
     <string name="create_exercise_needs_name">Ponle un nombre</string>
     <string name="create_exercise_needs_muscle">Elige el músculo principal</string>
@@ -738,4 +738,28 @@
     <string name="body_map_description">Músculos trabajados, de más a menos: %s</string>
     <string name="exercise_mainly_works">Trabaja sobre todo</string>
     <string name="exercises_recent">Recientes</string>
+    <string name="train_extra_weight_label">+ Kg</string>
+    <string name="train_time_label">Tiempo</string>
+    <string name="train_minutes_label">Minutos</string>
+    <string name="train_distance_label">Km</string>
+    <string name="train_time_less">Menos tiempo</string>
+    <string name="train_time_more">Más tiempo</string>
+    <string name="train_distance_less">Menos distancia</string>
+    <string name="train_distance_more">Más distancia</string>
+    <string name="train_stopwatch_start">Cronometrar</string>
+    <string name="train_stopwatch_stop">Parar el cronómetro</string>
+    <string name="history_most_reps">Más reps</string>
+    <string name="history_total_reps">Reps en total</string>
+    <string name="history_most_extra">Más lastre</string>
+    <string name="history_longest">Más tiempo</string>
+    <string name="history_total_time">En total</string>
+    <string name="history_farthest">Más lejos</string>
+    <string name="history_best_pace">Mejor ritmo</string>
+    <string name="exercise_most_reps">Más repeticiones en una serie</string>
+    <string name="exercise_longest">Serie más larga</string>
+    <string name="exercise_day_distance">Distancia de ese día</string>
+    <string name="plan_reps_of">Repeticiones de la serie %d</string>
+    <string name="plan_time_of">Tiempo de la serie %d</string>
+    <string name="plan_distance_of">Distancia de la serie %d</string>
+    <string name="create_exercise_measure">Se mide en</string>
 </resources>

@@ -35,14 +35,14 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-105 | Cambiar un ejercicio o dejarlo para el final | ✅ | Docs, V1 | Primero salen los del mismo músculo |
 | LF-106 | Superseries al entrenar | ✅ | Docs | El descanso llega al cerrar la ronda |
 | LF-107 | Superseries en las rutinas | ✅ | Docs | |
-| LF-108 | Series por tiempo, por distancia y con el peso del cuerpo | ⬜ | Docs, Repaso | |
+| LF-108 | Series por tiempo, por distancia y con el peso del cuerpo | ✅ | Docs, Repaso | Con cronómetro. `Measure` dice en qué se mide cada ejercicio |
 | LF-109 | Kilos o libras, y pulgadas en las medidas | ⬜ | Docs | Se guarda siempre en kg y cm |
 | LF-110 | Sugerir subir peso cuando la última vez sobró | ⬜ | Docs | |
 | LF-111 | Porcentaje de un máximo de entrenamiento (5/3/1) | ⬜ | Docs | |
 | LF-112 | EMOM, AMRAP y Tabata | ⬜ | Docs | |
 | LF-113 | Descanso flotante fuera de la app (PiP) | 🧊 | Docs | La notificación ya cubre el uso; decidir tras probarla |
 | LF-114 | Calculadora de discos | ✅ | App | |
-| LF-115 | Récords detectados al momento | 🟡 | Docs | Solo el peso máximo; faltan reps, tiempo y distancia |
+| LF-115 | Récords detectados al momento | ✅ | Docs | Peso, repeticiones, tiempo o distancia, según el ejercicio (`Records`) |
 
 ## 2xx · Rutinas, planes y navegación
 

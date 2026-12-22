@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.training
 
+import com.schwarckstudio.lionfitness.data.model.Measure
 import android.app.Application
 import android.content.Context
 import android.os.Looper
@@ -146,13 +147,61 @@ class LogSetTest {
         assertFalse(manager.state.value.exercises.single().sets.single().isCompleted)
     }
 
-    private fun startWorkout(targetWeight: Double?, targetReps: String?) {
+    @Test
+    fun aHoldIsTypedWithoutColons() {
+        startWorkout(measure = Measure.TIME)
+
+        compose.onAllNodes(hasSetTextAction())[0].type("130")
+        checkbox().performClick()
+
+        val saved = finishAndReadSets().single()
+        assertEquals(90, saved.timeDuration)
+        assertEquals(0, saved.reps)
+    }
+
+    @Test
+    fun aRunIsTypedInKilometresAndMinutes() {
+        startWorkout(measure = Measure.DISTANCE)
+
+        compose.onAllNodes(hasSetTextAction())[0].type("5,2")
+        compose.onAllNodes(hasSetTextAction())[1].type("28")
+        checkbox().performClick()
+
+        val saved = finishAndReadSets().single()
+        assertEquals(5200.0, saved.distance!!, 0.001)
+        assertEquals(1680, saved.timeDuration)
+    }
+
+    @Test
+    fun pullUpsAskForRepsFirst() {
+        startWorkout(measure = Measure.BODYWEIGHT)
+
+        compose.onAllNodes(hasSetTextAction())[0].type("12")
+        checkbox().performClick()
+
+        val saved = finishAndReadSets().single()
+        assertEquals(12, saved.reps)
+        assertEquals(0.0, saved.weight, 0.0)
+    }
+
+    @Test
+    fun anEmptyHoldIsNotSaved() {
+        startWorkout(measure = Measure.TIME)
+
+        checkbox().performClick()
+        compose.waitForIdle()
+
+        assertFalse(manager.state.value.exercises.single().sets.single().isCompleted)
+    }
+
+    private fun startWorkout(targetWeight: Double? = null, targetReps: String? = null, measure: Measure = Measure.WEIGHT) {
         manager.startWorkout(
             "Pecho",
             listOf(
                 ActiveWorkoutExercise(
                     exerciseId = benchPress.id,
                     exerciseName = benchPress.name,
+                    measure = measure,
                     sets = listOf(
                         ActiveWorkoutSet(
                             exerciseId = benchPress.id,

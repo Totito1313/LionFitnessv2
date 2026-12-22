@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
+import com.schwarckstudio.lionfitness.data.mapper.ExportMapper
+import com.schwarckstudio.lionfitness.data.model.Measure
 import android.app.Application
 import android.content.Context
 import android.os.Looper
@@ -87,6 +89,32 @@ class EditPlansTest {
         assertEquals(6, first.repsMin)
         assertEquals(8, first.repsMax)
         assertEquals(8.5f, first.targetRpe!!, 0f)
+    }
+
+    @Test
+    fun timeAndDistanceAreKeptWithTheRoutineAndWhenItIsShared() {
+        runBlocking { db.exerciseDao().upsertExercise(exercise("run", "cardiovascular system").copy(bodyPart = "cardio", equipment = "treadmill")) }
+        val editor = CreateRoutineViewModel(routines, exercises)
+        editor.open(Screen.CreateRoutine())
+        editor.addExercises(runBlocking { listOf(exercises.getExerciseById("run").first()!!) })
+        editor.onNameChange("Cardio")
+        val item = editor.state.value.exercises.single()
+        assertEquals(Measure.DISTANCE, item.measure)
+        editor.updateSet(item.id, 0, item.sets.single().copy(distance = 5000.0, durationSeconds = 1800))
+        assertEquals("half an hour running takes half an hour", 30, editor.state.value.minutes)
+        save { editor.save(it) }
+
+        val id = runBlocking { ids().single() }
+        val set = runBlocking { db.routineDao().getRoutineSets(id).first() }.single()
+        assertEquals(5000.0, set.distance!!, 0.0)
+        assertEquals(1800, set.timeDuration)
+
+        val shared = runBlocking {
+            ExportMapper.mapToExportDto(db.routineDao().getRoutineById(id).first()!!, db.routineDao().getRoutineExercisesDetails(id).first(), listOf(set))
+        }.exercises.single()
+        assertEquals(Measure.DISTANCE, shared.measure)
+        assertEquals(5000.0, shared.setsDetails.single().distance!!, 0.0)
+        assertEquals(1800, shared.setsDetails.single().timeDuration)
     }
 
     @Test

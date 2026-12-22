@@ -78,6 +78,18 @@ CARDIO = {
     "Bicycling_Stationary", "Elliptical_Trainer", "Rowing_Stationary", "Stairmaster", "Fan_Bike",
 }
 
+# Qué se apunta en cada serie, si no son kilos y repeticiones. Los nombres son los de Measure en la app
+TIMED = {"Plank", "Side_Bridge", "Battling_Ropes", "High_Knees", "Jumping_Jacks", "Rope_Jumping", "Stairmaster"}
+NO_LOAD = {"body weight", "weighted", "band", "suspension", "stability ball", "wheel roller"}
+
+
+def measure(key, equipment):
+    if key in TIMED:
+        return "TIME"
+    if key in CARDIO and key != "Burpees":
+        return "DISTANCE"
+    return "BODYWEIGHT" if equipment in NO_LOAD else "WEIGHT"
+
 
 def main():
     if len(sys.argv) > 1:
@@ -111,6 +123,7 @@ def main():
             "secondary": [MUSCLES[m][1] for m in sorted(set(helpers), key=BY_IMPORTANCE.index)],
             "difficulty": LEVEL_OF.get(key, it["level"]),
             "category": "cardio" if key in CARDIO else "strength",
+            "measure": measure(key, equipment),
             "stepsEs": [step.strip() for step in steps.split(" / ")],
             "stepsEn": [step.strip() for step in it["instructions"] if step.strip()],
         })

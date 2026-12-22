@@ -29,6 +29,7 @@ object ExportMapper {
                     sets = detail.sets,
                     reps = detail.reps,
                     supersetGroupId = detail.supersetGroupId,
+                    measure = detail.exercise.howMeasured,
                     setsDetails = setsDetails
                         .filter { it.exerciseId == detail.exercise.id }
                         .sortedBy { it.setNumber }
@@ -41,7 +42,9 @@ object ExportMapper {
                                 repsMax = setEntity.repsMax,
                                 targetWeight = setEntity.targetWeight,
                                 restTimeSeconds = setEntity.restTimeSeconds,
-                                targetRpe = setEntity.targetRpe
+                                targetRpe = setEntity.targetRpe,
+                                timeDuration = setEntity.timeDuration,
+                                distance = setEntity.distance
                             )
                         }
                 )

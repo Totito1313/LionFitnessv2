@@ -43,7 +43,6 @@ import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistoryStats
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseImage
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCard
-import com.schwarckstudio.lionfitness.ui.components.exercises.oneRepMax
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
@@ -73,6 +72,9 @@ import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import androidx.annotation.StringRes
 import androidx.compose.ui.text.TextStyle
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.ui.components.exercises.figure
+import com.schwarckstudio.lionfitness.util.clockText
 
 /** Un ejercicio: cómo se hace y cómo le ha ido a la persona con él. */
 @Composable
@@ -92,7 +94,7 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
         item(key = "tabs") {
             LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = 4.dp))
         }
-        if (tab == 0) technique(exercise) else log(state.sessions) { navigator.navigate(Screen.WorkoutDetail(it)) }
+        if (tab == 0) technique(exercise) else log(state.sessions, exercise.measure) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
 }
 
@@ -150,7 +152,7 @@ private fun LazyListScope.technique(exercise: Exercise) {
     }
 }
 
-private fun LazyListScope.log(sessions: List<ExerciseSession>?, onOpenWorkout: (String) -> Unit) {
+private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure, onOpenWorkout: (String) -> Unit) {
     if (sessions == null) return
     if (sessions.isEmpty()) {
         item(key = "empty") {
@@ -160,37 +162,50 @@ private fun LazyListScope.log(sessions: List<ExerciseSession>?, onOpenWorkout: (
         }
         return
     }
-    item(key = "stats") { ExerciseHistoryStats(sessions, LionTheme.colors.CardBackground) }
-    val lifts = sessions.filter { it.oneRepMax > 0 }.sortedBy { it.date }
-    if (lifts.size > 1) item(key = "progress") { ProgressCard(lifts) }
+    item(key = "stats") { ExerciseHistoryStats(sessions, measure, LionTheme.colors.CardBackground) }
+    val measured = sessions.filter { it.figure(measure) > 0 }.sortedBy { it.date }
+    if (measured.size > 1) item(key = "progress") { ProgressCard(measured, measure) }
     item(key = "sessions_title") { SectionTitle(stringResource(R.string.exercise_sessions), Modifier.padding(top = 6.dp)) }
     items(sessions, key = { it.id }) { ExerciseSessionCard(it, color = LionTheme.colors.CardBackground) { onOpenWorkout(it.id) } }
 }
 
-/** Cómo cambia la repetición máxima estimada: junta peso y repeticiones en una sola cifra. */
+/**
+ * Cómo cambia un ejercicio: con kilos, la repetición máxima estimada, que junta peso y repeticiones en una
+ * sola cifra. Sin ellos, las repeticiones, el tiempo o la distancia.
+ */
 @Composable
-private fun ProgressCard(sessions: List<ExerciseSession>) {
+private fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure) {
     var selected by remember(sessions) { mutableStateOf<Int?>(null) }
     val locale = appLocale
     val shown = sessions[selected ?: sessions.lastIndex]
+    val title = stringResource(
+        when (measure) {
+            Measure.WEIGHT -> R.string.exercise_one_rm_estimate
+            Measure.BODYWEIGHT -> R.string.exercise_most_reps
+            Measure.TIME -> R.string.exercise_longest
+            Measure.DISTANCE -> R.string.exercise_day_distance
+        }
+    )
+    val unit = when (measure) { Measure.WEIGHT -> "kg"; Measure.BODYWEIGHT -> "reps"; Measure.TIME -> ""; Measure.DISTANCE -> "km" }
+    val text = { value: Double, decimals: Int -> if (measure == Measure.TIME) clockText(value.toLong()) else value.toLocalText(locale, decimals, grouping = true) }
     LionCard(Modifier.fillMaxWidth()) {
         Text(
-            if (selected == null) stringResource(R.string.exercise_one_rm_estimate) else dayText(shown.date, locale),
+            if (selected == null) title else dayText(shown.date, locale),
             style = LionType.secondary, color = LionTheme.colors.TextSecondary
         )
-        Text(figureWithUnit(shown.oneRepMax.localText(1), "kg"), style = LionType.display(34.sp, 42.sp), color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(text(shown.figure(measure), if (measure == Measure.DISTANCE) 2 else 1), unit), style = LionType.display(34.sp, 42.sp), color = LionTheme.colors.TextPrimary)
         Spacer(Modifier.height(8.dp))
         LionLineChart(
-            values = sessions.map { it.oneRepMax },
+            values = sessions.map { it.figure(measure) },
             days = sessions.map { it.date.toLocalDate().toEpochDay() },
             startLabel = dayText(sessions.first().date, locale),
             endLabel = dayText(sessions.last().date, locale),
             selected = selected,
             onSelect = { selected = it },
             description = stringResource(
-                R.string.exercise_progress_description, sessions.first().oneRepMax.localText(0), sessions.last().oneRepMax.localText(0)
+                R.string.exercise_progress_description, title, text(sessions.first().figure(measure), 1), text(sessions.last().figure(measure), 1), unit
             ),
-            format = { it.toLocalText(locale, 0) }
+            format = { text(it, if (measure == Measure.DISTANCE) 1 else 0) }
         )
     }
 }

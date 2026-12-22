@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.SetInput
 
 @HiltViewModel
 class ActiveTrainingViewModel @Inject constructor(
@@ -104,24 +106,8 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.UpdateSetType -> activeWorkoutManager.updateSetType(event.exerciseId, event.setIndex, event.type)
             is ActiveTrainingEvent.CancelRestTimer -> activeWorkoutManager.cancelRestTimer()
             is ActiveTrainingEvent.AddRestTime -> activeWorkoutManager.addRestTime(event.seconds)
-            is ActiveTrainingEvent.UpdateSetValues -> {
-                activeWorkoutManager.updateSetValues(
-                    exerciseId = event.exerciseId,
-                    setIndex = event.setIndex,
-                    weight = event.weight,
-                    reps = event.reps,
-                    rpe = event.rpe
-                )
-            }
-            is ActiveTrainingEvent.CompleteSet -> {
-                activeWorkoutManager.completeSet(
-                    exerciseId = event.exerciseId,
-                    setIndex = event.setIndex,
-                    weight = event.weight,
-                    reps = event.reps,
-                    rpe = event.rpe
-                )
-            }
+            is ActiveTrainingEvent.UpdateSetValues -> activeWorkoutManager.updateSetValues(event.exerciseId, event.setIndex, event.input)
+            is ActiveTrainingEvent.CompleteSet -> activeWorkoutManager.completeSet(event.exerciseId, event.setIndex, event.mark, event.rpe)
             is ActiveTrainingEvent.AddNewExercise -> activeWorkoutManager.addExercise(event.exerciseId)
             is ActiveTrainingEvent.RemoveExercise -> activeWorkoutManager.removeExercise(event.exerciseId)
             is ActiveTrainingEvent.ReplaceExercise -> activeWorkoutManager.replaceExercise(event.exerciseId, event.newExerciseId)
@@ -163,21 +149,9 @@ sealed class ActiveTrainingEvent {
     data object CancelRestTimer : ActiveTrainingEvent()
     data class AddRestTime(val seconds: Int) : ActiveTrainingEvent()
     data class UpdateSetType(val exerciseId: String, val setIndex: Int, val type: SetType) : ActiveTrainingEvent()
-    data class UpdateSetValues(
-        val exerciseId: String,
-        val setIndex: Int,
-        val weight: Double?,
-        val reps: Int?,
-        val rpe: Float?
-    ) : ActiveTrainingEvent()
+    data class UpdateSetValues(val exerciseId: String, val setIndex: Int, val input: SetInput) : ActiveTrainingEvent()
     /** Toggles the set between completed and pending. */
-    data class CompleteSet(
-        val exerciseId: String, 
-        val setIndex: Int, 
-        val weight: Double, 
-        val reps: Int, 
-        val rpe: Float?
-    ) : ActiveTrainingEvent()
+    data class CompleteSet(val exerciseId: String, val setIndex: Int, val mark: Mark, val rpe: Float?) : ActiveTrainingEvent()
     
     data class AddNewExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class RemoveExercise(val exerciseId: String) : ActiveTrainingEvent()

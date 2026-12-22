@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.data
 
+import com.schwarckstudio.lionfitness.data.mapper.howMeasured
+import com.schwarckstudio.lionfitness.data.model.Measure
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.BundledCatalog
@@ -43,6 +45,11 @@ class BundledCatalogTest {
             assertTrue("${it.id}: ${it.equipment}", equipmentLabel(it.equipment) != it.equipment.replaceFirstChar { c -> c.uppercase() } || it.equipment == "kettlebell")
             assertNotNull(it.id, levelLabel(it.difficulty))
         }
+        val measures = all.associate { it.id to it.howMeasured }
+        assertEquals(Measure.WEIGHT, measures["lf_barbell_squat"])
+        assertEquals(Measure.BODYWEIGHT, measures["lf_pullups"])
+        assertEquals(Measure.TIME, measures["lf_plank"])
+        assertEquals(Measure.DISTANCE, measures["lf_running_outdoor"])
         assertEquals("nombres repetidos", all.size, all.map { it.name.lowercase() }.toSet().size)
     }
 
