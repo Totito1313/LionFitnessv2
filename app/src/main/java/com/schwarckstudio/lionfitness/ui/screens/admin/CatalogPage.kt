@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.ui.components.ConfettiEffect
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionBarChart
@@ -37,6 +37,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
@@ -75,7 +76,7 @@ internal fun LabPage() {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             listOf<Pair<String, LionHaptics.() -> Unit>>(
                 "tick" to { tick() }, "tap" to { tap() }, "step" to { step() }, "roll" to { roll() }, "toggle on" to { toggle(true) },
-                "toggle off" to { toggle(false) }, "threshold" to { threshold() }, "confirm" to { confirm() }, "reject" to { reject() }
+                "toggle off" to { toggle(false) }, "threshold" to { threshold() }, "confirm" to { confirm() }, "reject" to { reject() }, "fill" to { fill(0.6f) }, "delete" to { delete() }
             ).forEach { (name, play) -> LionButton(name, { haptics.play() }, style = LionButtonStyle.Secondary, size = LionButtonSize.Medium, haptic = null) }
         }
     }
@@ -94,9 +95,9 @@ internal fun LabPage() {
         LaunchedEffect(loading) { if (loading) { delay(1_500); loading = false } }
         LionButton(AdminTexts.again, { loading = true }, Modifier.fillMaxWidth(), loading = loading)
     }
-    var party by remember { mutableIntStateOf(0) }
+    var party by rememberSaveable { mutableIntStateOf(0) }
     Block(AdminTexts.confetti) {
-        Box(Modifier.fillMaxWidth().height(220.dp).clip(LionShapes.Cell)) { if (party > 0) key(party) { ConfettiEffect() } }
+        Box(Modifier.fillMaxWidth().height(220.dp).clip(LionShapes.Cell)) { if (party > 0) key(party) { LionConfetti(Modifier.fillMaxSize()) } }
         LionButton(AdminTexts.confetti, { party++ }, Modifier.fillMaxWidth(), LionButtonStyle.Secondary, icon = UiIcons.Sparkle)
     }
 }

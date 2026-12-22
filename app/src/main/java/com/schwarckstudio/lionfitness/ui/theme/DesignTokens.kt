@@ -37,6 +37,8 @@ data class DesignTokens(
     val sheet: SheetTokens = SheetTokens(),
     val menu: MenuTokens = MenuTokens(),
     val slide: SlideTokens = SlideTokens(),
+    val hold: HoldTokens = HoldTokens(),
+    val confetti: ConfettiTokens = ConfettiTokens(),
     val header: HeaderTokens = HeaderTokens(),
     val swap: SwapTokens = SwapTokens(),
     val motion: MotionTokens = MotionTokens(),
@@ -346,6 +348,27 @@ data class SlideTokens(
     /** Desde qué parte del recorrido, soltar confirma. */
     val threshold: Float = 0.85f,
     val shimmer: Boolean = true
+)
+
+/** Mantener pulsado para lo que no se deshace: cuánto hay que esperar y cuánto tarda en vaciarse al soltar, en milisegundos. */
+@Immutable
+@Serializable
+data class HoldTokens(
+    val millis: Int = 1100,
+    val back: Int = 260,
+    val shrink: Float = 0.97f,
+    /** Cuánto llega a inclinarse el ícono, en grados. */
+    val shake: Float = 14f
+)
+
+@Immutable
+@Serializable
+data class ConfettiTokens(
+    val pieces: Int = 140,
+    val size: Float = 10f,
+    val seconds: Float = 4.6f,
+    /** 1 es el ritmo normal; menos, más lento. */
+    val speed: Float = 1f
 )
 
 /** El encabezado con la cifra grande que se encoge hasta caber en la barra. */

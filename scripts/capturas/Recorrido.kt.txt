@@ -117,6 +117,9 @@ abstract class Tour(private val dark: Boolean) {
         repeat(12) { compose.onAllNodes(isRoot())[0].performTouchInput { moveBy(Offset(step, 0f), 16) }; compose.mainClock.advanceTimeByFrame() }
         if (release) drop() else pause = 1
     }
+    /** Pone el dedo sobre el texto, a [at] de su ancho, y lo deja ahí hasta [lift]. */
+    fun press(text: String, at: Float = 0.5f) { compose.onAllNodes(hasContentDescription(text).or(hasText(text)))[0].performTouchInput { down(Offset(width * at, height / 2f)) } }
+    fun lift(text: String) { compose.onAllNodes(hasContentDescription(text).or(hasText(text)))[0].performTouchInput { up() } }
     fun drop() { compose.onAllNodes(isRoot())[0].performTouchInput { up() } }
     fun type(hint: String, text: String) {
         val nodes = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())

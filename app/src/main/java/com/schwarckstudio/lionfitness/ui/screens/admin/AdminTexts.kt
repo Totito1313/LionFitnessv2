@@ -48,6 +48,7 @@ internal object AdminTexts {
     val search get() = inLanguage("Buscar", "Search")
     val again get() = inLanguage("Otra vez", "Again")
     val slide get() = inLanguage("Desliza para terminar", "Slide to finish")
+    val hold get() = inLanguage("Mantén pulsado para borrar", "Hold to delete")
 
     val haptics get() = inLanguage("Vibraciones", "Haptics")
     val figures get() = inLanguage("Cifras que giran", "Rolling figures")

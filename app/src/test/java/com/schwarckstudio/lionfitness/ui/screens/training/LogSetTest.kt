@@ -222,7 +222,7 @@ class LogSetTest {
         val slide = compose.onNodeWithContentDescription(context.getString(R.string.train_slide_finish))
         slide.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.train_saved)))
         slide.assertIsNotEnabled()
-        compose.onNodeWithContentDescription(context.getString(R.string.train_slide_discard)).assertIsNotEnabled()
+        compose.onNodeWithContentDescription(context.getString(R.string.train_hold_discard)).assertIsNotEnabled()
         assertEquals("the sheet is still telling it was saved", emptyList<String>(), opened)
 
         compose.mainClock.autoAdvance = true

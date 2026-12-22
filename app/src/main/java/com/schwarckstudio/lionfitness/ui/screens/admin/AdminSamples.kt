@@ -49,6 +49,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.ui.components.kit.LionHoldToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
@@ -213,7 +214,10 @@ internal fun SlideSample() {
         delay(1_200)
         state = if (state == SlideState.Working) SlideState.Done else SlideState.Idle
     }
-    LionSlideToConfirm(AdminTexts.slide, { state = SlideState.Working }, state = state)
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        LionSlideToConfirm(AdminTexts.slide, { state = SlideState.Working }, state = state)
+        LionHoldToConfirm(AdminTexts.hold, {})
+    }
 }
 
 /** Los tres bordes, cada uno con una fila que se puede arrastrar. */

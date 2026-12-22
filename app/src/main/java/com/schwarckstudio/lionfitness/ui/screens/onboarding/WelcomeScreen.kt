@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.components.ConfettiEffect
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -76,7 +76,7 @@ fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: Profile
                 Modifier.widthIn(max = 320.dp), style = LionType.body, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
             )
         }
-        ConfettiEffect(Modifier.fillMaxSize())
+        LionConfetti(Modifier.fillMaxSize())
         LionButton(
             stringResource(R.string.welcome_continue), onContinue,
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(LionSpace.x20).fillMaxWidth()

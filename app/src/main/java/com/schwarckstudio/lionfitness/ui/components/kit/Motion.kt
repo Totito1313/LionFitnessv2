@@ -1,6 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
 import android.os.Build
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -69,6 +72,43 @@ class LionHaptics internal constructor(private val view: View, private val enabl
 
     /** Algo no se pudo: falta un dato. */
     fun reject() = play(HapticFeedbackConstants.REJECT)
+
+    /** Mantener pulsado: va subiendo con [strength], de 0 a 1. */
+    fun fill(strength: Float) {
+        if (enabled && !effect(VibrationEffect.Composition.PRIMITIVE_TICK to (0.2f + 0.8f * strength).coerceIn(0f, 1f))) step()
+    }
+
+    /** Algo se borró: un golpe sordo que se apaga. No se confunde con [confirm]. */
+    fun delete() {
+        if (!enabled) return
+        val done = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && effect(
+            VibrationEffect.Composition.PRIMITIVE_THUD to 1f, VibrationEffect.Composition.PRIMITIVE_QUICK_FALL to 0.9f, VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.6f
+        )
+        if (done) return
+        val vibrator = vibrator ?: return reject()
+        vibrate(
+            if (vibrator.hasAmplitudeControl()) VibrationEffect.createWaveform(longArrayOf(0, 45, 55, 70, 40, 30), intArrayOf(0, 255, 0, 170, 0, 80), -1)
+            else VibrationEffect.createWaveform(longArrayOf(0, 60, 60, 90), -1)
+        )
+    }
+
+    private val vibrator by lazy { view.context.getSystemService(Vibrator::class.java)?.takeIf { it.hasVibrator() } }
+
+    /** Los golpes de [steps] seguidos, cada uno con su fuerza. `false` si el teléfono no sabe hacerlos. */
+    private fun effect(vararg steps: Pair<Int, Float>): Boolean {
+        val vibrator = vibrator ?: return false
+        if (!vibrator.areAllPrimitivesSupported(*steps.map { it.first }.toIntArray())) return false
+        val composition = VibrationEffect.startComposition()
+        steps.forEachIndexed { index, (primitive, strength) -> composition.addPrimitive(primitive, strength, if (index == 0) 0 else 40) }
+        vibrate(composition.compose())
+        return true
+    }
+
+    /** Como respuesta al dedo: con las vibraciones táctiles del teléfono apagadas, no suena. */
+    private fun vibrate(effect: VibrationEffect) {
+        if (Build.VERSION.SDK_INT >= 33) vibrator?.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+        else vibrator?.vibrate(effect)
+    }
 
     private fun play(constant: Int, since34: Int = constant) {
         if (enabled) view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 34) since34 else constant)

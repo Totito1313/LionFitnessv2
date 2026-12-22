@@ -44,7 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.previousOf
-import com.schwarckstudio.lionfitness.ui.components.ConfettiEffect
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
@@ -100,7 +100,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
             items(report.exercises, key = { it.exerciseId }) { ReportExerciseCard(it, Modifier.padding(horizontal = LionSpace.x16)) }
             item { MuscleFocusCard(report.muscles.entries.associate { it.key.label to it.value.toFloat() }, Modifier.padding(horizontal = LionSpace.x16), work = report.muscleWork) }
         }
-        ConfettiEffect(Modifier.fillMaxSize())
+        LionConfetti(Modifier.fillMaxSize())
         BottomAction(Modifier.align(Alignment.BottomCenter)) {
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                 LionIconButton(

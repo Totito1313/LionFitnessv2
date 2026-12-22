@@ -88,13 +88,14 @@ internal enum class AdminPage(
         listOf(KnobGroups.press, KnobGroups.timing, KnobGroups.entering)
     ),
     Confirm(
-        AdminSection.Bars, { UiIcons.Check }, "Deslizar para confirmar", "Slide to confirm",
-        "El riel que termina un entrenamiento", "The rail that finishes a workout",
-        listOf(KnobGroups.slide)
+        AdminSection.Bars, { UiIcons.Check }, "Deslizar y mantener pulsado", "Slide and hold",
+        "El riel que termina un entrenamiento y el botón que lo descarta", "The rail that finishes a workout and the button that discards it",
+        listOf(KnobGroups.slide, KnobGroups.hold)
     ),
     Lab(
         AdminSection.Testing, { UiIcons.Flame }, "Laboratorio", "Lab",
-        "Vibraciones, confeti y cifras: no cambian nada", "Haptics, confetti and figures: they change nothing"
+        "Vibraciones, cifras y confeti, para probarlos", "Haptics, figures and confetti, to try them",
+        listOf(KnobGroups.confetti)
     ),
     Catalog(
         AdminSection.Testing, { UiIcons.Search }, "Catálogo", "Catalogue",

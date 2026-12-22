@@ -402,6 +402,20 @@ internal object KnobGroups {
         switch("Brillo en el texto", "Shimmer on the text", read = { shimmer }, write = { copy(shimmer = it) })
     }
 
+    val hold = group("Mantener pulsado", "Press and hold", Part({ it.hold }, { t, v -> t.copy(hold = v) })) {
+        millis("Cuánto hay que mantenerlo", "How long to hold", 400f..2500f, 50f, { millis }, { copy(millis = it) })
+        millis("Vaciarse al soltar", "Emptying on release", 0f..800f, read = { back }, write = { copy(back = it) })
+        percent("Cuánto se encoge", "How much it shrinks", 0.9f..1f, 0.01f, { shrink }, { copy(shrink = it) })
+        number("Temblor del ícono", "Icon shake", 0f..40f, 1f, KnobUnit.Plain, { shake }, { copy(shake = it) })
+    }
+
+    val confetti = group("Confeti", "Confetti", Part({ it.confetti }, { t, v -> t.copy(confetti = v) })) {
+        number("Papeles", "Pieces", 20f..300f, 10f, KnobUnit.Plain, { pieces.toFloat() }, { copy(pieces = it.roundToInt()) })
+        dp("Tamaño", "Size", 4f..20f, read = { size }, write = { copy(size = it) })
+        number("Segundos", "Seconds", 2f..8f, 0.2f, KnobUnit.Plain, { seconds }, { copy(seconds = it) })
+        percent("Velocidad", "Speed", 0.4f..2f, 0.05f, { speed }, { copy(speed = it) })
+    }
+
     val press = group("Al tocar", "On touch", Motion) {
         percent("Encogido al presionar", "Shrink on press", 0.8f..1f, read = { pressScale }, write = { copy(pressScale = it) })
         percent("Lo mismo en filas enteras", "The same in full rows", 0.9f..1f, read = { pressWide }, write = { copy(pressWide = it) })

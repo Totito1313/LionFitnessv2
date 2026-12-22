@@ -825,7 +825,7 @@
     <string name="settings_frost_note">Hojas, menús, tarjetas y botones dejan ver lo que tienen detrás</string>
     <string name="train_slide_finish">Desliza para terminar y guardar</string>
     <string name="train_saved">Entrenamiento guardado</string>
-    <string name="train_slide_discard">Desliza para descartar</string>
+    <string name="train_hold_discard">Mantén pulsado para descartar</string>
     <string name="stats_nothing_before">Aún no hay con qué comparar</string>
     <plurals name="plans_days">
         <item quantity="one">%d día</item>

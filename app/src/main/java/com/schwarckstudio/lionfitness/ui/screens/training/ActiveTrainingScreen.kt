@@ -60,6 +60,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionHoldToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlideToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
@@ -500,11 +501,7 @@ private fun FinishSheet(state: ActiveWorkoutState, onFinish: () -> Unit, onDisca
             )
             // Sin series no hay nada que perder; con ellas, no basta un toque
             if (nothingDone) LionButton(stringResource(R.string.train_discard), onDiscard, Modifier.fillMaxWidth(), style = LionButtonStyle.Danger)
-            else LionSlideToConfirm(
-                stringResource(R.string.train_slide_discard), onDiscard,
-                color = LionTheme.colors.DangerFill, onColor = LionTheme.colors.OnDanger, icon = UiIcons.Trash,
-                enabled = idle
-            )
+            else LionHoldToConfirm(stringResource(R.string.train_hold_discard), onDiscard, enabled = idle)
         }
     }
 }

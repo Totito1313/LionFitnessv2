@@ -226,3 +226,13 @@
 "YJ_esquina_abierta" to { settle(12) },
 "YK_desplegable_96" to { go(Screen.Admin("Sheets")); settle(16); tap("Abrir un menú", wait = 0); frame(96) },
 "YL_desplegable" to { settle(12) },
+//--
+"ZA_descartar" to { go(Screen.ActiveWorkout("r1")); settle(20); tap("Completar serie"); tap("Terminar"); settle(12) },
+"ZB_descartar_200" to { press("Mantén pulsado para descartar", 0.7f); frame(200) },
+"ZC_descartar_550" to { frame(350) },
+"ZD_descartar_900" to { frame(350) },
+"ZE_descartar_soltado" to { lift("Mantén pulsado para descartar"); frame(120) },
+"ZF_confeti_300" to { go(Screen.WorkoutSummary("s1")); frame(300) },
+"ZG_confeti_700" to { frame(400) },
+"ZH_confeti_1500" to { frame(800) },
+"ZI_confeti_2700" to { frame(1200) },
