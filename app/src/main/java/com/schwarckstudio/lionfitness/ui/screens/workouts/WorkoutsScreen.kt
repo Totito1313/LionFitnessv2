@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -180,7 +179,7 @@ fun WorkoutRow(workout: WorkoutReport, onClick: () -> Unit, onRepeat: (() -> Uni
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(date.text("EEE", appLocale).trimEnd('.'), style = LionType.caption, color = LionTheme.colors.TextSecondary)
-                Text(date.dayOfMonth.toString(), style = LionType.display(22.sp, 26.sp), color = LionTheme.colors.TextPrimary)
+                Text(date.dayOfMonth.toString(), style = LionType.stat, color = LionTheme.colors.TextPrimary)
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

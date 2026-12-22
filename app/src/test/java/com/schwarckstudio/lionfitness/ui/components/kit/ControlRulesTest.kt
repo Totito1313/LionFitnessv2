@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.components.kit
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import com.schwarckstudio.lionfitness.ui.theme.DarkLionColors
+import com.schwarckstudio.lionfitness.ui.theme.SlideTokens
 import com.schwarckstudio.lionfitness.ui.theme.LightLionColors
 import com.schwarckstudio.lionfitness.ui.theme.contrastRatio
 import org.junit.Assert.assertEquals
@@ -90,8 +91,8 @@ class ControlRulesTest {
     @Test
     fun `a slide confirms at the end or when it is thrown past the middle`() {
         assertTrue(slideConfirms(1f, 0f))
-        assertTrue(slideConfirms(ConfirmThreshold, 0f))
-        assertFalse(slideConfirms(ConfirmThreshold - 0.01f, 0f))
+        assertTrue(slideConfirms(SlideTokens().threshold, 0f))
+        assertFalse(slideConfirms(SlideTokens().threshold - 0.01f, 0f))
         assertTrue(slideConfirms(0.6f, 4000f))
         assertFalse(slideConfirms(0.3f, 9000f))
         assertFalse(slideConfirms(0.6f, -4000f))

@@ -41,11 +41,11 @@ fun LionSwitch(checked: Boolean, source: InteractionSource, modifier: Modifier =
     val colors = LionTheme.colors
     val pressed by source.collectIsPressedAsState()
     val stretch = if (pressed && enabled) Stretch else 0.dp
-    val width by animateDpAsState(ThumbWidth + stretch, spring(0.7f, 400f), label = "thumbWidth")
+    val width by animateDpAsState(ThumbWidth + stretch, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "thumbWidth")
     // Encendido se estira hacia adentro: el borde derecho no se mueve
-    val x by animateDpAsState(if (checked) TrackWidth - Inset * 2 - ThumbWidth - stretch else 0.dp, spring(0.7f, 400f), label = "thumb")
-    val track by animateColorAsState(if (checked) colors.Primary else colors.Neutral, tween(200), label = "track")
-    val thumb by animateColorAsState(if (checked) colors.OnPrimary else colors.Thumb, tween(200), label = "thumbColor")
+    val x by animateDpAsState(if (checked) TrackWidth - Inset * 2 - ThumbWidth - stretch else 0.dp, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "thumb")
+    val track by animateColorAsState(if (checked) colors.Primary else colors.Neutral, tween(LionTheme.tokens.motion.short), label = "track")
+    val thumb by animateColorAsState(if (checked) colors.OnPrimary else colors.Thumb, tween(LionTheme.tokens.motion.short), label = "thumbColor")
     Box(
         modifier.alpha(if (enabled) 1f else 0.5f).size(TrackWidth, TrackHeight).clip(LionShapes.Pill).background(track)
             .focusRing(source, LionShapes.Pill).padding(Inset),

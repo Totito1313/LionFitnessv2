@@ -47,9 +47,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionGradient
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
-private val TabHeight = 36.dp
-private val TabSpring = spring<Dp>(dampingRatio = 0.8f, stiffness = 400f)
-private val TabColorSpring = spring<Color>(dampingRatio = 0.8f, stiffness = 400f)
 private const val TabMinSize = 10f
 
 /**
@@ -65,25 +62,27 @@ fun LionTabs(
     gradient: LionGradient? = null
 ) {
     val colors = LionTheme.colors
+    val height = LionTheme.tokens.button.tab.dp
+    val motion = LionTheme.tokens.motion
     val style = LionType.control.copy(fontWeight = FontWeight.SemiBold)
     BoxWithConstraints(modifier.fillMaxWidth().frostControl(LionShapes.Button).padding(4.dp).selectableGroup()) {
         val width = maxWidth / options.size.coerceAtLeast(1)
         val shared = rememberSharedTextSize(options, style, width - 8.dp)
-        val x by animateDpAsState(width * selectedIndex.coerceIn(0, options.lastIndex.coerceAtLeast(0)), TabSpring, label = "tab")
-        val start by animateColorAsState(gradient?.start ?: colors.Segment, TabColorSpring, label = "tabStart")
-        val end by animateColorAsState(gradient?.end ?: colors.Segment, TabColorSpring, label = "tabEnd")
+        val x by animateDpAsState(width * selectedIndex.coerceIn(0, options.lastIndex.coerceAtLeast(0)), spring(motion.slideDamping, motion.slideStiffness), label = "tab")
+        val start by animateColorAsState(gradient?.start ?: colors.Segment, spring(motion.slideDamping, motion.slideStiffness), label = "tabStart")
+        val end by animateColorAsState(gradient?.end ?: colors.Segment, spring(motion.slideDamping, motion.slideStiffness), label = "tabEnd")
         Box(
-            Modifier.offset(x = x).width(width).height(TabHeight).shadow(2.dp, LionShapes.Pill)
+            Modifier.offset(x = x).width(width).height(height).shadow(2.dp, LionShapes.Pill)
                 .background(Brush.horizontalGradient(listOf(start, end)), LionShapes.Pill)
         )
         Row(Modifier.fillMaxWidth()) {
             options.forEachIndexed { index, option ->
                 val selected = index == selectedIndex
                 val color by animateColorAsState(
-                    if (selected) gradient?.onTop ?: colors.TextPrimary else colors.TextSecondary, tween(150), label = "tabText"
+                    if (selected) gradient?.onTop ?: colors.TextPrimary else colors.TextSecondary, tween(LionTheme.tokens.motion.short), label = "tabText"
                 )
                 Box(
-                    Modifier.weight(1f).height(TabHeight).clip(LionShapes.Pill)
+                    Modifier.weight(1f).height(height).clip(LionShapes.Pill)
                         .pressable({ if (!selected) onSelect(index) }, scaleDown = 1f, role = Role.Tab, indication = ripple(), haptic = { if (!selected) tick() })
                         .semantics { this.selected = selected },
                     contentAlignment = Alignment.Center
@@ -122,12 +121,12 @@ fun LionChip(
 ) {
     val colors = LionTheme.colors
     val source = remember { MutableInteractionSource() }
-    val background by animateColorAsState(colors.Primary.copy(alpha = if (selected) 1f else 0f), tween(200), label = "chip")
-    val content by animateColorAsState(if (selected) colors.OnPrimary else colors.TextPrimary, tween(200), label = "chipText")
+    val background by animateColorAsState(colors.Primary.copy(alpha = if (selected) 1f else 0f), tween(LionTheme.tokens.motion.short), label = "chip")
+    val content by animateColorAsState(if (selected) colors.OnPrimary else colors.TextPrimary, tween(LionTheme.tokens.motion.short), label = "chipText")
     Row(
         modifier = modifier
             .pressable(onClick, source = source, haptic = null)
-            .heightIn(min = 32.dp)
+            .heightIn(min = LionTheme.tokens.button.chip.dp)
             .frostControl(LionShapes.Pill)
             .background(background)
             .focusRing(source, LionShapes.Pill)
@@ -137,7 +136,7 @@ fun LionChip(
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
     ) {
         if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(18.dp).iconGesture(source, icon))
-        Text(text, style = LionType.control.copy(letterSpacing = 0.15.sp), color = content, maxLines = 1)
+        Text(text, style = LionType.chip, color = content, maxLines = 1)
     }
 }
 
@@ -162,7 +161,7 @@ fun LionTag(
         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(14.dp))
         Text(
             text = text,
-            style = LionType.caption.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.15.sp),
+            style = LionType.tag,
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

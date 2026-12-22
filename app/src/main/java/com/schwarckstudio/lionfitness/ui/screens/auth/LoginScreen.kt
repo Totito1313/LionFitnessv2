@@ -42,7 +42,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -75,7 +74,7 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
             Spacer(Modifier.height(16.dp))
             Text(
                 stringResource(if (state.isSignUp) R.string.auth_join_movement else R.string.auth_title),
-                style = LionType.display(34.sp, 42.sp), color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
+                style = LionType.headline, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
             )
             Text(
                 stringResource(if (state.isSignUp) R.string.auth_subtitle_signup else R.string.auth_subtitle_login),

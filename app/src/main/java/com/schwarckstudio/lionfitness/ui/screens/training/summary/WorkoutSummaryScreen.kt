@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.summary
 
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -114,35 +113,35 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
 
 @Composable
 private fun SummaryHero(report: WorkoutReport) {
-    val shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
+    val shape = LionTheme.tokens.sheet.radius.dp.let { RoundedCornerShape(bottomStart = it, bottomEnd = it) }
     Box(
-        Modifier.fillMaxWidth().clip(shape).background(LionGradients.EmberDeep.diagonal)
+        Modifier.fillMaxWidth().clip(shape).background(LionGradients.Ember.diagonal)
     ) {
         Icon(
-            UiIcons.Barbell, null, tint = Color.White.copy(alpha = 0.12f),
+            UiIcons.Barbell, null, tint = LionTheme.colors.OnDark.copy(alpha = 0.12f),
             modifier = Modifier.align(Alignment.TopEnd).offset(x = 46.dp, y = 28.dp).size(230.dp).rotate(-18f)
         )
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 26.dp)) {
             Text(
-                stringResource(R.string.summary_title), style = LionType.display(40.sp, 46.sp), color = Color.White,
+                stringResource(R.string.summary_title), style = LionType.display, color = LionTheme.colors.OnDark,
                 modifier = Modifier.semantics { heading() }
             )
-            Text(report.name, style = LionType.title, color = Color.White.copy(alpha = 0.86f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(report.name, style = LionType.title, color = LionTheme.colors.OnDark.copy(alpha = 0.86f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Un entreno con el peso del cuerpo no mueve kilos: ahí cuentan las series
             val lifted = report.volumeKg > 0
             val total = if (lifted) report.volumeKg else report.workingSets.toDouble()
             Row(Modifier.padding(top = 26.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RollingFigure(total.localText(0), LionType.display(72.sp, 78.sp), color = Color.White, enterKey = report.id)
+                RollingFigure(total.localText(0), LionType.celebration, color = LionTheme.colors.OnDark, enterKey = report.id)
                 Text(
                     if (lifted) stringResource(R.string.summary_lifted) else stringResource(R.string.summary_sets_done),
-                    style = LionType.title, color = Color.White.copy(alpha = 0.86f), modifier = Modifier.padding(bottom = 12.dp)
+                    style = LionType.title, color = LionTheme.colors.OnDark.copy(alpha = 0.86f), modifier = Modifier.padding(bottom = 12.dp)
                 )
             }
             if (report.records.isNotEmpty()) {
                 val count = report.records.size
                 LionTag(
                     pluralStringResource(R.plurals.summary_new_records, count, count), Modifier.padding(top = 10.dp),
-                    color = Color.White, icon = UiIcons.Trophy, background = Color.White.copy(alpha = 0.2f)
+                    color = LionTheme.colors.OnDark, icon = UiIcons.Trophy, background = LionTheme.colors.OnDark.copy(alpha = 0.2f)
                 )
             }
         }

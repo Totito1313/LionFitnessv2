@@ -779,6 +779,8 @@
     <string name="backup_no_file_app">There’s no app to pick files with</string>
     <string name="settings_accent">Accent color</string>
     <string name="settings_backdrop">Background</string>
+    <string name="settings_edges">Scroll edge</string>
+    <string name="settings_edges_note">How content looks as it passes the edge of a sheet, a list or a row of filters.</string>
     <string name="settings_backdrop_moves">Moving background</string>
     <string name="settings_backdrop_moves_note">It stays still while you train</string>
     <string name="settings_frost">Frost effect</string>

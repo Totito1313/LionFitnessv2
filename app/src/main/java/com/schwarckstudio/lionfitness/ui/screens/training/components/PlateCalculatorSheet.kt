@@ -40,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -57,17 +58,16 @@ private val BAR_NAMES = PlateCalculator.BARS.zip(
     )
 )
 
-/** Los colores reglamentarios de los discos: así se reconocen en el gimnasio. */
 private class Plate(val height: Dp, val width: Dp, val color: Color)
 
-private fun plate(weight: Double) = when (weight) {
-    25.0 -> Plate(132.dp, 26.dp, Color(0xFFD0312D))
-    20.0 -> Plate(132.dp, 24.dp, Color(0xFF1F6FD6))
-    15.0 -> Plate(116.dp, 22.dp, Color(0xFFF2C230))
-    10.0 -> Plate(98.dp, 22.dp, Color(0xFF2E9E4F))
-    5.0 -> Plate(80.dp, 20.dp, Color(0xFFF4F4F5))
-    2.5 -> Plate(64.dp, 20.dp, Color(0xFF3A3A3F))
-    else -> Plate(52.dp, 26.dp, Color(0xFF9A9AA2))
+private fun LionColors.plate(weight: Double) = when (weight) {
+    25.0 -> Plate(132.dp, 26.dp, Plate25)
+    20.0 -> Plate(132.dp, 24.dp, Plate20)
+    15.0 -> Plate(116.dp, 22.dp, Plate15)
+    10.0 -> Plate(98.dp, 22.dp, Plate10)
+    5.0 -> Plate(80.dp, 20.dp, Plate5)
+    2.5 -> Plate(64.dp, 20.dp, Plate2)
+    else -> Plate(52.dp, 26.dp, PlateSmall)
 }
 
 /** Qué discos van a cada lado de la barra para llegar a un peso. */
@@ -184,7 +184,7 @@ private fun Barbell(plates: List<Double>) {
         Box(Modifier.size(9.dp, 30.dp).background(steel.copy(alpha = 0.5f), RoundedCornerShape(3.dp)))
         plates.forEach { weight ->
             Spacer(Modifier.width(2.dp))
-            val plate = plate(weight)
+            val plate = LionTheme.colors.plate(weight)
             Box(
                 modifier = Modifier.size(plate.width, plate.height).background(plate.color, RoundedCornerShape(6.dp)),
                 contentAlignment = Alignment.Center
@@ -192,7 +192,7 @@ private fun Barbell(plates: List<Double>) {
                 Text(
                     text = weight.localText(),
                     style = LionType.micro,
-                    color = if (plate.color.luminance() > 0.35f) Color.Black else Color.White,
+                    color = if (plate.color.luminance() > 0.35f) LionTheme.colors.Ink else LionTheme.colors.OnDark,
                     softWrap = false
                 )
             }

@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -200,7 +199,7 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         Text(metric.label(), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
-        Text(figureWithUnit(value.localText(0), metric.unit()), style = LionType.display(22.sp, 28.sp), color = LionTheme.colors.TextPrimary, maxLines = 1)
+        Text(figureWithUnit(value.localText(0), metric.unit()), style = LionType.stat, color = LionTheme.colors.TextPrimary, maxLines = 1)
     }
 }
 

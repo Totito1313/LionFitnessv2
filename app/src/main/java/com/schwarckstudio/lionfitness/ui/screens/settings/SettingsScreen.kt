@@ -43,13 +43,15 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
 
 /** Lo que se elige de una lista en una hoja. */
-private enum class Choice { Backdrop, Language, TitleFont, BodyFont }
+private enum class Choice { Backdrop, Edges, Language, TitleFont, BodyFont }
 
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
@@ -70,8 +72,13 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     when (choosing) {
         Choice.Backdrop -> BackdropSheet(state.appearance, viewModel::setBackdrop, viewModel::setBackdropMoves, { choosing = null })
         Choice.Language -> ChoiceSheet(stringResource(R.string.settings_language), LANGUAGES.keys.toList(), state.language, { LANGUAGES.getValue(it) }, { choosing = null }, viewModel::setLanguage)
-        Choice.TitleFont -> ChoiceSheet(stringResource(R.string.settings_font_title), TITLE_FONTS, state.titleFont, { it }, { choosing = null }, viewModel::setTitleFont)
-        Choice.BodyFont -> ChoiceSheet(stringResource(R.string.settings_font_body), BODY_FONTS, state.bodyFont, { it }, { choosing = null }, viewModel::setBodyFont)
+        Choice.Edges -> EdgeSheet(state.appearance.edges, viewModel::setEdges) { choosing = null }
+        Choice.TitleFont -> ChoiceSheet(
+            stringResource(R.string.settings_font_title), TitleFont.entries, state.appearance.titleFont, { it.label }, { choosing = null }, viewModel::setTitleFont
+        )
+        Choice.BodyFont -> ChoiceSheet(
+            stringResource(R.string.settings_font_body), BodyFont.entries, state.appearance.bodyFont, { it.label }, { choosing = null }, viewModel::setBodyFont
+        )
         null -> Unit
     }
 
@@ -95,11 +102,13 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 subtitle = stringResource(R.string.settings_frost_note)
             )
             Hairline()
+            LionRow(stringResource(R.string.settings_edges), value = state.appearance.edges.label, onClick = { choosing = Choice.Edges })
+            Hairline()
             LionRow(stringResource(R.string.settings_language), value = LANGUAGES[state.language], onClick = { choosing = Choice.Language })
             Hairline()
-            LionRow(stringResource(R.string.settings_font_title), value = state.titleFont, onClick = { choosing = Choice.TitleFont })
+            LionRow(stringResource(R.string.settings_font_title), value = state.appearance.titleFont.label, onClick = { choosing = Choice.TitleFont })
             Hairline()
-            LionRow(stringResource(R.string.settings_font_body), value = state.bodyFont, onClick = { choosing = Choice.BodyFont })
+            LionRow(stringResource(R.string.settings_font_body), value = state.appearance.bodyFont.label, onClick = { choosing = Choice.BodyFont })
         }
 
         LionRowGroup(stringResource(R.string.settings_training)) {
@@ -192,7 +201,7 @@ private fun DownloadRow(download: Download?, onStart: () -> Unit) {
 }
 
 @Composable
-private fun ChoiceSheet(title: String, options: List<String>, selected: String, label: (String) -> String, onDismiss: () -> Unit, onSelect: (String) -> Unit) {
+private fun <T> ChoiceSheet(title: String, options: List<T>, selected: T, label: (T) -> String, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
     LionSheet(onDismiss, title = title) {
         options.forEachIndexed { index, option ->
             if (index > 0) Hairline()

@@ -10,6 +10,9 @@ import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
+import com.schwarckstudio.lionfitness.ui.theme.BodyFont
+import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,8 +30,6 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: String = AppLanguage.deviceDefault,
-    val titleFont: String = TITLE_FONTS.first(),
-    val bodyFont: String = BODY_FONTS.first(),
     val appearance: Appearance = Appearance(),
     val keepScreenOn: Boolean = false,
     val haptics: Boolean = true,
@@ -52,8 +53,6 @@ enum class ThemeMode(val value: String) {
     }
 }
 
-val TITLE_FONTS = listOf("Anton", "Bebas Neue", "Barlow")
-val BODY_FONTS = listOf("One UI Sans", "Quicksand")
 val LANGUAGES = mapOf("es" to "Español", "en" to "English")
 val REST_SECONDS = 30..300
 
@@ -67,8 +66,8 @@ class SettingsViewModel @Inject constructor(
 
     private val download = MutableStateFlow<Download?>(null)
 
-    private val state: Flow<SettingsUiState> = combine(settings.themeMode, settings.language, settings.titleFont, settings.bodyFont) { theme, language, title, body ->
-        SettingsUiState(ThemeMode.from(theme), language, title, body)
+    private val state: Flow<SettingsUiState> = combine(settings.themeMode, settings.language) { theme, language ->
+        SettingsUiState(ThemeMode.from(theme), language)
     }.combine(combine(settings.keepScreenOn, settings.hapticFeedback, settings.restTimerDuration, ::Triple)) { state, (screen, haptics, rest) ->
         state.copy(keepScreenOn = screen, haptics = haptics, restSeconds = rest)
     }.combine(combine(settings.soundEffects, settings.previousFromSameRoutine, settings.effortAsRir, ::Triple)) { state, (sounds, previous, rir) ->
@@ -83,8 +82,9 @@ class SettingsViewModel @Inject constructor(
 
     fun setTheme(mode: ThemeMode) = change { setThemeMode(mode.value) }
     fun setLanguage(language: String) = change { setLanguage(language) }
-    fun setTitleFont(font: String) = change { setTitleFont(font) }
-    fun setBodyFont(font: String) = change { setBodyFont(font) }
+    fun setTitleFont(font: TitleFont) = change { setTitleFont(font.label) }
+    fun setBodyFont(font: BodyFont) = change { setBodyFont(font.label) }
+    fun setEdges(style: EdgeStyle) = change { setEdgeStyle(style.name) }
     fun setAccent(accent: Accent) = change { setAccent(accent.name) }
     fun setBackdrop(backdrop: Backdrop) = change { setBackdrop(backdrop.name) }
     fun setBackdropMoves(on: Boolean) = change { setBackdropMoves(on) }

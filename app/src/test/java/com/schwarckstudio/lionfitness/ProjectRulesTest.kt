@@ -25,14 +25,15 @@ class ProjectRulesTest {
     }
 
     @Test
-    fun `colours come from the theme`() {
-        // Los discos llevan los colores de competición y el confeti es confeti
-        val allowed = setOf("PlateCalculatorSheet.kt", "ConfettiEffect.kt")
-        assertNoMatches(ui.filter { it.name !in allowed }, Regex("""\bColor\(0x|colorScheme\."""))
-    }
+    fun `colours come from the theme`() =
+        // La única excepción es la máscara de los desvanecidos: ahí el color no se ve, solo tapa
+        assertNoMatches(ui, Regex("""\bColor\(0x|colorScheme\.|(?<!internal val Mask = )\bColor\.(White|Black|Gray|Red|Green|Blue|Yellow|Cyan|Magenta)\b"""))
 
     @Test
-    fun `text sizes come from LionType`() = assertNoMatches(ui, Regex("""fontSize = [\d.]+\.sp|MaterialTheme\.typography"""))
+    fun `text sizes come from LionType`() = assertNoMatches(ui, Regex("""\b[1-9][\d.]*\.sp\b|\b0\.\d+\.sp\b|MaterialTheme\.typography|FontFamily\("""))
+
+    @Test
+    fun `rounded corners come from LionShapes`() = assertNoMatches(ui, Regex("""RoundedCornerShape\(\d{2,}"""))
 
     @Test
     fun `the database is never wiped and every version can be reached`() {

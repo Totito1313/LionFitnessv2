@@ -41,8 +41,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
-private val FieldHeight = 52.dp
-
 /**
  * Donde se escribe. El rótulo va arriba y la ayuda, debajo, donde también sale el [error]; el filo dice cuál se está
  * escribiendo. [suffix] es la unidad de lo que se escribe; [trailing], un botón.
@@ -104,7 +102,7 @@ fun LionTextField(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = FieldHeight)
+                        .heightIn(min = LionTheme.tokens.field.height.dp)
                         .clip(shape)
                         .background(colors.Cell)
                         .border(1.dp, border, shape)
@@ -150,7 +148,7 @@ fun LionPickerField(
             modifier = Modifier
                 .fillMaxWidth()
                 .pressable(onClick, scaleDown = 0.98f)
-                .heightIn(min = FieldHeight)
+                .heightIn(min = LionTheme.tokens.field.height.dp)
                 .clip(LionShapes.Field)
                 .background(colors.Cell)
                 .padding(horizontal = 16.dp, vertical = 12.dp),

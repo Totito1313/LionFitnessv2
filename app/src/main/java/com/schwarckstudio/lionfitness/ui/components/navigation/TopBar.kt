@@ -2,9 +2,9 @@ package com.schwarckstudio.lionfitness.ui.components.navigation
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -12,9 +12,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -43,11 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
@@ -63,8 +61,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.components.kit.BlurFade
+import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.blurBehind
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -74,27 +73,30 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
 import kotlin.math.roundToInt
 
-internal val BarHeight = 56.dp
-
-/** El aire entre la barra y lo primero de la pantalla. El fondo de la barra termina de apagarse ahí. */
-private val ContentGap = 12.dp
-private val ButtonSize = 46.dp
-private val ButtonTop = (BarHeight - ButtonSize) / 2
-private const val FadeMillis = 300
-
 /** Lo que flota abajo en una pantalla: nada, la isla de navegación, o la isla con una fila de botones encima. */
-enum class BottomBar(val space: Dp) { None(28.dp), Island(104.dp), IslandAndRow(172.dp) }
+enum class BottomBar { None, Island, IslandAndRow }
 
 /** El aire que deja una pantalla para las barras que flotan encima. [pinned] es lo que la barra lleva debajo, fijo. */
 @Composable
-fun barsPadding(bottomBar: BottomBar = BottomBar.None, horizontal: Dp = 16.dp, pinned: PinnedHeader? = null): PaddingValues {
+fun barsPadding(
+    bottomBar: BottomBar = BottomBar.None,
+    horizontal: Dp = LionTheme.tokens.topBar.side.dp,
+    pinned: PinnedHeader? = null
+): PaddingValues {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bar = LionTheme.tokens.topBar
+    val island = LionTheme.tokens.island
+    val floating = when (bottomBar) {
+        BottomBar.None -> 0f
+        BottomBar.Island -> island.bottom + island.height
+        BottomBar.IslandAndRow -> island.bottom + island.height + island.rowGap + island.rowHeight
+    }
     return PaddingValues(
         start = horizontal,
         end = horizontal,
-        top = top + BarHeight + (pinned?.height ?: 0.dp) + ContentGap,
-        bottom = bottom + bottomBar.space
+        top = top + (bar.height + bar.gap).dp + (pinned?.height ?: 0.dp),
+        bottom = bottom + (floating + island.clearance).dp
     )
 }
 
@@ -102,55 +104,72 @@ fun barsPadding(bottomBar: BottomBar = BottomBar.None, horizontal: Dp = 16.dp, p
 @Composable
 fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, modifier: Modifier = Modifier) {
     val content = state.content?.takeIf { it.screen == currentScreen }
-    AnimatedVisibility(content != null, modifier, enter = fadeIn(tween(FadeMillis)), exit = fadeOut(tween(FadeMillis))) {
+    val bar = LionTheme.tokens.topBar
+    val motion = LionTheme.tokens.header
+    val change = tween<Float>(bar.transition)
+    AnimatedVisibility(content != null, modifier, enter = fadeIn(change), exit = fadeOut(change)) {
         val shown = content ?: remember { state.content } ?: return@AnimatedVisibility
         val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val barHeight = bar.height.dp
         val header = shown.header
         val hasBack = shown.onBack != null
         Box(Modifier.fillMaxWidth()) {
-            val pinnedHeight by animateDpAsState(shown.pinned?.height ?: 0.dp, tween(FadeMillis), label = "pinned")
-            // Bajo un subtítulo o una cifra encogida, que son letra pequeña, el fondo aguanta entero hasta más abajo
-            val small = !shown.subtitle.isNullOrBlank() || header != null
-            val underText by animateDpAsState(if (small) statusBar + BarHeight * 0.75f else 0.dp, tween(FadeMillis), label = "underText")
-            BarBackdrop(hazeState, statusBar + BarHeight + pinnedHeight + ContentGap, full = maxOf(pinnedHeight * 1.5f, underText))
-            // El título se aparta mientras el encabezado sube a su sitio
+            val pinnedHeight by animateDpAsState(shown.pinned?.height ?: 0.dp, tween(bar.transition), label = "pinned")
+            // En cuanto el encabezado empieza a encogerse, el fondo se alarga: va a tener letra encima
+            val shrinking by remember(header?.state) { derivedStateOf { (header?.state?.offset ?: 0f) > 0f } }
+            val extension by animateDpAsState(if (shrinking) bar.headerExtension.dp else 0.dp, tween(bar.transition), label = "headerExtension")
+            val solid = statusBar + barHeight + pinnedHeight + extension
+            val covered by animateFloatAsState(if (shrinking) 1f else 0f, change, label = "headerBackdrop")
+            val material = bar.material.copy(
+                tint = lerp(bar.material.tint, maxOf(bar.material.tint, motion.tint), covered),
+                blur = lerp(bar.material.blur, maxOf(bar.material.blur, motion.blur), covered)
+            )
+            BarBackdrop(hazeState, solid + minOf(bar.gap, bar.material.fade).dp, material)
+            if (bar.hairline) Hairline(Modifier.offset(y = solid))
+            // El título y los botones se apartan desde que el encabezado empieza a moverse, a la mitad de su paso
+            val leaving = Modifier.graphicsLayer {
+                val moved = header?.state?.offset ?: 0f
+                val over = bar.leaveOver.dp.toPx().coerceAtMost(header?.state?.totalPx ?: 0f)
+                alpha = if (over <= 0f) 1f else (1f - moved / over).coerceIn(0f, 1f)
+                translationY = -(moved * bar.leaveSpeed).coerceAtMost(over)
+            }
             Row(
-                Modifier.fillMaxWidth().padding(top = statusBar).height(BarHeight).padding(horizontal = 16.dp).graphicsLayer {
-                    val risen = header?.state?.risen ?: 0f
-                    alpha = (1f - risen * 1.6f).coerceIn(0f, 1f)
-                    translationY = -risen * 18.dp.toPx()
-                },
+                Modifier.fillMaxWidth().padding(top = statusBar).height(barHeight).padding(horizontal = bar.side.dp).then(leaving),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val inset by animateDpAsState(if (hasBack) ButtonSize + 10.dp else 0.dp, spring(stiffness = Spring.StiffnessMediumLow), label = "inset")
-                BarTitle(shown.title, shown.subtitle, Modifier.weight(1f).padding(start = inset + 8.dp))
+                val inset by animateDpAsState(if (hasBack) (bar.buttonSize + 10f).dp else 0.dp, spring(stiffness = Spring.StiffnessMediumLow), label = "inset")
+                BarTitle(shown.title, shown.subtitle.takeIf { bar.subtitle }, { header?.state?.offset ?: 0f }, Modifier.weight(1f).padding(start = inset + 8.dp))
                 BarActions(hazeState, shown.actions, shown.menuItems, menuKey = currentScreen)
             }
             BackButton(
                 hazeState, when { !hasBack -> null; shown.closes -> UiIcons.Close; else -> UiIcons.Back },
-                { shown.onBack?.invoke() }, Modifier.padding(top = statusBar + ButtonTop)
+                { shown.onBack?.invoke() }, leaving.padding(top = statusBar + (barHeight - bar.buttonSize.dp) / 2)
             )
             AnimatedContent(
                 targetState = header,
-                transitionSpec = { fadeIn(tween(FadeMillis)) togetherWith fadeOut(tween(FadeMillis)) using null },
+                transitionSpec = {
+                    fadeIn(tween(motion.enter)) + slideInVertically(tween(motion.enter)) { -it / 8 } togetherWith fadeOut(tween(motion.exit)) using null
+                },
                 contentKey = { it?.state },
                 label = "header"
             ) { target ->
                 if (target != null) {
                     FigureHeader(
                         target.state, target.figure,
-                        Modifier.padding(top = statusBar).offset { IntOffset(0, (BarHeight.toPx() - target.state.shiftPx).roundToInt()) }
+                        Modifier.padding(top = statusBar).offset { IntOffset(0, (barHeight.toPx() - target.state.shiftPx).roundToInt()) }
                     )
                 }
             }
             AnimatedContent(
                 targetState = shown.pinned,
-                transitionSpec = { fadeIn(tween(FadeMillis)) togetherWith fadeOut(tween(FadeMillis)) using null },
+                transitionSpec = {
+                    fadeIn(tween(motion.enter)) + slideInVertically(tween(motion.enter)) { -it / 8 } togetherWith fadeOut(tween(motion.exit)) using null
+                },
                 label = "pinned"
             ) { pinned ->
                 if (pinned != null) {
                     val density = LocalDensity.current
-                    Box(Modifier.fillMaxWidth().padding(top = statusBar + BarHeight).onSizeChanged { pinned.height = with(density) { it.height.toDp() } }) {
+                    Box(Modifier.fillMaxWidth().padding(top = statusBar + barHeight).onSizeChanged { pinned.height = with(density) { it.height.toDp() } }) {
                         pinned.content()
                     }
                 }
@@ -159,15 +178,19 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, mod
     }
 }
 
-/** El título no crece con la letra del teléfono, que ya es grande, y el subtítulo solo hasta donde caben los dos. */
+/**
+ * El título no crece con la letra del teléfono, que ya es grande, y el subtítulo solo hasta donde caben los dos. Con
+ * [moved], lo que lleva desplazado el encabezado, el subtítulo se va antes que nada.
+ */
 @Composable
-private fun BarTitle(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+private fun BarTitle(title: String, subtitle: String?, moved: () -> Float, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
+    val bar = LionTheme.tokens.topBar
     Column(modifier) {
-        AnimatedContent(title, transitionSpec = { fadeIn(tween(FadeMillis)) togetherWith fadeOut(tween(FadeMillis)) }, label = "title") { text ->
+        AnimatedContent(title, transitionSpec = { fadeIn(tween(bar.transition)) togetherWith fadeOut(tween(bar.transition)) }, label = "title") { text ->
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
                 Text(
-                    text, Modifier.fillMaxWidth().semantics { heading() }, style = LionType.display(26.sp, 33.sp),
+                    text, Modifier.fillMaxWidth().semantics { heading() }, style = LionType.display(bar.titleSize.sp, bar.titleSize.sp * 1.27f),
                     color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
@@ -175,7 +198,9 @@ private fun BarTitle(title: String, subtitle: String?, modifier: Modifier = Modi
         AnimatedVisibility(!subtitle.isNullOrBlank(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
                 Text(
-                    subtitle.orEmpty(), style = LionType.secondary.copy(fontWeight = FontWeight.Medium, lineHeight = 15.sp),
+                    subtitle.orEmpty(),
+                    Modifier.graphicsLayer { alpha = (1f - moved() / bar.subtitleLeaveOver.dp.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f) },
+                    style = LionType.secondary.let { it.copy(fontWeight = FontWeight.Medium, lineHeight = it.fontSize * 1.15f) },
                     color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
@@ -187,6 +212,7 @@ private fun BarTitle(title: String, subtitle: String?, modifier: Modifier = Modi
 @Composable
 private fun BackButton(hazeState: HazeState?, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
+    val side = LionTheme.tokens.topBar.side.dp
     val slide = with(density) { 20.dp.roundToPx() }
     AnimatedContent(
         targetState = icon,
@@ -197,7 +223,7 @@ private fun BackButton(hazeState: HazeState?, icon: ImageVector?, onClick: () ->
         label = "back"
     ) { shown ->
         if (shown != null) {
-            Box(modifier.padding(start = 14.dp, end = 30.dp, bottom = 30.dp).barGlass(hazeState)) {
+            Box(modifier.padding(start = side - 2.dp, end = 30.dp, bottom = 30.dp).barGlass(hazeState)) {
                 BarIcon(shown, stringResource(if (shown == UiIcons.Close) R.string.content_desc_close else R.string.content_desc_back), onClick)
             }
         }
@@ -208,9 +234,10 @@ private fun BackButton(hazeState: HazeState?, icon: ImageVector?, onClick: () ->
 @Composable
 private fun BarActions(hazeState: HazeState?, actions: List<TopBarAction>, menuItems: List<TopBarMenuItem>, menuKey: Any) {
     val count = actions.size + if (menuItems.isEmpty()) 0 else 1
-    val width by animateDpAsState(ButtonSize * count, spring(stiffness = Spring.StiffnessMediumLow), label = "actions")
+    val size = LionTheme.tokens.topBar.buttonSize.dp
+    val width by animateDpAsState(size * count, spring(stiffness = Spring.StiffnessMediumLow), label = "actions")
     if (width < 1.dp) return
-    Box(Modifier.padding(start = 12.dp).size(width, ButtonSize).barGlass(hazeState)) {
+    Box(Modifier.padding(start = 12.dp).size(width, size).barGlass(hazeState)) {
         Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true)) {
             actions.forEach { BarIcon(it.icon, it.label, it.onClick) }
             if (menuItems.isNotEmpty()) key(menuKey) { MoreMenu(menuItems) }
@@ -229,58 +256,22 @@ private fun MoreMenu(items: List<TopBarMenuItem>) {
 
 @Composable
 private fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val bar = LionTheme.tokens.topBar
     Box(
-        Modifier.size(ButtonSize).padding(4.dp).clip(CircleShape).pressable(onClick, indication = ripple()).semantics { contentDescription = label },
+        Modifier.size(bar.buttonSize.dp).padding(4.dp).clip(CircleShape).pressable(onClick, indication = ripple()).semantics { contentDescription = label },
         contentAlignment = Alignment.Center
-    ) { Icon(icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(24.dp)) }
+    ) { Icon(icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(bar.buttonIcon.dp)) }
 }
-
-private val BarBlur = 5.dp
-private const val BarGrain = 0.05f
-private const val BarTint = 0.3f
-
-/** Hasta dónde llega el desvanecido, contado desde abajo: en casi todas las pantallas, el fondo entero. */
-private val FadeLength = 200.dp
-
-/** Aguanta casi entero hasta la altura del título y luego cae. */
-private val FadeCurve = Easing { it * it }
 
 /** El fondo de un botón de la barra: desenfoca lo de atrás, con un velo claro y una sombra pareja alrededor. */
 @Composable
 private fun Modifier.barGlass(hazeState: HazeState?): Modifier {
     val colors = LionTheme.colors
-    return softShadow(CircleShape, blur = 25.dp, offsetY = 0.dp, alpha = 0.3f)
+    val bar = LionTheme.tokens.topBar
+    val glass = bar.buttonGlass && hazeState != null && LionTheme.blurEnabled
+    return softShadow(CircleShape, blur = bar.buttonShadowBlur.dp, offsetY = 0.dp, alpha = bar.buttonShadow)
         .clip(CircleShape)
-        .then(
-            if (hazeState != null && LionTheme.blurEnabled) Modifier.blurBehind(hazeState, colors.Background, BarBlur, grain = BarGrain)
-            else Modifier
-        )
-        .background(colors.GlassBackground.copy(alpha = 0.6f))
-}
-
-/**
- * El fondo de la barra: lo que pasa por debajo se desenfoca del todo arriba de la pantalla y cada vez menos hasta
- * [height], sin una línea que diga dónde empieza. Lo primero ([full]) va entero: donde hay letra pequeña, lo que
- * pasa por detrás se mezclaría con ella. El aura es de la pantalla y se ve a través. Sin desenfoque posible,
- * el color del fondo con la misma curva.
- */
-@Composable
-private fun BarBackdrop(hazeState: HazeState?, height: Dp, full: Dp) {
-    val background = LionTheme.colors.Background
-    val density = LocalDensity.current
-    val end = with(density) { height.toPx() }
-    val start = with(density) { maxOf(height - FadeLength, full).toPx() }
-    Box(
-        Modifier.fillMaxWidth().height(height).then(
-            if (hazeState != null && LionTheme.blurEnabled) {
-                Modifier.blurBehind(hazeState, background, BarBlur, background.copy(alpha = BarTint), BarGrain, BlurFade(start, end, FadeCurve))
-            } else {
-                Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawBehind {
-                    drawRect(background)
-                    val steps = Array(9) { it / 8f to Color.Black.copy(alpha = 1f - FadeCurve.transform(it / 8f)) }
-                    drawRect(Brush.verticalGradient(*steps, startY = start, endY = end), blendMode = BlendMode.DstIn)
-                }
-            }
-        )
-    )
+        .then(if (glass) Modifier.blurBehind(hazeState!!, colors.Background, bar.material.blur.dp, grain = bar.material.grain) else Modifier)
+        .background(if (bar.buttonGlass) colors.GlassBackground.copy(alpha = bar.buttonTint) else colors.Neutral)
+        .then(if (bar.buttonBorder > 0f) Modifier.border(1.dp, colors.TextPrimary.copy(alpha = bar.buttonBorder), CircleShape) else Modifier)
 }

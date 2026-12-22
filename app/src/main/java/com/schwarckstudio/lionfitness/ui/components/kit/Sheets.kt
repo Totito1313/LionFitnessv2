@@ -22,11 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,13 +51,13 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.LocalLionColors
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.hazeSource
 
-private val SheetShape = RoundedCornerShape(28.dp)
-private val SheetMargin = 12.dp
-private val SheetPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp)
+private val sheetPadding: PaddingValues
+    @Composable get() = LionTheme.tokens.sheet.padding.dp.let { PaddingValues(start = it, end = it, bottom = it) }
 
 /**
  * La hoja que sube desde abajo. Flota: va separada de los lados y del borde inferior, con las
@@ -72,7 +71,7 @@ fun LionSheet(
     modifier: Modifier = Modifier,
     title: String? = null,
     subtitle: String? = null,
-    contentPadding: PaddingValues = SheetPadding,
+    contentPadding: PaddingValues = sheetPadding,
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
@@ -88,9 +87,9 @@ fun LionSheet(
         LionSheetCard(
             modifier = modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                .padding(horizontal = SheetMargin)
+                .padding(horizontal = LionTheme.tokens.sheet.margin.dp)
                 .padding(bottom = sheetBottom())
-                .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.9f),
+                .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * LionTheme.tokens.sheet.maxHeight),
             title = title,
             subtitle = subtitle,
             onClose = onDismissRequest,
@@ -109,8 +108,9 @@ private fun sheetBottom(): Dp {
     val buttons = WindowInsets.tappableElement.asPaddingValues().calculateBottomPadding()
     val gestures = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-    val base = if (buttons > 0.dp) buttons + SheetMargin else gestures
-    return (base - keyboard).coerceAtLeast(SheetMargin)
+    val margin = LionTheme.tokens.sheet.margin.dp
+    val base = if (buttons > 0.dp) buttons + margin else gestures
+    return (base - keyboard).coerceAtLeast(margin)
 }
 
 /**
@@ -123,24 +123,26 @@ fun LionSheetCard(
     title: String? = null,
     subtitle: String? = null,
     onClose: (() -> Unit)? = null,
-    contentPadding: PaddingValues = SheetPadding,
+    contentPadding: PaddingValues = sheetPadding,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val depth = LocalFrostDepth.current
     val source = LocalFrostSource.current
     val colors = LionTheme.colors
+    val tokens = LionTheme.tokens
     val frost = LocalAppearance.current.frost
-    val inside = remember(colors, frost) { if (frost) colors.onFrostSheet() else colors }
+    val inside = remember(colors, frost, tokens.frost) { if (frost) colors.onFrostSheet(tokens.frost.tint) else colors }
     CompositionLocalProvider(
-        LocalFrostDepth provides depth + 1, LocalCardDepth provides LocalCardDepth.current + 1, LocalLionColors provides inside
+        LocalFrostDepth provides depth + 1, LocalCardDepth provides LocalCardDepth.current + 1, LocalLionColors provides inside,
+        LocalEdgeColor provides frostPanelColor(colors.Sheet)
     ) {
-        Column(modifier.then(if (source != null) Modifier.hazeSource(source, zIndex = 2f + depth) else Modifier).frostPanel(SheetShape)) {
+        Column(modifier.then(if (source != null) Modifier.hazeSource(source, zIndex = 2f + depth) else Modifier).frostPanel(LionShapes.Sheet)) {
             Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(LionTheme.colors.Separator))
+                Box(Modifier.size(tokens.sheet.handleWidth.dp, tokens.sheet.handleHeight.dp).clip(CircleShape).background(LionTheme.colors.Separator))
             }
             if (title != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = tokens.sheet.padding.dp).padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {

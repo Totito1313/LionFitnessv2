@@ -12,7 +12,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -27,33 +26,42 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.components.kit.BlurFade
 import com.schwarckstudio.lionfitness.ui.components.kit.blurBehind
+import com.schwarckstudio.lionfitness.ui.theme.BarMaterial
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import dev.chrisbanes.haze.HazeState
 
 /**
- * El vidrio de las barras: desenfoca lo que pasa por debajo, con un borde fino y una sombra suave
- * alrededor. Sin desenfoque (Ajustes o Android viejo) queda opaco.
+ * El vidrio de la isla y de lo que flota con ella: desenfoca lo que pasa por debajo, con un borde fino y una sombra
+ * suave alrededor. Sin desenfoque (Android viejo) queda opaco.
  */
 @Composable
 fun Modifier.glass(hazeState: HazeState?, shape: Shape = CircleShape): Modifier {
     val fill = LionTheme.colors.Island
+    val tokens = LionTheme.tokens.island
     val blurred = hazeState != null && LionTheme.blurEnabled
     return this
-        .softShadow(shape)
+        .islandShadow(shape)
         .clip(shape)
-        .then(
-            if (blurred) Modifier.blurBehind(hazeState, fill, 28.dp)
-            else Modifier
-        )
-        .background(fill.copy(alpha = if (blurred) 0.68f else 1f))
-        .border(1.dp, LionTheme.colors.Hairline, shape)
+        .then(if (blurred) Modifier.blurBehind(hazeState, fill, tokens.blur.dp) else Modifier)
+        .background(fill.copy(alpha = if (blurred) tokens.tint else 1f))
+        .then(if (tokens.border > 0f) Modifier.border(tokens.border.dp, LionTheme.colors.Hairline, shape) else Modifier)
+}
+
+/** La sombra de todo lo que flota sobre el contenido con la isla. */
+@Composable
+fun Modifier.islandShadow(shape: Shape = CircleShape): Modifier {
+    val tokens = LionTheme.tokens.island
+    return softShadow(shape, tokens.shadowBlur.dp, tokens.shadowY.dp, if (LionTheme.isDark) tokens.shadowDark else tokens.shadowLight)
 }
 
 /** Sombra difusa solo por fuera de la forma: por dentro ensuciaría el vidrio. */
 @Composable
-fun Modifier.softShadow(shape: Shape, blur: Dp = 22.dp, offsetY: Dp = 6.dp, alpha: Float = if (LionTheme.isDark) 0.45f else 0.13f): Modifier {
+fun Modifier.softShadow(shape: Shape, blur: Dp, offsetY: Dp, alpha: Float): Modifier {
+    if (alpha <= 0f) return this
     val color = LionTheme.colors.ShadowColor.copy(alpha = alpha)
     return drawBehind {
         val outline = shape.createOutline(size, layoutDirection, this)
@@ -74,25 +82,32 @@ fun Modifier.softShadow(shape: Shape, blur: Dp = 22.dp, offsetY: Dp = 6.dp, alph
     }
 }
 
-/** El contenido se desenfoca y se apaga hacia el borde de abajo, detrás de la isla, sin una línea que diga dónde empieza. */
+/**
+ * El fondo de una barra: lo que pasa por debajo se desenfoca del todo en el borde de la pantalla y cada vez menos hacia
+ * el contenido, sin una línea que diga dónde empieza. El degradado ocupa los últimos [BarMaterial.fade] de su alto; si
+ * no llega a tanto, entero. El resplandor es de la pantalla y se ve a través. [atBottom] es el espejo, detrás de la isla.
+ */
 @Composable
-fun BottomFade(hazeState: HazeState?, height: Dp, modifier: Modifier = Modifier) {
-    val color = LionTheme.colors.Background
-    val blurred = hazeState != null && LionTheme.blurEnabled
-    // Se apaga en los primeros 26 dp, sea cual sea el alto: lo que hay sobre la isla se lee siempre
-    val stops = listOf(0f to 0f, 0.15f to 0.08f, 0.35f to 0.3f, 0.65f to 0.72f, 1f to 0.94f)
+fun BarBackdrop(hazeState: HazeState?, height: Dp, material: BarMaterial, modifier: Modifier = Modifier, atBottom: Boolean = false) {
+    val background = LionTheme.colors.Background
+    val density = LocalDensity.current
+    val fade = with(density) {
+        val length = material.fade.dp.coerceAtMost(height).toPx()
+        if (atBottom) BlurFade(0f, length, toTop = true) else BlurFade(height.toPx() - length, height.toPx())
+    }
+    val glass = hazeState != null && LionTheme.blurEnabled && material.glass
+    val progressive = glass && material.progressive
+    val masked = Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        if (fade.end > fade.start) drawRect(fade.mask(), blendMode = BlendMode.DstIn)
+    }
     Box(
-        modifier
-            .fillMaxWidth()
-            .height(height)
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                val length = (26.dp.toPx() / size.height).coerceAtMost(1f)
-                val mask = stops.map { (at, alpha) -> at * length to Color.Black.copy(alpha = alpha) } + (1f to Color.Black)
-                drawRect(Brush.verticalGradient(*mask.toTypedArray()), blendMode = BlendMode.DstIn)
-            }
-            .then(if (blurred) Modifier.blurBehind(hazeState, color, 16.dp) else Modifier)
-            .background(color.copy(alpha = if (blurred) 0.84f else 1f))
+        modifier.fillMaxWidth().height(height)
+            .then(if (progressive) Modifier else masked)
+            .then(
+                if (glass) Modifier.blurBehind(
+                    hazeState!!, background, material.blur.dp, background.copy(alpha = material.tint), material.grain, fade.takeIf { progressive && it.end > it.start }
+                ) else Modifier.background(background)
+            )
     )
 }

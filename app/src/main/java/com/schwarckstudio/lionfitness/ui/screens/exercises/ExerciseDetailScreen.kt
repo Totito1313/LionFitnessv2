@@ -31,12 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -105,7 +103,7 @@ private fun ExerciseHeader(exercise: Exercise) {
         var hasMedia by remember(exercise.id) { mutableStateOf(!exercise.gifUrl.isNullOrBlank() || !exercise.localMediaPath.isNullOrBlank()) }
         if (hasMedia) {
             // Los GIF del catálogo tienen fondo blanco: la tarjeta también lo es en oscuro
-            Box(Modifier.fillMaxWidth().aspectRatio(1.25f).clip(LionShapes.Card).background(Color.White), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1.25f).clip(LionShapes.Card).background(LionTheme.colors.Paper), contentAlignment = Alignment.Center) {
                 ExerciseImage(
                     exercise.gifUrl, exercise.localMediaPath, exercise.name, Modifier.fillMaxSize(), playGif = true,
                     contentScale = if (exercise.isCustom) ContentScale.Crop else ContentScale.Fit,
@@ -114,7 +112,7 @@ private fun ExerciseHeader(exercise: Exercise) {
                 )
             }
         }
-        Text(exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.display(32.sp, 38.sp), color = LionTheme.colors.TextPrimary)
+        Text(exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.figure, color = LionTheme.colors.TextPrimary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             LionTag(exercise.muscleGroup().label, color = LionTheme.colors.InfoText)
             if (exercise.equipment.isNotBlank()) LionTag(equipmentLabel(exercise.equipment), color = LionTheme.colors.TextPrimary)
@@ -193,7 +191,7 @@ private fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure) {
             if (selected == null) title else dayText(shown.date, locale),
             style = LionType.secondary, color = LionTheme.colors.TextSecondary
         )
-        Text(figureWithUnit(text(shown.figure(measure), if (measure == Measure.DISTANCE) 2 else 1), unit), style = LionType.display(34.sp, 42.sp), color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(text(shown.figure(measure), if (measure == Measure.DISTANCE) 2 else 1), unit), style = LionType.headline, color = LionTheme.colors.TextPrimary)
         Spacer(Modifier.height(8.dp))
         LionLineChart(
             values = sessions.map { it.figure(measure) },

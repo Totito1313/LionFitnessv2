@@ -28,7 +28,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -80,7 +79,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             ProfilePhoto(profile.displayName, profile.photoUrl, 104.dp)
             Spacer(Modifier.height(14.dp))
             Text(
-                profile.displayName ?: stringResource(R.string.profile_no_name), style = LionType.display(32.sp, 40.sp),
+                profile.displayName ?: stringResource(R.string.profile_no_name), style = LionType.figure,
                 color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
             )
             Text(profile.email.ifBlank { stringResource(R.string.profile_guest) }, style = LionType.body, color = LionTheme.colors.TextSecondary)

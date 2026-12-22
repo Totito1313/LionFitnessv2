@@ -45,22 +45,45 @@ enum class Backdrop(private val es: String, private val en: String) {
     }
 }
 
-/** Lo que se elige en Ajustes › Apariencia, además del tema y la letra. */
+/** Qué pasa en el borde de una zona que se desplaza, donde queda contenido sin ver. */
+enum class EdgeStyle(private val es: String, private val en: String, private val esNote: String, private val enNote: String) {
+    /** Sin un color conocido detrás ([LocalEdgeColor]) se ve como [Fade]: otro color dibujaría una banda. */
+    Shadow("Sombra de color", "Colour shadow", "El color del fondo tapa el contenido en el borde", "The background colour covers the content at the edge"),
+    Fade("Desvanecido", "Fade", "El contenido se vuelve transparente en el borde", "The content turns transparent at the edge"),
+    Blur("Desenfoque progresivo", "Progressive blur", "El contenido se desenfoca al llegar al borde", "The content blurs as it reaches the edge");
+
+    val label: String get() = inLanguage(es, en)
+    val note: String get() = inLanguage(esNote, enNote)
+
+    companion object {
+        fun from(name: String?): EdgeStyle = entries.find { it.name == name } ?: Shadow
+    }
+}
+
+/** Lo que se elige en Ajustes › Apariencia, además del tema. */
 data class Appearance(
     val accent: Accent = Accent.Cyan,
     val backdrop: Backdrop = Backdrop.Aura,
     val backdropMoves: Boolean = true,
     /** Hojas, menús y controles dejan ver, desenfocado, lo que tienen detrás. Apagado, son lisos. */
-    val frost: Boolean = true
+    val frost: Boolean = true,
+    val edges: EdgeStyle = EdgeStyle.Shadow,
+    val titleFont: TitleFont = TitleFont.Anton,
+    val bodyFont: BodyFont = BodyFont.Quicksand
 )
 
 /** Lo elegido, junto y en vivo. */
 val SettingsRepository.appearance: Flow<Appearance>
     get() = combine(accent, backdrop, backdropMoves, frost) { accent, backdrop, moves, frost ->
         Appearance(Accent.from(accent), Backdrop.from(backdrop), moves, frost)
+    }.combine(combine(edgeStyle, titleFont, bodyFont, ::Triple)) { look, (edges, title, body) ->
+        look.copy(edges = EdgeStyle.from(edges), titleFont = TitleFont.from(title), bodyFont = BodyFont.from(body))
     }
 
 val LocalAppearance = compositionLocalOf { Appearance() }
+
+/** El color de lo que hay detrás de una zona que se desplaza: la hoja, el menú o la pantalla ponen el suyo si es liso. */
+val LocalEdgeColor = compositionLocalOf { Color.Unspecified }
 
 /** Falso si en el teléfono se quitaron las animaciones: nada rebota, entra ni gira. */
 val LocalMotionEnabled = compositionLocalOf { true }

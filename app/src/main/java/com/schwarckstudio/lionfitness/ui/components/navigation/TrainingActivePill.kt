@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,10 +36,10 @@ fun TrainingActivePill(state: ActiveWorkoutState, onClick: () -> Unit, modifier:
     Row(
         modifier = modifier
             .pressable(onClick, scaleDown = 0.97f, onClickLabel = stringResource(R.string.train_pill_open), haptic = { tap() })
-            .softShadow(CircleShape)
-            .height(58.dp)
+            .islandShadow()
+            .height(LionTheme.tokens.island.rowHeight.dp)
             .clip(CircleShape)
-            .background(LionGradients.AquaDeep.diagonal)
+            .background(LionGradients.Aqua.diagonal)
             .padding(start = 8.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -51,14 +51,14 @@ fun TrainingActivePill(state: ActiveWorkoutState, onClick: () -> Unit, modifier:
             },
             size = 42.dp,
             stroke = 3.5.dp,
-            color = Color.White,
-            track = Color.White.copy(alpha = 0.28f)
+            color = LionTheme.colors.OnDark,
+            track = LionTheme.colors.OnDark.copy(alpha = 0.28f)
         ) {
-            Icon(if (resting) UiIcons.Timer else UiIcons.Barbell, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(if (resting) UiIcons.Timer else UiIcons.Barbell, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.padding(start = 10.dp), verticalArrangement = Arrangement.Center) {
             Text(
-                state.routineName, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = Color.White,
+                state.routineName, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.OnDark,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             val detail = when {
@@ -68,7 +68,7 @@ fun TrainingActivePill(state: ActiveWorkoutState, onClick: () -> Unit, modifier:
             }
             Text(
                 if (total > 0) "$detail  ·  ${state.completedSets}/$total" else detail,
-                style = LionType.secondary, color = Color.White.copy(alpha = 0.86f), maxLines = 1
+                style = LionType.secondary, color = LionTheme.colors.OnDark.copy(alpha = 0.86f), maxLines = 1
             )
         }
     }

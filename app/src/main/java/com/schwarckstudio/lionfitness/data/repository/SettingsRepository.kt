@@ -50,6 +50,10 @@ interface SettingsRepository {
     val backdrop: Flow<String?>
     val backdropMoves: Flow<Boolean>
     val frost: Flow<Boolean>
+    /** Cómo se ve el borde de lo que se desplaza (null, el de fábrica). */
+    val edgeStyle: Flow<String?>
+    /** Lo cambiado en Administración, tal como lo escribe el tema (null, nada). */
+    val designJson: Flow<String?>
     /** Cuándo se guardó la última copia de seguridad. */
     val lastBackup: Flow<Long?>
 
@@ -73,6 +77,8 @@ interface SettingsRepository {
     suspend fun setBackdrop(name: String)
     suspend fun setBackdropMoves(enabled: Boolean)
     suspend fun setFrost(enabled: Boolean)
+    suspend fun setEdgeStyle(name: String)
+    suspend fun setDesignJson(json: String?)
     suspend fun setLastBackup(date: Long)
 
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
@@ -118,6 +124,8 @@ class SettingsRepositoryImpl @Inject constructor(
         val BACKDROP = stringPreferencesKey("backdrop")
         val BACKDROP_MOVES = booleanPreferencesKey("backdrop_moves")
         val FROST = booleanPreferencesKey("frost")
+        val EDGE_STYLE = stringPreferencesKey("edge_style")
+        val DESIGN = stringPreferencesKey("design")
         val LAST_BACKUP = longPreferencesKey("last_backup")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
@@ -229,6 +237,16 @@ class SettingsRepositoryImpl @Inject constructor(
     override val backdrop: Flow<String?> = dataStore.data.map { it[Keys.BACKDROP] }
     override val backdropMoves: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_MOVES] ?: true }
     override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
+    override val edgeStyle: Flow<String?> = dataStore.data.map { it[Keys.EDGE_STYLE] }
+    override val designJson: Flow<String?> = dataStore.data.map { it[Keys.DESIGN] }
+
+    override suspend fun setEdgeStyle(name: String) {
+        dataStore.edit { it[Keys.EDGE_STYLE] = name }
+    }
+
+    override suspend fun setDesignJson(json: String?) {
+        dataStore.edit { if (json == null) it.remove(Keys.DESIGN) else it[Keys.DESIGN] = json }
+    }
 
     override suspend fun setAccent(name: String) {
         dataStore.edit { it[Keys.ACCENT] = name }

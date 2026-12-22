@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -40,9 +41,6 @@ import kotlinx.coroutines.launch
 
 /** La curva de la app: sale rápido y frena suave. */
 val LionEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-
-private const val PressScale = 0.93f
-private const val PressDamping = 0.45f
 
 /** Cada vibración tiene el nombre de lo que cuenta, no el de cómo suena. Con la vibración apagada en Ajustes, ninguna. */
 class LionHaptics internal constructor(private val view: View, private val enabled: Boolean) {
@@ -85,10 +83,10 @@ fun rememberLionHaptics(): LionHaptics {
 
 /** La respuesta al dedo. A una pieza grande le basta un [scale] más cercano a 1. */
 @Composable
-fun Modifier.pressBounce(source: InteractionSource, scale: Float = PressScale): Modifier {
+fun Modifier.pressBounce(source: InteractionSource, scale: Float = LionTheme.tokens.motion.pressScale): Modifier {
     if (!LocalMotionEnabled.current) return this
     val pressed by source.collectIsPressedAsState()
-    val current by animateFloatAsState(if (pressed) scale else 1f, spring(PressDamping, Spring.StiffnessMedium), label = "press")
+    val current by animateFloatAsState(if (pressed) scale else 1f, spring(LionTheme.tokens.motion.pressDamping, Spring.StiffnessMedium), label = "press")
     return graphicsLayer {
         scaleX = current
         scaleY = current
@@ -100,7 +98,7 @@ fun Modifier.pressBounce(source: InteractionSource, scale: Float = PressScale): 
 fun Modifier.pressable(
     onClick: () -> Unit,
     enabled: Boolean = true,
-    scaleDown: Float = PressScale,
+    scaleDown: Float = LionTheme.tokens.motion.pressScale,
     role: Role? = Role.Button,
     onClickLabel: String? = null,
     source: MutableInteractionSource = remember { MutableInteractionSource() },
@@ -133,7 +131,7 @@ fun gestureFor(icon: ImageVector): IconGesture = when (icon) {
 /** Mueve el ícono con cada toque del botón que lo contiene, que comparte su [source]. */
 @Composable
 fun Modifier.iconGesture(source: InteractionSource, icon: ImageVector): Modifier {
-    if (!LocalMotionEnabled.current) return this
+    if (!LocalMotionEnabled.current || !LionTheme.tokens.motion.iconGestures) return this
     val gesture = gestureFor(icon)
     val progress = remember { Animatable(1f) }
     LaunchedEffect(source, gesture) {
@@ -197,7 +195,7 @@ class Stagger internal constructor(private val active: Boolean, private val step
 
 /** Vuelve a empezar cuando cambia [key]: otro filtro, otra búsqueda. */
 @Composable
-fun rememberStagger(key: Any? = null, active: Boolean = true, stepMillis: Int = 40): Stagger {
+fun rememberStagger(key: Any? = null, active: Boolean = true, stepMillis: Int = LionTheme.tokens.motion.stagger): Stagger {
     val stagger = remember { Stagger(active, stepMillis) }
     val last = remember { arrayOf(key) }
     if (last[0] != key) {
@@ -211,12 +209,13 @@ fun rememberStagger(key: Any? = null, active: Boolean = true, stepMillis: Int = 
 @Composable
 fun Modifier.staggerIn(stagger: Stagger, offsetY: Dp = (-15).dp): Modifier {
     if (!LocalMotionEnabled.current) return this
+    val enter = LionTheme.tokens.motion.enter
     val round = stagger.round
     val order = remember(stagger, round) { stagger.claim() }
     val progress = remember(stagger, round) { Animatable(if (order < 0) 1f else 0f) }
     if (order >= 0) LaunchedEffect(progress) {
         delay(stagger.waitFor(order))
-        progress.animateTo(1f, tween(420, easing = LionEasing))
+        progress.animateTo(1f, tween(enter, easing = LionEasing))
     }
     return graphicsLayer {
         alpha = progress.value

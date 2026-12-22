@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -58,7 +57,7 @@ fun WorkoutHeader(
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     text = state.routineName,
-                    style = LionType.display(22.sp, 28.sp),
+                    style = LionType.stat,
                     color = colors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

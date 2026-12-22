@@ -65,7 +65,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropPhase
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
-import com.schwarckstudio.lionfitness.ui.components.navigation.BottomFade
+import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.FloatingNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
@@ -189,6 +189,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
         if (navigator.currentScreen.canOpenWorkout) navigator.navigate(Screen.ActiveTraining)
     }
 
+    val motion = LionTheme.tokens.motion
     val phase = rememberBackdropPhase(allowed = currentScreen.backdropMoves)
     CompositionLocalProvider(
         LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState
@@ -196,7 +197,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
         Box(Modifier.fillMaxSize().frostSource(frostState).background(LionTheme.colors.Background)) {
             AnimatedContent(
                 targetState = currentScreen,
-                transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(200)) },
+                transitionSpec = { fadeIn(tween(motion.screenEnter)) togetherWith fadeOut(tween(motion.screenExit)) },
                 modifier = Modifier.fillMaxSize().hazeSource(hazeState).nestedScroll(scrollWatcher),
                 label = "screen"
             ) { screen ->
@@ -262,17 +263,19 @@ private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState
     BackHandler(menuOpen) { menuOpen = false }
 
     val workout by hiltViewModel<ActiveTrainingViewModel>().state.collectAsStateWithLifecycle()
+    val island = LionTheme.tokens.island
+    val fade = LionTheme.tokens.bottomFade
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(Modifier.fillMaxSize()) {
-        AnimatedVisibility(section != null, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-            BottomFade(hazeState, bottomInset + 92.dp)
+        AnimatedVisibility(section != null && fade.enabled, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
+            BarBackdrop(hazeState, bottomInset + (island.bottom + island.height + fade.overhang).dp, fade.material, atBottom = true)
         }
         if (menuOpen) {
             Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { menuOpen = false })
         }
         Column(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = island.side.dp).padding(bottom = island.bottom.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AnimatedVisibility(
@@ -281,8 +284,8 @@ private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState
                 exit = fadeOut(tween(160)) + slideOutVertically { it / 2 }
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    Modifier.fillMaxWidth().padding(bottom = island.rowGap.dp),
+                    horizontalArrangement = Arrangement.spacedBy(island.rowGap.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(Modifier.weight(1f)) {
@@ -311,7 +314,7 @@ private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState
             visible = menuOpen,
             enter = fadeIn(tween(150)) + scaleIn(spring(0.75f, Spring.StiffnessMediumLow), 0.6f, corner),
             exit = fadeOut(tween(110)) + scaleOut(tween(110), 0.8f, corner),
-            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 16.dp, bottom = 86.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = island.side.dp, bottom = (island.bottom + island.height + island.rowGap).dp)
         ) {
             CornerMenu(hazeState, { menuOpen = false; navigator.navigate(it) })
         }

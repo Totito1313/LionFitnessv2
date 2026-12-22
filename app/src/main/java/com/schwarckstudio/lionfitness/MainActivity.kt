@@ -20,16 +20,12 @@ import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.service.ActiveWorkoutService
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
 import com.schwarckstudio.lionfitness.ui.navigation.rememberLionNavigator
-import com.schwarckstudio.lionfitness.ui.theme.AntonFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
-import com.schwarckstudio.lionfitness.ui.theme.BarlowFontFamily
-import com.schwarckstudio.lionfitness.ui.theme.BebasNeueFontFamily
+import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.OneUiSansFontFamily
-import com.schwarckstudio.lionfitness.ui.theme.QuicksandFontFamily
-import com.schwarckstudio.lionfitness.ui.theme.QuicksandTitleFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.appearance
+import com.schwarckstudio.lionfitness.ui.theme.design
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.jan.supabase.auth.handleDeeplinks
@@ -88,23 +84,8 @@ class MainActivity : ComponentActivity() {
                     recreate()
                 }
             }
-            val titleFontName by settingsRepository.titleFont.collectAsState(initial = "Anton")
-            val bodyFontName by settingsRepository.bodyFont.collectAsState(initial = "Quicksand")
-            
-            val titleFontFamily = when(titleFontName) {
-                "Anton" -> AntonFontFamily
-                "Bebas Neue" -> BebasNeueFontFamily
-                "Barlow" -> BarlowFontFamily
-                "Quicksand" -> QuicksandTitleFontFamily
-                else -> AntonFontFamily
-            }
+            val tokens by remember { settingsRepository.design }.collectAsState(initial = DesignTokens())
 
-            val bodyFontFamily = when(bodyFontName) {
-                "One UI Sans" -> OneUiSansFontFamily
-                "Quicksand" -> QuicksandFontFamily
-                else -> OneUiSansFontFamily
-            }
-            
             val darkTheme = when (themeMode) {
                 "light" -> false
                 "dark" -> true
@@ -117,9 +98,8 @@ class MainActivity : ComponentActivity() {
             ) {
                 LionFitnessTheme(
                     darkTheme = darkTheme,
-                    titleFontFamily = titleFontFamily,
-                    bodyFontFamily = bodyFontFamily,
-                    appearance = appearance
+                    appearance = appearance,
+                    tokens = tokens
                 ) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),

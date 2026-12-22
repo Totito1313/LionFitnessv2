@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -68,7 +67,7 @@ fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: Profile
                     name != null -> stringResource(R.string.welcome_back_user_format, name)
                     else -> stringResource(R.string.welcome_back)
                 },
-                style = LionType.display(40.sp, 48.sp), color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
+                style = LionType.display, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
             Text(

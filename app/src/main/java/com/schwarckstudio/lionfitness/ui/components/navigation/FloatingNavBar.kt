@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,10 +46,11 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import com.schwarckstudio.lionfitness.ui.theme.LionTextStyles
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
 import dev.chrisbanes.haze.HazeState
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private const val ITEMS = 5
 private const val MENU = 4
@@ -75,23 +76,25 @@ fun FloatingNavBar(
         is Screen.BodyMeasurements, is Screen.VisualComposition -> 3
         else -> -1
     }
+    val island = LionTheme.tokens.island
     val target = if (isMenuOpen) MENU else activeTab
-    val position by animateFloatAsState(target.coerceAtLeast(0).toFloat(), spring(dampingRatio = 0.8f, stiffness = 500f), label = "indicator")
-    val indicatorAlpha by animateFloatAsState(if (target < 0) 0f else 1f, tween(200), label = "indicatorAlpha")
-    val shrink by animateFloatAsState(if (compact && !isMenuOpen) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 380f), label = "compact")
+    val position by animateFloatAsState(target.coerceAtLeast(0).toFloat(), spring(island.damping, island.stiffness), label = "indicator")
+    val indicatorAlpha by animateFloatAsState(if (target < 0) 0f else 1f, tween(LionTheme.tokens.motion.short), label = "indicatorAlpha")
+    val shrink by animateFloatAsState(if (compact && island.shrinks && !isMenuOpen) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 380f), label = "compact")
 
     Box(
         modifier
             .graphicsLayer {
-                scaleX = 1f - 0.07f * shrink
-                scaleY = 1f - 0.07f * shrink
+                translationX = island.offsetX.dp.toPx()
+                scaleX = 1f - island.shrink * shrink
+                scaleY = 1f - island.shrink * shrink
                 translationY = 5.dp.toPx() * shrink
             }
-            .widthIn(max = 380.dp)
+            .widthIn(max = island.maxWidth.dp)
             .fillMaxWidth()
-            .height(64.dp)
-            .glass(hazeState)
-            .padding(5.dp)
+            .height(island.height.dp)
+            .glass(hazeState, RoundedCornerShape((island.roundness * 50).roundToInt()))
+            .padding(island.padding.dp)
     ) {
         Box(
             Modifier
@@ -99,10 +102,10 @@ fun FloatingNavBar(
                 .fillMaxWidth(1f / ITEMS)
                 .graphicsLayer {
                     translationX = position * size.width
-                    scaleX = 1f + 0.10f * abs(target - position).coerceAtMost(1f)
+                    scaleX = 1f + island.stretch * abs(target - position).coerceAtMost(1f)
                     alpha = indicatorAlpha
                 }
-                .background(LionTheme.colors.TextPrimary.copy(alpha = 0.10f), CircleShape)
+                .background(LionTheme.colors.TextPrimary.copy(alpha = island.indicator), RoundedCornerShape((island.roundness * 50).roundToInt()))
         )
         Row(Modifier.fillMaxSize().selectableGroup()) {
             NavItem(stringResource(R.string.nav_home), target == 0, { onNavigate(Screen.Home) }) { color ->
@@ -135,7 +138,7 @@ private fun RowScope.NavItem(
     icon: @Composable (Color) -> Unit
 ) {
     val haptics = rememberLionHaptics()
-    val color by animateColorAsState(if (isActive) LionTheme.colors.TextPrimary else LionTheme.colors.InactiveColor, tween(180), label = "navColor")
+    val color by animateColorAsState(if (isActive) LionTheme.colors.TextPrimary else LionTheme.colors.InactiveColor, tween(LionTheme.tokens.motion.short), label = "navColor")
     val pop = remember { Animatable(1f) }
     LaunchedEffect(isActive) {
         if (isActive) {
@@ -161,12 +164,12 @@ private fun RowScope.NavItem(
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
     ) {
         Box(
-            Modifier.size(24.dp).graphicsLayer {
+            Modifier.size(LionTheme.tokens.island.icon.dp).graphicsLayer {
                 scaleX = pop.value
                 scaleY = pop.value
             }
         ) { icon(color) }
-        Text(label, style = LionTextStyles.NavLabel, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (LionTheme.tokens.island.labels) Text(label, style = LionType.nav, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

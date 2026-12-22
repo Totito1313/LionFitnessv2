@@ -10,14 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -25,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
@@ -48,29 +45,29 @@ fun RestDock(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(28.dp)
+    val shape = LionShapes.Card
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(18.dp, shape, clip = false)
+            .shadow(LionTheme.tokens.sheet.shadow.dp, shape, clip = false)
             .clip(shape)
             .background(LionTheme.colors.Dock)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column {
-                Eyebrow(stringResource(R.string.train_rest), color = Color.White.copy(alpha = 0.65f))
-                Text(clockText(secondsLeft.toLong()), style = LionType.display(40.sp, 46.sp), color = Color.White)
+                Eyebrow(stringResource(R.string.train_rest), color = LionTheme.colors.OnDark.copy(alpha = 0.65f))
+                Text(clockText(secondsLeft.toLong()), style = LionType.display, color = LionTheme.colors.OnDark)
             }
             Spacer(Modifier.weight(1f))
             if (next != null) {
                 Column(Modifier.widthIn(max = 210.dp), horizontalAlignment = Alignment.End) {
-                    Eyebrow(stringResource(R.string.train_next), color = Color.White.copy(alpha = 0.65f))
+                    Eyebrow(stringResource(R.string.train_next), color = LionTheme.colors.OnDark.copy(alpha = 0.65f))
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = next,
                         style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color.White,
+                        color = LionTheme.colors.OnDark,
                         textAlign = TextAlign.End,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -81,8 +78,8 @@ fun RestDock(
         Spacer(Modifier.height(10.dp))
         LionProgressBar(
             progress = if (totalSeconds > 0) secondsLeft / totalSeconds.toFloat() else 0f,
-            color = Color.White,
-            track = Color.White.copy(alpha = 0.18f),
+            color = LionTheme.colors.OnDark,
+            track = LionTheme.colors.OnDark.copy(alpha = 0.18f),
             height = 4.dp
         )
         Spacer(Modifier.height(14.dp))
@@ -101,14 +98,14 @@ private fun DockButton(text: String, description: String?, modifier: Modifier, f
             .pressable(onClick, scaleDown = 0.94f)
             .height(44.dp)
             .clip(LionShapes.Pill)
-            .background(if (filled) Color.White else Color.White.copy(alpha = 0.14f))
+            .background(if (filled) LionTheme.colors.OnDark else LionTheme.colors.OnDark.copy(alpha = 0.14f))
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
             style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
-            color = if (filled) Color.Black else Color.White,
+            color = if (filled) LionTheme.colors.Ink else LionTheme.colors.OnDark,
             maxLines = 1
         )
     }

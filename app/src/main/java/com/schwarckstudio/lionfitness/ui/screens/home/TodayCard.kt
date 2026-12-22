@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,14 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -124,21 +123,21 @@ private fun HeroCard(
 ) {
     Box(
         modifier.fillMaxWidth().clip(LionShapes.Card)
-            .background(LionGradients.AquaDeep.diagonal)
+            .background(LionGradients.Aqua.diagonal)
     ) {
         Icon(
-            icon, null, tint = Color.White.copy(alpha = 0.10f),
+            icon, null, tint = LionTheme.colors.OnDark.copy(alpha = 0.10f),
             modifier = Modifier.align(Alignment.TopEnd).offset(x = 38.dp, y = (-22).dp).size(190.dp).rotate(-18f)
         )
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Text(
-                eyebrow, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = Color.White.copy(alpha = 0.88f),
+                eyebrow, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.OnDark.copy(alpha = 0.88f),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 60.dp)
             )
             Spacer(Modifier.height(6.dp))
-            Text(title, style = LionType.display(34.sp, 40.sp), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = LionType.headline, color = LionTheme.colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
-            Text(text, style = LionType.body, color = Color.White.copy(alpha = 0.92f))
+            Text(text, style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = 0.92f))
             Spacer(Modifier.height(20.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), content = actions)
         }
@@ -148,11 +147,11 @@ private fun HeroCard(
 @Composable
 private fun HeroButton(text: String, icon: ImageVector, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(52.dp).pressable(onClick).clip(LionShapes.Pill).background(Color.White),
+        Modifier.fillMaxWidth().height(52.dp).pressable(onClick).clip(LionShapes.Pill).background(LionTheme.colors.OnDark),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = Color.Black, modifier = Modifier.size(17.dp))
-        Text(text, Modifier.padding(start = 8.dp), style = LionType.title, color = Color.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(icon, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(17.dp))
+        Text(text, Modifier.padding(start = 8.dp), style = LionType.title, color = LionTheme.colors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -160,7 +159,7 @@ private fun HeroButton(text: String, icon: ImageVector, onClick: () -> Unit) {
 private fun HeroLink(text: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).pressable(onClick), contentAlignment = Alignment.Center) {
         Text(
-            text, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis
+            text, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }
 }

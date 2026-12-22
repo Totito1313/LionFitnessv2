@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -83,7 +82,7 @@ private fun EffortGrid(current: Float?, onSelect: (Float) -> Unit) {
                     ) {
                         // En oscuro los colores de texto son claros: encima de ellos va el fondo, no el blanco
                         val content = if (selected) LionTheme.colors.CardBackground else color
-                        Text((if (LocalEffortAsRir.current) 10 - value else value).toString(), style = LionType.display(26.sp), color = content)
+                        Text((if (LocalEffortAsRir.current) 10 - value else value).toString(), style = LionType.tile, color = content)
                         Text(
                             text = when {
                                 value == 10 -> stringResource(R.string.effort_none)

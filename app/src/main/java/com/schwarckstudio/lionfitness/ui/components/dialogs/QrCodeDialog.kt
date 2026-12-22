@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.dialogs
 
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,11 +26,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 fun QrCodeDialog(qrBitmap: Bitmap?, onDismiss: () -> Unit) {
     LionSheet(onDismiss, title = stringResource(R.string.share_qr_title), subtitle = stringResource(R.string.share_qr_subtitle)) {
         Box(
-            Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth().aspectRatio(1f).background(Color.White, LionShapes.Card).padding(20.dp),
+            Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth().aspectRatio(1f).background(LionTheme.colors.Paper, LionShapes.Card).padding(20.dp),
             contentAlignment = Alignment.Center
         ) {
             if (qrBitmap != null) Image(qrBitmap.asImageBitmap(), stringResource(R.string.share_qr_description), Modifier.fillMaxSize())
-            else LionSpinner(color = Color.Black, size = 32.dp)
+            else LionSpinner(color = LionTheme.colors.Ink, size = 32.dp)
         }
     }
 }

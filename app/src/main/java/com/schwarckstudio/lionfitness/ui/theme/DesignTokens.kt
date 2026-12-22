@@ -1,0 +1,308 @@
+package com.schwarckstudio.lionfitness.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * Cuánto mide, cuánto tapa y cómo se mueve cada pieza de la app. Las piezas no llevan números propios: los leen de
+ * aquí por `LionTheme.tokens`, y Administración los cambia en vivo. Los valores por defecto son los de fábrica; en el
+ * teléfono solo se guarda lo que se haya apartado de ellos.
+ *
+ * Las medidas van en dp, los tamaños de letra en sp, las opacidades de 0 a 1 y los tiempos en milisegundos.
+ */
+@Immutable
+@Serializable
+data class DesignTokens(
+    val topBar: TopBarTokens = TopBarTokens(),
+    val bottomFade: BottomFadeTokens = BottomFadeTokens(),
+    val island: IslandTokens = IslandTokens(),
+    val frost: FrostTokens = FrostTokens(),
+    val edges: EdgeTokens = EdgeTokens(),
+    val card: CardTokens = CardTokens(),
+    val button: ButtonTokens = ButtonTokens(),
+    val field: FieldTokens = FieldTokens(),
+    val sheet: SheetTokens = SheetTokens(),
+    val menu: MenuTokens = MenuTokens(),
+    val slide: SlideTokens = SlideTokens(),
+    val header: HeaderTokens = HeaderTokens(),
+    val motion: MotionTokens = MotionTokens(),
+    val type: TypeTokens = TypeTokens(),
+    val colors: ColorOverrides = ColorOverrides()
+) {
+    fun toJson(): String = TokenJson.encodeToString(serializer(), this)
+
+    companion object {
+        /** Lo guardado, o lo de fábrica si no se puede leer: un archivo raro no puede dejar la app sin abrir. */
+        fun fromJson(json: String?): DesignTokens =
+            if (json == null) DesignTokens() else runCatching { TokenJson.decodeFromString(serializer(), json) }.getOrDefault(DesignTokens())
+    }
+}
+
+/** Sin los valores de fábrica: si mañana cambian, cambian también para quien no los tocó. */
+private val TokenJson = Json {
+    encodeDefaults = false
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+}
+
+/** De qué está hecho el fondo de una barra y cómo se apaga hacia el contenido. */
+@Immutable
+@Serializable
+data class BarMaterial(
+    /** Desenfoca lo que pasa por debajo; apagado, el color del fondo. */
+    val glass: Boolean = true,
+    val blur: Float = 5f,
+    /** El color del fondo sobre el desenfoque. */
+    val tint: Float = 0.3f,
+    val grain: Float = 0.05f,
+    /** El desenfoque crece poco a poco; apagado, va parejo y solo se desvanece. */
+    val progressive: Boolean = true,
+    /** Cuánto del fondo se va apagando. Con más que su alto, todo él es un degradado. */
+    val fade: Float = 200f
+)
+
+@Immutable
+@Serializable
+data class TopBarTokens(
+    val material: BarMaterial = BarMaterial(),
+    val hairline: Boolean = false,
+    val height: Float = 56f,
+    /** El aire entre la barra y lo primero de la pantalla. El fondo termina de apagarse ahí. */
+    val gap: Float = 12f,
+    val side: Float = 16f,
+    val titleSize: Float = 26f,
+    val subtitle: Boolean = true,
+    val buttonSize: Float = 46f,
+    val buttonIcon: Float = 24f,
+    val buttonGlass: Boolean = true,
+    val buttonTint: Float = 0.6f,
+    val buttonBorder: Float = 0f,
+    val buttonShadow: Float = 0.3f,
+    val buttonShadowBlur: Float = 25f,
+    val transition: Int = 300,
+    /** En cuánto recorrido del encabezado se van el título y los botones, y el subtítulo. */
+    val leaveOver: Float = 104f,
+    val subtitleLeaveOver: Float = 18f,
+    /** Cuánto suben por cada punto que se desplaza. */
+    val leaveSpeed: Float = 0.5f,
+    /** Lo que se alarga el fondo cuando un encabezado encogido ocupa la barra. */
+    val headerExtension: Float = 28f
+)
+
+/** El fondo detrás de la isla: el espejo del de la barra de arriba. */
+@Immutable
+@Serializable
+data class BottomFadeTokens(
+    val enabled: Boolean = true,
+    val material: BarMaterial = BarMaterial(),
+    /** Cuánto asoma por encima de la isla. */
+    val overhang: Float = 24f
+)
+
+@Immutable
+@Serializable
+data class IslandTokens(
+    val height: Float = 64f,
+    val maxWidth: Float = 380f,
+    val side: Float = 16f,
+    val bottom: Float = 12f,
+    val offsetX: Float = 0f,
+    /** La redondez de las esquinas: 1, una píldora. */
+    val roundness: Float = 1f,
+    val padding: Float = 5f,
+    val icon: Float = 24f,
+    val labels: Boolean = true,
+    val blur: Float = 28f,
+    val tint: Float = 0.68f,
+    val border: Float = 1f,
+    val shadowDark: Float = 0.45f,
+    val shadowLight: Float = 0.13f,
+    val shadowBlur: Float = 22f,
+    val shadowY: Float = 6f,
+    val indicator: Float = 0.10f,
+    /** Cuánto se estira el indicador al ir de una opción a otra. */
+    val stretch: Float = 0.10f,
+    val damping: Float = 0.8f,
+    val stiffness: Float = 500f,
+    /** Se encoge al bajar por una lista, y cuánto. */
+    val shrinks: Boolean = true,
+    val shrink: Float = 0.07f,
+    /** La píldora de las secciones y el botón de la acción, encima de la isla. */
+    val rowHeight: Float = 58f,
+    val rowGap: Float = 10f,
+    val pillItem: Float = 54f,
+    /** El aire entre lo último de una pantalla y la isla. */
+    val clearance: Float = 28f
+)
+
+@Immutable
+@Serializable
+data class FrostTokens(
+    /** De 0, lo más transparente, a 1, liso. */
+    val tint: Float = 0.6f,
+    val blur: Float = 20f,
+    val grain: Float = 0f,
+    val border: Float = 0f
+)
+
+@Immutable
+@Serializable
+data class EdgeTokens(
+    val length: Float = 24f,
+    val blur: Float = 10f,
+    /** El desenfoque necesita más recorrido que los otros para notarse progresivo. */
+    val blurReach: Float = 1.6f
+)
+
+enum class CardShadow { None, Soft, Medium }
+
+@Immutable
+@Serializable
+data class CardTokens(
+    val radius: Float = 28f,
+    val cellRadius: Float = 28f,
+    val tileRadius: Float = 18.7f,
+    val padding: Float = 16f,
+    val cellPadding: Float = 12f,
+    /** Entre tarjetas vecinas. */
+    val gap: Float = 12f,
+    /** Cuánto tapa la tarjeta con el Frost encendido; apagado es lisa. */
+    val opacity: Float = 0.78f,
+    val border: Float = 0f,
+    val borderOpacity: Float = 0.08f,
+    val shadow: CardShadow = CardShadow.None
+)
+
+@Immutable
+@Serializable
+data class ButtonTokens(
+    val large: Float = 44f,
+    val medium: Float = 40f,
+    val small: Float = 36f,
+    val radius: Float = 24f,
+    val chip: Float = 32f,
+    val tab: Float = 36f
+)
+
+@Immutable
+@Serializable
+data class FieldTokens(val height: Float = 52f, val radius: Float = 12f)
+
+@Immutable
+@Serializable
+data class SheetTokens(
+    val radius: Float = 28f,
+    val margin: Float = 12f,
+    val padding: Float = 16f,
+    val maxHeight: Float = 0.9f,
+    val handleWidth: Float = 36f,
+    val handleHeight: Float = 4f,
+    val shadow: Float = 16f
+)
+
+@Immutable
+@Serializable
+data class MenuTokens(
+    val radius: Float = 28f,
+    val width: Float = 230f,
+    val maxHeight: Float = 420f,
+    val shadow: Float = 12f,
+    val millis: Int = 336
+)
+
+@Immutable
+@Serializable
+data class SlideTokens(
+    val height: Float = 57.4f,
+    val inset: Float = 5f,
+    /** Desde qué parte del recorrido, soltar confirma. */
+    val threshold: Float = 0.85f,
+    val shimmer: Boolean = true
+)
+
+/** El encabezado con la cifra grande que se encoge hasta caber en la barra. */
+@Immutable
+@Serializable
+data class HeaderTokens(
+    val figure: Float = 56f,
+    /** A cuánto queda la cifra encogida, de su tamaño. */
+    val figureScale: Float = 0.46f,
+    val labelScale: Float = 0.92f,
+    /** El fondo de la barra cuando el encabezado encogido le escribe encima: tapa y desenfoca más que con el título solo. */
+    val tint: Float = 0.72f,
+    val blur: Float = 12f,
+    val damping: Float = 0.85f,
+    val stiffness: Float = 400f,
+    val enter: Int = 300,
+    val exit: Int = 200
+)
+
+@Immutable
+@Serializable
+data class MotionTokens(
+    /** A cuánto se encoge lo que se presiona y cuánto rebota: menos es más rebote. */
+    val pressScale: Float = 0.93f,
+    val pressDamping: Float = 0.45f,
+    /** Lo que espera cada fila detrás de la anterior al entrar, y lo que tarda. */
+    /** Cuánto tarda un cambio: de color al presionar, de elegido a no elegido, de tamaño, y el llenado de una barra. */
+    val quick: Int = 100,
+    val short: Int = 200,
+    val medium: Int = 300,
+    val long: Int = 500,
+    /** El resorte de lo que corre por una pista: interruptores, pestañas, deslizadores. */
+    val slideDamping: Float = 0.7f,
+    val slideStiffness: Float = 400f,
+    val stagger: Int = 40,
+    val enter: Int = 420,
+    val roll: Int = 650,
+    val screenEnter: Int = 240,
+    val screenExit: Int = 200,
+    val iconGestures: Boolean = true
+)
+
+/** El tamaño de cada papel de la letra. */
+@Immutable
+@Serializable
+data class TypeTokens(
+    /** De mayor a menor, los que van en la letra de títulos. [question] y lo que sigue, en la del texto. */
+    val celebration: Float = 72f,
+    val hero: Float = 48f,
+    val display: Float = 42f,
+    val headline: Float = 36f,
+    val figure: Float = 32f,
+    val tile: Float = 28f,
+    val section: Float = 24f,
+    val stat: Float = 22f,
+    val question: Float = 20f,
+    val title: Float = 17f,
+    val button: Float = 16f,
+    val body: Float = 15f,
+    val control: Float = 14f,
+    val secondary: Float = 13f,
+    val caption: Float = 12f,
+    val label: Float = 11f,
+    val nav: Float = 10f,
+    val micro: Float = 10f
+)
+
+/** Los colores cambiados a mano, por su nombre en [LionColors] y en `AARRGGBB`, aparte en claro y en oscuro. */
+@Immutable
+@Serializable
+data class ColorOverrides(val light: Map<String, String> = emptyMap(), val dark: Map<String, String> = emptyMap()) {
+    fun of(dark: Boolean): Map<String, String> = if (dark) this.dark else light
+}
+
+val LocalDesignTokens = staticCompositionLocalOf { DesignTokens() }
+
+/** Lo ajustado en Administración, en vivo. */
+val SettingsRepository.design: Flow<DesignTokens>
+    get() = designJson.map { DesignTokens.fromJson(it) }.distinctUntilChanged()
+
+/** Guarda [tokens]; si son los de fábrica, no guarda nada. */
+suspend fun SettingsRepository.saveDesign(tokens: DesignTokens) = setDesignJson(tokens.takeIf { it != DesignTokens() }?.toJson())

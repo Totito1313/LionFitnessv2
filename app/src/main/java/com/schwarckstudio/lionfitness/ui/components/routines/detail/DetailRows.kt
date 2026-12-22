@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
@@ -141,8 +140,8 @@ fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: Stri
             ) {
                 Text(
                     phase.number.toString(),
-                    style = LionType.display(20.sp),
-                    color = if (isCurrent) Color.White else LionTheme.colors.TextPrimary
+                    style = LionType.stat,
+                    color = if (isCurrent) LionTheme.colors.OnDark else LionTheme.colors.TextPrimary
                 )
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {

@@ -72,18 +72,12 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
+import com.schwarckstudio.lionfitness.ui.theme.SlideTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private val RailHeight = 57.4.dp
-private val ThumbInset = 5.dp
-private val ThumbSide = RailHeight - ThumbInset * 2
-
-/** Desde aquí, soltar confirma. */
-internal const val ConfirmThreshold = 0.85f
 
 /** Lanzado con esta fuerza (px/s), basta con haber pasado la mitad. */
 private const val FlingVelocity = 2200f
@@ -91,8 +85,8 @@ private const val FlingVelocity = 2200f
 /** En qué va lo confirmado. Mientras no está en [Idle], el pulgar espera al final y no se puede arrastrar. */
 enum class SlideState { Idle, Working, Done }
 
-internal fun slideConfirms(progress: Float, velocity: Float): Boolean =
-    progress >= ConfirmThreshold || (velocity > FlingVelocity && progress > 0.5f)
+internal fun slideConfirms(progress: Float, velocity: Float, threshold: Float = SlideTokens().threshold): Boolean =
+    progress >= threshold || (velocity > FlingVelocity && progress > 0.5f)
 
 /**
  * Deslizar para confirmar, para lo que no debe pasar por un toque sin querer. Se suelta antes de tiempo y
@@ -116,6 +110,10 @@ fun LionSlideToConfirm(
 ) {
     val haptics = rememberLionHaptics()
     val scope = rememberCoroutineScope()
+    val tokens = LionTheme.tokens.slide
+    val railHeight = tokens.height.dp
+    val inset = tokens.inset.dp
+    val thumbSide = railHeight - inset * 2
     val confirm by rememberUpdatedState(onConfirm)
     val density = LocalDensity.current
     val now by rememberUpdatedState(state)
@@ -130,10 +128,10 @@ fun LionSlideToConfirm(
         },
         label = "slideColor"
     )
-    val onThumb by animateColorAsState(if (done) Color.White else if (enabled) onColor else LionTheme.colors.TextSecondary, label = "slideIcon")
+    val onThumb by animateColorAsState(if (done) LionTheme.colors.OnDark else if (enabled) onColor else LionTheme.colors.TextSecondary, label = "slideIcon")
 
     BoxWithConstraints(
-        modifier.fillMaxWidth().height(RailHeight).frostControl(LionShapes.Pill, base = LionTheme.colors.Menu).clearAndSetSemantics {
+        modifier.fillMaxWidth().height(railHeight).frostControl(LionShapes.Pill, base = LionTheme.colors.Menu).clearAndSetSemantics {
             role = Role.Button
             contentDescription = text
             if (state != SlideState.Idle) stateDescription = if (done) doneText else workingText
@@ -143,7 +141,7 @@ fun LionSlideToConfirm(
             } else disabled()
         }
     ) {
-        val end = with(density) { (maxWidth - ThumbSide - ThumbInset * 2).toPx() }.coerceAtLeast(1f)
+        val end = with(density) { (maxWidth - thumbSide - inset * 2).toPx() }.coerceAtLeast(1f)
         val rest = remember { Animatable(0f) }
         var dragging by remember { mutableStateOf(false) }
         var dragX by remember { mutableFloatStateOf(0f) }
@@ -174,7 +172,7 @@ fun LionSlideToConfirm(
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { delta ->
                         dragX = (dragX + delta).coerceIn(0f, end)
-                        val past = dragX >= end * ConfirmThreshold
+                        val past = dragX >= end * tokens.threshold
                         if (past != armed) {
                             armed = past
                             if (past) haptics.threshold() else haptics.step()
@@ -186,7 +184,7 @@ fun LionSlideToConfirm(
                         dragging = true
                     },
                     onDragStopped = { velocity ->
-                        val confirmed = slideConfirms(dragX / end, velocity)
+                        val confirmed = slideConfirms(dragX / end, velocity, tokens.threshold)
                         rest.snapTo(dragX)
                         dragging = false
                         armed = false
@@ -204,23 +202,23 @@ fun LionSlideToConfirm(
                 )
         ) {
             Box(
-                Modifier.fillMaxHeight().width(ThumbSide + ThumbInset * 2 + with(density) { x.toDp() })
+                Modifier.fillMaxHeight().width(thumbSide + inset * 2 + with(density) { x.toDp() })
                     .background(thumb.copy(alpha = fill), LionShapes.Pill)
             )
             AnimatedContent(state, Modifier.fillMaxSize(), { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "slideText") { shown ->
                 // El hueco libre está al lado contrario del pulgar
-                val clear = ThumbSide + ThumbInset
+                val clear = thumbSide + inset
                 val padding = if (shown == SlideState.Idle) PaddingValues(start = clear, end = 12.dp) else PaddingValues(start = 12.dp, end = clear)
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     when (shown) {
                         SlideState.Idle -> Shimmer(text, enabled, Modifier.graphicsLayer { alpha = (1f - progress * 1.5f).coerceIn(0f, 1f) })
                         SlideState.Working -> Label(workingText, LionTheme.colors.TextSecondary)
-                        SlideState.Done -> Label(doneText, Color.White)
+                        SlideState.Done -> Label(doneText, LionTheme.colors.OnDark)
                     }
                 }
             }
             Box(
-                Modifier.offset { IntOffset((ThumbInset.toPx() + x).roundToInt(), ThumbInset.roundToPx()) }.size(ThumbSide).scale(thumbScale)
+                Modifier.offset { IntOffset((inset.toPx() + x).roundToInt(), inset.roundToPx()) }.size(thumbSide).scale(thumbScale)
                     .shadow(if (active) 6.dp else 0.dp, LionShapes.Pill).background(thumb, LionShapes.Pill),
                 contentAlignment = Alignment.Center
             ) {
@@ -247,7 +245,7 @@ private fun Label(text: String, color: Color, modifier: Modifier = Modifier) {
 @Composable
 private fun Shimmer(text: String, enabled: Boolean, modifier: Modifier) {
     if (!enabled) return Label(text, LionTheme.colors.TextSecondary, modifier)
-    if (!LocalMotionEnabled.current) return Label(text, LionTheme.colors.TextPrimary, modifier)
+    if (!LocalMotionEnabled.current || !LionTheme.tokens.slide.shimmer) return Label(text, LionTheme.colors.TextPrimary, modifier)
     val glint = LionTheme.colors.Background
     val sweep by rememberInfiniteTransition(label = "shimmer").animateFloat(
         -0.4f, 1.4f, infiniteRepeatable(tween(1_800, delayMillis = 400, easing = LinearEasing), RepeatMode.Restart), label = "shimmerSweep"

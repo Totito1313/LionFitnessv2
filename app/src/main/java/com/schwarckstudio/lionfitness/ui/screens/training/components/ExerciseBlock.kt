@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -88,7 +87,7 @@ fun ExerciseBlock(
     LionCard(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(tween(300, easing = LionEasing)),
+            .animateContentSize(tween(LionTheme.tokens.motion.medium, easing = LionEasing)),
         contentPadding = PaddingValues(12.dp),
         onClick = if (expanded) null else actions.onExpand
     ) {
@@ -122,7 +121,7 @@ private fun CollapsedExercise(exercise: ActiveWorkoutExercise) {
         }
         when {
             exercise.isCompleted -> Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(UiIcons.Check, stringResource(R.string.train_all_sets_done), tint = Color.White, modifier = Modifier.size(15.dp))
+                Icon(UiIcons.Check, stringResource(R.string.train_all_sets_done), tint = LionTheme.colors.OnDark, modifier = Modifier.size(15.dp))
             }
             exercise.completedSets > 0 -> Text(
                 text = "${exercise.completedSets}/${exercise.sets.size}",

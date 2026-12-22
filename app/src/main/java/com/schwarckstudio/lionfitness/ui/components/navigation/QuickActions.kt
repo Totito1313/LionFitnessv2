@@ -28,8 +28,8 @@ fun QuickActionButton(action: QuickAction, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .pressable(action.onClick, haptic = { tap() })
-            .softShadow(CircleShape)
-            .height(58.dp)
+            .islandShadow()
+            .height(LionTheme.tokens.island.rowHeight.dp)
             .clip(CircleShape)
             .background(LionTheme.colors.Cta)
             .padding(start = 18.dp, end = 24.dp),

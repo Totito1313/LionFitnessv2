@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -41,22 +42,24 @@ fun ContextualNavBar(
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberLionHaptics()
-    val position by animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.8f, stiffness = 500f), label = "contextual")
-    Box(modifier.height(58.dp).glass(hazeState).padding(5.dp)) {
+    val island = LionTheme.tokens.island
+    val item = DpSize(island.pillItem.dp, (island.rowHeight - island.padding * 2).dp)
+    val position by animateFloatAsState(selected.toFloat(), spring(island.damping, island.stiffness), label = "contextual")
+    Box(modifier.height(island.rowHeight.dp).glass(hazeState).padding(island.padding.dp)) {
         Box(
             Modifier
-                .size(width = 54.dp, height = 48.dp)
+                .size(item)
                 .graphicsLayer { translationX = position * size.width }
-                .background(LionTheme.colors.TextPrimary.copy(alpha = 0.10f), CircleShape)
+                .background(LionTheme.colors.TextPrimary.copy(alpha = island.indicator), CircleShape)
         )
         Row(Modifier.selectableGroup()) {
             options.forEachIndexed { index, option ->
                 val color by animateColorAsState(
-                    if (index == selected) LionTheme.colors.TextPrimary else LionTheme.colors.InactiveColor, tween(180), label = "contextualColor"
+                    if (index == selected) LionTheme.colors.TextPrimary else LionTheme.colors.InactiveColor, tween(LionTheme.tokens.motion.short), label = "contextualColor"
                 )
                 Box(
                     modifier = Modifier
-                        .size(width = 54.dp, height = 48.dp)
+                        .size(item)
                         .selectable(
                             selected = index == selected,
                             interactionSource = remember { MutableInteractionSource() },
@@ -70,7 +73,7 @@ fun ContextualNavBar(
                         .semantics { contentDescription = option.label },
                     contentAlignment = Alignment.Center
                 ) {
-                    DrawSvgPath(option.iconPath, color, Modifier.size(24.dp), viewportWidth = 24f, viewportHeight = 24f)
+                    DrawSvgPath(option.iconPath, color, Modifier.size(island.icon.dp), viewportWidth = 24f, viewportHeight = 24f)
                 }
             }
         }

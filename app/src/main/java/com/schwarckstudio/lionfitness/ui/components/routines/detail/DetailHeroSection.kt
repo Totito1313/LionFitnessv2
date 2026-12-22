@@ -15,25 +15,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.theme.LionGradient
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.inLanguage
@@ -48,10 +48,15 @@ enum class DetailTag(private val es: String, private val en: String, val icon: I
 }
 
 /** Un color por tipo de plan, siempre con contraste suficiente para el texto blanco. */
-enum class HeroKind(val icon: ImageVector, val gradient: LionGradient) {
-    Routine(UiIcons.Barbell, LionGradients.AquaDeep),
-    Weekly(UiIcons.Calendar, LionGradients.SproutDeep),
-    Program(UiIcons.Layers, LionGradients.EmberDeep)
+enum class HeroKind(val icon: ImageVector) {
+    Routine(UiIcons.Barbell), Weekly(UiIcons.Calendar), Program(UiIcons.Layers);
+
+    val gradient: LionGradient
+        @Composable @ReadOnlyComposable get() = when (this) {
+            Routine -> LionGradients.Aqua
+            Weekly -> LionGradients.Sprout
+            Program -> LionGradients.Ember
+        }
 }
 
 /** El encabezado de una rutina, un plan semanal o un programa: de qué se trata, de un vistazo. */
@@ -74,12 +79,12 @@ fun DetailHeroSection(
     ) {
         if (imageUrl != null) {
             AsyncImage(imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.75f)))))
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = 0.25f), LionTheme.colors.Ink.copy(alpha = 0.75f)))))
         } else {
             Icon(
                 imageVector = kind.icon,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.12f),
+                tint = LionTheme.colors.OnDark.copy(alpha = 0.12f),
                 modifier = Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-18).dp).size(170.dp).rotate(-18f)
             )
         }
@@ -91,17 +96,17 @@ fun DetailHeroSection(
             Spacer(Modifier.weight(1f).heightIn(min = 24.dp))
             Text(
                 text = title,
-                style = LionType.display(38.sp, 44.sp),
-                color = Color.White,
+                style = LionType.headline,
+                color = LionTheme.colors.OnDark,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() }
             )
-            if (subtitle != null) Text(subtitle, style = LionType.body, color = Color.White.copy(alpha = 0.85f))
+            if (subtitle != null) Text(subtitle, style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = 0.85f))
         }
     }
 }
 
 @Composable
 private fun HeroTag(text: String, icon: ImageVector) =
-    LionTag(text, color = Color.White, icon = icon, background = Color.White.copy(alpha = 0.18f))
+    LionTag(text, color = LionTheme.colors.OnDark, icon = icon, background = LionTheme.colors.OnDark.copy(alpha = 0.18f))

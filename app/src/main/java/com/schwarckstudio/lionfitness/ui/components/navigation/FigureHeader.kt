@@ -46,20 +46,17 @@ class HeaderFigure(
     val extra: HeaderExtra? = null
 )
 
-private val Side = 16.dp
 private val ExtraGap = 14.dp
 private val BottomGap = 8.dp
-// Anton trae mucho aire arriba y abajo: la cifra ocupa esto, no lo que dice su letra
-private val FigureHeight = 62.sp
-private const val FigureScale = 0.46f
-private const val LabelScale = 0.92f
+
+/** Anton trae mucho aire arriba y abajo: la cifra ocupa esto de su tamaño, no lo que dice su letra. */
+private const val FigureLine = 1.107f
 
 /** Una pantalla con encabezado. El alto se calcula con la letra: si la persona la agranda, crece. */
 @Composable
 fun rememberFigureHeaderState(extraHeight: Dp? = null): MorphingHeaderState {
-    val text = with(LocalDensity.current) {
-        LionType.body.lineHeight.toDp() * 2 + FigureHeight.toDp()
-    }
+    val figure = (LionTheme.tokens.header.figure * FigureLine).sp
+    val text = with(LocalDensity.current) { LionType.body.lineHeight.toDp() * 2 + figure.toDp() }
     return rememberMorphingHeaderState(text + BottomGap + (extraHeight?.let { it + ExtraGap } ?: 0.dp))
 }
 
@@ -71,6 +68,9 @@ fun rememberFigureHeaderState(extraHeight: Dp? = null): MorphingHeaderState {
 fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Modifier = Modifier) {
     val drag = rememberDraggableState { delta -> state.moveBy(-delta) }
     val colors = LionTheme.colors
+    val tokens = LionTheme.tokens.header
+    val sideMargin = LionTheme.tokens.topBar.side.dp
+    val figureLine = (tokens.figure * FigureLine).sp
     Layout(
         modifier = modifier.fillMaxWidth().draggable(
             drag, Orientation.Vertical, enabled = true,
@@ -82,8 +82,8 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             RollingFigure(
-                header.value, LionType.display(56.sp, 62.sp), Modifier.layoutId("figure"),
-                unit = header.unit, unitSize = 24.sp, enterKey = header.key
+                header.value, LionType.display(tokens.figure.sp, figureLine), Modifier.layoutId("figure"),
+                unit = header.unit, unitSize = tokens.figure.sp * 0.43f, enterKey = header.key
             )
             Text(
                 header.detail.orEmpty(), Modifier.layoutId("detail"), style = LionType.body,
@@ -94,7 +94,7 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
         }
     ) { measurables, constraints ->
         val p = state.collapsed
-        val side = Side.roundToPx()
+        val side = sideMargin.roundToPx()
         val width = constraints.maxWidth - side * 2
         val height = state.heightPx.roundToInt()
         val bar = state.barPx
@@ -105,7 +105,7 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
         val figure = child("figure")!!.measure(Constraints())
         val fit = (width / figure.width.coerceAtLeast(1).toFloat()).coerceAtMost(1f)
         val detail = child("detail")!!.measure(line)
-        val figureHeight = FigureHeight.toPx()
+        val figureHeight = figureLine.toPx()
         val figureAir = (figure.height - figureHeight) / 2f
 
         val extra = header.extra
@@ -115,9 +115,9 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
         val extraPlaceable = child("extra")?.measure(Constraints.fixed(extraWidth, extraHeight))
 
         // Encogido: el nombre y la cifra, centrados en el alto de la barra. Con la letra grande, se achican más para caber
-        val squeeze = ((bar - 4.dp.toPx()) / (label.height * LabelScale + figureHeight * FigureScale)).coerceAtMost(1f)
-        val smallFigure = FigureScale * squeeze
-        val smallLabel = LabelScale * squeeze
+        val squeeze = ((bar - 4.dp.toPx()) / (label.height * tokens.labelScale + figureHeight * tokens.figureScale)).coerceAtMost(1f)
+        val smallFigure = tokens.figureScale * squeeze
+        val smallLabel = tokens.labelScale * squeeze
         val stack = label.height * smallLabel + figureHeight * smallFigure
         val figureScale = lerp(fit, smallFigure, p)
         val labelScale = lerp(1f, smallLabel, p)

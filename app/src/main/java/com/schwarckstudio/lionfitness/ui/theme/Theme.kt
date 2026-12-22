@@ -9,90 +9,57 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowCompat
 
-/**
- * LionFitness Design System - Theme
- */
-
-// Custom composition locals for design tokens
 val LocalLionColors = staticCompositionLocalOf { LightLionColors }
-val LocalLionEffects = staticCompositionLocalOf { LightLionEffects }
-val LocalSpacing = staticCompositionLocalOf { Spacing }
-val LocalRadius = staticCompositionLocalOf { Radius }
-val LocalElevation = staticCompositionLocalOf { Elevation }
-val LocalIconSize = staticCompositionLocalOf { IconSize }
-val LocalComponentSize = staticCompositionLocalOf { ComponentSize }
 val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
 
 /** El esfuerzo se lee en repeticiones en reserva (RIR) y no en RPE. Guardado va siempre en RPE. */
 val LocalEffortAsRir = staticCompositionLocalOf { false }
-val LocalTitleFontFamily = staticCompositionLocalOf { AntonFontFamily }
-val LocalBodyFontFamily = staticCompositionLocalOf { OneUiSansFontFamily }
 val LocalBlurEnabled = staticCompositionLocalOf { false }
 
-
+/** El tema de la app: los colores según el modo y el acento, la letra elegida y las medidas de cada pieza ([tokens]). */
 @Composable
 fun LionFitnessTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Disabled for consistent brand colors
-    titleFontFamily: FontFamily = AntonFontFamily, // Default to Anton
-    bodyFontFamily: FontFamily = OneUiSansFontFamily, // Default to One UI Sans
     appearance: Appearance = Appearance(),
+    tokens: DesignTokens = DesignTokens(),
     content: @Composable () -> Unit
 ) {
-    val lionColors = remember(darkTheme, appearance.accent) {
-        (if (darkTheme) DarkLionColors else LightLionColors).withAccent(appearance.accent.color(darkTheme))
-    }
-    val lionEffects = if (darkTheme) DarkLionEffects else LightLionEffects
-    
-    // Disable blur on older devices for performance/compatibility
-    val isBlurEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    
-    val typography = getLionTypography(titleFontFamily, bodyFontFamily)
-
-    val materialColorScheme = lionColors.toMaterialScheme(darkTheme)
-
+    val colors = remember(darkTheme, appearance.accent, tokens.colors) { lionColors(darkTheme, appearance.accent, tokens.colors) }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
             // Las barras del sistema son transparentes; solo cambia el color de sus iconos
-            WindowCompat.getInsetsController(window, view).apply {
+            WindowCompat.getInsetsController((view.context as Activity).window, view).apply {
                 isAppearanceLightStatusBars = !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme
             }
         }
     }
-    
     CompositionLocalProvider(
-        LocalLionColors provides lionColors,
-        LocalLionEffects provides lionEffects,
-        LocalSpacing provides Spacing,
-        LocalRadius provides Radius,
-        LocalElevation provides Elevation,
-        LocalIconSize provides IconSize,
-        LocalComponentSize provides ComponentSize,
-        LocalTitleFontFamily provides titleFontFamily,
-        LocalBodyFontFamily provides bodyFontFamily,
-        LocalBlurEnabled provides isBlurEnabled,
+        LocalLionColors provides colors,
+        LocalDesignTokens provides tokens,
         LocalAppearance provides appearance,
+        LocalEdgeColor provides Color.Unspecified,
+        // Antes de Android 12 el teléfono no sabe desenfocar
+        LocalBlurEnabled provides (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S),
         LocalMotionEnabled provides systemAllowsMotion()
     ) {
-        MaterialTheme(
-            colorScheme = materialColorScheme,
-            typography = typography,
-            content = content
-        )
+        MaterialTheme(remember(colors, darkTheme) { colors.toMaterialScheme(darkTheme) }, typography = materialTypography(), content = content)
     }
 }
+
+/** La paleta del modo, con el acento y lo cambiado a mano encima. */
+fun lionColors(dark: Boolean, accent: Accent, overrides: ColorOverrides = ColorOverrides()): LionColors =
+    (if (dark) DarkLionColors else LightLionColors).withAccent(accent.color(dark)).withOverrides(overrides.of(dark))
 
 /**
  * Todos los roles de Material salen de los tokens. Los que se dejaban sin definir tomaban el
@@ -116,7 +83,7 @@ private fun LionColors.toMaterialScheme(dark: Boolean): ColorScheme {
         onTertiaryContainer = TextPrimary,
         background = Background,
         onBackground = TextPrimary,
-        surface = Surface,
+        surface = Background,
         onSurface = TextPrimary,
         surfaceVariant = Neutral,
         onSurfaceVariant = TextSecondary,
@@ -124,12 +91,12 @@ private fun LionColors.toMaterialScheme(dark: Boolean): ColorScheme {
         inverseSurface = TextPrimary,
         inverseOnSurface = Background,
         error = Error,
-        onError = Color.White,
+        onError = OnDark,
         errorContainer = Error.copy(alpha = 0.14f),
         onErrorContainer = NegativeText,
         outline = TextTertiary,
         outlineVariant = Hairline,
-        scrim = Color.Black,
+        scrim = Scrim,
         surfaceBright = CardBackground,
         surfaceDim = Background,
         surfaceContainer = Sheet,
@@ -140,41 +107,17 @@ private fun LionColors.toMaterialScheme(dark: Boolean): ColorScheme {
     )
 }
 
-// Extension properties for easy access to custom tokens
+/** Por aquí se piden los colores y las medidas. */
 object LionTheme {
     val colors: LionColors
-        @Composable
-        get() = LocalLionColors.current
+        @Composable @ReadOnlyComposable get() = LocalLionColors.current
 
-    val effects: LionEffects
-        @Composable
-        get() = LocalLionEffects.current
-
-    val spacing: Spacing
-        @Composable
-        get() = LocalSpacing.current
-    
-    val radius: Radius
-        @Composable
-        get() = LocalRadius.current
-    
-    val elevation: Elevation
-        @Composable
-        get() = LocalElevation.current
-    
-    val iconSize: IconSize
-        @Composable
-        get() = LocalIconSize.current
-    
-    val componentSize: ComponentSize
-        @Composable
-        get() = LocalComponentSize.current
+    val tokens: DesignTokens
+        @Composable @ReadOnlyComposable get() = LocalDesignTokens.current
 
     val blurEnabled: Boolean
-        @Composable
-        get() = LocalBlurEnabled.current
+        @Composable @ReadOnlyComposable get() = LocalBlurEnabled.current
 
     val isDark: Boolean
-        @Composable
-        get() = colors.Background.luminance() < 0.5f
+        @Composable @ReadOnlyComposable get() = colors.Background.luminance() < 0.5f
 }

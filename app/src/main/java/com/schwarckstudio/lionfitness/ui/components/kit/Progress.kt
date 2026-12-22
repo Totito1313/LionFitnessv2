@@ -36,7 +36,7 @@ fun LionProgressBar(
     track: Color = LionTheme.colors.Track,
     height: Dp = 6.dp
 ) {
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(500, easing = LionEasing), label = "progress")
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(LionTheme.tokens.motion.long, easing = LionEasing), label = "progress")
     Box(modifier.fillMaxWidth().height(height).clip(LionShapes.Pill).background(track)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(animated).clip(LionShapes.Pill).background(color))
     }

@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -89,7 +88,7 @@ private fun BreakdownCard(point: Composition) {
     val fat = LionTheme.colors.ChartSecond
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
         Text(LocalDate.ofEpochDay(point.day).text("dMMMMy", appLocale), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-        Text(figureWithUnit(point.weight.localText(1), "kg"), style = LionType.display(44.sp, 52.sp), color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(point.weight.localText(1), "kg"), style = LionType.display, color = LionTheme.colors.TextPrimary)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth().height(28.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Box(Modifier.weight(point.lean.toFloat().coerceAtLeast(0.01f)).fillMaxHeight().background(lean, RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp, topEnd = 3.dp, bottomEnd = 3.dp)))
@@ -110,7 +109,7 @@ private fun Part(color: Color, label: String, kilos: Double, percent: Double, mo
             Box(Modifier.size(10.dp).background(color, CircleShape))
             Text(label, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         }
-        Text(figureWithUnit(kilos.localText(1), "kg"), style = LionType.display(24.sp, 30.sp), color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(kilos.localText(1), "kg"), style = LionType.section, color = LionTheme.colors.TextPrimary)
         Text("${percent.localText(1)} %", style = LionType.secondary, color = LionTheme.colors.TextSecondary)
     }
 }
@@ -127,7 +126,7 @@ private fun PartCard(title: String, points: List<Composition>, value: (Compositi
     val change = stringResource(R.string.body_change, (if (delta < 0) "−" else "+") + kotlin.math.abs(delta).localText(1), "kg", date(points.first()))
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
         Text(title, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-        Text(figureWithUnit(value(shown).localText(1), "kg"), style = LionType.display(32.sp, 40.sp), color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(value(shown).localText(1), "kg"), style = LionType.figure, color = LionTheme.colors.TextPrimary)
         Text(if (selected == null) change else date(shown), style = LionType.body, color = LionTheme.colors.TextSecondary)
         Spacer(Modifier.height(12.dp))
         LionLineChart(

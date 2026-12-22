@@ -33,7 +33,9 @@ class AppearanceTest {
 
     @Test
     fun `text on a gradient can be read from one end to the other`() {
-        val withText = listOf(LionGradients.Aqua, LionGradients.Sprout, LionGradients.AquaDeep, LionGradients.SproutDeep, LionGradients.EmberDeep)
+        val withText = palettes.flatMap { (colors, _) ->
+            with(colors) { listOf(LionGradient(AquaStart, AquaEnd, OnDark), LionGradient(SproutStart, SproutEnd, OnDark), LionGradient(EmberStart, EmberEnd, OnDark)) }
+        }
         for (gradient in withText) for (step in 0..20) {
             val at = lerp(gradient.start, gradient.end, step / 20f)
             // Lo del medio se admite como texto grande: ahí van el nombre y las cifras

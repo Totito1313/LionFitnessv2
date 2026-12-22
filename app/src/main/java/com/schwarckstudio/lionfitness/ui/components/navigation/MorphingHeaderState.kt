@@ -1,7 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
@@ -19,6 +19,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import kotlin.math.roundToInt
 
 /** Las cuentas de un encabezado que primero se encoge ([collapse]) y luego sube al sitio de la barra ([rise]). En píxeles. */
@@ -49,14 +51,17 @@ data class HeaderTravel(val collapse: Float, val rise: Float) {
 class MorphingHeaderState internal constructor(
     private val fraction: MutableFloatState,
     val expandedPx: Float,
-    val barPx: Float
+    val barPx: Float,
+    private val settling: AnimationSpec<Float>
 ) {
     private val travel = HeaderTravel(collapse = (expandedPx - barPx).coerceAtLeast(0f), rise = barPx)
 
     // Cambia con cada gesto: si el encabezado se estaba asentando solo, manda el dedo
     private var gesture = 0
 
+    /** Lo desplazado: de 0, abierto, a [totalPx], encogido y en el sitio de la barra. */
     val offset: Float get() = fraction.floatValue * travel.total
+    val totalPx: Float get() = travel.total
     val collapsed: Float get() = travel.collapsed(offset)
     val risen: Float get() = travel.risen(offset)
 
@@ -85,7 +90,7 @@ class MorphingHeaderState internal constructor(
     suspend fun settle() {
         val target = travel.snap(offset) ?: return
         val mine = ++gesture
-        AnimationState(offset).animateTo(target, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) {
+        AnimationState(offset).animateTo(target, settling) {
             if (gesture != mine) cancelAnimation() else moveBy(value - offset)
         }
     }
@@ -113,8 +118,12 @@ class MorphingHeaderState internal constructor(
 fun rememberMorphingHeaderState(expandedHeight: Dp): MorphingHeaderState {
     val density = LocalDensity.current
     val fraction = rememberSaveable { mutableFloatStateOf(0f) }
-    return remember(fraction, density, expandedHeight) {
-        with(density) { MorphingHeaderState(fraction, expandedHeight.coerceAtLeast(BarHeight).toPx(), BarHeight.toPx()) }
+    val barHeight = LionTheme.tokens.topBar.height.dp
+    val motion = LionTheme.tokens.header
+    return remember(fraction, density, expandedHeight, barHeight, motion) {
+        with(density) {
+            MorphingHeaderState(fraction, expandedHeight.coerceAtLeast(barHeight).toPx(), barHeight.toPx(), spring(motion.damping, motion.stiffness))
+        }
     }
 }
 

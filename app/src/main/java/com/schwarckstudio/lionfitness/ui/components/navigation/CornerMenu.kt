@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -30,7 +30,7 @@ import dev.chrisbanes.haze.HazeState
 @Composable
 fun CornerMenu(hazeState: HazeState, onOpen: (Screen) -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.width(224.dp).glass(hazeState, RoundedCornerShape(28.dp)).padding(8.dp)
+        modifier.width(224.dp).glass(hazeState, LionShapes.Menu).padding(8.dp)
     ) {
         MenuRow(stringResource(R.string.nav_profile), { onOpen(Screen.Profile) }, SvgPaths.PROFILE_VECTOR)
         MenuRow(stringResource(R.string.nav_community), { onOpen(Screen.Community) }, SvgPaths.COMMUNITY_VECTOR)

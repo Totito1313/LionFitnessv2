@@ -57,7 +57,8 @@ abstract class Tour(private val dark: Boolean) {
         compose.runOnUiThread {
             compose.activity.setContent {
                 val look by androidx.compose.runtime.remember { compose.activity.settingsRepository.appearance }.collectAsState(Appearance())
-                LionFitnessTheme(darkTheme = dark, appearance = look) {
+                val tokens by androidx.compose.runtime.remember { compose.activity.settingsRepository.design }.collectAsState(DesignTokens())
+                LionFitnessTheme(darkTheme = dark, appearance = look, tokens = tokens) {
                     Surface(Modifier.fillMaxSize(), color = LionTheme.colors.Background) { LionFitnessNavHost(nav) }
                 }
             }

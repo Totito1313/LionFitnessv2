@@ -1,12 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -16,6 +16,6 @@ fun ExerciseThumb(gifUrl: String?, localMediaPath: String?, target: String?, mod
     ExerciseImage(
         gifUrl, localMediaPath, contentDescription = null, target = target,
         // Los GIF del catálogo tienen fondo blanco
-        modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(Color.White)
+        modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(LionTheme.colors.Paper)
     )
 }

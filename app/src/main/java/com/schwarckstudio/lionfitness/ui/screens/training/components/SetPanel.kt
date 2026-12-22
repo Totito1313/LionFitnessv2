@@ -52,7 +52,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
@@ -344,7 +343,7 @@ private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
     val background by animateColorAsState(
         if (completed) LionTheme.colors.PositiveText.copy(alpha = 0.16f) else LionTheme.colors.SuccessFill, label = "complete"
     )
-    val content = if (completed) LionTheme.colors.PositiveText else Color.White
+    val content = if (completed) LionTheme.colors.PositiveText else LionTheme.colors.OnDark
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -410,7 +409,7 @@ internal fun FigureInput(
             else -> background
         }, label = "figure"
     )
-    val figure = LionType.display(if (shown.text.length > 5) 34.sp else 44.sp, 52.sp)
+    val figure = if (shown.text.length > 5) LionType.figure else LionType.display
         .copy(textAlign = TextAlign.Center, color = if (error) colors.NegativeText else colors.TextPrimary)
 
     Column(
@@ -567,7 +566,7 @@ fun SetRow(
                 contentAlignment = Alignment.Center
             ) {
                 Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(UiIcons.Check, null, tint = Color.White, modifier = Modifier.size(15.dp))
+                    Icon(UiIcons.Check, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(15.dp))
                 }
             }
         } else {

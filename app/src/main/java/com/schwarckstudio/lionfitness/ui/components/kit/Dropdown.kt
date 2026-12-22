@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -38,10 +37,9 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-
-private val MenuShape = RoundedCornerShape(28.dp)
 
 /** El menú que se abre desde un botón. Con Frost deja ver, desenfocado, lo que tapa. */
 @Composable
@@ -49,26 +47,29 @@ fun LionDropDownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    minWidth: Dp = 230.dp,
+    minWidth: Dp = LionTheme.tokens.menu.width.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val frost = LocalAppearance.current.frost
+    val tokens = LionTheme.tokens.menu
+    val shape = LionShapes.Menu
+    val fill = LionTheme.colors.Menu
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         offset = DpOffset(0.dp, 6.dp),
         // El Frost va en el panel entero, también en sus márgenes. Su sombra la pone Material
-        modifier = if (frost) modifier.frostPanel(MenuShape, solid = LionTheme.colors.Menu, elevation = 0.dp) else modifier,
-        shape = MenuShape,
-        containerColor = if (frost) Color.Transparent else LionTheme.colors.Menu,
+        modifier = if (frost) modifier.frostPanel(shape, solid = fill, elevation = 0.dp) else modifier,
+        shape = shape,
+        containerColor = if (frost) Color.Transparent else fill,
         border = if (frost) null else BorderStroke(0.5.dp, LionTheme.colors.Hairline),
         tonalElevation = 0.dp,
-        shadowElevation = 12.dp
+        shadowElevation = tokens.shadow.dp
     ) {
         val appear = remember { Animatable(0f) }
         val moves = LocalMotionEnabled.current
-        LaunchedEffect(Unit) { if (moves) appear.animateTo(1f, tween(336, easing = FastOutSlowInEasing)) else appear.snapTo(1f) }
-        CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1) {
+        LaunchedEffect(Unit) { if (moves) appear.animateTo(1f, tween(tokens.millis, easing = FastOutSlowInEasing)) else appear.snapTo(1f) }
+        CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1, LocalEdgeColor provides frostPanelColor(fill)) {
             Column(
                 Modifier
                     .graphicsLayer {
@@ -77,7 +78,7 @@ fun LionDropDownMenu(
                         scaleY = scaleX
                         transformOrigin = TransformOrigin(0.5f, 0f)
                     }
-                    .widthIn(min = minWidth).heightIn(max = 420.dp).fadingVerticalScroll().padding(vertical = 4.dp),
+                    .widthIn(min = minWidth).heightIn(max = tokens.maxHeight.dp).fadingVerticalScroll().padding(vertical = 4.dp),
                 content = content
             )
         }

@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -76,7 +75,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(vertical = 24.dp)) {
                 Text(
                     stringResource(if (shown == 0) R.string.onboarding_goal_title else R.string.onboarding_about_title),
-                    style = LionType.display(38.sp, 46.sp), color = LionTheme.colors.TextPrimary
+                    style = LionType.headline, color = LionTheme.colors.TextPrimary
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(

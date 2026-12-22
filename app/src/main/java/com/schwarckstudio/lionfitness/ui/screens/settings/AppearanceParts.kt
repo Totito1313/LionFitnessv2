@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,16 +32,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
+import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 
@@ -107,5 +116,35 @@ private fun BackdropOption(style: Backdrop, selected: Boolean, onClick: () -> Un
             style.label, style = LionType.secondary.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
             color = if (selected) colors.TextPrimary else colors.TextSecondary
         )
+    }
+}
+
+/** Los tres bordes, cada uno con una muestra que se puede desplazar. */
+@Composable
+internal fun EdgeSheet(selected: EdgeStyle, onSelect: (EdgeStyle) -> Unit, onDismiss: () -> Unit) {
+    LionSheet(onDismiss, title = stringResource(R.string.settings_edges), subtitle = stringResource(R.string.settings_edges_note)) {
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            EdgeStyle.entries.forEach { style ->
+                val chosen = style == selected
+                LionCell(
+                    Modifier.fillMaxWidth().semantics { this.selected = chosen }
+                        .then(if (chosen) Modifier.border(2.dp, LionTheme.colors.AccentText, LionShapes.Cell) else Modifier),
+                    onClick = { onSelect(style) }
+                ) {
+                    Text(style.label, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
+                    Text(style.note, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+                    Spacer(Modifier.height(10.dp))
+                    CompositionLocalProvider(
+                        LocalAppearance provides LocalAppearance.current.copy(edges = style), LocalEdgeColor provides LionTheme.colors.Sheet
+                    ) {
+                        val scroll = rememberScrollState(initial = 60)
+                        Row(
+                            Modifier.background(LionTheme.colors.Sheet, LionShapes.Pill).clip(LionShapes.Pill).fadingHorizontalScroll(scroll).padding(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) { MuscleGroup.entries.forEach { LionTag(it.label) } }
+                    }
+                }
+            }
+        }
     }
 }

@@ -25,7 +25,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -53,7 +52,7 @@ fun LicenseScreen() {
     ) {
         Icon(painterResource(R.drawable.ic_launcher_logo), null, Modifier.padding(top = 12.dp).size(190.dp), tint = LionTheme.colors.TextPrimary)
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), style = LionType.display(40.sp, 48.sp), color = LionTheme.colors.TextPrimary)
+        Text(stringResource(R.string.app_name), style = LionType.display, color = LionTheme.colors.TextPrimary)
         Text(stringResource(R.string.license_version_format, BuildConfig.VERSION_NAME), style = LionType.body, color = LionTheme.colors.TextSecondary)
         Spacer(Modifier.height(28.dp))
         Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {

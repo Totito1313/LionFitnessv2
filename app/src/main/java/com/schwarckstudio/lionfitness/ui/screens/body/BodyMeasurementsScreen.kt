@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -145,7 +144,7 @@ internal fun MetricHistory(metric: BodyMetric, entries: List<BodyMeasurementEnti
     var selected by remember(entries) { mutableStateOf<Int?>(null) }
     val figure = metricFigure(metric, entries, selected)
     Text(figure.label, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-    Text(figureWithUnit(figure.value, figure.unit), style = LionType.display(44.sp, 52.sp), color = LionTheme.colors.TextPrimary)
+    Text(figureWithUnit(figure.value, figure.unit), style = LionType.display, color = LionTheme.colors.TextPrimary)
     Text(figure.detail.orEmpty(), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextSecondary)
     if (entries.size > 1) {
         Spacer(Modifier.height(12.dp))
@@ -189,7 +188,7 @@ private fun Tile(label: String, icon: ImageVector, value: String?, unit: String?
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            figureWithUnit(value ?: "—", unit.takeIf { value != null }), style = LionType.display(28.sp, 34.sp),
+            figureWithUnit(value ?: "—", unit.takeIf { value != null }), style = LionType.tile,
             color = if (value != null) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
         )
         Text(note, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2)
@@ -211,7 +210,7 @@ private fun PerimeterRow(metric: BodyMetric, entries: List<BodyMeasurementEntity
                 )
             }
         }
-        if (last != null) Text(figureWithUnit(last.value.localText(1), metric.unit), style = LionType.display(20.sp, 26.sp), color = LionTheme.colors.TextPrimary)
+        if (last != null) Text(figureWithUnit(last.value.localText(1), metric.unit), style = LionType.stat, color = LionTheme.colors.TextPrimary)
         else Text(stringResource(R.string.body_add), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.InfoText)
         Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = 8.dp).size(16.dp))
     }

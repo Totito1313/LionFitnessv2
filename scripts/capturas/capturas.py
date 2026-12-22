@@ -59,7 +59,7 @@ def main() -> int:
     try:
         (TMP / "Recorrido.kt").write_text(base.replace("//PASOS\n", clases(pasos)), encoding="utf-8")
         codigo = subprocess.run(
-            [*gradle, ":app:testDebugUnitTest", "--tests", "*Recorrido*", "--console=plain", "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8"],
+            [*gradle, ":app:testDebugUnitTest", "--rerun", "--tests", "*Recorrido*", "--console=plain", "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8"],
             cwd=RAIZ, env=entorno,
         ).returncode
     finally:

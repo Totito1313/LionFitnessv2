@@ -19,11 +19,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,14 +40,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
-
-private val MenuShape = RoundedCornerShape(28.dp)
-private const val OpenMillis = 336
 
 /** En la esquina del botón que lo abre, tapándolo. */
 private object OverTheButton : PopupPositionProvider {
@@ -66,29 +65,33 @@ internal fun BarMenu(items: List<TopBarMenuItem>, open: Boolean, onDismiss: () -
     if (!shown.currentState && !shown.targetState) return
 
     val corner = TransformOrigin(1f, 0f)
+    val tokens = LionTheme.tokens.menu
     val moves = LocalMotionEnabled.current
     Popup(OverTheButton, onDismiss, PopupProperties(focusable = true)) {
         AnimatedVisibility(
             shown,
-            enter = if (!moves) fadeIn(tween(1)) else fadeIn(tween(OpenMillis)) + scaleIn(spring(0.7f, Spring.StiffnessMediumLow), 0.5f, corner),
-            exit = if (!moves) fadeOut(tween(1)) else fadeOut(tween(OpenMillis / 2)) + scaleOut(tween(OpenMillis / 2), 0.5f, corner)
+            enter = if (!moves) fadeIn(tween(1)) else fadeIn(tween(tokens.millis)) + scaleIn(spring(0.7f, Spring.StiffnessMediumLow), 0.5f, corner),
+            exit = if (!moves) fadeOut(tween(1)) else fadeOut(tween(tokens.millis / 2)) + scaleOut(tween(tokens.millis / 2), 0.5f, corner)
         ) {
             val colors = LionTheme.colors
-            Column(
-                Modifier.width(230.dp).shadow(8.dp, MenuShape).clip(MenuShape).background(colors.Sheet)
-                    .border(0.5.dp, colors.Separator.copy(alpha = 0.7f), MenuShape)
-                    .heightIn(max = 420.dp).fadingVerticalScroll().padding(vertical = 8.dp)
-            ) {
-                items.forEach { item ->
-                    val tinted = item.color != Color.Unspecified
-                    Row(
-                        Modifier.pressable({ onDismiss(); item.onClick() }, scaleDown = 1f, indication = ripple())
-                            .fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        if (item.icon != null) Icon(item.icon, null, tint = if (tinted) item.color else colors.TextTertiary, modifier = Modifier.size(20.dp))
-                        Text(item.text, style = LionType.button.copy(fontWeight = FontWeight.Normal), color = if (tinted) item.color else colors.TextPrimary)
+            val shape = LionShapes.Menu
+            CompositionLocalProvider(LocalEdgeColor provides colors.Sheet) {
+                Column(
+                    Modifier.width(tokens.width.dp).shadow(tokens.shadow.dp, shape).clip(shape).background(colors.Sheet)
+                        .border(0.5.dp, colors.Separator.copy(alpha = 0.7f), shape)
+                        .heightIn(max = tokens.maxHeight.dp).fadingVerticalScroll().padding(vertical = 8.dp)
+                ) {
+                    items.forEach { item ->
+                        val tinted = item.color != Color.Unspecified
+                        Row(
+                            Modifier.pressable({ onDismiss(); item.onClick() }, scaleDown = 1f, indication = ripple())
+                                .fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            if (item.icon != null) Icon(item.icon, null, tint = if (tinted) item.color else colors.TextTertiary, modifier = Modifier.size(20.dp))
+                            Text(item.text, style = LionType.button.copy(fontWeight = FontWeight.Normal), color = if (tinted) item.color else colors.TextPrimary)
+                        }
                     }
                 }
             }

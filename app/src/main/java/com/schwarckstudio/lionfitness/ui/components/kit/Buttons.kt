@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -76,10 +77,17 @@ enum class LionButtonStyle {
     OnHero
 }
 
-enum class LionButtonSize(val height: Dp, val padding: Dp, val icon: Dp) {
-    Small(36.dp, 12.dp, 16.dp),
-    Medium(40.dp, 16.dp, 20.dp),
-    Large(44.dp, 16.dp, 20.dp)
+enum class LionButtonSize(internal val padding: Dp, internal val icon: Dp) {
+    Small(12.dp, 16.dp), Medium(16.dp, 20.dp), Large(16.dp, 20.dp);
+
+    val height: Dp
+        @Composable @ReadOnlyComposable get() = with(LionTheme.tokens.button) {
+            when (this@LionButtonSize) {
+                Small -> small
+                Medium -> medium
+                Large -> large
+            }
+        }.dp
 }
 
 /** Relleno en reposo, relleno presionado y contenido. */
@@ -96,7 +104,7 @@ private fun LionButtonStyle.colors(): ButtonColors {
         LionButtonStyle.Link -> ButtonColors(Color.Transparent, colors.Neutral, colors.AccentText)
         LionButtonStyle.Danger -> colors.NegativeText.let { ButtonColors(it.copy(alpha = 0.15f), it.copy(alpha = 0.2f), it) }
         LionButtonStyle.DangerSolid -> ButtonColors(colors.DangerFill, colors.DangerFill, colors.OnDanger)
-        LionButtonStyle.OnHero -> ButtonColors(Color.White, Color.White.copy(alpha = 0.88f), Color.Black)
+        LionButtonStyle.OnHero -> ButtonColors(colors.OnDark, colors.OnDark.copy(alpha = 0.88f), colors.Ink)
     }
 }
 
@@ -118,8 +126,8 @@ fun LionButton(
     val shape = LionShapes.Button
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val background by animateColorAsState(if (pressed) colors.pressed else colors.rest, tween(100), label = "button")
-    val content by animateColorAsState(colors.content, tween(100), label = "buttonContent")
+    val background by animateColorAsState(if (pressed) colors.pressed else colors.rest, tween(LionTheme.tokens.motion.quick), label = "button")
+    val content by animateColorAsState(colors.content, tween(LionTheme.tokens.motion.quick), label = "buttonContent")
 
     Row(
         modifier = modifier
@@ -190,8 +198,8 @@ fun LionIconButton(
     val pressed by source.collectIsPressedAsState()
     val rest = background ?: Color.Transparent
     val held = if (background == null || background == Color.Transparent) LionTheme.colors.Neutral else background
-    val fill by animateColorAsState(if (pressed) held else rest, tween(100), label = "iconButton")
-    val turn by animateFloatAsState(if (expanded) 180f else 0f, spring(0.7f, 400f), label = "iconTurn")
+    val fill by animateColorAsState(if (pressed) held else rest, tween(LionTheme.tokens.motion.quick), label = "iconButton")
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "iconTurn")
     Box(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.5f)

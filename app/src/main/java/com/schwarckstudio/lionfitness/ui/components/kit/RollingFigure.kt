@@ -36,8 +36,6 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-private const val RollMillis = 650
-
 /** Al entrar, el dígito de la izquierda se detiene primero. */
 private const val EnterStagger = 70
 
@@ -65,9 +63,10 @@ fun RollingFigure(
     }
     val measurer = rememberTextMeasurer(cacheSize = 10)
     val glyphs = remember(measurer, style) { List(10) { measurer.measure(it.toString(), style, maxLines = 1) } }
+    val rollMillis = LionTheme.tokens.motion.roll
     var entering by remember { mutableStateOf(enterKey != null && MotionSession.firstTime(enterKey)) }
     if (entering) LaunchedEffect(Unit) {
-        delay(RollMillis + EnterStagger * 12L)
+        delay(rollMillis + EnterStagger * 12L)
         entering = false
     }
     val shown = remember { booleanArrayOf(false) }
@@ -108,6 +107,7 @@ private fun RollingDigit(
     digit: Int, glyphs: List<TextLayoutResult>, color: Color, order: Int, entering: Boolean, spin: Int, modifier: Modifier
 ) {
     val haptics = rememberLionHaptics()
+    val millis = LionTheme.tokens.motion.roll
     val position = remember { Animatable((digit - spin).toFloat()) }
     val first = remember { booleanArrayOf(true) }
     LaunchedEffect(digit) {
@@ -115,7 +115,7 @@ private fun RollingDigit(
         val wait = if (first[0] && entering) order * EnterStagger else 0
         first[0] = false
         if (target == position.value) return@LaunchedEffect
-        position.animateTo(target, tween(if (entering) RollMillis else RollMillis / 2, wait, FastOutSlowInEasing))
+        position.animateTo(target, tween(if (entering) millis else millis / 2, wait, FastOutSlowInEasing))
         if (!entering) delay(order * TickStagger)
         haptics.roll()
     }

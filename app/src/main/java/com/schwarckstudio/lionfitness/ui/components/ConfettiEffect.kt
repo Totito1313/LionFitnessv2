@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import kotlin.math.PI
+import com.schwarckstudio.lionfitness.ui.theme.Accent
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
@@ -21,16 +22,7 @@ import kotlinx.coroutines.isActive
 @Composable
 fun ConfettiEffect(
     modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(
-        Color(0xFFFF3B30), // Red
-        Color(0xFFFF9500), // Orange
-        Color(0xFFFFCC00), // Yellow
-        Color(0xFF4CD964), // Green
-        Color(0xFF5AC8FA), // Teal Blue
-        Color(0xFF007AFF), // Blue
-        Color(0xFF5856D6), // Purple
-        Color(0xFFFF2D55)  // Pink
-    )
+    colors: List<Color> = Accent.entries.map { it.dark }
 ) {
     if (!LocalMotionEnabled.current) return
     val particles = remember { 

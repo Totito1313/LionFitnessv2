@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,24 +35,37 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.ui.components.navigation.softShadow
+import com.schwarckstudio.lionfitness.ui.theme.CardShadow
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 
 /** Las formas de la app: la tarjeta y la celda que va dentro de ella, un cuadro pequeño, los controles y la píldora. */
 object LionShapes {
-    val Card = RoundedCornerShape(28.dp)
-    val Cell = RoundedCornerShape(28.dp)
-    val Tile = RoundedCornerShape(18.7.dp)
-    val Button = RoundedCornerShape(24.dp)
-    val Field = RoundedCornerShape(12.dp)
-    val Pill = RoundedCornerShape(50)
+    val Card: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.card.radius.dp)
+    val Cell: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.card.cellRadius.dp)
+    val Tile: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.card.tileRadius.dp)
+    val Button: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.button.radius.dp)
+    val Field: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.field.radius.dp)
+    val Sheet: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.sheet.radius.dp)
+    val Menu: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.menu.radius.dp)
+    val Pill: Shape = CircleShape
 }
 
 /**
@@ -62,7 +77,7 @@ fun LionCard(
     modifier: Modifier = Modifier,
     shape: Shape = LionShapes.Card,
     color: Color = LionTheme.colors.CardBackground,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    contentPadding: PaddingValues = PaddingValues(LionTheme.tokens.card.padding.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     onClick: (() -> Unit)? = null,
@@ -81,17 +96,26 @@ private fun Surface(
     pressedScale: Float,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val frost = LocalAppearance.current.frost && color == LionTheme.colors.CardBackground
+    val tokens = LionTheme.tokens.card
+    val isCard = color == LionTheme.colors.CardBackground
+    val elevation = when (tokens.shadow) {
+        CardShadow.None -> 0.dp
+        CardShadow.Soft -> 4.dp
+        CardShadow.Medium -> 10.dp
+    }
     Column(
         modifier = modifier
             .then(if (onClick != null) Modifier.pressable(onClick, scaleDown = pressedScale) else Modifier)
+            .then(if (isCard && elevation > 0.dp) Modifier.softShadow(shape, elevation * 2.5f, elevation / 2, if (LionTheme.isDark) 0.4f else 0.12f) else Modifier)
             .clip(shape)
-            .background(if (frost) color.copy(alpha = frostAlpha(FrostLevel.Control)) else color)
+            .background(if (isCard && LocalAppearance.current.frost) color.copy(alpha = tokens.opacity) else color)
+            .then(if (isCard && tokens.border > 0f) Modifier.border(tokens.border.dp, LionTheme.colors.TextPrimary.copy(alpha = tokens.borderOpacity), shape) else Modifier)
             .padding(contentPadding),
         verticalArrangement = verticalArrangement,
         horizontalAlignment = horizontalAlignment
     ) {
-        CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1) { content() }
+        // Lo de dentro ya no tiene detrás el color de la hoja, sino el de esta pieza
+        CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1, LocalEdgeColor provides Color.Unspecified) { content() }
     }
 }
 
@@ -101,7 +125,7 @@ fun LionCell(
     modifier: Modifier = Modifier,
     shape: Shape = LionShapes.Cell,
     color: Color = LionTheme.colors.Cell,
-    contentPadding: PaddingValues = PaddingValues(12.dp),
+    contentPadding: PaddingValues = PaddingValues(LionTheme.tokens.card.cellPadding.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     onClick: (() -> Unit)? = null,
@@ -172,7 +196,7 @@ fun StatCell(
     icon: ImageVector? = null,
     iconColor: Color = LionTheme.colors.TextSecondary,
     color: Color = LionTheme.colors.Cell,
-    valueStyle: TextStyle = LionType.display(androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp)),
+    valueStyle: TextStyle = LionType.section,
     shape: Shape = LionShapes.Cell
 ) {
     // Con letra grande, el sitio del ícono (que es de adorno) y parte del margen son para el rótulo
@@ -213,8 +237,8 @@ fun figureWithUnit(
                     color = unitColor,
                     fontSize = unitSize,
                     fontFamily = unitStyle.fontFamily,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                    letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.sp
                 )
             ) { append(" $unit") }
         }
