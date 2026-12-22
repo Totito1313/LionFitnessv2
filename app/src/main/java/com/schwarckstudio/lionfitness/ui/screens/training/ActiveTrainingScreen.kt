@@ -46,7 +46,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -375,7 +375,7 @@ private fun nextSetText(state: ActiveWorkoutState, current: ActiveWorkoutExercis
     val set = exercise.sets[index]
     val plan = set.planText(exercise.measure)
     return when {
-        exercise.exerciseId != current?.exerciseId || set.setNumber == 1 -> listOf(exercise.exerciseName, plan)
+        exercise.exerciseId != current.exerciseId || set.setNumber == 1 -> listOf(exercise.exerciseName, plan)
         else -> listOf(stringResource(R.string.train_set, set.setNumber), plan)
     }.filter { it.isNotEmpty() }.joinToString("\n")
 }

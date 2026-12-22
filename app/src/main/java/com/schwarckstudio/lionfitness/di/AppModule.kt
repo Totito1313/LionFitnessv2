@@ -33,7 +33,7 @@ object AppModule {
         .addMigrations(*DatabaseMigrations.ALL_MIGRATIONS)
         // Nada se borra al actualizar: si falta una migración, la app falla en las pruebas y no en el teléfono.
         // Solo las versiones de antes de la primera migración, que nunca salieron del desarrollo, empiezan de cero.
-        .fallbackToDestructiveMigrationFrom(*(1 until DatabaseMigrations.ALL_MIGRATIONS.first().startVersion).toList().toIntArray())
+        .fallbackToDestructiveMigrationFrom(dropAllTables = true, *(1 until DatabaseMigrations.ALL_MIGRATIONS.first().startVersion).toList().toIntArray())
         .build()
     }
 

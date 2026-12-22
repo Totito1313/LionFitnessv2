@@ -8,19 +8,22 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil.ImageLoader
-import coil.compose.AsyncImagePainter
-import coil.compose.SubcomposeAsyncImage
-import coil.compose.SubcomposeAsyncImageContent
-import coil.decode.ImageDecoderDecoder
-import coil.imageLoader
-import coil.request.ImageRequest
+import coil3.ImageLoader
+import coil3.compose.AsyncImagePainter
+import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
+import coil3.gif.AnimatedImageDecoder
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.data.model.Muscle
@@ -46,7 +49,7 @@ fun ExerciseImage(
     }
     // El cargador normal enseña solo el primer cuadro, que en una lista es lo que se quiere
     val loader = remember(context, playGif) {
-        if (playGif) ImageLoader.Builder(context).components { add(ImageDecoderDecoder.Factory()) }.build() else context.imageLoader
+        if (playGif) ImageLoader.Builder(context).components { add(AnimatedImageDecoder.Factory()) }.build() else context.imageLoader
     }
     SubcomposeAsyncImage(
         model = ImageRequest.Builder(context).data(model).crossfade(true).build(),
@@ -55,7 +58,7 @@ fun ExerciseImage(
         contentScale = contentScale,
         modifier = modifier
     ) {
-        val state = painter.state
+        val state by painter.state.collectAsState()
         LaunchedEffect(state) { if (state is AsyncImagePainter.State.Error) onError() }
         // Mientras carga, o si no hay red, se ve el músculo y no un hueco blanco
         if (state is AsyncImagePainter.State.Success) SubcomposeAsyncImageContent() else ExercisePlaceholder(target, Modifier.fillMaxSize())

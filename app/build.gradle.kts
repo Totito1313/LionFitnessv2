@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
@@ -14,19 +13,19 @@ val commit = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD")
 
 android {
     namespace = "com.schwarckstudio.lionfitness"
-    compileSdk = 36 // Intentamos mantener 35 para que funcionen las Previews
+    // Compose 1.13 pide la 37.1: de ahí sale su desenfoque progresivo
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.schwarckstudio.lionfitness"
         minSdk = 30
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        vectorDrawables {
-            useSupportLibrary = true
-        }
 
         // Solo el APK de prueba entra sin cuenta por su cuenta (ver el tipo "prueba")
         buildConfigField("Boolean", "SKIP_LOGIN", "false")
@@ -67,9 +66,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -94,39 +90,29 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Hilt 2.61 lee lo que escribe Kotlin hasta la 2.4. Con el lector de la misma versión que compila, entiende también esta
+configurations.configureEach { resolutionStrategy.force(libs.kotlin.metadata) }
+
 dependencies {
-    // --- Core Android ---
-    // Usamos 1.15.0 estable para compatibilidad
-    implementation("androidx.core:core-ktx:1.15.0")
+    // --- Android ---
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
-    implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.datastore.preferences)
 
-    // --- Compose BOM ---
+    // --- Compose ---
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.ui.text.google.fonts)
-
-    // Herramientas de UI (Esenciales para ver los botones de Preview)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
-
     implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons.extended)
     implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
-
-    // --- NAVIGATION 3 (ESTABLE 1.0.0) ---
-    // Usamos las versiones explicitas para evitar errores del catalogo
-    implementation("androidx.navigation3:navigation3-runtime:1.0.0")
-    implementation("androidx.navigation3:navigation3-ui-android:1.0.0")
-
-    // Opcional: Si usas ViewModel con Nav3
-    // implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:1.0.0")
 
     // --- Hilt ---
     implementation(libs.hilt.android)
@@ -138,33 +124,31 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
-    // --- Coroutines ---
+    // --- Kotlinx ---
     implementation(libs.kotlinx.coroutines.android)
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.kotlinx.serialization.json)
 
-    // --- UI Libraries ---
+    // --- Interfaz ---
     implementation(libs.haze)
-    implementation(libs.rive.android)
-    implementation(libs.compose.shimmer)
-    implementation(libs.confetti.compose)
-    implementation(libs.telephoto.zoomable.image.coil)
+    implementation(libs.haze.blur)
     implementation(libs.reorderable)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.gif)
+    implementation(libs.coil.network.okhttp)
 
-    // --- Supabase & Network ---
+    // --- Servidor ---
     implementation(libs.supabase.auth)
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.storage)
-    implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.gif)
 
-    // --- Utils ---
-    implementation("com.google.zxing:core:3.5.2")
+    // --- QR y reloj ---
+    implementation(libs.zxing.core)
     implementation(libs.play.services.code.scanner)
-    implementation("com.google.android.gms:play-services-wearable:18.1.0")
+    implementation(libs.play.services.wearable)
 
-    // --- Testing ---
+    // --- Pruebas ---
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.compose.bom))
@@ -173,15 +157,4 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.compose.bom))
-    debugImplementation(libs.compose.ui.tooling)
-}
-
-configurations.all {
-    resolutionStrategy {
-        // Forzamos versiones estables para evitar conflictos
-        force("androidx.activity:activity-ktx:1.10.0")
-        force("androidx.activity:activity:1.10.0")
-        force("androidx.activity:activity-compose:1.10.0")
-        force("androidx.core:core-ktx:1.15.0")
-    }
 }

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.repository
 
+import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.mapper.toDomain
@@ -93,7 +94,6 @@ class ExerciseRepository @Inject constructor(
             try {
                 val missing = exerciseDao.getExercisesWithoutMedia(language)
                 val total = missing.size
-                android.util.Log.d("DEBUG_GIF", "Download - Missing count: $total for language: $language")
                 
                 if (missing.isEmpty()) {
                     onProgress?.invoke(1f, 0, 0)
@@ -109,7 +109,6 @@ class ExerciseRepository @Inject constructor(
                         val file = File(exercisesDir, fileName)
                         
                         if (!file.exists()) {
-                            android.util.Log.d("DEBUG_GIF", "Download - Attempting download for: $fileName")
                             
                             var success = false
                             
@@ -119,7 +118,6 @@ class ExerciseRepository @Inject constructor(
                                 val bytes = storage.downloadPublic(fileName)
                                 file.writeBytes(bytes)
                                 success = true
-                                android.util.Log.d("DEBUG_GIF", "Download - [Supabase] Saved: $fileName")
                             } catch (e: Exception) {
                                 android.util.Log.w("DEBUG_GIF", "Download - [Supabase] Failed for $fileName: ${e.message}. Trying fallback...")
                             }
@@ -127,7 +125,7 @@ class ExerciseRepository @Inject constructor(
                             // Method 2: Manual Fallback (If Supabase DNS/Ktor fails)
                             if (!success) {
                                 try {
-                                    val fallbackUrl = "https://piwqnjuzludqpsmevxjc.supabase.co/storage/v1/object/public/gifts/$fileName"
+                                    val fallbackUrl = "${BuildConfig.SUPABASE_URL}/storage/v1/object/public/gifts/$fileName"
                                     val connection = java.net.URL(fallbackUrl).openConnection() as java.net.HttpURLConnection
                                     connection.connectTimeout = 30000
                                     connection.readTimeout = 30000
@@ -136,7 +134,6 @@ class ExerciseRepository @Inject constructor(
                                         val bytes = connection.inputStream.readBytes()
                                         file.writeBytes(bytes)
                                         success = true
-                                        android.util.Log.d("DEBUG_GIF", "Download - [Fallback] Saved: $fileName")
                                     } else {
                                         android.util.Log.e("DEBUG_GIF", "Download - [Fallback] Error ${connection.responseCode} for $fileName")
                                     }
@@ -145,14 +142,10 @@ class ExerciseRepository @Inject constructor(
                                     android.util.Log.e("DEBUG_GIF", "Download - [Fallback] CRITICAL ERROR for $fileName: ${e.message}")
                                 }
                             }
-                        } else {
-                            // File already exists locally, but DB doesn't have the path
-                            android.util.Log.d("DEBUG_GIF", "Download - File already exists: ${file.absolutePath}")
                         }
                         
                         // Update DB if we have a file now
                         if (file.exists()) {
-                            android.util.Log.d("DEBUG_GIF", "Download - Updating DB for ID: ${exercise.id}")
                             exerciseDao.upsertExercise(exercise.copy(localMediaPath = file.absolutePath))
                         }
                     } catch (e: Throwable) {

@@ -6,6 +6,8 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Log
@@ -35,10 +37,12 @@ class RestAlert @Inject constructor(
 
     private fun vibrate() {
         val vibrator = context.getSystemService(Vibrator::class.java)?.takeIf { it.hasVibrator() } ?: return
-        vibrator.vibrate(
-            VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180, 120, 320), -1),
-            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
-        )
+        val pattern = VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180, 120, 320), -1)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            vibrator.vibrate(pattern, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_NOTIFICATION))
+        } else {
+            vibrator.vibrate(pattern)
+        }
     }
 
     private fun sound() {

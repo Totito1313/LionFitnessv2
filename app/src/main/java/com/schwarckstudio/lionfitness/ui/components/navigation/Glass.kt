@@ -24,13 +24,13 @@ import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.components.kit.blurBehind
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.hazeEffect
 
 /**
  * El vidrio de las barras: desenfoca lo que pasa por debajo, con un borde fino y una sombra suave
@@ -44,7 +44,7 @@ fun Modifier.glass(hazeState: HazeState?, shape: Shape = CircleShape): Modifier 
         .softShadow(shape)
         .clip(shape)
         .then(
-            if (blurred) Modifier.hazeEffect(hazeState!!, HazeStyle(backgroundColor = fill, blurRadius = 28.dp, tint = null))
+            if (blurred) Modifier.blurBehind(hazeState, fill, 28.dp)
             else Modifier
         )
         .background(fill.copy(alpha = if (blurred) 0.68f else 1f))
@@ -59,7 +59,7 @@ fun Modifier.softShadow(shape: Shape, blur: Dp = 22.dp, offsetY: Dp = 6.dp, alph
         val outline = shape.createOutline(size, layoutDirection, this)
         val path = Path().apply { addOutline(outline) }
         val paint = Paint().apply {
-            asFrameworkPaint().apply {
+            nativePaint.apply {
                 this.color = Color.Transparent.toArgb()
                 setShadowLayer(blur.toPx(), 0f, offsetY.toPx(), color.toArgb())
             }
@@ -92,7 +92,7 @@ fun BottomFade(hazeState: HazeState?, height: Dp, modifier: Modifier = Modifier)
                 val mask = stops.map { (at, alpha) -> at * length to Color.Black.copy(alpha = alpha) } + (1f to Color.Black)
                 drawRect(Brush.verticalGradient(*mask.toTypedArray()), blendMode = BlendMode.DstIn)
             }
-            .then(if (blurred) Modifier.hazeEffect(hazeState!!, HazeStyle(backgroundColor = color, blurRadius = 16.dp, tint = null)) else Modifier)
+            .then(if (blurred) Modifier.blurBehind(hazeState, color, 16.dp) else Modifier)
             .background(color.copy(alpha = if (blurred) 0.84f else 1f))
     )
 }

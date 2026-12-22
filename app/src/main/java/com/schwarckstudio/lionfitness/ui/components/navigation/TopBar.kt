@@ -64,16 +64,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.BlurFade
+import com.schwarckstudio.lionfitness.ui.components.kit.blurBehind
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import kotlin.math.roundToInt
 
 internal val BarHeight = 56.dp
@@ -254,7 +252,7 @@ private fun Modifier.barGlass(hazeState: HazeState?): Modifier {
     return softShadow(CircleShape, blur = 25.dp, offsetY = 0.dp, alpha = 0.3f)
         .clip(CircleShape)
         .then(
-            if (hazeState != null && LionTheme.blurEnabled) Modifier.hazeEffect(hazeState, HazeStyle(colors.Background, tint = null, BarBlur, BarGrain))
+            if (hazeState != null && LionTheme.blurEnabled) Modifier.blurBehind(hazeState, colors.Background, BarBlur, grain = BarGrain)
             else Modifier
         )
         .background(colors.GlassBackground.copy(alpha = 0.6f))
@@ -275,9 +273,7 @@ private fun BarBackdrop(hazeState: HazeState?, height: Dp, full: Dp) {
     Box(
         Modifier.fillMaxWidth().height(height).then(
             if (hazeState != null && LionTheme.blurEnabled) {
-                Modifier.hazeEffect(hazeState, HazeStyle(background, HazeTint(background.copy(alpha = BarTint)), BarBlur, BarGrain)) {
-                    progressive = HazeProgressive.verticalGradient(easing = FadeCurve, startY = start, startIntensity = 1f, endY = end, endIntensity = 0f)
-                }
+                Modifier.blurBehind(hazeState, background, BarBlur, background.copy(alpha = BarTint), BarGrain, BlurFade(start, end, FadeCurve))
             } else {
                 Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawBehind {
                     drawRect(background)

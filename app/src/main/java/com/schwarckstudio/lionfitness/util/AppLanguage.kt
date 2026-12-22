@@ -13,7 +13,7 @@ object AppLanguage {
     /** El de la pantalla abierta. Antes de abrir ninguna, el del sistema. */
     @Volatile
     private var active: String? = null
-    val locale: Locale get() = active?.let { if (it == Locale.getDefault().language) Locale.getDefault() else Locale(it) } ?: Locale.getDefault()
+    val locale: Locale get() = active?.let { if (it == Locale.getDefault().language) Locale.getDefault() else Locale.forLanguageTag(it) } ?: Locale.getDefault()
 
     private const val FILE = "app_language"
     private const val KEY = "language"
@@ -30,7 +30,7 @@ object AppLanguage {
         val language = current(base)
         active = language
         if (base.resources.configuration.locales[0].language == language) return base
-        return base.createConfigurationContext(Configuration(base.resources.configuration).apply { setLocale(Locale(language)) })
+        return base.createConfigurationContext(Configuration(base.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) })
     }
 }
 

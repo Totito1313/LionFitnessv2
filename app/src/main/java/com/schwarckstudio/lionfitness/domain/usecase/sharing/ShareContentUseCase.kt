@@ -94,7 +94,6 @@ class ShareContentUseCase @Inject constructor(
                      Quadruple(exportDto.name, exportDto.description, exportDto.difficulty.name, exportDto.schedule.size)
                  is com.schwarckstudio.lionfitness.data.dto.export.ProgramExportDto -> 
                      Quadruple(exportDto.name, exportDto.description, exportDto.difficulty.name, exportDto.weeklyRoutines.size)
-                 else -> Quadruple("", "", "", 0)
             }
 
             val sharedContent = SharedContentDto(

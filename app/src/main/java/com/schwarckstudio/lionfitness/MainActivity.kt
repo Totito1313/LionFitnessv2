@@ -60,16 +60,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        
-        android.util.Log.d("DEBUG_AUTH", "MainActivity onCreate. Intent data: ${intent?.data}")
-        
-        // Handle Supabase Deep Links
-        try {
-            supabaseClient.handleDeeplinks(intent)
-        } catch (e: Exception) {
-            android.util.Log.e("DEBUG_AUTH", "Error handling deeplink in onCreate", e)
-        }
-        
+        signInFrom(intent)
         splashScreen.setKeepOnScreenCondition {
             viewModel.isLoading.value
         }
@@ -136,15 +127,6 @@ class MainActivity : ComponentActivity() {
                     ) {
                         val startDestination by viewModel.startDestination.collectAsState()
                         if (startDestination != null) {
-                            // Translate the string destination to a Screen object if possible, or default to Home
-                            // Note: ViewModel gives us a startDestination string or object? 
-                            // It seems ViewModel provides Screen object based on previous code.
-                            // Let's assume startDestination is Screen object or we convert it.
-                            // Actually, looking at ViewModel (not seen here but inferred), it might be Screen.
-                            
-                            // Since we don't have the ViewModel code for `startDestination` type in this view, 
-                            // and previous code assumed it, let's look at how to construct the navigator.
-                            
                             val navigator = rememberLionNavigator(startDestination!!)
                             LionFitnessNavHost(navigator = navigator)
                         }
@@ -165,26 +147,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        android.util.Log.d("DEBUG_AUTH", "MainActivity onNewIntent. Intent data: ${intent?.data}")
-        setIntent(intent) // Important: Update the intent for any future calls to getIntent()
+        setIntent(intent)
         openWorkoutIfAsked(intent)
-        
         val data = intent.data
         if (data != null && data.scheme == "lionfitness" && data.host == "share") {
-             // Handle Share Deep Link
-             val uuid = data.lastPathSegment
-             android.util.Log.d("DEBUG_SHARE", "Share Deep Link detected. UUID: $uuid")
-             // We need to navigate to the Import Dialog. 
-             // Since navigation is handled in Compose, we might need a way to signal this to the UI.
-             // We can use the ViewModel or a SharedFlow.
-             viewModel.handleShareDeepLink(uuid)
+            viewModel.handleShareDeepLink(data.lastPathSegment)
         } else {
-            try {
-                supabaseClient.handleDeeplinks(intent)
-                android.util.Log.d("DEBUG_AUTH", "Supabase handleDeeplinks called successfully")
-            } catch (e: Exception) {
-                android.util.Log.e("DEBUG_AUTH", "Error handling deeplink in onNewIntent", e)
-            }
+            signInFrom(intent)
+        }
+    }
+
+    /** El enlace con el que vuelve el acceso con Google. Lleva la llave de la sesión: no se escribe en ningún registro. */
+    private fun signInFrom(intent: android.content.Intent) {
+        try {
+            supabaseClient.handleDeeplinks(intent)
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "No se pudo usar el enlace de acceso: ${e.javaClass.simpleName}")
         }
     }
 }

@@ -18,9 +18,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.contrastRatio
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 
 /**
@@ -107,7 +104,7 @@ fun Modifier.frostPanel(shape: Shape, solid: Color = LionTheme.colors.Sheet, ele
     val source = LocalFrostSource.current
     val fill = solid.copy(alpha = frostAlpha(FrostLevel.Surface))
     if (source == null || !LionTheme.blurEnabled) return base.background(solid.copy(alpha = NoBlurAlpha))
-    return base.hazeEffect(source, HazeStyle(LionTheme.colors.Background, HazeTint(fill), Blur, noiseFactor = 0f))
+    return base.blurBehind(source, LionTheme.colors.Background, Blur, tint = fill)
 }
 
 /**

@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
@@ -188,7 +188,7 @@ private fun DownloadRow(download: Download?, onStart: () -> Unit) {
         else -> stringResource(R.string.settings_download_progress, download.done, download.total)
     }
     LionRow(stringResource(R.string.settings_download), icon = UiIcons.Camera, subtitle = note, onClick = onStart.takeIf { !running })
-    if (running && download!!.total > 0) LionProgressBar(download.done / download.total.toFloat(), Modifier.fillMaxWidth().padding(bottom = 12.dp))
+    if (running && download.total > 0) LionProgressBar(download.done / download.total.toFloat(), Modifier.fillMaxWidth().padding(bottom = 12.dp))
 }
 
 @Composable
