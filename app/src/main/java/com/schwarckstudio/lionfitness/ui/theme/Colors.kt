@@ -68,8 +68,12 @@ data class LionColors(
     // Superficies: la tarjeta es CardBackground; lo que va dentro de ella es una Cell.
     /** Velo del color del texto para una cifra, una fila o un campo dentro de una tarjeta. */
     val Cell: Color,
-    /** Relleno neutro y opaco: pista de pestañas, botones secundarios, casillas. */
+    /** Relleno neutro y opaco: casillas, pista del interruptor, controles sin Frost. */
     val Neutral: Color,
+    /** El de [Neutral] mientras se presiona. */
+    val Hover: Color,
+    /** El borde de un botón de contorno. */
+    val Separator: Color,
     /** La opción elegida sobre una pista [Neutral]. */
     val Segment: Color,
     /** Fondo de hojas inferiores y diálogos. */
@@ -106,6 +110,9 @@ data class LionColors(
 
     /** Verde de "hecho", con contraste para texto blanco encima (4,6:1). */
     val SuccessFill: Color,
+    /** Rojo de confirmar lo que no se deshace, y lo que va encima. */
+    val DangerFill: Color,
+    val OnDanger: Color,
     /** El descanso flota sobre todo lo demás: oscuro también en claro. */
     val Dock: Color
 )
@@ -155,7 +162,9 @@ val LightLionColors = LionColors(
     
 
     Cell = Color(0x0E000000),
-    Neutral = Color(0xFFE6E6E9),
+    Neutral = Color(0xFFEBEBEC),
+    Hover = Color(0xFFE1E1E2),
+    Separator = Color(0xFFE4E4E7),
     Segment = Color(0xFFFFFFFF),
     Sheet = Color(0xFFFFFFFF),
     Menu = Color(0xFFE8E8EA),
@@ -163,7 +172,7 @@ val LightLionColors = LionColors(
     Scrim = Color(0x66000000),
     Hairline = Color(0x14000000),
     Track = Color(0xFFE4E4E7),
-    Thumb = Color(0xFFFFFFFF),
+    Thumb = Color(0xFFFCFCFF),
 
     TextTertiary = Color(0xFF71717A),
     PositiveText = Color(0xFF1E7F3C),
@@ -180,6 +189,8 @@ val LightLionColors = LionColors(
     ChartSecond = Color(0xFFE06A00),
 
     SuccessFill = Color(0xFF24833F),
+    DangerFill = Color(0xFFFF383C),
+    OnDanger = Color(0xFFFCFCFC),
     Dock = Color(0xFF0B0B0C)
 )
 
@@ -228,7 +239,9 @@ val DarkLionColors = LionColors(
     
 
     Cell = Color(0x12FFFFFF),
-    Neutral = Color(0xFF26262A),
+    Neutral = Color(0xFF27272A),
+    Hover = Color(0xFF3F3F46),
+    Separator = Color(0xFF3F3F46),
     Segment = Color(0xFF46464C),
     Sheet = Color(0xFF18181B),
     Menu = Color(0xFF1C1C1E),
@@ -236,7 +249,7 @@ val DarkLionColors = LionColors(
     Scrim = Color(0x99000000),
     Hairline = Color(0x14FFFFFF),
     Track = Color(0xFF2A2A2E),
-    Thumb = Color(0xFF85858D),
+    Thumb = Color(0xFF111111),
 
     TextTertiary = Color(0xFF8E8E93),
     PositiveText = Color(0xFF4CD964),
@@ -253,6 +266,8 @@ val DarkLionColors = LionColors(
     ChartSecond = Color(0xFFD97A1A),
 
     SuccessFill = Color(0xFF24833F),
+    DangerFill = Color(0xFFFF383C),
+    OnDanger = Color(0xFFFCFCFC),
     Dock = Color(0xFF242428)
 )
 

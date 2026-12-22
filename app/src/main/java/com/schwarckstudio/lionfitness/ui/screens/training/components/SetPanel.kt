@@ -21,7 +21,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -63,7 +62,6 @@ import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
-import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
@@ -77,7 +75,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.planText
 import com.schwarckstudio.lionfitness.util.setText
 import com.schwarckstudio.lionfitness.util.text
@@ -335,11 +332,14 @@ private fun StopwatchButton(stopwatch: Stopwatch, onStop: (Int) -> Unit) {
                 if (seconds > 0) onStop(seconds)
             }
         },
-        size = LionButtonSize.Large.height,
+        size = CompleteHeight,
         background = if (running) LionTheme.colors.InfoText.copy(alpha = 0.16f) else LionTheme.colors.CardBackground,
         tint = if (running) LionTheme.colors.InfoText else LionTheme.colors.TextPrimary
     )
 }
+
+/** Más alto que los demás botones: se toca cansado y sin mirar. */
+private val CompleteHeight = 54.dp
 
 @Composable
 private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
@@ -350,7 +350,7 @@ private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = LionButtonSize.Large.height)
+            .heightIn(min = CompleteHeight)
             .clip(LionShapes.Pill)
             .background(background)
             .toggleable(value = completed, role = Role.Checkbox, onValueChange = { onToggle() })

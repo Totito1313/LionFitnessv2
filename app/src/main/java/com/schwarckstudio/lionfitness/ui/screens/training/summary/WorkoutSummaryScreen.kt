@@ -64,7 +64,6 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.ReportStats
 import com.schwarckstudio.lionfitness.ui.components.workouts.shareWorkout
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -107,8 +106,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
         BottomAction(Modifier.align(Alignment.BottomCenter)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LionIconButton(
-                    UiIcons.Share, stringResource(R.string.common_share), { context.shareWorkout(report, locale) },
-                    size = 54.dp, background = LionTheme.colors.Neutral
+                    UiIcons.Share, stringResource(R.string.common_share), { context.shareWorkout(report, locale) }
                 )
                 LionButton(stringResource(R.string.summary_done), onNavigateHome, Modifier.weight(1f))
             }

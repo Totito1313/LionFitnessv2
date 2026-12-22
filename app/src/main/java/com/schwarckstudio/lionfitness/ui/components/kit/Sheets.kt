@@ -128,7 +128,7 @@ fun LionSheetCard(
                         }
                     }
                     if (onClose != null) {
-                        LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose, size = 40.dp, iconSize = 18.dp)
+                        LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose, size = 40.dp)
                     }
                 }
             }

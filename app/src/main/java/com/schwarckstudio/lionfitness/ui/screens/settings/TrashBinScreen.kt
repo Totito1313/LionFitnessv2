@@ -100,7 +100,7 @@ private fun TrashRow(item: TrashItem, modifier: Modifier, onRestore: () -> Unit,
             }
             LionButton(stringResource(R.string.trash_restore), onRestore, style = LionButtonStyle.Secondary, size = LionButtonSize.Small)
             LionIconButton(
-                UiIcons.Trash, stringResource(R.string.trash_delete_forever), onDelete, Modifier.padding(start = 6.dp), size = 36.dp, iconSize = 16.dp,
+                UiIcons.Trash, stringResource(R.string.trash_delete_forever), onDelete, Modifier.padding(start = 6.dp), size = 36.dp,
                 tint = LionTheme.colors.NegativeText
             )
         }

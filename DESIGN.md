@@ -22,11 +22,11 @@ lo importante abajo y nada que lea como un formulario.
 |---|---|
 | Fondo / tarjeta / celda / hoja / menú | `Background`, `CardBackground`, `Cell`, `Sheet`, `Menu` |
 | Acento, lo que va encima y el acento como texto | `Primary`, `OnPrimary`, `AccentText` |
-| Relleno neutro y opción elegida | `Neutral`, `Segment` |
+| Relleno neutro, el mismo presionado, borde de contorno y opción elegida | `Neutral`, `Hover`, `Separator`, `Segment` |
 | Texto | `TextPrimary`, `TextSecondary`, `TextTertiary` |
 | Texto con significado | `PositiveText`, `NegativeText`, `WarningText`, `InfoText`, `PurpleText`, `GoldText` |
 | Gráficas | `Chart`, `ChartSecond` cuando se comparan dos |
-| Relleno de "hecho" | `SuccessFill` |
+| Relleno de "hecho" y de borrar sin vuelta | `SuccessFill`, `DangerFill` |
 
 **El acento lo elige cada persona** en Ajustes › Apariencia entre ocho (`Accent`); cian si no toca nada. `withAccent` pone
 encima negro o blanco, el que se lea mejor, y oscurece o aclara `AccentText` lo justo. Nunca se pinta texto con `Primary`.
@@ -51,7 +51,7 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
 ## Letra (`LionType`)
 
 Anton para títulos y cifras (`display(tamaño)`), One UI Sans para el resto: `title`, `body`, `secondary`, `caption`,
-`label`, `number` (cifras que se alinean) y `micro` (solo dentro de un dibujo). Se pueden cambiar en Ajustes.
+`label`, `button` y `control` (lo que se toca), `number` (cifras que se alinean) y `micro` (solo dentro de un dibujo). Se pueden cambiar en Ajustes.
 Frases con mayúscula solo al principio.
 
 > Anton trae mucho aire arriba y abajo. Si una cifra grande no cuadra, es eso: ver `FigureHeader`.
@@ -61,7 +61,7 @@ Frases con mayúscula solo al principio.
 | Pieza | Para qué |
 |---|---|
 | `LionCard`, `LionCell`, `StatCell`, `Hairline`, `SectionTitle`, `Eyebrow` | Superficies y orden |
-| `LionButton`, `LionOutlineButton`, `LionIconButton`, `LionChip`, `LionTabs`, `LionSegments`, `LionTag` | Acciones y elección |
+| `LionButton`, `LionIconButton`, `LionChip`, `LionTabs`, `LionSegments`, `LionTag` | Acciones y elección |
 | `LionSwitch` + `Modifier.switchRow` | Encender y apagar. La fila entera responde, no solo la perilla |
 | `LionSlider` | Elegir un valor de una escala; se pega a sus pasos y vibra en cada uno |
 | `LionSlideToConfirm` | Lo que no debe pasar por un toque sin querer: terminar o descartar un entrenamiento |
@@ -73,6 +73,11 @@ Frases con mayúscula solo al principio.
 | `LionEmpty` | Estado vacío |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
 | `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse |
+
+Los botones miden 36, 40 o 44 dp, con radio de 24 dp y letra mediana; el de acción de una pantalla es el de 44. Sus
+estilos: `Primary`, `Secondary` (neutro, con Frost), `Outline` (añadir al final de una lista), `Ghost`, `Link` (lleva a otra
+parte), `Danger` (rojo suave) y `DangerSolid` (confirmar lo que no se deshace). Apagados van al 50 %. La excepción es
+«Completar serie», de 54 dp: se toca cansado y sin mirar. Chips de 32 dp, etiquetas de 24 e interruptor de 48 × 24.
 
 ## Navegación
 

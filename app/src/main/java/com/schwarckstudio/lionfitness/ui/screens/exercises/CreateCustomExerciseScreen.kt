@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Difficulty
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
@@ -51,7 +52,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.EQUIPMENT_OPTIONS
 import com.schwarckstudio.lionfitness.util.equipmentLabel
-import com.schwarckstudio.lionfitness.data.model.Measure
 
 /** Añadir al catálogo un ejercicio propio. Solo el nombre y el músculo son obligatorios. */
 @Composable
@@ -112,7 +112,7 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
                 AsyncImage(photo, stringResource(R.string.create_exercise_photo_chosen), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 LionIconButton(
                     UiIcons.Close, stringResource(R.string.create_exercise_photo_remove), { viewModel.edit { copy(photo = null) } },
-                    Modifier.align(Alignment.TopEnd).padding(10.dp), size = 40.dp, iconSize = 15.dp, background = LionTheme.colors.CardBackground
+                    Modifier.align(Alignment.TopEnd).padding(10.dp), size = 40.dp, background = LionTheme.colors.CardBackground
                 )
             }
         }

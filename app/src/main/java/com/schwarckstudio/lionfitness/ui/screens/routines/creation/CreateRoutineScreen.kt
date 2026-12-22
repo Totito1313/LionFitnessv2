@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
-import com.schwarckstudio.lionfitness.ui.components.kit.LionOutlineButton
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.routines.PlannedExerciseEditor
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineExerciseCard
@@ -135,7 +135,10 @@ fun CreateRoutineScreen(
                     }
                 }
                 item(key = "add") {
-                    LionOutlineButton(stringResource(R.string.train_add_exercise), addExercise, Modifier.fillMaxWidth(), UiIcons.Plus)
+                    LionButton(
+                        stringResource(R.string.train_add_exercise), addExercise, Modifier.fillMaxWidth(),
+                        style = LionButtonStyle.Outline, icon = UiIcons.Plus
+                    )
                 }
                 item(key = "focus") { MuscleFocusCard(state.muscleFocus, work = state.muscleWork) }
             }

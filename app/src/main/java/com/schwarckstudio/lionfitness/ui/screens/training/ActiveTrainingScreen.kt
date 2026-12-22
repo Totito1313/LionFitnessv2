@@ -60,7 +60,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
-import com.schwarckstudio.lionfitness.ui.components.kit.LionOutlineButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlideToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
@@ -321,9 +320,10 @@ private fun TrainingContent(
                         item(key = "done") { AllDone(state.completedSets, finish, Modifier.animateItem()) }
                     }
                     item(key = "add") {
-                        LionOutlineButton(
+                        LionButton(
                             text = stringResource(R.string.train_add_exercise),
                             onClick = addExercise,
+                            style = LionButtonStyle.Outline,
                             icon = UiIcons.Plus,
                             modifier = Modifier.animateItem().fillMaxWidth()
                         )

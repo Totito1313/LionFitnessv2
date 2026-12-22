@@ -16,7 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.components.kit.LionOutlineButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.OptionSheet
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.PhaseEditor
@@ -104,7 +105,10 @@ fun CreateProgramScreen(
                 )
             }
             item(key = "add") {
-                LionOutlineButton(stringResource(R.string.create_program_add_phase), viewModel::addPhase, Modifier.fillMaxWidth(), UiIcons.Plus)
+                LionButton(
+                    stringResource(R.string.create_program_add_phase), viewModel::addPhase, Modifier.fillMaxWidth(),
+                    style = LionButtonStyle.Outline, icon = UiIcons.Plus
+                )
             }
         }
     }

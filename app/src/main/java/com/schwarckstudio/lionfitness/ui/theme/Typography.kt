@@ -8,14 +8,13 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontSynthesis
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
-import androidx.compose.ui.text.googlefonts.GoogleFont
-import androidx.compose.ui.text.googlefonts.Font as GoogleFontImpl
 
 /**
  * LionFitness Design System - Typography
@@ -259,6 +258,12 @@ object LionType {
         @Composable @ReadOnlyComposable get() = text(17.sp, 22.sp, FontWeight.SemiBold)
     val body: TextStyle
         @Composable @ReadOnlyComposable get() = text(15.sp, 21.sp, FontWeight.Normal)
+    /** El texto de un botón grande. */
+    val button: TextStyle
+        @Composable @ReadOnlyComposable get() = text(16.sp, 22.sp, FontWeight.Medium)
+    /** El de los demás controles: botones medianos y pequeños, chips y pestañas. */
+    val control: TextStyle
+        @Composable @ReadOnlyComposable get() = text(14.sp, 20.sp, FontWeight.Medium)
     val secondary: TextStyle
         @Composable @ReadOnlyComposable get() = text(13.sp, 18.sp, FontWeight.Normal)
     val caption: TextStyle

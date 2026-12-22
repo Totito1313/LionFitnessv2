@@ -1,11 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.screens.auth
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -52,9 +49,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
-import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -103,7 +98,10 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
                 Text(stringResource(R.string.auth_or), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
                 Hairline(Modifier.weight(1f))
             }
-            GoogleButton(viewModel::signInWithGoogle)
+            LionButton(
+                stringResource(R.string.auth_continue_google), viewModel::signInWithGoogle, Modifier.fillMaxWidth(),
+                style = LionButtonStyle.Secondary, image = painterResource(R.drawable.ic_google_logo)
+            )
             Spacer(Modifier.height(8.dp))
             LionButton(stringResource(R.string.auth_guest), { viewModel.continueAsGuest(onDone) }, Modifier.fillMaxWidth(), style = LionButtonStyle.Ghost)
             Text(
@@ -137,7 +135,7 @@ private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, on
         ) {
             LionIconButton(
                 if (showPassword) UiIcons.EyeOff else UiIcons.Eye, stringResource(if (showPassword) R.string.auth_hide_password else R.string.auth_show_password),
-                { showPassword = !showPassword }, size = 36.dp, iconSize = 18.dp
+                { showPassword = !showPassword }, size = 36.dp
             )
         }
         val note = state.message ?: R.string.auth_password_rule.takeIf { state.isSignUp }
@@ -146,18 +144,5 @@ private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, on
             color = if (state.message != null && state.isError) LionTheme.colors.NegativeText else LionTheme.colors.TextSecondary,
             modifier = Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }
         )
-    }
-}
-
-@Composable
-private fun GoogleButton(onClick: () -> Unit) {
-    LionCard(
-        Modifier.fillMaxWidth().height(54.dp), shape = LionShapes.Pill, contentPadding = PaddingValues(horizontal = 20.dp),
-        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally, onClick = onClick
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Image(painterResource(R.drawable.ic_google_logo), null, Modifier.size(20.dp))
-            Text(stringResource(R.string.auth_continue_google), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
-        }
     }
 }

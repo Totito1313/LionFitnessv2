@@ -1,11 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.workouts
 
-import androidx.compose.ui.graphics.graphicsLayer
-import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
-import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
-import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
-import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -50,19 +45,24 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.components.workouts.mainMuscles
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.weekDayLetter
 
 /** Lo entrenado hasta hoy: la semana en curso y el historial. */
 @Composable
@@ -202,7 +202,7 @@ fun WorkoutRow(workout: WorkoutReport, onClick: () -> Unit, onRepeat: (() -> Uni
                     )
                 }
             }
-            if (onRepeat != null) LionIconButton(UiIcons.Repeat, stringResource(R.string.workouts_repeat), onRepeat, size = 40.dp, iconSize = 18.dp)
+            if (onRepeat != null) LionIconButton(UiIcons.Repeat, stringResource(R.string.workouts_repeat), onRepeat, size = 40.dp)
         }
     }
 }

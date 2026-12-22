@@ -54,7 +54,7 @@ fun WorkoutHeader(
             .padding(top = 8.dp, bottom = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LionIconButton(UiIcons.ChevronDown, stringResource(R.string.train_back), onBack, background = colors.CardBackground)
+            LionIconButton(UiIcons.ChevronDown, stringResource(R.string.train_back), onBack)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     text = state.routineName,

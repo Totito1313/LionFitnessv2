@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-
 import androidx.compose.foundation.layout.height
-
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -131,7 +129,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
 
 @Composable
 private fun SeeAll(onClick: () -> Unit) =
-    LionButton(stringResource(R.string.home_see_all), onClick, style = LionButtonStyle.Ghost, size = LionButtonSize.Small)
+    LionButton(stringResource(R.string.home_see_all), onClick, style = LionButtonStyle.Link, size = LionButtonSize.Small)
 
 /** Una rutina para empezarla sin salir de Inicio. */
 @Composable
@@ -143,7 +141,7 @@ private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -
             if (routine.exercises > 0) {
                 LionIconButton(
                     UiIcons.Play, stringResource(R.string.detail_start_today, routine.name), onStart,
-                    size = 40.dp, iconSize = 16.dp, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
+                    size = 40.dp, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
                 )
             }
         }

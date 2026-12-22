@@ -62,7 +62,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (step > 0) LionIconButton(UiIcons.Back, stringResource(R.string.common_back), { step-- }, background = LionTheme.colors.CardBackground)
+            if (step > 0) LionIconButton(UiIcons.Back, stringResource(R.string.common_back), { step-- })
             LionSegments(List(STEPS) { if (it <= step) 1f else 0f }, Modifier.weight(1f), color = LionTheme.colors.TextPrimary)
             LionButton(stringResource(R.string.onboarding_skip), { viewModel.edit { OnboardingUiState() }; viewModel.save(onFinished) }, style = LionButtonStyle.Ghost, size = LionButtonSize.Small)
         }

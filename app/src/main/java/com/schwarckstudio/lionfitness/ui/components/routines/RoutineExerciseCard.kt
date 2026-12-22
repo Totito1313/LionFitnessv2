@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -175,8 +174,7 @@ fun RoutineExerciseCard(
                 contentDescription = stringResource(if (expanded) R.string.plan_collapse else R.string.plan_expand),
                 onClick = { expanded = !expanded },
                 size = 36.dp,
-                iconSize = 16.dp,
-                modifier = Modifier.rotate(if (expanded) 180f else 0f)
+                expanded = expanded
             )
         }
         AnimatedVisibility(expanded) {
@@ -322,7 +320,7 @@ private fun EditableSets(sets: List<PlannedSet>, measure: Measure, editor: Plann
             icon = UiIcons.Trash,
             contentDescription = stringResource(R.string.plan_remove_exercise),
             onClick = editor.onRemoveExercise,
-            background = LionTheme.colors.NegativeText.copy(alpha = 0.10f),
+            background = LionTheme.colors.NegativeText.copy(alpha = 0.15f),
             tint = LionTheme.colors.NegativeText
         )
     }
@@ -347,7 +345,7 @@ private fun SupersetButton(onLink: (() -> Unit)?, onUnlink: (() -> Unit)?) {
             icon = UiIcons.Layers,
             contentDescription = stringResource(R.string.train_superset),
             onClick = { open = true },
-            background = if (onUnlink != null) LionTheme.colors.PurpleText.copy(alpha = 0.12f) else LionTheme.colors.Neutral,
+            background = if (onUnlink != null) LionTheme.colors.PurpleText.copy(alpha = 0.15f) else null,
             tint = if (onUnlink != null) LionTheme.colors.PurpleText else LionTheme.colors.TextPrimary
         )
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {

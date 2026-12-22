@@ -31,8 +31,8 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
-import com.schwarckstudio.lionfitness.ui.components.kit.LionOutlineButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
@@ -62,7 +62,9 @@ internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Ma
                     }
                 }
             }
-            if (!showTape) LionOutlineButton(stringResource(R.string.body_add_tape), { showTape = true }, Modifier.fillMaxWidth(), UiIcons.Ruler)
+            if (!showTape) LionButton(
+                stringResource(R.string.body_add_tape), { showTape = true }, Modifier.fillMaxWidth(), style = LionButtonStyle.Outline, icon = UiIcons.Ruler
+            )
         }
         Spacer(Modifier.height(16.dp))
         LionButton(
@@ -99,7 +101,7 @@ internal fun MetricSheet(
                     Text(figureWithUnit(entry.value.localText(1), metric.unit), style = LionType.number, color = LionTheme.colors.TextPrimary)
                     LionIconButton(
                         UiIcons.Trash, stringResource(R.string.common_delete), { onDelete(entry) }, Modifier.padding(start = 10.dp),
-                        size = 40.dp, iconSize = 16.dp, tint = LionTheme.colors.TextSecondary
+                        size = 40.dp, tint = LionTheme.colors.TextSecondary
                     )
                 }
             }

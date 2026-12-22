@@ -159,13 +159,12 @@ private fun DayEditor(name: String, routines: List<RoutineOption>, onAdd: () -> 
                         contentDescription = stringResource(R.string.editor_remove_item, routine.name),
                         onClick = { onRemove(routine.id) },
                         size = 40.dp,
-                        iconSize = 16.dp,
                         background = Color.Transparent,
                         tint = LionTheme.colors.TextTertiary
                     )
                 }
             }
         }
-        LionIconButton(UiIcons.Plus, stringResource(R.string.editor_add_to_day, name), onAdd, size = 40.dp, iconSize = 18.dp)
+        LionIconButton(UiIcons.Plus, stringResource(R.string.editor_add_to_day, name), onAdd, size = 40.dp)
     }
 }

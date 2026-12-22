@@ -111,7 +111,6 @@ fun PhaseEditor(
                     contentDescription = stringResource(R.string.editor_remove_item, week.name),
                     onClick = { onChange(phase.copy(weeks = phase.weeks.filterIndexed { i, _ -> i != index })) },
                     size = 40.dp,
-                    iconSize = 16.dp,
                     background = Color.Transparent,
                     tint = LionTheme.colors.TextTertiary
                 )

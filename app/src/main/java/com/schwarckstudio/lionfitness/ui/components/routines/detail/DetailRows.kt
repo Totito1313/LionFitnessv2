@@ -24,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -156,8 +155,7 @@ fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: Stri
                     contentDescription = stringResource(if (expanded) R.string.plan_collapse else R.string.plan_expand),
                     onClick = { expanded = !expanded },
                     size = 36.dp,
-                    iconSize = 16.dp,
-                    modifier = Modifier.rotate(if (expanded) 180f else 0f)
+                    expanded = expanded
                 )
             }
         }

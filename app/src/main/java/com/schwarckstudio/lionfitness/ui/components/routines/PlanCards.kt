@@ -58,7 +58,7 @@ fun RoutineCard(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit, 
             if (routine.exercises > 0) {
                 LionIconButton(
                     UiIcons.Play, stringResource(R.string.detail_start_today, routine.name), onStart,
-                    size = 44.dp, iconSize = 18.dp, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
+                    background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
                 )
             }
         }

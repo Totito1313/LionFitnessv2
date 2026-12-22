@@ -149,7 +149,7 @@ private fun SearchHeader(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions { focus.clearFocus() },
             trailing = if (query.isEmpty()) null else {
-                { LionIconButton(UiIcons.Close, stringResource(R.string.exercises_clear_search), { onQuery("") }, size = 36.dp, iconSize = 14.dp) }
+                { LionIconButton(UiIcons.Close, stringResource(R.string.exercises_clear_search), { onQuery("") }, size = 36.dp) }
             }
         )
         val row = rememberLazyListState()
