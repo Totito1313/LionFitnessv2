@@ -120,17 +120,18 @@ fun LionChip(
     val content by animateColorAsState(if (selected) colors.OnPrimary else colors.TextPrimary, tween(200), label = "chipText")
     Row(
         modifier = modifier
-            .pressable(onClick, source = source)
-            .heightIn(min = 38.dp)
+            .pressable(onClick, source = source, haptic = null)
+            .heightIn(min = 32.dp)
             .frostControl(LionShapes.Pill)
             .background(background)
-            .padding(horizontal = 14.dp, vertical = 4.dp)
+            .focusRing(source, LionShapes.Pill)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
             .semantics { this.selected = selected },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
     ) {
-        if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(16.dp).iconGesture(source, icon))
-        Text(text, style = LionType.secondary.copy(fontWeight = FontWeight.Medium), color = content, maxLines = 1)
+        if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(18.dp).iconGesture(source, icon))
+        Text(text, style = LionType.control.copy(letterSpacing = 0.15.sp), color = content, maxLines = 1)
     }
 }
 
@@ -141,20 +142,21 @@ fun LionTag(
     modifier: Modifier = Modifier,
     color: Color = LionTheme.colors.TextSecondary,
     icon: ImageVector? = null,
-    background: Color = color.copy(alpha = 0.12f)
+    background: Color = color.copy(alpha = 0.2f)
 ) {
     Row(
         modifier = modifier
+            .heightIn(min = 24.dp)
             .clip(LionShapes.Pill)
             .background(background)
-            .padding(horizontal = 9.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(13.dp))
+        if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(14.dp))
         Text(
             text = text,
-            style = LionType.caption.copy(fontWeight = FontWeight.SemiBold),
+            style = LionType.caption.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.15.sp),
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
