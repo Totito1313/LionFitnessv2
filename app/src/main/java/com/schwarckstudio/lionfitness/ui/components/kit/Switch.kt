@@ -25,8 +25,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
-private val TrackWidth = 56.dp
-private val TrackHeight = 28.dp
+private val TrackWidth = 48.dp
+private val TrackHeight = 24.dp
 private val Inset = 2.dp
 private val ThumbHeight = TrackHeight - Inset * 2
 private val ThumbWidth = ThumbHeight * 1.5f
@@ -44,10 +44,11 @@ fun LionSwitch(checked: Boolean, source: InteractionSource, modifier: Modifier =
     val width by animateDpAsState(ThumbWidth + stretch, spring(0.7f, 400f), label = "thumbWidth")
     // Encendido se estira hacia adentro: el borde derecho no se mueve
     val x by animateDpAsState(if (checked) TrackWidth - Inset * 2 - ThumbWidth - stretch else 0.dp, spring(0.7f, 400f), label = "thumb")
-    val track by animateColorAsState(if (checked) colors.Primary else colors.Track, tween(200), label = "track")
+    val track by animateColorAsState(if (checked) colors.Primary else colors.Neutral, tween(200), label = "track")
     val thumb by animateColorAsState(if (checked) colors.OnPrimary else colors.Thumb, tween(200), label = "thumbColor")
     Box(
-        modifier.alpha(if (enabled) 1f else 0.5f).size(TrackWidth, TrackHeight).clip(LionShapes.Pill).background(track).padding(Inset),
+        modifier.alpha(if (enabled) 1f else 0.5f).size(TrackWidth, TrackHeight).clip(LionShapes.Pill).background(track)
+            .focusRing(source, LionShapes.Pill).padding(Inset),
         contentAlignment = Alignment.CenterStart
     ) {
         Box(
