@@ -62,6 +62,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -137,7 +138,7 @@ private fun LazyListScope.technique(exercise: Exercise) {
             LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
                 steps.forEachIndexed { index, step ->
                     Row {
-                        Box(Modifier.size(28.dp).background(LionTheme.colors.Cell, CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(LionSize.Dot).background(LionTheme.colors.Cell, CircleShape), contentAlignment = Alignment.Center) {
                             Text((index + 1).toString(), style = LionType.number, color = LionTheme.colors.TextPrimary)
                         }
                         Text(step.trim(), Modifier.weight(1f).padding(start = LionSpace.x12, top = LionSpace.x4), style = LionType.body, color = LionTheme.colors.TextPrimary)

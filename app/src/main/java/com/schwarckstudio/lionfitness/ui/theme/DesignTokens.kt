@@ -26,9 +26,11 @@ data class DesignTokens(
     val edges: EdgeTokens = EdgeTokens(),
     val space: SpaceTokens = SpaceTokens(),
     val icon: IconTokens = IconTokens(),
+    val size: SizeTokens = SizeTokens(),
     val card: CardTokens = CardTokens(),
     val blocks: BlockTokens = BlockTokens(),
     val button: ButtonTokens = ButtonTokens(),
+    val toggle: ToggleTokens = ToggleTokens(),
     val field: FieldTokens = FieldTokens(),
     val sheet: SheetTokens = SheetTokens(),
     val menu: MenuTokens = MenuTokens(),
@@ -227,6 +229,22 @@ data class IconTokens(
     val large: Float = 24f
 )
 
+/** Círculos con ícono, miniaturas, botones redondos y filas. Se leen por [LionSize]. */
+@Immutable
+@Serializable
+data class SizeTokens(
+    val dot: Float = 28f,
+    val small: Float = 36f,
+    val medium: Float = 40f,
+    val large: Float = 44f,
+    /** La miniatura de un ejercicio en una lista, y la grande. */
+    val thumb: Float = 48f,
+    val tile: Float = 56f,
+    val row: Float = 60f,
+    /** Lo que gira mientras carga una pantalla. */
+    val loader: Float = 32f
+)
+
 /** Lo que llevan dentro los bloques de Inicio, Progreso y Cuerpo. */
 @Immutable
 @Serializable
@@ -248,7 +266,20 @@ data class ButtonTokens(
     val small: Float = 36f,
     val radius: Float = 24f,
     val chip: Float = 32f,
-    val tab: Float = 36f
+    val tab: Float = 36f,
+    val tag: Float = 24f,
+    /** «Completar serie»: más alto que los demás, porque se toca cansado y sin mirar. */
+    val complete: Float = 54f
+)
+
+/** El interruptor y el deslizador. */
+@Immutable
+@Serializable
+data class ToggleTokens(
+    val switchWidth: Float = 48f,
+    val switchHeight: Float = 24f,
+    val track: Float = 20f,
+    val thumb: Float = 28f
 )
 
 @Immutable
@@ -328,6 +359,9 @@ data class MotionTokens(
     val screenExit: Int = 200,
     /** Lo que se espera el segundo deslizamiento para salir de una pantalla con pestañas. */
     val leaveWait: Int = 2500,
+    /** Cuánto hay que correrla para que cuente, y cuánto cede mientras tanto. */
+    val leavePull: Float = 40f,
+    val leaveShift: Float = 18f,
     val iconGestures: Boolean = true
 )
 

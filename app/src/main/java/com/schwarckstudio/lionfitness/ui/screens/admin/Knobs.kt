@@ -308,6 +308,17 @@ internal object KnobGroups {
         dp("Grande", "Large", 18f..36f, read = { large }, write = { copy(large = it) })
     }
 
+    val sizes = group("Círculos, miniaturas y filas", "Circles, thumbnails and rows", Part({ it.size }, { t, v -> t.copy(size = v) })) {
+        dp("Mínimo", "Tiny", 20f..36f, read = { dot }, write = { copy(dot = it) })
+        dp("Pequeño", "Small", 28f..48f, read = { small }, write = { copy(small = it) })
+        dp("Mediano", "Medium", 32f..56f, read = { medium }, write = { copy(medium = it) })
+        dp("Grande", "Large", 36f..60f, read = { large }, write = { copy(large = it) })
+        dp("Miniatura", "Thumbnail", 36f..64f, read = { thumb }, write = { copy(thumb = it) })
+        dp("Miniatura grande", "Large thumbnail", 44f..80f, read = { tile }, write = { copy(tile = it) })
+        dp("Alto mínimo de una fila", "Minimum row height", 48f..80f, read = { row }, write = { copy(row = it) })
+        dp("Al cargar", "While loading", 20f..56f, read = { loader }, write = { copy(loader = it) })
+    }
+
     val blocks = group("Bloques", "Blocks", Part({ it.blocks }, { t, v -> t.copy(blocks = v) })) {
         dp("Alto mínimo en media fila", "Minimum height in half a row", 96f..200f, 2f, { tile }, { copy(tile = it) })
         dp("Gráfica pequeña", "Small chart", 24f..80f, read = { chart }, write = { copy(chart = it) })
@@ -322,6 +333,15 @@ internal object KnobGroups {
         dp("Esquinas", "Corners", 0f..32f, read = { radius }, write = { copy(radius = it) })
         dp("Chip", "Chip", 24f..48f, read = { chip }, write = { copy(chip = it) })
         dp("Pestaña", "Tab", 28f..56f, read = { tab }, write = { copy(tab = it) })
+        dp("Etiqueta", "Tag", 18f..36f, read = { tag }, write = { copy(tag = it) })
+        dp("Completar serie", "Complete set", 44f..72f, read = { complete }, write = { copy(complete = it) })
+    }
+
+    val toggle = group("Interruptor y deslizador", "Switch and slider", Part({ it.toggle }, { t, v -> t.copy(toggle = v) })) {
+        dp("Ancho del interruptor", "Switch width", 40f..64f, read = { switchWidth }, write = { copy(switchWidth = it) })
+        dp("Alto del interruptor", "Switch height", 18f..32f, read = { switchHeight }, write = { copy(switchHeight = it) })
+        dp("Pista del deslizador", "Slider track", 12f..32f, read = { track }, write = { copy(track = it) })
+        dp("Perilla del deslizador", "Slider thumb", 20f..44f, read = { thumb }, write = { copy(thumb = it) })
     }
 
     val field = group("Campos", "Fields", Part({ it.field }, { t, v -> t.copy(field = v) })) {
@@ -379,6 +399,8 @@ internal object KnobGroups {
         millis("Entrada de una pantalla", "Screen entrance", 0f..600f, read = { screenEnter }, write = { copy(screenEnter = it) })
         millis("Salida de una pantalla", "Screen exit", 0f..600f, read = { screenExit }, write = { copy(screenExit = it) })
         millis("Espera del segundo deslizamiento", "Wait for the second swipe", 1000f..5000f, 100f, { leaveWait }, { copy(leaveWait = it) })
+        dp("Recorrido que cuenta como deslizamiento", "Travel that counts as a swipe", 20f..80f, 2f, { leavePull }, { copy(leavePull = it) })
+        dp("Lo que cede mientras tanto", "How much it gives meanwhile", 0f..40f, read = { leaveShift }, write = { copy(leaveShift = it) })
     }
 
     val titleSizes = group("Tamaños de títulos y cifras", "Title and figure sizes", Part({ it.type }, { t, v -> t.copy(type = v) })) {

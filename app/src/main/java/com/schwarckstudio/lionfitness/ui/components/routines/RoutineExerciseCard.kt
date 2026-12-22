@@ -69,6 +69,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.color
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortColor
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -146,7 +147,7 @@ fun RoutineExerciseCard(
             modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.muscleGroup, size = 52.dp)
+            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.muscleGroup, size = LionSize.Thumb)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(
                     text = exercise.name,
@@ -167,7 +168,7 @@ fun RoutineExerciseCard(
                 )
             }
             if (dragHandle != null) {
-                Box(dragHandle.size(40.dp), contentAlignment = Alignment.Center) {
+                Box(dragHandle.size(LionSize.Medium), contentAlignment = Alignment.Center) {
                     Icon(UiIcons.Drag, stringResource(R.string.plan_reorder), tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Row))
                 }
             }
@@ -175,7 +176,7 @@ fun RoutineExerciseCard(
                 icon = UiIcons.ChevronDown,
                 contentDescription = stringResource(if (expanded) R.string.plan_collapse else R.string.plan_expand),
                 onClick = { expanded = !expanded },
-                size = 36.dp,
+                size = LionSize.Small,
                 expanded = expanded
             )
         }
@@ -216,7 +217,7 @@ private fun ReadOnlySets(sets: List<PlannedSet>) {
 @Composable
 private fun SetNumber(set: PlannedSet, modifier: Modifier = Modifier) {
     Box(modifier, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(28.dp).background(set.type.color().copy(alpha = 0.12f), CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(LionSize.Dot).background(set.type.color().copy(alpha = 0.12f), CircleShape), contentAlignment = Alignment.Center) {
             Text(
                 text = set.number.toString(),
                 style = LionType.caption.copy(fontWeight = FontWeight.SemiBold),
@@ -408,7 +409,7 @@ private fun EffortCell(rpe: Float?, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier = modifier
             .pressable(onClick)
-            .height(44.dp)
+            .height(LionSize.Large)
             .clip(LionShapes.Field)
             .background(if (rpe == null) LionTheme.colors.Cell else color.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center
@@ -452,7 +453,7 @@ private fun PlanField(
         modifier = modifier.semantics { contentDescription = description },
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().height(44.dp).clip(LionShapes.Field).background(background).padding(horizontal = LionSpace.x4),
+                Modifier.fillMaxWidth().height(LionSize.Large).clip(LionShapes.Field).background(background).padding(horizontal = LionSpace.x4),
                 contentAlignment = Alignment.Center
             ) {
                 if (shown.text.isEmpty()) Text("—", style = style, color = LionTheme.colors.TextTertiary)

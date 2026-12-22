@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -45,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.ProgramPhase
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -108,7 +108,7 @@ fun PhaseEditor(
                     icon = UiIcons.Close,
                     contentDescription = stringResource(R.string.editor_remove_item, week.name),
                     onClick = { onChange(phase.copy(weeks = phase.weeks.filterIndexed { i, _ -> i != index })) },
-                    size = 40.dp,
+                    size = LionSize.Medium,
                     background = Color.Transparent,
                     tint = LionTheme.colors.TextTertiary
                 )
@@ -139,7 +139,7 @@ fun PhaseEditor(
 private fun PhaseMenu(onDuplicate: () -> Unit, onDelete: (() -> Unit)?) {
     var open by remember { mutableStateOf(false) }
     Box {
-        LionIconButton(UiIcons.More, stringResource(R.string.content_desc_more), { open = true }, size = 40.dp)
+        LionIconButton(UiIcons.More, stringResource(R.string.content_desc_more), { open = true }, size = LionSize.Medium)
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
             LionDropdownMenuItem(stringResource(R.string.editor_phase_duplicate), { open = false; onDuplicate() }, icon = UiIcons.Copy)
             if (onDelete != null) {

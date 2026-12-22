@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -51,7 +52,7 @@ fun LionEmpty(
                 }
             }
         } else {
-            IconCircle(icon, size = 56.dp, color = color)
+            IconCircle(icon, size = LionSize.Tile, color = color)
         }
         Spacer(Modifier.height(if (hero) LionSpace.x24 else LionSpace.x14))
         Text(

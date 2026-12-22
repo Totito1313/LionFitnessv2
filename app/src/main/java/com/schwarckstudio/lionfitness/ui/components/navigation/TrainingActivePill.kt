@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -51,7 +52,7 @@ fun TrainingActivePill(state: ActiveWorkoutState, onClick: () -> Unit, modifier:
                 total > 0 -> state.completedSets / total.toFloat()
                 else -> 0f
             },
-            size = 42.dp,
+            size = LionSize.Medium,
             stroke = 3.5.dp,
             color = LionTheme.colors.OnDark,
             track = LionTheme.colors.OnDark.copy(alpha = 0.28f)

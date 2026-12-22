@@ -73,6 +73,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -104,7 +105,7 @@ internal fun CardSample() {
     }
     LionCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-            Box(Modifier.size(56.dp).clip(LionShapes.Tile).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(LionSize.Tile).clip(LionShapes.Tile).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
                 Icon(UiIcons.Barbell, null, tint = LionTheme.colors.TextPrimary)
             }
             Text(AdminTexts.sample, style = LionType.title, color = LionTheme.colors.TextPrimary)
@@ -178,7 +179,7 @@ internal fun TypePreview(look: Appearance, onTitle: (TitleFont) -> Unit, onBody:
 @Composable
 private fun FontRow(name: String, style: TextStyle, selected: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, role = Role.RadioButton).semantics { this.selected = selected }.fillMaxWidth().heightIn(min = 56.dp),
+        Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, role = Role.RadioButton).semantics { this.selected = selected }.fillMaxWidth().heightIn(min = LionSize.Row),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(name, Modifier.weight(1f), style = style, color = LionTheme.colors.TextPrimary)

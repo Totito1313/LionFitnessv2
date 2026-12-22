@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * El aire entre las cosas y dentro de ellas. El número de cada paso es lo que mide con la densidad de fábrica;
- * Administración › Espacio e íconos lo aprieta o lo suelta en toda la app a la vez.
+ * Administración › Espacio y tamaños lo aprieta o lo suelta en toda la app a la vez.
  */
 object LionSpace {
     val x2: Dp @Composable @ReadOnlyComposable get() = step(2)
@@ -35,6 +35,20 @@ object LionSpace {
     @Composable
     @ReadOnlyComposable
     private fun step(size: Int): Dp = (size * LionTheme.tokens.space.density).dp
+}
+
+/** Lo que mide lo que no es texto ni aire: círculos con ícono, miniaturas, botones redondos y filas. */
+object LionSize {
+    val Dot: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.dot.dp
+    val Small: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.small.dp
+    val Medium: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.medium.dp
+    val Large: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.large.dp
+    val Thumb: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.thumb.dp
+    val Tile: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.tile.dp
+
+    /** Lo mínimo que mide de alto una fila de lista. */
+    val Row: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.row.dp
+    val Loader: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.loader.dp
 }
 
 /** El tamaño de los íconos, según con qué van. */

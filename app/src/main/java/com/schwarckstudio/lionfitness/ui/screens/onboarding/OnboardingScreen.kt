@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSegments
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileFields
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -107,7 +108,7 @@ private fun GoalCard(goal: Goal, isSelected: Boolean, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             IconCircle(
                 when (goal) { Goal.GAIN_MUSCLE -> UiIcons.Barbell; Goal.LOSE_WEIGHT -> UiIcons.Flame; Goal.KEEP_FIT -> UiIcons.Heart },
-                color = content, size = 48.dp
+                color = content, size = LionSize.Thumb
             )
             Column(Modifier.weight(1f)) {
                 Text(stringResource(goal.label), style = LionType.section, color = content)

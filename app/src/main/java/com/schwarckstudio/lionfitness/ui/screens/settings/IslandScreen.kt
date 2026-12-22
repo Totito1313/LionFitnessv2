@@ -48,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.screens.admin.AdminViewModel
 import com.schwarckstudio.lionfitness.ui.screens.admin.IslandKinds
 import com.schwarckstudio.lionfitness.ui.screens.admin.KnobCard
 import com.schwarckstudio.lionfitness.ui.screens.admin.KnobGroups
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -92,7 +93,7 @@ fun IslandScreen(viewModel: AdminViewModel = hiltViewModel()) {
             Hairline()
             LionRow(
                 stringResource(R.string.nav_menu_short), subtitle = stringResource(R.string.island_menu_note),
-                leading = { IconCircle(38.dp) { MenuIcon(it) } }
+                leading = { IconCircle(LionSize.Medium) { MenuIcon(it) } }
             )
         }
         LionRowGroup(stringResource(R.string.island_in_menu)) {
@@ -134,7 +135,7 @@ private val ButtonSize = 40.dp
 private fun DestinationRow(destination: Destination, note: String? = null, trailing: @Composable () -> Unit) {
     LionRow(
         destination.label(), subtitle = note,
-        leading = { IconCircle(38.dp) { color: Color -> DestinationIcon(destination, color) } },
+        leading = { IconCircle(LionSize.Medium) { color: Color -> DestinationIcon(destination, color) } },
         trailing = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) { trailing() } }
     )
 }

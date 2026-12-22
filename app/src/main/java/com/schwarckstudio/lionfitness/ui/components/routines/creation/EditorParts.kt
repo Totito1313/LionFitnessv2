@@ -60,6 +60,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -114,7 +115,7 @@ fun PlanIdentity(
         Box(
             modifier = Modifier
                 .pressable({ picking = true })
-                .size(52.dp)
+                .size(LionSize.Thumb)
                 .clip(CircleShape)
                 .background(LionTheme.colors.Cell)
                 .semantics { contentDescription = change },

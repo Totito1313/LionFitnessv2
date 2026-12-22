@@ -30,7 +30,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
@@ -45,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramPhaseUi
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -68,7 +68,7 @@ fun DetailRow(
         modifier = modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier)
-            .heightIn(min = 60.dp)
+            .heightIn(min = LionSize.Row)
             .padding(vertical = LionSpace.x8),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -94,7 +94,7 @@ fun DetailRow(
 
 @Composable
 fun IconRow(icon: ImageVector, title: String, subtitle: String?, color: Color = LionTheme.colors.TextPrimary, onClick: (() -> Unit)? = null) =
-    DetailRow(title, subtitle, onClick = onClick) { IconCircle(icon, color = color, size = 44.dp) }
+    DetailRow(title, subtitle, onClick = onClick) { IconCircle(icon, color = color, size = LionSize.Large) }
 
 /** Un día de la semana: qué toca, o descanso. Hoy se reconoce por el círculo lleno. */
 @Composable
@@ -107,7 +107,7 @@ fun DayRow(dayName: String, routineNames: List<String>, isToday: Boolean, onClic
         onClick = onClick.takeIf { !rest }
     ) {
         Box(
-            Modifier.size(44.dp).background(
+            Modifier.size(LionSize.Large).background(
                 when {
                     isToday -> LionTheme.colors.Primary
                     rest -> Color.Transparent
@@ -137,7 +137,7 @@ fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: Stri
     LionCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(44.dp).background(if (isCurrent) LionTheme.colors.AccentPurple else LionTheme.colors.Cell, CircleShape),
+                Modifier.size(LionSize.Large).background(if (isCurrent) LionTheme.colors.AccentPurple else LionTheme.colors.Cell, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -155,7 +155,7 @@ fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: Stri
                     icon = UiIcons.ChevronDown,
                     contentDescription = stringResource(if (expanded) R.string.plan_collapse else R.string.plan_expand),
                     onClick = { expanded = !expanded },
-                    size = 36.dp,
+                    size = LionSize.Small,
                     expanded = expanded
                 )
             }
@@ -235,7 +235,7 @@ fun PlanRuns(runs: List<PlanRun>) {
                 title = stringResource(label),
                 subtitle = runDates(run),
                 onClick = { open = run.id }
-            ) { IconCircle(if (run.status == ExecutionStatus.COMPLETED) UiIcons.Check else UiIcons.Calendar, color = color, size = 44.dp) }
+            ) { IconCircle(if (run.status == ExecutionStatus.COMPLETED) UiIcons.Check else UiIcons.Calendar, color = color, size = LionSize.Large) }
         }
     }
     runs.find { it.id == open }?.let { run ->

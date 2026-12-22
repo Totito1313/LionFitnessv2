@@ -69,6 +69,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -331,14 +332,11 @@ private fun StopwatchButton(stopwatch: Stopwatch, onStop: (Int) -> Unit) {
                 if (seconds > 0) onStop(seconds)
             }
         },
-        size = CompleteHeight,
+        size = LionTheme.tokens.button.complete.dp,
         background = if (running) LionTheme.colors.InfoText.copy(alpha = 0.16f) else LionTheme.colors.CardBackground,
         tint = if (running) LionTheme.colors.InfoText else LionTheme.colors.TextPrimary
     )
 }
-
-/** Más alto que los demás botones: se toca cansado y sin mirar. */
-private val CompleteHeight = 54.dp
 
 @Composable
 private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
@@ -349,7 +347,7 @@ private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = CompleteHeight)
+            .heightIn(min = LionTheme.tokens.button.complete.dp)
             .clip(LionShapes.Pill)
             .background(background)
             .toggleable(value = completed, role = Role.Checkbox, onValueChange = { onToggle() })
@@ -462,7 +460,7 @@ private fun StepButton(icon: ImageVector, description: String, enabled: Boolean,
     Box(
         modifier = modifier
             .pressable(onClick, enabled = enabled)
-            .height(44.dp)
+            .height(LionSize.Large)
             .clip(LionShapes.Pill)
             .background(LionTheme.colors.Cell)
             .semantics { contentDescription = description },
@@ -561,19 +559,19 @@ fun SetRow(
         if (set.isCompleted) {
             Box(
                 Modifier
-                    .size(44.dp)
+                    .size(LionSize.Large)
                     .clip(CircleShape)
                     .toggleable(true, role = Role.Checkbox) { onUncheck() }
                     .semantics { contentDescription = name },
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(LionSize.Dot).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(UiIcons.Check, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Small))
                 }
             }
         } else {
-            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(26.dp).background(colors.Cell, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(LionSize.Large), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(LionSize.Dot).background(colors.Cell, CircleShape), contentAlignment = Alignment.Center) {
                     Text(
                         text = set.setNumber.toString(),
                         style = LionType.caption.copy(fontWeight = FontWeight.SemiBold),

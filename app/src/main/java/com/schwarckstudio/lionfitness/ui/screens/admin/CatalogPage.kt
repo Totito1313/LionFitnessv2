@@ -58,6 +58,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -85,7 +86,7 @@ internal fun LabPage() {
     }
     Block(AdminTexts.waiting) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
-            LionSpinner(size = 32.dp)
+            LionSpinner(size = LionSize.Loader)
             LionRing(0.7f)
             LionSegments(listOf(1f, 1f, 0.4f, 0f), Modifier.weight(1f))
         }

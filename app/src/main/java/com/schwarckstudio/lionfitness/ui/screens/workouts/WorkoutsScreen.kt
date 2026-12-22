@@ -57,6 +57,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.mainMuscles
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -156,7 +157,7 @@ fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, pl
                     color = if (index == today) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
                 )
                 Box(
-                    Modifier.size(36.dp).clip(CircleShape).background(
+                    Modifier.size(LionSize.Small).clip(CircleShape).background(
                         when {
                             trained -> LionTheme.colors.Primary
                             index == today -> LionTheme.colors.Neutral
@@ -215,7 +216,7 @@ fun WorkoutRow(workout: WorkoutReport, onClick: () -> Unit, onRepeat: (() -> Uni
                     )
                 }
             }
-            if (onRepeat != null) LionIconButton(UiIcons.Repeat, stringResource(R.string.workouts_repeat), onRepeat, size = 40.dp)
+            if (onRepeat != null) LionIconButton(UiIcons.Repeat, stringResource(R.string.workouts_repeat), onRepeat, size = LionSize.Medium)
         }
     }
 }

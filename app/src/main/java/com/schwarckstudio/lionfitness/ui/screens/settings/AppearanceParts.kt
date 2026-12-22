@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -63,7 +64,7 @@ internal fun AccentPicker(selected: Accent, onSelect: (Accent) -> Unit) {
                 val color = accent.color(dark)
                 val size by animateDpAsState(if (chosen) 34.dp else 26.dp, LionTheme.tokens.motion.let { spring(it.popDamping, it.popStiffness) }, label = "accent")
                 Box(
-                    Modifier.weight(1f).height(44.dp).pressable({ onSelect(accent) }, role = Role.RadioButton)
+                    Modifier.weight(1f).height(LionSize.Large).pressable({ onSelect(accent) }, role = Role.RadioButton)
                         .semantics { contentDescription = accent.label; this.selected = chosen },
                     contentAlignment = Alignment.Center
                 ) {

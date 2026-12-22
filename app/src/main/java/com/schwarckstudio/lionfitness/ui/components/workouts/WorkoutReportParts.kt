@@ -40,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.training.components.color
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -75,7 +76,7 @@ fun ReportComparison(report: WorkoutReport, previous: WorkoutReport, modifier: M
     }
     LionCard(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(UiIcons.Trend, color = color, size = 44.dp)
+            IconCircle(UiIcons.Trend, color = color, size = LionSize.Large)
             Column(Modifier.weight(1f).padding(start = LionSpace.x12)) {
                 Text(
                     text = when {
@@ -102,10 +103,10 @@ fun ReportRecords(records: List<ExerciseReport>, modifier: Modifier = Modifier) 
         records.forEachIndexed { index, exercise ->
             if (index > 0) Hairline()
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 60.dp).semantics(mergeDescendants = true) {},
+                Modifier.fillMaxWidth().heightIn(min = LionSize.Row).semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconCircle(UiIcons.Trophy, color = LionTheme.colors.GoldText, size = 40.dp, background = LionTheme.colors.Gold.copy(alpha = 0.18f))
+                IconCircle(UiIcons.Trophy, color = LionTheme.colors.GoldText, size = LionSize.Medium, background = LionTheme.colors.Gold.copy(alpha = 0.18f))
                 Text(
                     exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = LionSpace.x12)
@@ -126,7 +127,7 @@ fun ReportExerciseCard(exercise: ExerciseReport, modifier: Modifier = Modifier, 
             Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.target, size = 48.dp)
+            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.target, size = LionSize.Thumb)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(
                     exercise.displayName(), style = LionType.title, color = LionTheme.colors.TextPrimary,

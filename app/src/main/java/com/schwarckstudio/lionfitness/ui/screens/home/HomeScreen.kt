@@ -60,6 +60,7 @@ import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekStripHeight
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutRow
 import com.schwarckstudio.lionfitness.ui.screens.workouts.weekFigure
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -194,12 +195,12 @@ private fun SeeAll(onClick: () -> Unit) =
 private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit) {
     LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp), contentAlignment = Alignment.CenterStart) { PlanIcon(routine.iconKey, UiIcons.Barbell) }
+            Box(Modifier.size(LionSize.Large), contentAlignment = Alignment.CenterStart) { PlanIcon(routine.iconKey, UiIcons.Barbell) }
             Spacer(Modifier.weight(1f))
             if (routine.exercises > 0) {
                 LionIconButton(
                     UiIcons.Play, stringResource(R.string.detail_start_today, routine.name), onStart,
-                    size = 40.dp, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
+                    size = LionSize.Medium, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
                 )
             }
         }

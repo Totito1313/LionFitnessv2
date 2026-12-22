@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -49,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -174,7 +174,7 @@ private fun MetricTile(metric: BodyMetric, state: BodyUiState, onOpen: (BodyMetr
 private fun PerimeterRow(metric: BodyMetric, entries: List<BodyMeasurementEntity>, onClick: () -> Unit) {
     val last = entries.lastOrNull()
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().heightIn(min = LionSize.Row).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f).padding(vertical = LionSpace.x8)) {

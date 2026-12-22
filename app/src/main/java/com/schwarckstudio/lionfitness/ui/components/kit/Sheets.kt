@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -203,7 +204,7 @@ fun LionConfirmContent(
         modifier = Modifier.fillMaxWidth().padding(horizontal = LionSpace.x8).padding(top = LionSpace.x4, bottom = LionSpace.x8),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        IconCircle(icon, color = accent, size = 56.dp, background = accent.copy(alpha = 0.15f))
+        IconCircle(icon, color = accent, size = LionSize.Tile, background = accent.copy(alpha = 0.15f))
         Spacer(Modifier.height(LionSpace.x16))
         Text(
             title, style = LionType.question, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center,

@@ -21,8 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -53,11 +53,11 @@ fun LionRow(
     trailing: @Composable (() -> Unit)? = null
 ) {
     Row(
-        modifier.then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick) else Modifier).fillMaxWidth().heightIn(min = 60.dp).padding(vertical = LionSpace.x8),
+        modifier.then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick) else Modifier).fillMaxWidth().heightIn(min = LionSize.Row).padding(vertical = LionSpace.x8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (leading != null) Box(Modifier.padding(end = LionSpace.x12)) { leading() }
-        else if (icon != null) IconCircle(icon, Modifier.padding(end = LionSpace.x12), color = color, size = 38.dp)
+        else if (icon != null) IconCircle(icon, Modifier.padding(end = LionSpace.x12), color = color, size = LionSize.Medium)
         Column(Modifier.weight(1f)) {
             Text(title, style = LionType.body.copy(fontWeight = FontWeight.Medium), color = color)
             if (subtitle != null) Text(subtitle, style = LionType.secondary, color = LionTheme.colors.TextSecondary)

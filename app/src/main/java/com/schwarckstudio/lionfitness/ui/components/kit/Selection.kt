@@ -153,7 +153,7 @@ fun LionTag(
 ) {
     Row(
         modifier = modifier
-            .heightIn(min = 24.dp)
+            .heightIn(min = LionTheme.tokens.button.tag.dp)
             .clip(LionShapes.Pill)
             .background(background)
             .padding(horizontal = LionSpace.x8, vertical = LionSpace.x2),

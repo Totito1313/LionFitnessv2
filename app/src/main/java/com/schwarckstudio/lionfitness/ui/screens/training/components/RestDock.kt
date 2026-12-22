@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -97,7 +98,7 @@ private fun DockButton(text: String, description: String?, modifier: Modifier, f
     Box(
         modifier = modifier
             .pressable(onClick)
-            .height(44.dp)
+            .height(LionSize.Large)
             .clip(LionShapes.Pill)
             .background(if (filled) LionTheme.colors.OnDark else LionTheme.colors.OnDark.copy(alpha = 0.14f))
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),

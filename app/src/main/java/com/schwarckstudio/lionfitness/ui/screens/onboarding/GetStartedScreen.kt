@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -64,7 +65,7 @@ fun GetStartedScreen(onContinue: () -> Unit, viewModel: GetStartedViewModel = hi
 @Composable
 private fun Feature(icon: ImageVector, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
-        IconCircle(icon, color = LionTheme.colors.OnDark, size = 42.dp)
+        IconCircle(icon, color = LionTheme.colors.OnDark, size = LionSize.Medium)
         Text(text, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = 0.86f))
     }
 }

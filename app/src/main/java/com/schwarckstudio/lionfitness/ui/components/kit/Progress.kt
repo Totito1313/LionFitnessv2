@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
@@ -61,7 +62,7 @@ fun LionSegments(
 fun LionRing(
     progress: Float,
     modifier: Modifier = Modifier,
-    size: Dp = 56.dp,
+    size: Dp = LionSize.Tile,
     stroke: Dp = 5.dp,
     color: Color = LionTheme.colors.TextPrimary,
     track: Color = LionTheme.colors.Track,

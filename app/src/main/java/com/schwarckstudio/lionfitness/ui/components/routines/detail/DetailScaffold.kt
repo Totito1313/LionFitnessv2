@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.routines.ShareState
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -123,7 +124,7 @@ fun DetailScaffold(
                 modifier = Modifier.align(Alignment.Center)
             ) { LionButton(stringResource(R.string.train_go_back), onBack) }
 
-            isLoading -> LionSpinner(Modifier.align(Alignment.Center), size = 32.dp)
+            isLoading -> LionSpinner(Modifier.align(Alignment.Center), size = LionSize.Loader)
 
             else -> {
                 Column(

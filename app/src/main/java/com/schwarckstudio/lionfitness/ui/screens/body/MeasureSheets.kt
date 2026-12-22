@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
@@ -35,6 +34,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -96,12 +96,12 @@ internal fun MetricSheet(
             Spacer(Modifier.height(LionSpace.x12))
             entries.asReversed().forEach { entry ->
                 Hairline()
-                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Row), verticalAlignment = Alignment.CenterVertically) {
                     Text(entry.date.text("EEEdMMMy", appLocale), Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.TextSecondary)
                     Text(figureWithUnit(entry.value.localText(1), metric.unit), style = LionType.number, color = LionTheme.colors.TextPrimary)
                     LionIconButton(
                         UiIcons.Trash, stringResource(R.string.common_delete), { onDelete(entry) }, Modifier.padding(start = LionSpace.x10),
-                        size = 40.dp, tint = LionTheme.colors.TextSecondary
+                        size = LionSize.Medium, tint = LionTheme.colors.TextSecondary
                     )
                 }
             }

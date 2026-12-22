@@ -19,6 +19,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
@@ -31,7 +32,7 @@ fun QrCodeDialog(qrBitmap: Bitmap?, onDismiss: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             if (qrBitmap != null) Image(qrBitmap.asImageBitmap(), stringResource(R.string.share_qr_description), Modifier.fillMaxSize())
-            else LionSpinner(color = LionTheme.colors.Ink, size = 32.dp)
+            else LionSpinner(color = LionTheme.colors.Ink, size = LionSize.Loader)
         }
     }
 }

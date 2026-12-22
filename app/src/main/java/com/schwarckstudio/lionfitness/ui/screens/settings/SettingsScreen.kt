@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -45,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -166,7 +166,7 @@ private fun AccountCard(state: SettingsUiState, onClick: () -> Unit) {
     val profile = state.profile
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ProfilePhoto(profile?.displayName, profile?.photoUrl, 56.dp)
+            ProfilePhoto(profile?.displayName, profile?.photoUrl, LionSize.Tile)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x14)) {
                 Text(
                     profile?.displayName ?: stringResource(R.string.profile_no_name), style = LionType.section, color = LionTheme.colors.TextPrimary,

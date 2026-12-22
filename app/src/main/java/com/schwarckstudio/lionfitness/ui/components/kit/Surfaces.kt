@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.components.navigation.softShadow
 import com.schwarckstudio.lionfitness.ui.theme.CardShadow
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -141,7 +142,7 @@ fun IconCircle(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     color: Color = LionTheme.colors.TextPrimary,
-    size: Dp = 40.dp,
+    size: Dp = LionSize.Medium,
     background: Color = color.copy(alpha = 0.12f),
     contentDescription: String? = null
 ) = IconCircle(size, modifier, color, background) { Icon(icon, contentDescription, tint = it, modifier = Modifier.fillMaxSize()) }

@@ -127,7 +127,7 @@
 "O7_personalizar_cuerpo" to { go(Screen.Customize(com.schwarckstudio.lionfitness.domain.logic.BlockPage.Body)); settle(); tap("Quitar Agua"); settle(16) },
 "O8_personalizar_abajo" to { drag(1400f) },
 "O9_progreso_levantado" to { go(Screen.Statistics); settle(16); pull("Tiempo", dy = 60f, hold = true, release = false); settle(6) },
-"OA_inicio_levantado" to { drop(); go(Screen.Home); settle(16); pull("ENTRENOS", dy = 60f, hold = true, release = false); settle(6) },
+"OA_inicio_levantado" to { drop(); go(Screen.Home); settle(16); pull("Entreno libre", dy = 60f, hold = true, release = false); settle(6) },
 "OB_inicio_abajo" to { drop(); settle(16); drag(3000f); settle(16) },
 //--
 "P1_tipos_de_barra" to { go(Screen.Admin("Island")); settle(16) },
@@ -177,6 +177,7 @@
 "S5_anotar_peso" to { go(Screen.Settings); settle(); go(Screen.Home); settle(16); tap("Anotar peso"); settle(16) },
 "S6_personalizar" to { tap("Cerrar"); settle(8); go(Screen.Customize(com.schwarckstudio.lionfitness.domain.logic.BlockPage.Home)); settle(16) },
 "S7_administrar_bloques" to { go(Screen.Admin("Cards")); settle(16); drag(1200f) },
+"S8_administrar_espacio" to { go(Screen.Admin("Space")); settle(16) },
 //--
 //EMPTY
 "T1_inicio_vacio" to { go(Screen.Home); settle(16) },

@@ -66,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -156,7 +157,7 @@ private fun SearchHeader(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions { focus.clearFocus() },
             trailing = if (query.isEmpty()) null else {
-                { LionIconButton(UiIcons.Close, stringResource(R.string.exercises_clear_search), { onQuery("") }, size = 36.dp) }
+                { LionIconButton(UiIcons.Close, stringResource(R.string.exercises_clear_search), { onQuery("") }, size = LionSize.Small) }
             }
         )
         val row = rememberLazyListState()
@@ -187,7 +188,7 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
         contentPadding = PaddingValues(LionSpace.x12), onClick = onClick
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = 56.dp)
+            ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = LionSize.Tile)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 Text(
                     item.exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.title, color = LionTheme.colors.TextPrimary,
@@ -207,7 +208,7 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
 @Composable
 private fun CheckMark(isChecked: Boolean) {
     Box(
-        Modifier.padding(end = LionSpace.x4).size(28.dp).background(
+        Modifier.padding(end = LionSpace.x4).size(LionSize.Dot).background(
             if (isChecked) LionTheme.colors.Primary else LionTheme.colors.Neutral, androidx.compose.foundation.shape.CircleShape
         ),
         contentAlignment = Alignment.Center

@@ -25,11 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
-private val TrackWidth = 48.dp
-private val TrackHeight = 24.dp
 private val Inset = 2.dp
-private val ThumbHeight = TrackHeight - Inset * 2
-private val ThumbWidth = ThumbHeight * 1.5f
 private val Stretch = 4.dp
 
 /**
@@ -39,20 +35,24 @@ private val Stretch = 4.dp
 @Composable
 fun LionSwitch(checked: Boolean, source: InteractionSource, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val colors = LionTheme.colors
+    val trackWidth = LionTheme.tokens.toggle.switchWidth.dp
+    val trackHeight = LionTheme.tokens.toggle.switchHeight.dp
+    val thumbHeight = trackHeight - Inset * 2
+    val thumbWidth = thumbHeight * 1.5f
     val pressed by source.collectIsPressedAsState()
     val stretch = if (pressed && enabled) Stretch else 0.dp
-    val width by animateDpAsState(ThumbWidth + stretch, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "thumbWidth")
+    val width by animateDpAsState(thumbWidth + stretch, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "thumbWidth")
     // Encendido se estira hacia adentro: el borde derecho no se mueve
-    val x by animateDpAsState(if (checked) TrackWidth - Inset * 2 - ThumbWidth - stretch else 0.dp, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "thumb")
+    val x by animateDpAsState(if (checked) trackWidth - Inset * 2 - thumbWidth - stretch else 0.dp, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "thumb")
     val track by animateColorAsState(if (checked) colors.Primary else colors.Neutral, tween(LionTheme.tokens.motion.short), label = "track")
     val thumb by animateColorAsState(if (checked) colors.OnPrimary else colors.Thumb, tween(LionTheme.tokens.motion.short), label = "thumbColor")
     Box(
-        modifier.alpha(if (enabled) 1f else 0.5f).size(TrackWidth, TrackHeight).clip(LionShapes.Pill).background(track)
+        modifier.alpha(if (enabled) 1f else 0.5f).size(trackWidth, trackHeight).clip(LionShapes.Pill).background(track)
             .focusRing(source, LionShapes.Pill).padding(Inset),
         contentAlignment = Alignment.CenterStart
     ) {
         Box(
-            Modifier.offset(x = x).size(width, ThumbHeight).shadow(if (checked) 2.dp else 1.dp, LionShapes.Pill).background(thumb, LionShapes.Pill)
+            Modifier.offset(x = x).size(width, thumbHeight).shadow(if (checked) 2.dp else 1.dp, LionShapes.Pill).background(thumb, LionShapes.Pill)
         )
     }
 }

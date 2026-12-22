@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -37,6 +36,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -90,7 +90,7 @@ private fun TrashRow(item: TrashItem, modifier: Modifier, onRestore: () -> Unit,
     LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconCircle(
-                when (item.kind) { TrashKind.ROUTINE -> UiIcons.Barbell; TrashKind.WEEKLY -> UiIcons.Calendar; TrashKind.PROGRAM -> UiIcons.Layers }, size = 42.dp
+                when (item.kind) { TrashKind.ROUTINE -> UiIcons.Barbell; TrashKind.WEEKLY -> UiIcons.Calendar; TrashKind.PROGRAM -> UiIcons.Layers }, size = LionSize.Medium
             )
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(item.name, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -101,7 +101,7 @@ private fun TrashRow(item: TrashItem, modifier: Modifier, onRestore: () -> Unit,
             }
             LionButton(stringResource(R.string.trash_restore), onRestore, style = LionButtonStyle.Secondary, size = LionButtonSize.Small)
             LionIconButton(
-                UiIcons.Trash, stringResource(R.string.trash_delete_forever), onDelete, Modifier.padding(start = LionSpace.x6), size = 36.dp,
+                UiIcons.Trash, stringResource(R.string.trash_delete_forever), onDelete, Modifier.padding(start = LionSpace.x6), size = LionSize.Small,
                 tint = LionTheme.colors.NegativeText
             )
         }

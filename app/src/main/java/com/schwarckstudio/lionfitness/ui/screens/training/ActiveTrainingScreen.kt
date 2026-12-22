@@ -77,6 +77,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.HistoryShee
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestDock
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -154,7 +155,7 @@ fun ActiveTrainingScreen(
                 hero = true
             ) { LionButton(stringResource(R.string.train_go_back), onNavigateBack) }
         }
-        else -> CenteredMessage { LionSpinner(size = 32.dp) }
+        else -> CenteredMessage { LionSpinner(size = LionSize.Loader) }
     }
 }
 

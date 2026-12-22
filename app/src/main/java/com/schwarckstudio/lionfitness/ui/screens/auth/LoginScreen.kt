@@ -51,6 +51,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -136,7 +137,7 @@ private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, on
         ) {
             LionIconButton(
                 if (showPassword) UiIcons.EyeOff else UiIcons.Eye, stringResource(if (showPassword) R.string.auth_hide_password else R.string.auth_show_password),
-                { showPassword = !showPassword }, size = 36.dp
+                { showPassword = !showPassword }, size = LionSize.Small
             )
         }
         val note = state.message

@@ -40,14 +40,14 @@ internal enum class AdminPage(
         listOf(KnobGroups.card, KnobGroups.cell, KnobGroups.blocks)
     ),
     Space(
-        AdminSection.Look, { UiIcons.Ruler }, "Espacio e íconos", "Spacing and icons",
-        "Cuánto aire hay en toda la app y cuánto miden los íconos", "How much air the whole app has and how big icons are",
-        listOf(KnobGroups.space, KnobGroups.icons)
+        AdminSection.Look, { UiIcons.Ruler }, "Espacio y tamaños", "Spacing and sizes",
+        "El aire de toda la app, los íconos, las miniaturas y las filas", "Air across the app, icons, thumbnails and rows",
+        listOf(KnobGroups.space, KnobGroups.icons, KnobGroups.sizes)
     ),
     Controls(
         AdminSection.Look, { UiIcons.Target }, "Botones y campos", "Buttons and fields",
         "Tamaños y esquinas de lo que se toca", "Sizes and corners of what you touch",
-        listOf(KnobGroups.button, KnobGroups.field)
+        listOf(KnobGroups.button, KnobGroups.toggle, KnobGroups.field)
     ),
     Sheets(
         AdminSection.Look, { UiIcons.Note }, "Hojas y menús", "Sheets and menus",

@@ -64,6 +64,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHea
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -242,11 +243,11 @@ private fun RecordsCard(records: List<LiftRecord>, onOpenExercise: (String) -> U
         records.take(8).forEachIndexed { index, record ->
             if (index > 0) Hairline()
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 64.dp).pressable({ onOpenExercise(record.exercise.exerciseId) }, scaleDown = LionTheme.tokens.motion.pressWide)
+                Modifier.fillMaxWidth().heightIn(min = LionSize.Row).pressable({ onOpenExercise(record.exercise.exerciseId) }, scaleDown = LionTheme.tokens.motion.pressWide)
                     .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, record.exercise.target, size = 44.dp)
+                ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, record.exercise.target, size = LionSize.Large)
                 Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                     Text(
                         record.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,

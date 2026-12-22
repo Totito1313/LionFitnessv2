@@ -49,6 +49,7 @@ import com.schwarckstudio.lionfitness.ui.theme.DarkLionColors
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LightLionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -86,7 +87,7 @@ internal fun ColorsPage(tokens: DesignTokens, onColor: (ColorToken, Boolean, Str
 @Composable
 private fun ColorRow(token: ColorToken, color: Color, changed: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
+        Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).fillMaxWidth().heightIn(min = LionSize.Row), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
         Swatch(color, Modifier.size(32.dp))

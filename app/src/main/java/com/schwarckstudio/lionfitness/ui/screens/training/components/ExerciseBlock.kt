@@ -47,6 +47,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -122,7 +123,7 @@ private fun CollapsedExercise(exercise: ActiveWorkoutExercise) {
             )
         }
         when {
-            exercise.isCompleted -> Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
+            exercise.isCompleted -> Box(Modifier.size(LionSize.Dot).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(UiIcons.Check, stringResource(R.string.train_all_sets_done), tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Small))
             }
             exercise.completedSets > 0 -> Text(
@@ -142,7 +143,7 @@ private fun ExpandedExercise(exercise: ActiveWorkoutExercise, selectedSetId: Str
     val current = exercise.sets.indexOfFirst { it.id == selectedSetId }.takeIf { it >= 0 } ?: exercise.nextSetIndex
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath, exercise.target, size = 56.dp)
+        ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath, exercise.target, size = LionSize.Tile)
         Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
             Text(
                 text = exercise.exerciseName,
@@ -207,7 +208,7 @@ private fun ExerciseMenu(exercise: ActiveWorkoutExercise, actions: ExerciseActio
     var open by remember { mutableStateOf(false) }
     val choose = { action: () -> Unit -> open = false; action() }
     Box {
-        LionIconButton(UiIcons.More, stringResource(R.string.train_menu, exercise.exerciseName), { open = true }, size = 40.dp)
+        LionIconButton(UiIcons.More, stringResource(R.string.train_menu, exercise.exerciseName), { open = true }, size = LionSize.Medium)
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
             LionDropdownMenuItem(stringResource(R.string.train_history), { choose(actions.onHistory) }, icon = UiIcons.History)
             if (exercise.measure == Measure.WEIGHT) LionDropdownMenuItem(stringResource(R.string.train_plates), { choose(actions.onPlates) }, icon = UiIcons.Plates)

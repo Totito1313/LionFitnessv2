@@ -89,7 +89,7 @@ private const val NoBounce = 1f
 private fun LeavingTwice(previous: Face, content: @Composable () -> Unit) {
     val motion = LionTheme.tokens.motion
     val haptics = rememberLionHaptics()
-    val enough = with(LocalDensity.current) { EnoughPull.toPx() }
+    val enough = with(LocalDensity.current) { LionTheme.tokens.motion.leavePull.dp.toPx() }
     val guard = remember(enough) { LeaveGuard(SwipeTwice(enough), enough) { haptics.threshold() } }
     LaunchedEffect(guard.warnings) {
         if (!guard.warned) return@LaunchedEffect
@@ -100,7 +100,8 @@ private fun LeavingTwice(previous: Face, content: @Composable () -> Unit) {
         if (guard.warned) 1f else guard.pull, spring(motion.slideDamping, motion.slideStiffness), label = "leave"
     )
     Box(Modifier.fillMaxSize().nestedScroll(guard)) {
-        Box(Modifier.fillMaxSize().graphicsLayer { translationX = guard.pull * PullShift.toPx() }) { content() }
+        val shift = LionTheme.tokens.motion.leaveShift.dp
+        Box(Modifier.fillMaxSize().graphicsLayer { translationX = guard.pull * shift.toPx() }) { content() }
         if (shown > 0.01f) LeaveHint(previous, guard.warned, Modifier.align(Alignment.CenterStart).graphicsLayer {
             translationX = (shown - 1f) * size.width
             alpha = (shown * 2f).coerceIn(0f, 1f)
@@ -124,8 +125,6 @@ private fun LeaveHint(previous: Face, warned: Boolean, modifier: Modifier) {
     }
 }
 
-private val EnoughPull = 40.dp
-private val PullShift = 18.dp
 
 /** Lleva los deslizamientos que sobran de las pestañas a [rule], y a la pantalla lo que hay que enseñar. */
 @Stable

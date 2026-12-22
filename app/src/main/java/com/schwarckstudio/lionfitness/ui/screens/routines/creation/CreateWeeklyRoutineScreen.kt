@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -41,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusC
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -133,9 +133,9 @@ fun CreateWeeklyRoutineScreen(
 @Composable
 private fun DayEditor(name: String, routines: List<RoutineOption>, onAdd: () -> Unit, onRemove: (id: String) -> Unit) {
     val training = routines.isNotEmpty()
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Row).padding(vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(44.dp).background(if (training) LionTheme.colors.TextPrimary else LionTheme.colors.Cell, CircleShape),
+            Modifier.size(LionSize.Large).background(if (training) LionTheme.colors.TextPrimary else LionTheme.colors.Cell, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -159,13 +159,13 @@ private fun DayEditor(name: String, routines: List<RoutineOption>, onAdd: () -> 
                         icon = UiIcons.Close,
                         contentDescription = stringResource(R.string.editor_remove_item, routine.name),
                         onClick = { onRemove(routine.id) },
-                        size = 40.dp,
+                        size = LionSize.Medium,
                         background = Color.Transparent,
                         tint = LionTheme.colors.TextTertiary
                     )
                 }
             }
         }
-        LionIconButton(UiIcons.Plus, stringResource(R.string.editor_add_to_day, name), onAdd, size = 40.dp)
+        LionIconButton(UiIcons.Plus, stringResource(R.string.editor_add_to_day, name), onAdd, size = LionSize.Medium)
     }
 }

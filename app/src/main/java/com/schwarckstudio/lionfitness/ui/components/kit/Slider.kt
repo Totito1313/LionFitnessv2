@@ -37,12 +37,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 import kotlin.math.roundToInt
 
-private val TrackSize = 20.dp
-private val ThumbLength = 28.dp
 
 /** El valor que toca en [fraction] del recorrido, pegado al paso más cercano. */
 internal fun sliderValue(fraction: Float, range: IntRange, step: Int): Int {
@@ -74,12 +73,14 @@ fun LionSlider(
     val change by rememberUpdatedState(onChange)
     val finished by rememberUpdatedState(onChangeFinished)
     var dragging by remember { mutableStateOf(false) }
+    val trackSize = LionTheme.tokens.toggle.track.dp
+    val thumbLength = LionTheme.tokens.toggle.thumb.dp
     val scale by animateFloatAsState(if (dragging) 0.9f else 1f, LionTheme.tokens.motion.let { spring(it.popDamping, it.popStiffness) }, label = "sliderThumb")
-    val corner by animateDpAsState(if (dragging) TrackSize / 2 else 0.dp, label = "sliderFill")
+    val corner by animateDpAsState(if (dragging) trackSize / 2 else 0.dp, label = "sliderFill")
     val fraction = ((value - range.first) / (range.last - range.first).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
 
     BoxWithConstraints(
-        modifier.alpha(if (enabled) 1f else 0.5f).fillMaxWidth().height(48.dp)
+        modifier.alpha(if (enabled) 1f else 0.5f).fillMaxWidth().height(LionSpace.touch)
             .semantics {
                 contentDescription = label
                 stateDescription = valueText
@@ -97,7 +98,7 @@ fun LionSlider(
         contentAlignment = Alignment.Center
     ) {
         val density = LocalDensity.current
-        val thumb = with(density) { ThumbLength.toPx() }
+        val thumb = with(density) { thumbLength.toPx() }
         val length = (constraints.maxWidth - thumb).coerceAtLeast(1f)
 
         fun moveTo(x: Float) {
@@ -124,18 +125,18 @@ fun LionSlider(
                 },
             contentAlignment = Alignment.CenterStart
         ) {
-            Box(Modifier.fillMaxWidth().height(TrackSize).frostControl(LionShapes.Pill, solid = LionTheme.colors.Neutral)) {
+            Box(Modifier.fillMaxWidth().height(trackSize).frostControl(LionShapes.Pill, solid = LionTheme.colors.Neutral)) {
                 Box(
                     Modifier.fillMaxHeight().width(with(density) { (fraction * length + thumb / 2).toDp() })
                         .clip(RoundedCornerShape(topEnd = corner, bottomEnd = corner)).background(color)
                 )
             }
             Box(
-                Modifier.offset(x = with(density) { (length * fraction).toDp() }).size(ThumbLength, TrackSize)
+                Modifier.offset(x = with(density) { (length * fraction).toDp() }).size(thumbLength, trackSize)
                     .graphicsLayer { scaleX = scale; scaleY = scale }.background(color, LionShapes.Pill),
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.size(24.dp, 16.dp).shadow(2.dp, LionShapes.Pill).background(contentColorOn(color), LionShapes.Pill))
+                Box(Modifier.size(thumbLength - LionSpace.x4, trackSize - LionSpace.x4).shadow(2.dp, LionShapes.Pill).background(contentColorOn(color), LionShapes.Pill))
             }
         }
     }

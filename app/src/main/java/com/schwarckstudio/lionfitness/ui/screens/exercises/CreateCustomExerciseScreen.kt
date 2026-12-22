@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -47,6 +46,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -106,14 +106,14 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
                     Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = LionSpace.x24), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(LionSpace.x10), onClick = { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
                 ) {
-                    IconCircle(UiIcons.Camera, size = 48.dp)
+                    IconCircle(UiIcons.Camera, size = LionSize.Thumb)
                     Text(stringResource(R.string.create_exercise_photo), style = LionType.title, color = LionTheme.colors.TextPrimary)
                 }
             } else Box(Modifier.fillMaxWidth().aspectRatio(1.4f).clip(LionShapes.Card)) {
                 AsyncImage(photo, stringResource(R.string.create_exercise_photo_chosen), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 LionIconButton(
                     UiIcons.Close, stringResource(R.string.create_exercise_photo_remove), { viewModel.edit { copy(photo = null) } },
-                    Modifier.align(Alignment.TopEnd).padding(LionSpace.x10), size = 40.dp, background = LionTheme.colors.CardBackground
+                    Modifier.align(Alignment.TopEnd).padding(LionSpace.x10), size = LionSize.Medium, background = LionTheme.colors.CardBackground
                 )
             }
         }
