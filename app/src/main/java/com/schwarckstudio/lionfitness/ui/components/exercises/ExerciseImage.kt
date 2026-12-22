@@ -1,16 +1,15 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
 import android.os.Build
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -22,7 +21,8 @@ import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.imageLoader
 import coil.request.ImageRequest
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 @Composable
 fun ExerciseImage(
@@ -85,12 +85,8 @@ fun ExerciseImage(
             contentScale = contentScale,
             modifier = modifier
         ) {
-            val state = painter.state
-            if (state is AsyncImagePainter.State.Loading || state is AsyncImagePainter.State.Success) {
-                SubcomposeAsyncImageContent()
-            } else {
-                FallbackIcon(modifier)
-            }
+            // Mientras carga, o si no hay red, se ve la barra y no un hueco blanco
+            if (painter.state is AsyncImagePainter.State.Success) SubcomposeAsyncImageContent() else FallbackIcon(Modifier.fillMaxSize())
         }
     } else {
         FallbackIcon(modifier)
@@ -99,15 +95,15 @@ fun ExerciseImage(
 
 @Composable
 private fun FallbackIcon(modifier: Modifier = Modifier) {
-     Box(
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+    Box(
+        modifier = modifier.background(LionTheme.colors.Neutral),
         contentAlignment = Alignment.Center
     ) {
-         Image(
-            imageVector = SamsungIcons.Gym,
-            contentDescription = "Fallback",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
-             modifier = Modifier.size(24.dp)
-         )
+        Icon(
+            imageVector = UiIcons.Barbell,
+            contentDescription = null,
+            tint = LionTheme.colors.TextSecondary,
+            modifier = Modifier.fillMaxSize(0.5f).sizeIn(maxWidth = 48.dp, maxHeight = 48.dp)
+        )
     }
 }

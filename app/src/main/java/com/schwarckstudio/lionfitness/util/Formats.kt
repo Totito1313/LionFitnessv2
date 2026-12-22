@@ -1,0 +1,55 @@
+package com.schwarckstudio.lionfitness.util
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalConfiguration
+import android.text.format.DateFormat
+import java.text.NumberFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** El idioma de la app, que puede no ser el del teléfono. */
+val appLocale: Locale
+    @Composable @ReadOnlyComposable get() = LocalConfiguration.current.locales[0]
+
+/** 72.5 -> "72,5" en español. [grouping] separa los miles y no va en un campo que se edita. */
+fun Double.toLocalText(locale: Locale, decimals: Int = 2, grouping: Boolean = false): String =
+    NumberFormat.getNumberInstance(locale).apply {
+        maximumFractionDigits = decimals
+        isGroupingUsed = grouping
+    }.format(this)
+
+@Composable
+@ReadOnlyComposable
+fun Double.localText(decimals: Int = 2): String = toLocalText(appLocale, decimals, grouping = true)
+
+/** Reloj: 65 -> "1:05", 3725 -> "1:02:05". */
+fun clockText(seconds: Long): String {
+    val h = seconds / 3600
+    val m = (seconds % 3600) / 60
+    val s = seconds % 60
+    return if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
+}
+
+/** Duración para leer: "55 min", "1 h 5 min". Menos de un minuto cuenta como uno. */
+fun durationText(seconds: Long): String {
+    if (seconds <= 0) return "0 min"
+    val minutes = ((seconds + 30) / 60).coerceAtLeast(1)
+    val h = minutes / 60
+    val m = minutes % 60
+    return when {
+        h == 0L -> "$m min"
+        m == 0L -> "$h h"
+        else -> "$h h $m min"
+    }
+}
+
+/** "20 dic", o "20 dic 2025" si no es de este año. */
+fun dayText(millis: Long, locale: Locale): String {
+    val date = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+    val skeleton = if (date.year == LocalDate.now().year) "dMMM" else "dMMMy"
+    return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+}

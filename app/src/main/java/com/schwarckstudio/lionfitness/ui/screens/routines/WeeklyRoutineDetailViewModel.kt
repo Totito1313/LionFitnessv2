@@ -9,7 +9,10 @@ import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCros
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import com.schwarckstudio.lionfitness.util.weekDayIndex
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
 import javax.inject.Inject
 
 data class DayWithRoutines(
@@ -67,9 +70,12 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
     
     private val dayNames = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
     
+    private var loading: Job? = null
+
     fun loadWeeklyRoutine(weeklyRoutineId: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+        loading?.cancel()
+        loading = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = it.weeklyRoutine?.id != weeklyRoutineId, error = null) }
             
             try {
                 // Fetch usage once
@@ -89,18 +95,7 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                         val routineMap = weeklyWithRoutines.routines.associateBy { it.id }
                         
                         val daysWithRoutines = dayNames.mapIndexed { index, dayName ->
-                            val targetCode = when(index) {
-                                0 -> "L"
-                                1 -> "M"
-                                2 -> "X"
-                                3 -> "J"
-                                4 -> "V"
-                                5 -> "S"
-                                6 -> "D"
-                                else -> "L"
-                            }
-                            
-                            val dayRefs = crossRefs.filter { it.dayOfWeek == targetCode }
+                            val dayRefs = crossRefs.filter { weekDayIndex(it.dayOfWeek) == index }
                                 .sortedBy { it.orderInDay }
                                 
                             val routinesForDay = dayRefs.mapNotNull { ref ->
@@ -156,7 +151,7 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                             }
                             val total = muscleGroups.values.sum().toFloat().coerceAtLeast(1f)
                             muscleGroups.mapValues { (_, count) -> count / total }
-                        }
+                        }.let(::groupMuscles)
                         
                         _uiState.update {
                             it.copy(
@@ -202,7 +197,6 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
     fun toggleFavorite(weeklyRoutineId: String) {
         viewModelScope.launch {
             routinesRepository.toggleWeeklyRoutineFavorite(weeklyRoutineId)
-            loadWeeklyRoutine(weeklyRoutineId) // Refresh UI
         }
     }
 }

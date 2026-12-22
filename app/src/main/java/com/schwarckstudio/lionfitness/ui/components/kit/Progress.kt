@@ -1,0 +1,83 @@
+package com.schwarckstudio.lionfitness.ui.components.kit
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+
+/** Barra de avance en píldora. [progress] de 0 a 1. */
+@Composable
+fun LionProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    color: Color = LionTheme.colors.TextPrimary,
+    track: Color = LionTheme.colors.Track,
+    height: Dp = 6.dp
+) {
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(500, easing = LionEasing), label = "progress")
+    Box(modifier.fillMaxWidth().height(height).clip(LionShapes.Pill).background(track)) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(animated).clip(LionShapes.Pill).background(color))
+    }
+}
+
+/** Un tramo por elemento, como en las historias: cada uno se llena con su propio avance. */
+@Composable
+fun LionSegments(
+    progress: List<Float>,
+    modifier: Modifier = Modifier,
+    color: Color = LionTheme.colors.AccentGreen,
+    height: Dp = 5.dp
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (progress.size > 12) 2.dp else 4.dp)) {
+        progress.forEach { LionProgressBar(it, Modifier.weight(1f), color = color, height = height) }
+    }
+}
+
+/** Anillo de avance con contenido en el centro. */
+@Composable
+fun LionRing(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    size: Dp = 56.dp,
+    stroke: Dp = 5.dp,
+    color: Color = LionTheme.colors.TextPrimary,
+    track: Color = LionTheme.colors.Track,
+    animationMillis: Int = 500,
+    content: @Composable BoxScope.() -> Unit = {}
+) {
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(animationMillis, easing = LionEasing), label = "ring")
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val width = stroke.toPx()
+            val arc = Size(this.size.width - width, this.size.height - width)
+            val topLeft = Offset(width / 2, width / 2)
+            drawArc(track, 0f, 360f, false, topLeft, arc, style = Stroke(width))
+            if (animated > 0f) {
+                drawArc(color, -90f, 360f * animated, false, topLeft, arc, style = Stroke(width, cap = StrokeCap.Round))
+            }
+        }
+        content()
+    }
+}

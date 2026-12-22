@@ -11,15 +11,16 @@ class StartRoutineUseCase @Inject constructor(
     private val routinesRepository: RoutinesRepository,
     private val activeWorkoutManager: ActiveWorkoutManager
 ) {
-    suspend operator fun invoke(routineId: String?) {
+    /** Returns false if the routine no longer exists. */
+    suspend operator fun invoke(routineId: String?): Boolean {
         if (routineId == null) {
             // Free Workout
-            activeWorkoutManager.startWorkout("Entreno Libre", emptyList<ActiveWorkoutExercise>())
-            return
+            activeWorkoutManager.startWorkout("Entreno libre", emptyList<ActiveWorkoutExercise>())
+            return true
         }
 
         // 1. Get Routine Details (Name, etc.)
-        val routineWithExercises = routinesRepository.getRoutineWithExercises(routineId).firstOrNull() ?: return
+        val routineWithExercises = routinesRepository.getRoutineWithExercises(routineId).firstOrNull() ?: return false
         val routineName = routineWithExercises.routine.name
 
         // 2. Get Exercises with Legacy Sets/Reps info (Order, Sets count, Reps string)
@@ -48,7 +49,8 @@ class StartRoutineUseCase @Inject constructor(
                         targetReps = if (routineSet.repsType == com.schwarckstudio.lionfitness.data.local.model.RepsTargetType.RANGE) 
                             "${routineSet.repsMin}-${routineSet.repsMax ?: "?"}" 
                         else 
-                            "${routineSet.repsMin}"
+                            "${routineSet.repsMin}",
+                        restSeconds = routineSet.restTimeSeconds
                     )
                 }
             } else {
@@ -80,5 +82,6 @@ class StartRoutineUseCase @Inject constructor(
         }
 
         activeWorkoutManager.startWorkout(routineName, activeExercises, routineId)
+        return true
     }
 }

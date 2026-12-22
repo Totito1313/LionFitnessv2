@@ -11,7 +11,11 @@ import com.schwarckstudio.lionfitness.data.mapper.toDomain
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
+import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
 import javax.inject.Inject
 
 data class RoutineDetailUiState(
@@ -33,6 +37,7 @@ data class RoutineDetailExerciseUiModel(
 @HiltViewModel
 class RoutineDetailViewModel @Inject constructor(
     private val routinesRepository: RoutinesRepository,
+    workoutRepository: WorkoutRepository,
     private val shareContentUseCase: com.schwarckstudio.lionfitness.domain.usecase.sharing.ShareContentUseCase,
     private val qrCodeGenerator: com.schwarckstudio.lionfitness.util.QrCodeGenerator
 ) : ViewModel() {
@@ -64,9 +69,21 @@ class RoutineDetailViewModel @Inject constructor(
         }
     }
 
+    private val shownRoutineId = MutableStateFlow<String?>(null)
+
+    /** Las veces que se entrenó esta rutina, de la más reciente a la más antigua. */
+    val history: StateFlow<List<WorkoutSessionEntity>> =
+        combine(shownRoutineId, workoutRepository.getAllSessions()) { id, sessions ->
+            sessions.filter { it.routineId == id && it.endTime != null }.sortedByDescending { it.startTime }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private var loading: Job? = null
+
     fun loadRoutine(routineId: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+        shownRoutineId.value = routineId
+        loading?.cancel()
+        loading = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = it.routine?.id != routineId, error = null) }
             
             try {
                 // Load routine with exercises
@@ -79,17 +96,7 @@ class RoutineDetailViewModel @Inject constructor(
 
                 combine(routineFlow, exercisesFlow, setsFlow) { routineWithExercises, exercisesDetails, routineSets ->
                     if (routineWithExercises != null) {
-                        // Calculate muscle focus from exercises
-                        val muscleGroups = mutableMapOf<String, Int>()
                         val exercises = routineWithExercises.exercises
-                        exercises.forEach { exercise ->
-                            // Use 'target' field which is the primary muscle
-                            val group = exercise.target.lowercase()
-                            muscleGroups[group] = muscleGroups.getOrDefault(group, 0) + 1
-                        }
-                        val total = muscleGroups.values.sum().toFloat().coerceAtLeast(1f)
-                        val muscleFocus = muscleGroups.mapValues { (_, count) -> count / total }
-                        
                         // Map to UI Model containing full sets list
                         // Create Map for Robust Lookup (Fix missing GIF)
                         val exercisesMap = exercises.associateBy { it.id }
@@ -102,10 +109,14 @@ class RoutineDetailViewModel @Inject constructor(
                             RoutineDetailExerciseUiModel(
                                 exercise = robustExercise,
                                 sets = exerciseSets
-                            ).also {
-                                android.util.Log.d("DEBUG_GIF", "Detail - Exercise: ${it.exercise.name}, ID: ${it.exercise.id}, GIF: ${it.exercise.gifUrl}, ENTITY_LOCAL: ${entityExercise.localMediaPath}")
-                            }
+                            )
                         }
+
+                        // Lo que trabaja cada músculo se mide en series, no en ejercicios
+                        val muscleFocus = groupMuscles(
+                            exercisesUiList.groupBy { it.exercise.target.lowercase() }
+                                .mapValues { (_, items) -> items.sumOf { it.sets.size }.toFloat() }
+                        )
 
                         // Calculate total sets
                         val totalSets = exercisesUiList.sumOf { it.sets.size }
@@ -158,7 +169,6 @@ class RoutineDetailViewModel @Inject constructor(
     fun toggleFavorite(routineId: String) {
         viewModelScope.launch {
             routinesRepository.toggleRoutineFavorite(routineId)
-            loadRoutine(routineId) // Refresh UI
         }
     }
 }

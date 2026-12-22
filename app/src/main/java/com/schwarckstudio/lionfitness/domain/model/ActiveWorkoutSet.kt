@@ -20,6 +20,8 @@ data class ActiveWorkoutSet(
     // Planning Data
     val targetWeight: Double? = null,
     val targetReps: String? = null, // "8" or "8-12"
+    /** Rest planned after this set; null uses the one in Settings. */
+    val restSeconds: Int? = null,
     
     // Achievements
     val isPersonalRecord: Boolean = false,
@@ -28,9 +30,10 @@ data class ActiveWorkoutSet(
     val previousWeight: Double? = null,
     val previousReps: Int? = null
 ) {
-    /** What to log when the set is completed: what the user typed or, failing that, the target. */
-    val weightToLog: Double get() = weight ?: targetWeight ?: 0.0
+    /** What to log when the set is completed: what the user typed or, failing that, the target or the last time. */
+    val weightToLog: Double get() = weight ?: targetWeight ?: previousWeight ?: 0.0
 
     /** For a "8-12" target this is the lower bound. */
-    val repsToLog: Int get() = reps ?: targetReps?.substringBefore('-')?.trim()?.toIntOrNull() ?: 0
+    val repsToLog: Int
+        get() = reps ?: targetReps?.substringBefore('-')?.trim()?.toIntOrNull() ?: previousReps ?: 0
 }

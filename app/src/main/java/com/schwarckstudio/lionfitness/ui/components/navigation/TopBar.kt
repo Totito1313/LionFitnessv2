@@ -1476,10 +1476,6 @@ fun Modifier.bounceClick(
     val haptic = LocalHapticFeedback.current
     val isHapticEnabled = com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled.current
 
-    LaunchedEffect(isPressed) {
-        // Removed haptic on press to avoid double vibration
-    }
-
     return this
         .graphicsLayer {
             scaleX = scale
@@ -1487,7 +1483,8 @@ fun Modifier.bounceClick(
         }
         .clickable(
             interactionSource = interactionSource,
-            indication = ripple(), 
+            // El encogido ya responde al toque; el "ripple" salía rectangular sobre las píldoras.
+            indication = null,
             onClick = {
                 if (isHapticEnabled) {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) 

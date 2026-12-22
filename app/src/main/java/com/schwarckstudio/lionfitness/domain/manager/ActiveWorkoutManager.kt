@@ -4,6 +4,7 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -33,34 +34,15 @@ class ActiveWorkoutManager @Inject constructor(
     
     private var timerJob: Job? = null
     private var restTimerJob: Job? = null
+    private var restEndsAt = 0L
     private val scope = CoroutineScope(Dispatchers.Main)
 
     fun startWorkout(routineName: String, exercises: List<ActiveWorkoutExercise>, routineId: String? = null) {
         if (_state.value.isActive) return 
 
         scope.launch {
-            // 1. Fetch History for each exercise
-            val exercisesWithHistory = exercises.map { exercise ->
-                val lastSession = workoutRepository.getLastSessionForExercise(exercise.exerciseId)
-                
-                if (lastSession != null) {
-                    // Map history sets to current sets based on index
-                    // (Simple heuristic: match by index 0->0, 1->1, etc)
-                    val historySets = lastSession.sets.filter { it.exerciseId == exercise.exerciseId }.sortedBy { it.setNumber }
-                    
-                    val updatedSets = exercise.sets.mapIndexed { index, set ->
-                        val historySet = historySets.getOrNull(index)
-                        set.copy(
-                            previousWeight = historySet?.weight,
-                            previousReps = historySet?.reps
-                        )
-                    }
-                    exercise.copy(sets = updatedSets)
-                } else {
-                    exercise
-                }
-            }
-            
+            val exercisesWithHistory = exercises.map { withHistory(it) }
+
             _state.value = ActiveWorkoutState(
                 isActive = true,
                 sessionId = UUID.randomUUID().toString(),
@@ -73,6 +55,20 @@ class ActiveWorkoutManager @Inject constructor(
             recalculateStats()
             startGlobalTimer()
         }
+    }
+
+    /** Fills in what was lifted last time, set by set (first with first, second with second). */
+    private suspend fun withHistory(exercise: ActiveWorkoutExercise): ActiveWorkoutExercise {
+        val lastSession = workoutRepository.getLastSessionForExercise(exercise.exerciseId) ?: return exercise
+        val lastSets = lastSession.sets
+            .filter { it.exerciseId == exercise.exerciseId }
+            .sortedBy { it.setNumber }
+        return exercise.copy(
+            sets = exercise.sets.mapIndexed { index, set ->
+                val last = lastSets.getOrNull(index)
+                set.copy(previousWeight = last?.weight, previousReps = last?.reps)
+            }
+        )
     }
 
     /**
@@ -152,32 +148,41 @@ class ActiveWorkoutManager @Inject constructor(
         }
     }
 
+    /** Adds an exercise with as many sets as the last time it was done, or three if it is new. */
     fun addExercise(exerciseId: String) {
         scope.launch {
+            // Sets are addressed by exercise, so the same one can't appear twice in a workout
+            if (_state.value.exercises.any { it.exerciseId == exerciseId }) return@launch
             val exercise = exerciseRepository.getExerciseById(exerciseId).firstOrNull() ?: return@launch
-            
-            // Create ActiveWorkoutExercise with one default set
-            val activeExercise = ActiveWorkoutExercise(
-                exerciseId = exercise.id,
-                exerciseName = exercise.name,
-                exerciseImageUrl = exercise.gifUrl,
-                localMediaPath = exercise.localMediaPath,
-                sets = listOf(
-                    ActiveWorkoutSet(
-                        exerciseId = exercise.id,
-                        setNumber = 1,
-                        type = SetType.NORMAL,
-                        weight = null,
-                        reps = null
-                    )
+            val lastSetCount = workoutRepository.getLastSessionForExercise(exerciseId)
+                ?.sets?.count { it.exerciseId == exerciseId } ?: 0
+
+            val activeExercise = withHistory(
+                ActiveWorkoutExercise(
+                    exerciseId = exercise.id,
+                    exerciseName = exercise.name,
+                    exerciseImageUrl = exercise.gifUrl,
+                    localMediaPath = exercise.localMediaPath,
+                    sets = List(if (lastSetCount > 0) lastSetCount else DEFAULT_SETS) { index ->
+                        ActiveWorkoutSet(
+                            exerciseId = exercise.id,
+                            setNumber = index + 1,
+                            type = SetType.NORMAL,
+                            weight = null,
+                            reps = null
+                        )
+                    },
+                    note = exercise.userNotes
                 )
             )
-            
-            _state.update { 
-                it.copy(exercises = it.exercises + activeExercise) 
-            }
+            _state.update { it.copy(exercises = it.exercises + activeExercise) }
             recalculateStats()
         }
+    }
+
+    fun removeExercise(exerciseId: String) {
+        _state.update { state -> state.copy(exercises = state.exercises.filterNot { it.exerciseId == exerciseId }) }
+        recalculateStats()
     }
     
     fun pauseWorkout() {
@@ -192,7 +197,7 @@ class ActiveWorkoutManager @Inject constructor(
 
     fun finishWorkout() {
         stopTimers()
-        _state.update { it.copy(isFinished = true, isActive = false) }
+        _state.update { it.copy(isFinished = true, isActive = false, isRestTimerRunning = false) }
         // Note: Saving to DB will be handled by UseCase observing this or calling separate method
     }
     
@@ -219,16 +224,6 @@ class ActiveWorkoutManager @Inject constructor(
                             completedAt = if (!oldSet.isCompleted) System.currentTimeMillis() else null,
                             isPersonalRecord = false // Reset initially
                         )
-                        
-                        // Start rest timer if checking (not unchecking)
-                        if (!oldSet.isCompleted) {
-                            scope.launch {
-                                val restTime = settingsRepository.restTimerDuration.first()
-                                startRestTimer(restTime)
-                            }
-                        } else {
-                            cancelRestTimer()
-                        }
                     }
                     exercise.copy(sets = updatedSets)
                 } else {
@@ -240,8 +235,17 @@ class ActiveWorkoutManager @Inject constructor(
         
         recalculateStats()
 
-        // 2. Async Check for PR
-        checkPersonalRecord(exerciseId, setIndex)
+        // 2. Rest after a set, unless it was the last one of the workout
+        val state = _state.value
+        val completed = state.exercises.find { it.exerciseId == exerciseId }?.sets?.getOrNull(setIndex)
+        if (completed?.isCompleted == true && state.pendingSets > 0) {
+            scope.launch { startRestTimer(completed.restSeconds ?: settingsRepository.restTimerDuration.first()) }
+        } else {
+            cancelRestTimer()
+        }
+
+        // 3. Async Check for PR
+        refreshRecord(exerciseId)
     }
 
     /**
@@ -268,127 +272,80 @@ class ActiveWorkoutManager @Inject constructor(
             )
         }
         recalculateStats()
-        checkPersonalRecord(exerciseId, setIndex)
+        refreshRecord(exerciseId)
     }
 
-    private fun checkPersonalRecord(exerciseId: String, setIndex: Int) {
+    /**
+     * Marks the heaviest completed set of the exercise if it beats every earlier workout. There is
+     * at most one record per exercise, and none the first time it is done: there is nothing to beat.
+     */
+    private fun refreshRecord(exerciseId: String) {
         scope.launch {
-            // Only completed sets can be a record
-            val exercise = _state.value.exercises.find { it.exerciseId == exerciseId }
-            val set = exercise?.sets?.getOrNull(setIndex)
-            
-            if (set?.isCompleted == true && set.weight != null) {
-                try {
-                    // Fetch existing max weight (excluding current session)
-                    val maxWeight = workoutRepository.getMaxWeight(exerciseId) ?: 0.0
-                    
-                    // Check if current weight is greater than historical max
-                    if (set.weight > maxWeight) {
-                        markSetAsPR(exerciseId, setIndex)
-                    }
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+            val previousMax = try {
+                workoutRepository.getMaxWeight(exerciseId)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+            updateExercise(exerciseId) { exercise ->
+                val best = exercise.sets
+                    .filter { it.isCompleted && it.type != SetType.WARMUP }
+                    .maxByOrNull { it.weight ?: 0.0 }
+                    ?.takeIf { previousMax != null && previousMax > 0 && (it.weight ?: 0.0) > previousMax }
+                exercise.copy(sets = exercise.sets.map { it.copy(isPersonalRecord = it.id == best?.id) })
             }
         }
     }
-    
-    private fun markSetAsPR(exerciseId: String, setIndex: Int) {
-         _state.update { currentState ->
-            val updatedExercises = currentState.exercises.map { exercise ->
-                if (exercise.exerciseId == exerciseId) {
-                    val updatedSets = exercise.sets.toMutableList()
-                    if (setIndex in updatedSets.indices) {
-                        updatedSets[setIndex] = updatedSets[setIndex].copy(isPersonalRecord = true)
-                        exercise.copy(sets = updatedSets)
-                    } else {
-                        exercise
-                    }
-                } else {
-                    exercise
-                }
-            }
-            currentState.copy(exercises = updatedExercises)
+
+    private fun updateExercise(exerciseId: String, change: (ActiveWorkoutExercise) -> ActiveWorkoutExercise) {
+        _state.update { state ->
+            state.copy(exercises = state.exercises.map { if (it.exerciseId == exerciseId) change(it) else it })
         }
     }
     
+    /** The new set starts with the numbers of the one before it. */
     fun addSet(exerciseId: String, type: SetType = SetType.NORMAL) {
-         _state.update { currentState ->
-            val updatedExercises = currentState.exercises.map { exercise ->
-                if (exercise.exerciseId == exerciseId) {
-                    val newSet = ActiveWorkoutSet(
-                        exerciseId = exerciseId,
-                        setNumber = exercise.sets.size + 1,
-                        type = type,
-                        weight = null,
-                        reps = null
-                    )
-                    exercise.copy(sets = exercise.sets + newSet)
-                } else {
-                    exercise
-                }
-            }
-            currentState.copy(exercises = updatedExercises)
+        updateExercise(exerciseId) { exercise ->
+            val last = exercise.sets.lastOrNull()
+            exercise.copy(
+                sets = exercise.sets + ActiveWorkoutSet(
+                    exerciseId = exerciseId,
+                    setNumber = exercise.sets.size + 1,
+                    type = type,
+                    weight = null,
+                    reps = null,
+                    targetWeight = last?.weightToLog?.takeIf { it > 0 },
+                    targetReps = last?.reps?.toString() ?: last?.targetReps
+                )
+            )
         }
         recalculateStats()
     }
 
     fun removeSet(exerciseId: String, setIndex: Int) {
-         _state.update { currentState ->
-            val updatedExercises = currentState.exercises.map { exercise ->
-                if (exercise.exerciseId == exerciseId) {
-                    val updatedSets = exercise.sets.toMutableList()
-                    if (setIndex in updatedSets.indices) {
-                        updatedSets.removeAt(setIndex)
-                        // Re-number sets
-                        val reindexedSets = updatedSets.mapIndexed { index, set ->
-                             set.copy(setNumber = index + 1)
-                        }
-                        exercise.copy(sets = reindexedSets)
-                    } else {
-                        exercise
-                    }
-                } else {
-                    exercise
-                }
-            }
-            currentState.copy(exercises = updatedExercises)
+        updateExercise(exerciseId) { exercise ->
+            exercise.copy(
+                sets = exercise.sets
+                    .filterIndexed { index, _ -> index != setIndex }
+                    .mapIndexed { index, set -> set.copy(setNumber = index + 1) }
+            )
         }
         recalculateStats()
+        refreshRecord(exerciseId)
     }
 
     fun updateSetType(exerciseId: String, setIndex: Int, type: SetType) {
-        _state.update { currentState ->
-            val updatedExercises = currentState.exercises.map { exercise ->
-                if (exercise.exerciseId == exerciseId) {
-                    val updatedSets = exercise.sets.toMutableList()
-                    if (setIndex in updatedSets.indices) {
-                        updatedSets[setIndex] = updatedSets[setIndex].copy(type = type)
-                        exercise.copy(sets = updatedSets)
-                    } else {
-                        exercise
-                    }
-                } else {
-                    exercise
-                }
-            }
-            currentState.copy(exercises = updatedExercises)
+        updateExercise(exerciseId) { exercise ->
+            exercise.copy(sets = exercise.sets.mapIndexed { index, set -> if (index == setIndex) set.copy(type = type) else set })
         }
-        // No stats impact unless type affects volume calculation rules
+        // Warm-up sets don't count towards the volume
+        recalculateStats()
+        refreshRecord(exerciseId)
     }
 
     fun updateExerciseNote(exerciseId: String, note: String) {
         // 1. Update State
-        _state.update { currentState ->
-            val updatedExercises = currentState.exercises.map { exercise ->
-                if (exercise.exerciseId == exerciseId) {
-                    exercise.copy(note = note)
-                } else {
-                    exercise
-                }
-            }
-            currentState.copy(exercises = updatedExercises)
-        }
+        updateExercise(exerciseId) { it.copy(note = note) }
 
         // 2. Persist to DB (Fire and Forget)
         scope.launch {
@@ -446,15 +403,20 @@ class ActiveWorkoutManager @Inject constructor(
 
     // --- Timers ---
     
+    // Both timers measure real time. Counting ticks fell behind whenever the system froze the app.
+
     private fun startGlobalTimer() {
         timerJob?.cancel()
         timerJob = scope.launch {
+            var lastSecond = SystemClock.elapsedRealtime()
             while (isActive) {
                 delay(1000)
-                if (!_state.value.isPaused) {
+                val elapsed = (SystemClock.elapsedRealtime() - lastSecond) / 1000
+                lastSecond += elapsed * 1000
+                if (elapsed > 0 && !_state.value.isPaused) {
                     _state.update { 
                         it.copy(
-                            liveStats = it.liveStats.copy(durationSeconds = it.liveStats.durationSeconds + 1)
+                            liveStats = it.liveStats.copy(durationSeconds = it.liveStats.durationSeconds + elapsed)
                         ) 
                     }
                     
@@ -462,7 +424,7 @@ class ActiveWorkoutManager @Inject constructor(
                     val s = _state.value
                     if (s.sessionId != null) {
                         wearableManager.sendActiveWorkoutData(
-                            s.sessionId!!,
+                            s.sessionId,
                             s.routineName,
                             s.liveStats.durationSeconds
                         )
@@ -473,25 +435,39 @@ class ActiveWorkoutManager @Inject constructor(
     }
     
     private fun startRestTimer(seconds: Int) {
-        restTimerJob?.cancel()
-        _state.update { it.copy(isRestTimerRunning = true, restTimeRemaining = seconds) }
+        if (seconds <= 0 || !_state.value.isActive) return
+        restEndsAt = SystemClock.elapsedRealtime() + seconds * 1000L
+        _state.update { it.copy(isRestTimerRunning = true, restTimeRemaining = seconds, restTimeTotal = seconds) }
         
+        restTimerJob?.cancel()
         restTimerJob = scope.launch {
-            while (_state.value.restTimeRemaining > 0) {
+            while (restSecondsLeft() > 0) {
                 delay(1000)
-                _state.update { it.copy(restTimeRemaining = it.restTimeRemaining - 1) }
+                _state.update { it.copy(restTimeRemaining = restSecondsLeft()) }
             }
-            _state.update { it.copy(isRestTimerRunning = false) }
+            _state.update { it.copy(isRestTimerRunning = false, restsFinished = it.restsFinished + 1) }
         }
     }
+
+    /** Rounded up, so that it reads 1 until the rest is really over. */
+    private fun restSecondsLeft(): Int =
+        ((restEndsAt - SystemClock.elapsedRealtime() + 999) / 1000).toInt().coerceAtLeast(0)
     
     fun cancelRestTimer() {
         restTimerJob?.cancel()
         _state.update { it.copy(isRestTimerRunning = false, restTimeRemaining = 0) }
     }
 
+    /** Lengthens the rest in progress or, with a negative number, shortens it. */
     fun addRestTime(seconds: Int) {
-        _state.update { it.copy(restTimeRemaining = it.restTimeRemaining + seconds) }
+        if (!_state.value.isRestTimerRunning) return
+        restEndsAt += seconds * 1000L
+        val left = restSecondsLeft()
+        if (left == 0) {
+            cancelRestTimer()
+        } else {
+            _state.update { it.copy(restTimeRemaining = left, restTimeTotal = maxOf(it.restTimeTotal, left)) }
+        }
     }
     
     private fun stopTimers() {
@@ -510,5 +486,9 @@ class ActiveWorkoutManager @Inject constructor(
                 )
             ) 
         }
+    }
+
+    private companion object {
+        const val DEFAULT_SETS = 3
     }
 }

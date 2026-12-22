@@ -1,0 +1,178 @@
+package com.schwarckstudio.lionfitness.ui.components.routines.detail
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.data.model.Resource
+import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+
+/** Lo que se puede hacer con una rutina, un plan semanal o un programa desde su menú. */
+class DetailActions(
+    val onEdit: () -> Unit,
+    val onShare: () -> Unit,
+    val onToggleFavorite: () -> Unit,
+    val onDelete: () -> Unit
+)
+
+/** La estructura que comparten los detalles de rutina, plan semanal y programa. */
+@Composable
+fun DetailScaffold(
+    kindName: String,
+    isActive: Boolean,
+    isLoading: Boolean,
+    error: String?,
+    isFavorite: Boolean,
+    actions: DetailActions,
+    shareState: Resource<Bitmap>?,
+    onShareDismiss: () -> Unit,
+    onBack: () -> Unit,
+    bottomButton: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    ConfigureTopBar(
+        variant = TopBarVariant.Detail,
+        title = kindName,
+        onBackClick = onBack,
+        enabled = isActive,
+        menuItems = listOf(
+            TopBarMenuItem(stringResource(R.string.common_edit), actions.onEdit, UiIcons.Edit),
+            TopBarMenuItem(
+                stringResource(if (isFavorite) R.string.detail_remove_favorite else R.string.detail_add_favorite),
+                actions.onToggleFavorite,
+                if (isFavorite) UiIcons.HeartFilled else UiIcons.Heart
+            ),
+            TopBarMenuItem(stringResource(R.string.common_share), actions.onShare, UiIcons.Share),
+            TopBarMenuItem(stringResource(R.string.common_delete), { confirmDelete = true }, UiIcons.Trash, LionTheme.colors.NegativeText)
+        )
+    )
+    ShareResult(shareState, onShareDismiss)
+    if (confirmDelete) {
+        LionConfirmSheet(
+            title = stringResource(R.string.detail_delete_title),
+            message = stringResource(R.string.detail_delete_message),
+            confirmText = stringResource(R.string.common_delete),
+            onConfirm = { confirmDelete = false; actions.onDelete() },
+            onDismissRequest = { confirmDelete = false },
+            icon = UiIcons.Trash,
+            destructive = true
+        )
+    }
+
+    Box(Modifier.fillMaxSize().background(LionTheme.colors.Background)) {
+        when {
+            error != null -> LionEmpty(
+                icon = UiIcons.Search,
+                title = stringResource(R.string.detail_missing_title),
+                message = error,
+                hero = true,
+                modifier = Modifier.align(Alignment.Center)
+            ) { LionButton(stringResource(R.string.train_go_back), onBack) }
+
+            isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = LionTheme.colors.TextPrimary)
+
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Spacer(Modifier.height(64.dp)) // La barra superior flota encima
+                    content()
+                    Spacer(Modifier.navigationBarsPadding().height(104.dp))
+                }
+                BottomAction(Modifier.align(Alignment.BottomCenter), bottomButton)
+            }
+        }
+    }
+}
+
+/** El botón principal, fijo abajo; el contenido se desvanece detrás. */
+@Composable
+fun BottomAction(modifier: Modifier = Modifier, button: @Composable () -> Unit) {
+    val background = LionTheme.colors.Background
+    Box(
+        modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(0f to background.copy(alpha = 0f), 0.45f to background.copy(alpha = 0.92f), 1f to background))
+            .padding(start = 16.dp, end = 16.dp, top = 32.dp, bottom = 16.dp)
+            .navigationBarsPadding()
+    ) { button() }
+}
+
+@Composable
+private fun ShareResult(state: Resource<Bitmap>?, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    when (state) {
+        is Resource.Success -> QrCodeDialog(qrBitmap = state.data, onDismiss = onDismiss)
+        is Resource.Error -> {
+            val message = stringResource(R.string.detail_share_error)
+            LaunchedEffect(state) {
+                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+                onDismiss()
+            }
+        }
+        is Resource.Loading, null -> Unit
+    }
+}
+
+class DetailStat(val label: String, val value: String, val unit: String? = null, val icon: ImageVector? = null)
+
+@Composable
+fun DetailStats(vararg stats: DetailStat) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        stats.forEach {
+            StatCell(it.label, it.value, Modifier.weight(1f), it.unit, it.icon, color = LionTheme.colors.CardBackground)
+        }
+    }
+}
+
+/** Junta los músculos por su grupo en español: "quads" y "glutes" son "Piernas". */
+fun groupMuscles(muscles: Map<String, Float>): Map<String, Float> =
+    muscles.entries.groupBy(
+        { (name, _) -> MuscleGroup.labelOf(name) },
+        { it.value }
+    ).mapValues { it.value.sum() }

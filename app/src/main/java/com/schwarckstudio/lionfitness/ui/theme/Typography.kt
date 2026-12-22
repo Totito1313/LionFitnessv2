@@ -1,11 +1,17 @@
 package com.schwarckstudio.lionfitness.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import androidx.compose.ui.text.googlefonts.GoogleFont
@@ -16,16 +22,23 @@ import androidx.compose.ui.text.googlefonts.Font as GoogleFontImpl
  * Based on One UI Sans APP VF with Roboto fallback
  */
 
-// Primary font family - using system sans-serif as fallback
-// In production, add One UI Sans font files to res/font/
+/**
+ * Un peso de una fuente variable, con el eje `wght` fijado. Sin `variationSettings`,
+ * `Font(resId, weight)` carga la instancia por defecto (400) para todos los pesos y ningún
+ * título ni cifra salía en negrita.
+ */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private fun variableFont(resId: Int, weight: FontWeight): Font =
+    Font(resId, weight, FontStyle.Normal, variationSettings = FontVariation.Settings(weight, FontStyle.Normal))
+
 val OneUiSansFontFamily = FontFamily(
-    Font(R.font.variable_one_ui_sans, FontWeight.Normal),
-    Font(R.font.variable_one_ui_sans, FontWeight.Medium),
-    Font(R.font.variable_one_ui_sans, FontWeight.Bold)
+    variableFont(R.font.variable_one_ui_sans, FontWeight.Normal),
+    variableFont(R.font.variable_one_ui_sans, FontWeight.Medium),
+    variableFont(R.font.variable_one_ui_sans, FontWeight.SemiBold),
+    variableFont(R.font.variable_one_ui_sans, FontWeight.Bold),
+    variableFont(R.font.variable_one_ui_sans, FontWeight.ExtraBold)
 )
 
-// Primary font family - using system sans-serif as fallback
-// In production, add One UI Sans font files to res/font/
 val LionFontFamily = OneUiSansFontFamily
 
 val AntonFontFamily = FontFamily(
@@ -40,41 +53,17 @@ val BarlowFontFamily = FontFamily(
     Font(R.font.barlow_bold, FontWeight.Bold)
 )
 
-// Alternative: Custom font family (when fonts are available)
-// val LionFontFamily = FontFamily(
-//     Font(R.font.oneui_sans_regular, FontWeight.Normal),
-//     Font(R.font.oneui_sans_medium, FontWeight.Medium),
-//     Font(R.font.oneui_sans_bold, FontWeight.Bold)
-// )
-
-
-
 val provider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
     providerPackage = "com.google.android.gms",
     certificates = R.array.com_google_android_gms_fonts_certs
 )
 
-@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val QuicksandFontFamily = FontFamily(
-    Font(
-        resId = R.font.quicksand_variable,
-        weight = FontWeight.Normal,
-    ),
-    Font(
-        resId = R.font.quicksand_variable,
-        weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(500)
-        )
-    ),
-    Font(
-        resId = R.font.quicksand_variable,
-        weight = FontWeight.Bold,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(700)
-        )
-    )
+    variableFont(R.font.quicksand_variable, FontWeight.Normal),
+    variableFont(R.font.quicksand_variable, FontWeight.Medium),
+    variableFont(R.font.quicksand_variable, FontWeight.SemiBold),
+    variableFont(R.font.quicksand_variable, FontWeight.Bold)
 )
 
 // Alias for title usage if we want consistent naming or specific title tweaks
@@ -88,6 +77,7 @@ fun getLionTypography(
     return Typography(
         displayLarge = TextStyle(
             fontFamily = titleFontFamily,
+            fontSynthesis = FontSynthesis.None,
             fontWeight = FontWeight.Normal,
             fontSize = 57.sp,
             lineHeight = 64.sp,
@@ -95,6 +85,7 @@ fun getLionTypography(
         ),
         displayMedium = TextStyle(
             fontFamily = titleFontFamily,
+            fontSynthesis = FontSynthesis.None,
             fontWeight = FontWeight.Normal,
             fontSize = 45.sp,
             lineHeight = 52.sp,
@@ -102,6 +93,7 @@ fun getLionTypography(
         ),
         displaySmall = TextStyle(
             fontFamily = titleFontFamily,
+            fontSynthesis = FontSynthesis.None,
             fontWeight = FontWeight.Normal,
             fontSize = 36.sp,
             lineHeight = 44.sp,
@@ -109,6 +101,7 @@ fun getLionTypography(
         ),
         headlineLarge = TextStyle(
             fontFamily = titleFontFamily,
+            fontSynthesis = FontSynthesis.None,
             fontWeight = FontWeight.Normal, // Aton is naturally bold
             fontSize = 32.sp,
             lineHeight = 40.sp,
@@ -116,6 +109,7 @@ fun getLionTypography(
         ),
         headlineMedium = TextStyle(
             fontFamily = titleFontFamily,
+            fontSynthesis = FontSynthesis.None,
             fontWeight = FontWeight.Normal,
             fontSize = 28.sp,
             lineHeight = 36.sp,
@@ -123,6 +117,7 @@ fun getLionTypography(
         ),
         headlineSmall = TextStyle(
             fontFamily = titleFontFamily,
+            fontSynthesis = FontSynthesis.None,
             fontWeight = FontWeight.Normal,
             fontSize = 24.sp,
             lineHeight = 32.sp,
@@ -202,6 +197,7 @@ object LionTextStyles {
     val TopBarTitle = TextStyle(
         fontFamily = AntonFontFamily,
         fontWeight = FontWeight.Normal,
+        fontSynthesis = FontSynthesis.None,
         fontSize = 20.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
@@ -241,5 +237,59 @@ object LionTextStyles {
     fun getStatValue(fontFamily: FontFamily) = StatValue.copy(
         fontFamily = fontFamily,
         letterSpacing = if (fontFamily == AntonFontFamily) 1.sp else 0.sp
+    )
+}
+
+/**
+ * Escala de texto de las pantallas. Cada texto usa un rol; las pantallas no escriben tamaños sueltos.
+ *
+ * - [hero] y [figure]: cifras y títulos grandes, en la letra de títulos (Anton o la que elija el usuario).
+ * - [title] 17, [body] 15, [secondary] 13, [caption] 12: el cuerpo.
+ * - [label] 11 en mayúsculas: rótulos de campos y cifras. Nada baja de 11 sp.
+ * - [number]: cifras tabulares, para que no bailen al cambiar.
+ */
+object LionType {
+    val hero: TextStyle
+        @Composable @ReadOnlyComposable get() = display(48.sp, 52.sp)
+    val figure: TextStyle
+        @Composable @ReadOnlyComposable get() = display(32.sp, 38.sp)
+    val section: TextStyle
+        @Composable @ReadOnlyComposable get() = display(24.sp, 30.sp)
+    val title: TextStyle
+        @Composable @ReadOnlyComposable get() = text(17.sp, 22.sp, FontWeight.SemiBold)
+    val body: TextStyle
+        @Composable @ReadOnlyComposable get() = text(15.sp, 21.sp, FontWeight.Normal)
+    val secondary: TextStyle
+        @Composable @ReadOnlyComposable get() = text(13.sp, 18.sp, FontWeight.Normal)
+    val caption: TextStyle
+        @Composable @ReadOnlyComposable get() = text(12.sp, 16.sp, FontWeight.Normal)
+    val label: TextStyle
+        @Composable @ReadOnlyComposable get() = text(11.sp, 14.sp, FontWeight.SemiBold).copy(letterSpacing = 0.08.em)
+    val number: TextStyle
+        @Composable @ReadOnlyComposable get() = text(15.sp, 21.sp, FontWeight.SemiBold)
+            .copy(fontFeatureSettings = "tnum", letterSpacing = (-0.01).em)
+
+    /** Una cifra o un título en la letra de títulos, con el tamaño dado. */
+    @Composable
+    @ReadOnlyComposable
+    fun display(size: TextUnit, lineHeight: TextUnit = size * 1.12f): TextStyle {
+        val family = LocalTitleFontFamily.current
+        return TextStyle(
+            fontFamily = family,
+            fontWeight = if (family == AntonFontFamily || family == BebasNeueFontFamily) FontWeight.Normal else FontWeight.Bold,
+            fontSynthesis = FontSynthesis.None,
+            fontSize = size,
+            lineHeight = lineHeight,
+            letterSpacing = if (family == AntonFontFamily) 0.01.em else 0.sp
+        )
+    }
+
+    @Composable
+    @ReadOnlyComposable
+    private fun text(size: TextUnit, lineHeight: TextUnit, weight: FontWeight) = TextStyle(
+        fontFamily = LocalBodyFontFamily.current,
+        fontWeight = weight,
+        fontSize = size,
+        lineHeight = lineHeight
     )
 }

@@ -1,38 +1,32 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.schwarckstudio.lionfitness.ui.components.dialogs.IconPickerDialog
-import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
-import com.schwarckstudio.lionfitness.ui.components.routines.creation.*
-import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
-import com.schwarckstudio.lionfitness.ui.theme.LionIcons
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
-import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.LionOutlineButton
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.OptionSheet
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.PhaseEditor
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIdentity
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStat
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
+import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 @Composable
 fun CreateProgramScreen(
@@ -42,205 +36,77 @@ fun CreateProgramScreen(
     viewModel: CreateProgramViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
-    
-    // Load data if editing OR copying (isEditMode differentiates between Update vs Create New)
-    LaunchedEffect(programId) {
-        if (programId != null) {
-            viewModel.loadProgram(programId, forEdit = isEditMode)
-        }
-    }
-    val topBarState = LocalTopBarState.current
-    
-    val programName by viewModel.programName.collectAsState()
-    val phases by viewModel.phases.collectAsState()
-    val difficulty by viewModel.selectedDifficulty.collectAsState()
-    val totalDuration by viewModel.totalDurationWeeks.collectAsState(initial = 0)
-    
-    // Dialog state
-    var showWeeklyRoutineDialog by remember { mutableStateOf(false) }
-    var showIconPicker by remember { mutableStateOf(false) }
-    var pendingPhaseId by remember { mutableStateOf<String?>(null) }
-    val availableWeeklyRoutines by viewModel.availableWeeklyRoutines.collectAsState()
-    val selectedIconKey by viewModel.selectedIconKey.collectAsState()
-    
-    // Title must be resolved here (Composable context)
-    val screenTitle = stringResource(R.string.create_program_title)
+    val state by viewModel.state.collectAsState()
+    val options by viewModel.options.collectAsState()
+    val screen = Screen.CreateProgram(programId, isEditMode)
+    var pickingFor by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Setup TopBar
-    LaunchedEffect(Unit) {
-        topBarState.update(
-            variant = TopBarVariant.CreateRoutine,
-            title = screenTitle,
-            onBackClick = onBack,
-            onActionClick = { 
-                viewModel.saveProgram {
-                    onBack() 
-                }
-            },
-            isVisible = true
-        )
-    }
-    
-    // Weekly Routine Selection Dialog
-    if (showWeeklyRoutineDialog && pendingPhaseId != null) {
-        WeeklyRoutineSelectionDialog(
-            routines = availableWeeklyRoutines,
-            onDismissRequest = { 
-                showWeeklyRoutineDialog = false 
-                pendingPhaseId = null
-            },
-            onRoutineSelected = { weeklyRoutine ->
-                viewModel.addWeeklyRoutineToPhase(pendingPhaseId!!, weeklyRoutine)
-                showWeeklyRoutineDialog = false
-                pendingPhaseId = null
-            },
-            onCreateNewClick = {
-                showWeeklyRoutineDialog = false
-                pendingPhaseId = null
+    EditorSessionEffect(screen, open = { viewModel.open(screen) }, close = viewModel::close)
+
+    pickingFor?.let { phaseId ->
+        OptionSheet(
+            title = stringResource(R.string.editor_week_title),
+            subtitle = stringResource(R.string.editor_week_subtitle),
+            options = options,
+            icon = UiIcons.Calendar,
+            emptyText = stringResource(R.string.editor_no_weeklies),
+            createText = stringResource(R.string.editor_new_weekly),
+            onPick = { viewModel.addWeek(phaseId, it); pickingFor = null },
+            onCreate = {
+                viewModel.waitForWeek(phaseId)
+                pickingFor = null
                 navigator.navigate(Screen.CreateWeeklyRoutine())
-            }
+            },
+            onDismiss = { pickingFor = null }
         )
     }
 
-    // Icon Picker Dialog
-    if (showIconPicker) {
-        IconPickerDialog(
-            selectedIconKey = selectedIconKey,
-            onIconSelected = { viewModel.onIconSelected(it) },
-            onDismiss = { showIconPicker = false },
-            hazeState = null // TODO: pass hazeState if available
-        )
-    }
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(LionTheme.colors.Background),
-        contentPadding = PaddingValues(top = 100.dp, bottom = 32.dp, start = 24.dp, end = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
-    ) {
-        
-        // 1. Icon + Program Name Input
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Icon Button
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(LionTheme.colors.CardBackground)
-                        .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(16.dp))
-                        .clickable { showIconPicker = true },
-                    contentAlignment = Alignment.Center
-                ) {
-                    val iconResId = selectedIconKey?.let { LionIcons.getDrawableResId(it) }
-                    if (iconResId != null) {
-                        Icon(
-                            painter = androidx.compose.ui.res.painterResource(id = iconResId),
-                            contentDescription = "Seleccionar icono",
-                            tint = LionTheme.colors.AccentUser,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = SamsungIcons.Workout,
-                            contentDescription = "Seleccionar icono",
-                            tint = LionTheme.colors.AccentUser,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    }
-                }
-                
-                // Name Input (takes remaining space)
-                Box(modifier = Modifier.weight(1f)) {
-                    RoutineNameInput(
-                        value = programName,
-                        onValueChange = viewModel::onProgramNameChange,
-                        placeholder = "Ej: Pierna Hipertrofia"
-                    )
-                }
+    EditorScaffold(
+        title = stringResource(if (isEditMode) R.string.editor_program_edit else R.string.create_program_title),
+        saveText = stringResource(if (isEditMode) R.string.editor_save_changes else R.string.editor_program_save),
+        missing = when {
+            state.name.isBlank() -> stringResource(R.string.editor_missing_name)
+            state.totalWeeks == 0 -> stringResource(R.string.editor_missing_weeks)
+            else -> null
+        },
+        isSaving = state.isSaving,
+        onSave = { viewModel.save(onBack) },
+        onClose = onBack,
+        enabled = navigator.currentScreen == screen
+    ) { padding ->
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item(key = "identity") {
+                PlanIdentity(
+                    name = state.name,
+                    onNameChange = viewModel::onNameChange,
+                    placeholder = stringResource(R.string.editor_program_name_hint),
+                    iconKey = state.iconKey,
+                    onIconSelected = viewModel::onIconSelected,
+                    fallbackIcon = UiIcons.Layers
+                )
             }
-        }
-
-        // 2. Stats (Duration, Level)
-        item {
-            RoutineMetricsSelectors(
-                duration = "$totalDuration ${stringResource(R.string.create_program_weeks)}",
-                level = difficulty.label,
-                onDurationClick = { /* TODO: Open Duration Picker */ },
-                onLevelClick = { /* TODO: Open Level Picker */ }
-            )
-        }
-
-        // 3. Structure Header
-        item {
-             Row(
-                 modifier = Modifier.fillMaxWidth(),
-                 horizontalArrangement = Arrangement.SpaceBetween,
-                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-             ) {
-                 Text(
-                     text = stringResource(R.string.create_program_structure),
-                     style = MaterialTheme.typography.titleMedium,
-                     color = LionTheme.colors.TextPrimary
-                 )
-                 
-                 AddPhaseButton(onClick = viewModel::addPhase)
-             }
-        }
-        
-        // 4. Phases List
-        items(phases, key = { it.id }) { phase ->
-            PhaseItem(
-                phaseNumber = phases.indexOf(phase) + 1,
-                phaseName = phase.name,
-                phaseFocus = phase.focus,
-                startWeek = phase.startWeek,
-                durationWeeks = phase.durationWeeks,
-                selectedTab = phase.selectedTab,
-                routines = phase.weeklyRoutines,
-                // Details Data
-                description = phase.description,
-                calories = phase.calories,
-                dietType = phase.dietType,
-                supplements = phase.supplements,
-
-                isExpanded = phase.isExpanded,
-                onToggleExpand = { viewModel.togglePhaseExpansion(phase.id) },
-                onImportClick = { 
-                    pendingPhaseId = phase.id
-                    showWeeklyRoutineDialog = true 
-                },
-                onBuildClick = { 
-                    pendingPhaseId = phase.id
-                    navigator.navigate(Screen.CreateWeeklyRoutine())
-                },
-                onFocusChange = { focus -> viewModel.updatePhaseFocus(phase.id, focus) },
-                onTabChange = { tab -> viewModel.togglePhaseTab(phase.id, tab) },
-                onNameChange = { name -> viewModel.updatePhaseName(phase.id, name) },
-                onRemoveRoutine = { routineIndex -> viewModel.removeWeeklyRoutineFromPhase(phase.id, routineIndex) },
-                onDuplicate = { viewModel.duplicatePhase(phase.id) },
-                onDelete = { viewModel.deletePhase(phase.id) },
-                
-                // Details Callbacks
-                onDescriptionChange = { viewModel.updatePhaseDescription(phase.id, it) },
-                onCaloriesChange = { viewModel.updatePhaseCalories(phase.id, it) },
-                onDietTypeChange = { viewModel.updatePhaseDietType(phase.id, it) },
-                onAddSupplement = { viewModel.addPhaseSupplement(phase.id) },
-                onUpdateSupplement = { idx, supp -> viewModel.updatePhaseSupplement(phase.id, idx, supp) },
-                onRemoveSupplement = { idx -> viewModel.removePhaseSupplement(phase.id, idx) }
-            )
-        }
-        
-        item {
-            AddPhaseButton(
-                onClick = viewModel::addPhase,
-                modifier = Modifier.padding(top = 8.dp)
-            )
+            item(key = "stats") {
+                DetailStats(
+                    DetailStat(stringResource(R.string.program_duration_label), "${state.totalWeeks}", "sem", UiIcons.Clock),
+                    DetailStat(stringResource(R.string.program_phases_label), "${state.phases.size}", icon = UiIcons.Layers)
+                )
+            }
+            itemsIndexed(state.phases, key = { _, phase -> phase.id }) { index, phase ->
+                val firstWeek = 1 + state.phases.take(index).sumOf { it.weeks.size }
+                PhaseEditor(
+                    number = index + 1,
+                    firstWeek = firstWeek,
+                    phase = phase,
+                    onChange = viewModel::updatePhase,
+                    onAddWeek = { pickingFor = phase.id },
+                    onDuplicate = { viewModel.duplicatePhase(phase.id) },
+                    onDelete = if (state.phases.size > 1) ({ viewModel.deletePhase(phase.id) }) else null,
+                    modifier = Modifier.animateItem()
+                )
+            }
+            item(key = "add") {
+                LionOutlineButton(stringResource(R.string.create_program_add_phase), viewModel::addPhase, Modifier.fillMaxWidth(), UiIcons.Plus)
+            }
         }
     }
 }

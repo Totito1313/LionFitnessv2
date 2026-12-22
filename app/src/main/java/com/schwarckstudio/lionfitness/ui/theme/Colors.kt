@@ -66,7 +66,38 @@ data class LionColors(
     val RoutineToolbarGradientStart: Color,
     val RoutineToolbarGradientEnd: Color,
     val RoutineToolbarItemBackground: Color,
-    val RoutineToolbarHazeBackground: Color
+    val RoutineToolbarHazeBackground: Color,
+
+    // Superficies: la tarjeta es CardBackground; lo que va dentro de ella es una Cell.
+    /** Velo del color del texto para una cifra, una fila o un campo dentro de una tarjeta. */
+    val Cell: Color,
+    /** Relleno neutro y opaco: pista de pestañas, botones secundarios, casillas. */
+    val Neutral: Color,
+    /** La opción elegida sobre una pista [Neutral]. */
+    val Segment: Color,
+    /** Fondo de hojas inferiores y diálogos. */
+    val Sheet: Color,
+    val Scrim: Color,
+    val Hairline: Color,
+    /** Tramo apagado de barras y anillos. */
+    val Track: Color,
+
+    // Texto con contraste AA sobre CardBackground (los Accent* son para rellenos e íconos)
+    val TextTertiary: Color,
+    val PositiveText: Color,
+    val NegativeText: Color,
+    val WarningText: Color,
+    val InfoText: Color,
+    val AccentText: Color,
+    val PurpleText: Color,
+
+    /** Dorado de los récords personales. */
+    val Gold: Color,
+    val GoldText: Color,
+
+    // Degradado de los héroes; el texto encima va en blanco
+    val HeroStart: Color,
+    val HeroEnd: Color
 )
 
 val LightLionColors = LionColors(
@@ -116,7 +147,29 @@ val LightLionColors = LionColors(
     RoutineToolbarGradientStart = Color(102, 161, 243, 204),
     RoutineToolbarGradientEnd = Color(34, 201, 166, 204),
     RoutineToolbarItemBackground = Color(234, 234, 234, 204),
-    RoutineToolbarHazeBackground = Color(0xFFFCFCFF)
+    RoutineToolbarHazeBackground = Color(0xFFFCFCFF),
+
+    Cell = Color(0x0E000000),
+    Neutral = Color(0xFFE6E6E9),
+    Segment = Color(0xFFFFFFFF),
+    Sheet = Color(0xFFFFFFFF),
+    Scrim = Color(0x66000000),
+    Hairline = Color(0x14000000),
+    Track = Color(0xFFE4E4E7),
+
+    TextTertiary = Color(0xFF71717A),
+    PositiveText = Color(0xFF1E7F3C),
+    NegativeText = Color(0xFFD70015),
+    WarningText = Color(0xFF9A5B00),
+    InfoText = Color(0xFF0B62C4),
+    AccentText = Color(0xFF007687),
+    PurpleText = Color(0xFF8A22A0),
+
+    Gold = Color(0xFFF5B301),
+    GoldText = Color(0xFF8A6100),
+
+    HeroStart = Color(0xFF0B7FE0),
+    HeroEnd = Color(0xFF0A4BD6)
 )
 
 val DarkLionColors = LionColors(
@@ -125,7 +178,7 @@ val DarkLionColors = LionColors(
     
     Background = Color(0xFF000000),
     Surface = Color(0xFF000000),
-    SurfaceVariant = Color(0xFF282828), // Slightly lighter surface
+    SurfaceVariant = Color(0xFF1F1F22),
     
     NavBackground = Color(0xFF1E1E1E),
     NavBackgroundTransparent = Color(0x991E1E1E),
@@ -134,10 +187,7 @@ val DarkLionColors = LionColors(
     
     TextPrimary = Color(0xFFFFFFFF),
     TextSecondary = Color(0xFFB0B0B0),
-    TextOnDark = Color(0xFF000000), // Inverted logic, but maybe keeps White if used on dark backgrounds? Let's check usage. 
-                                    // Usually TextOnDark implies it's on a dark background. In Dark Mode, most backgrounds are dark. 
-                                    // So TextPrimary is White. TextOnDark might be used for specific contrast components. 
-                                    // Sticking to White for TextOnDark for now as it describes the color, not the background.
+    TextOnDark = Color(0xFFFFFFFF),
     
     AccentGreen = Color(0xFF66BB6A), // Lighter for dark mode
     AccentBlue = Color(0xFF42A5F5),
@@ -152,12 +202,12 @@ val DarkLionColors = LionColors(
     HeatLevel3 = Color(0xFF26A641),
     HeatLevel4 = Color(0xFF39D353),
     
-    CardBackground = Color(0xFF0C0C0C),
+    CardBackground = Color(0xFF141416),
     CardBorder = Color(0x00000000),
     
     Error = Color(0xFFEF5350),
     
-    ShadowColor = Color(0x80BEBEBE), // Darker shadow for dark mode visibility
+    ShadowColor = Color(0x80000000),
     ShadowColorLight = Color(0x40000000),
     
     GlassBackground = Color(0x9E121212),
@@ -169,7 +219,29 @@ val DarkLionColors = LionColors(
     RoutineToolbarGradientStart = Color(102, 161, 243, 80), // Lower alpha for dark mode to be less intense?
     RoutineToolbarGradientEnd = Color(34, 201, 166, 80),
     RoutineToolbarItemBackground = Color(60, 60, 60, 204), // Darker item background
-    RoutineToolbarHazeBackground = Color(0xFF1E1E1E) // Dark haze background
+    RoutineToolbarHazeBackground = Color(0xFF1E1E1E), // Dark haze background
+
+    Cell = Color(0x12FFFFFF),
+    Neutral = Color(0xFF26262A),
+    Segment = Color(0xFF46464C),
+    Sheet = Color(0xFF1C1C1E),
+    Scrim = Color(0x99000000),
+    Hairline = Color(0x14FFFFFF),
+    Track = Color(0xFF2A2A2E),
+
+    TextTertiary = Color(0xFF8E8E93),
+    PositiveText = Color(0xFF4CD964),
+    NegativeText = Color(0xFFFF6961),
+    WarningText = Color(0xFFFFB340),
+    InfoText = Color(0xFF64B5FF),
+    AccentText = Color(0xFF4DD0E1),
+    PurpleText = Color(0xFFD08BE0),
+
+    Gold = Color(0xFFFFC83D),
+    GoldText = Color(0xFFFFD36B),
+
+    HeroStart = Color(0xFF0A6CC2),
+    HeroEnd = Color(0xFF0A3CAF)
 )
 
 // Extension for alpha modification

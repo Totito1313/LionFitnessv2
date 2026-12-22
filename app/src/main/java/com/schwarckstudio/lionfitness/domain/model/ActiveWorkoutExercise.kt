@@ -10,4 +10,8 @@ data class ActiveWorkoutExercise(
     val localMediaPath: String? = null,
     val sets: List<ActiveWorkoutSet> = emptyList(),
     val note: String? = null
-)
+) {
+    val completedSets: Int get() = sets.count { it.isCompleted }
+    val isCompleted: Boolean get() = sets.isNotEmpty() && sets.all { it.isCompleted }
+    val nextSetIndex: Int? get() = sets.indexOfFirst { !it.isCompleted }.takeIf { it >= 0 }
+}

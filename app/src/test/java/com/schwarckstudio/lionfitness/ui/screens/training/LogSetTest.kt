@@ -6,12 +6,12 @@ import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
-import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
@@ -70,6 +70,7 @@ class LogSetTest {
             .build()
         runBlocking { db.exerciseDao().upsertExercise(benchPress) }
 
+        val settings = SettingsRepositoryImpl(context)
         val workouts = WorkoutRepositoryImpl(db.workoutDao())
         val routines = RoutinesRepositoryImpl(db.routineDao())
         val offlineClient = createSupabaseClient("http://localhost", "test") { install(Postgrest) }
@@ -77,13 +78,13 @@ class LogSetTest {
             workouts,
             ExerciseRepository(db.exerciseDao(), offlineClient, context),
             NoWatch,
-            SettingsRepositoryImpl(context)
+            settings
         )
         viewModel = ActiveTrainingViewModel(
             manager,
             FinishWorkoutUseCase(workouts, manager, routines, CompleteRoutineInPlanUseCase(routines)),
             StartRoutineUseCase(routines, manager),
-            SavedStateHandle()
+            settings
         )
     }
 
@@ -122,6 +123,7 @@ class LogSetTest {
         startWorkout(targetWeight = 60.0, targetReps = "10")
 
         checkbox().performClick()
+        compose.onNode(hasText("60 kg × 10")).performClick()
         weightField().type("80")
 
         val saved = finishAndReadSets().single()
@@ -163,6 +165,7 @@ class LogSetTest {
                 )
             )
         )
+        waitFor { manager.state.value.isActive }
         compose.setContent {
             CompositionLocalProvider(LocalNavigator provides LionNavigator(Screen.ActiveTraining)) {
                 LionFitnessTheme {
@@ -170,7 +173,6 @@ class LogSetTest {
                 }
             }
         }
-        waitFor { manager.state.value.isActive }
         compose.waitForIdle()
     }
 

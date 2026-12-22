@@ -26,6 +26,7 @@ class FinishWorkoutUseCase @Inject constructor(
             endTime = System.currentTimeMillis(),
             durationSeconds = state.liveStats.durationSeconds,
             totalCalories = state.liveStats.calories,
+            totalVolumeKg = state.liveStats.totalVolumeKg,
             avgHeartRate = state.liveStats.heartRate, // Should calculate real average if we had samples
             source = com.schwarckstudio.lionfitness.data.local.entity.DeviceSource.PHONE
         )

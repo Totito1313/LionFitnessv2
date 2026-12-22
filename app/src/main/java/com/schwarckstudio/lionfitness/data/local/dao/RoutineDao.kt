@@ -16,7 +16,8 @@ interface RoutineDao {
     @Query("SELECT * FROM routines WHERE id = :id")
     fun getRoutineById(id: String): Flow<RoutineWithExercises?>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // Upsert y no REPLACE: reemplazar borra la fila y, en cascada, su historial y su lugar en otros planes
+    @Upsert
     suspend fun insertRoutine(routine: RoutineEntity)
 
 
@@ -65,7 +66,8 @@ interface RoutineDao {
     @Query("SELECT * FROM weekly_routines WHERE id = :id")
     fun getWeeklyRoutineById(id: String): Flow<WeeklyRoutineWithRoutines?>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // Upsert y no REPLACE: reemplazar borra la fila y, en cascada, su historial y su lugar en otros planes
+    @Upsert
     suspend fun insertWeeklyRoutine(weeklyRoutine: WeeklyRoutineEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -121,7 +123,8 @@ interface RoutineDao {
     @Query("SELECT * FROM programs WHERE id = :id")
     fun getProgramById(id: String): Flow<ProgramWithWeeklyRoutines?>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // Upsert y no REPLACE: reemplazar borra la fila y, en cascada, su historial y su lugar en otros planes
+    @Upsert
     suspend fun insertProgram(program: ProgramEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

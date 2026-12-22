@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
+import com.schwarckstudio.lionfitness.util.weekDayIndex
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
@@ -203,7 +204,7 @@ class HomeViewModel @Inject constructor(
                                 
                                 // Find routine for this day
                                 // The crossRef defines which routine is on which day ("L", "M", etc.)
-                                val routineForDayRef = crossRefs.find { it.dayOfWeek == dayName }
+                                val routineForDayRef = crossRefs.find { weekDayIndex(it.dayOfWeek) == dayIndex }
                                 val isRest = routineForDayRef == null
                                 val isCompleted = false // TODO: Check execution history for this specific date
                                 

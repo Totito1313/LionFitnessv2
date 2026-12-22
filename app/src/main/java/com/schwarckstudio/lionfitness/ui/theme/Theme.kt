@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.theme
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -51,30 +52,8 @@ fun LionFitnessTheme(
     
     val typography = getLionTypography(titleFontFamily, bodyFontFamily)
 
-    // Update Material 3 generic scheme to match our custom tokens roughly
-    // This ensures standard components (like Switch, Checkbox) pick up reasonable defaults
-    val materialColorScheme = if (darkTheme) {
-        darkColorScheme(
-            primary = lionColors.Primary,
-            onPrimary = lionColors.OnPrimary,
-            background = lionColors.Background,
-            onBackground = lionColors.TextPrimary,
-            surface = lionColors.Surface,
-            onSurface = lionColors.TextPrimary,
-            error = lionColors.AccentRed
-        )
-    } else {
-        lightColorScheme(
-            primary = lionColors.Primary,
-            onPrimary = lionColors.OnPrimary,
-            background = lionColors.Background,
-            onBackground = lionColors.TextPrimary,
-            surface = lionColors.Surface,
-            onSurface = lionColors.TextPrimary,
-            error = lionColors.AccentRed
-        )
-    }
-    
+    val materialColorScheme = lionColors.toMaterialScheme(darkTheme)
+
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -109,6 +88,52 @@ fun LionFitnessTheme(
             content = content
         )
     }
+}
+
+/**
+ * Todos los roles de Material salen de los tokens. Los que se dejaban sin definir tomaban el
+ * lila de fábrica de Material 3 (miniaturas, botones tonales, diálogos, selectores).
+ */
+private fun LionColors.toMaterialScheme(dark: Boolean): ColorScheme {
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = Primary,
+        onPrimary = OnPrimary,
+        primaryContainer = Neutral,
+        onPrimaryContainer = TextPrimary,
+        inversePrimary = OnPrimary,
+        secondary = TextSecondary,
+        onSecondary = OnPrimary,
+        secondaryContainer = Neutral,
+        onSecondaryContainer = TextPrimary,
+        tertiary = AccentUser,
+        onTertiary = Color.White,
+        tertiaryContainer = Neutral,
+        onTertiaryContainer = TextPrimary,
+        background = Background,
+        onBackground = TextPrimary,
+        surface = Surface,
+        onSurface = TextPrimary,
+        surfaceVariant = Neutral,
+        onSurfaceVariant = TextSecondary,
+        surfaceTint = Color.Transparent,
+        inverseSurface = TextPrimary,
+        inverseOnSurface = Background,
+        error = Error,
+        onError = Color.White,
+        errorContainer = Error.copy(alpha = 0.14f),
+        onErrorContainer = NegativeText,
+        outline = TextTertiary,
+        outlineVariant = Hairline,
+        scrim = Color.Black,
+        surfaceBright = CardBackground,
+        surfaceDim = Background,
+        surfaceContainer = Sheet,
+        surfaceContainerHigh = Sheet,
+        surfaceContainerHighest = Neutral,
+        surfaceContainerLow = CardBackground,
+        surfaceContainerLowest = CardBackground,
+    )
 }
 
 // Extension properties for easy access to custom tokens

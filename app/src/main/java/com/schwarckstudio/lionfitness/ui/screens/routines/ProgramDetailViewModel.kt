@@ -9,6 +9,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCros
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlinx.serialization.json.Json
@@ -18,6 +19,7 @@ data class ProgramPhaseUi(
     val number: Int,
     val name: String,
     val weekRange: String,
+    val weeks: IntRange,
     val focus: String,
     val weeklyRoutines: List<WeeklyRoutineEntity>,
     val description: String = "",
@@ -69,9 +71,13 @@ class ProgramDetailViewModel @Inject constructor(
         }
     }
     
+    private var loading: Job? = null
+
     fun loadProgram(programId: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+        // Se sigue un solo programa: el anterior, si cambia, no debe volver a pantalla
+        loading?.cancel()
+        loading = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = it.program?.id != programId, error = null) }
             
             try {
                 combine(
@@ -149,6 +155,7 @@ class ProgramDetailViewModel @Inject constructor(
                                 number = phaseNum,
                                 name = phaseName,
                                 weekRange = weekRange,
+                                weeks = minWeek..maxWeekInPhase,
                                 focus = phaseFocus,
                                 weeklyRoutines = phaseWeeklyRoutines,
                                 description = firstRef.phaseDescription ?: "",
@@ -193,7 +200,7 @@ class ProgramDetailViewModel @Inject constructor(
     fun activateProgram(programId: String) {
         viewModelScope.launch {
             routinesRepository.activateProgram(programId)
-            loadProgram(programId) // Refresh UI
+            loadProgram(programId) // La lista de veces que se siguió no se observa sola
         }
     }
 
@@ -207,7 +214,6 @@ class ProgramDetailViewModel @Inject constructor(
     fun toggleFavorite(programId: String) {
         viewModelScope.launch {
             routinesRepository.toggleProgramFavorite(programId)
-            loadProgram(programId) // Refresh UI
         }
     }
 }

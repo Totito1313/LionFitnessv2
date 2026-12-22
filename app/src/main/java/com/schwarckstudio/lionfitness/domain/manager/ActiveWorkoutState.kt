@@ -19,6 +19,10 @@ data class ActiveWorkoutState(
     // Timer State
     val isRestTimerRunning: Boolean = false,
     val restTimeRemaining: Int = 0,
+    /** Duración completa del descanso en curso, para dibujar su avance. */
+    val restTimeTotal: Int = 0,
+    /** Sube en uno cada vez que un descanso llega a cero por sí solo (no cuando se salta). */
+    val restsFinished: Int = 0,
     
     // Status
     val isPaused: Boolean = false,
@@ -26,4 +30,7 @@ data class ActiveWorkoutState(
     
     // WearOS Connection
     val isWatchConnected: Boolean = false
-)
+) {
+    val completedSets: Int get() = exercises.sumOf { it.completedSets }
+    val pendingSets: Int get() = exercises.sumOf { it.sets.size - it.completedSets }
+}

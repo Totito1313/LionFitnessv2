@@ -15,6 +15,10 @@ enum class MuscleGroup(val id: String, val label: String) {
     companion object {
         fun fromId(id: String): MuscleGroup = entries.find { it.id == id } ?: OTHER
 
+        /** El nombre en español de un músculo del catálogo, que viene en inglés. Si no se conoce, tal cual. */
+        fun labelOf(input: String?): String =
+            parse(input).takeIf { it != OTHER }?.label ?: input.orEmpty().replaceFirstChar { it.uppercase() }
+
         fun parse(input: String?): MuscleGroup {
             if (input.isNullOrBlank()) return OTHER
             val normalized = input.trim().lowercase()
@@ -27,14 +31,14 @@ enum class MuscleGroup(val id: String, val label: String) {
             }?.let { return it }
 
             return when {
-                normalized in listOf("pecho", "chest", "pectorales", "pectoral", "pecs") -> CHEST
-                normalized in listOf("espalda", "back", "dorsal", "dorsales", "lats", "lumbares", "trapecio", "trapecios") -> BACK
-                normalized in listOf("pierna", "piernas", "legs", "leg", "cuádriceps", "cuadriceps", "quads", "femoral", "isquios", "hamstrings", "gemelos", "calves", "glúteos", "gluteos", "glutes") -> LEGS
+                normalized in listOf("pecho", "chest", "pectorales", "pectoral", "pectorals", "pecs", "serratus anterior") -> CHEST
+                normalized in listOf("espalda", "back", "dorsal", "dorsales", "lats", "lumbares", "trapecio", "trapecios", "traps", "upper back", "lower back", "spine", "levator scapulae") -> BACK
+                normalized in listOf("pierna", "piernas", "legs", "leg", "cuádriceps", "cuadriceps", "quads", "femoral", "isquios", "hamstrings", "gemelos", "calves", "glúteos", "gluteos", "glutes", "upper legs", "lower legs", "abductors", "adductors") -> LEGS
                 normalized in listOf("hombro", "hombros", "shoulders", "shoulder", "deltoides", "delts") -> SHOULDERS
-                normalized in listOf("bíceps", "biceps", "brazos", "arms") -> BICEPS
+                normalized in listOf("bíceps", "biceps", "brazos", "arms", "upper arms", "forearms") -> BICEPS
                 normalized in listOf("tríceps", "triceps") -> TRICEPS
-                normalized in listOf("abdomen", "abs", "abdominales", "core", "cintura") -> ABS
-                normalized in listOf("cardio", "aeróbico", "aerobico", "running", "cinta", "elíptica") -> CARDIO
+                normalized in listOf("abdomen", "abs", "abdominales", "core", "cintura", "waist") -> ABS
+                normalized in listOf("cardio", "aeróbico", "aerobico", "running", "cinta", "elíptica", "cardiovascular system") -> CARDIO
                 normalized in listOf("cuerpo completo", "full body", "full_body") -> FULL_BODY
                 else -> OTHER
             }

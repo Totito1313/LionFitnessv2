@@ -1,0 +1,214 @@
+package com.schwarckstudio.lionfitness.ui.screens.routines.creation
+
+import android.app.Application
+import android.content.Context
+import android.os.Looper
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
+import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity
+import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/** Editing a routine, a weekly plan or a program must not lose anything the editor does not show. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [35])
+class EditPlansTest {
+
+    private lateinit var db: LionDatabase
+    private lateinit var routines: RoutinesRepositoryImpl
+    private lateinit var exercises: ExerciseRepository
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, LionDatabase::class.java).allowMainThreadQueries().build()
+        routines = RoutinesRepositoryImpl(db.routineDao())
+        exercises = ExerciseRepository(db.exerciseDao(), createSupabaseClient("http://localhost", "test") { install(Postgrest) }, context)
+        runBlocking { db.exerciseDao().upsertExercises(listOf(exercise("press", "pectorals"), exercise("row", "upper back"))) }
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    @Test
+    fun editingARoutineKeepsItsCountersAndItsPlaceInThePlans() {
+        val routineId = createRoutine("Empuje")
+        val weeklyId = createWeekly("Semana", day = 0, routineId = routineId)
+        runBlocking {
+            val saved = routine(routineId)
+            db.routineDao().updateRoutine(saved.copy(isFavorite = true, executionCount = 7, userNotes = "Codos adentro"))
+        }
+
+        val editor = CreateRoutineViewModel(routines, exercises)
+        editor.open(Screen.CreateRoutine(routineId, isEditMode = true))
+        waitFor { editor.state.value.exercises.isNotEmpty() }
+        editor.onNameChange("Empuje fuerte")
+        save { editor.save(it) }
+
+        val edited = runBlocking { routine(routineId) }
+        assertEquals("Empuje fuerte", edited.name)
+        assertEquals(7, edited.executionCount)
+        assertEquals("Codos adentro", edited.userNotes)
+        assertTrue(edited.isFavorite)
+        assertEquals(listOf(routineId), daysOf(weeklyId).map { it.routineId })
+    }
+
+    @Test
+    fun aRoutineKeepsTheSetsThatWereTyped() {
+        val editor = CreateRoutineViewModel(routines, exercises)
+        editor.open(Screen.CreateRoutine())
+        addPress(editor)
+        editor.onNameChange("Pecho")
+        val item = editor.state.value.exercises.single()
+        editor.updateSet(item.id, 0, item.sets[0].copy(weight = 62.5, repsMin = 6, repsMax = 8, rpe = 8.5f))
+        val id = save { editor.save(it) }.let { runBlocking { db.routineDao().getAllIndividualRoutines().first().single().routine.id } }
+
+        val first = runBlocking { db.routineDao().getRoutineSets(id).first() }.minBy { it.setNumber }
+        assertEquals(62.5, first.targetWeight!!, 0.0)
+        assertEquals(6, first.repsMin)
+        assertEquals(8, first.repsMax)
+        assertEquals(8.5f, first.targetRpe!!, 0f)
+    }
+
+    @Test
+    fun aWeeklyPlanIsSavedOnTheDaysTheRestOfTheAppReads() {
+        val weeklyId = createWeekly("Semana", day = 2, routineId = createRoutine("Empuje"))
+
+        assertEquals(listOf("X"), daysOf(weeklyId).map { it.dayOfWeek })
+    }
+
+    @Test
+    fun aPlanSavedWithTheOldDayNumbersOpensOnItsDays() {
+        val routineId = createRoutine("Empuje")
+        val weeklyId = createWeekly("Semana", day = 0, routineId = routineId)
+        runBlocking {
+            db.routineDao().deleteWeeklyRoutineCrossRefs(weeklyId)
+            db.routineDao().insertWeeklyRoutineRoutineCrossRef(WeeklyRoutineRoutineCrossRef(weeklyId, routineId, "4"))
+        }
+
+        val editor = CreateWeeklyRoutineViewModel(routines)
+        editor.open(Screen.CreateWeeklyRoutine(weeklyId, isEditMode = true))
+        waitFor { editor.state.value.trainingDays > 0 }
+
+        assertEquals(listOf(4), editor.state.value.days.indices.filter { editor.state.value.days[it].isNotEmpty() })
+    }
+
+    @Test
+    fun editingAWeeklyPlanKeepsItsHistoryAndItsProgram() {
+        val weeklyId = createWeekly("Semana", day = 0, routineId = createRoutine("Empuje"))
+        val programId = createProgram("Fuerza", weeklyId)
+        runBlocking {
+            db.routineDao().activateWeeklyRoutine(weeklyId)
+            db.routineDao().insertWeeklyRoutineExecution(
+                WeeklyRoutineExecutionEntity("run", weeklyId, startDate = 1, status = ExecutionStatus.COMPLETED)
+            )
+        }
+
+        val editor = CreateWeeklyRoutineViewModel(routines)
+        editor.open(Screen.CreateWeeklyRoutine(weeklyId, isEditMode = true))
+        waitFor { editor.state.value.trainingDays > 0 }
+        editor.onNameChange("Semana A")
+        save { editor.save(it) }
+
+        val edited = runBlocking { db.routineDao().getWeeklyRoutineById(weeklyId).first()!!.weeklyRoutine }
+        assertEquals("Semana A", edited.name)
+        assertTrue("it was in use and still is", edited.isActive)
+        assertEquals(1, runBlocking { db.routineDao().getWeeklyRoutineExecutions(weeklyId) }.size)
+        assertEquals(1, runBlocking { db.routineDao().getProgramWeeklyRoutineCrossRefs(programId).first() }.size)
+    }
+
+    @Test
+    fun anEditorThatClosesLateDoesNotEmptyTheOneThatJustOpened() {
+        val routineId = createRoutine("Empuje")
+        val editor = CreateRoutineViewModel(routines, exercises)
+        editor.open(Screen.CreateRoutine())
+        editor.open(Screen.CreateRoutine(routineId, isEditMode = true))
+        editor.close(Screen.CreateRoutine())
+        waitFor { editor.state.value.exercises.isNotEmpty() }
+
+        assertEquals("Empuje", editor.state.value.name)
+    }
+
+    private fun createRoutine(name: String): String {
+        val before = runBlocking { ids() }
+        val editor = CreateRoutineViewModel(routines, exercises)
+        editor.open(Screen.CreateRoutine())
+        addPress(editor)
+        editor.onNameChange(name)
+        save { editor.save(it) }
+        return runBlocking { (ids() - before).single() }
+    }
+
+    private suspend fun ids() = db.routineDao().getAllIndividualRoutines().first().map { it.routine.id }.toSet()
+
+    private suspend fun routine(id: String) = db.routineDao().getRoutineById(id).first()!!.routine
+
+    private fun addPress(editor: CreateRoutineViewModel) {
+        val press = runBlocking { exercises.getExerciseById("press").first() }
+        assertNotNull(press)
+        editor.addExercises(listOf(press!!))
+    }
+
+    private fun createWeekly(name: String, day: Int, routineId: String): String {
+        val editor = CreateWeeklyRoutineViewModel(routines)
+        editor.open(Screen.CreateWeeklyRoutine())
+        editor.onNameChange(name)
+        editor.addToDay(day, RoutineOption(routineId, "", 0, 0, 0, com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER, emptyMap()))
+        save { editor.save(it) }
+        return runBlocking { db.routineDao().getAllWeeklyRoutines().first().single { it.weeklyRoutine.name == name }.weeklyRoutine.id }
+    }
+
+    private fun createProgram(name: String, weeklyId: String): String {
+        val editor = CreateProgramViewModel(routines)
+        editor.open(Screen.CreateProgram())
+        editor.onNameChange(name)
+        editor.addWeek(
+            editor.state.value.phases.single().id,
+            WeeklyOption(weeklyId, "", 1, com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER)
+        )
+        save { editor.save(it) }
+        return runBlocking { db.routineDao().getAllPrograms().first().single().program.id }
+    }
+
+    private fun daysOf(weeklyId: String) = runBlocking { db.routineDao().getWeeklyRoutineCrossRefs(weeklyId).first() }
+
+    private fun save(action: (onSaved: () -> Unit) -> Unit) {
+        var saved = false
+        action { saved = true }
+        waitFor { saved }
+    }
+
+    /** Room answers from another thread, so the main looper has to run between checks. */
+    private fun waitFor(condition: () -> Boolean) {
+        val limit = System.currentTimeMillis() + 5_000
+        while (!condition()) {
+            check(System.currentTimeMillis() < limit) { "Timed out" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+    }
+
+    private fun exercise(id: String, target: String) = ExerciseEntity(
+        id = id, name = id, bodyPart = "", equipment = "barbell", target = target, gifUrl = null, secondaryMuscles = emptyList(),
+        instructions = emptyList(), category = "strength", description = null, difficulty = "intermediate", language = "es"
+    )
+}

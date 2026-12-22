@@ -1,0 +1,76 @@
+package com.schwarckstudio.lionfitness.ui.components.kit
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+
+/**
+ * Lo que se ve cuando no hay nada: qué es este sitio, qué va a aparecer y cómo empezar. [hero] es la
+ * versión grande, para cuando ocupa toda la pantalla.
+ */
+@Composable
+fun LionEmpty(
+    icon: ImageVector,
+    title: String,
+    message: String,
+    modifier: Modifier = Modifier,
+    hero: Boolean = false,
+    color: Color = LionTheme.colors.TextPrimary,
+    action: @Composable (() -> Unit)? = null
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = if (hero) 24.dp else 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (hero) {
+            Box(Modifier.size(150.dp).background(color.copy(alpha = 0.05f), CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(112.dp).background(color.copy(alpha = 0.06f), CircleShape), contentAlignment = Alignment.Center) {
+                    IconCircle(icon, size = 72.dp, color = color)
+                }
+            }
+        } else {
+            IconCircle(icon, size = 56.dp, color = color)
+        }
+        Spacer(Modifier.height(if (hero) 24.dp else 14.dp))
+        Text(
+            text = title,
+            style = if (hero) LionType.figure else LionType.title,
+            color = LionTheme.colors.TextPrimary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
+        )
+        Spacer(Modifier.height(if (hero) 8.dp else 4.dp))
+        Text(
+            text = message,
+            style = if (hero) LionType.body else LionType.secondary,
+            color = LionTheme.colors.TextSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 320.dp)
+        )
+        if (action != null) {
+            Spacer(Modifier.height(if (hero) 24.dp else 16.dp))
+            action()
+        }
+    }
+}

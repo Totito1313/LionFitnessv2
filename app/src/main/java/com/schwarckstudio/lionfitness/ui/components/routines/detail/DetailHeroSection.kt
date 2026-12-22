@@ -1,198 +1,106 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.detail
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.schwarckstudio.lionfitness.data.model.Difficulty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.LionTypography
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
-/**
- * Tags que se pueden mostrar en el Hero Section
- */
-enum class DetailTag(val label: String, val color: @Composable () -> Color) {
-    AI_CREATED("IA", { LionTheme.colors.AccentBlue }),
-    IMPORTED("Importado", { LionTheme.colors.AccentOrange }),
-    FAVORITE("Favorito", { LionTheme.colors.AccentRed }),
-    IN_USE("En Uso", { LionTheme.colors.AccentGreen })
+enum class DetailTag(val label: String, val icon: ImageVector) {
+    AI_CREATED("IA", UiIcons.Sparkle),
+    IMPORTED("Importada", UiIcons.Share),
+    FAVORITE("Favorita", UiIcons.HeartFilled),
+    IN_USE("En uso", UiIcons.Check)
 }
 
-/**
- * Hero Section para pantallas de detalle.
- * Muestra imagen personalizable o gradiente por defecto con título, subtítulo y tags.
- */
+/** Un color por tipo de plan, siempre con contraste suficiente para el texto blanco. */
+enum class HeroKind(val icon: ImageVector) { Routine(UiIcons.Barbell), Weekly(UiIcons.Calendar), Program(UiIcons.Layers) }
+
+@Composable
+private fun HeroKind.colors(): List<Color> = when (this) {
+    HeroKind.Routine -> listOf(LionTheme.colors.HeroStart, LionTheme.colors.HeroEnd)
+    HeroKind.Weekly -> listOf(Color(0xFF00808F), Color(0xFF00505E))
+    HeroKind.Program -> listOf(Color(0xFF7A3FD0), Color(0xFF46209A))
+}
+
+/** El encabezado de una rutina, un plan semanal o un programa: de qué se trata, de un vistazo. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DetailHeroSection(
     title: String,
     subtitle: String?,
     difficulty: Difficulty,
+    kind: HeroKind,
+    modifier: Modifier = Modifier,
     tags: List<DetailTag> = emptyList(),
-    imageUrl: String? = null,
-    accentColor: Color = LionTheme.colors.Primary,
-    modifier: Modifier = Modifier
+    imageUrl: String? = null
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(180.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(LionShapes.Card)
+            .background(Brush.linearGradient(kind.colors()))
     ) {
-        // Background: Image or Gradient
         if (imageUrl != null) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            // Overlay gradient for readability
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.7f)
-                            )
-                        )
-                    )
-            )
+            AsyncImage(imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.75f)))))
         } else {
-            // Default gradient background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                accentColor.copy(alpha = 0.3f),
-                                LionTheme.colors.CardBackground,
-                                LionTheme.colors.Background
-                            )
-                        )
-                    )
+            Icon(
+                imageVector = kind.icon,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.12f),
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-18).dp).size(170.dp).rotate(-18f)
             )
         }
-        
-        // Content
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            // Top: Tags
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                tags.forEach { tag ->
-                    TagChip(
-                        text = tag.label,
-                        color = tag.color()
-                    )
-                }
+        Column(Modifier.fillMaxWidth().heightIn(min = 190.dp).padding(20.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                HeroTag(difficulty.label, UiIcons.Level)
+                tags.forEach { HeroTag(it.label, it.icon) }
             }
-            
-            // Bottom: Title and Difficulty
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = LionTypography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                    color = if (imageUrl != null) Color.White else LionTheme.colors.TextPrimary
-                )
-                
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Difficulty Badge
-                    DifficultyBadge(difficulty = difficulty)
-                    
-                    subtitle?.let {
-                        Text(
-                            text = "•",
-                            style = LionTypography.bodyMedium,
-                            color = if (imageUrl != null) Color.White.copy(alpha = 0.7f) 
-                                    else LionTheme.colors.TextSecondary
-                        )
-                        Text(
-                            text = it,
-                            style = LionTypography.bodyMedium,
-                            color = if (imageUrl != null) Color.White.copy(alpha = 0.7f) 
-                                    else LionTheme.colors.TextSecondary
-                        )
-                    }
-                }
-            }
+            Spacer(Modifier.weight(1f).heightIn(min = 24.dp))
+            Text(
+                text = title,
+                style = LionType.display(38.sp, 44.sp),
+                color = Color.White,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() }
+            )
+            if (subtitle != null) Text(subtitle, style = LionType.body, color = Color.White.copy(alpha = 0.85f))
         }
     }
 }
 
 @Composable
-private fun TagChip(
-    text: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(color.copy(alpha = 0.15f))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
-    ) {
-        Text(
-            text = text,
-            style = LionTypography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = color
-        )
-    }
-}
-
-@Composable
-private fun DifficultyBadge(
-    difficulty: Difficulty,
-    modifier: Modifier = Modifier
-) {
-    val color = when (difficulty) {
-        Difficulty.BEGINNER -> LionTheme.colors.AccentGreen
-        Difficulty.INTERMEDIATE -> LionTheme.colors.AccentOrange
-        Difficulty.ADVANCED -> LionTheme.colors.Error
-    }
-    
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(color.copy(alpha = 0.15f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        // Dot indicator
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Text(
-            text = difficulty.label,
-            style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Medium),
-            color = color
-        )
-    }
-}
+private fun HeroTag(text: String, icon: ImageVector) =
+    LionTag(text, color = Color.White, icon = icon, background = Color.White.copy(alpha = 0.18f))

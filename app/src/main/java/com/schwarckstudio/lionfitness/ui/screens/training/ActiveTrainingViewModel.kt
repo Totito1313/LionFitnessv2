@@ -3,58 +3,85 @@ package com.schwarckstudio.lionfitness.ui.screens.training
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
+import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
-
-import androidx.lifecycle.SavedStateHandle
-import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 
 @HiltViewModel
 class ActiveTrainingViewModel @Inject constructor(
     private val activeWorkoutManager: ActiveWorkoutManager,
     private val finishWorkoutUseCase: FinishWorkoutUseCase,
     private val startRoutineUseCase: StartRoutineUseCase,
-    savedStateHandle: SavedStateHandle
+    settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    init {
-        val routineId = savedStateHandle.get<String>("routineId")
-        if (routineId != null && !activeWorkoutManager.state.value.isActive) {
-            startRoutine(routineId)
-        }
-    }
-
-    fun startRoutine(routineId: String) {
-        viewModelScope.launch {
-            startRoutineUseCase(routineId)
-        }
-    }
-    
-    /**
-     * Start workout by loading exercises from a previous session.
-     */
-    fun startFromPreviousSession(sessionId: String) {
-        activeWorkoutManager.startFromPreviousSession(sessionId)
-    }
-
+    // The manager's own flow: a copy of it would replay the previous workout when reopening the screen
     val state: StateFlow<ActiveWorkoutState> = activeWorkoutManager.state
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ActiveWorkoutState()
-        )
+
+    val keepScreenOn: StateFlow<Boolean> = settingsRepository.keepScreenOn
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    private val _couldNotStart = MutableStateFlow(false)
+    /** The routine or the workout to repeat no longer exists. */
+    val couldNotStart: StateFlow<Boolean> = _couldNotStart.asStateFlow()
+
+    private val _otherInProgress = MutableStateFlow(false)
+    /** Another workout was opened while one is running: the user decides which one stays. */
+    val otherInProgress: StateFlow<Boolean> = _otherInProgress.asStateFlow()
+
+    private data class Source(val routineId: String?, val repeatSessionId: String?)
+    private var running: Source? = null
+
+    /** Starts from a routine, from an earlier workout or empty. A workout in progress is left as it is. */
+    fun start(routineId: String?, repeatSessionId: String?) {
+        val source = Source(routineId, repeatSessionId)
+        _couldNotStart.value = false
+        _otherInProgress.value = state.value.isActive && source != running && source != Source(null, null)
+        if (!state.value.isActive) begin(source)
+    }
+
+    /** Throws away the workout in progress and starts the one that was asked for. */
+    fun replaceWorkout(routineId: String?, repeatSessionId: String?) {
+        _otherInProgress.value = false
+        activeWorkoutManager.cancelWorkout()
+        begin(Source(routineId, repeatSessionId))
+    }
+
+    private fun begin(source: Source) {
+        running = source
+        viewModelScope.launch {
+            val found = if (source.repeatSessionId != null) {
+                activeWorkoutManager.startFromPreviousSession(source.repeatSessionId)
+                true
+            } else {
+                startRoutineUseCase(source.routineId)
+            }
+            val started = found && withTimeoutOrNull(START_TIMEOUT_MS) { state.first { it.isActive } } != null
+            _couldNotStart.value = !started
+        }
+    }
+
+    /** Clears a workout that is already saved, so that the next one starts from zero. */
+    fun forgetFinishedWorkout() {
+        if (state.value.isFinished) activeWorkoutManager.cancelWorkout()
+    }
 
     fun onEvent(event: ActiveTrainingEvent) {
         when (event) {
-            is ActiveTrainingEvent.PauseWorkout -> activeWorkoutManager.pauseWorkout()
-            is ActiveTrainingEvent.ResumeWorkout -> activeWorkoutManager.pauseWorkout() // Toggle logic inside manager is simple toggle
+            is ActiveTrainingEvent.PauseWorkout -> if (!state.value.isPaused) activeWorkoutManager.pauseWorkout()
+            is ActiveTrainingEvent.ResumeWorkout -> if (state.value.isPaused) activeWorkoutManager.pauseWorkout()
             is ActiveTrainingEvent.FinishWorkout -> finishWorkout()
             is ActiveTrainingEvent.CancelWorkout -> activeWorkoutManager.cancelWorkout()
             
@@ -82,14 +109,28 @@ class ActiveTrainingViewModel @Inject constructor(
                 )
             }
             is ActiveTrainingEvent.AddNewExercise -> activeWorkoutManager.addExercise(event.exerciseId)
+            is ActiveTrainingEvent.RemoveExercise -> activeWorkoutManager.removeExercise(event.exerciseId)
             is ActiveTrainingEvent.UpdateExerciseNote -> activeWorkoutManager.updateExerciseNote(event.exerciseId, event.note)
         }
     }
 
+    private var isFinishing = false
+
+    /** A second tap while the first one saves would write every set twice. */
     private fun finishWorkout() {
+        if (isFinishing) return
+        isFinishing = true
         viewModelScope.launch {
-            finishWorkoutUseCase()
+            try {
+                finishWorkoutUseCase()
+            } finally {
+                isFinishing = false
+            }
         }
+    }
+
+    private companion object {
+        const val START_TIMEOUT_MS = 5_000L
     }
 }
 
@@ -121,5 +162,6 @@ sealed class ActiveTrainingEvent {
     ) : ActiveTrainingEvent()
     
     data class AddNewExercise(val exerciseId: String) : ActiveTrainingEvent()
+    data class RemoveExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class UpdateExerciseNote(val exerciseId: String, val note: String) : ActiveTrainingEvent()
 }

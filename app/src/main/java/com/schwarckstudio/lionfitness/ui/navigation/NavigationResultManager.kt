@@ -1,34 +1,31 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
 import com.schwarckstudio.lionfitness.domain.model.Exercise
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 
+/** Lo que una pantalla deja para la que la abrió. Se entrega una sola vez. */
 object NavigationResultManager {
-    private var _selectedExercises: List<Exercise>? = null
-    
+    private var exercises: List<Exercise>? = null
+    private var routineId: String? = null
+    private var weeklyId: String? = null
+
+    /** Los ejercicios elegidos en el catálogo. */
     fun setResult(exercises: List<Exercise>) {
-        _selectedExercises = exercises
-    }
-    
-    fun consumeResult(): List<Exercise>? {
-        val result = _selectedExercises
-        _selectedExercises = null
-        return result
+        this.exercises = exercises
     }
 
-    private var _selectedRoutine: String? = null
-    private val _createdRoutineId = MutableSharedFlow<String>(replay = 1)
-    val createdRoutineId = _createdRoutineId.asSharedFlow()
+    fun consumeResult(): List<Exercise>? = exercises.also { exercises = null }
 
+    /** La rutina que se acaba de guardar. */
     fun setRoutineResult(routineId: String) {
-        _selectedRoutine = routineId
-        _createdRoutineId.tryEmit(routineId)
+        this.routineId = routineId
     }
-    
-    fun consumeRoutineResult(): String? {
-        val result = _selectedRoutine
-        _selectedRoutine = null
-        return result
+
+    fun consumeRoutineResult(): String? = routineId.also { routineId = null }
+
+    /** El plan semanal que se acaba de guardar. */
+    fun setWeeklyResult(weeklyId: String) {
+        this.weeklyId = weeklyId
     }
+
+    fun consumeWeeklyResult(): String? = weeklyId.also { weeklyId = null }
 }
