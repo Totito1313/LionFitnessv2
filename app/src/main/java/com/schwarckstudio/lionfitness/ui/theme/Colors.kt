@@ -1,6 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Los colores de la app, por lo que significan y no por su tono. Hay dos juegos, [LightLionColors] y [DarkLionColors];
@@ -234,6 +236,27 @@ fun LionColors.withAccent(accent: Color): LionColors = copy(
     OnPrimary = contentColorOn(accent),
     AccentText = accent.readableOn(Background).readableOn(CardBackground)
 )
+
+/**
+ * El acento también en lo que lleva color propio: datos, calendario, degradados e insignias, en tonos vecinos para que se
+ * sigan distinguiendo. No toca lo que significa algo por su color (bien, mal, aviso, récord, serie hecha, borrar, discos),
+ * y si el acento se confunde con «mal», las insignias se quedan con el suyo.
+ */
+fun LionColors.withAccentEverywhere(): LionColors {
+    val data = Primary.readableOn(CardBackground, 3f)
+    val away = if (CardBackground.luminance() < 0.5f) Color.White else Color.Black
+    fun heat(share: Float) = lerp(Track, data, share)
+    fun deep(degrees: Float) = Primary.rotateHue(degrees).readableOn(OnDark, 4.6f)
+    fun letters(degrees: Float) = Primary.rotateHue(degrees).readableOn(Background).readableOn(CardBackground)
+    val badges = !Primary.clashesWith(NegativeText)
+    return copy(
+        Chart = data, ChartSecond = lerp(data.rotateHue(-48f), away, 0.35f).readableOn(CardBackground, 3f),
+        HeatLevel1 = heat(0.35f), HeatLevel2 = heat(0.55f), HeatLevel3 = heat(0.78f), HeatLevel4 = data,
+        AquaStart = deep(0f), AquaEnd = deep(-26f), SproutStart = deep(-26f), SproutEnd = deep(-50f), EmberStart = deep(28f), EmberEnd = deep(0f),
+        InfoText = if (badges) AccentText else InfoText, TealText = if (badges) letters(-32f) else TealText, PurpleText = if (badges) letters(32f) else PurpleText,
+        AccentGreen = data, AccentPurple = deep(28f)
+    )
+}
 
 /** Encima, lo que se cambió a mano en Administración. Un acento propio trae también lo que se lee sobre él. */
 fun LionColors.withOverrides(overrides: Map<String, String>): LionColors {

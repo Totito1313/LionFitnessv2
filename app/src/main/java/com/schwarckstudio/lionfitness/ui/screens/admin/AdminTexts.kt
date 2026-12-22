@@ -20,10 +20,6 @@ internal object AdminTexts {
     )
     val hex get() = inLanguage("Color, en RRGGBB o AARRGGBB", "Colour, in RRGGBB or AARRGGBB")
     val hexWrong get() = inLanguage("Son seis u ocho cifras, de 0 a F", "Six or eight digits, from 0 to F")
-    val hue get() = inLanguage("Tono", "Hue")
-    val saturation get() = inLanguage("Saturación", "Saturation")
-    val brightness get() = inLanguage("Brillo", "Brightness")
-    val opacity get() = inLanguage("Opacidad", "Opacity")
 
     val titleFont get() = inLanguage("Letra de los títulos", "Title font")
     val bodyFont get() = inLanguage("Letra del texto", "Text font")

@@ -349,6 +349,12 @@ internal object KnobGroups {
         dp("Esquinas", "Corners", 0f..36f, read = { radius }, write = { copy(radius = it) })
     }
 
+    val picker = group("Selector de color", "Colour picker", Part({ it.picker }, { t, v -> t.copy(picker = v) })) {
+        dp("Alto del cuadro", "Square height", 120f..280f, 4f, { square }, { copy(square = it) })
+        dp("Alto de las barras", "Bar height", 16f..44f, read = { bar }, write = { copy(bar = it) })
+        dp("Círculo que se arrastra", "Circle you drag", 16f..44f, read = { thumb }, write = { copy(thumb = it) })
+    }
+
     val sheet = group("Hojas", "Sheets", Part({ it.sheet }, { t, v -> t.copy(sheet = v) })) {
         dp("Esquinas", "Corners", 0f..48f, read = { radius }, write = { copy(radius = it) })
         dp("Margen con la pantalla", "Margin to the screen", 0f..28f, read = { margin }, write = { copy(margin = it) })

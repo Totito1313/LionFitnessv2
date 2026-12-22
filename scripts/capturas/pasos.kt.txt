@@ -65,6 +65,12 @@
 "J8_comunidad" to { go(Screen.Community); settle() },
 "J9_noticias" to { go(Screen.News); settle() },
 //--
+"JA_tu_color" to { go(Screen.Settings); settle(); tap("Tu color"); settle(16) },
+"JB_acento_forzado" to { tap("Cerrar"); settle(); tap("Naranja"); tap("Forzar acento"); settle(16) },
+"JC_inicio_forzado" to { go(Screen.Home); settle(20) },
+"JD_progreso_forzado" to { go(Screen.Statistics); settle(16); drag(700f) },
+"JE_rutina_forzado" to { go(Screen.RoutineDetail("r1")); settle(16) },
+//--
 //EMPTY
 "K1_inicio_vacio" to { go(Screen.Home); settle(16) },
 "K2_rutinas_vacio" to { go(Screen.Routines); settle(16) },

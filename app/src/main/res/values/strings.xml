@@ -235,6 +235,16 @@
 
     <!-- Kit -->
     <string name="kit_close">Cerrar</string>
+    <string name="kit_hue">Tono</string>
+    <string name="kit_degrees">%1$d grados</string>
+    <string name="kit_opacity">Opacidad</string>
+    <string name="kit_percent">%1$d %%</string>
+    <string name="kit_shade">Saturación y brillo</string>
+    <string name="kit_shade_state">Saturación %1$d %%, brillo %2$d %%</string>
+    <string name="kit_more_vivid">Más vivo</string>
+    <string name="kit_less_vivid">Menos vivo</string>
+    <string name="kit_lighter">Más claro</string>
+    <string name="kit_darker">Más oscuro</string>
     <string name="kit_cancel">Cancelar</string>
     <string name="kit_saving">Guardando…</string>
     <string name="kit_done">Listo</string>
@@ -799,6 +809,11 @@
     <string name="backup_workout_in_progress">Termina o descarta antes el entrenamiento en curso</string>
     <string name="backup_no_file_app">No hay ninguna app para elegir archivos</string>
     <string name="settings_accent">Color de acento</string>
+    <string name="settings_accent_own">Tu color</string>
+    <string name="settings_accent_reach">Dónde va el acento</string>
+    <string name="settings_accent_sample">Así se ve</string>
+    <string name="settings_accent_note">Lo que va escrito encima pasa solo a negro o blanco, y en cada tema el color se ajusta lo justo para verse.</string>
+    <string name="settings_accent_use">Usar este color</string>
     <string name="settings_backdrop">Fondo</string>
     <string name="settings_edges">Borde al desplazar</string>
     <string name="settings_edges_note">Cómo se ve lo que pasa por el borde de una hoja, una lista o una fila de filtros.</string>

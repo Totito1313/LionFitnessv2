@@ -4,12 +4,14 @@ import androidx.compose.ui.graphics.Color
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Accent
+import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.CardShadow
 import com.schwarckstudio.lionfitness.ui.theme.CardTokens
 import com.schwarckstudio.lionfitness.ui.theme.ColorOverrides
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.toHsv
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -61,7 +63,7 @@ class AdminTest {
     @Test
     fun `the setup text says what changed and brings it back on another phone`() {
         val tokens = DesignTokens(card = CardTokens(radius = 12f, shadow = CardShadow.Soft), colors = ColorOverrides(dark = mapOf("Primary" to "0BD1C9")))
-        val look = Appearance(accent = Accent.entries.last(), frost = false, edges = EdgeStyle.entries.last())
+        val look = Appearance(accent = Accent.entries.last(), frost = false, edges = EdgeStyle.Fade)
         val text = setupText(tokens, look, "1.0", onlyChanged = true)
         assertTrue(text, ": 12 dp [28 dp]" in text)
         assertEquals(6, text.lines().count { it.startsWith("* ") })
@@ -71,6 +73,15 @@ class AdminTest {
         assertEquals(look, back.appearance)
         assertEquals(6, AdminPage.Setup.changes(tokens, look))
         assertEquals(0, AdminPage.Setup.changes(factory, Appearance()))
+    }
+
+    @Test
+    fun `an accent of your own and where it goes travel with the setup`() {
+        val look = Appearance(ownAccent = Color(0xFF7B2FF7), accentReach = AccentReach.Everywhere)
+        val text = setupText(factory, look, "1.0", onlyChanged = true)
+        assertTrue(text, "#7B2FF7" in text)
+        assertEquals(look, checkNotNull(setupFrom(text)).appearance)
+        assertEquals(2, AdminPage.Setup.changes(factory, look))
     }
 
     @Test

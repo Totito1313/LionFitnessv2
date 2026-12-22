@@ -30,6 +30,30 @@ enum class Accent(private val es: String, private val en: String, val light: Col
     }
 }
 
+/** Hasta dónde llega el acento. */
+enum class AccentReach(private val es: String, private val en: String, private val esNote: String, private val enNote: String) {
+    /** Lo que se elige, los botones, los enlaces, la isla y los fondos; gráficas, calendario y degradados llevan sus colores. */
+    Selection(
+        "Selección", "Selection",
+        "LionFitness pone el acento en los botones, lo que eliges, los enlaces y los fondos. Las gráficas, el calendario y las tarjetas grandes llevan sus colores.",
+        "LionFitness puts the accent on buttons, what you choose, links and backdrops. Charts, the calendar and the big cards keep their colours."
+    ),
+
+    /** También esos: [withAccentEverywhere]. */
+    Everywhere(
+        "Forzar acento", "Force accent",
+        "Toda la app se tiñe con tu acento: también las gráficas, el calendario, el cuerpo y las tarjetas grandes. Récords, avisos, errores y discos no cambian.",
+        "The whole app takes your accent: charts, the calendar, the body and the big cards too. Records, warnings, errors and plates do not change."
+    );
+
+    val label: String get() = inLanguage(es, en)
+    val note: String get() = inLanguage(esNote, enNote)
+
+    companion object {
+        fun from(name: String?): AccentReach = entries.find { it.name == name } ?: Selection
+    }
+}
+
 /** El fondo de las pantallas: un resplandor arriba, teñido con el acento. */
 enum class Backdrop(private val es: String, private val en: String) {
     Aura("Aura", "Aura"),
@@ -41,7 +65,7 @@ enum class Backdrop(private val es: String, private val en: String) {
     val label: String get() = inLanguage(es, en)
 
     companion object {
-        fun from(name: String?): Backdrop = entries.find { it.name == name } ?: Aura
+        fun from(name: String?): Backdrop = entries.find { it.name == name } ?: Tide
     }
 }
 
@@ -56,21 +80,32 @@ enum class EdgeStyle(private val es: String, private val en: String, private val
     val note: String get() = inLanguage(esNote, enNote)
 
     companion object {
-        fun from(name: String?): EdgeStyle = entries.find { it.name == name } ?: Shadow
+        fun from(name: String?): EdgeStyle = entries.find { it.name == name } ?: Blur
     }
 }
 
 /** Lo que se elige en Ajustes › Apariencia, además del tema. */
 data class Appearance(
     val accent: Accent = Accent.Cyan,
-    val backdrop: Backdrop = Backdrop.Aura,
+    val backdrop: Backdrop = Backdrop.Tide,
     val backdropMoves: Boolean = true,
     /** Hojas, menús y controles dejan ver, desenfocado, lo que tienen detrás. Apagado, son lisos. */
     val frost: Boolean = true,
-    val edges: EdgeStyle = EdgeStyle.Shadow,
+    val edges: EdgeStyle = EdgeStyle.Blur,
     val titleFont: TitleFont = TitleFont.Anton,
-    val bodyFont: BodyFont = BodyFont.Quicksand
-)
+    val bodyFont: BodyFont = BodyFont.Quicksand,
+    /** Un color cualquiera en vez de uno de los ocho. */
+    val ownAccent: Color? = null,
+    val accentReach: AccentReach = AccentReach.Selection
+) {
+    val accentLabel: String get() = if (ownAccent == null) accent.label else inLanguage("Propio", "Your own")
+
+    /** El acento del modo. El propio se aclara o se oscurece lo justo: elegido a ojo en un tema, en el otro podría no verse. */
+    fun accentColor(dark: Boolean): Color = ownAccent?.visibleAsAccent(dark) ?: accent.color(dark)
+}
+
+fun Color.visibleAsAccent(dark: Boolean): Color =
+    if (dark) readableOn(DarkLionColors.CardBackground, 3f) else readableOn(LightLionColors.CardBackground, 1.5f)
 
 /** Lo elegido, junto y en vivo. */
 val SettingsRepository.appearance: Flow<Appearance>
@@ -78,6 +113,8 @@ val SettingsRepository.appearance: Flow<Appearance>
         Appearance(Accent.from(accent), Backdrop.from(backdrop), moves, frost)
     }.combine(combine(edgeStyle, titleFont, bodyFont, ::Triple)) { look, (edges, title, body) ->
         look.copy(edges = EdgeStyle.from(edges), titleFont = TitleFont.from(title), bodyFont = BodyFont.from(body))
+    }.combine(combine(ownAccent, accentReach, ::Pair)) { look, (own, reach) ->
+        look.copy(ownAccent = own?.let(::parseHexColor), accentReach = AccentReach.from(reach))
     }
 
 val LocalAppearance = compositionLocalOf { Appearance() }

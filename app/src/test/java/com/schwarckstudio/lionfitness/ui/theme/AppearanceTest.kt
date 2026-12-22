@@ -31,6 +31,45 @@ class AppearanceTest {
         }
     }
 
+    private val anyColour = (0..345 step 15).flatMap { hue -> listOf(0f, 0.35f, 1f).flatMap { s -> listOf(0.1f, 0.5f, 1f).map { v -> Hsv(hue.toFloat(), s, v).toColor() } } }
+
+    @Test
+    fun `any accent of your own can be seen in both themes and read on top`() {
+        for (dark in listOf(false, true)) for (colour in anyColour) {
+            val colors = lionColors(dark, Appearance(ownAccent = colour))
+            val where = "${colour.toHex()} dark=$dark"
+            assertTrue(where, contrastRatio(colors.Primary, colors.CardBackground) >= if (dark) 3f else 1.5f)
+            assertTrue(where, contrastRatio(colors.OnPrimary, colors.Primary) >= 4.5f)
+            assertTrue(where, contrastRatio(colors.AccentText, colors.CardBackground) >= 4.5f)
+        }
+    }
+
+    @Test
+    fun `forcing the accent reaches the data but not what a colour means`() {
+        for (dark in listOf(false, true)) for (colour in anyColour + Accent.entries.map { it.color(dark) }) {
+            val free = lionColors(dark, Appearance(ownAccent = colour))
+            val forced = lionColors(dark, Appearance(ownAccent = colour, accentReach = AccentReach.Everywhere))
+            val where = "${colour.toHex()} dark=$dark"
+            for (chart in listOf(forced.Chart, forced.ChartSecond, forced.HeatLevel4)) assertTrue(where, contrastRatio(chart, forced.CardBackground) >= 3f)
+            assertTrue("$where two series", contrastRatio(forced.Chart, forced.ChartSecond) >= 1.15f || forced.Chart.clashesWith(forced.ChartSecond, 30f).not())
+            for (text in listOf(forced.InfoText, forced.TealText, forced.PurpleText)) assertTrue(where, contrastRatio(text, forced.CardBackground) >= 4.5f)
+            for (deep in with(forced) { listOf(AquaStart, AquaEnd, SproutStart, SproutEnd, EmberStart, EmberEnd, AccentPurple) }) assertTrue(where, contrastRatio(forced.OnDark, deep) >= 4.5f)
+            val same = listOf(
+                ColorToken.PositiveText, ColorToken.NegativeText, ColorToken.WarningText, ColorToken.GoldText, ColorToken.Gold, ColorToken.AccentRed,
+                ColorToken.SuccessFill, ColorToken.DangerFill, ColorToken.Error, ColorToken.Cta, ColorToken.Background, ColorToken.TextPrimary
+            ) + ColorToken.entries.filter { it.group == ColorGroup.Plates }
+            for (token in same) assertEquals("$where ${token.name}", token.read(free), token.read(forced))
+        }
+    }
+
+    @Test
+    fun `a red accent does not make badges look like errors`() {
+        val forced = lionColors(dark = true, Appearance(accent = Accent.Red, accentReach = AccentReach.Everywhere))
+        assertEquals(DarkLionColors.InfoText, forced.InfoText)
+        assertTrue(Accent.Red.dark.clashesWith(DarkLionColors.NegativeText))
+        assertTrue(!Color.Gray.clashesWith(Color.Red))
+    }
+
     @Test
     fun `text on a gradient can be read from one end to the other`() {
         val withText = palettes.flatMap { (colors, _) ->
@@ -74,6 +113,8 @@ class AppearanceTest {
         assertEquals(Appearance().accent, Accent.from("Turquoise"))
         assertEquals(Appearance().accent, Accent.from(null))
         assertEquals(Appearance().backdrop, Backdrop.from("Rain"))
+        assertEquals(Appearance().edges, EdgeStyle.from(null))
+        assertEquals(Appearance().accentReach, AccentReach.from("Everything"))
         for (accent in Accent.entries) assertEquals(accent, Accent.from(accent.name))
         for (backdrop in Backdrop.entries) assertEquals(backdrop, Backdrop.from(backdrop.name))
     }

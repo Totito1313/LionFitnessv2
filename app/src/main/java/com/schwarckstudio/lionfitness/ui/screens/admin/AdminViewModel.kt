@@ -14,6 +14,7 @@ import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.ui.theme.design
 import com.schwarckstudio.lionfitness.ui.theme.saveDesign
+import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.ui.theme.with
 import com.schwarckstudio.lionfitness.util.Edited
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -81,6 +82,8 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
         save {
             val look = setup.appearance
             setAccent(look.accent.name)
+            setOwnAccent(look.ownAccent?.toHex())
+            setAccentReach(look.accentReach.name)
             setBackdrop(look.backdrop.name)
             setBackdropMoves(look.backdropMoves)
             setFrost(look.frost)

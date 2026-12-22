@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Accent
+import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
@@ -10,6 +11,8 @@ import com.schwarckstudio.lionfitness.ui.theme.ColorToken
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.TitleFont
+import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
+import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.util.inLanguage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -19,23 +22,26 @@ import kotlinx.serialization.json.Json
 internal data class AdminSetup(
     val design: DesignTokens = DesignTokens(),
     val accent: String = Accent.Cyan.name,
-    val backdrop: String = Backdrop.Aura.name,
+    val backdrop: String = Appearance().backdrop.name,
     val backdropMoves: Boolean = true,
     val frost: Boolean = true,
-    val edges: String = EdgeStyle.Shadow.name,
+    val edges: String = Appearance().edges.name,
     val titleFont: String = TitleFont.Anton.label,
     val bodyFont: String = BodyFont.Quicksand.label,
-    val island: String = IslandLayout.write(IslandLayout.default)
+    val island: String = IslandLayout.write(IslandLayout.default),
+    val ownAccent: String? = null,
+    val accentReach: String = Appearance().accentReach.name
 ) {
     val appearance: Appearance
         get() = Appearance(
-            Accent.from(accent), Backdrop.from(backdrop), backdropMoves, frost, EdgeStyle.from(edges), TitleFont.from(titleFont), BodyFont.from(bodyFont)
+            Accent.from(accent), Backdrop.from(backdrop), backdropMoves, frost, EdgeStyle.from(edges), TitleFont.from(titleFont), BodyFont.from(bodyFont),
+            ownAccent?.let(::parseHexColor), AccentReach.from(accentReach)
         )
 
     companion object {
         fun of(design: DesignTokens, look: Appearance, island: List<Destination>) = AdminSetup(
             design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label,
-            IslandLayout.write(island)
+            IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name
         )
     }
 }
@@ -55,7 +61,8 @@ private fun yesNo(on: Boolean) = if (on) inLanguage("sí", "yes") else inLanguag
 
 private fun lookLines(look: Appearance): List<Line> {
     fun values(from: Appearance) = listOf(
-        inLanguage("Acento", "Accent") to from.accent.label,
+        inLanguage("Acento", "Accent") to (from.ownAccent?.let { "#${it.toHex()}" } ?: from.accent.label),
+        inLanguage("Alcance del acento", "Accent reach") to from.accentReach.label,
         inLanguage("Fondo", "Backdrop") to from.backdrop.label,
         inLanguage("Fondo en movimiento", "Moving backdrop") to yesNo(from.backdropMoves),
         "Frost" to yesNo(from.frost),

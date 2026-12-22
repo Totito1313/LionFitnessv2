@@ -32,6 +32,7 @@ data class DesignTokens(
     val button: ButtonTokens = ButtonTokens(),
     val toggle: ToggleTokens = ToggleTokens(),
     val field: FieldTokens = FieldTokens(),
+    val picker: PickerTokens = PickerTokens(),
     val sheet: SheetTokens = SheetTokens(),
     val menu: MenuTokens = MenuTokens(),
     val slide: SlideTokens = SlideTokens(),
@@ -122,21 +123,21 @@ enum class ActionPlace { Start, End, Round }
 @Immutable
 @Serializable
 data class IslandTokens(
-    val style: IslandStyle = IslandStyle.Above,
-    val action: ActionPlace = ActionPlace.Start,
-    val height: Float = 64f,
+    val style: IslandStyle = IslandStyle.Nested,
+    val action: ActionPlace = ActionPlace.Round,
+    val height: Float = 58f,
     val maxWidth: Float = 380f,
-    val side: Float = 16f,
-    val bottom: Float = 12f,
+    val side: Float = 7f,
+    val bottom: Float = 6f,
     val offsetX: Float = 0f,
     /** La redondez de las esquinas: 1, una píldora. */
     val roundness: Float = 1f,
     val padding: Float = 5f,
     val icon: Float = 24f,
-    val labels: Boolean = true,
+    val labels: Boolean = false,
     val blur: Float = 28f,
     val tint: Float = 0.68f,
-    val border: Float = 1f,
+    val border: Float = 0f,
     val shadowDark: Float = 0.45f,
     val shadowLight: Float = 0.13f,
     val shadowBlur: Float = 22f,
@@ -155,8 +156,8 @@ data class IslandTokens(
     val pillItem: Float = 54f,
     /** La píldora de dentro de la isla: la ancha o la delgada, y lo que mide cada una. */
     val nestedWide: Boolean = true,
-    val nestedWidth: Float = 103f,
-    val nestedSlimWidth: Float = 88f,
+    val nestedWidth: Float = 90f,
+    val nestedSlimWidth: Float = 86f,
     /** Lo que separa la píldora de la isla al dividirse, y qué parte del camino aguanta el cuello antes de cortarse. */
     val splitGap: Float = 8f,
     val splitHold: Float = 0.55f,
@@ -284,7 +285,12 @@ data class ToggleTokens(
 
 @Immutable
 @Serializable
-data class FieldTokens(val height: Float = 52f, val radius: Float = 12f)
+data class FieldTokens(val height: Float = 52f, val radius: Float = 28f)
+
+/** El selector de color: el cuadro de saturación y brillo, las barras y el círculo que se arrastra. */
+@Immutable
+@Serializable
+data class PickerTokens(val square: Float = 188f, val bar: Float = 28f, val thumb: Float = 26f)
 
 @Immutable
 @Serializable

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
@@ -8,12 +9,14 @@ import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.ui.theme.Accent
+import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.appearance
+import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -86,6 +89,8 @@ class SettingsViewModel @Inject constructor(
     fun setBodyFont(font: BodyFont) = change { setBodyFont(font.label) }
     fun setEdges(style: EdgeStyle) = change { setEdgeStyle(style.name) }
     fun setAccent(accent: Accent) = change { setAccent(accent.name) }
+    fun setOwnAccent(color: Color) = change { setOwnAccent(color.toHex()) }
+    fun setAccentReach(reach: AccentReach) = change { setAccentReach(reach.name) }
     fun setBackdrop(backdrop: Backdrop) = change { setBackdrop(backdrop.name) }
     fun setBackdropMoves(on: Boolean) = change { setBackdropMoves(on) }
     fun setFrost(on: Boolean) = change { setFrost(on) }

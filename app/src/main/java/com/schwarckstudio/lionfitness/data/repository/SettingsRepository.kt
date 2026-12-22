@@ -48,6 +48,9 @@ interface SettingsRepository {
     val availablePlates: Flow<Set<Double>>
     /** Cómo se ve la app: el nombre del acento y del fondo (null, los de fábrica), y si el fondo se mueve y hay Frost. */
     val accent: Flow<String?>
+    /** Un acento propio, en hexadecimal (null, uno de los de la lista), y hasta dónde llega (null, lo de fábrica). */
+    val ownAccent: Flow<String?>
+    val accentReach: Flow<String?>
     val backdrop: Flow<String?>
     val backdropMoves: Flow<Boolean>
     val frost: Flow<Boolean>
@@ -78,7 +81,10 @@ interface SettingsRepository {
     suspend fun setEffortAsRir(enabled: Boolean)
     suspend fun setBarWeight(weight: Double)
     suspend fun setAvailablePlates(plates: Set<Double>)
+    /** Elegir uno de la lista quita el propio. */
     suspend fun setAccent(name: String)
+    suspend fun setOwnAccent(hex: String?)
+    suspend fun setAccentReach(name: String)
     suspend fun setBackdrop(name: String)
     suspend fun setBackdropMoves(enabled: Boolean)
     suspend fun setFrost(enabled: Boolean)
@@ -128,6 +134,8 @@ class SettingsRepositoryImpl @Inject constructor(
         val BAR_WEIGHT = doublePreferencesKey("bar_weight")
         val PLATES = stringSetPreferencesKey("plates")
         val ACCENT = stringPreferencesKey("accent")
+        val OWN_ACCENT = stringPreferencesKey("own_accent")
+        val ACCENT_REACH = stringPreferencesKey("accent_reach")
         val BACKDROP = stringPreferencesKey("backdrop")
         val BACKDROP_MOVES = booleanPreferencesKey("backdrop_moves")
         val FROST = booleanPreferencesKey("frost")
@@ -243,6 +251,8 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val accent: Flow<String?> = dataStore.data.map { it[Keys.ACCENT] }
+    override val ownAccent: Flow<String?> = dataStore.data.map { it[Keys.OWN_ACCENT] }
+    override val accentReach: Flow<String?> = dataStore.data.map { it[Keys.ACCENT_REACH] }
     override val backdrop: Flow<String?> = dataStore.data.map { it[Keys.BACKDROP] }
     override val backdropMoves: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_MOVES] ?: true }
     override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
@@ -270,7 +280,18 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setAccent(name: String) {
-        dataStore.edit { it[Keys.ACCENT] = name }
+        dataStore.edit {
+            it[Keys.ACCENT] = name
+            it.remove(Keys.OWN_ACCENT)
+        }
+    }
+
+    override suspend fun setOwnAccent(hex: String?) {
+        dataStore.edit { if (hex == null) it.remove(Keys.OWN_ACCENT) else it[Keys.OWN_ACCENT] = hex }
+    }
+
+    override suspend fun setAccentReach(name: String) {
+        dataStore.edit { it[Keys.ACCENT_REACH] = name }
     }
 
     override suspend fun setBackdrop(name: String) {

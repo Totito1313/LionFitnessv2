@@ -47,7 +47,7 @@ internal enum class AdminPage(
     Controls(
         AdminSection.Look, { UiIcons.Target }, "Botones y campos", "Buttons and fields",
         "Tamaños y esquinas de lo que se toca", "Sizes and corners of what you touch",
-        listOf(KnobGroups.button, KnobGroups.toggle, KnobGroups.field)
+        listOf(KnobGroups.button, KnobGroups.toggle, KnobGroups.field, KnobGroups.picker)
     ),
     Sheets(
         AdminSection.Look, { UiIcons.Note }, "Hojas y menús", "Sheets and menus",
@@ -125,7 +125,7 @@ internal enum class AdminPage(
 
 /** Lo que se eligió en Ajustes › Apariencia y no está en ninguna página. */
 internal fun settingsChanges(look: Appearance): Int = with(Appearance()) {
-    listOf(look.accent != accent, look.backdrop != backdrop, look.backdropMoves != backdropMoves).count { it }
+    listOf(look.accent != accent || look.ownAccent != ownAccent, look.accentReach != accentReach, look.backdrop != backdrop, look.backdropMoves != backdropMoves).count { it }
 }
 
 /** «3 cambiados», o nada si todo está como de fábrica. */

@@ -52,8 +52,14 @@ cualquiera está en Ajustes.
 | Gráficas | `Chart`, `ChartSecond` cuando se comparan dos |
 | Relleno de "hecho" y de borrar sin vuelta | `SuccessFill`, `DangerFill` |
 
-**El acento lo elige cada persona** en Ajustes › Apariencia entre ocho (`Accent`); cian si no toca nada. `withAccent` pone
-encima negro o blanco, el que se lea mejor, y oscurece o aclara `AccentText` lo justo. Nunca se pinta texto con `Primary`.
+**El acento lo elige cada persona** en Ajustes › Apariencia: uno de los ocho (`Accent`; cian si no toca nada) o el que quiera,
+arrastrando un punto (`LionColorPicker`). `withAccent` pone encima negro o blanco, el que se lea mejor, y oscurece o aclara
+`AccentText` lo justo; el propio, además, se ajusta en cada tema para que se vea. Nunca se pinta texto con `Primary`.
+
+También se elige **hasta dónde llega** (`AccentReach`). *Selección*, la de fábrica: botones, lo elegido, enlaces, isla y fondos; los
+datos llevan sus colores. *Forzar acento*: `withAccentEverywhere` tiñe además gráficas, calendario, cuerpo, degradados e insignias con
+tonos vecinos. Nunca cambia lo que se entiende por su color: bien, mal, aviso, récord, serie hecha, borrar y discos. Una pantalla no
+pregunta por esto: usa `Chart`, `InfoText`… y le llega ya resuelto.
 
 El oscuro es negro puro, así que también sirve a pantallas OLED. Los `*Text` cumplen contraste AA sobre la tarjeta;
 los `Accent*` son para rellenos e iconos.
@@ -95,7 +101,7 @@ Frases con mayúscula solo al principio.
 | `LionSlideToConfirm` | Lo que no debe pasar por un toque sin querer: terminar o descartar un entrenamiento. Con `SlideState` enseña que se está guardando y, en verde, que quedó guardado |
 | `LionDropDownMenu`, `LionDropdownMenuItem` | Menús que se abren desde un botón. La opción elegida lleva su marca |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
-| `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 12 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
+| `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 28 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
 | `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar o descartar se confirma en una, con los dos botones lado a lado si caben |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
@@ -154,8 +160,8 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 - **Barra de navegación**: isla de vidrio que se encoge al bajar. En Ajustes › Isla de navegación se elige qué secciones lleva, en qué orden y
   si enseña sus nombres; lo que se saca queda en el menú. Los nombres se ocultan solos si no caben. Al entrar en una sección con dos
   caras (Entrenos y Rutinas, Cuerpo y Composición) hay tres maneras de alternar, a elegir en Administración › Isla de navegación:
-  - **Encima** (de fábrica): la píldora de las dos caras y el botón de la acción, en una fila sobre la isla.
-  - **Píldora dentro de píldora**: la sección se abre dentro de la propia isla y las caras nacen de su ícono. Ancha o delgada.
+  - **Encima**: la píldora de las dos caras y el botón de la acción, en una fila sobre la isla.
+  - **Píldora dentro de píldora** (de fábrica, ancha): la sección se abre dentro de la propia isla y las caras nacen de su ícono. Ancha o delgada; la acción va en un círculo encima.
   - **Mitosis**: la sección se separa de la isla como una célula que se divide, y vuelve a unirse al salir.
 - **Paso lateral** (`FacePager`): entre las dos caras se pasa deslizando, y la píldora, el encabezado y lo fijo van con el dedo. Salir de
   Rutinas pide **dos deslizamientos** cuando ya no quedan pestañas a ese lado: el primero cede un poco y avisa, porque dentro de Rutinas

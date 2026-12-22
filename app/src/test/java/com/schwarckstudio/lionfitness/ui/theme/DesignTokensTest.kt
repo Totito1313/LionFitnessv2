@@ -39,11 +39,11 @@ class DesignTokensTest {
 
     @Test
     fun `a colour of your own brings what is read on top of it`() {
-        val colors = lionColors(dark = false, Accent.Cyan, ColorOverrides(light = mapOf("Primary" to "202020", "Nobody" to "FFFFFF", "Cta" to "roto")))
+        val colors = lionColors(dark = false, Appearance(), ColorOverrides(light = mapOf("Primary" to "202020", "Nobody" to "FFFFFF", "Cta" to "roto")))
         assertEquals(Color(0xFF202020), colors.Primary)
         assertEquals(Color.White, colors.OnPrimary)
         assertEquals(LightLionColors.Cta, colors.Cta)
-        assertEquals(DarkLionColors.withAccent(Accent.Cyan.dark), lionColors(dark = true, Accent.Cyan, ColorOverrides(light = mapOf("Primary" to "202020"))))
+        assertEquals(DarkLionColors.withAccent(Accent.Cyan.dark), lionColors(dark = true, Appearance(), ColorOverrides(light = mapOf("Primary" to "202020"))))
     }
 
     @Test

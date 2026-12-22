@@ -53,7 +53,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
 
 /** Lo que se elige de una lista en una hoja. */
-private enum class Choice { Backdrop, Edges, Language, TitleFont, BodyFont }
+private enum class Choice { Accent, Backdrop, Edges, Language, TitleFont, BodyFont }
 
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
@@ -72,6 +72,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         )
     }
     when (choosing) {
+        Choice.Accent -> AccentSheet(state.appearance, viewModel::setOwnAccent) { choosing = null }
         Choice.Backdrop -> BackdropSheet(state.appearance, viewModel::setBackdrop, viewModel::setBackdropMoves, { choosing = null })
         Choice.Language -> ChoiceSheet(stringResource(R.string.settings_language), LANGUAGES.keys.toList(), state.language, { LANGUAGES.getValue(it) }, { choosing = null }, viewModel::setLanguage)
         Choice.Edges -> EdgeSheet(state.appearance.edges, viewModel::setEdges) { choosing = null }
@@ -95,7 +96,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 listOf(R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark).map { stringResource(it) },
                 state.themeMode.ordinal, { viewModel.setTheme(ThemeMode.entries[it]) }, Modifier.padding(vertical = LionSpace.x10)
             )
-            AccentPicker(state.appearance.accent, viewModel::setAccent)
+            AccentPicker(state.appearance, viewModel::setAccent, { choosing = Choice.Accent }, viewModel::setAccentReach)
             Hairline()
             LionRow(stringResource(R.string.settings_backdrop), value = state.appearance.backdrop.label, onClick = { choosing = Choice.Backdrop })
             Hairline()

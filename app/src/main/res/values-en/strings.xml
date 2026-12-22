@@ -223,6 +223,16 @@
 
     <!-- Kit -->
     <string name="kit_close">Close</string>
+    <string name="kit_hue">Hue</string>
+    <string name="kit_degrees">%1$d degrees</string>
+    <string name="kit_opacity">Opacity</string>
+    <string name="kit_percent">%1$d%%</string>
+    <string name="kit_shade">Saturation and brightness</string>
+    <string name="kit_shade_state">Saturation %1$d%%, brightness %2$d%%</string>
+    <string name="kit_more_vivid">More vivid</string>
+    <string name="kit_less_vivid">Less vivid</string>
+    <string name="kit_lighter">Lighter</string>
+    <string name="kit_darker">Darker</string>
     <string name="kit_cancel">Cancel</string>
     <string name="kit_saving">Saving…</string>
     <string name="kit_done">Done</string>
@@ -779,6 +789,11 @@
     <string name="backup_workout_in_progress">Finish or discard your current workout first</string>
     <string name="backup_no_file_app">There’s no app to pick files with</string>
     <string name="settings_accent">Accent color</string>
+    <string name="settings_accent_own">Your colour</string>
+    <string name="settings_accent_reach">Where the accent goes</string>
+    <string name="settings_accent_sample">How it looks</string>
+    <string name="settings_accent_note">What is written on top turns black or white by itself, and each theme adjusts the colour just enough to be seen.</string>
+    <string name="settings_accent_use">Use this colour</string>
     <string name="settings_backdrop">Background</string>
     <string name="settings_edges">Scroll edge</string>
     <string name="settings_edges_note">How content looks as it passes the edge of a sheet, a list or a row of filters.</string>

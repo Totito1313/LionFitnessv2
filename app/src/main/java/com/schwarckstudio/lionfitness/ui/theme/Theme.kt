@@ -33,7 +33,7 @@ fun LionFitnessTheme(
     tokens: DesignTokens = DesignTokens(),
     content: @Composable () -> Unit
 ) {
-    val colors = remember(darkTheme, appearance.accent, tokens.colors) { lionColors(darkTheme, appearance.accent, tokens.colors) }
+    val colors = remember(darkTheme, appearance.accent, appearance.ownAccent, appearance.accentReach, tokens.colors) { lionColors(darkTheme, appearance, tokens.colors) }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -57,9 +57,13 @@ fun LionFitnessTheme(
     }
 }
 
-/** La paleta del modo, con el acento y lo cambiado a mano encima. */
-fun lionColors(dark: Boolean, accent: Accent, overrides: ColorOverrides = ColorOverrides()): LionColors =
-    (if (dark) DarkLionColors else LightLionColors).withAccent(accent.color(dark)).withOverrides(overrides.of(dark))
+/** La paleta del modo, con el acento de [look] hasta donde llegue y, encima, lo cambiado a mano. */
+fun lionColors(dark: Boolean, look: Appearance, overrides: ColorOverrides = ColorOverrides()): LionColors {
+    val own = overrides.of(dark)
+    val accent = own[ColorToken.Primary.name]?.let(::parseHexColor) ?: look.accentColor(dark)
+    val palette = (if (dark) DarkLionColors else LightLionColors).withAccent(accent)
+    return (if (look.accentReach == AccentReach.Everywhere) palette.withAccentEverywhere() else palette).withOverrides(own)
+}
 
 /**
  * Todos los roles de Material salen de los tokens. Los que se dejaban sin definir tomaban el

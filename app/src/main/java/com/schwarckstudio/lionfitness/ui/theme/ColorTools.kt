@@ -23,6 +23,32 @@ fun Color.readableOn(background: Color, minRatio: Float = 4.5f): Color {
     return (1..19).map { lerp(this, target, it * 0.05f) }.firstOrNull { contrastRatio(it, background) >= minRatio } ?: target
 }
 
+/** El tono en la rueda, de 0 a 360; null en los grises, que no tienen. */
+val Color.hueDegrees: Float? get() = toHsv().takeIf { it.saturation > 0.08f && it.value > 0.08f }?.hue
+
+/** Se parecen tanto que uno puede tomarse por el otro. Un gris no se confunde con nadie. */
+fun Color.clashesWith(other: Color, degrees: Float = 24f): Boolean {
+    val gap = abs((hueDegrees ?: return false) - (other.hueDegrees ?: return false))
+    return minOf(gap, 360f - gap) < degrees
+}
+
+/** Un color como lo mueve una persona: el tono en grados y lo demás de 0 a 1. */
+data class Hsv(val hue: Float, val saturation: Float, val value: Float, val alpha: Float = 1f) {
+    fun toColor(): Color = Color.hsv(hue.coerceIn(0f, 360f), saturation.coerceIn(0f, 1f), value.coerceIn(0f, 1f), alpha.coerceIn(0f, 1f))
+}
+
+fun Color.toHsv(): Hsv {
+    val max = maxOf(red, green, blue)
+    val range = max - minOf(red, green, blue)
+    val hue = when {
+        range == 0f -> 0f
+        max == red -> 60f * (((green - blue) / range + 6f) % 6f)
+        max == green -> 60f * ((blue - red) / range + 2f)
+        else -> 60f * ((red - green) / range + 4f)
+    }
+    return Hsv(hue, if (max == 0f) 0f else range / max, max, alpha)
+}
+
 /** Otro color igual de vivo y de claro, [degrees] más allá en la rueda. */
 fun Color.rotateHue(degrees: Float): Color {
     val max = maxOf(red, green, blue)
