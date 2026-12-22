@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -30,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -151,6 +154,32 @@ fun LionSheetCard(
                 }
             }
             Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
+        }
+    }
+}
+
+/**
+ * Un aviso en medio de la pantalla que hay que contestar. Es para lo que corta lo que se estaba haciendo; lo demás se pregunta
+ * con [LionConfirmSheet], que queda a mano del pulgar.
+ */
+@Composable
+fun LionDialog(onDismissRequest: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    HostedSheet(onDismissRequest, centered = true) {
+        val depth = LocalFrostDepth.current
+        val colors = LionTheme.colors
+        val tokens = LionTheme.tokens
+        val frost = LocalAppearance.current.frost
+        val inside = remember(colors, frost, tokens.frost) { if (frost) colors.onFrostSheet(tokens.frost.tint) else colors }
+        CompositionLocalProvider(
+            LocalFrostDepth provides depth + 1, LocalCardDepth provides LocalCardDepth.current + 1, LocalLionColors provides inside,
+            LocalEdgeColor provides frostPanelColor(colors.Sheet)
+        ) {
+            Column(
+                // Tocar el diálogo no es tocar fuera
+                modifier.padding(horizontal = LionSpace.x24).widthIn(max = tokens.notice.toastWidth.dp).pointerInput(Unit) { detectTapGestures {} }
+                    .frostPanel(LionShapes.Sheet).padding(LionSpace.x20),
+                content = content
+            )
         }
     }
 }

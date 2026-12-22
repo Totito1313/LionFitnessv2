@@ -17,12 +17,15 @@ fun placeMenu(
     val x = within(if (covering || left + width > windowWidth - margin) right - width else left, width, windowWidth)
     val below = bottom + gap
     val above = top - gap - height
-    val y = when {
-        covering -> within(top, height, windowHeight)
-        below + height <= windowHeight - margin -> below
-        above >= margin -> above
-        else -> within(if (windowHeight - bottom >= top) below else above, height, windowHeight)
-    }
+    // Un botón a medias fuera de la pantalla no se lleva el menú con él
+    val y = within(
+        when {
+            covering -> top
+            below + height <= windowHeight - margin -> below
+            above >= margin -> above
+            else -> if (windowHeight - bottom >= top) below else above
+        }, height, windowHeight
+    )
     // El punto del menú más cercano al centro del botón; si lo tapa, su esquina
     fun origin(anchor: Int, start: Int, size: Int) = if (size <= 0) 0f else ((anchor - start).toFloat() / size).coerceIn(0f, 1f)
     return MenuPlacement(

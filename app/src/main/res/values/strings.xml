@@ -246,6 +246,22 @@
     <string name="kit_lighter">Más claro</string>
     <string name="kit_darker">Más oscuro</string>
     <string name="kit_cancel">Cancelar</string>
+    <string name="kit_open">Abierto</string>
+    <string name="kit_closed">Cerrado</string>
+    <string name="kit_ascending">De menor a mayor</string>
+    <string name="kit_descending">De mayor a menor</string>
+    <string name="kit_less">Menos</string>
+    <string name="kit_more">Más</string>
+    <string name="kit_range_from">%1$s, desde</string>
+    <string name="kit_range_to">%1$s, hasta</string>
+    <string name="kit_previous_month">Mes anterior</string>
+    <string name="kit_next_month">Mes siguiente</string>
+    <string name="kit_marked_day">%1$s, marcado</string>
+    <string name="kit_hour">Hora</string>
+    <string name="kit_minute">Minutos</string>
+    <string name="kit_day_half">Mañana o tarde</string>
+    <string name="kit_page">Página %1$d de %2$d</string>
+    <string name="kit_clear">Borrar lo escrito</string>
     <string name="kit_saving">Guardando…</string>
     <string name="kit_done">Listo</string>
 

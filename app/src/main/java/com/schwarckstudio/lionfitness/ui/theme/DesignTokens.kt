@@ -38,6 +38,10 @@ data class DesignTokens(
     val menu: MenuTokens = MenuTokens(),
     val slide: SlideTokens = SlideTokens(),
     val hold: HoldTokens = HoldTokens(),
+    val check: CheckTokens = CheckTokens(),
+    val actions: ActionTokens = ActionTokens(),
+    val notice: NoticeTokens = NoticeTokens(),
+    val data: DataTokens = DataTokens(),
     val confetti: ConfettiTokens = ConfettiTokens(),
     val header: HeaderTokens = HeaderTokens(),
     val swap: SwapTokens = SwapTokens(),
@@ -359,6 +363,67 @@ data class HoldTokens(
     val shrink: Float = 0.97f,
     /** Cuánto llega a inclinarse el ícono, en grados. */
     val shake: Float = 14f
+)
+
+/** Casillas y opciones de una lista. */
+@Immutable
+@Serializable
+data class CheckTokens(
+    val size: Float = 22f,
+    val radius: Float = 7f,
+    val stroke: Float = 2f,
+    /** Desde qué parte de su tamaño salta la marca al aparecer. */
+    val from: Float = 0.4f
+)
+
+/** Lo que junta varias acciones: los botones pegados, la barra de herramientas y el menú de acciones. */
+@Immutable
+@Serializable
+data class ActionTokens(
+    /** La línea entre dos botones pegados: qué parte de su alto mide y cuánto se nota. */
+    val divider: Float = 0.5f,
+    val dividerOpacity: Float = 0.15f,
+    /** Cuánto se pinta del acento el que se queda pulsado, y cuánto se oscurece el que se está presionando. */
+    val active: Float = 0.2f,
+    val pressed: Float = 0.1f,
+    val menuWidth: Float = 268f,
+    val menuIcon: Float = 36f
+)
+
+/** Lo que avisa o espera: avisos fijos y flotantes, globos, insignias y el hueco de lo que está cargando. */
+@Immutable
+@Serializable
+data class NoticeTokens(
+    /** Cuánto dura uno flotante; con un botón, el doble. */
+    val toastMillis: Int = 3000,
+    val toastWidth: Float = 420f,
+    val toastTop: Boolean = false,
+    /** A cuánto queda del borde de la pantalla: por encima de la isla o por debajo de la barra. */
+    val toastLift: Float = 88f,
+    /** Cuánto se pinta un aviso de su color. */
+    val tint: Float = 0.12f,
+    val badge: Float = 18f,
+    val badgeDot: Float = 10f,
+    val bubble: Float = 260f,
+    val skeletonMillis: Int = 1400,
+    val skeletonShine: Float = 0.1f
+)
+
+/** Las fechas, las horas y los datos en lista. */
+@Immutable
+@Serializable
+data class DataTokens(
+    val day: Float = 40f,
+    val wheelRow: Float = 44f,
+    /** Cuántas filas de la rueda se ven, contando la elegida. */
+    val wheelRows: Int = 5,
+    val timelineDot: Float = 12f,
+    val timelineLine: Float = 2f,
+    val donut: Float = 132f,
+    val donutStroke: Float = 18f,
+    /** La separación entre dos partes de la dona. */
+    val donutGap: Float = 3f,
+    val pageDot: Float = 8f
 )
 
 @Immutable

@@ -63,7 +63,10 @@ import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheetHost
+import com.schwarckstudio.lionfitness.ui.components.kit.LionToastHost
+import com.schwarckstudio.lionfitness.ui.components.kit.LionToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
@@ -168,7 +171,10 @@ private fun stateKey(index: Int, screen: Screen) = "$index:$screen"
 
 /** La app entera: las pantallas, las barras y, por encima, las hojas. */
 @Composable
-fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) = LionSheetHost { ScreensAndBars(navigator) }
+fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) {
+    val toasts = remember { LionToasts() }
+    CompositionLocalProvider(LocalToasts provides toasts) { LionSheetHost { ScreensAndBars(navigator) } }
+}
 
 /** Las pantallas y las barras que flotan encima de ellas. */
 @Composable
@@ -266,6 +272,8 @@ private fun ScreensAndBars(navigator: LionNavigator) {
                 facePagers[screen.destination]?.let { pager -> screen.facesOfSection.indexOfFirst { it.screen == screen } - pager.facePosition } ?: 0f
             }
         }
+        // Fuera de lo que toma el Frost: así el aviso desenfoca también las barras que tapa
+        LionToastHost(LocalToasts.current)
         ImportSheet(mainViewModel.shareImportEvent)
     }
 }

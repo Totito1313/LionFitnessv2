@@ -57,6 +57,11 @@ internal object AdminTexts {
     val components get() = inLanguage("Componentes", "Components")
     val icons get() = inLanguage("Íconos", "Icons")
 
+    fun searchPiece(count: Int) = inLanguage("Buscar entre $count piezas", "Search $count components")
+    val noPiece get() = inLanguage("Ninguna se llama así", "None has that name")
+    val noPieceNote get() = inLanguage("Prueba con lo que hace, como «filtros» o «menú».", "Try what it does, like “filters” or “menu”.")
+    val showToast get() = inLanguage("Enseñar un aviso", "Show a notice")
+
     val setupHint get() = inLanguage(
         "Son los valores de Administración y de Ajustes › Apariencia. No lleva tus entrenamientos ni datos tuyos: se puede mandar tal cual.",
         "These are the values from Administration and Settings › Appearance. It carries none of your workouts or personal data: you can send it as is."

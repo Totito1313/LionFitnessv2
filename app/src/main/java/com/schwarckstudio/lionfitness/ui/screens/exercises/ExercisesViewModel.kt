@@ -24,10 +24,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.text.Normalizer
 import javax.inject.Inject
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
+import com.schwarckstudio.lionfitness.util.forSearch
 import com.schwarckstudio.lionfitness.util.equipmentLabel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onStart
@@ -176,6 +176,3 @@ class ExercisesViewModel @Inject constructor(
 }
 
 fun Exercise.muscleGroup(): MuscleGroup = MuscleGroup.parse(target).takeIf { it != MuscleGroup.OTHER } ?: MuscleGroup.parse(bodyPart)
-
-/** Para buscar sin que importen las mayúsculas ni las tildes. */
-internal fun String.forSearch(): String = Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")

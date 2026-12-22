@@ -92,10 +92,10 @@ enum class LionButtonSize(internal val padding: Dp, internal val icon: Dp) {
 }
 
 /** Relleno en reposo, relleno presionado y contenido. */
-private data class ButtonColors(val rest: Color, val pressed: Color, val content: Color)
+internal data class ButtonColors(val rest: Color, val pressed: Color, val content: Color)
 
 @Composable
-private fun LionButtonStyle.colors(): ButtonColors {
+internal fun LionButtonStyle.colors(): ButtonColors {
     val colors = LionTheme.colors
     return when (this) {
         LionButtonStyle.Primary -> ButtonColors(colors.Primary, colors.Primary, colors.OnPrimary)

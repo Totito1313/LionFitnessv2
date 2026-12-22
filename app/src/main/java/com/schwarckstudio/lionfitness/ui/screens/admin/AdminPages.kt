@@ -47,12 +47,22 @@ internal enum class AdminPage(
     Controls(
         AdminSection.Look, { UiIcons.Target }, "Botones y campos", "Buttons and fields",
         "Tamaños y esquinas de lo que se toca", "Sizes and corners of what you touch",
-        listOf(KnobGroups.button, KnobGroups.toggle, KnobGroups.field, KnobGroups.picker)
+        listOf(KnobGroups.button, KnobGroups.actions, KnobGroups.toggle, KnobGroups.check, KnobGroups.field, KnobGroups.picker)
     ),
     Sheets(
         AdminSection.Look, { UiIcons.Note }, "Hojas y menús", "Sheets and menus",
         "Las que suben desde abajo y los desplegables", "The ones from below and the dropdowns",
         listOf(KnobGroups.sheet, KnobGroups.menu)
+    ),
+    Notices(
+        AdminSection.Look, { UiIcons.Bell }, "Avisos y esperas", "Notices and waiting",
+        "Los que flotan, los fijos, las insignias y lo que carga", "Floating and fixed ones, badges and what is loading",
+        listOf(KnobGroups.toast, KnobGroups.waiting)
+    ),
+    Data(
+        AdminSection.Look, { UiIcons.Calendar }, "Fechas y datos", "Dates and data",
+        "Calendario, rueda de horas, dona y cronología", "Calendar, time wheel, donut and timeline",
+        listOf(KnobGroups.dates, KnobGroups.lists)
     ),
     Backdrop(
         AdminSection.Look, { UiIcons.Drop }, "Fondo de pantalla", "Backdrop",

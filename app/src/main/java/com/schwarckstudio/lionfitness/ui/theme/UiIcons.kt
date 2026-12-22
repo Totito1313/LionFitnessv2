@@ -59,6 +59,7 @@ object UiIcons {
     val Trash by lazy { stroke("Trash", "M4.5 7h15M9.5 7V4.6h5V7M6.5 7l.8 11.6A1.5 1.5 0 0 0 8.8 20h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10.2 10.8v5.4M13.8 10.8v5.4") }
     val Note by lazy { stroke("Note", "M6.5 4h11A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4zM8.5 9h7M8.5 13h4.5") }
     val Info by lazy { stroke("Info", "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11.2v5M12 7.9v.1") }
+    val Warning by lazy { stroke("Warning", "M10.6 4.9L3.4 17.4A1.6 1.6 0 0 0 4.8 19.8h14.4a1.6 1.6 0 0 0 1.4-2.4L13.4 4.9a1.6 1.6 0 0 0-2.8 0zM12 9.6v4.2M12 16.5v.1") }
     val Camera by lazy { stroke("Camera", "M5 7.5h2.7l1.5-2.3h5.6l1.5 2.3H19A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 5 7.5zM12 9.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z") }
 
     val Heart by lazy { stroke("Heart", HEART) }
@@ -75,10 +76,10 @@ object UiIcons {
     /** Todos, para el catálogo. */
     val all: List<ImageVector> by lazy {
         listOf(
-            Check, Close, Back, ChevronRight, ChevronDown, Drag, Plus, Minus, More, Play,
+            Check, Close, Back, ChevronRight, ChevronDown, ArrowUp, ArrowDown, Drag, Plus, Minus, More, Play,
             Pause, Skip, Repeat, Undo, Timer, Clock, History, Calendar, Bell, Barbell,
             Plates, Weight, Flame, Trophy, Target, Level, Trend, Layers, Ruler, Drop,
-            Scale, Search, Filter, Edit, Copy, Share, Save, Trash, Note, Info,
+            Scale, Search, Filter, Edit, Copy, Share, Save, Trash, Note, Info, Warning,
             Camera, Heart, HeartFilled, User, Users, News, Sparkle, Mail, Lock, Eye,
             EyeOff
         )

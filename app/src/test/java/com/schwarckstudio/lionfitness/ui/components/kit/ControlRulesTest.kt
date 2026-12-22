@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.compositeOver
 import com.schwarckstudio.lionfitness.ui.theme.DarkLionColors
 import com.schwarckstudio.lionfitness.ui.theme.SlideTokens
 import com.schwarckstudio.lionfitness.ui.theme.LightLionColors
+import com.schwarckstudio.lionfitness.ui.theme.NoticeTokens
 import com.schwarckstudio.lionfitness.ui.theme.contrastRatio
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,6 +63,17 @@ class ControlRulesTest {
             // Con un botón negro (o blanco, en oscuro) justo detrás
             val worst = colors.Cell.compositeOver(colors.Sheet.copy(alpha = frostAlpha(FrostLevel.Surface)).compositeOver(colors.TextPrimary))
             for (text in listOf(colors.TextSecondary, colors.TextTertiary)) assertTrue("$text", contrastRatio(text, worst) >= 2.5f)
+        }
+    }
+
+    /** Un aviso se tiñe de su propio color: ni su letra ni la explicación se pierden en él. */
+    @Test
+    fun `a notice can be read on its own tint`() {
+        for (colors in listOf(LightLionColors, DarkLionColors)) for (tone in with(colors) { listOf(TextSecondary, AccentText, PositiveText, WarningText, NegativeText) }) {
+            val surface = tone.copy(alpha = NoticeTokens().tint).compositeOver(colors.CardBackground)
+            for (text in listOf(colors.TextPrimary, colors.TextSecondary, inkOnTint(tone, NoticeTokens().tint, colors.CardBackground))) {
+                assertTrue("$text on $surface: ${contrastRatio(text, surface)}", contrastRatio(text, surface) >= 4.5f)
+            }
         }
     }
 

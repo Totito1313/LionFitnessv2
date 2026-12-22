@@ -3,7 +3,8 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.widget.Toast
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -122,6 +123,8 @@ private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: Ad
         AdminPage.Edges -> EdgeOptions(state.look.edges, viewModel::setEdges)
         AdminPage.Motion -> Preview { MotionSample() }
         AdminPage.Confirm -> Preview { SlideSample() }
+        AdminPage.Notices -> NoticeSample()
+        AdminPage.Data -> DataSample()
         AdminPage.Lab -> LabPage()
         AdminPage.Catalog -> CatalogPage()
         AdminPage.Setup -> SetupPage(state, viewModel::apply)
@@ -191,7 +194,7 @@ private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged, state.island) }
     val clipboard = remember(context) { context.getSystemService(ClipboardManager::class.java) }
-    fun say(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    val toasts = LocalToasts.current
     if (confirming) LionConfirmSheet(
         AdminTexts.resetAllTitle, AdminTexts.resetAllMessage, AdminTexts.reset, { confirming = false; onApply(AdminSetup()) }, { confirming = false },
         icon = UiIcons.Undo, destructive = true
@@ -202,7 +205,7 @@ private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             LionButton(AdminTexts.copy, {
                 clipboard.setPrimaryClip(ClipData.newPlainText(AdminTexts.title, text))
-                say(AdminTexts.copied)
+                toasts.show(AdminTexts.copied, LionTone.Success)
             }, Modifier.weight(1f), LionButtonStyle.Secondary, icon = UiIcons.Copy)
             LionButton(AdminTexts.share, {
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
@@ -211,7 +214,7 @@ private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
         LionButton(AdminTexts.paste, {
             val setup = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.let(::setupFrom)
             if (setup != null) onApply(setup)
-            say(if (setup != null) AdminTexts.pasted else AdminTexts.notASetup)
+            if (setup != null) toasts.show(AdminTexts.pasted, LionTone.Success) else toasts.show(AdminTexts.notASetup, LionTone.Danger)
         }, Modifier.fillMaxWidth(), LionButtonStyle.Outline, icon = UiIcons.Save)
         LionCard(Modifier.fillMaxWidth()) {
             SelectionContainer { Text(text, style = LionType.caption, color = LionTheme.colors.TextPrimary) }

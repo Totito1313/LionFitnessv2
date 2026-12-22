@@ -234,6 +234,22 @@
     <string name="kit_lighter">Lighter</string>
     <string name="kit_darker">Darker</string>
     <string name="kit_cancel">Cancel</string>
+    <string name="kit_open">Open</string>
+    <string name="kit_closed">Closed</string>
+    <string name="kit_ascending">Lowest first</string>
+    <string name="kit_descending">Highest first</string>
+    <string name="kit_less">Less</string>
+    <string name="kit_more">More</string>
+    <string name="kit_range_from">%1$s, from</string>
+    <string name="kit_range_to">%1$s, to</string>
+    <string name="kit_previous_month">Previous month</string>
+    <string name="kit_next_month">Next month</string>
+    <string name="kit_marked_day">%1$s, marked</string>
+    <string name="kit_hour">Hour</string>
+    <string name="kit_minute">Minutes</string>
+    <string name="kit_day_half">Morning or afternoon</string>
+    <string name="kit_page">Page %1$d of %2$d</string>
+    <string name="kit_clear">Clear text</string>
     <string name="kit_saving">Saving…</string>
     <string name="kit_done">Done</string>
 

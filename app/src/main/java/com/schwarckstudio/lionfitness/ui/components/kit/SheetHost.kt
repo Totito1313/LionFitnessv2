@@ -5,8 +5,11 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MotionScheme
@@ -17,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.getValue
@@ -26,14 +30,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionMotionScheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
@@ -41,7 +56,7 @@ import com.schwarckstudio.lionfitness.ui.theme.SheetTokens
 
 /** Una hoja abierta. Se dibuja en [LionSheetHost] y no donde se pide: así sigue ahí mientras baja, aunque quien la pidió ya no exista. */
 @Stable
-internal class SheetEntry {
+internal class SheetEntry(val centered: Boolean = false) {
     var locals by mutableStateOf<CompositionLocalContext?>(null)
     var onDismiss by mutableStateOf({})
     var content by mutableStateOf<@Composable () -> Unit>({})
@@ -58,11 +73,11 @@ fun LionSheetHost(content: @Composable () -> Unit) {
     sheets.forEach { entry -> key(entry) { SheetWindow(entry) { sheets.remove(entry) } } }
 }
 
-/** Pide la hoja a [LionSheetHost]. Al dejar de llamarse, la hoja baja y se va. Sin anfitrión, se dibuja aquí mismo. */
+/** Pide la hoja a [LionSheetHost]. Al dejar de llamarse, la hoja baja y se va. Con [centered] es un diálogo en medio de la pantalla. Sin anfitrión, se dibuja aquí mismo. */
 @Composable
-internal fun HostedSheet(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+internal fun HostedSheet(onDismissRequest: () -> Unit, centered: Boolean = false, content: @Composable () -> Unit) {
     val host = LocalSheetHost.current
-    val entry = remember { SheetEntry() }
+    val entry = remember { SheetEntry(centered) }
     entry.onDismiss = onDismissRequest
     entry.content = content
     if (host == null) return SheetWindow(entry) {}
@@ -77,7 +92,8 @@ internal fun HostedSheet(onDismissRequest: () -> Unit, content: @Composable () -
 @Composable
 private fun SheetWindow(entry: SheetEntry, onGone: () -> Unit) {
     val locals = entry.locals
-    if (locals == null) SheetWindowContent(entry, onGone) else CompositionLocalProvider(locals) { SheetWindowContent(entry, onGone) }
+    val window: @Composable () -> Unit = { if (entry.centered) DialogWindow(entry, onGone) else SheetWindowContent(entry, onGone) }
+    if (locals == null) window() else CompositionLocalProvider(locals, content = window)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,6 +133,46 @@ private fun SheetWindowContent(entry: SheetEntry, onGone: () -> Unit) {
         }
     }
 }
+
+/** El diálogo: crece desde el centro mientras se oscurece lo de detrás, y se va igual. La sombra de detrás es la de las hojas. */
+@Composable
+private fun DialogWindow(entry: SheetEntry, onGone: () -> Unit) {
+    val tokens = LionTheme.tokens.sheet
+    val moves = LocalMotionEnabled.current
+    val shown = remember { Animatable(if (moves) 0f else 1f) }
+    LaunchedEffect(entry.leaving) {
+        if (!entry.leaving) shown.animateTo(1f, spring(tokens.damping, tokens.stiffness))
+        else try { if (moves) shown.animateTo(0f, tween(tokens.exit, easing = LionEasing)) } finally { onGone() }
+    }
+    val dismiss = { if (!entry.leaving) entry.onDismiss() }
+    Dialog(dismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        // Oscurecer y animar lo hace esto: con lo del sistema encima, se vería dos veces
+        SideEffect {
+            window?.setDimAmount(0f)
+            window?.setWindowAnimations(0)
+        }
+        val scrim = LionTheme.colors.Scrim
+        val close = stringResource(R.string.kit_close)
+        Box(
+            Modifier.fillMaxSize().drawBehind { drawRect(scrim.copy(alpha = scrim.alpha * shown.value.coerceIn(0f, 1f))) }
+                .pointerInput(Unit) { detectTapGestures { dismiss() } }.semantics { onClick(close) { dismiss(); true } }.safeDrawingPadding(),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.deaf(entry.leaving).graphicsLayer {
+                    val at = shown.value
+                    alpha = (at * 2).coerceIn(0f, 1f)
+                    scaleX = lerp(DialogFrom, 1f, at)
+                    scaleY = scaleX
+                }
+            ) { entry.content() }
+        }
+    }
+}
+
+/** De qué tamaño nace un diálogo. */
+private const val DialogFrom = 0.86f
 
 /** No atiende al dedo: lo que se está yendo no se puede tocar dos veces. */
 internal fun Modifier.deaf(on: Boolean): Modifier = if (!on) this else pointerInput(Unit) {

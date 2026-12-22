@@ -121,11 +121,13 @@ abstract class Tour(private val dark: Boolean) {
     fun press(text: String, at: Float = 0.5f) { compose.onAllNodes(hasContentDescription(text).or(hasText(text)))[0].performTouchInput { down(Offset(width * at, height / 2f)) } }
     fun lift(text: String) { compose.onAllNodes(hasContentDescription(text).or(hasText(text)))[0].performTouchInput { up() } }
     fun drop() { compose.onAllNodes(isRoot())[0].performTouchInput { up() } }
-    fun type(hint: String, text: String) {
+    /** Escribe en el campo número [at] de la pantalla. */
+    fun type(hint: String, text: String, at: Int = 0) {
         val nodes = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())
         val n = nodes.fetchSemanticsNodes().size
-        check(n > 0) { "no hay campo '$hint'" }
-        nodes[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString(text)) }
+        check(n > at) { "no hay campo '$hint'" }
+        if (at > 0) nodes[at].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        nodes[at].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString(text)) }
         settle(16)
     }
     fun settle(times: Int = 12) = repeat(times) {

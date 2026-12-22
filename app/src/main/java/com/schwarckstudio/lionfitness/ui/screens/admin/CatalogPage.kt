@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
-import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionBarChart
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -40,31 +41,24 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionHaptics
-import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
-import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
-import com.schwarckstudio.lionfitness.ui.components.kit.LionPickerField
-import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
-import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSegments
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
-import com.schwarckstudio.lionfitness.ui.components.kit.LionSlider
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
-import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
-import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
-import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.clockText
+import com.schwarckstudio.lionfitness.util.forSearch
+import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.util.localText
 import kotlinx.coroutines.delay
 
@@ -110,12 +104,59 @@ private fun Block(title: String, content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/** Todas las piezas compartidas, con el nombre que tienen en el código, y todos los íconos. */
+/** Una pieza del catálogo: cómo se llama en el código, para qué es y ella misma, funcionando. [bare], sin tarjeta alrededor. */
+internal class CatalogPiece(
+    val name: String,
+    private val es: String,
+    private val en: String,
+    val bare: Boolean = false,
+    val sample: @Composable ColumnScope.() -> Unit
+) {
+    val note: String get() = inLanguage(es, en)
+}
+
+/** Todas las piezas compartidas, por grupos, y todos los íconos. Buscando, salen de todos los grupos. */
 @Composable
 internal fun CatalogPage() {
     var view by rememberSaveable { mutableIntStateOf(0) }
     LionTabs(listOf(AdminTexts.components, AdminTexts.icons), view, { view = it })
     if (view == 0) Components() else Icons()
+}
+
+@Composable
+private fun Components() {
+    var query by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableStateOf(CatalogGroup.Buttons) }
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+        LionTextField(query, { query = it }, placeholder = AdminTexts.searchPiece(CatalogGroup.entries.sumOf { it.pieces.size }), icon = UiIcons.Search)
+        val edge = with(LocalDensity.current) { (LionTheme.tokens.edges.length * LionTheme.tokens.edges.blurReach).dp.toPx() }
+        if (query.isBlank()) Row(Modifier.fadingHorizontalScroll(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            CatalogGroup.entries.forEach {
+                // El elegido se ve entero: si estaba a medias en el borde, la fila se corre hasta sacarlo de lo desvanecido
+                val place = remember { BringIntoViewRequester() }
+                var size by remember { mutableStateOf(IntSize.Zero) }
+                if (it == group) LaunchedEffect(size) { place.bringIntoView(Rect(-edge, 0f, size.width + edge, size.height.toFloat())) }
+                LionChip(it.title, it == group, { group = it }, Modifier.bringIntoViewRequester(place).onSizeChanged { now -> size = now }, icon = it.icon)
+            }
+        }
+    }
+    val wanted = query.trim().forSearch()
+    // Solo se dibuja un grupo: todas a la vez serían demasiadas animaciones para una pantalla
+    val shown = if (wanted.isEmpty()) group.pieces else CatalogGroup.entries.flatMap { it.pieces }.filter { wanted in "${it.name} ${it.note}".forSearch() }
+    if (shown.isEmpty()) LionEmpty(UiIcons.Search, AdminTexts.noPiece, AdminTexts.noPieceNote)
+    shown.forEach { piece ->
+        key(piece.name) {
+            Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+                Column(Modifier.padding(horizontal = LionSpace.x4)) {
+                    Text(piece.name, style = LionType.title, color = LionTheme.colors.TextPrimary)
+                    Text(piece.note, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+                }
+                val gap = Arrangement.spacedBy(LionSpace.x14)
+                if (piece.bare) Column(verticalArrangement = gap, content = piece.sample)
+                else LionCard(Modifier.fillMaxWidth(), verticalArrangement = gap, content = piece.sample)
+            }
+        }
+    }
 }
 
 @Composable
@@ -136,93 +177,4 @@ private fun Icons() {
             }
         }
     }
-}
-
-@Composable
-private fun Components() {
-    Block("LionButton") {
-        LionButtonStyle.entries.filter { it != LionButtonStyle.OnHero }.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-                row.forEach { LionButton(it.name, {}, Modifier.weight(1f), it, icon = UiIcons.Plus) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
-            LionButtonSize.entries.forEach { LionButton(it.name, {}, size = it) }
-        }
-        LionButton("loading", {}, Modifier.fillMaxWidth(), loading = true)
-        LionButton("enabled = false", {}, Modifier.fillMaxWidth(), enabled = false)
-    }
-    Block("LionIconButton · IconCircle") {
-        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10), verticalAlignment = Alignment.CenterVertically) {
-            LionButtonSize.entries.forEach { LionIconButton(UiIcons.Edit, it.name, {}, size = it.height) }
-            LionIconButton(UiIcons.Play, "Primary", {}, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary)
-            IconCircle(UiIcons.Flame, color = LionTheme.colors.WarningText)
-            IconCircle(UiIcons.Trophy, color = LionTheme.colors.PositiveText)
-        }
-    }
-    Block("LionChip · LionTag") {
-        var chosen by remember { mutableIntStateOf(0) }
-        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            repeat(3) { LionChip("${AdminTexts.option} ${it + 1}", it == chosen, { chosen = it }) }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            val colors = LionTheme.colors
-            listOf(colors.TextSecondary, colors.PositiveText, colors.NegativeText, colors.WarningText, colors.InfoText, colors.TealText, colors.PurpleText)
-                .forEach { LionTag(AdminTexts.option, color = it, icon = UiIcons.Flame) }
-        }
-    }
-    Block("LionTabs") {
-        var plain by remember { mutableIntStateOf(0) }
-        var coloured by remember { mutableIntStateOf(1) }
-        LionTabs(List(3) { "${AdminTexts.option} ${it + 1}" }, plain, { plain = it })
-        LionTabs(List(2) { "${AdminTexts.option} ${it + 1}" }, coloured, { coloured = it }, gradient = LionGradients.Aqua)
-    }
-    Block("LionSwitchRow · LionRow") {
-        var on by remember { mutableStateOf(true) }
-        LionSwitchRow(AdminTexts.option, on, { on = it }, icon = UiIcons.Bell, subtitle = AdminTexts.sampleText)
-        LionRow(AdminTexts.option, icon = UiIcons.Calendar, value = "3", onClick = {})
-    }
-    Block("LionSlider") {
-        var value by remember { mutableIntStateOf(90) }
-        Text(clockText(value.toLong()), style = LionType.number, color = LionTheme.colors.TextPrimary)
-        LionSlider(value, { value = it }, 15..300, AdminTexts.option, step = 15, valueText = clockText(value.toLong()))
-    }
-    Block("LionTextField · LionPickerField") {
-        var text by remember { mutableStateOf("72,5") }
-        LionTextField(text, { text = it }, label = AdminTexts.option, suffix = "kg", icon = UiIcons.Weight, help = AdminTexts.sampleText)
-        LionTextField("", {}, placeholder = AdminTexts.search, error = AdminTexts.hexWrong)
-        LionPickerField(AdminTexts.option, null, AdminTexts.search, {})
-    }
-    Block("LionSlideToConfirm") { SlideSample() }
-    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-        SectionTitle("LionCard · LionCell · StatCell")
-        CardSample()
-    }
-    Block("LionBarChart") {
-        var chosen by remember { mutableStateOf<Int?>(null) }
-        LionBarChart(listOf(8.0, 12.0, 0.0, 15.0, 11.0, 18.0), List(6) { "${it + 1}" }, chosen, { chosen = it }, AdminTexts.sample)
-    }
-    Block("LionLineChart") {
-        var chosen by remember { mutableStateOf<Int?>(null) }
-        LionLineChart(listOf(60.0, 62.5, 62.5, 67.5, 70.0, 72.5), "1", "6", chosen, { chosen = it }, AdminTexts.sample, { "$it" })
-    }
-    Block("LionProgressBar · LionSegments · LionRing · LionSpinner") {
-        LionProgressBar(0.6f)
-        LionSegments(listOf(1f, 1f, 0.5f, 0f))
-        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x16), verticalAlignment = Alignment.CenterVertically) {
-            LionRing(0.75f) { Text("75", style = LionType.number, color = LionTheme.colors.TextPrimary) }
-            LionSpinner()
-        }
-    }
-    Block("LionGradients") {
-        listOf(LionGradients.Aqua, LionGradients.Sprout, LionGradients.Ember).forEach {
-            Box(Modifier.fillMaxWidth().height(64.dp).clip(LionShapes.Cell).background(it.diagonal).padding(horizontal = LionSpace.x16), Alignment.CenterStart) {
-                Text(AdminTexts.sample, style = LionType.section, color = it.onTop)
-            }
-        }
-    }
-    Block("BodyMap") { BodyMap(Muscle.entries.withIndex().associate { (index, muscle) -> muscle to (index % 5) / 4f }) }
-    Block("LionEmpty") { LionEmpty(UiIcons.Barbell, AdminTexts.sample, AdminTexts.sampleText) }
-    Block("LionSheet · LionConfirmSheet · LionDropDownMenu") { SheetSample() }
 }

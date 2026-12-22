@@ -409,6 +409,53 @@ internal object KnobGroups {
         number("Temblor del ícono", "Icon shake", 0f..40f, 1f, KnobUnit.Plain, { shake }, { copy(shake = it) })
     }
 
+    val check = group("Casillas y opciones", "Checkboxes and options", Part({ it.check }, { t, v -> t.copy(check = v) })) {
+        dp("Tamaño", "Size", 16f..32f, read = { size }, write = { copy(size = it) })
+        dp("Esquinas de la casilla", "Checkbox corners", 0f..16f, read = { radius }, write = { copy(radius = it) })
+        dp("Trazo", "Stroke", 1f..4f, 0.5f, { stroke }, { copy(stroke = it) })
+        percent("De dónde salta la marca", "Where the mark pops from", read = { from }, write = { copy(from = it) })
+    }
+
+    val actions = group("Botones pegados y menú de acciones", "Joined buttons and action menu", Part({ it.actions }, { t, v -> t.copy(actions = v) })) {
+        percent("Alto de la línea que separa", "Divider height", read = { divider }, write = { copy(divider = it) })
+        percent("Cuánto se nota la línea", "Divider opacity", read = { dividerOpacity }, write = { copy(dividerOpacity = it) })
+        percent("Acento del que está pulsado", "Accent on the active one", read = { active }, write = { copy(active = it) })
+        percent("Al presionar", "While pressed", 0f..0.5f, read = { pressed }, write = { copy(pressed = it) })
+        dp("Ancho del menú de acciones", "Action menu width", 200f..360f, 4f, { menuWidth }, { copy(menuWidth = it) })
+        dp("Íconos del menú", "Menu icons", 28f..56f, read = { menuIcon }, write = { copy(menuIcon = it) })
+    }
+
+    val toast = group("Avisos", "Notices", Part({ it.notice }, { t, v -> t.copy(notice = v) })) {
+        millis("Cuánto dura uno flotante", "How long a floating one stays", 1000f..8000f, 250f, { toastMillis }, { copy(toastMillis = it) })
+        switch("Flotan arriba", "Floating ones at the top", read = { toastTop }, write = { copy(toastTop = it) })
+        dp("Separación del borde", "Distance from the edge", 0f..160f, 2f, { toastLift }, { copy(toastLift = it) })
+        dp("Ancho máximo", "Maximum width", 240f..600f, 10f, { toastWidth }, { copy(toastWidth = it) })
+        percent("Color de fondo", "Background colour", 0f..0.5f, read = { tint }, write = { copy(tint = it) })
+        dp("Ancho de los globos", "Bubble width", 160f..340f, 4f, { bubble }, { copy(bubble = it) })
+    }
+
+    val waiting = group("Insignias y esperas", "Badges and waiting", Part({ it.notice }, { t, v -> t.copy(notice = v) })) {
+        dp("Insignia con número", "Badge with a number", 14f..28f, read = { badge }, write = { copy(badge = it) })
+        dp("Insignia sin número", "Badge without a number", 6f..16f, read = { badgeDot }, write = { copy(badgeDot = it) })
+        millis("Brillo al cargar: vuelta", "Loading shimmer: round", 600f..3000f, 50f, { skeletonMillis }, { copy(skeletonMillis = it) })
+        percent("Brillo al cargar: fuerza", "Loading shimmer: strength", 0f..0.4f, read = { skeletonShine }, write = { copy(skeletonShine = it) })
+    }
+
+    val dates = group("Fechas y horas", "Dates and times", Part({ it.data }, { t, v -> t.copy(data = v) })) {
+        dp("Día del calendario", "Calendar day", 32f..52f, read = { day }, write = { copy(day = it) })
+        dp("Fila de la rueda", "Wheel row", 32f..60f, read = { wheelRow }, write = { copy(wheelRow = it) })
+        number("Filas a la vista", "Rows in view", 3f..7f, 2f, KnobUnit.Plain, { wheelRows.toFloat() }, { copy(wheelRows = it.roundToInt()) })
+    }
+
+    val lists = group("Dona, cronología y páginas", "Donut, timeline and pages", Part({ it.data }, { t, v -> t.copy(data = v) })) {
+        dp("Dona", "Donut", 80f..220f, 2f, { donut }, { copy(donut = it) })
+        dp("Grosor de la dona", "Donut thickness", 6f..40f, read = { donutStroke }, write = { copy(donutStroke = it) })
+        dp("Separación entre partes", "Gap between parts", 0f..10f, read = { donutGap }, write = { copy(donutGap = it) })
+        dp("Punto de la cronología", "Timeline dot", 6f..24f, read = { timelineDot }, write = { copy(timelineDot = it) })
+        dp("Línea de la cronología", "Timeline line", 1f..6f, 0.5f, { timelineLine }, { copy(timelineLine = it) })
+        dp("Punto de las páginas", "Page dot", 4f..16f, read = { pageDot }, write = { copy(pageDot = it) })
+    }
+
     val confetti = group("Confeti", "Confetti", Part({ it.confetti }, { t, v -> t.copy(confetti = v) })) {
         number("Papeles", "Pieces", 20f..300f, 10f, KnobUnit.Plain, { pieces.toFloat() }, { copy(pieces = it.roundToInt()) })
         dp("Tamaño", "Size", 4f..20f, read = { size }, write = { copy(size = it) })

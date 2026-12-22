@@ -34,6 +34,14 @@ class MenuPlacementTest {
         assertEquals(8, place(20, 150, height = 900, windowHeight = 400).y.coerceAtLeast(8))
     }
 
+    @Test fun `a button half out of the screen does not take the menu with it`() {
+        val height = 200
+        for (top in listOf(-90, 830)) {
+            val at = place(left = 20, top = top, width = 180, height = height, windowHeight = 800)
+            assertTrue("$top: ${at.y}", at.y >= 8 && at.y + height <= 792)
+        }
+    }
+
     @Test fun `covers the button from its corner`() {
         val at = place(340, 40, covering = true)
         assertEquals(388 - 230, at.x)

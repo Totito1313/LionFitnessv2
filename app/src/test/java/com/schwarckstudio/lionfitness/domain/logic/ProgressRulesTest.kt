@@ -13,7 +13,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
 import com.schwarckstudio.lionfitness.ui.screens.auth.authErrorText
 import com.schwarckstudio.lionfitness.ui.screens.body.bmi
 import com.schwarckstudio.lionfitness.ui.screens.body.parse
-import com.schwarckstudio.lionfitness.ui.screens.exercises.forSearch
+import com.schwarckstudio.lionfitness.util.forSearch
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.parseHeight
 import com.schwarckstudio.lionfitness.ui.screens.statistics.StatsMetric
 import com.schwarckstudio.lionfitness.ui.screens.statistics.StatsRange
