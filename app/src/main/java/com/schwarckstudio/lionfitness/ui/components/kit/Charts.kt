@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -139,16 +140,7 @@ fun LionLineChart(
                 drawText(measurer, format(min), Offset(0f, bottom + 4.dp.toPx()), label)
             }
             if (values.size > 1) {
-                val line = Path().apply {
-                    values.indices.forEach { i ->
-                        val p = point(i)
-                        if (i == 0) moveTo(p.x, p.y) else {
-                            val before = point(i - 1)
-                            val middle = (before.x + p.x) / 2
-                            cubicTo(middle, before.y, middle, p.y, p.x, p.y)
-                        }
-                    }
-                }
+                val line = smoothPath(values.indices.map(::point))
                 val fill = Path().apply { addPath(line); lineTo(point(values.lastIndex).x, bottom); lineTo(point(0).x, bottom); close() }
                 drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.22f), Color.Transparent), top, bottom))
                 drawPath(line, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
@@ -204,5 +196,62 @@ private fun Modifier.scrub(
                 select(index.takeIf { it != current })
             }
         }
+    }
+}
+
+/** Una curva suave que pasa por todos los puntos. */
+private fun smoothPath(points: List<Offset>): Path = Path().apply {
+    points.forEachIndexed { index, p ->
+        if (index == 0) moveTo(p.x, p.y) else {
+            val before = points[index - 1]
+            val middle = (before.x + p.x) / 2
+            cubicTo(middle, before.y, middle, p.y, p.x, p.y)
+        }
+    }
+}
+
+/** Las últimas cifras de un vistazo, sin eje ni dedo: la última, la de ahora, va con todo el color. [description] las cuenta. */
+@Composable
+fun LionMiniBars(values: List<Double>, description: String, modifier: Modifier = Modifier, color: Color = LionTheme.colors.Chart) {
+    val empty = LionTheme.colors.Track
+    Canvas(modifier.semantics { contentDescription = description }) {
+        if (values.isEmpty()) return@Canvas
+        val gap = 6.dp.toPx()
+        val bar = (size.width - gap * (values.size - 1)) / values.size
+        val max = values.max().takeIf { it > 0 } ?: 1.0
+        val radius = CornerRadius(minOf(5.dp.toPx(), bar / 2))
+        values.forEachIndexed { index, value ->
+            val height = if (value <= 0) 3.dp.toPx() else maxOf((size.height * (value / max)).toFloat(), 6.dp.toPx())
+            drawRoundRect(
+                if (value <= 0) empty else if (index == values.lastIndex) color else color.copy(alpha = 0.32f),
+                Offset((bar + gap) * index, size.height - height), Size(bar, height), radius
+            )
+        }
+    }
+}
+
+/** La línea de [LionLineChart] sin eje ni dedo: hacia dónde va una cifra. Con [days], separada según el tiempo que pasó. */
+@Composable
+fun LionSparkline(values: List<Double>, description: String, modifier: Modifier = Modifier, days: List<Long>? = null, color: Color = LionTheme.colors.Chart) {
+    val surface = LionTheme.colors.CardBackground
+    Canvas(modifier.semantics { contentDescription = description }) {
+        if (values.size < 2) return@Canvas
+        val side = 6.dp.toPx()
+        val min = values.min()
+        val range = (values.max() - min).takeIf { it > 0 }
+        val span = days?.let { it.last() - it.first() }?.takeIf { it > 0 }
+        val points = values.mapIndexed { index, value ->
+            val along = if (span != null) (days[index] - days.first()) / span.toFloat() else index / (values.size - 1f)
+            Offset(
+                (size.width - side) * along,
+                if (range == null) size.height / 2 else size.height - side - (size.height - side * 2) * ((value - min) / range).toFloat()
+            )
+        }
+        val line = smoothPath(points)
+        val fill = Path().apply { addPath(line); lineTo(points.last().x, size.height); lineTo(points.first().x, size.height); close() }
+        drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.22f), Color.Transparent)))
+        drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(surface, 6.dp.toPx(), points.last())
+        drawCircle(color, 4.dp.toPx(), points.last())
     }
 }

@@ -25,6 +25,7 @@ data class DesignTokens(
     val frost: FrostTokens = FrostTokens(),
     val edges: EdgeTokens = EdgeTokens(),
     val card: CardTokens = CardTokens(),
+    val blocks: BlockTokens = BlockTokens(),
     val button: ButtonTokens = ButtonTokens(),
     val field: FieldTokens = FieldTokens(),
     val sheet: SheetTokens = SheetTokens(),
@@ -201,6 +202,19 @@ data class CardTokens(
     val border: Float = 0f,
     val borderOpacity: Float = 0.08f,
     val shadow: CardShadow = CardShadow.None
+)
+
+/** Lo que llevan dentro los bloques de Inicio, Progreso y Cuerpo. */
+@Immutable
+@Serializable
+data class BlockTokens(
+    /** Lo mínimo que mide de alto uno de media fila. */
+    val tile: Float = 130f,
+    /** La gráfica pequeña de una cifra. */
+    val chart: Float = 38f,
+    /** El círculo de una acción rápida. */
+    val action: Float = 54f,
+    val bodyMap: Float = 176f
 )
 
 @Immutable

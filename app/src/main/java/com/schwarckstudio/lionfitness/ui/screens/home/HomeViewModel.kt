@@ -2,22 +2,35 @@ package com.schwarckstudio.lionfitness.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
+import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
+import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
+import com.schwarckstudio.lionfitness.domain.logic.FirstSteps
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
+import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
+import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
+import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
 import com.schwarckstudio.lionfitness.ui.screens.routines.toItem
+import com.schwarckstudio.lionfitness.ui.screens.statistics.LiftRecord
+import com.schwarckstudio.lionfitness.ui.screens.statistics.recordsOf
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
 import com.schwarckstudio.lionfitness.ui.screens.workouts.weekSummary
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekDayIndex
 import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,8 +38,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import java.time.LocalDate
-import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Lo que manda el plan en uso para hoy. */
 data class TodayPlan(
@@ -45,6 +57,8 @@ data class TodayPlan(
 
     /** Cuántos días faltan para el próximo entrenamiento, mirando también la semana que viene. */
     val daysToNext: Int? get() = (1..7).firstOrNull { days[(today + it) % 7] != null && (today + it > 6 || !completed[today + it]) }
+    /** Los días del plan que faltan por hacer, también los que se pasaron. */
+    val left: Int get() = days.indices.count { days[it] != null && !completed[it] }
     fun routineIn(daysAhead: Int): RoutineItem? = days[(today + daysAhead) % 7]
 }
 
@@ -57,16 +71,33 @@ data class HomeUiState(
     val week: WeekSummary? = null,
     val recent: List<WorkoutReport> = emptyList(),
     val setsByDay: Map<LocalDate, Int> = emptyMap(),
-    val streakWeeks: Int = 0
+    val streakWeeks: Int = 0,
+    val steps: FirstSteps = FirstSteps.of(0, 0, 0, 0),
+    /** Los kilos de las últimas semanas, de la más antigua a la actual, y los de la pasada a estas alturas. */
+    val volume: List<Double> = emptyList(),
+    val volumeBefore: Double = 0.0,
+    /** En cuáles de las últimas semanas se entrenó. */
+    val weeksTrained: List<Boolean> = emptyList(),
+    /** Los del último mes. */
+    val records: List<LiftRecord> = emptyList(),
+    val muscles: MuscleWeek? = null,
+    val weights: List<BodyMeasurementEntity> = emptyList()
 )
 
-private class Plans(val plan: PlanDays?, val routines: List<RoutineItem>)
+/** Lo trabajado en los últimos siete días: series por grupo, de más a menos, y músculo a músculo. */
+data class MuscleWeek(val groups: List<Pair<MuscleGroup, Int>>, val work: Map<Muscle, Float>)
+
+private const val VOLUME_WEEKS = 6
+private const val STREAK_WEEKS = 8
+
+private class Plans(val plan: PlanDays?, val routines: List<RoutineItem>, val weeklyPlans: Int)
 private class PlanDays(val name: String, val days: List<RoutineItem?>)
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     getReports: GetWorkoutReportsUseCase,
     repository: RoutinesRepository,
+    private val bodyDao: BodyDao,
     userRepository: UserRepository
 ) : ViewModel() {
 
@@ -90,13 +121,16 @@ class HomeViewModel @Inject constructor(
                 })
             },
             routines = routines.sortedWith(compareByDescending<RoutineWithExercises> { it.routine.isFavorite }
-                .thenByDescending { it.routine.lastPerformed ?: 0L }).mapNotNull { items[it.routine.id] }
+                .thenByDescending { it.routine.lastPerformed ?: 0L }).mapNotNull { items[it.routine.id] },
+            weeklyPlans = weekly.size
         )
     }
 
-    val uiState: StateFlow<HomeUiState> = combine(getReports(), plans, userName) { reports, plans, name ->
+    val uiState: StateFlow<HomeUiState> = combine(getReports(), plans, userName, bodyDao.getAll()) { reports, plans, name, body ->
         val today = LocalDate.now()
         val setsByDay = reports.groupBy { it.startTime.toLocalDate() }.mapValues { (_, day) -> day.sumOf { it.workingSets } }
+        val weights = body.filter { it.metric == BodyMetric.WEIGHT }
+        val day = { report: WorkoutReport -> report.startTime.toLocalDate() }
         HomeUiState(
             isLoading = false,
             userName = name?.trim()?.substringBefore(' ')?.takeIf { it.isNotBlank() },
@@ -108,7 +142,27 @@ class HomeViewModel @Inject constructor(
             week = weekSummary(reports, today),
             recent = reports.take(3),
             setsByDay = setsByDay,
-            streakWeeks = weekStreak(setsByDay.keys, today)
+            streakWeeks = weekStreak(setsByDay.keys, today),
+            steps = FirstSteps.of(plans.routines.size, reports.size, plans.weeklyPlans, weights.size),
+            volume = reports.sumByWeek(today, VOLUME_WEEKS, day) { it.volumeKg },
+            volumeBefore = reports.sumLastWeekSoFar(today, day) { it.volumeKg },
+            weeksTrained = reports.sumByWeek(today, STREAK_WEEKS, day) { 1.0 }.map { it > 0 },
+            records = recordsOf(reports.filter { day(it) > today.minusDays(30) }),
+            muscles = reports.filter { day(it) > today.minusDays(7) }.muscleWeek(),
+            weights = weights
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
+
+    fun saveWeight(value: Double) {
+        viewModelScope.launch { bodyDao.save(listOf(BodyMeasurementEntity(BodyMetric.WEIGHT, LocalDate.now().toEpochDay(), value))) }
+    }
+
+    fun deleteWeight(measurement: BodyMeasurementEntity) {
+        viewModelScope.launch { bodyDao.delete(measurement.metric, measurement.day) }
+    }
+}
+
+private fun List<WorkoutReport>.muscleWeek(): MuscleWeek? {
+    val groups = flatMap { it.muscles.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() }.toList().sortedByDescending { it.second }
+    return if (groups.isEmpty()) null else MuscleWeek(groups, map { it.muscleWork to 1 }.totalWork())
 }

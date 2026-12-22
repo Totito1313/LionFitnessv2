@@ -5,14 +5,22 @@ enum class BlockPage { Home, Progress, Body }
 
 /**
  * Todos los bloques, en el orden de fábrica de su pantalla. El nombre se guarda: no se cambia.
- * [canBeHalf]: cabe en media fila; [half]: así viene.
+ * [canBeHalf]: cabe en media fila; [half]: así viene; sin [placed], de fábrica espera en «Personalizar».
  */
-enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: Boolean = canBeHalf) {
+enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: Boolean = canBeHalf, val placed: Boolean = true) {
     HomeToday(BlockPage.Home),
-    HomeWeek(BlockPage.Home),
+    HomeStart(BlockPage.Home),
+    HomeActions(BlockPage.Home),
+    HomeVolume(BlockPage.Home, canBeHalf = true),
+    HomeWeight(BlockPage.Home, canBeHalf = true),
+    HomeStreak(BlockPage.Home, canBeHalf = true),
+    HomeRecords(BlockPage.Home, canBeHalf = true),
     HomeRoutines(BlockPage.Home),
+    HomeMuscles(BlockPage.Home),
     HomeRecent(BlockPage.Home),
     HomeActivity(BlockPage.Home),
+    // El encabezado de Inicio ya cuenta la semana
+    HomeWeek(BlockPage.Home, placed = false),
     ProgressSummary(BlockPage.Progress),
     ProgressMuscles(BlockPage.Progress),
     ProgressRecords(BlockPage.Progress),
@@ -31,7 +39,7 @@ object BlockLayout {
     private const val HALF = ":half"
     private const val WHOLE = ":whole"
 
-    fun default(page: BlockPage): List<PlacedBlock> = Block.entries.filter { it.page == page }.map { PlacedBlock(it) }
+    fun default(page: BlockPage): List<PlacedBlock> = Block.entries.filter { it.page == page && it.placed }.map { PlacedBlock(it) }
 
     /** Lo guardado, sin lo que ya no exista ni lo repetido. Sin nada guardado, lo de fábrica; vacío, es que se quitó todo. */
     fun read(page: BlockPage, saved: String?): List<PlacedBlock> {

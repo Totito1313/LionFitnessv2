@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.components.blocks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.PlacedBlock
@@ -23,6 +24,11 @@ class BlocksViewModel @Inject constructor(private val settings: SettingsReposito
 
     /** Null hasta leer lo guardado. */
     fun placed(page: BlockPage): StateFlow<List<PlacedBlock>?> = placed.getValue(page)
+
+    fun remove(block: Block) {
+        val now = placed(block.page).value ?: return
+        set(block.page, BlockLayout.remove(now, block))
+    }
 
     fun set(page: BlockPage, blocks: List<PlacedBlock>) {
         edited.getValue(page).set(blocks)

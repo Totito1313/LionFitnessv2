@@ -294,6 +294,13 @@ internal object KnobGroups {
         dp("Esquinas de la miniatura", "Thumbnail corners", 0f..32f, read = { tileRadius }, write = { copy(tileRadius = it) })
     }
 
+    val blocks = group("Bloques", "Blocks", Part({ it.blocks }, { t, v -> t.copy(blocks = v) })) {
+        dp("Alto mínimo en media fila", "Minimum height in half a row", 96f..200f, 2f, { tile }, { copy(tile = it) })
+        dp("Gráfica pequeña", "Small chart", 24f..80f, read = { chart }, write = { copy(chart = it) })
+        dp("Acción rápida", "Quick action", 44f..72f, read = { action }, write = { copy(action = it) })
+        dp("Mapa de músculos", "Muscle map", 120f..260f, 4f, { bodyMap }, { copy(bodyMap = it) })
+    }
+
     val button = group("Botones, chips y pestañas", "Buttons, chips and tabs", Part({ it.button }, { t, v -> t.copy(button = v) })) {
         dp("Botón grande", "Large button", 36f..64f, read = { large }, write = { copy(large = it) })
         dp("Botón mediano", "Medium button", 32f..56f, read = { medium }, write = { copy(medium = it) })

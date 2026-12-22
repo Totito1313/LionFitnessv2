@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -79,7 +80,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
         }
         return
     }
-    val header = rememberFigureHeaderState(extraHeight = 60.dp)
+    val header = rememberFigureHeaderState(extraHeight = WeekStripHeight)
     ConfigureTopBar(stringResource(R.string.nav_workouts_short), header = TopBarHeader(header, weekFigure(week)))
     val cascade = rememberStagger()
     LazyColumn(
@@ -101,16 +102,22 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
     }
 }
 
-/** Los entrenos de la semana, y sus siete días, que al encogerse el encabezado quedan en siete puntos. */
+/** Lo que ocupan los siete días en el encabezado. */
+val WeekStripHeight = 60.dp
+
+/** Los entrenos de la semana, y sus siete días, que al encogerse el encabezado quedan en siete puntos. [planned]: los que el plan reserva. */
 @Composable
-private fun weekFigure(week: WeekSummary) = HeaderFigure(
-    key = "week",
-    label = stringResource(R.string.workouts_this_week),
-    value = week.workouts.toString(),
-    unit = pluralStringResource(R.plurals.workouts_unit, week.workouts),
-    detail = "${week.volumeKg.localText(0)} kg  ·  ${durationText(week.seconds)}".takeIf { week.workouts > 0 },
-    extra = HeaderExtra(height = 60.dp, collapsedWidth = 168.dp, scales = true) { collapsed ->
-        WeekStrip(week.days, week.today, lettersAlpha = { 1f - collapsed() * 2 })
+fun weekFigure(
+    week: WeekSummary,
+    key: String = "week",
+    unit: String = pluralStringResource(R.plurals.workouts_unit, week.workouts),
+    detail: String? = "${week.volumeKg.localText(0)} kg  ·  ${durationText(week.seconds)}".takeIf { week.workouts > 0 },
+    detailColor: Color = Color.Unspecified,
+    planned: List<Boolean>? = null
+) = HeaderFigure(
+    key, stringResource(R.string.workouts_this_week), week.workouts.toString(), unit, detail, detailColor,
+    HeaderExtra(WeekStripHeight, collapsedWidth = 168.dp, scales = true) { collapsed ->
+        WeekStrip(week.days, week.today, planned = planned, lettersAlpha = { 1f - collapsed() * 2 })
     }
 )
 

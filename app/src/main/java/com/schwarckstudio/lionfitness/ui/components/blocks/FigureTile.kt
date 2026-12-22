@@ -1,0 +1,63 @@
+package com.schwarckstudio.lionfitness.ui.components.blocks
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+
+/**
+ * Un bloque de una sola cifra, el que cabe en media fila: qué es, cuánto va ([value] null, aún nada) y [note]. Con
+ * [visual], una gráfica pequeña debajo. Dos vecinos que lleven lo mismo miden igual.
+ */
+@Composable
+fun FigureTile(
+    label: String,
+    icon: ImageVector,
+    value: String?,
+    unit: String?,
+    note: String,
+    modifier: Modifier = Modifier,
+    iconColor: Color = LionTheme.colors.TextSecondary,
+    noteColor: Color = LionTheme.colors.TextSecondary,
+    noteLines: Int = 2,
+    onClick: (() -> Unit)? = null,
+    visual: (@Composable () -> Unit)? = null
+) {
+    LionCard(modifier.fillMaxWidth().heightIn(min = LionTheme.tokens.blocks.tile.dp), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, null, tint = iconColor, modifier = Modifier.size(15.dp))
+            Text(
+                label, Modifier.weight(1f), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            if (onClick != null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(14.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            figureWithUnit(value ?: "—", unit.takeIf { value != null }), style = LionType.tile, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = if (value != null) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
+        )
+        Text(note, style = LionType.secondary, color = noteColor, maxLines = noteLines, overflow = TextOverflow.Ellipsis)
+        if (visual != null) {
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().heightIn(min = LionTheme.tokens.blocks.chart.dp), contentAlignment = Alignment.CenterStart) { visual() }
+        }
+    }
+}

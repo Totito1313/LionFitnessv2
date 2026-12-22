@@ -37,7 +37,7 @@ internal enum class AdminPage(
     Cards(
         AdminSection.Look, { UiIcons.Layers }, "Tarjetas y celdas", "Cards and cells",
         "Esquinas, borde, sombra, aire y opacidad", "Corners, border, shadow, spacing and opacity",
-        listOf(KnobGroups.card, KnobGroups.cell)
+        listOf(KnobGroups.card, KnobGroups.cell, KnobGroups.blocks)
     ),
     Controls(
         AdminSection.Look, { UiIcons.Target }, "Botones y campos", "Buttons and fields",

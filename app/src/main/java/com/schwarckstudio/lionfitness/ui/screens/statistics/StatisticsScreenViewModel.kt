@@ -103,7 +103,11 @@ fun statsOf(reports: List<WorkoutReport>, range: StatsRange, today: LocalDate): 
         previous = StatsMetric.entries.associateWith { it.of(previous) }.takeIf { previous.isNotEmpty() },
         muscles = inRange.flatMap { it.muscles.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() }.toList().sortedByDescending { it.second },
         muscleWork = inRange.map { it.muscleWork to 1 }.totalWork(),
-        records = inRange.flatMap { report -> report.records.mapNotNull { exercise -> exercise.record?.let { LiftRecord(exercise, it.mark, report.startTime) } } }
-            .groupBy { it.exercise.exerciseId }.map { (_, list) -> list.minWith(compareBy(bestFirst) { it.mark }) }.sortedByDescending { it.date }
+        records = recordsOf(inRange)
     )
 }
+
+/** La mejor marca de cada ejercicio que fue récord en [reports], la más reciente primero. */
+fun recordsOf(reports: List<WorkoutReport>): List<LiftRecord> =
+    reports.flatMap { report -> report.records.mapNotNull { exercise -> exercise.record?.let { LiftRecord(exercise, it.mark, report.startTime) } } }
+        .groupBy { it.exercise.exerciseId }.map { (_, list) -> list.minWith(compareBy(bestFirst) { it.mark }) }.sortedByDescending { it.date }

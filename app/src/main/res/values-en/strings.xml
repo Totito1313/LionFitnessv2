@@ -851,4 +851,55 @@
 
     <!-- Paso lateral entre las caras de una sección -->
     <string name="swipe_again">Swipe again for %1$s</string>
+
+    <!-- Inicio (LF-210) -->
+    <string name="block_start">First steps</string>
+    <string name="block_actions">Quick actions</string>
+    <string name="block_streak">Streak</string>
+    <string name="block_muscles">Muscles worked</string>
+    <plurals name="home_of_goal">
+        <item quantity="one">of %d workout</item>
+        <item quantity="other">of %d workouts</item>
+    </plurals>
+    <plurals name="home_week_left">
+        <item quantity="one">%d to go to finish the plan</item>
+        <item quantity="other">%d to go to finish the plan</item>
+    </plurals>
+    <string name="home_week_complete">Week complete</string>
+    <string name="home_week_empty">Start the week with a workout</string>
+    <string name="home_steps_done">%1$d of %2$d done</string>
+    <string name="home_steps_hide">Remove the first steps</string>
+    <string name="home_step_routine">Create a routine</string>
+    <string name="home_step_routine_note">Your exercises, with their sets and rests</string>
+    <string name="home_step_workout">Do your first workout</string>
+    <string name="home_step_workout_note">With a routine or as you go</string>
+    <string name="home_step_week">Plan your week</string>
+    <string name="home_step_week_note">And you will see here what is on each day</string>
+    <string name="home_step_weight">Log your weight</string>
+    <string name="home_step_weight_note">To see how it changes over time</string>
+    <string name="home_step_done">Done</string>
+    <string name="home_steps_promise">After your first workout, your volume, streak, records and the muscles you work show up here.</string>
+    <string name="home_action_train">Free workout</string>
+    <string name="home_action_routine">New routine</string>
+    <string name="home_action_weight">Log weight</string>
+    <string name="home_action_exercises">Exercises</string>
+    <string name="home_volume_change">%1$s %% vs last week</string>
+    <string name="home_volume_same">Same as last week</string>
+    <string name="home_volume_chart">Volume over the last %1$d weeks. This one: %2$s kg</string>
+    <plurals name="home_streak_unit">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <string name="home_streak_kept">This week already counts</string>
+    <string name="home_streak_pending">This week is missing</string>
+    <string name="home_streak_chart">You trained in %1$d of the last %2$d weeks</string>
+    <string name="home_records_unit">in 30 days</string>
+    <string name="home_records_none">Beat your best</string>
+    <plurals name="home_weight_change">
+        <item quantity="one">%1$s kg in %2$d day</item>
+        <item quantity="other">%1$s kg in %2$d days</item>
+    </plurals>
+    <string name="home_weight_same">No change</string>
+    <string name="home_weight_none">Not logged yet</string>
+    <string name="home_last_days">Last 7 days</string>
 </resources>

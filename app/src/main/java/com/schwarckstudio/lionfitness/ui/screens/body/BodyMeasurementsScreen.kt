@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.body
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +31,7 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
+import com.schwarckstudio.lionfitness.ui.components.blocks.FigureTile
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -97,7 +96,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             Block.BodyFat -> MetricTile(BodyMetric.FAT, state) { opened = it }
             Block.BodyMuscle -> MetricTile(BodyMetric.MUSCLE, state) { opened = it }
             Block.BodyWater -> MetricTile(BodyMetric.WATER, state) { opened = it }
-            Block.BodyBmi -> Tile(
+            Block.BodyBmi -> FigureTile(
                 stringResource(R.string.body_bmi_label), block.icon, state.bmi?.localText(1), null,
                 stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note)
             )
@@ -161,27 +160,12 @@ private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>
 private fun MetricTile(metric: BodyMetric, state: BodyUiState, onOpen: (BodyMetric) -> Unit) {
     val entries = state.series[metric].orEmpty()
     val locale = appLocale
-    Tile(
+    FigureTile(
         metric.label(), if (metric == BodyMetric.WATER) UiIcons.Drop else if (metric == BodyMetric.FAT) UiIcons.Flame else UiIcons.Barbell,
         entries.lastOrNull()?.value?.localText(1), metric.unit,
-        entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add)
-    ) { onOpen(metric) }
-}
-
-@Composable
-private fun Tile(label: String, icon: ImageVector, value: String?, unit: String?, note: String, onClick: (() -> Unit)? = null) {
-    LionCard(Modifier.fillMaxWidth().heightIn(min = 130.dp), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(icon, null, tint = LionTheme.colors.TextSecondary, modifier = Modifier.size(15.dp))
-            Text(label, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            figureWithUnit(value ?: "—", unit.takeIf { value != null }), style = LionType.tile,
-            color = if (value != null) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
-        )
-        Text(note, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2)
-    }
+        entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add),
+        onClick = { onOpen(metric) }
+    )
 }
 
 @Composable
