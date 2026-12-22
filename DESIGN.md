@@ -69,7 +69,10 @@ ejercicio, las rutinas, los informes y Progreso. Los músculos que acompañan cu
 
 ## Entrenar
 
-- Una serie activa grande (kg y reps con − y +), las demás en una línea. Confirmar sin cambios cuesta un toque.
+- Una serie activa grande (dos cifras con − y +), las demás en una línea. Confirmar sin cambios cuesta un toque.
+- Las dos cifras salen de `Measure`: kg y reps, reps y lastre, tiempo y lastre, o km y minutos. El texto de una serie lo
+  escribe siempre `setText` («62,5 kg × 9», «1:30», «5,2 km · 28:10»).
+- Las series de tiempo llevan un cronómetro junto a «Completar serie», que también lo para.
 - El descanso es una isla oscura abajo (`RestDock`): no tapa la serie siguiente y se puede sumar, restar o saltar.
 - Las superseries se marcan con una línea morada a la izquierda y el descanso llega al cerrar la ronda.
 - Lo raro (tipo de serie, esfuerzo, nota, cambiar, dejar para el final) va en menús, no a la vista.

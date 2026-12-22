@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.serialization.Serializable
+import kotlinx.coroutines.flow.first
+import androidx.datastore.preferences.core.longPreferencesKey
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -42,6 +45,8 @@ interface SettingsRepository {
     /** Lo que hay en el gimnasio de cada quien, para la calculadora de discos. */
     val barWeight: Flow<Double>
     val availablePlates: Flow<Set<Double>>
+    /** Cuándo se guardó la última copia de seguridad. */
+    val lastBackup: Flow<Long?>
 
     suspend fun setLanguage(language: String)
     suspend fun setUnitSystem(unitSystem: String)
@@ -59,7 +64,22 @@ interface SettingsRepository {
     suspend fun setEffortAsRir(enabled: Boolean)
     suspend fun setBarWeight(weight: Double)
     suspend fun setAvailablePlates(plates: Set<Double>)
+    suspend fun setLastBackup(date: Long)
+
+    /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
+    suspend fun snapshot(): SettingsSnapshot
+    suspend fun restore(snapshot: SettingsSnapshot)
 }
+
+/** Los ajustes por su nombre, separados por tipo para que vuelvan tal como estaban. */
+@Serializable
+data class SettingsSnapshot(
+    val booleans: Map<String, Boolean> = emptyMap(),
+    val ints: Map<String, Int> = emptyMap(),
+    val doubles: Map<String, Double> = emptyMap(),
+    val strings: Map<String, String> = emptyMap(),
+    val sets: Map<String, Set<String>> = emptyMap()
+)
 
 @Singleton
 class SettingsRepositoryImpl @Inject constructor(
@@ -85,6 +105,10 @@ class SettingsRepositoryImpl @Inject constructor(
         val EFFORT_AS_RIR = booleanPreferencesKey("effort_as_rir")
         val BAR_WEIGHT = doublePreferencesKey("bar_weight")
         val PLATES = stringSetPreferencesKey("plates")
+        val LAST_BACKUP = longPreferencesKey("last_backup")
+
+        /** Dicen cómo está este teléfono, no qué prefiere la persona. */
+        val OF_THIS_PHONE = setOf(FIRST_RUN, GUEST, LAST_BACKUP)
     }
 
     override val isFirstRun: Flow<Boolean> = dataStore.data.map { preferences ->
@@ -203,4 +227,33 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setAvailablePlates(plates: Set<Double>) {
         dataStore.edit { it[Keys.PLATES] = plates.map(Double::toString).toSet() }
     }
+
+    override val lastBackup: Flow<Long?> = dataStore.data.map { it[Keys.LAST_BACKUP] }
+
+    override suspend fun setLastBackup(date: Long) {
+        dataStore.edit { it[Keys.LAST_BACKUP] = date }
+    }
+
+    override suspend fun snapshot(): SettingsSnapshot {
+        val values = dataStore.data.first().asMap().filterKeys { it !in Keys.OF_THIS_PHONE }.mapKeys { it.key.name }
+        return SettingsSnapshot(
+            booleans = values.only(), ints = values.only(), doubles = values.only(), strings = values.only(),
+            sets = values.only<Set<*>>().mapValues { (_, set) -> set.map(Any?::toString).toSet() }
+        )
+    }
+
+    override suspend fun restore(snapshot: SettingsSnapshot) {
+        dataStore.edit { settings ->
+            // Lo que no esté en la copia vuelve a como viene la app
+            settings.asMap().keys.filter { it !in Keys.OF_THIS_PHONE }.forEach { settings.remove(it) }
+            snapshot.booleans.forEach { (name, value) -> settings[booleanPreferencesKey(name)] = value }
+            snapshot.ints.forEach { (name, value) -> settings[intPreferencesKey(name)] = value }
+            snapshot.doubles.forEach { (name, value) -> settings[doublePreferencesKey(name)] = value }
+            snapshot.strings.forEach { (name, value) -> settings[stringPreferencesKey(name)] = value }
+            snapshot.sets.forEach { (name, value) -> settings[stringSetPreferencesKey(name)] = value }
+        }
+    }
+
+    private inline fun <reified T> Map<String, Any>.only(): Map<String, T> =
+        entries.mapNotNull { (name, value) -> (value as? T)?.let { name to it } }.toMap()
 }

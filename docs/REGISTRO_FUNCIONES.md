@@ -13,15 +13,13 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Series sin kilos: tiempo, distancia y peso corporal | LF-108 | El catálogo ya trae planchas y cinta, y hoy piden kg |
-| 2 | Copia de seguridad en un archivo | LF-501, LF-502 | Sin servidor, perder el teléfono es perder el historial |
-| 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 4 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
-| 5 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
-| 6 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 7 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Depende de restaurar el proyecto de Supabase |
-| 8 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 9 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
+| 2 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
+| 3 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
+| 4 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 5 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Depende de restaurar el proyecto de Supabase |
+| 6 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
+| 7 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
 
@@ -88,8 +86,9 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-500 | Actualizar la app no borra nada | ✅ | Repaso | Se quitó el borrado de emergencia; hay prueba y esquemas |
-| LF-501 | Guardar y recuperar una copia completa | ⬜ | Docs, V1 | |
-| LF-502 | Exportar el historial en CSV | ⬜ | Docs | |
+| LF-501 | Guardar y recuperar una copia completa | 🟡 | Docs, V1 | Un ZIP con todo; recuperar se puede deshacer. Falta probarlo con Drive en un teléfono |
+| LF-502 | Exportar el historial en CSV | ✅ | Docs | Una fila por serie, con el separador de cada región |
+| LF-505 | Recuperar una copia al estrenar la app, sin pasar por Ajustes | ⬜ | Repaso | Es cuando más falta hace |
 | LF-503 | Traer el historial de Strong o Hevy | ⬜ | Docs | Necesita emparejar nombres de ejercicios |
 | LF-504 | Health Connect | ⬜ | Docs | |
 

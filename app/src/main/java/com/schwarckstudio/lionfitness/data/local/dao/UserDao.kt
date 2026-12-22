@@ -15,6 +15,10 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE id = :userId")
     suspend fun getUserSync(userId: String): UserEntity?
 
+    /** Alguien que ya contó sus datos, sea con cuenta o sin ella. */
+    @Query("SELECT * FROM users WHERE isOnboarded = 1 LIMIT 1")
+    suspend fun getOnboardedUser(): UserEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUser(user: UserEntity)
 }

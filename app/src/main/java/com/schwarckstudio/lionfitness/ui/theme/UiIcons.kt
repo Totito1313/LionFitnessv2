@@ -53,6 +53,7 @@ object UiIcons {
     val Edit by lazy { stroke("Edit", "M14.6 5.6l3.8 3.8L8.6 19.2l-4.4.6.6-4.4zM12.4 7.8l3.8 3.8") }
     val Copy by lazy { stroke("Copy", "M9.5 8.5H18a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 18 20H9.5A1.5 1.5 0 0 1 8 18.5V10a1.5 1.5 0 0 1 1.5-1.5zM16 8.5v-3A1.5 1.5 0 0 0 14.5 4H6a1.5 1.5 0 0 0-1.5 1.5V14A1.5 1.5 0 0 0 6 15.5h2") }
     val Share by lazy { stroke("Share", "M12 15V4M8 7.6L12 3.6l4 4M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12") }
+    val Save by lazy { stroke("Save", "M12 4v10.2M8 10.4l4 3.9 4-3.9M4.8 15.6V18a2 2 0 0 0 2 2h10.4a2 2 0 0 0 2-2v-2.4") }
     val Trash by lazy { stroke("Trash", "M4.5 7h15M9.5 7V4.6h5V7M6.5 7l.8 11.6A1.5 1.5 0 0 0 8.8 20h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10.2 10.8v5.4M13.8 10.8v5.4") }
     val Note by lazy { stroke("Note", "M6.5 4h11A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4zM8.5 9h7M8.5 13h4.5") }
     val Info by lazy { stroke("Info", "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11.2v5M12 7.9v.1") }

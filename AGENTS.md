@@ -62,7 +62,8 @@ Cada versión final, y cada tanda de cambios que haya que probar, termina con un
 
 - **Con firma release** (`assemblePrueba`): es lo mismo que se publicaría, no una compilación de depuración.
 - **Sin pasar por el acceso:** `BuildConfig.SKIP_LOGIN` entra sin cuenta. Solo existe en el tipo `prueba`.
-- **Subido a GitHub** (*Releases*, como versión previa) o a Drive, y con el enlace en el mensaje final.
+- **Subido a GitHub** (*Releases*, como versión previa) o a Drive, y con el enlace en el mensaje final. Si la sesión no
+  tiene permiso para crear *releases*, se manda el archivo por el chat.
 
 Se instala aparte, como «LionFitness Prueba», con sus propios datos. La llave va en `LION_KEYSTORE` y
 `LION_KEYSTORE_PASSWORD`, **nunca en el repo**. Tiene que ser siempre la misma: con otra, Android obliga a

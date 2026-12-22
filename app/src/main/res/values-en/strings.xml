@@ -744,4 +744,38 @@
     <string name="plan_time_of">Time for set %d</string>
     <string name="plan_distance_of">Distance for set %d</string>
     <string name="create_exercise_measure">Measured in</string>
+    <plurals name="backup_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="backup_routines">
+        <item quantity="one">%d routine</item>
+        <item quantity="other">%d routines</item>
+    </plurals>
+    <string name="backup_title">Backup</string>
+    <string name="backup_save">Save a backup</string>
+    <string name="backup_save_note">Everything in one file: on your phone, in Drive or wherever you like</string>
+    <string name="backup_last">Last backup: %s</string>
+    <string name="backup_restore">Restore a backup</string>
+    <string name="backup_restore_note">Pick the file you saved</string>
+    <string name="backup_undo">Undo the last restore</string>
+    <string name="backup_undo_note">Go back to what you had on %s</string>
+    <string name="backup_export">Export your history</string>
+    <string name="backup_export_note">A CSV to open in a spreadsheet</string>
+    <string name="backup_working">Just a moment…</string>
+    <string name="backup_restore_title">Use this backup?</string>
+    <string name="backup_undo_title">Go back to what you had?</string>
+    <string name="backup_restore_message">It’s from %1$s and has %2$s. It replaces what’s on your phone now: %3$s. You can undo it.</string>
+    <string name="backup_contents">%1$s and %2$s</string>
+    <string name="backup_restore_confirm">Use the backup</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_exported">History exported</string>
+    <string name="backup_restored">Backup restored</string>
+    <string name="backup_save_failed">The backup couldn’t be saved. Nothing was lost: try another place.</string>
+    <string name="backup_export_failed">Your history couldn’t be exported. Try another place.</string>
+    <string name="backup_restore_failed">The backup couldn’t be restored. Your data is as it was.</string>
+    <string name="backup_unreadable">That file isn’t a LionFitness backup, or it’s damaged</string>
+    <string name="backup_too_new">That backup comes from a newer version of LionFitness. Update the app and try again.</string>
+    <string name="backup_workout_in_progress">Finish or discard your current workout first</string>
+    <string name="backup_no_file_app">There’s no app to pick files with</string>
 </resources>

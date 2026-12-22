@@ -120,6 +120,8 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             LionSwitchRow(stringResource(R.string.settings_haptics), state.haptics, viewModel::setHaptics, icon = UiIcons.Sparkle)
         }
 
+        BackupSection()
+
         LionRowGroup(stringResource(R.string.settings_data)) {
             DownloadRow(state.download, viewModel::downloadImages)
             Hairline()
