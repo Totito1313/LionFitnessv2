@@ -28,12 +28,15 @@ interface RoutinesRepository {
 
     fun getAllRoutineExerciseCrossRefs(): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef>>
 
-    suspend fun insertRoutine(routine: RoutineEntity)
     suspend fun insertWeeklyRoutine(weeklyRoutine: WeeklyRoutineEntity)
     suspend fun insertProgram(program: ProgramEntity)
 
-    suspend fun insertRoutineExerciseCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef)
-    suspend fun insertRoutineSet(routineSet: com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity)
+    /** La rutina con sus ejercicios y series, de una vez. */
+    suspend fun saveRoutine(
+        routine: RoutineEntity,
+        exercises: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef>,
+        sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>
+    )
     suspend fun insertWeeklyRoutineRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef)
     suspend fun insertProgramWeeklyRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef)
     
@@ -46,8 +49,6 @@ interface RoutinesRepository {
     suspend fun deleteProgram(id: String)
     
     // Edit support
-    suspend fun updateRoutine(routine: RoutineEntity)
-    suspend fun deleteRoutineExerciseCrossRefs(routineId: String)
     suspend fun clearWeeklyRoutineCrossRefs(weeklyRoutineId: String)
     suspend fun deleteProgramWeeklyRoutineCrossRefs(programId: String)
     
@@ -67,7 +68,6 @@ interface RoutinesRepository {
 
     // Active Training Support
     fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>
-    suspend fun deleteRoutineSets(routineId: String)
 
     // Progress Tracking
     suspend fun findActiveExecutionForRoutine(routineId: String): com.schwarckstudio.lionfitness.data.local.dao.ActiveExecutionInfo?

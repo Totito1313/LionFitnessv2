@@ -74,7 +74,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseBlo
 import com.schwarckstudio.lionfitness.ui.screens.training.components.HistorySheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestDock
-import com.schwarckstudio.lionfitness.ui.screens.training.components.supersetItem
+import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
 import com.schwarckstudio.lionfitness.ui.screens.training.components.planText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -262,9 +262,9 @@ private fun TrainingContent(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    val supersets = exercises.map { it.supersetId }
                     itemsIndexed(exercises, key = { _, it -> it.exerciseId }) { position, exercise ->
                         val id = exercise.exerciseId
-                        val above = exercises.getOrNull(position - 1)
                         val below = exercises.getOrNull(position + 1)
                         val inSuperset = exercise.supersetId != null
                         ExerciseBlock(
@@ -316,12 +316,7 @@ private fun TrainingContent(
                                     else sheet = TrainingSheet.Remove(exercise)
                                 }
                             ),
-                            modifier = Modifier.animateItem().supersetItem(
-                                isInSuperset = inSuperset,
-                                isFirst = above?.supersetId != exercise.supersetId,
-                                isLast = below?.supersetId != exercise.supersetId,
-                                spacing = 10.dp
-                            )
+                            modifier = Modifier.animateItem().supersetItem(supersets, position, spacing = 10.dp)
                         )
                     }
                     if (state.pendingSets == 0) {

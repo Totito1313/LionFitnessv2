@@ -34,6 +34,8 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.HeroKind
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.QuietMessage
+import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailSpacing
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.RoutineDetailExerciseCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -111,8 +113,13 @@ fun RoutineDetailScreen(
             onSelect = { tab = it }
         )
         if (tab == 0) {
-            state.exercises.forEach { item ->
-                RoutineDetailExerciseCard(item, onClick = { navigator.navigate(Screen.ExerciseDetail(item.exercise.id)) })
+            val supersets = state.exercises.map { it.supersetId }
+            state.exercises.forEachIndexed { index, item ->
+                RoutineDetailExerciseCard(
+                    item,
+                    onClick = { navigator.navigate(Screen.ExerciseDetail(item.exercise.id)) },
+                    modifier = Modifier.supersetItem(supersets, index, spacing = DetailSpacing)
+                )
             }
             if (state.exercises.isEmpty()) QuietMessage(stringResource(R.string.routine_no_exercises))
             MuscleFocusCard(state.muscleFocus)

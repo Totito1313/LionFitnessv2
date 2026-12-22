@@ -12,7 +12,8 @@ data class RoutineExercise(
     val muscleGroup: String,
     val sets: List<PlannedSet> = List(3) { PlannedSet(number = it + 1) },
     val gifUrl: String? = null,
-    val localMediaPath: String? = null
+    val localMediaPath: String? = null,
+    val supersetId: String? = null
 ) {
     fun toPlanned() = PlannedExercise(name, muscleGroup, gifUrl, localMediaPath, sets)
 }

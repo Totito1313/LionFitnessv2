@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIdenti
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStat
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
+import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
@@ -110,7 +111,9 @@ fun CreateRoutineScreen(
                         DetailStat(stringResource(R.string.routine_exercises_label), "${state.exercises.size}", icon = UiIcons.Barbell)
                     )
                 }
-                items(state.exercises, key = { it.id }) { exercise ->
+                val supersets = state.exercises.map { it.supersetId }
+                itemsIndexed(state.exercises, key = { _, it -> it.id }) { index, exercise ->
+                    val canLink = index < state.exercises.lastIndex && (exercise.supersetId == null || supersets[index + 1] != exercise.supersetId)
                     ReorderableItem(reorder, key = exercise.id) { isDragging ->
                         val lift by animateFloatAsState(if (isDragging) 1.02f else 1f, label = "drag")
                         RoutineExerciseCard(
@@ -119,13 +122,15 @@ fun CreateRoutineScreen(
                                 onSetChange = { index, set -> viewModel.updateSet(exercise.id, index, set) },
                                 onAddSet = { viewModel.addSet(exercise.id) },
                                 onDeleteSet = { index -> viewModel.removeSet(exercise.id, index) },
-                                onRemoveExercise = { viewModel.removeExercise(exercise.id) }
+                                onRemoveExercise = { viewModel.removeExercise(exercise.id) },
+                                onLink = { viewModel.linkWithNext(exercise.id) }.takeIf { canLink },
+                                onUnlink = { viewModel.unlink(exercise.id) }.takeIf { exercise.supersetId != null }
                             ),
-                            dragHandle = Modifier.draggableHandle(onDragStarted = { haptics.tap() }),
+                            dragHandle = Modifier.draggableHandle(onDragStarted = { haptics.tap() }, onDragStopped = viewModel::tidySupersets),
                             modifier = Modifier.graphicsLayer {
                                 scaleX = lift
                                 scaleY = lift
-                            }
+                            }.supersetItem(supersets, index, spacing = 12.dp)
                         )
                     }
                 }

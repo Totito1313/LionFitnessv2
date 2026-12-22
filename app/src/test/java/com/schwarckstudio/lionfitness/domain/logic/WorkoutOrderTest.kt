@@ -72,6 +72,14 @@ class WorkoutOrderTest {
     }
 
     @Test
+    fun aSupersetSplitInTwoBecomesTwo() {
+        assertEquals(listOf("s", "s", null, "s-3", "s-3"), Supersets.tidy(listOf("s", "s", null, "s", "s")))
+        assertEquals("one left alone is no superset", listOf("s", "s", null, null), Supersets.tidy(listOf("s", "s", null, "s")))
+        assertEquals("there is nobody below", listOf(null, null), Supersets.link(listOf(null, null), 1) { "s" })
+        assertEquals("two supersets joined are one", listOf("a", "a", "a", "a"), Supersets.link(listOf("a", "a", "b", "b"), 1) { "s" })
+    }
+
+    @Test
     fun timeAwayCountsUnlessItWasForgotten() {
         val draft = WorkoutDraft("id", null, "", 0, emptyList(), durationSeconds = 600, isPaused = false, restEndsAt = 100_000, restTotal = 90, savedAt = 40_000)
         assertEquals(620, draft.resumedAt(60_000).durationSeconds)

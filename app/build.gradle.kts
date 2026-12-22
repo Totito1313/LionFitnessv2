@@ -50,6 +50,11 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Las clases de prueba se reparten: cada proceso de Robolectric ocupa cerca de un giga
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
+            it.maxHeapSize = "1536m"
+        }
     }
     packaging {
         resources {

@@ -23,13 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
@@ -76,26 +69,6 @@ class ExerciseActions(
     val onUnlink: (() -> Unit)?,
     val onRemove: () -> Unit
 )
-
-/**
- * Los ejercicios de una superserie quedan unidos por una línea a la izquierda, con su nombre encima
- * del primero. [spacing] es el aire entre tarjetas, que la línea también cruza.
- */
-@Composable
-fun Modifier.supersetItem(isInSuperset: Boolean, isFirst: Boolean, isLast: Boolean, spacing: Dp): Modifier {
-    if (!isInSuperset) return this
-    val color = LionTheme.colors.PurpleText
-    val label = rememberTextMeasurer().measure(stringResource(R.string.train_superset), LionType.label.copy(color = color))
-    val top = if (isFirst) with(LocalDensity.current) { label.size.height.toDp() } + 8.dp else 0.dp
-    return this
-        .drawBehind {
-            val x = 5.dp.toPx()
-            val start = if (isFirst) top.toPx() + 14.dp.toPx() else -spacing.toPx()
-            drawLine(color, Offset(x, start), Offset(x, if (isLast) size.height - 14.dp.toPx() else size.height), 3.dp.toPx(), StrokeCap.Round)
-            if (isFirst) drawText(label, topLeft = Offset(4.dp.toPx(), 4.dp.toPx()))
-        }
-        .padding(start = 16.dp, top = top)
-}
 
 /**
  * Un ejercicio del entrenamiento. Solo el que toca está abierto; los demás quedan en una fila, así

@@ -44,7 +44,8 @@ interface RoutineDao {
             e.localMediaPath,
             cref.sets, 
             cref.reps, 
-            cref.orderIndex 
+            cref.orderIndex,
+            cref.supersetGroupId
         FROM exercises e
         INNER JOIN routine_exercise_cross_ref cref ON e.id = cref.exerciseId
         WHERE cref.routineId = :routineId
@@ -193,6 +194,16 @@ interface RoutineDao {
 
     @Query("SELECT * FROM programs WHERE id IN (SELECT programId FROM program_weekly_routine_cross_ref WHERE weeklyRoutineId = :weeklyRoutineId)")
     suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity>
+
+    /** Guarda una rutina entera o nada: si algo falla a medias, se queda como estaba. */
+    @Transaction
+    suspend fun saveRoutine(routine: RoutineEntity, exercises: List<RoutineExerciseCrossRef>, sets: List<RoutineSetEntity>) {
+        insertRoutine(routine)
+        deleteRoutineExerciseCrossRefs(routine.id)
+        deleteRoutineSets(routine.id)
+        exercises.forEach { insertRoutineExerciseCrossRef(it) }
+        sets.forEach { insertRoutineSet(it) }
+    }
 
     // --- Routine Sets (Detailed Planning) ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)

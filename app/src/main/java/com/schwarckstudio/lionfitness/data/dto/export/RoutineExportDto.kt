@@ -28,6 +28,7 @@ data class RoutineExerciseExportDto(
     val sets: Int,
     val reps: String,
     val restTimeSeconds: Int? = null,
+    val supersetGroupId: String? = null,
     val setsDetails: List<RoutineSetExportDto> = emptyList() // Detailed set info
 )
 
@@ -39,5 +40,6 @@ data class RoutineSetExportDto(
     val repsMin: Int,
     val repsMax: Int?,
     val targetWeight: Double?, 
-    val restTimeSeconds: Int? = null
+    val restTimeSeconds: Int? = null,
+    val targetRpe: Float? = null
 )

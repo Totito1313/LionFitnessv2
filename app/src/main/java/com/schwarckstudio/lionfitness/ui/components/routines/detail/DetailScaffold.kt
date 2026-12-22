@@ -61,6 +61,9 @@ class DetailActions(
     val onStop: ((reason: String?) -> Unit)? = null
 )
 
+/** Aire entre las piezas de un detalle. */
+val DetailSpacing = 12.dp
+
 /** La estructura que comparten los detalles de rutina, plan semanal y programa. */
 @Composable
 fun DetailScaffold(
@@ -130,7 +133,7 @@ fun DetailScaffold(
                         .verticalScroll(rememberScrollState())
                         .statusBarsPadding()
                         .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                 ) {
                     Spacer(Modifier.height(64.dp)) // La barra superior flota encima
                     content()

@@ -65,10 +65,6 @@ class RoutinesRepositoryImpl @Inject constructor(
         return routineDao.getAllRoutineExerciseCrossRefs()
     }
 
-    override suspend fun insertRoutine(routine: RoutineEntity) {
-        routineDao.insertRoutine(routine)
-    }
-
     override suspend fun insertWeeklyRoutine(weeklyRoutine: WeeklyRoutineEntity) {
         routineDao.insertWeeklyRoutine(weeklyRoutine)
     }
@@ -77,12 +73,12 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.insertProgram(program)
     }
 
-    override suspend fun insertRoutineExerciseCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef) {
-        routineDao.insertRoutineExerciseCrossRef(crossRef)
-    }
-
-    override suspend fun insertRoutineSet(routineSet: com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity) {
-        routineDao.insertRoutineSet(routineSet)
+    override suspend fun saveRoutine(
+        routine: RoutineEntity,
+        exercises: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef>,
+        sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>
+    ) {
+        routineDao.saveRoutine(routine, exercises, sets)
     }
 
     override suspend fun insertWeeklyRoutineRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef) {
@@ -199,18 +195,10 @@ class RoutinesRepositoryImpl @Inject constructor(
         }
     }
     
-    override suspend fun updateRoutine(routine: RoutineEntity) {
-        routineDao.updateRoutine(routine)
-    }
-
     override suspend fun getProgramExecutionHistory(programId: String): List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity> {
         return routineDao.getProgramExecutions(programId)
     }
     
-    override suspend fun deleteRoutineExerciseCrossRefs(routineId: String) {
-        routineDao.deleteRoutineExerciseCrossRefs(routineId)
-    }
-
     override suspend fun clearWeeklyRoutineCrossRefs(weeklyRoutineId: String) {
         routineDao.deleteWeeklyRoutineCrossRefs(weeklyRoutineId)
     }
@@ -234,10 +222,6 @@ class RoutinesRepositoryImpl @Inject constructor(
 
     override fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>> {
         return routineDao.getRoutineSets(routineId)
-    }
-
-    override suspend fun deleteRoutineSets(routineId: String) {
-        routineDao.deleteRoutineSets(routineId)
     }
 
     // --- Progress Tracking ---

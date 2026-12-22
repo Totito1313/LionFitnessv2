@@ -3,6 +3,8 @@ package com.schwarckstudio.lionfitness.ui.screens.sharing
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.dto.remote.SharedContentDto
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.model.Resource
 import com.schwarckstudio.lionfitness.data.repository.SharedContentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -91,32 +93,28 @@ class ImportViewModel @Inject constructor(
             suggestedDuration = dto.estimatedDurationMs,
             iconKey = dto.iconKey
         )
-        routinesRepository.insertRoutine(entity)
-
-        dto.exercises.forEach { exerciseDto ->
-            com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef(
-                routineId = newId,
-                exerciseId = exerciseDto.exerciseId,
-                orderIndex = exerciseDto.orderIndex,
-                sets = exerciseDto.sets,
-                reps = exerciseDto.reps
-            ).also { routinesRepository.insertRoutineExerciseCrossRef(it) }
-
-            // Save detailed sets if available
-            exerciseDto.setsDetails.forEach { setDto ->
-                com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity(
-                    routineId = newId,
-                    exerciseId = exerciseDto.exerciseId,
-                    setNumber = setDto.setNumber,
-                    type = setDto.type,
-                    repsType = setDto.repsType,
-                    repsMin = setDto.repsMin,
-                    repsMax = setDto.repsMax,
-                    targetWeight = setDto.targetWeight,
-                    restTimeSeconds = setDto.restTimeSeconds
-                ).also { routinesRepository.insertRoutineSet(it) }
+        routinesRepository.saveRoutine(
+            entity,
+            dto.exercises.map {
+                RoutineExerciseCrossRef(newId, it.exerciseId, it.orderIndex, it.sets, it.reps, it.supersetGroupId)
+            },
+            dto.exercises.flatMap { exercise ->
+                exercise.setsDetails.map { set ->
+                    RoutineSetEntity(
+                        routineId = newId,
+                        exerciseId = exercise.exerciseId,
+                        setNumber = set.setNumber,
+                        type = set.type,
+                        repsType = set.repsType,
+                        repsMin = set.repsMin,
+                        repsMax = set.repsMax,
+                        targetWeight = set.targetWeight,
+                        targetRpe = set.targetRpe,
+                        restTimeSeconds = set.restTimeSeconds
+                    )
+                }
             }
-        }
+        )
         return newId
     }
 

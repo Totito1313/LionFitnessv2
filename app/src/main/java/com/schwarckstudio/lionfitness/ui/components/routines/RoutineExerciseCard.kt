@@ -69,6 +69,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.color
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortColor
 import com.schwarckstudio.lionfitness.ui.screens.training.components.liftText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -112,7 +113,11 @@ class PlannedExerciseEditor(
     val onSetChange: (index: Int, PlannedSet) -> Unit,
     val onAddSet: () -> Unit,
     val onDeleteSet: (index: Int) -> Unit,
-    val onRemoveExercise: () -> Unit
+    val onRemoveExercise: () -> Unit,
+    /** Superserie con el de abajo. Null si no hay con quién, o si ya van juntos. */
+    val onLink: (() -> Unit)? = null,
+    /** Null si no está en una superserie. */
+    val onUnlink: (() -> Unit)? = null
 )
 
 /**
@@ -232,7 +237,7 @@ private fun EditableSets(sets: List<PlannedSet>, editor: PlannedExerciseEditor) 
         ColumnLabel(stringResource(R.string.plan_set), Modifier.width(SetColumn))
         ColumnLabel(stringResource(R.string.train_weight_label), Modifier.weight(1f))
         ColumnLabel(stringResource(R.string.plan_reps_range), Modifier.weight(1.7f))
-        ColumnLabel("RPE", Modifier.width(EffortColumn))
+        ColumnLabel(if (LocalEffortAsRir.current) "RIR" else "RPE", Modifier.width(EffortColumn))
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         sets.forEachIndexed { index, set ->
@@ -272,6 +277,7 @@ private fun EditableSets(sets: List<PlannedSet>, editor: PlannedExerciseEditor) 
             icon = UiIcons.Plus,
             modifier = Modifier.weight(1f)
         )
+        SupersetButton(editor.onLink, editor.onUnlink)
         LionIconButton(
             icon = UiIcons.Trash,
             contentDescription = stringResource(R.string.plan_remove_exercise),
@@ -288,6 +294,26 @@ private fun EditableSets(sets: List<PlannedSet>, editor: PlannedExerciseEditor) 
             onSelect = { editor.onSetChange(index, set.copy(rpe = it)); effortFor = null },
             onDismiss = { effortFor = null }
         )
+    }
+}
+
+@Composable
+private fun SupersetButton(onLink: (() -> Unit)?, onUnlink: (() -> Unit)?) {
+    if (onLink == null && onUnlink == null) return
+    var open by remember { mutableStateOf(false) }
+    val choose = { action: () -> Unit -> open = false; action() }
+    Box {
+        LionIconButton(
+            icon = UiIcons.Layers,
+            contentDescription = stringResource(R.string.train_superset),
+            onClick = { open = true },
+            background = if (onUnlink != null) LionTheme.colors.PurpleText.copy(alpha = 0.12f) else LionTheme.colors.Neutral,
+            tint = if (onUnlink != null) LionTheme.colors.PurpleText else LionTheme.colors.TextPrimary
+        )
+        LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
+            onLink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_link), { choose(it) }, icon = UiIcons.Layers) }
+            onUnlink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_unlink), { choose(it) }, icon = UiIcons.Undo) }
+        }
     }
 }
 
@@ -347,7 +373,7 @@ private fun EffortCell(rpe: Float?, modifier: Modifier, onClick: () -> Unit) {
             .background(if (rpe == null) LionTheme.colors.Cell else color.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center
     ) {
-        Text(rpe?.toDouble()?.localText(1) ?: "—", style = LionType.number, color = color)
+        Text(rpe?.let { if (LocalEffortAsRir.current) 10 - it else it }?.toDouble()?.localText(1) ?: "—", style = LionType.number, color = color)
     }
 }
 

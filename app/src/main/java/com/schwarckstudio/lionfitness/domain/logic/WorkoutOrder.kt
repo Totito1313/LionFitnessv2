@@ -46,27 +46,20 @@ object WorkoutOrder {
         return others.none { other -> other.sets.getOrNull(setIndex)?.isCompleted == false }
     }
 
-    /** Une un ejercicio con el que tiene debajo; si alguno ya estaba en una superserie, se amplía esa. */
-    fun link(exercises: List<ActiveWorkoutExercise>, exerciseId: String, newId: () -> String): List<ActiveWorkoutExercise> {
-        val index = exercises.indexOfFirst { it.exerciseId == exerciseId }
-        val next = exercises.getOrNull(index + 1) ?: return exercises
-        val superset = exercises[index].supersetId ?: next.supersetId ?: newId()
-        val absorbed = next.supersetId
-        return exercises.mapIndexed { i, it ->
-            if (i == index || i == index + 1 || (absorbed != null && it.supersetId == absorbed)) it.copy(supersetId = superset) else it
-        }
-    }
+    /** Une un ejercicio con el que tiene debajo. */
+    fun link(exercises: List<ActiveWorkoutExercise>, exerciseId: String, newId: () -> String): List<ActiveWorkoutExercise> =
+        exercises.withSupersets(Supersets.link(exercises.map { it.supersetId }, exercises.indexOfFirst { it.exerciseId == exerciseId }, newId))
 
     /** Saca un ejercicio de su superserie. */
     fun unlink(exercises: List<ActiveWorkoutExercise>, exerciseId: String): List<ActiveWorkoutExercise> =
-        tidy(exercises.map { if (it.exerciseId == exerciseId) it.copy(supersetId = null) else it })
+        exercises.withSupersets(Supersets.unlink(exercises.map { it.supersetId }, exercises.indexOfFirst { it.exerciseId == exerciseId }))
 
-    /** Una superserie son al menos dos ejercicios seguidos: lo que quede suelto deja de serlo. */
-    fun tidy(exercises: List<ActiveWorkoutExercise>): List<ActiveWorkoutExercise> = exercises.mapIndexed { i, it ->
-        val superset = it.supersetId ?: return@mapIndexed it
-        val linked = exercises.getOrNull(i - 1)?.supersetId == superset || exercises.getOrNull(i + 1)?.supersetId == superset
-        if (linked) it else it.copy(supersetId = null)
-    }
+    /** Deshace las superseries que se quedaron con un solo ejercicio. */
+    fun tidy(exercises: List<ActiveWorkoutExercise>): List<ActiveWorkoutExercise> =
+        exercises.withSupersets(Supersets.tidy(exercises.map { it.supersetId }))
+
+    private fun List<ActiveWorkoutExercise>.withSupersets(ids: List<String?>) =
+        mapIndexed { i, it -> if (it.supersetId == ids[i]) it else it.copy(supersetId = ids[i]) }
 
     /** De una ronda, primero quien lleva menos series; a igualdad, el que está antes en la lista. */
     private fun nextInGroup(group: List<ActiveWorkoutExercise>): NextSet? =

@@ -7,5 +7,6 @@ data class RoutineExerciseDetails(
     @Embedded val exercise: ExerciseEntity,
     val sets: Int,
     val reps: String,
-    val orderIndex: Int
+    val orderIndex: Int,
+    val supersetGroupId: String? = null
 )

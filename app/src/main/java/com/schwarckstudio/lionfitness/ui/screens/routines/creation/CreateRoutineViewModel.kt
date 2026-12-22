@@ -9,6 +9,7 @@ import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.logic.Supersets
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.components.routines.PlannedSet
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineExercise
@@ -122,7 +123,8 @@ class CreateRoutineViewModel @Inject constructor(
                 // Las rutinas antiguas solo guardaban cuántas series y un texto de repeticiones
                 sets = planned.ifEmpty { List(detail.sets.coerceAtLeast(1)) { PlannedSet(it + 1, repsMin = detail.reps.toIntOrNull()) } },
                 gifUrl = exercise.gifUrl,
-                localMediaPath = exercise.localMediaPath
+                localMediaPath = exercise.localMediaPath,
+                supersetId = detail.supersetGroupId
             )
         }
         _state.value = CreateRoutineState(
@@ -151,7 +153,25 @@ class CreateRoutineViewModel @Inject constructor(
         state.copy(exercises = (state.exercises + added).distinctBy { it.exerciseId })
     }
 
-    fun removeExercise(id: String) = _state.update { state -> state.copy(exercises = state.exercises.filter { it.id != id }) }
+    fun removeExercise(id: String) {
+        _state.update { state -> state.copy(exercises = state.exercises.filter { it.id != id }) }
+        tidySupersets()
+    }
+
+    /** Superserie con el ejercicio de abajo. */
+    fun linkWithNext(id: String) = editSupersets { ids -> Supersets.link(ids, indexOf(id)) { UUID.randomUUID().toString() } }
+
+    fun unlink(id: String) = editSupersets { ids -> Supersets.unlink(ids, indexOf(id)) }
+
+    /** Al soltar un ejercicio, y no mientras se arrastra: pasar por encima de una superserie no la rompe. */
+    fun tidySupersets() = editSupersets(Supersets::tidy)
+
+    private fun indexOf(id: String) = _state.value.exercises.indexOfFirst { it.id == id }
+
+    private fun editSupersets(change: (List<String?>) -> List<String?>) = _state.update { state ->
+        val ids = change(state.exercises.map { it.supersetId })
+        state.copy(exercises = state.exercises.mapIndexed { index, it -> it.copy(supersetId = ids[index]) })
+    }
 
     fun moveExercise(fromId: String, toId: String) = _state.update { state ->
         val from = state.exercises.indexOfFirst { it.id == fromId }
@@ -196,25 +216,21 @@ class CreateRoutineViewModel @Inject constructor(
                 iconKey = state.iconKey,
                 isSynced = false
             )
-            if (old != null) {
-                routinesRepository.updateRoutine(routine)
-                routinesRepository.deleteRoutineExerciseCrossRefs(id)
-                routinesRepository.deleteRoutineSets(id)
-            } else {
-                routinesRepository.insertRoutine(routine)
-            }
-            state.exercises.forEachIndexed { order, exercise ->
-                routinesRepository.insertRoutineExerciseCrossRef(
+            val supersets = Supersets.tidy(state.exercises.map { it.supersetId })
+            routinesRepository.saveRoutine(
+                routine,
+                state.exercises.mapIndexed { order, exercise ->
                     RoutineExerciseCrossRef(
                         routineId = id,
                         exerciseId = exercise.exerciseId,
                         orderIndex = order,
                         sets = exercise.sets.size,
-                        reps = exercise.sets.firstOrNull()?.repsText ?: "0"
+                        reps = exercise.sets.firstOrNull()?.repsText ?: "0",
+                        supersetGroupId = supersets[order]
                     )
-                )
-                exercise.sets.forEach { set ->
-                    routinesRepository.insertRoutineSet(
+                },
+                state.exercises.flatMap { exercise ->
+                    exercise.sets.map { set ->
                         RoutineSetEntity(
                             routineId = id,
                             exerciseId = exercise.exerciseId,
@@ -229,9 +245,9 @@ class CreateRoutineViewModel @Inject constructor(
                             timeDuration = set.durationSeconds,
                             distance = set.distance
                         )
-                    )
+                    }
                 }
-            }
+            )
             NavigationResultManager.setRoutineResult(id)
             onSaved()
         }

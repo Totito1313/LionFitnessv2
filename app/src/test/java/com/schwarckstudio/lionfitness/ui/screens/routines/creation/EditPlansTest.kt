@@ -90,6 +90,27 @@ class EditPlansTest {
     }
 
     @Test
+    fun aSupersetIsKeptWithTheRoutine() {
+        val editor = CreateRoutineViewModel(routines, exercises)
+        editor.open(Screen.CreateRoutine())
+        editor.addExercises(runBlocking { listOf("press", "row").map { exercises.getExerciseById(it).first()!! } })
+        editor.onNameChange("Empuje y jalón")
+        editor.linkWithNext(editor.state.value.exercises.first().id)
+        save { editor.save(it) }
+
+        val id = runBlocking { ids().single() }
+        val saved = runBlocking { db.routineDao().getRoutineExercisesDetails(id).first() }
+        assertEquals(listOf("press", "row"), saved.map { it.exercise.id })
+        assertNotNull(saved.first().supersetGroupId)
+        assertEquals(1, saved.map { it.supersetGroupId }.distinct().size)
+
+        editor.open(Screen.CreateRoutine(id, isEditMode = true))
+        waitFor { editor.state.value.exercises.size == 2 }
+        editor.removeExercise(editor.state.value.exercises.last().id)
+        assertEquals("alone it is no longer a superset", listOf(null), editor.state.value.exercises.map { it.supersetId })
+    }
+
+    @Test
     fun aWeeklyPlanIsSavedOnTheDaysTheRestOfTheAppReads() {
         val weeklyId = createWeekly("Semana", day = 2, routineId = createRoutine("Empuje"))
 

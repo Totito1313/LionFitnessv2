@@ -34,7 +34,8 @@ data class RoutineDetailUiState(
 
 data class RoutineDetailExerciseUiModel(
     val exercise: com.schwarckstudio.lionfitness.domain.model.Exercise,
-    val sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>
+    val sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>,
+    val supersetId: String? = null
 )
 
 @HiltViewModel
@@ -92,7 +93,8 @@ class RoutineDetailViewModel @Inject constructor(
 
                             RoutineDetailExerciseUiModel(
                                 exercise = robustExercise,
-                                sets = exerciseSets
+                                sets = exerciseSets,
+                                supersetId = detail.supersetGroupId
                             )
                         }
 
