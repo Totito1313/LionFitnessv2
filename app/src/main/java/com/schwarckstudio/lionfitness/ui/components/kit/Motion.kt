@@ -13,6 +13,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -93,7 +94,7 @@ fun Modifier.pressBounce(source: InteractionSource, scale: Float = LionTheme.tok
     }
 }
 
-/** Lo que se toca: rebota y vibra. La onda de Material ([indication]) solo la llevan los íconos de la barra. */
+/** Lo que se toca: rebota y vibra; con [onLongClick], también responde al mantenerlo pulsado. La onda de Material ([indication]) solo la llevan los íconos de la barra. */
 @Composable
 fun Modifier.pressable(
     onClick: () -> Unit,
@@ -103,13 +104,20 @@ fun Modifier.pressable(
     onClickLabel: String? = null,
     source: MutableInteractionSource = remember { MutableInteractionSource() },
     indication: Indication? = null,
-    haptic: (LionHaptics.() -> Unit)? = { tick() }
+    haptic: (LionHaptics.() -> Unit)? = { tick() },
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null
 ): Modifier {
     val haptics = rememberLionHaptics()
-    return pressBounce(source, scaleDown).clickable(source, indication, enabled = enabled, role = role, onClickLabel = onClickLabel) {
+    val click = {
         haptic?.invoke(haptics)
         onClick()
     }
+    val bounce = pressBounce(source, scaleDown)
+    return if (onLongClick == null) bounce.clickable(source, indication, enabled = enabled, role = role, onClickLabel = onClickLabel, onClick = click)
+    else bounce.combinedClickable(
+        source, indication, enabled = enabled, role = role, onClickLabel = onClickLabel, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = click
+    )
 }
 
 /** Lo que hace un ícono al tocar el botón que lo lleva; [dx] y [dy], hacia dónde se asoma. */

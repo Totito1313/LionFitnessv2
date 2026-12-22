@@ -100,9 +100,9 @@ fun barsPadding(
     )
 }
 
-/** La barra superior, la misma para toda la app. Cada pantalla la llena con [ConfigureTopBar]. */
+/** La barra superior, la misma para toda la app. Cada pantalla la llena con [ConfigureTopBar]. Con [covering], le pasa contenido por debajo. */
 @Composable
-fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, modifier: Modifier = Modifier) {
+fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, covering: Boolean, modifier: Modifier = Modifier) {
     val content = state.content?.takeIf { it.screen == currentScreen }
     val bar = LionTheme.tokens.topBar
     val motion = LionTheme.tokens.header
@@ -115,14 +115,15 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, mod
         val hasBack = shown.onBack != null
         Box(Modifier.fillMaxWidth()) {
             val pinnedHeight by animateDpAsState(shown.pinned?.height ?: 0.dp, tween(bar.transition), label = "pinned")
-            // En cuanto el encabezado empieza a encogerse, el fondo se alarga: va a tener letra encima
+            // En cuanto algo pasa por debajo, o el encabezado empieza a encogerse, el fondo se alarga y tapa más: la letra de encima tiene que leerse
             val shrinking by remember(header?.state) { derivedStateOf { (header?.state?.offset ?: 0f) > 0f } }
-            val extension by animateDpAsState(if (shrinking) bar.headerExtension.dp else 0.dp, tween(bar.transition), label = "headerExtension")
+            val busy = shrinking || covering
+            val extension by animateDpAsState(if (busy) bar.coveredExtension.dp else 0.dp, tween(bar.transition), label = "coveredExtension")
             val solid = statusBar + barHeight + pinnedHeight + extension
-            val covered by animateFloatAsState(if (shrinking) 1f else 0f, change, label = "headerBackdrop")
+            val covered by animateFloatAsState(if (busy) 1f else 0f, change, label = "covered")
             val material = bar.material.copy(
-                tint = lerp(bar.material.tint, maxOf(bar.material.tint, motion.tint), covered),
-                blur = lerp(bar.material.blur, maxOf(bar.material.blur, motion.blur), covered)
+                tint = lerp(bar.material.tint, maxOf(bar.material.tint, bar.coveredTint), covered),
+                blur = lerp(bar.material.blur, maxOf(bar.material.blur, bar.coveredBlur), covered)
             )
             BarBackdrop(hazeState, solid + minOf(bar.gap, bar.material.fade).dp, material)
             if (bar.hairline) Hairline(Modifier.offset(y = solid))

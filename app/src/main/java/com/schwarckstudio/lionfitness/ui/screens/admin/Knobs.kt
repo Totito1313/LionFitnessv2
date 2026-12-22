@@ -1,0 +1,347 @@
+package com.schwarckstudio.lionfitness.ui.screens.admin
+
+import com.schwarckstudio.lionfitness.ui.theme.BarMaterial
+import com.schwarckstudio.lionfitness.ui.theme.CardShadow
+import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
+import com.schwarckstudio.lionfitness.ui.theme.TypeTokens
+import com.schwarckstudio.lionfitness.util.inLanguage
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private val Factory = DesignTokens()
+
+/**
+ * Un valor de [DesignTokens] que se puede cambiar: cómo se llama, cómo se lee y cómo se escribe. De esta lista salen
+ * los controles, el aviso de cuántos se cambiaron, el texto para copiar y la prueba de que ninguno se quedó fuera.
+ */
+internal sealed class Knob(private val es: String, private val en: String) {
+    val label: String get() = inLanguage(es, en)
+
+    /** El valor como se lee en pantalla. */
+    abstract fun text(tokens: DesignTokens): String
+    abstract fun reset(tokens: DesignTokens): DesignTokens
+    fun changed(tokens: DesignTokens): Boolean = reset(tokens) != tokens
+    val factory: String get() = text(Factory)
+}
+
+internal enum class KnobUnit(val shown: (Float) -> String) {
+    Dp({ "${number(it)} dp" }),
+    Sp({ "${number(it)} sp" }),
+    Percent({ "${(it * 100).roundToInt()} %" }),
+    Millis({ "${it.roundToInt()} ms" }),
+    Times({ "×${number(it)}" }),
+    Plain({ number(it) })
+}
+
+private fun number(value: Float): String =
+    if (value == value.roundToInt().toFloat()) value.roundToInt().toString() else String.format(Locale.getDefault(), "%.2f", value).trimEnd('0')
+
+/** Un número entre [from] y [to], que se mueve de [step] en [step]. */
+internal class NumberKnob(
+    es: String, en: String,
+    val from: Float, val to: Float, val step: Float,
+    private val unit: KnobUnit,
+    val read: (DesignTokens) -> Float,
+    val write: (DesignTokens, Float) -> DesignTokens
+) : Knob(es, en) {
+    val steps: Int get() = ((to - from) / step).roundToInt()
+    fun position(tokens: DesignTokens): Int = ((read(tokens) - from) / step).roundToInt().coerceIn(0, steps)
+
+    /** El valor de fábrica puede no caer en un paso exacto: el deslizador lo respeta mientras no se mueva. */
+    fun at(position: Int): Float {
+        val value = from + position * step
+        val factory = read(Factory)
+        return if (position == position(Factory)) factory else (value * 1000).roundToInt() / 1000f
+    }
+
+    override fun text(tokens: DesignTokens) = unit.shown(read(tokens))
+    override fun reset(tokens: DesignTokens) = write(tokens, read(Factory))
+}
+
+internal class SwitchKnob(
+    es: String, en: String, private val noteEs: String?, private val noteEn: String?,
+    val read: (DesignTokens) -> Boolean, val write: (DesignTokens, Boolean) -> DesignTokens
+) : Knob(es, en) {
+    val note: String? get() = if (noteEs == null || noteEn == null) null else inLanguage(noteEs, noteEn)
+    override fun text(tokens: DesignTokens) = if (read(tokens)) inLanguage("sí", "yes") else inLanguage("no", "no")
+    override fun reset(tokens: DesignTokens) = write(tokens, read(Factory))
+}
+
+/** Una de unas pocas opciones, por su lugar en la lista. */
+internal class ChoiceKnob(
+    es: String, en: String, private val options: List<Pair<String, String>>,
+    val read: (DesignTokens) -> Int, val write: (DesignTokens, Int) -> DesignTokens
+) : Knob(es, en) {
+    val labels: List<String> get() = options.map { (es, en) -> inLanguage(es, en) }
+    override fun text(tokens: DesignTokens) = labels[read(tokens)]
+    override fun reset(tokens: DesignTokens) = write(tokens, read(Factory))
+}
+
+/** Los mandos de una pieza, con su rótulo. */
+internal class KnobGroup(private val es: String, private val en: String, val knobs: List<Knob>) {
+    val title: String get() = inLanguage(es, en)
+}
+
+/** Una parte de los tokens: leerla, y poner otra en su lugar. */
+private class Part<T>(val get: (DesignTokens) -> T, val set: (DesignTokens, T) -> DesignTokens) {
+    fun <R> then(read: (T) -> R, write: (T, R) -> T) = Part({ read(get(it)) }, { tokens, value -> set(tokens, write(get(tokens), value)) })
+}
+
+private class Knobs<T>(private val part: Part<T>) {
+    val all = mutableListOf<Knob>()
+
+    fun number(es: String, en: String, range: ClosedFloatingPointRange<Float>, step: Float, unit: KnobUnit, read: T.() -> Float, write: T.(Float) -> T) {
+        all += NumberKnob(es, en, range.start, range.endInclusive, step, unit, { part.get(it).read() }, { t, v -> part.set(t, part.get(t).write(v)) })
+    }
+
+    fun dp(es: String, en: String, range: ClosedFloatingPointRange<Float>, step: Float = 1f, read: T.() -> Float, write: T.(Float) -> T) =
+        number(es, en, range, step, KnobUnit.Dp, read, write)
+
+    fun percent(es: String, en: String, range: ClosedFloatingPointRange<Float> = 0f..1f, step: Float = 0.01f, read: T.() -> Float, write: T.(Float) -> T) =
+        number(es, en, range, step, KnobUnit.Percent, read, write)
+
+    fun millis(es: String, en: String, range: ClosedFloatingPointRange<Float>, step: Float = 20f, read: T.() -> Int, write: T.(Int) -> T) =
+        number(es, en, range, step, KnobUnit.Millis, { read().toFloat() }, { write(it.roundToInt()) })
+
+    fun switch(es: String, en: String, noteEs: String? = null, noteEn: String? = null, read: T.() -> Boolean, write: T.(Boolean) -> T) {
+        all += SwitchKnob(es, en, noteEs, noteEn, { part.get(it).read() }, { t, v -> part.set(t, part.get(t).write(v)) })
+    }
+
+    fun <E> choice(es: String, en: String, values: List<Triple<E, String, String>>, read: T.() -> E, write: T.(E) -> T) {
+        all += ChoiceKnob(
+            es, en, values.map { it.second to it.third },
+            { tokens -> values.indexOfFirst { it.first == part.get(tokens).read() }.coerceAtLeast(0) },
+            { t, v -> part.set(t, part.get(t).write(values[v].first)) }
+        )
+    }
+}
+
+private fun <T> group(es: String, en: String, part: Part<T>, build: Knobs<T>.() -> Unit) = KnobGroup(es, en, Knobs(part).apply(build).all)
+
+private fun Knobs<BarMaterial>.material() {
+    switch("Vidrio", "Glass", "Desenfoca lo que pasa por debajo; apagado, el color del fondo", "Blurs what passes underneath; off, the background colour", { glass }, { copy(glass = it) })
+    switch("Desenfoque progresivo", "Progressive blur", "Se enfoca poco a poco hacia el contenido", "Comes into focus towards the content", { progressive }, { copy(progressive = it) })
+    dp("Desenfoque", "Blur", 0f..60f, read = { blur }, write = { copy(blur = it) })
+    percent("Tinte", "Tint", read = { tint }, write = { copy(tint = it) })
+    percent("Grano", "Grain", 0f..0.2f, read = { grain }, write = { copy(grain = it) })
+    dp("Desvanecido", "Fade", 0f..200f, 4f, { fade }, { copy(fade = it) })
+}
+
+private val TopBar = Part({ it.topBar }, { t, v -> t.copy(topBar = v) })
+private val BottomFade = Part({ it.bottomFade }, { t, v -> t.copy(bottomFade = v) })
+private val Island = Part({ it.island }, { t, v -> t.copy(island = v) })
+private val Motion = Part({ it.motion }, { t, v -> t.copy(motion = v) })
+private val Card = Part({ it.card }, { t, v -> t.copy(card = v) })
+
+internal object KnobGroups {
+    val barMaterial = group("Fondo", "Background", TopBar.then({ it.material }, { bar, v -> bar.copy(material = v) })) { material() }
+
+    val covered = group("Fondo con algo debajo", "Background with content below", TopBar) {
+        percent("Tinte", "Tint", read = { coveredTint }, write = { copy(coveredTint = it) })
+        dp("Desenfoque", "Blur", 0f..60f, read = { coveredBlur }, write = { copy(coveredBlur = it) })
+        dp("Cuánto se alarga", "How much longer", 0f..80f, 2f, { coveredExtension }, { copy(coveredExtension = it) })
+    }
+
+    val topBar = group("Medidas", "Sizes", TopBar) {
+        dp("Alto", "Height", 48f..80f, read = { height }, write = { copy(height = it) })
+        dp("Margen a los lados", "Side margin", 8f..28f, read = { side }, write = { copy(side = it) })
+        dp("Aire con el contenido", "Space to content", 0f..32f, read = { gap }, write = { copy(gap = it) })
+        number("Título", "Title", 18f..36f, 1f, KnobUnit.Sp, { titleSize }, { copy(titleSize = it) })
+        switch("Subtítulo", "Subtitle", read = { subtitle }, write = { copy(subtitle = it) })
+        switch("Línea fina debajo", "Hairline below", read = { hairline }, write = { copy(hairline = it) })
+        millis("Cambio entre pantallas", "Change between screens", 0f..600f, read = { transition }, write = { copy(transition = it) })
+    }
+
+    val barButtons = group("Botones de la barra", "Bar buttons", TopBar) {
+        dp("Tamaño", "Size", 40f..56f, read = { buttonSize }, write = { copy(buttonSize = it) })
+        dp("Ícono", "Icon", 16f..32f, read = { buttonIcon }, write = { copy(buttonIcon = it) })
+        switch("Vidrio", "Glass", read = { buttonGlass }, write = { copy(buttonGlass = it) })
+        percent("Velo", "Veil", read = { buttonTint }, write = { copy(buttonTint = it) })
+        percent("Borde", "Border", 0f..0.5f, read = { buttonBorder }, write = { copy(buttonBorder = it) })
+        percent("Sombra", "Shadow", 0f..0.6f, read = { buttonShadow }, write = { copy(buttonShadow = it) })
+        dp("Difuminado de la sombra", "Shadow blur", 0f..40f, read = { buttonShadowBlur }, write = { copy(buttonShadowBlur = it) })
+    }
+
+    val header = group("Encabezado que se encoge", "Shrinking header", Part({ it.header }, { t, v -> t.copy(header = v) })) {
+        number("Cifra", "Figure", 36f..80f, 1f, KnobUnit.Sp, { figure }, { copy(figure = it) })
+        percent("Cifra encogida", "Shrunken figure", 0.3f..0.8f, read = { figureScale }, write = { copy(figureScale = it) })
+        percent("Rótulo encogido", "Shrunken label", 0.6f..1f, read = { labelScale }, write = { copy(labelScale = it) })
+        number("Rebote al asentarse", "Bounce when settling", 0.4f..1f, 0.05f, KnobUnit.Plain, { damping }, { copy(damping = it) })
+        number("Fuerza al asentarse", "Strength when settling", 100f..1000f, 50f, KnobUnit.Plain, { stiffness }, { copy(stiffness = it) })
+        millis("Entrada", "Entrance", 0f..600f, read = { enter }, write = { copy(enter = it) })
+        millis("Salida", "Exit", 0f..600f, read = { exit }, write = { copy(exit = it) })
+    }
+
+    val leaving = group("Título y botones al desplazar", "Title and buttons on scroll", TopBar) {
+        dp("Recorrido hasta irse", "Distance until gone", 20f..200f, 4f, { leaveOver }, { copy(leaveOver = it) })
+        dp("Recorrido del subtítulo", "Subtitle distance", 4f..80f, 2f, { subtitleLeaveOver }, { copy(subtitleLeaveOver = it) })
+        percent("Velocidad al subir", "Upward speed", 0f..1f, 0.05f, { leaveSpeed }, { copy(leaveSpeed = it) })
+    }
+
+    val bottomMaterial = group("Fondo detrás de la isla", "Background behind the island", BottomFade.then({ it.material }, { f, v -> f.copy(material = v) })) { material() }
+    val bottomFade = group("Dónde llega", "Reach", BottomFade) {
+        switch("Mostrarlo", "Show it", read = { enabled }, write = { copy(enabled = it) })
+        dp("Cuánto asoma sobre la isla", "How far above the island", 0f..80f, 2f, { overhang }, { copy(overhang = it) })
+    }
+
+    val edges = group("Borde de listas, filas y hojas", "Edge of lists, rows and sheets", Part({ it.edges }, { t, v -> t.copy(edges = v) })) {
+        dp("Largo", "Length", 0f..64f, 2f, { length }, { copy(length = it) })
+        dp("Desenfoque", "Blur", 0f..40f, read = { blur }, write = { copy(blur = it) })
+        number("Largo del desenfoque", "Blur length", 1f..3f, 0.1f, KnobUnit.Times, { blurReach }, { copy(blurReach = it) })
+    }
+
+    val islandSize = group("Tamaño y posición", "Size and position", Island) {
+        dp("Alto", "Height", 48f..80f, read = { height }, write = { copy(height = it) })
+        dp("Ancho máximo", "Maximum width", 260f..480f, 10f, { maxWidth }, { copy(maxWidth = it) })
+        dp("Margen a los lados", "Side margin", 0f..48f, read = { side }, write = { copy(side = it) })
+        dp("Separación de abajo", "Space below", 0f..32f, read = { bottom }, write = { copy(bottom = it) })
+        dp("Corrida a un lado", "Shift sideways", -30f..30f, read = { offsetX }, write = { copy(offsetX = it) })
+        percent("Redondez", "Roundness", 0f..1f, 0.05f, { roundness }, { copy(roundness = it) })
+        dp("Aire por dentro", "Inner space", 0f..12f, read = { padding }, write = { copy(padding = it) })
+        dp("Ícono", "Icon", 16f..32f, read = { icon }, write = { copy(icon = it) })
+        switch("Nombres bajo los íconos", "Names under the icons", read = { labels }, write = { copy(labels = it) })
+        dp("Aire con el contenido", "Space to content", 0f..64f, 2f, { clearance }, { copy(clearance = it) })
+    }
+
+    val islandMaterial = group("Material y sombra", "Material and shadow", Island) {
+        dp("Desenfoque", "Blur", 0f..60f, read = { blur }, write = { copy(blur = it) })
+        percent("Tinte", "Tint", 0.2f..1f, read = { tint }, write = { copy(tint = it) })
+        dp("Borde", "Border", 0f..3f, 0.5f, { border }, { copy(border = it) })
+        percent("Sombra en oscuro", "Shadow in dark", read = { shadowDark }, write = { copy(shadowDark = it) })
+        percent("Sombra en claro", "Shadow in light", read = { shadowLight }, write = { copy(shadowLight = it) })
+        dp("Difuminado de la sombra", "Shadow blur", 0f..40f, read = { shadowBlur }, write = { copy(shadowBlur = it) })
+        dp("Caída de la sombra", "Shadow drop", 0f..20f, read = { shadowY }, write = { copy(shadowY = it) })
+    }
+
+    val islandMotion = group("Indicador y movimiento", "Indicator and motion", Island) {
+        percent("Indicador", "Indicator", 0f..0.5f, read = { indicator }, write = { copy(indicator = it) })
+        percent("Estirón al cambiar", "Stretch on change", 0f..0.5f, read = { stretch }, write = { copy(stretch = it) })
+        number("Rebote", "Bounce", 0.4f..1f, 0.05f, KnobUnit.Plain, { damping }, { copy(damping = it) })
+        number("Fuerza", "Strength", 100f..1200f, 50f, KnobUnit.Plain, { stiffness }, { copy(stiffness = it) })
+        switch("Se encoge al bajar", "Shrinks on scroll", read = { shrinks }, write = { copy(shrinks = it) })
+        percent("Cuánto se encoge", "How much it shrinks", 0f..0.3f, read = { shrink }, write = { copy(shrink = it) })
+    }
+
+    val islandRow = group("Fila de encima", "Row above", Island) {
+        dp("Alto", "Height", 44f..72f, read = { rowHeight }, write = { copy(rowHeight = it) })
+        dp("Separación", "Spacing", 0f..24f, read = { rowGap }, write = { copy(rowGap = it) })
+        dp("Ancho de cada opción", "Width of each option", 40f..80f, read = { pillItem }, write = { copy(pillItem = it) })
+    }
+
+    val frost = group("Material", "Material", Part({ it.frost }, { t, v -> t.copy(frost = v) })) {
+        percent("Tinte", "Tint", read = { tint }, write = { copy(tint = it) })
+        dp("Desenfoque", "Blur", 0f..60f, read = { blur }, write = { copy(blur = it) })
+        percent("Grano", "Grain", 0f..0.2f, read = { grain }, write = { copy(grain = it) })
+        percent("Borde", "Border", 0f..0.5f, read = { border }, write = { copy(border = it) })
+    }
+
+    val card = group("Tarjeta", "Card", Card) {
+        percent("Opacidad con Frost", "Opacity with Frost", read = { opacity }, write = { copy(opacity = it) })
+        dp("Esquinas", "Corners", 0f..40f, read = { radius }, write = { copy(radius = it) })
+        dp("Borde", "Border", 0f..3f, 0.5f, { border }, { copy(border = it) })
+        percent("Opacidad del borde", "Border opacity", 0f..0.5f, read = { borderOpacity }, write = { copy(borderOpacity = it) })
+        choice(
+            "Sombra", "Shadow",
+            listOf(Triple(CardShadow.None, "Ninguna", "None"), Triple(CardShadow.Soft, "Suave", "Soft"), Triple(CardShadow.Medium, "Media", "Medium")),
+            { shadow }, { copy(shadow = it) }
+        )
+        dp("Aire por dentro", "Inner space", 8f..28f, read = { padding }, write = { copy(padding = it) })
+        dp("Separación entre tarjetas", "Space between cards", 4f..28f, read = { gap }, write = { copy(gap = it) })
+    }
+
+    val cell = group("Celdas y miniaturas", "Cells and thumbnails", Card) {
+        dp("Esquinas de la celda", "Cell corners", 0f..40f, read = { cellRadius }, write = { copy(cellRadius = it) })
+        dp("Aire por dentro", "Inner space", 4f..24f, read = { cellPadding }, write = { copy(cellPadding = it) })
+        dp("Esquinas de la miniatura", "Thumbnail corners", 0f..32f, read = { tileRadius }, write = { copy(tileRadius = it) })
+    }
+
+    val button = group("Botones, chips y pestañas", "Buttons, chips and tabs", Part({ it.button }, { t, v -> t.copy(button = v) })) {
+        dp("Botón grande", "Large button", 36f..64f, read = { large }, write = { copy(large = it) })
+        dp("Botón mediano", "Medium button", 32f..56f, read = { medium }, write = { copy(medium = it) })
+        dp("Botón pequeño", "Small button", 28f..48f, read = { small }, write = { copy(small = it) })
+        dp("Esquinas", "Corners", 0f..32f, read = { radius }, write = { copy(radius = it) })
+        dp("Chip", "Chip", 24f..48f, read = { chip }, write = { copy(chip = it) })
+        dp("Pestaña", "Tab", 28f..56f, read = { tab }, write = { copy(tab = it) })
+    }
+
+    val field = group("Campos", "Fields", Part({ it.field }, { t, v -> t.copy(field = v) })) {
+        dp("Alto", "Height", 40f..72f, read = { height }, write = { copy(height = it) })
+        dp("Esquinas", "Corners", 0f..36f, read = { radius }, write = { copy(radius = it) })
+    }
+
+    val sheet = group("Hojas", "Sheets", Part({ it.sheet }, { t, v -> t.copy(sheet = v) })) {
+        dp("Esquinas", "Corners", 0f..48f, read = { radius }, write = { copy(radius = it) })
+        dp("Margen con la pantalla", "Margin to the screen", 0f..28f, read = { margin }, write = { copy(margin = it) })
+        dp("Aire por dentro", "Inner space", 8f..32f, read = { padding }, write = { copy(padding = it) })
+        percent("Alto máximo", "Maximum height", 0.5f..1f, read = { maxHeight }, write = { copy(maxHeight = it) })
+        dp("Ancho del asa", "Handle width", 0f..64f, 2f, { handleWidth }, { copy(handleWidth = it) })
+        dp("Grosor del asa", "Handle thickness", 2f..8f, read = { handleHeight }, write = { copy(handleHeight = it) })
+        dp("Sombra", "Shadow", 0f..32f, read = { shadow }, write = { copy(shadow = it) })
+    }
+
+    val menu = group("Menús", "Menus", Part({ it.menu }, { t, v -> t.copy(menu = v) })) {
+        dp("Esquinas", "Corners", 0f..40f, read = { radius }, write = { copy(radius = it) })
+        dp("Ancho", "Width", 160f..320f, 10f, { width }, { copy(width = it) })
+        dp("Alto máximo", "Maximum height", 200f..640f, 20f, { maxHeight }, { copy(maxHeight = it) })
+        dp("Sombra", "Shadow", 0f..32f, read = { shadow }, write = { copy(shadow = it) })
+        millis("Apertura", "Opening", 0f..608f, 16f, { millis }, { copy(millis = it) })
+    }
+
+    val slide = group("Riel", "Rail", Part({ it.slide }, { t, v -> t.copy(slide = v) })) {
+        dp("Alto", "Height", 48f..76f, read = { height }, write = { copy(height = it) })
+        dp("Margen del botón", "Thumb margin", 0f..12f, read = { inset }, write = { copy(inset = it) })
+        percent("Desde dónde confirma", "Where it confirms", 0.5f..1f, read = { threshold }, write = { copy(threshold = it) })
+        switch("Brillo en el texto", "Shimmer on the text", read = { shimmer }, write = { copy(shimmer = it) })
+    }
+
+    val press = group("Al tocar", "On touch", Motion) {
+        percent("Encogido al presionar", "Shrink on press", 0.8f..1f, read = { pressScale }, write = { copy(pressScale = it) })
+        number("Rebote al soltar", "Bounce on release", 0.2f..1f, 0.05f, KnobUnit.Plain, { pressDamping }, { copy(pressDamping = it) })
+        switch("Los íconos se mueven", "Icons move", read = { iconGestures }, write = { copy(iconGestures = it) })
+    }
+
+    val timing = group("Tiempos", "Timing", Motion) {
+        millis("Cambio de color al presionar", "Colour change on press", 0f..400f, read = { quick }, write = { copy(quick = it) })
+        millis("Cambio de elegido", "Selection change", 0f..600f, read = { short }, write = { copy(short = it) })
+        millis("Cambio de tamaño", "Size change", 0f..800f, read = { medium }, write = { copy(medium = it) })
+        millis("Llenado de barras y anillos", "Bars and rings filling", 0f..1500f, 50f, { long }, { copy(long = it) })
+        number("Rebote de interruptores y pestañas", "Bounce of switches and tabs", 0.4f..1f, 0.05f, KnobUnit.Plain, { slideDamping }, { copy(slideDamping = it) })
+        number("Fuerza de interruptores y pestañas", "Strength of switches and tabs", 100f..1200f, 50f, KnobUnit.Plain, { slideStiffness }, { copy(slideStiffness = it) })
+    }
+
+    val entering = group("Entradas y cifras", "Entrances and figures", Motion) {
+        millis("Espera entre filas", "Wait between rows", 0f..160f, 10f, { stagger }, { copy(stagger = it) })
+        millis("Entrada de cada fila", "Entrance of each row", 0f..1000f, read = { enter }, write = { copy(enter = it) })
+        millis("Giro de las cifras", "Rolling figures", 0f..1500f, 50f, { roll }, { copy(roll = it) })
+        millis("Entrada de una pantalla", "Screen entrance", 0f..600f, read = { screenEnter }, write = { copy(screenEnter = it) })
+        millis("Salida de una pantalla", "Screen exit", 0f..600f, read = { screenExit }, write = { copy(screenExit = it) })
+    }
+
+    val titleSizes = group("Tamaños de títulos y cifras", "Title and figure sizes", Part({ it.type }, { t, v -> t.copy(type = v) })) {
+        fun size(es: String, en: String, range: ClosedFloatingPointRange<Float>, read: TypeTokens.() -> Float, write: TypeTokens.(Float) -> TypeTokens) =
+            number(es, en, range, 1f, KnobUnit.Sp, read, write)
+        size("Celebración", "Celebration", 40f..96f, { celebration }, { copy(celebration = it) })
+        size("Héroe", "Hero", 32f..72f, { hero }, { copy(hero = it) })
+        size("Grande", "Display", 28f..60f, { display }, { copy(display = it) })
+        size("Portada", "Headline", 24f..52f, { headline }, { copy(headline = it) })
+        size("Cifra", "Figure", 22f..48f, { figure }, { copy(figure = it) })
+        size("Cifra de tarjeta", "Card figure", 18f..40f, { tile }, { copy(tile = it) })
+        size("Sección", "Section", 16f..36f, { section }, { copy(section = it) })
+        size("Dato", "Stat", 14f..32f, { stat }, { copy(stat = it) })
+    }
+
+    val textSizes = group("Tamaños del texto", "Text sizes", Part({ it.type }, { t, v -> t.copy(type = v) })) {
+        fun size(es: String, en: String, range: ClosedFloatingPointRange<Float>, read: TypeTokens.() -> Float, write: TypeTokens.(Float) -> TypeTokens) =
+            number(es, en, range, 0.5f, KnobUnit.Sp, read, write)
+        size("Pregunta", "Question", 14f..28f, { question }, { copy(question = it) })
+        size("Título", "Title", 12f..24f, { title }, { copy(title = it) })
+        size("Botón", "Button", 12f..22f, { button }, { copy(button = it) })
+        size("Cuerpo", "Body", 11f..22f, { body }, { copy(body = it) })
+        size("Control", "Control", 10f..20f, { control }, { copy(control = it) })
+        size("Secundario", "Secondary", 10f..18f, { secondary }, { copy(secondary = it) })
+        size("Pie", "Caption", 9f..18f, { caption }, { copy(caption = it) })
+        size("Rótulo", "Label", 8f..16f, { label }, { copy(label = it) })
+        size("Isla", "Island", 8f..14f, { nav }, { copy(nav = it) })
+        size("Dentro de un dibujo", "Inside a drawing", 8f..14f, { micro }, { copy(micro = it) })
+    }
+}

@@ -1,0 +1,89 @@
+package com.schwarckstudio.lionfitness.ui.screens.admin
+
+import androidx.compose.ui.graphics.Color
+import com.schwarckstudio.lionfitness.ui.theme.Accent
+import com.schwarckstudio.lionfitness.ui.theme.Appearance
+import com.schwarckstudio.lionfitness.ui.theme.CardShadow
+import com.schwarckstudio.lionfitness.ui.theme.CardTokens
+import com.schwarckstudio.lionfitness.ui.theme.ColorOverrides
+import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
+import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AdminTest {
+    private val factory = DesignTokens()
+    private val everything = Json { encodeDefaults = true }
+    private val knobs = AdminPage.entries.flatMap { it.groups }.flatMap { it.knobs }
+
+    private fun leaves(element: JsonElement, path: String = ""): Map<String, String> =
+        if (element is JsonObject) element.flatMap { (key, value) -> leaves(value, "$path/$key").entries }.associate { it.toPair() }
+        else mapOf(path to element.toString())
+
+    private fun leaves(tokens: DesignTokens) = leaves(everything.encodeToJsonElement(DesignTokens.serializer(), tokens)).filterKeys { !it.startsWith("/colors") }
+
+    /** Mueve el mando a un valor que no es el de fábrica. */
+    private fun moved(knob: Knob): DesignTokens = when (knob) {
+        is SwitchKnob -> knob.write(factory, !knob.read(factory))
+        is ChoiceKnob -> knob.write(factory, (knob.read(factory) + 1) % knob.labels.size)
+        is NumberKnob -> knob.write(factory, knob.at(if (knob.position(factory) == 0) 1 else 0))
+    }
+
+    @Test
+    fun `every token has one knob, and each knob moves only its own`() {
+        val touched = knobs.map { knob ->
+            val changed = leaves(moved(knob)).filter { (path, value) -> leaves(factory)[path] != value }.keys
+            assertEquals("${knob.label}: $changed", 1, changed.size)
+            assertTrue(knob.label, knob.changed(moved(knob)))
+            assertEquals(knob.label, factory, knob.reset(moved(knob)))
+            changed.single()
+        }
+        assertEquals(leaves(factory).keys.sorted(), touched.sorted())
+    }
+
+    @Test
+    fun `the factory value is inside the range of its slider and does not move by itself`() {
+        for (knob in knobs.filterIsInstance<NumberKnob>()) {
+            val value = knob.read(factory)
+            assertTrue("${knob.label}: $value", value in knob.from..knob.to)
+            assertEquals(knob.label, value, knob.at(knob.position(factory)), 0f)
+            assertEquals(knob.label, knob.to, knob.from + knob.steps * knob.step, 0.001f)
+        }
+    }
+
+    @Test
+    fun `the setup text says what changed and brings it back on another phone`() {
+        val tokens = DesignTokens(card = CardTokens(radius = 12f, shadow = CardShadow.Soft), colors = ColorOverrides(dark = mapOf("Primary" to "0BD1C9")))
+        val look = Appearance(accent = Accent.entries.last(), frost = false, edges = EdgeStyle.entries.last())
+        val text = setupText(tokens, look, "1.0", onlyChanged = true)
+        assertTrue(text, ": 12 dp [28 dp]" in text)
+        assertEquals(6, text.lines().count { it.startsWith("* ") })
+        assertEquals(0, text.lines().count { it.startsWith("  ") })
+        val back = checkNotNull(setupFrom("Hola:\n$text\n"))
+        assertEquals(tokens, back.design)
+        assertEquals(look, back.appearance)
+        assertEquals(6, AdminPage.Setup.changes(tokens, look))
+        assertEquals(0, AdminPage.Setup.changes(factory, Appearance()))
+    }
+
+    @Test
+    fun `text that is not a setup changes nothing`() {
+        val text = setupText(factory, Appearance(), "1.0", onlyChanged = true)
+        for (bad in listOf("", "hola", text.dropLast(3).plus("{"))) assertNull(bad, setupFrom(bad))
+        assertEquals(AdminSetup(), setupFrom(text))
+    }
+
+    @Test
+    fun `a colour goes to hue and back`() {
+        for (color in listOf(Color(0xFF0BD1C9), Color(0xFFFF3B30), Color(0xFF34C759), Color(0xFF000000), Color(0xFFFFFFFF), Color(0x80808080))) {
+            val back = color.toHsv().toColor()
+            for ((a, b) in listOf(color.red to back.red, color.green to back.green, color.blue to back.blue, color.alpha to back.alpha))
+                assertEquals("$color", a, b, 0.02f)
+        }
+    }
+}

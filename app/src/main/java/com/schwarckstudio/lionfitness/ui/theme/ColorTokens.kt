@@ -122,3 +122,9 @@ fun Color.toHex(): String {
     val argb = "%08X".format(toArgb())
     return if (argb.startsWith("FF")) argb.drop(2) else argb
 }
+
+/** Pone o, sin [hex], quita el color propio de [token]. */
+fun ColorOverrides.with(token: ColorToken, dark: Boolean, hex: String?): ColorOverrides {
+    fun Map<String, String>.changed() = if (hex == null) this - token.name else this + (token.name to hex)
+    return if (dark) copy(dark = this.dark.changed()) else copy(light = light.changed())
+}

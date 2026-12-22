@@ -191,6 +191,7 @@
 
 
     <string name="settings_about_app">About LionFitness</string>
+    <string name="settings_admin">Administration</string>
     <string name="settings_font_title">Title font</string>
     <string name="settings_font_body">Text font</string>
 

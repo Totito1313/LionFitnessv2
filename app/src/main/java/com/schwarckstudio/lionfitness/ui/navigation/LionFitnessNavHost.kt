@@ -32,11 +32,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -62,10 +65,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropPhase
+import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
-import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.FloatingNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
@@ -75,6 +78,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.SvgPaths
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TrainingActivePill
+import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen
 import com.schwarckstudio.lionfitness.ui.screens.body.BodyMeasurementsScreen
@@ -143,7 +147,7 @@ private val Screen.aura: Aura
         is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
         Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
         Screen.BodyMeasurements, Screen.VisualComposition -> Aura.Body
-        Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin -> Aura.Settings
+        Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin, is Screen.Admin -> Aura.Settings
         else -> Aura.Home
     }
 
@@ -165,7 +169,11 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     var routinesTab by rememberSaveable { mutableIntStateOf(0) }
     var measuring by rememberSaveable { mutableStateOf(false) }
     var scrollingDown by remember { mutableStateOf(false) }
-    val scrollWatcher = remember { ScrollWatcher { scrollingDown = it } }
+    // Cuánto ha bajado cada pantalla del historial: la barra tapa más si tiene algo debajo
+    val scrolled = remember { mutableStateMapOf<String, Float>() }
+    val currentKey by rememberUpdatedState(stateKey(navigator.backStack.lastIndex, currentScreen))
+    val scrollWatcher = remember { ScrollWatcher({ scrollingDown = it }, { move -> scrolled[currentKey] = move(scrolled[currentKey] ?: 0f) }) }
+    val covering by remember { derivedStateOf { (scrolled[currentKey] ?: 0f) > 0f } }
 
     LaunchedEffect(currentScreen) {
         scrollingDown = false
@@ -176,7 +184,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     val savedKeys = rememberSaveable { mutableListOf<String>() }
     LaunchedEffect(navigator.backStack.toList()) {
         val alive = navigator.backStack.mapIndexed { index, it -> stateKey(index, it) }
-        (savedKeys - alive.toSet()).forEach(savedScreens::removeState)
+        (savedKeys - alive.toSet()).forEach { savedScreens.removeState(it); scrolled.remove(it) }
         savedKeys.clear()
         savedKeys.addAll(alive)
     }
@@ -216,7 +224,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                 }
             }
             BottomBars(navigator, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, hazeState, scrollingDown)
-            TopBar(topBarState, currentScreen, hazeState, Modifier.align(Alignment.TopCenter))
+            TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter))
         }
         ImportSheet(mainViewModel.shareImportEvent)
     }
@@ -240,9 +248,11 @@ private fun BackToHomeThenExit(navigator: LionNavigator, activity: ComponentActi
     }
 }
 
-/** Avisa si se está bajando por una lista. Al subir o al detenerse, ya no. */
-private class ScrollWatcher(private val onChange: (Boolean) -> Unit) : NestedScrollConnection {
+/** Avisa si se está bajando por una lista (al subir o al detenerse, ya no) y lleva la cuenta de cuánto se ha bajado. */
+private class ScrollWatcher(private val onChange: (Boolean) -> Unit, private val onMove: ((Float) -> Float) -> Unit) : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        // Lo que sobra al bajar el dedo es que ya se llegó arriba
+        if (available.y > 0f) onMove { 0f } else if (consumed.y != 0f) onMove { (it - consumed.y).coerceAtLeast(0f) }
         if (consumed.y < -3f) onChange(true) else if (consumed.y > 3f) onChange(false)
         return Offset.Zero
     }
@@ -382,6 +392,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.Settings -> SettingsScreen()
         Screen.License -> LicenseScreen()
         Screen.TrashBin -> TrashBinScreen()
+        is Screen.Admin -> AdminScreen(screen.page)
 
         Screen.Exercises -> ExercisesScreen()
         is Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true, replacing = screen.replacing, exclude = screen.exclude)

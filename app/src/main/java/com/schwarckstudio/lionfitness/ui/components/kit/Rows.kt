@@ -45,10 +45,12 @@ fun LionRow(
     value: String? = null,
     color: Color = LionTheme.colors.TextPrimary,
     onClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null
 ) {
     Row(
-        modifier.then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f) else Modifier).fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp),
+        modifier.then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick) else Modifier).fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) IconCircle(icon, Modifier.padding(end = 12.dp), color = color, size = 38.dp)

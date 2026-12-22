@@ -70,6 +70,18 @@ object UiIcons {
     val Eye by lazy { stroke("Eye", EYE) }
     val EyeOff by lazy { stroke("EyeOff", EYE + "M4.5 4.5l15 15") }
 
+    /** Todos, para el catálogo. */
+    val all: List<ImageVector> by lazy {
+        listOf(
+            Check, Close, Back, ChevronRight, ChevronDown, Drag, Plus, Minus, More, Play,
+            Pause, Skip, Repeat, Undo, Timer, Clock, History, Calendar, Bell, Barbell,
+            Plates, Weight, Flame, Trophy, Target, Level, Trend, Layers, Ruler, Drop,
+            Scale, Search, Filter, Edit, Copy, Share, Save, Trash, Note, Info,
+            Camera, Heart, HeartFilled, User, Users, News, Sparkle, Mail, Lock, Eye,
+            EyeOff
+        )
+    }
+
     private const val HEART = "M12 19.6S4.2 15 4.2 9.3A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.8 1.9C19.8 15 12 19.6 12 19.6z"
     private const val EYE = "M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12zM12 9.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"
 

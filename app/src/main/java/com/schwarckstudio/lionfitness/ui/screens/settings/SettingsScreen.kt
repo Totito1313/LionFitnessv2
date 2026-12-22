@@ -146,7 +146,10 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         }
 
         LionRowGroup(stringResource(R.string.settings_more)) {
-            LionRow(stringResource(R.string.settings_about_app), icon = UiIcons.Info, onClick = { navigator.navigate(Screen.License) })
+            LionRow(
+                stringResource(R.string.settings_about_app), icon = UiIcons.Info, onClick = { navigator.navigate(Screen.License) },
+                onLongClickLabel = stringResource(R.string.settings_admin), onLongClick = { navigator.navigate(Screen.Admin()) }
+            )
             Hairline()
             if (state.isGuest) LionRow(stringResource(R.string.settings_sign_in), icon = UiIcons.User, subtitle = stringResource(R.string.settings_sign_in_note), onClick = goToLogin)
             else LionRow(stringResource(R.string.settings_logout), icon = UiIcons.User, color = LionTheme.colors.NegativeText, onClick = { confirmLeave = true })

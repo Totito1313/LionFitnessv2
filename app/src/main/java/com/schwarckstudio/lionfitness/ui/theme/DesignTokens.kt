@@ -71,6 +71,11 @@ data class BarMaterial(
 @Serializable
 data class TopBarTokens(
     val material: BarMaterial = BarMaterial(),
+    /** Con algo pasando por debajo, el fondo tapa y desenfoca más: si no, dos textos se leen a la vez. */
+    val coveredTint: Float = 0.72f,
+    val coveredBlur: Float = 12f,
+    /** Lo que se alarga hacia abajo. */
+    val coveredExtension: Float = 28f,
     val hairline: Boolean = false,
     val height: Float = 56f,
     /** El aire entre la barra y lo primero de la pantalla. El fondo termina de apagarse ahí. */
@@ -90,9 +95,7 @@ data class TopBarTokens(
     val leaveOver: Float = 104f,
     val subtitleLeaveOver: Float = 18f,
     /** Cuánto suben por cada punto que se desplaza. */
-    val leaveSpeed: Float = 0.5f,
-    /** Lo que se alarga el fondo cuando un encabezado encogido ocupa la barra. */
-    val headerExtension: Float = 28f
+    val leaveSpeed: Float = 0.5f
 )
 
 /** El fondo detrás de la isla: el espejo del de la barra de arriba. */
@@ -234,9 +237,6 @@ data class HeaderTokens(
     /** A cuánto queda la cifra encogida, de su tamaño. */
     val figureScale: Float = 0.46f,
     val labelScale: Float = 0.92f,
-    /** El fondo de la barra cuando el encabezado encogido le escribe encima: tapa y desenfoca más que con el título solo. */
-    val tint: Float = 0.72f,
-    val blur: Float = 12f,
     val damping: Float = 0.85f,
     val stiffness: Float = 400f,
     val enter: Int = 300,
@@ -249,7 +249,6 @@ data class MotionTokens(
     /** A cuánto se encoge lo que se presiona y cuánto rebota: menos es más rebote. */
     val pressScale: Float = 0.93f,
     val pressDamping: Float = 0.45f,
-    /** Lo que espera cada fila detrás de la anterior al entrar, y lo que tarda. */
     /** Cuánto tarda un cambio: de color al presionar, de elegido a no elegido, de tamaño, y el llenado de una barra. */
     val quick: Int = 100,
     val short: Int = 200,
@@ -258,6 +257,7 @@ data class MotionTokens(
     /** El resorte de lo que corre por una pista: interruptores, pestañas, deslizadores. */
     val slideDamping: Float = 0.7f,
     val slideStiffness: Float = 400f,
+    /** Lo que espera cada fila detrás de la anterior al entrar, y lo que tarda. */
     val stagger: Int = 40,
     val enter: Int = 420,
     val roll: Int = 650,

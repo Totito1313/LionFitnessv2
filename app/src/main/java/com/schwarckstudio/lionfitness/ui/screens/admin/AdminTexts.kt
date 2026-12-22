@@ -1,0 +1,69 @@
+package com.schwarckstudio.lionfitness.ui.screens.admin
+
+import com.schwarckstudio.lionfitness.util.inLanguage
+
+/** Lo que dice Administración fuera de sus mandos. Es una herramienta interna: vive junta y no llena `strings.xml`. */
+internal object AdminTexts {
+    val title get() = inLanguage("Administración", "Administration")
+    val inSettings get() = inLanguage("Tema, acento y fondo", "Theme, accent and backdrop")
+    val inSettingsNote get() = inLanguage("Se eligen en Ajustes › Apariencia", "Chosen in Settings › Appearance")
+    val reset get() = inLanguage("Restablecer", "Reset")
+    val resetPage get() = inLanguage("Dejar esta página como de fábrica", "Set this page back to factory")
+    val preview get() = inLanguage("Vista previa", "Preview")
+    val light get() = inLanguage("Claro", "Light")
+    val dark get() = inLanguage("Oscuro", "Dark")
+
+    val colorsHint get() = inLanguage(
+        "Cambiar el acento cambia también lo que va encima y el acento en letras, salvo que los ajustes aparte.",
+        "Changing the accent also changes what goes on top and the accent as text, unless you set them apart."
+    )
+    val hex get() = inLanguage("Color, en RRGGBB o AARRGGBB", "Colour, in RRGGBB or AARRGGBB")
+    val hexWrong get() = inLanguage("Son seis u ocho cifras, de 0 a F", "Six or eight digits, from 0 to F")
+    val hue get() = inLanguage("Tono", "Hue")
+    val saturation get() = inLanguage("Saturación", "Saturation")
+    val brightness get() = inLanguage("Brillo", "Brightness")
+    val opacity get() = inLanguage("Opacidad", "Opacity")
+
+    val titleFont get() = inLanguage("Letra de los títulos", "Title font")
+    val bodyFont get() = inLanguage("Letra del texto", "Text font")
+    val sample get() = inLanguage("Press de banca 72,5 kg", "Bench press 72.5 kg")
+    val sampleText get() = inLanguage("Cuatro series de ocho, con dos minutos de descanso.", "Four sets of eight, with two minutes of rest.")
+
+    val islandContents get() = inLanguage("Qué lleva la isla", "What the island has")
+    val islandContentsNote get() = inLanguage("Las secciones y su orden", "The sections and their order")
+    val frostSwitchNote get() = inLanguage("Hojas, menús, tarjetas, botones y campos", "Sheets, menus, cards, buttons and fields")
+
+    val openSheet get() = inLanguage("Abrir una hoja", "Open a sheet")
+    val openConfirm get() = inLanguage("Abrir una confirmación", "Open a confirmation")
+    val openMenu get() = inLanguage("Abrir un menú", "Open a menu")
+    val option get() = inLanguage("Opción", "Option")
+    val search get() = inLanguage("Buscar", "Search")
+    val again get() = inLanguage("Otra vez", "Again")
+    val slide get() = inLanguage("Desliza para terminar", "Slide to finish")
+
+    val haptics get() = inLanguage("Vibraciones", "Haptics")
+    val figures get() = inLanguage("Cifras que giran", "Rolling figures")
+    val confetti get() = inLanguage("Confeti", "Confetti")
+    val waiting get() = inLanguage("Avances y esperas", "Progress and waiting")
+    val components get() = inLanguage("Componentes", "Components")
+    val icons get() = inLanguage("Íconos", "Icons")
+
+    val setupHint get() = inLanguage(
+        "Son los valores de Administración y de Ajustes › Apariencia. No lleva tus entrenamientos ni datos tuyos: se puede mandar tal cual.",
+        "These are the values from Administration and Settings › Appearance. It carries none of your workouts or personal data: you can send it as is."
+    )
+    val onlyChanged get() = inLanguage("Solo lo cambiado", "Only changes")
+    val everything get() = inLanguage("Todo", "Everything")
+    val copy get() = inLanguage("Copiar", "Copy")
+    val share get() = inLanguage("Compartir", "Share")
+    val paste get() = inLanguage("Pegar una configuración", "Paste a setup")
+    val copied get() = inLanguage("Configuración copiada", "Setup copied")
+    val pasted get() = inLanguage("Configuración aplicada", "Setup applied")
+    val notASetup get() = inLanguage("Lo copiado no es una configuración de LionFitness", "What you copied is not a LionFitness setup")
+    val resetAll get() = inLanguage("Dejar todo como de fábrica", "Set everything back to factory")
+    val resetAllTitle get() = inLanguage("¿Dejar todo como de fábrica?", "Set everything back to factory?")
+    val resetAllMessage get() = inLanguage(
+        "Vuelven los colores, la letra, las medidas y lo elegido en Apariencia. Tus entrenamientos no se tocan.",
+        "Colours, fonts, sizes and what you chose in Appearance go back. Your workouts are not touched."
+    )
+}

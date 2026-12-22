@@ -18,6 +18,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,14 +35,17 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import java.time.LocalDate
+import kotlinx.coroutines.delay
 
 /** Acerca de: la versión, quién la hace y cómo escribirle. */
 @Composable
@@ -50,10 +58,7 @@ fun LicenseScreen() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(painterResource(R.drawable.ic_launcher_logo), null, Modifier.padding(top = 12.dp).size(190.dp), tint = LionTheme.colors.TextPrimary)
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), style = LionType.display, color = LionTheme.colors.TextPrimary)
-        Text(stringResource(R.string.license_version_format, BuildConfig.VERSION_NAME), style = LionType.body, color = LionTheme.colors.TextSecondary)
+        AboutHeader(onAdmin = { navigator.navigate(Screen.Admin()) })
         Spacer(Modifier.height(28.dp))
         Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
             LionRowGroup(stringResource(R.string.license_developed_by)) {
@@ -78,6 +83,31 @@ fun LicenseScreen() {
     }
 }
 
+/** El nombre y la versión. Varios toques seguidos, o mantenerlo pulsado, abren Administración. */
+@Composable
+private fun AboutHeader(onAdmin: () -> Unit) {
+    var taps by remember { mutableIntStateOf(0) }
+    LaunchedEffect(taps) {
+        if (taps == 0) return@LaunchedEffect
+        delay(TAP_PAUSE)
+        taps = 0
+    }
+    Column(
+        Modifier.pressable(
+            { if (++taps >= ADMIN_TAPS) { taps = 0; onAdmin() } }, role = null,
+            onLongClickLabel = stringResource(R.string.settings_admin), onLongClick = onAdmin
+        ),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(painterResource(R.drawable.ic_launcher_logo), null, Modifier.padding(top = 12.dp).size(190.dp), tint = LionTheme.colors.TextPrimary)
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.app_name), style = LionType.display, color = LionTheme.colors.TextPrimary)
+        Text(stringResource(R.string.license_version_format, BuildConfig.VERSION_NAME), style = LionType.body, color = LionTheme.colors.TextSecondary)
+    }
+}
+
+private const val ADMIN_TAPS = 5
+private const val TAP_PAUSE = 800L
 private const val CONTACT_EMAIL = "alanleones2013@gmail.com"
 private const val TELEGRAM = "https://t.me/+gEx5B3jPHu4zM2Ux"
 

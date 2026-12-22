@@ -58,6 +58,9 @@ sealed interface Screen {
     @Serializable data object Settings : Screen
     @Serializable data object License : Screen
     @Serializable data object TrashBin : Screen
+
+    /** Administración; con [page], una de sus páginas. */
+    @Serializable data class Admin(val page: String? = null) : Screen
     @Serializable data object Exercises : Screen
     @Serializable data object Community : Screen
     @Serializable data object News : Screen

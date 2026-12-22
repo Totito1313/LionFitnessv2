@@ -1,0 +1,103 @@
+package com.schwarckstudio.lionfitness.ui.screens.admin
+
+import com.schwarckstudio.lionfitness.ui.theme.Accent
+import com.schwarckstudio.lionfitness.ui.theme.Appearance
+import com.schwarckstudio.lionfitness.ui.theme.Backdrop
+import com.schwarckstudio.lionfitness.ui.theme.BodyFont
+import com.schwarckstudio.lionfitness.ui.theme.ColorToken
+import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
+import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.TitleFont
+import com.schwarckstudio.lionfitness.util.inLanguage
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** Todo el aspecto de la app en una pieza: lo de Administración y lo de Ajustes › Apariencia. No lleva datos de la persona. */
+@Serializable
+internal data class AdminSetup(
+    val design: DesignTokens = DesignTokens(),
+    val accent: String = Accent.Cyan.name,
+    val backdrop: String = Backdrop.Aura.name,
+    val backdropMoves: Boolean = true,
+    val frost: Boolean = true,
+    val edges: String = EdgeStyle.Shadow.name,
+    val titleFont: String = TitleFont.Anton.label,
+    val bodyFont: String = BodyFont.Quicksand.label
+) {
+    val appearance: Appearance
+        get() = Appearance(
+            Accent.from(accent), Backdrop.from(backdrop), backdropMoves, frost, EdgeStyle.from(edges), TitleFont.from(titleFont), BodyFont.from(bodyFont)
+        )
+
+    companion object {
+        fun of(design: DesignTokens, look: Appearance) = AdminSetup(
+            design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label
+        )
+    }
+}
+
+private val SetupJson = Json {
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+}
+
+private const val DATA = "DATOS "
+
+private class Line(val name: String, val value: String, val factory: String) {
+    val changed get() = value != factory
+}
+
+private fun yesNo(on: Boolean) = if (on) inLanguage("sí", "yes") else inLanguage("no", "no")
+
+private fun lookLines(look: Appearance): List<Line> {
+    fun values(from: Appearance) = listOf(
+        inLanguage("Acento", "Accent") to from.accent.label,
+        inLanguage("Fondo", "Backdrop") to from.backdrop.label,
+        inLanguage("Fondo en movimiento", "Moving backdrop") to yesNo(from.backdropMoves),
+        "Frost" to yesNo(from.frost),
+        inLanguage("Borde al desplazar", "Scroll edge") to from.edges.label,
+        inLanguage("Letra de los títulos", "Title font") to from.titleFont.label,
+        inLanguage("Letra del texto", "Text font") to from.bodyFont.label
+    )
+    return values(look).zip(values(Appearance())) { (name, value), (_, factory) -> Line(name, value, factory) }
+}
+
+private fun colorLines(tokens: DesignTokens): List<Line> = listOf(false, true).flatMap { dark ->
+    val theme = if (dark) inLanguage("oscuro", "dark") else inLanguage("claro", "light")
+    tokens.colors.of(dark).map { (name, hex) ->
+        val label = ColorToken.entries.firstOrNull { it.name == name }?.label ?: name
+        Line("$label ($theme)", hex, inLanguage("de fábrica", "factory"))
+    }
+}
+
+/**
+ * El aspecto en texto, para leerlo o mandarlo. «*» es lo que no es de fábrica, y entre corchetes va lo de fábrica. La
+ * última línea lleva lo mismo para la app: con ella, [setupFrom] lo vuelve a poner.
+ */
+internal fun setupText(tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean): String = buildString {
+    val sections = buildList {
+        add(inLanguage("Apariencia", "Appearance") to lookLines(look))
+        add(AdminPage.Colors.title to colorLines(tokens))
+        AdminPage.entries.forEach { page ->
+            page.groups.forEach { group -> add("${page.title} › ${group.title}" to group.knobs.map { Line(it.label, it.text(tokens), it.factory) }) }
+        }
+    }
+    val all = sections.sumOf { it.second.size }
+    val changed = sections.sumOf { (_, lines) -> lines.count { it.changed } }
+    appendLine("LIONFITNESS $version")
+    appendLine(inLanguage("Cambiados: $changed de $all", "Changed: $changed of $all"))
+    sections.forEach { (title, lines) ->
+        val shown = lines.filter { !onlyChanged || it.changed }.ifEmpty { return@forEach }
+        appendLine()
+        appendLine(title.uppercase())
+        shown.forEach { appendLine(if (it.changed) "* ${it.name}: ${it.value} [${it.factory}]" else "  ${it.name}: ${it.value}") }
+    }
+    appendLine()
+    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look)))
+}
+
+/** Lo que dejó [setupText], o nada si el texto no lo trae o llegó cortado. */
+internal fun setupFrom(text: String): AdminSetup? {
+    val data = text.lineSequence().lastOrNull { it.trim().startsWith(DATA) }?.trim()?.removePrefix(DATA) ?: return null
+    return runCatching { SetupJson.decodeFromString(AdminSetup.serializer(), data) }.getOrNull()
+}

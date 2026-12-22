@@ -1,0 +1,207 @@
+package com.schwarckstudio.lionfitness.ui.screens.admin
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.schwarckstudio.lionfitness.BuildConfig
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSlider
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+
+/** Administración: un índice por temas y una página por tema. Todo cambia en vivo en la app entera. */
+@Composable
+fun AdminScreen(pageName: String?, viewModel: AdminViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.current
+    val page = AdminPage.from(pageName)
+    ConfigureTopBar(page?.title ?: AdminTexts.title, onBackClick = { navigator.back() })
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)),
+        verticalArrangement = Arrangement.spacedBy(22.dp)
+    ) {
+        if (!state.ready) return@Column
+        if (page == null) AdminIndex(state, { navigator.navigate(Screen.Admin(it.name)) }, { navigator.navigate(Screen.Settings) })
+        else AdminPageContent(page, state, viewModel)
+    }
+}
+
+@Composable
+private fun AdminIndex(state: AdminUiState, onOpen: (AdminPage) -> Unit, onSettings: () -> Unit) {
+    LionRowGroup(null) { AdminRow(AdminTexts.inSettings, AdminTexts.inSettingsNote, UiIcons.Heart, settingsChanges(state.look), onSettings) }
+    AdminSection.entries.forEach { section ->
+        LionRowGroup(section.title) {
+            AdminPage.entries.filter { it.section == section }.forEachIndexed { index, page ->
+                if (index > 0) Hairline()
+                AdminRow(page.title, page.summary, page.icon, page.changes(state.tokens, state.look)) { onOpen(page) }
+            }
+        }
+    }
+    Text(
+        "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth(),
+        style = LionType.caption, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
+    )
+}
+
+@Composable
+private fun AdminRow(title: String, summary: String, icon: ImageVector, changes: Int, onClick: () -> Unit) {
+    val status = changesText(changes)
+    LionRow(title, icon = icon, subtitle = summary, onClick = onClick, trailing = {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (status != null) Text(status, style = LionType.tag, color = LionTheme.colors.AccentText, maxLines = 1)
+            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(16.dp))
+        }
+    })
+}
+
+@Composable
+private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: AdminViewModel) {
+    when (page) {
+        AdminPage.Colors -> ColorsPage(state.tokens, viewModel::setColor)
+        AdminPage.Type -> TypePreview(state.look, viewModel::setTitleFont, viewModel::setBodyFont)
+        AdminPage.Cards -> Preview { CardSample() }
+        AdminPage.Controls -> Preview { ControlSample() }
+        AdminPage.Sheets -> SheetSample()
+        AdminPage.Frost -> LionRowGroup(null) {
+            LionSwitchRow("Frost", state.look.frost, viewModel::setFrost, subtitle = AdminTexts.frostSwitchNote)
+        }
+        AdminPage.Edges -> EdgeOptions(state.look.edges, viewModel::setEdges)
+        AdminPage.Motion -> Preview { MotionSample() }
+        AdminPage.Confirm -> Preview { SlideSample() }
+        AdminPage.Lab -> LabPage()
+        AdminPage.Catalog -> CatalogPage()
+        AdminPage.Setup -> SetupPage(state, viewModel::apply)
+        AdminPage.Bars, AdminPage.Island -> Unit
+    }
+    page.groups.forEach { KnobCard(it, state.tokens, viewModel::update) }
+    if (page.groups.any { group -> group.knobs.any { it.changed(state.tokens) } }) {
+        LionButton(
+            AdminTexts.resetPage,
+            { viewModel.update { page.groups.flatMap { group -> group.knobs }.fold(it) { tokens, knob -> knob.reset(tokens) } } },
+            Modifier.fillMaxWidth(), LionButtonStyle.Danger, icon = UiIcons.Undo
+        )
+    }
+}
+
+/** Los mandos de una pieza en una tarjeta. Cada uno dice su valor, y si se cambió, un toque en él lo devuelve. */
+@Composable
+internal fun KnobCard(group: KnobGroup, tokens: DesignTokens, update: ((DesignTokens) -> DesignTokens) -> Unit) {
+    LionRowGroup(group.title) {
+        group.knobs.forEachIndexed { index, knob ->
+            if (index > 0) Hairline()
+            when (knob) {
+                is SwitchKnob -> LionSwitchRow(knob.label, knob.read(tokens), { on -> update { knob.write(it, on) } }, subtitle = knob.note)
+                is NumberKnob -> Column {
+                    KnobTitle(knob, tokens, update)
+                    LionSlider(
+                        knob.position(tokens), { position -> update { knob.write(it, knob.at(position)) } }, 0..knob.steps, knob.label,
+                        valueText = knob.text(tokens)
+                    )
+                }
+                is ChoiceKnob -> Column {
+                    KnobTitle(knob, tokens, update)
+                    LionTabs(knob.labels, knob.read(tokens), { choice -> update { knob.write(it, choice) } }, Modifier.padding(top = 8.dp, bottom = 12.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KnobTitle(knob: Knob, tokens: DesignTokens, update: ((DesignTokens) -> DesignTokens) -> Unit) {
+    val changed = knob.changed(tokens)
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(knob.label, Modifier.weight(1f), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextPrimary)
+        Row(
+            if (changed) Modifier.pressable({ update(knob::reset) }, onClickLabel = AdminTexts.reset).heightIn(min = 24.dp) else Modifier.heightIn(min = 24.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(knob.text(tokens), style = LionType.number, color = if (changed) LionTheme.colors.AccentText else LionTheme.colors.TextSecondary)
+            if (changed) Icon(UiIcons.Undo, null, tint = LionTheme.colors.AccentText, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/** El texto de «Configuración actual», para leerlo, mandarlo o traer el de otro teléfono. */
+@Composable
+private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
+    val context = LocalContext.current
+    var onlyChanged by rememberSaveable { mutableStateOf(true) }
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged) }
+    val clipboard = remember(context) { context.getSystemService(ClipboardManager::class.java) }
+    fun say(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    if (confirming) LionConfirmSheet(
+        AdminTexts.resetAllTitle, AdminTexts.resetAllMessage, AdminTexts.reset, { confirming = false; onApply(AdminSetup()) }, { confirming = false },
+        icon = UiIcons.Undo, destructive = true
+    )
+    Text(AdminTexts.setupHint, Modifier.padding(horizontal = 4.dp), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+    Column(verticalArrangement = Arrangement.spacedBy(LionTheme.tokens.card.gap.dp)) {
+        LionTabs(listOf(AdminTexts.onlyChanged, AdminTexts.everything), if (onlyChanged) 0 else 1, { onlyChanged = it == 0 })
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            LionButton(AdminTexts.copy, {
+                clipboard.setPrimaryClip(ClipData.newPlainText(AdminTexts.title, text))
+                say(AdminTexts.copied)
+            }, Modifier.weight(1f), LionButtonStyle.Secondary, icon = UiIcons.Copy)
+            LionButton(AdminTexts.share, {
+                context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+            }, Modifier.weight(1f), icon = UiIcons.Share)
+        }
+        LionButton(AdminTexts.paste, {
+            val setup = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.let(::setupFrom)
+            if (setup != null) onApply(setup)
+            say(if (setup != null) AdminTexts.pasted else AdminTexts.notASetup)
+        }, Modifier.fillMaxWidth(), LionButtonStyle.Outline, icon = UiIcons.Save)
+        LionCard(Modifier.fillMaxWidth()) {
+            SelectionContainer { Text(text, style = LionType.caption, color = LionTheme.colors.TextPrimary) }
+        }
+        LionButton(AdminTexts.resetAll, { confirming = true }, Modifier.fillMaxWidth(), LionButtonStyle.Danger, icon = UiIcons.Undo)
+    }
+}
