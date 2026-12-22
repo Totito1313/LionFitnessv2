@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.training.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -27,19 +28,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -86,7 +86,9 @@ fun PlateCalculatorSheet(
         title = stringResource(R.string.plates_title),
         subtitle = stringResource(R.string.plates_subtitle)
     ) {
-        PlateCalculator(initialWeight, bar, available, onBarChange, onAvailableChange)
+        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll()) {
+            PlateCalculator(initialWeight, bar, available, onBarChange, onAvailableChange)
+        }
     }
 }
 

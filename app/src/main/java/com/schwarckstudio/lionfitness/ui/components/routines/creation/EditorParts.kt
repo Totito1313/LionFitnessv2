@@ -23,7 +23,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -51,6 +53,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
@@ -125,9 +128,11 @@ fun PlanIdentity(
     }
     if (picking) {
         LionSheet(onDismissRequest = { picking = false }, title = stringResource(R.string.editor_icon_title)) {
+            val grid = rememberLazyGridState()
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(54.dp),
-                modifier = Modifier.heightIn(max = 420.dp),
+                modifier = Modifier.heightIn(max = 420.dp).fadingEdges(grid),
+                state = grid,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -186,7 +191,8 @@ fun <T : PlanOption> OptionSheet(
         if (options.isEmpty()) {
             Text(emptyText, style = LionType.body, color = LionTheme.colors.TextSecondary, modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp))
         } else {
-            LazyColumn(Modifier.heightIn(max = 380.dp)) {
+            val list = rememberLazyListState()
+            LazyColumn(Modifier.heightIn(max = 380.dp).fadingEdges(list), list) {
                 items(options, key = { it.id }) { option -> IconRow(icon, option.name, option.summary) { onPick(option) } }
             }
         }

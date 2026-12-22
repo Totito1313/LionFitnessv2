@@ -1,12 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,12 +17,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistoryStats
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.data.model.Measure
 
 /** Un día en que se hizo el ejercicio. */
 data class ExerciseSession(val id: String, val name: String, val date: Long, val sets: List<WorkoutSetEntity>)
@@ -60,7 +61,8 @@ private fun HistoryContent(sessions: List<ExerciseSession>, measure: Measure) {
     }
     ExerciseHistoryStats(sessions, measure)
     Spacer(Modifier.height(12.dp))
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 4.dp)) {
+    val list = rememberLazyListState()
+    LazyColumn(Modifier.fadingEdges(list), list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(sessions, key = { it.id }) { ExerciseSessionCard(it) }
     }
 }

@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +28,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -41,7 +40,7 @@ fun GetStartedScreen(onContinue: () -> Unit, viewModel: GetStartedViewModel = hi
         Modifier.fillMaxSize().background(LionGradients.AquaDeep.diagonal)
             .statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp)
     ) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Bottom) {
+        Column(Modifier.weight(1f).fadingVerticalScroll(), verticalArrangement = Arrangement.Bottom) {
             Icon(
                 painterResource(R.drawable.ic_launcher_logo), stringResource(R.string.app_logo_desc),
                 Modifier.align(Alignment.CenterHorizontally).size(210.dp), tint = Color.White

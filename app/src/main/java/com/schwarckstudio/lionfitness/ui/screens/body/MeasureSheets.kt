@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +33,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -52,7 +51,7 @@ internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Ma
     val values = written.mapNotNull { (metric, text) -> metric.parse(text)?.let { metric to it } }.toMap()
 
     LionSheet(onDismiss, title = stringResource(R.string.body_log_title), subtitle = stringResource(R.string.body_log_message)) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val fields = listOf(BodyMetric.WEIGHT) + BodyMetric.COMPOSITION + if (showTape) BodyMetric.PERIMETERS else emptyList()
             fields.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -91,7 +90,7 @@ internal fun MetricSheet(
             LionButton(stringResource(R.string.common_save), { value?.let(onSave); text = "" }, size = LionButtonSize.Medium, enabled = value != null)
         }
         if (entries.isEmpty()) return@LionSheet
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 18.dp)) {
+        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll().padding(top = 18.dp)) {
             MetricHistory(metric, entries)
             Spacer(Modifier.height(12.dp))
             entries.asReversed().forEach { entry ->

@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSegments
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileFields
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -74,7 +73,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             },
             label = "step"
         ) { shown ->
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp)) {
+            Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(vertical = 24.dp)) {
                 Text(
                     stringResource(if (shown == 0) R.string.onboarding_goal_title else R.string.onboarding_about_title),
                     style = LionType.display(38.sp, 46.sp), color = LionTheme.colors.TextPrimary
@@ -85,7 +84,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
                     style = LionType.body, color = LionTheme.colors.TextSecondary
                 )
                 Spacer(Modifier.height(24.dp))
-                if (shown == 0) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (shown == 0) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Goal.entries.forEach { GoalCard(it, it == state.goal) { viewModel.edit { copy(goal = it) } } }
                 } else ProfileFields(state, viewModel::edit)
             }

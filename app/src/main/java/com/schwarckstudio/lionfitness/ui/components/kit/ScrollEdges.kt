@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.components.kit
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -19,20 +20,53 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+private val EdgeLength = 24.dp
+
 /**
- * Lo que queda sin ver se desvanece en el borde en vez de cortarse en seco. Crece con lo que falta: arriba del
- * todo no hay nada arriba, y abajo del todo, nada abajo. Se lee al dibujar, así que desplazar no recompone.
+ * Lo que queda sin ver se pierde en el borde, bajo el color de lo que haya detrás, en vez de cortarse en seco. Se
+ * hace borrando el contenido y no pintando encima: sobre el Frost, un color pintado dejaría ver el corte. Crece con lo
+ * que falta: arriba del todo no hay nada arriba, y abajo del todo, nada abajo. Se lee al dibujar, así que desplazar no
+ * recompone.
  */
-fun Modifier.fadingEdges(scroll: ScrollState, edge: Dp = 24.dp, vertical: Boolean = true): Modifier = this
+fun Modifier.fadingEdges(scroll: ScrollState, vertical: Boolean = true): Modifier = edges(vertical) { length ->
+    val max = scroll.maxValue
+    if (max == 0 || max == Int.MAX_VALUE) 0f to 0f else scroll.value / length to (max - scroll.value) / length
+}
+
+fun Modifier.fadingEdges(list: LazyListState): Modifier = edges(vertical = true) { length ->
+    val info = list.layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull()
+    val start = if (list.firstVisibleItemIndex > 0) 1f else list.firstVisibleItemScrollOffset / length
+    val end = when {
+        !list.canScrollForward || last == null -> 0f
+        last.index < info.totalItemsCount - 1 -> 1f
+        else -> (last.offset + last.size - info.viewportEndOffset + info.afterContentPadding) / length
+    }
+    start to end
+}
+
+fun Modifier.fadingEdges(grid: LazyGridState): Modifier = edges(vertical = true) { length ->
+    val info = grid.layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull()
+    val start = if (grid.firstVisibleItemIndex > 0) 1f else grid.firstVisibleItemScrollOffset / length
+    val end = when {
+        !grid.canScrollForward || last == null -> 0f
+        last.index < info.totalItemsCount - 1 -> 1f
+        else -> (last.offset.y + last.size.height - info.viewportEndOffset + info.afterContentPadding) / length
+    }
+    start to end
+}
+
+/** [amounts] dice, con el largo del borde en píxeles, cuánto se borra al principio y al final. */
+private fun Modifier.edges(vertical: Boolean, amounts: (length: Float) -> Pair<Float, Float>): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
-        val max = scroll.maxValue
-        if (max == 0 || max == Int.MAX_VALUE) return@drawWithContent
-        val length = edge.toPx().coerceAtMost((if (vertical) size.height else size.width) / 2)
+        val length = EdgeLength.toPx().coerceAtMost((if (vertical) size.height else size.width) / 2)
         if (length <= 0f) return@drawWithContent
-        fadeEdge(vertical, length, atStart = true, amount = (scroll.value / length).coerceIn(0f, 1f))
-        fadeEdge(vertical, length, atStart = false, amount = ((max - scroll.value) / length).coerceIn(0f, 1f))
+        val (start, end) = amounts(length)
+        fadeEdge(vertical, length, atStart = true, amount = start.coerceIn(0f, 1f))
+        fadeEdge(vertical, length, atStart = false, amount = end.coerceIn(0f, 1f))
     }
 
 /**
