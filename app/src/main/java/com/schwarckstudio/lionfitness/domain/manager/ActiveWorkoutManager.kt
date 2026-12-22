@@ -241,8 +241,39 @@ class ActiveWorkoutManager @Inject constructor(
         recalculateStats()
 
         // 2. Async Check for PR
+        checkPersonalRecord(exerciseId, setIndex)
+    }
+
+    /**
+     * Stores the values typed for a set without changing whether it is completed.
+     * A completed set always keeps a value: clearing the field leaves the last one logged.
+     */
+    fun updateSetValues(exerciseId: String, setIndex: Int, weight: Double?, reps: Int?, rpe: Float?) {
+        _state.update { currentState ->
+            currentState.copy(
+                exercises = currentState.exercises.map { exercise ->
+                    if (exercise.exerciseId != exerciseId) return@map exercise
+                    exercise.copy(
+                        sets = exercise.sets.mapIndexed { index, set ->
+                            if (index != setIndex) return@mapIndexed set
+                            set.copy(
+                                weight = weight ?: set.weight.takeIf { set.isCompleted },
+                                reps = reps ?: set.reps.takeIf { set.isCompleted },
+                                rpe = rpe,
+                                isPersonalRecord = false
+                            )
+                        }
+                    )
+                }
+            )
+        }
+        recalculateStats()
+        checkPersonalRecord(exerciseId, setIndex)
+    }
+
+    private fun checkPersonalRecord(exerciseId: String, setIndex: Int) {
         scope.launch {
-            // Only check if we just marked it as completed
+            // Only completed sets can be a record
             val exercise = _state.value.exercises.find { it.exerciseId == exerciseId }
             val set = exercise?.sets?.getOrNull(setIndex)
             

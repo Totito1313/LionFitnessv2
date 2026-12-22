@@ -63,6 +63,15 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.UpdateSetType -> activeWorkoutManager.updateSetType(event.exerciseId, event.setIndex, event.type)
             is ActiveTrainingEvent.CancelRestTimer -> activeWorkoutManager.cancelRestTimer()
             is ActiveTrainingEvent.AddRestTime -> activeWorkoutManager.addRestTime(event.seconds)
+            is ActiveTrainingEvent.UpdateSetValues -> {
+                activeWorkoutManager.updateSetValues(
+                    exerciseId = event.exerciseId,
+                    setIndex = event.setIndex,
+                    weight = event.weight,
+                    reps = event.reps,
+                    rpe = event.rpe
+                )
+            }
             is ActiveTrainingEvent.CompleteSet -> {
                 activeWorkoutManager.completeSet(
                     exerciseId = event.exerciseId,
@@ -95,6 +104,14 @@ sealed class ActiveTrainingEvent {
     data object CancelRestTimer : ActiveTrainingEvent()
     data class AddRestTime(val seconds: Int) : ActiveTrainingEvent()
     data class UpdateSetType(val exerciseId: String, val setIndex: Int, val type: SetType) : ActiveTrainingEvent()
+    data class UpdateSetValues(
+        val exerciseId: String,
+        val setIndex: Int,
+        val weight: Double?,
+        val reps: Int?,
+        val rpe: Float?
+    ) : ActiveTrainingEvent()
+    /** Toggles the set between completed and pending. */
     data class CompleteSet(
         val exerciseId: String, 
         val setIndex: Int, 

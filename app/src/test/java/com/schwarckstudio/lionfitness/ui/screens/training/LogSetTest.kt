@@ -1,0 +1,221 @@
+package com.schwarckstudio.lionfitness.ui.screens.training
+
+import android.app.Application
+import android.content.Context
+import android.os.Looper
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
+import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepositoryImpl
+import com.schwarckstudio.lionfitness.data.repository.WorkoutRepositoryImpl
+import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
+import com.schwarckstudio.lionfitness.domain.manager.WearableManager
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
+import com.schwarckstudio.lionfitness.domain.usecase.CompleteRoutineInPlanUseCase
+import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
+import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
+import com.schwarckstudio.lionfitness.ui.navigation.LionNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/** What the user types during a workout must be what ends up in the database. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp")
+class LogSetTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private lateinit var db: LionDatabase
+    private lateinit var manager: ActiveWorkoutManager
+    private lateinit var viewModel: ActiveTrainingViewModel
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, LionDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        runBlocking { db.exerciseDao().upsertExercise(benchPress) }
+
+        val workouts = WorkoutRepositoryImpl(db.workoutDao())
+        val routines = RoutinesRepositoryImpl(db.routineDao())
+        val offlineClient = createSupabaseClient("http://localhost", "test") { install(Postgrest) }
+        manager = ActiveWorkoutManager(
+            workouts,
+            ExerciseRepository(db.exerciseDao(), offlineClient, context),
+            NoWatch,
+            SettingsRepositoryImpl(context)
+        )
+        viewModel = ActiveTrainingViewModel(
+            manager,
+            FinishWorkoutUseCase(workouts, manager, routines, CompleteRoutineInPlanUseCase(routines)),
+            StartRoutineUseCase(routines, manager),
+            SavedStateHandle()
+        )
+    }
+
+    @After
+    fun tearDown() {
+        manager.cancelWorkout()
+        db.close()
+    }
+
+    @Test
+    fun savesTheWeightAndRepsTheUserTyped() {
+        startWorkout(targetWeight = 60.0, targetReps = "8-12")
+
+        weightField().type("72,5")
+        repsField().type("9")
+        checkbox().performClick()
+
+        val saved = finishAndReadSets().single()
+        assertEquals(72.5, saved.weight, 0.0)
+        assertEquals(9, saved.reps)
+    }
+
+    @Test
+    fun usesTheTargetWhenTheUserTypesNothing() {
+        startWorkout(targetWeight = 60.0, targetReps = "8-12")
+
+        checkbox().performClick()
+
+        val saved = finishAndReadSets().single()
+        assertEquals(60.0, saved.weight, 0.0)
+        assertEquals("a range falls back to its lower bound, never to 0", 8, saved.reps)
+    }
+
+    @Test
+    fun aCompletedSetCanBeCorrected() {
+        startWorkout(targetWeight = 60.0, targetReps = "10")
+
+        checkbox().performClick()
+        weightField().type("80")
+
+        val saved = finishAndReadSets().single()
+        assertEquals(80.0, saved.weight, 0.0)
+        assertEquals(10, saved.reps)
+    }
+
+    @Test
+    fun aSetCanBeUnchecked() {
+        startWorkout(targetWeight = 60.0, targetReps = "10")
+
+        checkbox().performClick()
+        compose.waitForIdle()
+        viewModel.onEvent(ActiveTrainingEvent.CancelRestTimer)
+        checkbox().performClick()
+        compose.waitForIdle()
+
+        assertFalse(manager.state.value.exercises.single().sets.single().isCompleted)
+    }
+
+    private fun startWorkout(targetWeight: Double?, targetReps: String?) {
+        manager.startWorkout(
+            "Pecho",
+            listOf(
+                ActiveWorkoutExercise(
+                    exerciseId = benchPress.id,
+                    exerciseName = benchPress.name,
+                    sets = listOf(
+                        ActiveWorkoutSet(
+                            exerciseId = benchPress.id,
+                            setNumber = 1,
+                            type = SetType.NORMAL,
+                            weight = null,
+                            reps = null,
+                            targetWeight = targetWeight,
+                            targetReps = targetReps
+                        )
+                    )
+                )
+            )
+        )
+        compose.setContent {
+            CompositionLocalProvider(LocalNavigator provides LionNavigator(Screen.ActiveTraining)) {
+                LionFitnessTheme {
+                    ActiveTrainingScreen(onNavigateBack = {}, viewModel = viewModel)
+                }
+            }
+        }
+        waitFor { manager.state.value.isActive }
+        compose.waitForIdle()
+    }
+
+    private fun weightField() = compose.onAllNodes(hasSetTextAction())[0]
+    private fun repsField() = compose.onAllNodes(hasSetTextAction())[1]
+    private fun checkbox() = compose.onNode(isToggleable())
+
+    /** One key at a time, like a real keyboard. */
+    private fun SemanticsNodeInteraction.type(text: String) {
+        performTextClearance()
+        text.forEach { performTextInput(it.toString()) }
+    }
+
+    /** Room answers from another thread, so the main looper has to run between checks. */
+    private fun waitFor(condition: () -> Boolean) = compose.waitUntil(5_000) {
+        shadowOf(Looper.getMainLooper()).idle()
+        condition()
+    }
+
+    private fun finishAndReadSets(): List<WorkoutSetEntity> {
+        compose.waitForIdle()
+        val sessionId = manager.state.value.sessionId!!
+        viewModel.onEvent(ActiveTrainingEvent.FinishWorkout)
+        waitFor { manager.state.value.isFinished }
+        return runBlocking { db.workoutDao().getSessionWithSets(sessionId).first()!!.sets }
+    }
+
+    private object NoWatch : WearableManager {
+        override fun sendActiveWorkoutData(sessionId: String, routineName: String, elapsedSeconds: Long) = Unit
+        override fun requestHeartRateUpdates(): Flow<Int> = emptyFlow()
+        override fun sendCommand(action: String) = Unit
+    }
+
+    private val benchPress = ExerciseEntity(
+        id = "0025",
+        name = "Press de banca",
+        bodyPart = "chest",
+        equipment = "barbell",
+        target = "pectorals",
+        gifUrl = null,
+        secondaryMuscles = emptyList(),
+        instructions = emptyList(),
+        category = "strength",
+        description = null,
+        difficulty = "intermediate",
+        language = "es"
+    )
+}

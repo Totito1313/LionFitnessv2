@@ -27,4 +27,10 @@ data class ActiveWorkoutSet(
     // History
     val previousWeight: Double? = null,
     val previousReps: Int? = null
-)
+) {
+    /** What to log when the set is completed: what the user typed or, failing that, the target. */
+    val weightToLog: Double get() = weight ?: targetWeight ?: 0.0
+
+    /** For a "8-12" target this is the lower bound. */
+    val repsToLog: Int get() = reps ?: targetReps?.substringBefore('-')?.trim()?.toIntOrNull() ?: 0
+}

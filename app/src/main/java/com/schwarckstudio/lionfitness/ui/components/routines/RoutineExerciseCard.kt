@@ -1,5 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.components.routines
 
+import androidx.compose.ui.focus.onFocusChanged
+import com.schwarckstudio.lionfitness.util.toDecimalOrNull
+import com.schwarckstudio.lionfitness.util.toInputText
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -712,7 +715,7 @@ private fun SetInputRow(
         // Previous value (ACTIVE mode)
         if (mode == ExerciseCardMode.ACTIVE) {
             val prevText = if (setData.previousWeight != null && setData.previousReps != null) {
-                "${setData.previousWeight.toInt()} x ${setData.previousReps}"
+                "${setData.previousWeight.toInputText()} x ${setData.previousReps}"
             } else {
                 "—"
             }
@@ -733,11 +736,12 @@ private fun SetInputRow(
             else -> setData.targetWeight
         }
         SetValueInput(
-            value = weightValue?.toString() ?: "",
+            value = weightValue?.toInputText() ?: "",
             isEditable = isEditable,
             width = 60.dp,
+            keyboardType = KeyboardType.Decimal,
             onValueChange = { newValue ->
-                val weight = newValue.toDoubleOrNull()
+                val weight = newValue.toDecimalOrNull()
                 onSetChanged(
                     if (mode == ExerciseCardMode.ACTIVE) {
                         setData.copy(performedWeight = weight)
@@ -886,9 +890,14 @@ private fun SetValueInput(
     isEditable: Boolean,
     width: Dp,
     onValueChange: (String) -> Unit,
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    keyboardType: KeyboardType = KeyboardType.Number
 ) {
-    var textValue by remember(value) { mutableStateOf(value) }
+    // While focused, the field shows exactly what the user types. Syncing it with [value] on every
+    // keystroke would rewrite "72," as "72" and make decimals impossible to type.
+    var isFocused by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf(value) }
+    val textValue = if (isFocused) draft else value
     
     // Custom interaction source for handling long click if needed
     Box(
@@ -908,14 +917,14 @@ private fun SetValueInput(
             BasicTextField(
                 value = textValue,
                 onValueChange = { 
-                    textValue = it
+                    draft = it
                     onValueChange(it)
                 },
                 textStyle = LionTypography.bodyMedium.copy(
                     color = LionTheme.colors.TextPrimary,
                     textAlign = TextAlign.Center
                 ),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), // Range might need Text/Symbols? No, 8-12 uses '-'
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType), // Range might need Text/Symbols? No, 8-12 uses '-'
                 singleLine = true,
                 cursorBrush = SolidColor(LionTheme.colors.Primary),
                 decorationBox = { innerTextField ->
@@ -934,7 +943,12 @@ private fun SetValueInput(
                         innerTextField()
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged {
+                        if (it.isFocused && !isFocused) draft = value
+                        isFocused = it.isFocused
+                    }
             )
         } else {
             Text(

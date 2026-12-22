@@ -158,13 +158,20 @@ fun ActiveTrainingScreen(
                             mode = ExerciseCardMode.ACTIVE,
                             onAddSet = { viewModel.onEvent(ActiveTrainingEvent.AddSet(exercise.exerciseId)) },
                             onSetDeleted = { index -> viewModel.onEvent(ActiveTrainingEvent.RemoveSet(exercise.exerciseId, index)) },
-                            onSetCompleted = { index, isCompleted ->
-                                // Get current values from state and complete
-                                val set = exercise.sets.getOrNull(index)
-                                if (set != null && isCompleted) {
-                                    val weight = set.weight ?: set.targetWeight ?: 0.0
-                                    val reps = set.reps ?: set.targetReps?.toIntOrNull() ?: 0
-                                    viewModel.onEvent(ActiveTrainingEvent.CompleteSet(exercise.exerciseId, index, weight, reps, set.rpe))
+                            onSetChanged = { index, row ->
+                                viewModel.onEvent(
+                                    ActiveTrainingEvent.UpdateSetValues(
+                                        exercise.exerciseId, index, row.performedWeight, row.performedReps, row.rpe
+                                    )
+                                )
+                            },
+                            onSetCompleted = { index, _ ->
+                                exercise.sets.getOrNull(index)?.let { set ->
+                                    viewModel.onEvent(
+                                        ActiveTrainingEvent.CompleteSet(
+                                            exercise.exerciseId, index, set.weightToLog, set.repsToLog, set.rpe
+                                        )
+                                    )
                                 }
                             },
                             onSetTypeChanged = { index, type ->
