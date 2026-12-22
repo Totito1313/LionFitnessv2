@@ -60,7 +60,7 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     var confirmExit by rememberSaveable { mutableStateOf(false) }
-    val leave = { viewModel.reset(); navigator.back() }
+    val leave: () -> Unit = { viewModel.reset(); navigator.back() }
     val close = { if (draft == ExerciseDraft()) leave() else confirmExit = true }
     val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> if (uri != null) viewModel.edit { copy(photo = uri) } }
 

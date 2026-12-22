@@ -89,7 +89,7 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     val navigator = LocalNavigator.current
     val focus = LocalFocusManager.current
     val list = rememberLazyListState()
-    val leave = { viewModel.reset(); navigator.back() }
+    val leave: () -> Unit = { viewModel.reset(); navigator.back() }
 
     androidx.activity.compose.BackHandler(enabled = !isRootSection(), onBack = leave)
     val search = rememberPinnedHeader(estimate = 106.dp) { SearchHeader(query, viewModel::setQuery, state.filters, filter, viewModel::setFilter) }

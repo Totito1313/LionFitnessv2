@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.schwarckstudio.lionfitness.ui.components.navigation.destination
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -19,8 +20,17 @@ class LionNavigator(initialScreen: Screen) {
         if (backStack.last() != screen) backStack.add(screen)
     }
 
-    fun back() {
-        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    /**
+     * Vuelve a la anterior. Una sección que se quedó sola en el historial vuelve a Inicio, esté o no en la isla: si se la
+     * quitó de ella mientras se veía, no habría otra salida. Falso si ya no queda a dónde volver.
+     */
+    fun back(): Boolean {
+        when {
+            backStack.size > 1 -> backStack.removeAt(backStack.lastIndex)
+            currentScreen != Screen.Home && currentScreen.destination != null -> replace(Screen.Home)
+            else -> return false
+        }
+        return true
     }
 
     fun replace(screen: Screen) {

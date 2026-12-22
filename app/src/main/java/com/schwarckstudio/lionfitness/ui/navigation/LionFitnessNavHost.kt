@@ -193,7 +193,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     }
     val mainViewModel = hiltViewModel<MainViewModel>(activity)
     val island by mainViewModel.island.collectAsStateWithLifecycle()
-    BackToHomeThenExit(navigator, island, activity)
+    BackToHomeThenExit(navigator, activity)
     val openWorkout by mainViewModel.openWorkout.collectAsStateWithLifecycle()
     LaunchedEffect(openWorkout) {
         if (!openWorkout) return@LaunchedEffect
@@ -252,13 +252,12 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
 
 /** Desde cualquier raíz se vuelve a Inicio; desde Inicio hay que presionar dos veces para salir. */
 @Composable
-private fun BackToHomeThenExit(navigator: LionNavigator, island: List<Destination>, activity: ComponentActivity) {
+private fun BackToHomeThenExit(navigator: LionNavigator, activity: ComponentActivity) {
     var lastPress by remember { mutableLongStateOf(0L) }
     val hint = stringResource(R.string.nav_exit_hint)
     BackHandler {
         when {
-            navigator.backStack.size > 1 -> navigator.back()
-            navigator.currentScreen != Screen.Home && navigator.currentScreen.section(island) != null -> navigator.replaceAll(Screen.Home)
+            navigator.back() -> Unit
             System.currentTimeMillis() - lastPress < 2000 -> activity.finish()
             else -> {
                 lastPress = System.currentTimeMillis()
