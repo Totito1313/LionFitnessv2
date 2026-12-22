@@ -1,0 +1,230 @@
+package com.schwarckstudio.lionfitness.tmp
+
+import kotlinx.coroutines.flow.first
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.schwarckstudio.lionfitness.MainActivity
+import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.entity.*
+import com.schwarckstudio.lionfitness.data.model.*
+import com.schwarckstudio.lionfitness.data.local.model.*
+import com.schwarckstudio.lionfitness.ui.navigation.*
+import com.schwarckstudio.lionfitness.ui.theme.*
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+
+/** Abre cada pantalla con datos de ejemplo, sin red, y guarda cómo se ve. Lo arma `capturas.py`; no es una prueba de la suite. */
+abstract class Tour(private val dark: Boolean) {
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val chain: RuleChain = RuleChain.outerRule(object : ExternalResource() {
+        override fun before() = Seed.run(empty)
+    }).around(compose)
+
+    private val out = File(System.getenv("CAPTURAS"), if (dark) "oscuro" else "claro").apply { mkdirs() }
+    private val only = System.getenv("SOLO")?.split(",")?.toSet()
+    lateinit var nav: LionNavigator
+
+    @Test
+    fun tour() {
+        compose.mainClock.autoAdvance = false
+        nav = LionNavigator(Screen.Settings)
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                val look by androidx.compose.runtime.remember { compose.activity.settingsRepository.appearance }.collectAsState(Appearance())
+                LionFitnessTheme(darkTheme = dark, appearance = look) {
+                    Surface(Modifier.fillMaxSize(), color = LionTheme.colors.Background) { LionFitnessNavHost(nav) }
+                }
+            }
+        }
+        steps().forEach { (name, step) ->
+            if (only != null && only.none { name.startsWith(it) }) return@forEach
+            try { step(); settle(); shot(name); println("CAPTURA ok $name") }
+            catch (t: Throwable) { println("CAPTURA FALLA $name: ${t::class.simpleName} ${t.message?.take(400)}") }
+        }
+    }
+
+    open val empty get() = false
+    abstract fun steps(): List<Pair<String, () -> Unit>>
+
+    fun go(screen: Screen) = compose.runOnUiThread { nav.replaceAll(screen) }
+    fun drag(dy: Float, from: Float = 0.75f) {
+        compose.onAllNodes(isRoot())[0].performTouchInput {
+            down(Offset(width / 2f, height * from)); repeat(20) { moveBy(Offset(0f, -dy / 20), 16) }; advanceEventTime(200); up()
+        }
+    }
+    fun tap(text: String, last: Boolean = false) {
+        val nodes = compose.onAllNodes(hasText(text).or(hasContentDescription(text)).and(hasClickAction()))
+        val n = nodes.fetchSemanticsNodes().size
+        check(n > 0) { "no hay '$text'" }
+        nodes[if (last) n - 1 else 0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        settle(6)
+    }
+    fun type(hint: String, text: String) {
+        val nodes = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())
+        val n = nodes.fetchSemanticsNodes().size
+        check(n > 0) { "no hay campo '$hint'" }
+        nodes[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString(text)) }
+        settle(16)
+    }
+    fun settle(times: Int = 12) = repeat(times) {
+        shadowOf(Looper.getMainLooper()).idle(); compose.mainClock.advanceTimeBy(150); Thread.sleep(20)
+    }
+    private fun shot(name: String) {
+        val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
+        val views = roots.map { (it.root as ViewRootForTest).view.rootView }.distinct()
+        val w = views[0].width; val h = views[0].height
+        var bmp: Bitmap? = null
+        compose.runOnUiThread {
+            // Con la GPU simulada: solo así se dibujan el desenfoque, las sombras y los fondos animados
+            val reader = android.media.ImageReader.newInstance(w, h, android.graphics.PixelFormat.RGBA_8888, 1)
+            val renderer = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); isOpaque = true }
+            val metrics = compose.activity.resources.displayMetrics
+            renderer.setLightSourceGeometry(w / 2f, 0f, 600 * metrics.density, 800 * metrics.density)
+            renderer.setLightSourceAlpha(0.039f, 0.19f)
+            val node = android.graphics.RenderNode("shot").apply { setPosition(0, 0, w, h) }
+            val c = node.beginRecording()
+            views.forEach { v ->
+                val at = IntArray(2).also(v::getLocationOnScreen)
+                c.save(); c.translate(at[0].toFloat(), at[1].toFloat()); v.draw(c); c.restore()
+            }
+            node.endRecording()
+            renderer.setContentRoot(node)
+            renderer.createRenderRequest().setWaitForPresent(true).syncAndDraw()
+            reader.acquireNextImage()!!.use { image ->
+                val plane = image.planes[0]
+                val full = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, Bitmap.Config.ARGB_8888)
+                full.copyPixelsFromBuffer(plane.buffer)
+                bmp = Bitmap.createBitmap(full, 0, 0, w, h)
+            }
+            renderer.destroy(); reader.close()
+        }
+        File(out, "$name.png").outputStream().use { bmp!!.compress(Bitmap.CompressFormat.PNG, 90, it) }
+    }
+}
+//PASOS
+
+object Seed {
+    private const val DAY = 86_400_000L
+    fun run(empty: Boolean) = runBlocking {
+        // Sin red: las capturas no dependen de lo que tarde el servidor
+        listOf("http", "https").forEach { System.setProperty("$it.proxyHost", "127.0.0.1"); System.setProperty("$it.proxyPort", "9") }
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Class.forName("com.russhwolf.settings.SettingsInitializer").let { c ->
+            val m = c.methods.first { it.name == "create" && it.parameterCount == 1 }
+            m.isAccessible = true
+            val k = c.getDeclaredConstructor(); k.isAccessible = true
+            m.invoke(k.newInstance(), context)
+        }
+        runCatching { Class.forName("com.google.mlkit.common.sdkinternal.MlKitContext").getMethod("initializeIfNeeded", Context::class.java).invoke(null, context) }
+        val db = Room.databaseBuilder(context, LionDatabase::class.java, "lion_fitness.db").allowMainThreadQueries().build()
+        val now = System.currentTimeMillis()
+        com.schwarckstudio.lionfitness.data.local.BundledCatalog(db.exerciseDao(), context).install("es")
+        if (empty) {
+            db.userDao().insertUser(UserEntity(id = "guest", email = "", displayName = null, photoUrl = null, isOnboarded = true))
+            db.close()
+            return@runBlocking
+        }
+        db.userDao().insertUser(UserEntity(id = "guest", email = "", displayName = "Leo", photoUrl = null, isOnboarded = true, gender = "Hombre", age = 24, weight = 78.4, height = 178.0, goal = "Ganar Músculo"))
+        val dao = db.routineDao()
+        class Ex(val id: String, val kg: Double, val min: Int = 8, val max: Int = 12)
+        val plan = linkedMapOf(
+            "r1" to ("Empuje A" to listOf(Ex("lf_barbell_bench_press_medium_grip", 72.5, 6, 8), Ex("lf_incline_dumbbell_press", 26.0), Ex("lf_side_lateral_raise", 10.0, 12, 15), Ex("lf_triceps_pushdown", 32.5, 10, 12))),
+            "r2" to ("Tirón A" to listOf(Ex("lf_wide_grip_lat_pulldown", 62.5), Ex("lf_bent_over_barbell_row", 65.0), Ex("lf_barbell_curl", 32.5, 10, 12))),
+            "r3" to ("Pierna A" to listOf(Ex("lf_barbell_squat", 95.0, 6, 8), Ex("lf_romanian_deadlift", 82.5), Ex("lf_leg_press", 160.0, 10, 12), Ex("lf_standing_calf_raises", 70.0, 12, 15))),
+        )
+        val about = mapOf("r1" to "Pecho pesado y el resto en superserie.", "r2" to "Espalda ancha y bíceps al final.", "r3" to "Una sentadilla pesada y tres accesorios.")
+        val routine = { id: String, name: String, i: Int, minutes: Long ->
+            RoutineEntity(id = id, name = name, isAiCreated = false, isSynced = false, executionCount = 6 - i, userNotes = "",
+                description = about[id].orEmpty(), muscleGroups = MuscleGroup.entries.drop(i * 2).take(3), equipmentUsed = listOf("Barra"),
+                lastPerformed = now - (i + 1) * DAY, difficulty = Difficulty.entries[1], recordsInRoutine = emptyList(), weightVolume = 8450.0, setVolume = 12,
+                achievedRecords = emptyList(), caloriesBurned = 320, userBpm = 124, avgRir = 2f, activeDuration = 2_400_000, userDuration = 3_300_000,
+                suggestedDuration = minutes * 60_000, isFavorite = i == 0)
+        }
+        plan.entries.forEachIndexed { i, (id, value) ->
+            dao.insertRoutine(routine(id, value.first, i, listOf(55L, 45L, 60L)[i]))
+            value.second.forEachIndexed { o, e ->
+                dao.insertRoutineExerciseCrossRef(RoutineExerciseCrossRef(id, e.id, o, 3, "${e.min}-${e.max}", if (i == 0 && o in 2..3) "ss" else null))
+                (1..3).forEach { n ->
+                    dao.insertRoutineSet(RoutineSetEntity(routineId = id, exerciseId = e.id, setNumber = n,
+                        type = if (n == 1 && o == 0) SetType.WARMUP else SetType.NORMAL,
+                        repsType = RepsTargetType.RANGE, repsMin = e.min, repsMax = e.max, targetWeight = if (n == 1 && o == 0) e.kg - 22.5 else e.kg, restTimeSeconds = 90))
+                }
+            }
+        }
+        // Core y cardio: lo que no se mide en kilos
+        val core = listOf("lf_pullups", "lf_plank", "lf_running_outdoor")
+        dao.insertRoutine(routine("r9", "Core y cardio", 3, 45))
+        core.forEachIndexed { o, id ->
+            dao.insertRoutineExerciseCrossRef(RoutineExerciseCrossRef("r9", id, o, if (o == 2) 1 else 3, "0"))
+            (1..(if (o == 2) 1 else 3)).forEach { n -> dao.insertRoutineSet(RoutineSetEntity(routineId = "r9", exerciseId = id, setNumber = n, type = SetType.NORMAL,
+                repsType = if (o == 0) RepsTargetType.RANGE else RepsTargetType.FIXED, repsMin = if (o == 0) 6 else 0, repsMax = if (o == 0) 10 else null, targetWeight = if (o == 0 && n == 3) 5.0 else null,
+                timeDuration = listOf(null, 60, 1800)[o], distance = if (o == 2) 5000.0 else null, restTimeSeconds = 60)) }
+        }
+        dao.insertWeeklyRoutine(WeeklyRoutineEntity(id = "w1", name = "Push Pull Legs", isProgramExecution = false, isIndividualExecution = true, isSynced = false,
+            isAiCreated = false, aiAnalysis = "", executionCount = 3, userNotes = "", description = "Cuatro días: empuje, tirón, pierna y core.", isActive = true,
+            startDate = now - 10 * DAY, endDate = now + 20 * DAY, lastPerformed = now - DAY, difficulty = Difficulty.entries[1], recordsInRoutine = emptyList(),
+            muscleFocusStats = emptyMap(), compositionQuality = 0.8f, weightVolume = 24000.0, totalTime = 205 * 60_000L, setVolume = 36, dailyCalories = emptyMap(),
+            weeklyBpm = emptyMap(), avgRir = 2f, daysPerWeek = 4))
+        listOf("L" to "r1", "M" to "r2", "J" to "r3", "V" to "r9").forEach { (d, r) -> dao.insertWeeklyRoutineRoutineCrossRef(WeeklyRoutineRoutineCrossRef("w1", r, d)) }
+        dao.insertProgram(ProgramEntity(id = "p1", name = "Fuerza en 4 semanas", executionCount = 1, isActive = false, isAiCreated = false, isSynced = false, userNotes = "",
+            description = "Dos semanas para acumular y dos para apretar.", aiAnalysis = "", compositionQuality = 0.8f, lastPerformed = now - DAY, startDate = now, endDate = now + 28 * DAY,
+            difficulty = Difficulty.entries[1], recordsInProgram = emptyList(), weightVolume = 90000.0, setVolume = 144, weeklyCalories = emptyMap(), programBpm = emptyMap()))
+        (1..4).forEach { dao.insertProgramWeeklyRoutineCrossRef(ProgramWeeklyRoutineCrossRef("p1", "w1", it, (it + 1) / 2, if (it < 3) "Base" else "Fuerza", if (it < 3) "Hipertrofia" else "Fuerza")) }
+        // Doce semanas de historial con la carga subiendo. s1 es el último Empuje A
+        val wd = db.workoutDao()
+        val zone = java.time.ZoneId.systemDefault()
+        val monday = java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY)
+        val days = listOf("r1" to 0L, "r2" to 1L, "r3" to 3L, "r9" to 4L)
+        (0..11).forEach { k ->
+            days.forEachIndexed { i, (rid, offset) ->
+                val date = monday.minusWeeks(k.toLong()).plusDays(offset)
+                if (!date.isBefore(java.time.LocalDate.now()) || (k * 3 + i) % 7 == 5) return@forEachIndexed
+                val start = date.atTime(18, 30).atZone(zone).toInstant().toEpochMilli()
+                val sid = if (rid == "r1" && k == 0) "s1" else "$rid-$k"
+                val minutes = listOf(55, 47, 62, 44)[i] - k % 3
+                val sets = if (rid == "r9") (1..3).flatMap { n -> listOf(
+                    WorkoutSetEntity(sessionId = sid, exerciseId = core[0], setNumber = n, weight = if (n == 3) 5.0 else 0.0, reps = (12 - n - k / 3).coerceAtLeast(3), completedAt = start + n * 60_000, isPersonalRecord = k == 1 && n == 1),
+                    WorkoutSetEntity(sessionId = sid, exerciseId = core[1], setNumber = n, weight = 0.0, reps = 0, timeDuration = 90 - k * 4 - n * 5, completedAt = start + 400_000 + n * 60_000, isPersonalRecord = k == 1 && n == 1)) } +
+                    WorkoutSetEntity(sessionId = sid, exerciseId = core[2], setNumber = 1, weight = 0.0, reps = 0, timeDuration = 1650 - k * 12, distance = 5200.0 - k * 120, completedAt = start + 2_000_000, isPersonalRecord = k == 1)
+                else plan.getValue(rid).second.flatMapIndexed { o, e -> (1..3).map { n ->
+                    val kg = Math.round(e.kg * (1 - 0.012 * k) / 2.5) * 2.5
+                    WorkoutSetEntity(sessionId = sid, exerciseId = e.id, setNumber = n, weight = if (o == 1 && rid == "r1") Math.round(e.kg * (1 - 0.012 * k) / 2) * 2.0 else kg,
+                        reps = e.max - n + (if (k == 0) 1 else 0), rpe = 7f + n / 2f, completedAt = start + (o * 3 + n) * 120_000L, isPersonalRecord = k == 0 && n == 1 && o < 2) } }
+                wd.saveWorkout(WorkoutSessionEntity(id = sid, routineId = rid, name = if (rid == "r9") "Core y cardio" else plan.getValue(rid).first, startTime = start, endTime = start + minutes * 60_000L,
+                    totalCalories = minutes * 6, avgHeartRate = 118, maxHeartRate = 151, totalVolumeKg = sets.sumOf { it.weight * it.reps }, durationSeconds = minutes * 60L), sets)
+            }
+        }
+        val today = java.time.LocalDate.now().toEpochDay()
+        listOf(81.2, 80.6, 80.9, 79.8, 79.1, 78.4).forEachIndexed { k, w -> db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.WEIGHT, today - 35 + k * 7, w))) }
+        listOf(21.4, 19.8).forEachIndexed { k, w -> db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.FAT, today - 30 + k * 28, w))) }
+        db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.WAIST, today - 2, 84.5)))
+        dao.insertRoutine(dao.getRoutineById("r1").first()!!.routine.copy(id = "rx", name = "Full body viejo", isDeleted = true, deletedAt = now - 3 * DAY, isFavorite = false))
+        db.close()
+    }
+}

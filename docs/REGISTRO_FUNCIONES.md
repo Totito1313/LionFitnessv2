@@ -13,7 +13,7 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Correcciones de las pantallas | LF-904 | Salen de la revisión de todas las pantallas con los componentes nuevos |
+| 1 | Igualar los componentes con los de CeroFiao y corregir las pantallas | LF-905, LF-904 | Hay diferencias a la vista, y corregir pantallas con piezas que van a cambiar es hacerlo dos veces |
 | 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
 | 3 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
 | 4 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
@@ -129,8 +129,9 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
-| LF-900 | Controles de CeroFiao: interruptor, botones, desplegables, pestañas, chips, deslizador, deslizar para confirmar y hojas | ✅ | Pedido | |
+| LF-900 | Controles de CeroFiao: interruptor, botones, desplegables, pestañas, chips, deslizador, deslizar para confirmar y hojas | 🟡 | Pedido | Traídos, pero no idénticos: ver LF-905 |
 | LF-901 | Frost en hojas, menús y controles, con su ajuste para apagarlo | 🟡 | Pedido | Falta medir su fluidez en un teléfono |
 | LF-902 | Degradados de la marca y cinco fondos de pantalla | 🟡 | Pedido | Falta medir cuánta batería gasta el fondo en movimiento |
 | LF-903 | Color de acento a elegir entre ocho | ✅ | Pedido | |
 | LF-904 | Corregir flujo, distribución y diseño de las pantallas | 🟡 | Pedido | Las 77 están capturadas en claro y oscuro; faltan las correcciones |
+| LF-905 | Que cada componente sea igual al de CeroFiao: tamaños, opacidades, variantes y movimiento | ⬜ | Pedido | Lo que más se nota: las hojas con Frost tapan de más y la barra de arriba casi no deja ver lo de debajo |

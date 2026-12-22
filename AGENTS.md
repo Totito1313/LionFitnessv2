@@ -85,6 +85,7 @@ desinstalar y se pierden los datos de la prueba.
 ./gradlew :app:testDebugUnitTest --tests '*LogSetTest*' # una clase
 ./gradlew :app:assemblePrueba                           # APK para el teléfono, con firma release
 python3 scripts/build_exercise_catalog.py               # rehace el catálogo incluido
+python3 scripts/capturas/capturas.py                    # todas las pantallas, en claro y oscuro
 ```
 
 En cada push, GitHub Actions corre lo mismo y deja el APK en la pestaña *Actions*.

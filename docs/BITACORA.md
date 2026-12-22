@@ -18,6 +18,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - Traídos de CeroFiao los controles, el Frost, los degradados, el resplandor de fondo y el color de acento. Todo se ajusta en
   Ajustes › Apariencia y entra en la copia de seguridad.
 - Capturadas las 77 pantallas y estados, en claro y en oscuro, para corregir flujo y distribución antes de darlas por cerradas.
+- La herramienta de las capturas quedó en `scripts/capturas`: un solo comando, sin teléfono ni emulador.
 - Los ejercicios incluidos ya no desaparecen al bajar el catálogo del servidor, y este ya no arrastra 300 MB de animaciones.
 
 **Decisiones que conviene recordar**
@@ -41,7 +42,9 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 
 **Pendiente de decidir**
 
-- Dónde guardar la llave de firma de prueba. Las sesiones en la nube no pueden crear *releases* en GitHub: el APK se manda por
-  el chat, o lo publicaría GitHub Actions con la llave en los secretos del repo.
+- Quién publica el APK. Las sesiones en la nube no pueden crear *releases* en GitHub. La llave de firma la tiene el autor: puede
+  firmar en su computador o guardarla en los secretos del repo para que lo publique GitHub Actions.
 
-**Por dónde seguir:** las correcciones de las pantallas (LF-904) y después LF-109, kilos o libras.
+**Por dónde seguir:** el desarrollo pasa al computador, donde están los dos proyectos a mano. Primero, que los componentes sean iguales
+a los de CeroFiao (LF-905), con los valores que CeroFiao tiene puestos en el teléfono y no los de fábrica. Después, las correcciones de
+las pantallas (LF-904) y LF-109, kilos o libras.
