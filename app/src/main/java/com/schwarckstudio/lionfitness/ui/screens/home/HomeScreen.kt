@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -27,6 +24,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.Block
+import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
+import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -34,7 +35,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
-import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -66,39 +66,34 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     )
     if (state.isLoading) return
 
-    // Las tarjetas suben una tras otra solo al abrir la app: volver a Inicio no hace esperar
+    // Los bloques suben uno tras otro solo al abrir la app: volver a Inicio no hace esperar
     val entrance = rememberStagger(active = remember { MotionSession.firstTime("home") }, stepMillis = 70)
-    @Composable fun Modifier.enters() = staggerIn(entrance, offsetY = 20.dp)
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = barsPadding(BottomBar.Island),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item(key = "today") {
-            Box(Modifier.enters()) {
-                TodayCard(
-                    plan = state.plan,
-                    hasRoutines = state.routines.isNotEmpty(),
-                    onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
-                    onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
-                    onOpenRoutines = { navigator.replace(Screen.Routines) },
-                    onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) }
-                )
+    BlockGrid(
+        BlockPage.Home, barsPadding(BottomBar.Island),
+        hasContent = {
+            when (it) {
+                Block.HomeWeek -> state.week != null
+                Block.HomeRoutines -> state.routines.isNotEmpty()
+                Block.HomeRecent, Block.HomeActivity -> state.recent.isNotEmpty()
+                else -> true
             }
-        }
-        state.week?.let { week ->
-            item(key = "week") {
-                WeekCard(week, Modifier.enters(), onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { it != null })
+        },
+        enter = { Modifier.staggerIn(entrance, offsetY = 20.dp) }
+    ) { block, _ ->
+        when (block) {
+            Block.HomeToday -> TodayCard(
+                plan = state.plan,
+                hasRoutines = state.routines.isNotEmpty(),
+                onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
+                onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
+                onOpenRoutines = { navigator.replace(Screen.Routines) },
+                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) }
+            )
+            Block.HomeWeek -> state.week?.let { week ->
+                WeekCard(week, onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { it != null })
             }
-        }
-        if (state.routines.isNotEmpty()) {
-            item(key = "routines_title") {
-                SectionTitle(stringResource(R.string.home_your_routines), Modifier.enters().padding(top = 10.dp)) {
-                    SeeAll { navigator.replace(Screen.Routines) }
-                }
-            }
-            item(key = "routines") {
-                LazyRow(Modifier.enters().bleed(16), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Block.HomeRoutines -> Titled(block, { SeeAll { navigator.replace(Screen.Routines) } }) {
+                LazyRow(Modifier.bleed(16), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(state.routines, key = { it.id }) { routine ->
                         RoutineTile(
                             routine,
@@ -108,30 +103,21 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
                     }
                 }
             }
-        }
-        if (state.recent.isNotEmpty()) {
-            item(key = "recent_title") {
-                SectionTitle(stringResource(R.string.home_recent), Modifier.enters().padding(top = 10.dp)) { SeeAll { navigator.replace(Screen.Workouts) } }
-            }
-            items(state.recent, key = { it.id }) { workout ->
-                WorkoutRow(
-                    workout,
-                    onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) },
-                    onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) },
-                    modifier = Modifier.enters()
-                )
-            }
-            item(key = "activity_title") {
-                SectionTitle(stringResource(R.string.home_activity), Modifier.padding(top = 10.dp)) {
-                    if (state.streakWeeks > 1) {
-                        LionTag(
-                            pluralStringResource(R.plurals.home_streak, state.streakWeeks, state.streakWeeks),
-                            color = LionTheme.colors.PositiveText, icon = UiIcons.Flame
-                        )
-                    }
+            Block.HomeRecent -> Titled(block, { SeeAll { navigator.replace(Screen.Workouts) } }) {
+                state.recent.forEach { workout ->
+                    WorkoutRow(
+                        workout,
+                        onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) },
+                        onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) }
+                    )
                 }
             }
-            item(key = "activity") { ActivityCalendar(state.setsByDay, today) }
+            Block.HomeActivity -> Titled(block, {
+                if (state.streakWeeks > 1) LionTag(
+                    pluralStringResource(R.plurals.home_streak, state.streakWeeks, state.streakWeeks), color = LionTheme.colors.PositiveText, icon = UiIcons.Flame
+                )
+            }) { ActivityCalendar(state.setsByDay, today) }
+            else -> Unit
         }
     }
 }

@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
+import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -56,6 +57,8 @@ interface SettingsRepository {
     val designJson: Flow<String?>
     /** Lo que lleva la isla de navegación, como lo escribe `IslandLayout` (null, la de fábrica). */
     val island: Flow<String?>
+    /** Los bloques de una pantalla, como los escribe `BlockLayout` (null, los de fábrica). */
+    fun blocks(page: BlockPage): Flow<String?>
     /** Cuándo se guardó la última copia de seguridad. */
     val lastBackup: Flow<Long?>
 
@@ -82,6 +85,7 @@ interface SettingsRepository {
     suspend fun setEdgeStyle(name: String)
     suspend fun setDesignJson(json: String?)
     suspend fun setIsland(items: String?)
+    suspend fun setBlocks(page: BlockPage, blocks: String?)
     suspend fun setLastBackup(date: Long)
 
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
@@ -130,6 +134,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
+        fun blocks(page: BlockPage) = stringPreferencesKey("blocks_${page.name}")
         val LAST_BACKUP = longPreferencesKey("last_backup")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
@@ -248,6 +253,12 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setIsland(items: String?) {
         dataStore.edit { if (items == null) it.remove(Keys.ISLAND) else it[Keys.ISLAND] = items }
+    }
+
+    override fun blocks(page: BlockPage): Flow<String?> = dataStore.data.map { it[Keys.blocks(page)] }
+
+    override suspend fun setBlocks(page: BlockPage, blocks: String?) {
+        dataStore.edit { if (blocks == null) it.remove(Keys.blocks(page)) else it[Keys.blocks(page)] = blocks }
     }
 
     override suspend fun setEdgeStyle(name: String) {

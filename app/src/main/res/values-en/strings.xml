@@ -809,4 +809,28 @@
     <string name="island_remove">Remove %1$s from the island</string>
     <string name="island_full">The island is full. Remove a section to add another.</string>
     <string name="island_reset">Reset the island</string>
+
+    <!-- Los bloques de Inicio, Progreso y Cuerpo -->
+    <string name="blocks_customize_home">Customize Home</string>
+    <string name="blocks_customize_progress">Customize Progress</string>
+    <string name="blocks_customize_body">Customize Body</string>
+    <string name="blocks_hint">Drag a block to move it, and tap it to see its options. You can do it on the screen too: press and hold a block, then move it.</string>
+    <string name="blocks_shown">On the screen</string>
+    <string name="blocks_hidden">To add</string>
+    <string name="blocks_all_shown">They are all in place.</string>
+    <string name="blocks_none">Nothing here</string>
+    <string name="blocks_none_message">You removed every block. Add the ones you want to see.</string>
+    <string name="blocks_add">Add %1$s</string>
+    <string name="blocks_remove">Remove %1$s</string>
+    <string name="blocks_take_away">Remove from the screen</string>
+    <string name="blocks_width">Width</string>
+    <string name="blocks_half">Half row</string>
+    <string name="blocks_whole">Full row</string>
+    <string name="blocks_options_note">Press, hold and drag to move it.</string>
+    <string name="blocks_reset">Reset the blocks</string>
+    <string name="blocks_reset_message">Every block comes back, in the original order and width. Your data does not change.</string>
+    <string name="block_today">Today</string>
+    <string name="block_week">Your week</string>
+    <string name="block_summary">Summary</string>
+    <string name="block_with_data">Shows up when there is something to show</string>
 </resources>

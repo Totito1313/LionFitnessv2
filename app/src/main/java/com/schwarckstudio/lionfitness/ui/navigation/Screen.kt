@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
+import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import kotlinx.serialization.Serializable
 
 /**
@@ -61,6 +62,9 @@ sealed interface Screen {
 
     /** Qué lleva la isla de navegación y en qué orden. */
     @Serializable data object Island : Screen
+
+    /** Qué bloques lleva Inicio, Progreso o Cuerpo. */
+    @Serializable data class Customize(val page: BlockPage) : Screen
 
     /** Administración; con [page], una de sus páginas. */
     @Serializable data class Admin(val page: String? = null) : Screen

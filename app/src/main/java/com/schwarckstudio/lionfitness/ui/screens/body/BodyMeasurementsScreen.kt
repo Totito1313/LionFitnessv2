@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,12 +30,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.domain.logic.Block
+import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
+import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
+import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
-import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -79,13 +81,11 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
         MetricSheet(metric, state.series[metric].orEmpty(), { opened = null }, { viewModel.save(mapOf(metric to it)) }, viewModel::delete)
     }
 
-    LazyColumn(
-        Modifier.fillMaxSize().then(if (hasHistory) Modifier.morphingContent(header) else Modifier),
-        contentPadding = barsPadding(BottomBar.IslandAndRow),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item(key = "weight") {
-            if (weights.isEmpty()) {
+    BlockGrid(
+        BlockPage.Body, barsPadding(BottomBar.IslandAndRow), if (hasHistory) Modifier.morphingContent(header) else Modifier
+    ) { block, _ ->
+        when (block) {
+            Block.BodyWeight -> if (weights.isEmpty()) {
                 LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 28.dp, horizontal = 16.dp)) {
                     LionEmpty(UiIcons.Scale, stringResource(R.string.body_empty_title), stringResource(R.string.body_empty_message)) {
                         LionButton(stringResource(R.string.body_log), { onMeasuringChange(true) }, icon = UiIcons.Plus)
@@ -94,32 +94,22 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             } else LionCard(Modifier.fillMaxWidth(), onClick = { opened = BodyMetric.WEIGHT }) {
                 if (hasHistory) MetricChart(BodyMetric.WEIGHT, weights, selected) { selected = it } else MetricHistory(BodyMetric.WEIGHT, weights)
             }
-        }
-        item(key = "composition") {
-            Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle(stringResource(R.string.nav_body_composition))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MetricTile(BodyMetric.FAT, state, Modifier.weight(1f)) { opened = it }
-                    MetricTile(BodyMetric.MUSCLE, state, Modifier.weight(1f)) { opened = it }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MetricTile(BodyMetric.WATER, state, Modifier.weight(1f)) { opened = it }
-                    Tile(
-                        stringResource(R.string.body_bmi_label), UiIcons.Ruler, state.bmi?.localText(1), null,
-                        stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note),
-                        Modifier.weight(1f)
-                    )
+            Block.BodyFat -> MetricTile(BodyMetric.FAT, state) { opened = it }
+            Block.BodyMuscle -> MetricTile(BodyMetric.MUSCLE, state) { opened = it }
+            Block.BodyWater -> MetricTile(BodyMetric.WATER, state) { opened = it }
+            Block.BodyBmi -> Tile(
+                stringResource(R.string.body_bmi_label), block.icon, state.bmi?.localText(1), null,
+                stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note)
+            )
+            Block.BodyPerimeters -> Titled(block) {
+                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                    BodyMetric.PERIMETERS.forEachIndexed { index, metric ->
+                        if (index > 0) Hairline()
+                        PerimeterRow(metric, state.series[metric].orEmpty()) { opened = metric }
+                    }
                 }
             }
-        }
-        item(key = "perimeters_title") { SectionTitle(stringResource(R.string.nav_body_metrics), Modifier.padding(top = 10.dp)) }
-        item(key = "perimeters") {
-            LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
-                BodyMetric.PERIMETERS.forEachIndexed { index, metric ->
-                    if (index > 0) Hairline()
-                    PerimeterRow(metric, state.series[metric].orEmpty()) { opened = metric }
-                }
-            }
+            else -> Unit
         }
     }
 }
@@ -168,20 +158,19 @@ private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>
 }
 
 @Composable
-private fun MetricTile(metric: BodyMetric, state: BodyUiState, modifier: Modifier, onOpen: (BodyMetric) -> Unit) {
+private fun MetricTile(metric: BodyMetric, state: BodyUiState, onOpen: (BodyMetric) -> Unit) {
     val entries = state.series[metric].orEmpty()
     val locale = appLocale
     Tile(
         metric.label(), if (metric == BodyMetric.WATER) UiIcons.Drop else if (metric == BodyMetric.FAT) UiIcons.Flame else UiIcons.Barbell,
         entries.lastOrNull()?.value?.localText(1), metric.unit,
-        entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add),
-        modifier
+        entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add)
     ) { onOpen(metric) }
 }
 
 @Composable
-private fun Tile(label: String, icon: ImageVector, value: String?, unit: String?, note: String, modifier: Modifier, onClick: (() -> Unit)? = null) {
-    LionCard(modifier.heightIn(min = 124.dp), onClick = onClick) {
+private fun Tile(label: String, icon: ImageVector, value: String?, unit: String?, note: String, onClick: (() -> Unit)? = null) {
+    LionCard(Modifier.fillMaxWidth().heightIn(min = 130.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, null, tint = LionTheme.colors.TextSecondary, modifier = Modifier.size(15.dp))
             Text(label, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)

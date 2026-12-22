@@ -18,6 +18,8 @@ object UiIcons {
     val Back by lazy { stroke("Back", "M14.8 5l-7 7 7 7") }
     val ChevronRight by lazy { stroke("ChevronRight", "M9.4 5.5l6.4 6.5-6.4 6.5") }
     val ChevronDown by lazy { stroke("ChevronDown", "M5.5 9.2l6.5 6.4 6.5-6.4") }
+    val ArrowUp by lazy { stroke("ArrowUp", "M12 19.5V5M5.8 11.2L12 5l6.2 6.2") }
+    val ArrowDown by lazy { stroke("ArrowDown", "M12 4.5V19M5.8 12.8L12 19l6.2-6.2") }
     val Drag by lazy { stroke("Drag", "M5 9h14M5 15h14") }
     val Plus by lazy { stroke("Plus", "M12 5v14M5 12h14") }
     val Minus by lazy { stroke("Minus", "M5 12h14") }

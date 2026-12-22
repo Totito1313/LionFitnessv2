@@ -15,7 +15,9 @@ import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.ui.theme.design
 import com.schwarckstudio.lionfitness.ui.theme.saveDesign
 import com.schwarckstudio.lionfitness.ui.theme.with
+import com.schwarckstudio.lionfitness.util.Edited
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,10 +25,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 data class AdminUiState(
     val tokens: DesignTokens = DesignTokens(),
@@ -42,10 +44,10 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
     private val edited = MutableStateFlow<DesignTokens?>(null)
 
     /** Una fila que se suelta en su sitio nuevo tampoco: volvería atrás un instante. */
-    private val arranged = MutableStateFlow<List<Destination>?>(null)
+    private val island = Edited(settings.island.map(IslandLayout::read))
 
-    val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, settings.island, edited, arranged) { saved, look, island, mine, order ->
-        AdminUiState(mine ?: saved, look, order ?: IslandLayout.read(island), ready = true)
+    val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, island.flow, edited) { saved, look, island, mine ->
+        AdminUiState(mine ?: saved, look, island, ready = true)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AdminUiState())
 
     init {
@@ -68,7 +70,7 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
 
     /** Lo que lleva la isla. La de fábrica no se guarda. */
     fun setIsland(items: List<Destination>) {
-        arranged.value = items
+        island.set(items)
         save { setIsland(IslandLayout.write(items).takeIf { items != IslandLayout.default }) }
     }
 

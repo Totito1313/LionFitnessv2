@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
@@ -105,6 +106,7 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.WeeklyRoutineDetailScr
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateProgramScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateWeeklyRoutineScreen
+import com.schwarckstudio.lionfitness.ui.screens.settings.CustomizeScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.IslandScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.SettingsScreen
@@ -145,6 +147,11 @@ private val Screen.aura: Aura
         Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
         Screen.BodyMeasurements, Screen.VisualComposition -> Aura.Body
         Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
+        is Screen.Customize -> when (page) {
+            BlockPage.Home -> Aura.Home
+            BlockPage.Progress -> Aura.Statistics
+            BlockPage.Body -> Aura.Body
+        }
         else -> Aura.Home
     }
 
@@ -395,6 +402,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.License -> LicenseScreen()
         Screen.TrashBin -> TrashBinScreen()
         Screen.Island -> IslandScreen()
+        is Screen.Customize -> CustomizeScreen(screen.page)
         is Screen.Admin -> AdminScreen(screen.page)
 
         Screen.Exercises -> ExercisesScreen()

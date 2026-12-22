@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +37,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.logic.Block
+import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
+import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -47,7 +50,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
-import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -95,18 +97,16 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
         stringResource(R.string.nav_statistics_short),
         header = TopBarHeader(header, statsFigure(stats, state.range, metric, selected?.let(stats.buckets::getOrNull), viewModel::setRange))
     )
-    LazyColumn(
-        Modifier.fillMaxSize().morphingContent(header),
-        contentPadding = barsPadding(BottomBar.Island),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item(key = "summary") { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }
-        if (stats.muscles.isNotEmpty()) {
-            item(key = "muscles_title") { SectionTitle(stringResource(R.string.stats_muscles), Modifier.padding(top = 10.dp)) }
-            item(key = "muscles") { MusclesCard(stats.muscles, stats.muscleWork) }
+    BlockGrid(
+        BlockPage.Progress, barsPadding(BottomBar.Island), Modifier.morphingContent(header),
+        hasContent = { it != Block.ProgressMuscles || stats.muscles.isNotEmpty() }
+    ) { block, _ ->
+        when (block) {
+            Block.ProgressSummary -> SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it })
+            Block.ProgressMuscles -> Titled(block) { MusclesCard(stats.muscles, stats.muscleWork) }
+            Block.ProgressRecords -> Titled(block) { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
+            else -> Unit
         }
-        item(key = "records_title") { SectionTitle(stringResource(R.string.stats_records), Modifier.padding(top = 10.dp)) }
-        item(key = "records") { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
     }
 }
 
