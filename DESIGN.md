@@ -43,6 +43,8 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
 - **Fondo** (`lionBackdrop`): un resplandor arriba con el color del acento, girado un poco en cada sección (`Aura`).
   Hay cinco estilos en Ajustes; `Limpio` lo quita. Se mueve lento, y se queda quieto mientras se entrena o si el
   teléfono tiene las animaciones apagadas.
+- **Resplandor** (`Modifier.glow`): un color suave detrás de lo que manda en una tarjeta, como el mapa muscular. Uno por
+  tarjeta, y ninguno con el fondo `Limpio`.
 - **Frost** (`FrostLevel`): hojas y menús (`frostPanel`) y controles sueltos (`frostControl`) dejan ver, desenfocado, lo
   que tapan. Una sola receta para toda la app: tinte 0,6 y desenfoque de 20 dp, sin grano ni borde. Dentro de una tarjeta, un control es un velo.
   Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.

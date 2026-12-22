@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,15 +19,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
-import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.LionType
-import kotlin.math.roundToInt
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
-import androidx.compose.foundation.layout.padding
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
+import com.schwarckstudio.lionfitness.ui.components.kit.glow
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import kotlin.math.roundToInt
 
 private const val MAX_BARS = 6
 
@@ -49,7 +50,7 @@ fun MuscleFocusCard(
 
     LionCard(modifier.fillMaxWidth()) {
         Text(title, style = LionType.title, color = LionTheme.colors.TextPrimary)
-        if (work.isNotEmpty()) BodyMap(work, Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp).height(216.dp))
+        if (work.isNotEmpty()) BodyMap(work, Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp).height(216.dp).glow(LionTheme.colors.Chart))
         Spacer(Modifier.height(14.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             bars.forEach { (muscle, value) ->

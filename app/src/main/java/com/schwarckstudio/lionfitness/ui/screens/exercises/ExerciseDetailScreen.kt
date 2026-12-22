@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,16 +34,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
 import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistoryStats
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseImage
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCard
+import com.schwarckstudio.lionfitness.ui.components.exercises.figure
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
@@ -51,6 +57,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
@@ -61,20 +68,12 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.dayText
 import com.schwarckstudio.lionfitness.util.equipmentLabel
 import com.schwarckstudio.lionfitness.util.levelLabel
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.toLocalText
-import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
-import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
-import androidx.annotation.StringRes
-import androidx.compose.ui.text.TextStyle
-import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.ui.components.exercises.figure
-import com.schwarckstudio.lionfitness.util.clockText
 
 /** Un ejercicio: cómo se hace y cómo le ha ido a la persona con él. */
 @Composable
@@ -217,7 +216,7 @@ private fun MusclesCard(muscles: Map<Muscle, Float>) {
     val (main, helpers) = muscles.entries.partition { it.value >= 1f }
     LionCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BodyMap(muscles, Modifier.height(196.dp))
+            BodyMap(muscles, Modifier.height(196.dp).glow(LionTheme.colors.Chart))
             Column(Modifier.weight(1f).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 MuscleNames(R.string.exercise_mainly_works, main.map { it.key }, LionType.title)
                 MuscleNames(R.string.exercise_also_works, helpers.map { it.key }, LionType.body)

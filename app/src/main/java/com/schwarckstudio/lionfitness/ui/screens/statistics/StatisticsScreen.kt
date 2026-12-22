@@ -50,6 +50,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -206,7 +207,7 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
 private fun MusclesCard(muscles: List<Pair<MuscleGroup, Int>>, work: Map<Muscle, Float>) {
     val max = muscles.first().second
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        BodyMap(work, Modifier.align(Alignment.CenterHorizontally).height(240.dp))
+        BodyMap(work, Modifier.align(Alignment.CenterHorizontally).height(240.dp).glow(LionTheme.colors.Chart))
         muscles.forEach { (muscle, sets) ->
             Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Text(

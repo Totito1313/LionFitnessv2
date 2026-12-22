@@ -1,7 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
-import kotlin.math.roundToInt
-import androidx.compose.ui.geometry.Size
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.os.Build
@@ -26,8 +24,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.rotateHue
-import kotlinx.coroutines.delay
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /** Cuánto gira el tono del acento en cada sección: todas son de la misma familia y ninguna es igual a otra. */
 enum class Aura(private val hueShift: Float) {
@@ -42,8 +40,7 @@ internal fun auraAlpha(dark: Boolean): Float = if (dark) 0.42f else 0.16f
 /** Entre fotogramas del fondo: se mueve lento y con unos 60 por segundo le basta, también en pantallas de 120 Hz. */
 private const val FrameGapMillis = 10L
 
-/** El dibujo del fondo en una zona de cierto tamaño. Con menos de 1 de opacidad es un velo del mismo color. */
-typealias BackdropPainter = DrawScope.(area: Size, alpha: Float) -> Unit
+private typealias BackdropPainter = DrawScope.() -> Unit
 
 /** El fondo de la pantalla en el color [aura], con el estilo elegido en Ajustes › Apariencia. [phase] lo mueve. */
 @Composable
@@ -53,45 +50,53 @@ fun Modifier.lionBackdrop(
     phase: State<Float> = rememberBackdropPhase(style = style)
 ): Modifier {
     val paint = rememberBackdrop(aura, phase, style)
-    return drawBehind { paint(size, 1f) }
+    return drawBehind(paint)
 }
 
-/** El mismo dibujo sirve a la pantalla y al velo de la barra de arriba, que así no se nota sobre el fondo. */
 @Composable
-fun rememberBackdrop(aura: Color, phase: State<Float>, style: Backdrop = LocalAppearance.current.backdrop): BackdropPainter {
+private fun rememberBackdrop(aura: Color, phase: State<Float>, style: Backdrop): BackdropPainter {
     val background = LionTheme.colors.Background
     val dark = LionTheme.isDark
     return remember(aura, phase, style, background, dark) {
         val shaded = if (style != Backdrop.Aura && style != Backdrop.Clean && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             BackdropShader.shader?.let { shaderPainter(it, style, aura, background, dark, phase) }
         } else null
-        shaded ?: { area, alpha ->
-            drawRect(background, size = area, alpha = alpha)
-            if (style != Backdrop.Clean) drawAura(aura, dark, phase.value, area, alpha)
+        shaded ?: {
+            drawRect(background)
+            if (style != Backdrop.Clean) drawAura(aura, dark, phase.value)
         }
     }
 }
 
 /** Un resplandor radial con el centro sobre el borde de arriba, que respira y se mece un poco con [phase]. */
-private fun DrawScope.drawAura(color: Color, dark: Boolean, phase: Float, area: Size, strength: Float) {
-    if (area.width <= 0f) return
-    val alpha = auraAlpha(dark) * strength * (1f + 0.08f * sin(phase * 0.9f))
+private fun DrawScope.drawAura(color: Color, dark: Boolean, phase: Float) {
+    if (size.width <= 0f) return
+    val alpha = auraAlpha(dark) * (1f + 0.08f * sin(phase * 0.9f))
     drawRect(
         Brush.radialGradient(
             0f to color.copy(alpha = alpha),
             0.45f to color.copy(alpha = alpha * 0.45f),
             1f to color.copy(alpha = 0f),
-            center = Offset(area.width * (0.5f + 0.08f * sin(phase * 0.55f)), -area.width * 0.18f),
-            radius = area.width * 1.05f
-        ),
-        size = area
+            center = Offset(size.width * (0.5f + 0.08f * sin(phase * 0.55f)), -size.width * 0.18f),
+            radius = size.width * 1.05f
+        )
     )
 }
 
-/** El resplandor de un color detrás de una cifra o de un ícono: un degradado radial, no un desenfoque. */
-fun DrawScope.drawGlow(color: Color, center: Offset, radius: Float, alpha: Float) {
-    if (radius <= 0f) return
-    drawCircle(Brush.radialGradient(listOf(color.copy(alpha = alpha), color.copy(alpha = 0f)), center, radius), radius, center)
+/**
+ * El resplandor de [color] detrás de lo que manda en una tarjeta. [x] e [y] dicen en qué punto y [reach] hasta dónde
+ * llega, en veces el lado menor; la tarjeta recorta lo que sobra. Con el fondo Limpio no hay.
+ */
+@Composable
+fun Modifier.glow(color: Color, x: Float = 0.5f, y: Float = 0.5f, reach: Float = 0.8f): Modifier {
+    if (LocalAppearance.current.backdrop == Backdrop.Clean) return this
+    val alpha = if (LionTheme.isDark) 0.30f else 0.20f
+    return drawBehind {
+        val radius = size.minDimension * reach
+        if (radius <= 0f) return@drawBehind
+        val center = Offset(size.width * x, size.height * y)
+        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = alpha), color.copy(alpha = 0f)), center, radius), radius, center)
+    }
 }
 
 /** El reloj del fondo, uno para toda la app. Se lee solo al dibujar: mover el fondo no recompone nada. */
@@ -127,10 +132,10 @@ private fun shaderPainter(shader: RuntimeShader, style: Backdrop, accent: Color,
     val companion = companionOf(accent, style)
     val highlight = highlightOf(accent, style)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    return painter@{ area, alpha ->
-        drawRect(background, size = area, alpha = alpha)
-        if (area.width <= 1f || area.height <= 1f) return@painter
-        shader.setFloatUniform("uSize", area.width, area.height)
+    return painter@{
+        drawRect(background)
+        if (size.width <= 1f || size.height <= 1f) return@painter
+        shader.setFloatUniform("uSize", size.width, size.height)
         shader.setFloatUniform("uBg", background.red, background.green, background.blue)
         shader.setFloatUniform("uAccent", accent.red, accent.green, accent.blue)
         shader.setFloatUniform("uComp", companion.red, companion.green, companion.blue)
@@ -139,8 +144,7 @@ private fun shaderPainter(shader: RuntimeShader, style: Backdrop, accent: Color,
         shader.setFloatUniform("uIsDark", if (dark) 1f else 0f)
         shader.setFloatUniform("uPhase", phase.value)
         paint.shader = shader
-        paint.alpha = (alpha * 255).roundToInt()
-        drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, area.width, minOf(area.height, area.width * 1.18f), paint) }
+        drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, size.width, minOf(size.height, size.width * 1.18f), paint) }
     }
 }
 
