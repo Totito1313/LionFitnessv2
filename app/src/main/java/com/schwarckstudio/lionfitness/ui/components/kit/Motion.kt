@@ -11,6 +11,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Indication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -94,7 +95,7 @@ fun Modifier.pressBounce(source: InteractionSource, scale: Float = PressScale): 
     }
 }
 
-/** Lo que se toca: rebota, vibra y no lleva "ripple". */
+/** Lo que se toca: rebota y vibra. La onda de Material ([indication]) solo la llevan los íconos de la barra. */
 @Composable
 fun Modifier.pressable(
     onClick: () -> Unit,
@@ -103,10 +104,11 @@ fun Modifier.pressable(
     role: Role? = Role.Button,
     onClickLabel: String? = null,
     source: MutableInteractionSource = remember { MutableInteractionSource() },
+    indication: Indication? = null,
     haptic: (LionHaptics.() -> Unit)? = { tick() }
 ): Modifier {
     val haptics = rememberLionHaptics()
-    return pressBounce(source, scaleDown).clickable(source, indication = null, enabled = enabled, role = role, onClickLabel = onClickLabel) {
+    return pressBounce(source, scaleDown).clickable(source, indication, enabled = enabled, role = role, onClickLabel = onClickLabel) {
         haptic?.invoke(haptics)
         onClick()
     }

@@ -57,7 +57,7 @@ data class LionColors(
     val ShadowColor: Color,
     val ShadowColorLight: Color,
     
-    // Glassmorphism
+    /** El velo de los botones de la barra superior. */
     val GlassBackground: Color,
     val GlassBackgroundDark: Color,
     
@@ -148,7 +148,7 @@ val LightLionColors = LionColors(
     ShadowColor = Color(0x40000000),
     ShadowColorLight = Color(0x1A000000),
     
-    GlassBackground = Color(0x99E3E3E5),
+    GlassBackground = Color(0xFFFFFFFF),
     GlassBackgroundDark = Color(0x80FFFFFF),
     
     fondoMenus = Color(0x99FFFFFF), // Same as GlassBackground for now
@@ -221,7 +221,7 @@ val DarkLionColors = LionColors(
     ShadowColor = Color(0x80000000),
     ShadowColorLight = Color(0x40000000),
     
-    GlassBackground = Color(0x9E121212),
+    GlassBackground = Color(0xFF262626),
     GlassBackgroundDark = Color(0x80000000),
     
     fondoMenus = Color(0xFA181818),

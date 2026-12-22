@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -56,11 +53,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
-import com.schwarckstudio.lionfitness.ui.components.kit.fadeTop
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -88,7 +85,9 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     val leave = { viewModel.reset(); navigator.back() }
 
     androidx.activity.compose.BackHandler(onBack = leave)
+    val search = rememberPinnedHeader(estimate = 106.dp) { SearchHeader(query, viewModel::setQuery, state.filters, filter, viewModel::setFilter) }
     ConfigureTopBar(
+        pinned = search,
         title = stringResource(if (replacing != null) R.string.exercises_replace_title else if (isSelectionMode) R.string.exercises_pick_title else R.string.exercises_title),
         onBackClick = leave,
         closes = isSelectionMode,
@@ -106,11 +105,11 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
 
     Box(Modifier.fillMaxSize()) {
         val hasSelection = isSelectionMode && selected.isNotEmpty()
-        val bars = barsPadding(if (hasSelection) BottomBar.Island else BottomBar.None, extraTop = 114.dp)
+        val bars = barsPadding(if (hasSelection) BottomBar.Island else BottomBar.None, pinned = search)
         when {
             state.isLoading -> Unit
             state.exercises.isEmpty() -> NoExercises(state, filter, Modifier.padding(bars), viewModel::sync) { navigator.navigate(Screen.CreateCustomExercise) }
-            else -> LazyColumn(Modifier.fillMaxSize().fadeTop(list, header = bars.calculateTopPadding() - 10.dp), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.exercises, key = { it.id }) { item ->
                     ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode && replacing == null }) {
                         if (replacing != null) {
@@ -121,7 +120,6 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
                 }
             }
         }
-        SearchHeader(query, viewModel::setQuery, state.filters, filter, viewModel::setFilter)
         AnimatedVisibility(
             hasSelection, Modifier.align(Alignment.BottomCenter), enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }
         ) {
@@ -135,14 +133,14 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     }
 }
 
-/** El buscador y los filtros, fijos bajo la barra; la lista se desvanece al pasar por detrás. */
+/** El buscador y los filtros, fijos bajo la barra. */
 @Composable
 private fun SearchHeader(
     query: String, onQuery: (String) -> Unit, filters: List<ExerciseFilter>, selected: ExerciseFilter, onFilter: (ExerciseFilter) -> Unit
 ) {
     val focus = LocalFocusManager.current
     Column(
-        Modifier.fillMaxWidth().padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().padding(top = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         LionTextField(

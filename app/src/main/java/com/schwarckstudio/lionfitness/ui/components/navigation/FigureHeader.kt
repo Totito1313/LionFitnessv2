@@ -113,12 +113,15 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
         val extraHeight = extra?.height?.roundToPx() ?: 0
         val extraPlaceable = child("extra")?.measure(Constraints.fixed(extraWidth, extraHeight))
 
-        val figureScale = lerp(fit, FigureScale, p)
-        val labelScale = lerp(1f, LabelScale, p)
-        // Encogido: el nombre y la cifra, centrados en el alto de la barra
-        val stack = label.height * LabelScale + figureHeight * FigureScale
+        // Encogido: el nombre y la cifra, centrados en el alto de la barra. Con la letra grande, se achican más para caber
+        val squeeze = ((bar - 4.dp.toPx()) / (label.height * LabelScale + figureHeight * FigureScale)).coerceAtMost(1f)
+        val smallFigure = FigureScale * squeeze
+        val smallLabel = LabelScale * squeeze
+        val stack = label.height * smallLabel + figureHeight * smallFigure
+        val figureScale = lerp(fit, smallFigure, p)
+        val labelScale = lerp(1f, smallLabel, p)
         val labelY = lerp(0f, (bar - stack) / 2f, p)
-        val figureY = lerp(label.height + figureHeight * (1 - fit) / 2f, (bar - stack) / 2f + label.height * LabelScale, p)
+        val figureY = lerp(label.height + figureHeight * (1 - fit) / 2f, (bar - stack) / 2f + label.height * smallLabel, p)
 
         layout(constraints.maxWidth, height) {
             val corner = TransformOrigin(0f, 0f)
@@ -129,7 +132,7 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
                 scaleX = figureScale; scaleY = figureScale; transformOrigin = corner
             }
             // Sin nada a la derecha, el detalle se queda con ese sitio; si no cabe, se apaga
-            val free = width - maxOf(figure.width * FigureScale, label.width * LabelScale) - 16.dp.toPx()
+            val free = width - maxOf(figure.width * smallFigure, label.width * smallLabel) - 16.dp.toPx()
             val stays = extraPlaceable == null && detail.width <= free
             val detailY = figureY + figureHeight * figureScale
             detail.placeWithLayer(

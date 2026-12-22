@@ -42,7 +42,7 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
   resumen. Los `…Deep` son los de tarjetas grandes con texto blanco. Uno por pantalla, y solo en su pieza principal.
 - **Fondo** (`lionBackdrop`): un resplandor arriba con el color del acento, girado un poco en cada sección (`Aura`).
   Hay cinco estilos en Ajustes; `Limpio` lo quita. Se mueve lento, y se queda quieto mientras se entrena o si el
-  teléfono tiene las animaciones apagadas. El velo de la barra de arriba usa el mismo dibujo, así que no se nota.
+  teléfono tiene las animaciones apagadas.
 - **Frost** (`FrostLevel`): hojas y menús (`frostPanel`) y controles sueltos (`frostControl`) dejan ver, desenfocado, lo
   que tapan. Una sola receta para toda la app: tinte 0,6 y desenfoque de 20 dp, sin grano ni borde. Dentro de una tarjeta, un control es un velo.
   Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.
@@ -77,6 +77,10 @@ Frases con mayúscula solo al principio.
 ## Navegación
 
 - **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve.
+  Mide 56 dp. Lo que pasa por debajo se desenfoca (5 dp, tinte 0,3 y grano 0,05), del todo arriba y cada vez menos hacia
+  abajo, sin línea. El título va siempre a 26 sp y las acciones de la derecha comparten una pastilla.
+- **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
+  barra sobre su propio fondo, así la lista pasa desenfocada por detrás.
 - **Encabezado que se transforma** (`MorphingHeaderState` + `FigureHeader`): la cifra ocupa el alto de la pantalla y, al
   desplazar, se encoge hasta quedar en la barra. Lo llevan Progreso, Entrenos y Cuerpo. Viene de CeroFiao. Si se
   suelta a medias, termina solo hacia el lado más cercano.

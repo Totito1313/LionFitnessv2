@@ -61,12 +61,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
-import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropPhase
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
-import com.schwarckstudio.lionfitness.ui.components.navigation.EdgeFade
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomFade
 import com.schwarckstudio.lionfitness.ui.components.navigation.FloatingNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
@@ -216,7 +215,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                 }
             }
             BottomBars(navigator, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, hazeState, scrollingDown)
-            TopBar(topBarState, currentScreen, hazeState, rememberBackdrop(currentScreen.aura.color(accent), phase), Modifier.align(Alignment.TopCenter))
+            TopBar(topBarState, currentScreen, hazeState, Modifier.align(Alignment.TopCenter))
         }
         ImportSheet(mainViewModel.shareImportEvent)
     }
@@ -267,7 +266,7 @@ private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState
 
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(section != null, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-            EdgeFade(hazeState, { bottomInset + 92.dp }, fromTop = false)
+            BottomFade(hazeState, bottomInset + 92.dp)
         }
         if (menuOpen) {
             Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { menuOpen = false })

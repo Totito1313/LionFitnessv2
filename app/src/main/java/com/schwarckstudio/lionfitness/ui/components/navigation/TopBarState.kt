@@ -5,10 +5,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 
@@ -31,11 +33,31 @@ data class TopBarContent(
     val closes: Boolean,
     val actions: List<TopBarAction>,
     val menuItems: List<TopBarMenuItem>,
-    val header: TopBarHeader? = null
+    val header: TopBarHeader? = null,
+    val pinned: PinnedHeader? = null
 )
 
 /** Un encabezado bajo la barra que, al desplazar el contenido, ocupa su sitio. */
 class TopBarHeader(val state: MorphingHeaderState, val figure: HeaderFigure)
+
+/**
+ * Lo que una pantalla deja fijo bajo la barra: unas pestañas, un buscador. Lo dibuja la barra, encima de su fondo:
+ * así la lista pasa desenfocada por detrás. [height] es lo que mide, para que la lista empiece debajo.
+ */
+@Stable
+class PinnedHeader internal constructor(estimate: Dp) {
+    var height by mutableStateOf(estimate)
+        internal set
+    internal var content: @Composable () -> Unit by mutableStateOf({})
+}
+
+/** [estimate] vale hasta que se mide: con él la lista no salta al abrir la pantalla. */
+@Composable
+fun rememberPinnedHeader(estimate: Dp, content: @Composable () -> Unit): PinnedHeader {
+    val pinned = remember { PinnedHeader(estimate) }
+    SideEffect { pinned.content = content }
+    return pinned
+}
 
 @Stable
 class TopBarState {
@@ -59,12 +81,13 @@ fun ConfigureTopBar(
     closes: Boolean = false,
     actions: List<TopBarAction> = emptyList(),
     menuItems: List<TopBarMenuItem> = emptyList(),
-    header: TopBarHeader? = null
+    header: TopBarHeader? = null,
+    pinned: PinnedHeader? = null
 ) {
     val state = LocalTopBarState.current
     val screen = LocalScreen.current
     val isCurrent = LocalNavigator.current.currentScreen == screen
     SideEffect {
-        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBackClick, closes, actions, menuItems, header)
+        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBackClick, closes, actions, menuItems, header, pinned)
     }
 }

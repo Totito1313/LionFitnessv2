@@ -42,6 +42,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.navigation.BarHeight
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -135,7 +136,7 @@ fun DetailScaffold(
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                 ) {
-                    Spacer(Modifier.height(64.dp)) // La barra superior flota encima
+                    Spacer(Modifier.height(BarHeight)) // La barra superior flota encima
                     content()
                     Spacer(Modifier.navigationBarsPadding().height(104.dp))
                 }

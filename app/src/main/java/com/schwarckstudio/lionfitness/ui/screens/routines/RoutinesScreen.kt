@@ -4,11 +4,8 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -38,6 +35,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.PinnedHeader
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyCard
@@ -61,8 +60,19 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
     LaunchedEffect(selectedTab) { if (pager.currentPage != selectedTab) pager.animateScrollToPage(selectedTab) }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect(onTabSelected) }
 
+    val tabs = rememberPinnedHeader(estimate = 48.dp) {
+        LionTabs(
+            options = listOf(
+                stringResource(R.string.routines_individual_tab), stringResource(R.string.routines_weekly_tab), stringResource(R.string.routines_programs_tab)
+            ),
+            selectedIndex = pager.targetPage,
+            onSelect = onTabSelected,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
+        )
+    }
     ConfigureTopBar(
         title = stringResource(R.string.routines_title),
+        pinned = tabs,
         actions = listOf(TopBarAction(stringResource(R.string.plans_scan), SamsungIcons.Scan, scanSharedPlan())),
         menuItems = listOf(
             TopBarMenuItem(stringResource(R.string.plans_new), { navigator.navigate(newPlanScreen(pager.targetPage)) }, UiIcons.Plus)
@@ -73,30 +83,21 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
             if (state.isLoading) return@HorizontalPager
             when (page) {
-                0 -> PlanList(state.routines, EmptyPlans.Routines, { navigator.navigate(newPlanScreen(0)) }) { routine ->
+                0 -> PlanList(state.routines, EmptyPlans.Routines, tabs, { navigator.navigate(newPlanScreen(0)) }) { routine ->
                     RoutineCard(
                         routine,
                         onClick = { navigator.navigate(Screen.RoutineDetail(routine.id)) },
                         onStart = { navigator.navigate(Screen.ActiveWorkout(routine.id)) }
                     )
                 }
-                1 -> PlanList(state.weekly, EmptyPlans.Weekly, { navigator.navigate(newPlanScreen(1)) }) { weekly ->
+                1 -> PlanList(state.weekly, EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { weekly ->
                     WeeklyCard(weekly, today, onClick = { navigator.navigate(Screen.WeeklyRoutineDetail(weekly.id)) })
                 }
-                else -> PlanList(state.programs, EmptyPlans.Programs, { navigator.navigate(newPlanScreen(2)) }) { program ->
+                else -> PlanList(state.programs, EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { program ->
                     ProgramCard(program, onClick = { navigator.navigate(Screen.ProgramDetail(program.id)) })
                 }
             }
         }
-        val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp
-        LionTabs(
-            options = listOf(
-                stringResource(R.string.routines_individual_tab), stringResource(R.string.routines_weekly_tab), stringResource(R.string.routines_programs_tab)
-            ),
-            selectedIndex = pager.targetPage,
-            onSelect = onTabSelected,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = top)
-        )
     }
 }
 
@@ -108,8 +109,8 @@ private enum class EmptyPlans(val icon: ImageVector, val title: Int, val message
 
 /** Una lista por secciones: en uso, favoritos, propios e importados. Con una sola sección no hacen falta títulos. */
 @Composable
-private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, onCreate: () -> Unit, card: @Composable (T) -> Unit) {
-    val padding = barsPadding(BottomBar.IslandAndRow, extraTop = 56.dp)
+private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, card: @Composable (T) -> Unit) {
+    val padding = barsPadding(BottomBar.IslandAndRow, pinned = pinned)
     if (plans.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             LionEmpty(empty.icon, stringResource(empty.title), stringResource(empty.message), hero = true) {
