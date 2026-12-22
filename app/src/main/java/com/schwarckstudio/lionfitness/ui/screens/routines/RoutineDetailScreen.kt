@@ -122,7 +122,7 @@ fun RoutineDetailScreen(
                 )
             }
             if (state.exercises.isEmpty()) QuietMessage(stringResource(R.string.routine_no_exercises))
-            MuscleFocusCard(state.muscleFocus)
+            MuscleFocusCard(state.muscleFocus, work = state.muscleWork)
             if (state.usedIn.isNotEmpty()) {
                 SectionTitle(stringResource(R.string.detail_used_in), Modifier.padding(top = 8.dp))
                 LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {

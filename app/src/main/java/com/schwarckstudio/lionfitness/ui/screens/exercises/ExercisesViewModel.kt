@@ -26,14 +26,22 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.Normalizer
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
+import com.schwarckstudio.lionfitness.util.equipmentLabel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onStart
 
 /** Qué ejercicios se ven. */
 sealed interface ExerciseFilter {
     data object All : ExerciseFilter
 
+    /** Los últimos que se entrenaron, del más reciente al más antiguo. */
+    data object Recent : ExerciseFilter
+
     /** Los creados por la persona. */
     data object Mine : ExerciseFilter
-    data class Muscle(val group: MuscleGroup) : ExerciseFilter
+    data class Group(val group: MuscleGroup) : ExerciseFilter
 }
 
 data class ExercisesUiState(
@@ -43,19 +51,24 @@ data class ExercisesUiState(
     /** Cuántos hay en total, sin filtrar. */
     val catalogSize: Int = 0,
     val exercises: List<ExerciseItem> = emptyList(),
-    val filters: List<ExerciseFilter> = emptyList()
+    val filters: List<ExerciseFilter> = emptyList(),
+    /** Con qué búsqueda y filtro se hizo [exercises]: si cambia, la lista es otra y se ve desde arriba. */
+    val shownFor: Any? = null
 )
 
 data class ExerciseItem(val exercise: Exercise, val muscle: MuscleGroup) {
     val id: String get() = exercise.id
-    val searchText: String = exercise.name.forSearch()
+
+    /** También se encuentra por músculo y por equipo: "pecho mancuernas". */
+    val searchText: String = listOf(exercise.name, muscle.label, Muscle.parse(exercise.target)?.label.orEmpty(), equipmentLabel(exercise.equipment)).joinToString(" ").forSearch()
 }
 
 @HiltViewModel
 class ExercisesViewModel @Inject constructor(
     getExercises: GetExercisesUseCase,
     private val syncExercises: SyncExercisesUseCase,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    workoutRepository: WorkoutRepository
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
@@ -76,7 +89,15 @@ class ExercisesViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val uiState: StateFlow<ExercisesUiState> = combine(catalog, _query, _filter, isSyncing) { catalog, query, filter, syncing ->
+    /** Los entrenados, del más reciente al más antiguo. */
+    private val recent: Flow<List<String>> = workoutRepository.getAllSessionsWithSets()
+        .map { sessions -> sessions.sortedByDescending { it.session.startTime }.flatMap { (_, sets) -> sets.sortedBy { it.completedAt }.map { it.exerciseId } }.distinct() }
+        .onStart { emit(emptyList()) }
+
+    /** Al cambiar un ejercicio, los del mismo músculo van primero. */
+    private val alike = MutableStateFlow<Set<Muscle>>(emptySet())
+
+    val uiState: StateFlow<ExercisesUiState> = combine(catalog, _query, _filter, combine(recent, alike, ::Pair), isSyncing) { catalog, query, filter, (recent, alike), syncing ->
         if (catalog == null) return@combine ExercisesUiState(isSyncing = syncing)
         val words = query.forSearch().split(' ').filter { it.isNotBlank() }
         val muscles = catalog.map { it.muscle }.toSet()
@@ -84,15 +105,17 @@ class ExercisesViewModel @Inject constructor(
             isLoading = false,
             isSyncing = syncing,
             catalogSize = catalog.size,
-            exercises = catalog.filter { item ->
+            exercises = (if (filter == ExerciseFilter.Recent) recent.mapNotNull(catalog.associateBy { it.id }::get) else catalog).filter { item ->
                 val fits = when (filter) {
-                    ExerciseFilter.All -> true
+                    ExerciseFilter.All, ExerciseFilter.Recent -> true
                     ExerciseFilter.Mine -> item.exercise.isCustom
-                    is ExerciseFilter.Muscle -> item.muscle == filter.group
+                    is ExerciseFilter.Group -> item.muscle == filter.group
                 }
                 fits && words.all { it in item.searchText }
-            },
-            filters = listOf(ExerciseFilter.All, ExerciseFilter.Mine) + MuscleGroup.entries.filter { it in muscles }.map { ExerciseFilter.Muscle(it) }
+            }.let { list -> if (alike.isEmpty()) list else list.sortedByDescending { Muscle.parse(it.exercise.target) in alike } },
+            filters = listOfNotNull(ExerciseFilter.All, ExerciseFilter.Recent.takeIf { recent.isNotEmpty() }, ExerciseFilter.Mine) +
+                MuscleGroup.entries.filter { it in muscles }.map { ExerciseFilter.Group(it) },
+            shownFor = Triple(query, filter, alike)
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExercisesUiState())
 
@@ -135,9 +158,11 @@ class ExercisesViewModel @Inject constructor(
 
     /** Para cambiar un ejercicio se empieza por los del mismo músculo. */
     fun suggestInsteadOf(exerciseId: String) {
+        reset()
         viewModelScope.launch {
-            val muscle = catalog.filterNotNull().first().find { it.id == exerciseId }?.muscle ?: return@launch
-            _filter.value = ExerciseFilter.Muscle(muscle)
+            val item = catalog.filterNotNull().first().find { it.id == exerciseId } ?: return@launch
+            alike.value = Muscle.allIn(item.exercise.target)
+            _filter.value = ExerciseFilter.Group(item.muscle)
         }
     }
 
@@ -145,6 +170,7 @@ class ExercisesViewModel @Inject constructor(
     fun reset() {
         _query.value = ""
         _filter.value = ExerciseFilter.All
+        alike.value = emptySet()
         _selectedIds.value = emptySet()
     }
 }

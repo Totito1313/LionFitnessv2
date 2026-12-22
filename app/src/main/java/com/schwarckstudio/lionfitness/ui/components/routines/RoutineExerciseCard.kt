@@ -138,7 +138,7 @@ fun RoutineExerciseCard(
             modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, size = 52.dp)
+            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.muscleGroup, size = 52.dp)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     text = exercise.name,

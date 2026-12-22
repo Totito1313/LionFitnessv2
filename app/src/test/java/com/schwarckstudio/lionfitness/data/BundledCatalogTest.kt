@@ -1,0 +1,79 @@
+package com.schwarckstudio.lionfitness.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.schwarckstudio.lionfitness.data.local.BundledCatalog
+import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.util.equipmentLabel
+import com.schwarckstudio.lionfitness.util.levelLabel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = android.app.Application::class, sdk = [34], qualifiers = "es")
+class BundledCatalogTest {
+
+    private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), LionDatabase::class.java).allowMainThreadQueries().build()
+    private val dao = db.exerciseDao()
+    private val catalog = BundledCatalog(dao, ApplicationProvider.getApplicationContext())
+
+    @After
+    fun close() = db.close()
+
+    @Test
+    fun `every bundled exercise has a name, steps and labels the app knows`() = runTest {
+        catalog.install("es")
+        val all = dao.getExercises("es").first()
+
+        assertTrue("solo hay ${all.size}", all.size > 150)
+        all.forEach {
+            assertTrue(it.id, it.name.isNotBlank() && it.instructions.isNotEmpty())
+            assertTrue("${it.id}: ${it.target}", MuscleGroup.parse(it.target) != MuscleGroup.OTHER)
+            it.secondaryMuscles.forEach { muscle -> assertTrue("${it.id}: $muscle", MuscleGroup.parse(muscle) != MuscleGroup.OTHER) }
+            assertTrue("${it.id}: ${it.equipment}", equipmentLabel(it.equipment) != it.equipment.replaceFirstChar { c -> c.uppercase() } || it.equipment == "kettlebell")
+            assertNotNull(it.id, levelLabel(it.difficulty))
+        }
+        assertEquals("nombres repetidos", all.size, all.map { it.name.lowercase() }.toSet().size)
+    }
+
+    @Test
+    fun `changing language renames the catalogue and keeps the person's notes and own exercises`() = runTest {
+        catalog.install("es")
+        val squat = dao.getExerciseById("lf_barbell_squat").first()!!
+        assertEquals("Sentadilla con barra", squat.name)
+        dao.upsertExercise(squat.copy(userNotes = "Talones firmes"))
+        dao.upsertExercise(exercise("mio", "Mi ejercicio", "es").copy(isCustom = true))
+
+        catalog.install("en")
+
+        val renamed = dao.getExerciseById("lf_barbell_squat").first()!!
+        assertEquals("Barbell Back Squat", renamed.name)
+        assertEquals("Talones firmes", renamed.userNotes)
+        assertTrue(dao.getExercises("en").first().any { it.id == "mio" })
+    }
+
+    @Test
+    fun `the server catalogue replaces the bundled one in the list without losing it`() = runTest {
+        catalog.install("es")
+        dao.refreshCatalog(listOf(exercise("0043", "Sentadilla completa", "es")))
+
+        assertEquals(listOf("0043"), dao.getExercises("es").first().map { it.id })
+        assertNotNull(dao.getExerciseById("lf_barbell_squat").first())
+        assertEquals(1, dao.getExerciseCount("es"))
+    }
+
+    private fun exercise(id: String, name: String, language: String) = ExerciseEntity(
+        id = id, name = name, bodyPart = "upper legs", equipment = "barbell", target = "quads", gifUrl = null, secondaryMuscles = emptyList(),
+        instructions = emptyList(), category = "strength", description = null, difficulty = "beginner", language = language
+    )
+}

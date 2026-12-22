@@ -6,17 +6,22 @@ import com.schwarckstudio.lionfitness.data.dto.remote.SharedContentDto
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.model.Resource
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.SharedContentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class ImportViewModel @Inject constructor(
     private val sharedContentRepository: SharedContentRepository,
-    private val routinesRepository: com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+    private val routinesRepository: com.schwarckstudio.lionfitness.data.repository.RoutinesRepository,
+    private val exerciseRepository: ExerciseRepository,
+    private val settings: SettingsRepository
 ) : ViewModel() {
 
     private val _importState = MutableStateFlow<Resource<SharedContentDto>?>(null)
@@ -93,6 +98,7 @@ class ImportViewModel @Inject constructor(
             suggestedDuration = dto.estimatedDurationMs,
             iconKey = dto.iconKey
         )
+        exerciseRepository.addMissing(dto.exercises.associate { it.exerciseId to it.exerciseName }, settings.language.first())
         routinesRepository.saveRoutine(
             entity,
             dto.exercises.map {

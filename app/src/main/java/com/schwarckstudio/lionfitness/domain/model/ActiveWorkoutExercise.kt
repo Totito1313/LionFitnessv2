@@ -11,6 +11,8 @@ data class ActiveWorkoutExercise(
     val exerciseName: String,
     val exerciseImageUrl: String? = null,
     val localMediaPath: String? = null,
+    /** El músculo principal, como lo nombra el catálogo. */
+    val target: String? = null,
     val sets: List<ActiveWorkoutSet> = emptyList(),
     val note: String? = null,
     /** Los ejercicios seguidos con el mismo grupo se hacen en superserie: una serie de cada uno y luego el descanso. */

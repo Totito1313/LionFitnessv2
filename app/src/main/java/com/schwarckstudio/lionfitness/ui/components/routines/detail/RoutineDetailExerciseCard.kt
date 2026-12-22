@@ -24,6 +24,7 @@ fun RoutineDetailExerciseCard(uiModel: RoutineDetailExerciseUiModel, onClick: ()
             name = uiModel.exercise.name,
             muscleGroup = uiModel.exercise.target,
             gifUrl = uiModel.exercise.gifUrl,
+            localMediaPath = uiModel.exercise.localMediaPath,
             sets = uiModel.sets.sortedBy { it.setNumber }.mapIndexed { index, set -> set.toPlannedSet(index + 1) }
         ),
         modifier = modifier,

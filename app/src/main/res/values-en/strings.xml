@@ -717,4 +717,7 @@
     </plurals>
     <string name="stats_same_as_before">Same as before</string>
     <string name="exercises_replace_title">Swap exercise</string>
+    <string name="body_map_description">Muscles worked, most to least: %s</string>
+    <string name="exercise_mainly_works">Mainly works</string>
+    <string name="exercises_recent">Recent</string>
 </resources>

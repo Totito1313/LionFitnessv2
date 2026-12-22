@@ -23,18 +23,24 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import kotlin.math.roundToInt
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.totalWork
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
+import androidx.compose.foundation.layout.padding
 
 private const val MAX_BARS = 6
 
 /**
  * Qué músculos trabaja y cuánto, de mayor a menor. Son barras y no un radar: una rutina suele tocar
- * dos o tres músculos, y con eso un radar queda en una línea.
+ * dos o tres músculos, y con eso un radar queda en una línea. [work] es lo mismo, músculo a músculo,
+ * para el dibujo; si no se sabe tanto, se colorea el grupo entero.
  */
 @Composable
 fun MuscleFocusCard(
     muscleFocus: Map<String, Float>,
     modifier: Modifier = Modifier,
-    title: String = stringResource(R.string.routine_muscle_focus_title)
+    title: String = stringResource(R.string.routine_muscle_focus_title),
+    work: Map<Muscle, Float> = muscleFocus.map { (name, value) -> Muscle.allIn(name).associateWith { value } to 1 }.totalWork()
 ) {
     val total = muscleFocus.values.sum()
     val bars = muscleFocus.entries.filter { it.value > 0.01f }.sortedByDescending { it.value }.take(MAX_BARS)
@@ -43,6 +49,7 @@ fun MuscleFocusCard(
 
     LionCard(modifier.fillMaxWidth()) {
         Text(title, style = LionType.title, color = LionTheme.colors.TextPrimary)
+        if (work.isNotEmpty()) BodyMap(work, Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp).height(216.dp))
         Spacer(Modifier.height(14.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             bars.forEach { (muscle, value) ->
@@ -56,7 +63,7 @@ fun MuscleFocusCard(
                         modifier = Modifier.width(104.dp)
                     )
                     // La barra más larga llena la pista: así se comparan entre sí
-                    LionProgressBar(value / largest, Modifier.weight(1f), color = LionTheme.colors.AccentBlue, height = 10.dp)
+                    LionProgressBar(value / largest, Modifier.weight(1f), color = LionTheme.colors.Chart, height = 10.dp)
                     Text(
                         text = "${(value / total * 100).roundToInt()}%",
                         style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),

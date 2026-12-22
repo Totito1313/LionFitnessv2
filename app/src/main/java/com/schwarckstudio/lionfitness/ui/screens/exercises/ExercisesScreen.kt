@@ -68,6 +68,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.equipmentLabel
 import kotlinx.coroutines.flow.filter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.rememberUpdatedState
 
 /**
  * El catálogo de ejercicios. En [isSelectionMode] se marcan varios y se devuelven a quien los
@@ -93,7 +95,8 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
         actions = listOf(TopBarAction(stringResource(R.string.exercises_create_custom), UiIcons.Plus) { navigator.navigate(Screen.CreateCustomExercise) })
     )
     // Lo nuevo que se filtra se ve desde arriba, y al recorrer la lista el teclado estorba
-    LaunchedEffect(Unit) { snapshotFlow { query to filter }.drop(1).collect { list.scrollToItem(0) } }
+    val shownFor by rememberUpdatedState(catalog.shownFor)
+    LaunchedEffect(Unit) { snapshotFlow { shownFor }.drop(1).collect { list.scrollToItem(0) } }
     var suggested by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(replacing) {
         if (replacing != null && !suggested) viewModel.suggestInsteadOf(replacing)
@@ -153,7 +156,11 @@ private fun SearchHeader(
                 { LionIconButton(UiIcons.Close, stringResource(R.string.exercises_clear_search), { onQuery("") }, size = 36.dp, iconSize = 14.dp) }
             }
         )
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val row = rememberLazyListState()
+        val peek = with(LocalDensity.current) { 72.dp.roundToPx() }
+        // El filtro elegido se ve entero, con el anterior asomando
+        LaunchedEffect(selected, filters) { filters.indexOf(selected).takeIf { it >= 0 }?.let { row.animateScrollToItem(it, -peek) } }
+        LazyRow(state = row, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(filters) { LionChip(it.label(), it == selected, { onFilter(it) }) }
         }
     }
@@ -163,7 +170,8 @@ private fun SearchHeader(
 private fun ExerciseFilter.label(): String = when (this) {
     ExerciseFilter.All -> stringResource(R.string.exercises_all_filter)
     ExerciseFilter.Mine -> stringResource(R.string.exercises_mine)
-    is ExerciseFilter.Muscle -> group.label
+    ExerciseFilter.Recent -> stringResource(R.string.exercises_recent)
+    is ExerciseFilter.Group -> group.label
 }
 
 /** [isSelected] es null cuando no se está eligiendo: entonces la fila abre el ejercicio. */
@@ -176,7 +184,7 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, onClick: () ->
         contentPadding = PaddingValues(10.dp), onClick = onClick
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, size = 56.dp)
+            ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = 56.dp)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     item.exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.title, color = LionTheme.colors.TextPrimary,

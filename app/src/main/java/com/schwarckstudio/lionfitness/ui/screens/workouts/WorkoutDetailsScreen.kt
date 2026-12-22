@@ -111,7 +111,7 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
             items(report.exercises, key = { it.exerciseId }) { exercise ->
                 ReportExerciseCard(exercise, onClick = { navigator.navigate(Screen.ExerciseDetail(exercise.exerciseId)) })
             }
-            item { MuscleFocusCard(report.muscles.entries.associate { it.key.label to it.value.toFloat() }) }
+            item { MuscleFocusCard(report.muscles.entries.associate { it.key.label to it.value.toFloat() }, work = report.muscleWork) }
             item { Box(Modifier.padding(bottom = 76.dp)) }
         }
         BottomAction(Modifier.align(Alignment.BottomCenter)) {

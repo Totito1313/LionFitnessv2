@@ -68,6 +68,11 @@ import com.schwarckstudio.lionfitness.util.levelLabel
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
+import androidx.annotation.StringRes
+import androidx.compose.ui.text.TextStyle
 
 /** Un ejercicio: cómo se hace y cómo le ha ido a la persona con él. */
 @Composable
@@ -119,17 +124,12 @@ private fun ExerciseHeader(exercise: Exercise) {
 
 private fun LazyListScope.technique(exercise: Exercise) {
     val steps = exercise.instructions.filter { it.isNotBlank() }
-    val secondary = exercise.secondaryMuscles.map { MuscleGroup.labelOf(it) }.distinct() - exercise.muscleGroup().label
+    val muscles = musclesWorked(exercise.target, exercise.bodyPart, exercise.secondaryMuscles)
     val notes = listOfNotNull(exercise.description, exercise.userNotes).filter { it.isNotBlank() }
     if (notes.isNotEmpty()) item(key = "notes") {
         notes.forEach { Text(it, style = LionType.body, color = LionTheme.colors.TextSecondary) }
     }
-    if (secondary.isNotEmpty()) item(key = "secondary") {
-        LionCard(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.exercise_also_works), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-            Text(secondary.joinToString(", "), style = LionType.title, color = LionTheme.colors.TextPrimary)
-        }
-    }
+    if (muscles.isNotEmpty()) item(key = "muscles") { MusclesCard(muscles) }
     if (steps.isNotEmpty()) item(key = "steps") {
         Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle(stringResource(R.string.exercise_how_to))
@@ -192,5 +192,29 @@ private fun ProgressCard(sessions: List<ExerciseSession>) {
             ),
             format = { it.toLocalText(locale, 0) }
         )
+    }
+}
+
+/** Dónde se nota el ejercicio: el dibujo y, al lado, los nombres. */
+@Composable
+private fun MusclesCard(muscles: Map<Muscle, Float>) {
+    val (main, helpers) = muscles.entries.partition { it.value >= 1f }
+    LionCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BodyMap(muscles, Modifier.height(196.dp))
+            Column(Modifier.weight(1f).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                MuscleNames(R.string.exercise_mainly_works, main.map { it.key }, LionType.title)
+                MuscleNames(R.string.exercise_also_works, helpers.map { it.key }, LionType.body)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MuscleNames(@StringRes title: Int, muscles: List<Muscle>, style: TextStyle) {
+    if (muscles.isEmpty()) return
+    Column {
+        Text(stringResource(title), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        Text(muscles.joinToString("\n") { it.label }, style = style, color = LionTheme.colors.TextPrimary)
     }
 }

@@ -97,7 +97,7 @@ fun ExerciseBlock(
 private fun CollapsedExercise(exercise: ActiveWorkoutExercise) {
     val colors = LionTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath)
+        ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath, exercise.target)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(
                 text = exercise.exerciseName,
@@ -138,7 +138,7 @@ private fun ExpandedExercise(exercise: ActiveWorkoutExercise, selectedSetId: Str
     val current = exercise.sets.indexOfFirst { it.id == selectedSetId }.takeIf { it >= 0 } ?: exercise.nextSetIndex
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath, size = 56.dp)
+        ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath, exercise.target, size = 56.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(
                 text = exercise.exerciseName,

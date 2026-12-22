@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -23,7 +24,8 @@ import kotlinx.coroutines.flow.filter
 class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val authRepository: com.schwarckstudio.lionfitness.data.repository.AuthRepository,
-    private val workoutManager: com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
+    private val workoutManager: com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager,
+    private val catalog: com.schwarckstudio.lionfitness.data.local.BundledCatalog
 ) : ViewModel() {
 
     private val _isLoading = MutableStateFlow(true)
@@ -68,6 +70,10 @@ class MainViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             if (workoutManager.restore()) _openWorkout.value = true
+        }
+        // Los ejercicios que vienen con la app, en su idioma; si ya están puestos no toca nada
+        viewModelScope.launch {
+            settingsRepository.language.distinctUntilChanged().collect { catalog.install(it) }
         }
         viewModelScope.launch {
             // Wait for splash delay

@@ -29,6 +29,9 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 import com.schwarckstudio.lionfitness.util.inLanguage
+import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
+import com.schwarckstudio.lionfitness.domain.logic.totalWork
+import com.schwarckstudio.lionfitness.data.model.Muscle
 
 data class CreateRoutineState(
     val name: String = "",
@@ -46,6 +49,9 @@ data class CreateRoutineState(
 
     val muscleFocus: Map<String, Float>
         get() = groupMuscles(exercises.groupBy { it.muscleGroup.lowercase() }.mapValues { (_, list) -> list.sumOf { it.sets.size }.toFloat() })
+
+    val muscleWork: Map<Muscle, Float>
+        get() = exercises.map { musclesWorked(it.muscleGroup, secondary = it.secondaryMuscles) to it.sets.size }.totalWork()
 
     private companion object {
         const val MINUTES_PER_SET = 4
@@ -120,6 +126,7 @@ class CreateRoutineViewModel @Inject constructor(
                 name = exercise.name,
                 difficulty = exercise.difficulty,
                 muscleGroup = exercise.target,
+                secondaryMuscles = exercise.secondaryMuscles,
                 // Las rutinas antiguas solo guardaban cuántas series y un texto de repeticiones
                 sets = planned.ifEmpty { List(detail.sets.coerceAtLeast(1)) { PlannedSet(it + 1, repsMin = detail.reps.toIntOrNull()) } },
                 gifUrl = exercise.gifUrl,
@@ -146,7 +153,9 @@ class CreateRoutineViewModel @Inject constructor(
                 name = it.name,
                 difficulty = it.difficulty,
                 muscleGroup = it.target,
-                gifUrl = it.gifUrl
+                secondaryMuscles = it.secondaryMuscles,
+                gifUrl = it.gifUrl,
+                localMediaPath = it.localMediaPath
             )
         }
         // Las series se guardan por ejercicio: repetirlo mezclaría las de uno con las del otro

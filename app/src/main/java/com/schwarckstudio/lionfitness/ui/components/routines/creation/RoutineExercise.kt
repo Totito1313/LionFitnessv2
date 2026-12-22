@@ -10,6 +10,7 @@ data class RoutineExercise(
     val name: String,
     val difficulty: String,
     val muscleGroup: String,
+    val secondaryMuscles: List<String> = emptyList(),
     val sets: List<PlannedSet> = List(3) { PlannedSet(number = it + 1) },
     val gifUrl: String? = null,
     val localMediaPath: String? = null,

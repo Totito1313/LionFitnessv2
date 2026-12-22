@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.data.mapper
 
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.data.local.BUNDLED_PREFIX
 
 fun ExerciseEntity.toDomain(): Exercise {
     return Exercise(
@@ -10,11 +11,10 @@ fun ExerciseEntity.toDomain(): Exercise {
         bodyPart = bodyPart,
         equipment = equipment,
         target = target,
-        // Always use Supabase URL for standard exercises (forcing override of legacy/external URLs)
-        // BUT if localMediaPath is present, use it
+        // Los del servidor tienen su GIF en Supabase; los que vienen con la app, no: llevan el mapa muscular
         gifUrl = if (localMediaPath != null) {
             localMediaPath
-        } else if (!isCustom) {
+        } else if (!isCustom && !id.startsWith(BUNDLED_PREFIX)) {
             "https://piwqnjuzludqpsmevxjc.supabase.co/storage/v1/object/public/gifts/$id.gif"
         } else {
             gifUrl

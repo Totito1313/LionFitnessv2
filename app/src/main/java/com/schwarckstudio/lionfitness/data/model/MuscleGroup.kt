@@ -35,16 +35,16 @@ enum class MuscleGroup(val id: String, private val es: String, private val en: S
                 it.name.equals(normalized, ignoreCase = true)
             }?.let { return it }
 
-            return when {
-                normalized in listOf("pecho", "chest", "pectorales", "pectoral", "pectorals", "pecs", "serratus anterior") -> CHEST
-                normalized in listOf("espalda", "back", "dorsal", "dorsales", "lats", "lumbares", "trapecio", "trapecios", "traps", "upper back", "lower back", "spine", "levator scapulae") -> BACK
-                normalized in listOf("pierna", "piernas", "legs", "leg", "cuádriceps", "cuadriceps", "quads", "femoral", "isquios", "hamstrings", "gemelos", "calves", "glúteos", "gluteos", "glutes", "upper legs", "lower legs", "abductors", "adductors") -> LEGS
-                normalized in listOf("hombro", "hombros", "shoulders", "shoulder", "deltoides", "delts") -> SHOULDERS
-                normalized in listOf("bíceps", "biceps", "brazos", "arms", "upper arms", "forearms") -> BICEPS
-                normalized in listOf("tríceps", "triceps") -> TRICEPS
-                normalized in listOf("abdomen", "abs", "abdominales", "core", "cintura", "waist") -> ABS
-                normalized in listOf("cardio", "aeróbico", "aerobico", "running", "cinta", "elíptica", "cardiovascular system") -> CARDIO
-                normalized in listOf("cuerpo completo", "full body", "full_body") -> FULL_BODY
+            Muscle.parse(normalized)?.let { return it.group }
+
+            return when (normalized) {
+                "pectoral" -> CHEST
+                "espalda", "back" -> BACK
+                "pierna", "piernas", "legs", "leg", "upper legs", "lower legs" -> LEGS
+                "hombro", "shoulder" -> SHOULDERS
+                "brazos", "arms", "upper arms" -> BICEPS
+                "aeróbico", "aerobico", "running", "cinta", "elíptica", "cardiovascular system", "sistema cardiovascular" -> CARDIO
+                "cuerpo completo", "full body", "full_body" -> FULL_BODY
                 else -> OTHER
             }
         }

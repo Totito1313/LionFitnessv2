@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.domain.logic.totalWork
+import com.schwarckstudio.lionfitness.data.model.Muscle
 
 /** Cuánto se mira hacia atrás y en qué trozos se parte. */
 enum class StatsRange(val buckets: Int, val monthly: Boolean) {
@@ -48,6 +50,8 @@ data class Stats(
     /** El mismo tiempo, justo antes, para comparar. Null si entonces no se entrenó. */
     val previous: Map<StatsMetric, Double>?,
     val muscles: List<Pair<MuscleGroup, Int>>,
+    /** Series de cada músculo, contando media la de los que acompañan. */
+    val muscleWork: Map<Muscle, Float>,
     val records: List<LiftRecord>
 )
 
@@ -95,6 +99,7 @@ fun statsOf(reports: List<WorkoutReport>, range: StatsRange, today: LocalDate): 
         totals = StatsMetric.entries.associateWith { it.of(inRange) },
         previous = StatsMetric.entries.associateWith { it.of(previous) }.takeIf { previous.isNotEmpty() },
         muscles = inRange.flatMap { it.muscles.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() }.toList().sortedByDescending { it.second },
+        muscleWork = inRange.map { it.muscleWork to 1 }.totalWork(),
         records = inRange.flatMap { report -> report.records.mapNotNull { exercise -> exercise.record?.let { LiftRecord(exercise, it.weight, it.reps, report.startTime) } } }
             .groupBy { it.exercise.exerciseId }.map { (_, list) -> list.maxBy { it.weight } }.sortedByDescending { it.date }
     )

@@ -24,5 +24,6 @@ private val EQUIPMENT = mapOf(
     "band" to ("Banda" to "Band"), "resistance band" to ("Banda elástica" to "Resistance band"), "medicine ball" to ("Balón medicinal" to "Medicine ball"), "stability ball" to ("Fitball" to "Stability ball"),
     "bosu ball" to ("Bosu" to "Bosu"), "roller" to ("Rodillo" to "Roller"), "wheel roller" to ("Rueda abdominal" to "Ab wheel"), "rope" to ("Cuerda" to "Rope"), "hammer" to ("Maza" to "Hammer"), "tire" to ("Neumático" to "Tire"),
     "skierg machine" to ("SkiErg" to "SkiErg"), "stationary bike" to ("Bicicleta" to "Bike"), "elliptical machine" to ("Elíptica" to "Elliptical"), "stepmill machine" to ("Escaladora" to "Stair climber"),
+    "treadmill" to ("Cinta" to "Treadmill"), "rowing machine" to ("Remo ergómetro" to "Rowing machine"), "plate" to ("Disco" to "Plate"), "suspension" to ("Correas" to "Straps"),
     "upper body ergometer" to ("Ergómetro" to "Ergometer"), "other" to ("Otro" to "Other")
 )

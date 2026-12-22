@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
 
 /** Todos los entrenamientos terminados, del más reciente al más antiguo. */
 class GetWorkoutReportsUseCase @Inject constructor(
@@ -30,6 +31,8 @@ class GetWorkoutReportsUseCase @Inject constructor(
                         exerciseId = id,
                         name = exercise?.name,
                         muscle = MuscleGroup.parse(exercise?.target).takeIf { it != MuscleGroup.OTHER } ?: MuscleGroup.parse(exercise?.bodyPart),
+                        muscles = musclesWorked(exercise?.target, exercise?.bodyPart, exercise?.secondaryMuscles.orEmpty()),
+                        target = exercise?.target,
                         gifUrl = exercise?.gifUrl,
                         localMediaPath = exercise?.localMediaPath,
                         sets = done.sortedBy { it.setNumber }

@@ -137,7 +137,7 @@ fun CreateRoutineScreen(
                 item(key = "add") {
                     LionOutlineButton(stringResource(R.string.train_add_exercise), addExercise, Modifier.fillMaxWidth(), UiIcons.Plus)
                 }
-                item(key = "focus") { MuscleFocusCard(state.muscleFocus) }
+                item(key = "focus") { MuscleFocusCard(state.muscleFocus, work = state.muscleWork) }
             }
         }
     }

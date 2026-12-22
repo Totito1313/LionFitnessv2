@@ -8,11 +8,5 @@ import javax.inject.Inject
 class GetExercisesUseCase @Inject constructor(
     private val repository: ExerciseRepository
 ) {
-    operator fun invoke(language: String, query: String = ""): Flow<List<Exercise>> {
-        return if (query.isBlank()) {
-            repository.getExercises(language)
-        } else {
-            repository.searchExercises(query, language)
-        }
-    }
+    operator fun invoke(language: String): Flow<List<Exercise>> = repository.getExercises(language)
 }

@@ -23,6 +23,8 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 
 @Composable
 fun ExerciseImage(
@@ -32,13 +34,14 @@ fun ExerciseImage(
     modifier: Modifier = Modifier,
     playGif: Boolean = false,
     contentScale: ContentScale = ContentScale.Crop,
+    target: String? = null,
     onError: () -> Unit = {}
 ) {
     val context = LocalContext.current
     // La foto propia manda sobre la del catálogo
     val model: Any? = localMediaPath?.takeIf { it.isNotBlank() }?.let(::File) ?: gifUrl?.takeIf { it.isNotBlank() }
     if (model == null) {
-        FallbackIcon(modifier)
+        ExercisePlaceholder(target, modifier)
         return
     }
     // El cargador normal enseña solo el primer cuadro, que en una lista es lo que se quiere
@@ -54,22 +57,25 @@ fun ExerciseImage(
     ) {
         val state = painter.state
         LaunchedEffect(state) { if (state is AsyncImagePainter.State.Error) onError() }
-        // Mientras carga, o si no hay red, se ve la barra y no un hueco blanco
-        if (state is AsyncImagePainter.State.Success) SubcomposeAsyncImageContent() else FallbackIcon(Modifier.fillMaxSize())
+        // Mientras carga, o si no hay red, se ve el músculo y no un hueco blanco
+        if (state is AsyncImagePainter.State.Success) SubcomposeAsyncImageContent() else ExercisePlaceholder(target, Modifier.fillMaxSize())
     }
 }
 
+/** Un ejercicio sin imagen: el músculo que trabaja, de cerca. Si no se sabe cuál es, un icono. */
 @Composable
-private fun FallbackIcon(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.background(LionTheme.colors.Neutral),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = UiIcons.Barbell,
-            contentDescription = null,
-            tint = LionTheme.colors.TextSecondary,
-            modifier = Modifier.fillMaxSize(0.5f).sizeIn(maxWidth = 48.dp, maxHeight = 48.dp)
-        )
+fun ExercisePlaceholder(target: String?, modifier: Modifier = Modifier) {
+    val muscles = remember(target) { Muscle.allIn(target) }
+    Box(modifier.background(LionTheme.colors.CardBackground).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
+        if (muscles.isNotEmpty()) {
+            MuscleCloseUp(muscles, Modifier.fillMaxSize())
+        } else {
+            Icon(
+                imageVector = if (MuscleGroup.parse(target) == MuscleGroup.CARDIO) UiIcons.Heart else UiIcons.Barbell,
+                contentDescription = null,
+                tint = LionTheme.colors.TextSecondary,
+                modifier = Modifier.fillMaxSize(0.5f).sizeIn(maxWidth = 48.dp, maxHeight = 48.dp)
+            )
+        }
     }
 }

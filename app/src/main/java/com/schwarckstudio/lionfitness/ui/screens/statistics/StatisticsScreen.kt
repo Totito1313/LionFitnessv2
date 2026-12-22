@@ -73,6 +73,8 @@ import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 
 /** Cómo va el entrenamiento con el tiempo: cuánto, qué músculos y qué récords. */
 @Composable
@@ -105,7 +107,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
         item(key = "summary") { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }
         if (stats.muscles.isNotEmpty()) {
             item(key = "muscles_title") { SectionTitle(stringResource(R.string.stats_muscles), Modifier.padding(top = 10.dp)) }
-            item(key = "muscles") { MusclesCard(stats.muscles) }
+            item(key = "muscles") { MusclesCard(stats.muscles, stats.muscleWork) }
         }
         item(key = "records_title") { SectionTitle(stringResource(R.string.stats_records), Modifier.padding(top = 10.dp)) }
         item(key = "records") { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
@@ -205,9 +207,10 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
 }
 
 @Composable
-private fun MusclesCard(muscles: List<Pair<MuscleGroup, Int>>) {
+private fun MusclesCard(muscles: List<Pair<MuscleGroup, Int>>, work: Map<Muscle, Float>) {
     val max = muscles.first().second
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BodyMap(work, Modifier.align(Alignment.CenterHorizontally).height(240.dp))
         muscles.forEach { (muscle, sets) ->
             Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -245,7 +248,7 @@ private fun RecordsCard(records: List<LiftRecord>, onOpenExercise: (String) -> U
                     .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, size = 44.dp)
+                ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, record.exercise.target, size = 44.dp)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(
                         record.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,

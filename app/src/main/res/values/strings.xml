@@ -735,4 +735,7 @@
     </plurals>
     <string name="stats_same_as_before">Igual que antes</string>
     <string name="exercises_replace_title">Cambiar ejercicio</string>
+    <string name="body_map_description">Músculos trabajados, de más a menos: %s</string>
+    <string name="exercise_mainly_works">Trabaja sobre todo</string>
+    <string name="exercises_recent">Recientes</string>
 </resources>

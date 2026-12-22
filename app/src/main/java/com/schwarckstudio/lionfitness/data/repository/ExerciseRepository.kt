@@ -34,12 +34,6 @@ class ExerciseRepository @Inject constructor(
     /** El catálogo entero, en cualquier idioma: para ponerle nombre a lo que ya se entrenó. */
     fun getAllExercises(): Flow<List<Exercise>> = exerciseDao.getAllExercises().map { list -> list.map { it.toDomain() } }
 
-    fun searchExercises(query: String, language: String): Flow<List<Exercise>> {
-        return exerciseDao.searchExercises(query, language).map { list ->
-            list.map { it.toDomain() }
-        }
-    }
-
     fun getExerciseById(id: String): Flow<Exercise?> {
         return exerciseDao.getExerciseById(id).map { it?.toDomain() }
     }
@@ -47,6 +41,20 @@ class ExerciseRepository @Inject constructor(
     suspend fun upsertExercise(exercise: Exercise) {
         // We use the toEntity mapper here
         exerciseDao.upsertExercise(exercise.toEntity())
+    }
+
+    /**
+     * Una rutina compartida puede traer ejercicios que aquí no existen (los creó quien la compartió): se
+     * añaden como propios, con su nombre, para que la rutina quede completa.
+     */
+    suspend fun addMissing(names: Map<String, String>, language: String) {
+        val known = exerciseDao.getExercisesByIds(names.keys.toList()).map { it.id }.toSet()
+        exerciseDao.upsertExercises(names.filterKeys { it !in known }.map { (id, name) ->
+            ExerciseEntity(
+                id = id, name = name, bodyPart = "other", equipment = "other", target = "other", gifUrl = null, secondaryMuscles = emptyList(),
+                instructions = emptyList(), category = "strength", description = null, difficulty = "", language = language, isCustom = true
+            )
+        })
     }
 
     suspend fun syncExercisesIfNeeded(language: String) {
@@ -186,7 +194,7 @@ class ExerciseRepository @Inject constructor(
                             language = language
                         )
                     }
-                    exerciseDao.upsertExercises(exercisesEntity)
+                    exerciseDao.refreshCatalog(exercisesEntity)
                 }
 
                 // If we fetched fewer items than requested, we reached the end

@@ -101,7 +101,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
             }
             item { SectionTitle(stringResource(R.string.nav_exercises), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
             items(report.exercises, key = { it.exerciseId }) { ReportExerciseCard(it, Modifier.padding(horizontal = 16.dp)) }
-            item { MuscleFocusCard(report.muscles.entries.associate { it.key.label to it.value.toFloat() }, Modifier.padding(horizontal = 16.dp)) }
+            item { MuscleFocusCard(report.muscles.entries.associate { it.key.label to it.value.toFloat() }, Modifier.padding(horizontal = 16.dp), work = report.muscleWork) }
         }
         ConfettiEffect(Modifier.fillMaxSize())
         BottomAction(Modifier.align(Alignment.BottomCenter)) {
