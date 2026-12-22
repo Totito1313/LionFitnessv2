@@ -869,4 +869,7 @@
     <string name="island_kind_mitosis_note">La isla se estrecha, se corta y la píldora se separa a la derecha</string>
     <string name="island_wide">Píldora ancha</string>
     <string name="island_wide_note">Apagado, la delgada</string>
+
+    <!-- Paso lateral entre las caras de una sección -->
+    <string name="swipe_again">Desliza otra vez para ir a %1$s</string>
 </resources>

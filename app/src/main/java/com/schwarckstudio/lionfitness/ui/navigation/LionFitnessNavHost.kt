@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -23,9 +24,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,6 +68,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropPhase
 import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
+import com.schwarckstudio.lionfitness.ui.components.navigation.Face
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalHasIsland
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
@@ -118,6 +123,9 @@ val LocalNavigator = staticCompositionLocalOf<LionNavigator> { error("No Navigat
 
 /** La sección a la que pertenece una pantalla con la isla debajo; null si va a pantalla completa. */
 private fun Screen.section(island: List<Destination>): Destination? = destination?.takeIf { IslandLayout.hasIsland(island, it) }
+
+/** Las dos caras de la sección a la que pertenece; vacía si no es una de ellas. */
+private val Screen.facesOfSection: List<Face> get() = destination?.faces.orEmpty()
 
 /** No interrumpe la entrada a la app, ni vuelve a abrir el entrenamiento que ya está en pantalla. */
 private val Screen.canOpenWorkout: Boolean
@@ -178,7 +186,8 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     val savedScreens = rememberSaveableStateHolder()
     val savedKeys = rememberSaveable { mutableListOf<String>() }
     LaunchedEffect(navigator.backStack.toList()) {
-        val alive = navigator.backStack.mapIndexed { index, it -> stateKey(index, it) }
+        // Las dos caras de una sección duran lo mismo: están una al lado de la otra
+        val alive = navigator.backStack.flatMapIndexed { index, it -> it.facesOfSection.map { face -> face.screen }.ifEmpty { listOf(it) }.map { screen -> stateKey(index, screen) } }
         (savedKeys - alive.toSet()).forEach { savedScreens.removeState(it); scrolled.remove(it) }
         savedKeys.clear()
         savedKeys.addAll(alive)
@@ -194,6 +203,8 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     }
 
     val motion = LionTheme.tokens.motion
+    // Por dónde va cada sección de dos caras: la píldora sigue al dedo
+    val facePagers = remember { mutableStateMapOf<Destination, PagerState>() }
     val phase = rememberBackdropPhase(allowed = currentScreen.backdropMoves)
     CompositionLocalProvider(
         LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState
@@ -203,24 +214,38 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                 targetState = currentScreen,
                 transitionSpec = { fadeIn(tween(motion.screenEnter)) togetherWith fadeOut(tween(motion.screenExit)) },
                 modifier = Modifier.fillMaxSize().hazeSource(hazeState).nestedScroll(scrollWatcher),
+                contentKey = { if (it.facesOfSection.isEmpty()) it else it.destination!! },
                 label = "screen"
             ) { screen ->
-                val key = remember { stateKey(navigator.backStack.lastIndex, screen) }
-                savedScreens.SaveableStateProvider(key) {
-                    val aura = remember(screen, accent) { screen.aura.color(accent) }
-                    CompositionLocalProvider(LocalScreen provides screen, LocalHasIsland provides (screen.section(island) != null)) {
-                        Box(Modifier.fillMaxSize().lionBackdrop(aura, phase = phase)) {
-                            when (screen) {
-                                Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })
-                                Screen.BodyMeasurements -> BodyMeasurementsScreen(measuring, { measuring = it })
-                                else -> ScreenContent(screen, navigator)
+                val depth = remember { navigator.backStack.lastIndex }
+                val aura by animateColorAsState(screen.aura.color(accent), tween(motion.long), label = "aura")
+                val single: @Composable (Screen) -> Unit = { one ->
+                    savedScreens.SaveableStateProvider(stateKey(depth, one)) {
+                        CompositionLocalProvider(LocalScreen provides one, LocalHasIsland provides (one.section(island) != null)) {
+                            Box(Modifier.fillMaxSize()) {
+                                when (one) {
+                                    Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })
+                                    Screen.BodyMeasurements -> BodyMeasurementsScreen(measuring, { measuring = it })
+                                    else -> ScreenContent(one, navigator)
+                                }
                             }
                         }
                     }
                 }
+                Box(Modifier.fillMaxSize().lionBackdrop(aura, phase = phase)) {
+                    val faces = screen.facesOfSection
+                    if (faces.isEmpty()) single(screen) else {
+                        val pager = rememberPagerState(faces.indexOfFirst { it.screen == screen }.coerceAtLeast(0)) { faces.size }
+                        SideEffect { screen.destination?.let { facePagers[it] = pager } }
+                        // Al irse de la sección ya no manda sobre la pantalla que toque
+                        FacePager(pager, faces, screen, { if (navigator.currentScreen.destination == screen.destination) navigator.replace(it) }, single)
+                    }
+                }
             }
-            BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, hazeState, scrollingDown)
-            TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter))
+            BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, facePagers[currentScreen.destination], hazeState, scrollingDown)
+            TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter)) { screen ->
+                facePagers[screen.destination]?.let { pager -> screen.facesOfSection.indexOfFirst { it.screen == screen } - pager.facePosition } ?: 0f
+            }
         }
         ImportSheet(mainViewModel.shareImportEvent)
     }
@@ -261,7 +286,7 @@ private class ScrollWatcher(private val onChange: (Boolean) -> Unit, private val
 
 /** La isla de navegación y, encima, lo que cambia con la sección: acción principal, entreno en marcha y píldora. */
 @Composable
-private fun BottomBars(navigator: LionNavigator, items: List<Destination>, action: QuickAction?, hazeState: HazeState, scrollingDown: Boolean) {
+private fun BottomBars(navigator: LionNavigator, items: List<Destination>, action: QuickAction?, facePager: PagerState?, hazeState: HazeState, scrollingDown: Boolean) {
     val screen = navigator.currentScreen
     val section = screen.section(items)
     var menuOpen by remember { mutableStateOf(false) }
@@ -294,6 +319,7 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, actio
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = island.side.dp).padding(bottom = island.bottom.dp),
             face = faces.indexOfFirst { it.screen == screen }.coerceAtLeast(0),
             onFace = { navigator.replace(faces[it].screen) },
+            facePosition = facePager?.let { { it.facePosition } },
             action = action,
             workout = if (workout.isActive) { { TrainingActivePill(workout, { navigator.navigate(Screen.ActiveTraining) }) } } else null,
             compact = scrollingDown

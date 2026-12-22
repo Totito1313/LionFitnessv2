@@ -848,4 +848,7 @@
     <string name="island_kind_mitosis_note">The island narrows, splits and the pill breaks off to the right</string>
     <string name="island_wide">Wide pill</string>
     <string name="island_wide_note">Off, the slim one</string>
+
+    <!-- Paso lateral entre las caras de una sección -->
+    <string name="swipe_again">Swipe again for %1$s</string>
 </resources>

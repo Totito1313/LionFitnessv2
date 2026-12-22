@@ -100,9 +100,14 @@ fun barsPadding(
     )
 }
 
-/** La barra superior, la misma para toda la app. Cada pantalla la llena con [ConfigureTopBar]. Con [covering], le pasa contenido por debajo. */
+/**
+ * La barra superior, la misma para toda la app. Cada pantalla la llena con [ConfigureTopBar]. Con [covering], le pasa contenido por debajo. [sideways] es
+ * cuánto está corrida de lado una pantalla, en anchos: su encabezado y lo que lleva fijo van con ella.
+ */
 @Composable
-fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, covering: Boolean, modifier: Modifier = Modifier) {
+fun TopBar(
+    state: TopBarState, currentScreen: Screen, hazeState: HazeState?, covering: Boolean, modifier: Modifier = Modifier, sideways: (Screen) -> Float = { 0f }
+) {
     val content = state.content?.takeIf { it.screen == currentScreen }
     val bar = LionTheme.tokens.topBar
     val motion = LionTheme.tokens.header
@@ -147,14 +152,15 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, cov
                 { shown.onBack?.invoke() }, leaving.padding(top = statusBar + (barHeight - bar.buttonSize.dp) / 2)
             )
             AnimatedContent(
-                targetState = header,
+                targetState = shown,
                 transitionSpec = {
                     fadeIn(tween(motion.enter)) + slideInVertically(tween(motion.enter)) { -it / 8 } togetherWith fadeOut(tween(motion.exit)) using null
                 },
-                contentKey = { it?.state },
+                contentKey = { it.header?.state },
                 label = "header"
-            ) { target ->
-                if (target != null) {
+            ) { of ->
+                val target = of.header
+                if (target != null) Box(Modifier.fillMaxWidth().graphicsLayer { translationX = sideways(of.screen) * size.width }) {
                     FigureHeader(
                         target.state, target.figure,
                         Modifier.padding(top = statusBar).offset { IntOffset(0, (barHeight.toPx() - target.state.shiftPx).roundToInt()) }
@@ -162,15 +168,17 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, cov
                 }
             }
             AnimatedContent(
-                targetState = shown.pinned,
+                targetState = shown,
                 transitionSpec = {
                     fadeIn(tween(motion.enter)) + slideInVertically(tween(motion.enter)) { -it / 8 } togetherWith fadeOut(tween(motion.exit)) using null
                 },
+                contentKey = { it.pinned },
                 label = "pinned"
-            ) { pinned ->
+            ) { of ->
+                val pinned = of.pinned
                 if (pinned != null) {
                     val density = LocalDensity.current
-                    Box(Modifier.fillMaxWidth().padding(top = statusBar + barHeight).onSizeChanged { pinned.height = with(density) { it.height.toDp() } }) {
+                    Box(Modifier.fillMaxWidth().graphicsLayer { translationX = sideways(of.screen) * size.width }.padding(top = statusBar + barHeight).onSizeChanged { pinned.height = with(density) { it.height.toDp() } }) {
                         pinned.content()
                     }
                 }

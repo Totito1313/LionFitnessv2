@@ -110,6 +110,13 @@ abstract class Tour(private val dark: Boolean) {
         settle(3)
         if (release) drop()
     }
+    /** Desliza de lado [dx] puntos a la altura [at] de la pantalla. Sin [release] se queda con el dedo puesto. */
+    fun swipe(dx: Float, at: Float = 0.45f, release: Boolean = true) {
+        val step = dx * compose.activity.resources.displayMetrics.density / 12
+        compose.onAllNodes(isRoot())[0].performTouchInput { down(Offset(width * (if (dx > 0) 0.2f else 0.8f), height * at)) }
+        repeat(12) { compose.onAllNodes(isRoot())[0].performTouchInput { moveBy(Offset(step, 0f), 16) }; compose.mainClock.advanceTimeByFrame() }
+        if (release) drop() else pause = 1
+    }
     fun drop() { compose.onAllNodes(isRoot())[0].performTouchInput { up() } }
     fun type(hint: String, text: String) {
         val nodes = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())

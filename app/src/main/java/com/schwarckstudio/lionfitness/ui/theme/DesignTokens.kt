@@ -284,6 +284,8 @@ data class MotionTokens(
     val roll: Int = 650,
     val screenEnter: Int = 240,
     val screenExit: Int = 200,
+    /** Lo que se espera el segundo deslizamiento para salir de una pantalla con pestañas. */
+    val leaveWait: Int = 2500,
     val iconGestures: Boolean = true
 )
 
