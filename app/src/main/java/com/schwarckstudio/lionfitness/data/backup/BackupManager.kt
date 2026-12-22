@@ -27,6 +27,8 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -104,7 +106,7 @@ class BackupManager @Inject constructor(
             // Entera antes de sustituir a la anterior: si se queda a medias, la de antes sigue ahí
             val safety = File(previous.path + ".tmp").apply { parentFile?.mkdirs() }
             safety.outputStream().use { zip(it) }
-            check(safety.renameTo(previous))
+            Files.move(safety.toPath(), previous.toPath(), StandardCopyOption.REPLACE_EXISTING)
 
             File(backup.folder, PHOTOS).listFiles()?.forEach { it.copyTo(File(photos.apply { mkdirs() }, it.name), overwrite = true) }
             SQLiteDatabase.openDatabase(File(backup.folder, DATA).path, null, SQLiteDatabase.OPEN_READWRITE).use { source ->
