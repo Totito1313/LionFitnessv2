@@ -378,7 +378,7 @@ private fun SetMenu(set: PlannedSet, canDelete: Boolean, onTypeChange: (SetType)
             Icon(UiIcons.ChevronDown, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(10.dp))
         }
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             SetType.entries.forEach { type ->
                 LionDropdownMenuItem(
                     text = type.toDisplayName(),

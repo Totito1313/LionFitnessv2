@@ -486,7 +486,7 @@ private fun SetTypePicker(set: ActiveWorkoutSet, canDelete: Boolean, onTypeChang
             onClick = { open = true }
         )
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             SetType.entries.forEach { type ->
                 LionDropdownMenuItem(
                     text = type.toDisplayName(),

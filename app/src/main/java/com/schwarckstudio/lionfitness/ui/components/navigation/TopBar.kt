@@ -64,8 +64,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -224,21 +222,7 @@ private fun MoreMenu(items: List<TopBarMenuItem>) {
     var open by remember { mutableStateOf(false) }
     Box {
         BarIcon(UiIcons.More, stringResource(R.string.content_desc_more), { open = true })
-        LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            items.forEach { item ->
-                val tinted = item.color != Color.Unspecified
-                LionDropdownMenuItem(
-                    text = item.text,
-                    icon = item.icon,
-                    textColor = if (tinted) item.color else LionTheme.colors.TextPrimary,
-                    iconColor = if (tinted) item.color else LionTheme.colors.TextSecondary,
-                    onClick = {
-                        open = false
-                        item.onClick()
-                    }
-                )
-            }
-        }
+        BarMenu(items, open, onDismiss = { open = false })
     }
 }
 
