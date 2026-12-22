@@ -124,7 +124,7 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
 @Composable
 private fun <T> Choice(label: String, options: List<T>, selected: T?, text: (T) -> String, onSelect: (T?) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Eyebrow(label, Modifier.padding(start = 6.dp))
+        Eyebrow(label, Modifier.padding(start = 4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { LionChip(text(it), it == selected, { onSelect(it.takeIf { it != selected }) }) }
         }

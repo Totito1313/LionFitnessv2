@@ -52,6 +52,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -145,7 +146,7 @@ private fun SearchHeader(
     ) {
         LionTextField(
             value = query, onValueChange = onQuery, modifier = Modifier.padding(horizontal = 16.dp),
-            placeholder = stringResource(R.string.exercises_search_hint), icon = UiIcons.Search,
+            placeholder = stringResource(R.string.exercises_search_hint), icon = UiIcons.Search, shape = LionShapes.Pill,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions { focus.clearFocus() },
             trailing = if (query.isEmpty()) null else {

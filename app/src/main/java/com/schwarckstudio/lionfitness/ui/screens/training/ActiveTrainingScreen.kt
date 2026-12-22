@@ -496,8 +496,7 @@ private fun NoteSheet(exercise: ActiveWorkoutExercise, onSave: (String) -> Unit,
             onValueChange = { note = it },
             placeholder = stringResource(R.string.train_note_hint),
             singleLine = false,
-            minLines = 3,
-            background = LionTheme.colors.Cell
+            minLines = 3
         )
         Spacer(Modifier.height(12.dp))
         LionButton(stringResource(R.string.train_save), { onSave(note.trim()) }, Modifier.fillMaxWidth())

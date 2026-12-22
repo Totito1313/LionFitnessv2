@@ -22,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -125,11 +124,11 @@ private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (Strin
     LionSheet(onDismiss, title = stringResource(R.string.profile_edit)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             LionTextField(
-                name, { name = it.take(60) }, label = stringResource(R.string.create_exercise_name), background = LionTheme.colors.Cell,
+                name, { name = it.take(60) }, label = stringResource(R.string.create_exercise_name),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
             )
             Options(stringResource(R.string.profile_goal), Goal.entries, fields.goal, { stringResource(it.label) }) { fields = fields.copy(goal = it) }
-            ProfileFields(fields, { change -> fields = fields.change() }, LionTheme.colors.Cell, asksWeight = false)
+            ProfileFields(fields, { change -> fields = fields.change() }, asksWeight = false)
         }
         Spacer(Modifier.height(16.dp))
         LionButton(stringResource(R.string.common_save), { onSave(name, fields) }, Modifier.fillMaxWidth(), enabled = fields.isValid)
@@ -138,40 +137,40 @@ private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (Strin
 
 /** Género, edad, altura y peso. Se usa la primera vez y al editar el perfil; después el peso se lleva en Cuerpo. */
 @Composable
-internal fun ProfileFields(state: OnboardingUiState, edit: (OnboardingUiState.() -> OnboardingUiState) -> Unit, background: Color, asksWeight: Boolean = true) {
+internal fun ProfileFields(state: OnboardingUiState, edit: (OnboardingUiState.() -> OnboardingUiState) -> Unit, asksWeight: Boolean = true) {
     val invalid = stringResource(R.string.body_invalid)
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Options(stringResource(R.string.profile_gender), Gender.entries, state.gender, { stringResource(it.label) }) { edit { copy(gender = it) } }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NumberField(
                 stringResource(R.string.profile_age), stringResource(R.string.profile_years_unit), state.age, "25",
-                invalid.takeIf { state.age.isNotBlank() && state.ageValue == null }, background, Modifier.weight(1f)
+                invalid.takeIf { state.age.isNotBlank() && state.ageValue == null }, Modifier.weight(1f)
             ) { edit { copy(age = it) } }
             NumberField(
                 stringResource(R.string.body_height), "cm", state.height, "170",
-                invalid.takeIf { state.height.isNotBlank() && state.heightValue == null }, background, Modifier.weight(1f)
+                invalid.takeIf { state.height.isNotBlank() && state.heightValue == null }, Modifier.weight(1f)
             ) { edit { copy(height = it) } }
         }
         if (asksWeight) NumberField(
             stringResource(R.string.body_weight), "kg", state.weight, "70",
-            invalid.takeIf { state.weight.isNotBlank() && state.weightValue == null }, background, Modifier.fillMaxWidth()
+            invalid.takeIf { state.weight.isNotBlank() && state.weightValue == null }, Modifier.fillMaxWidth()
         ) { edit { copy(weight = it) } }
     }
 }
 
 @Composable
-private fun NumberField(label: String, unit: String, value: String, hint: String, error: String?, background: Color, modifier: Modifier, onChange: (String) -> Unit) {
+private fun NumberField(label: String, unit: String, value: String, hint: String, error: String?, modifier: Modifier, onChange: (String) -> Unit) {
     LionTextField(
-        value, { text -> onChange(text.filter { it.isDigit() || it == ',' || it == '.' }.take(5)) }, modifier, label = label, placeholder = hint, error = error,
-        background = background, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
-    ) { Text(unit, style = LionType.body, color = LionTheme.colors.TextTertiary) }
+        value, { text -> onChange(text.filter { it.isDigit() || it == ',' || it == '.' }.take(5)) }, modifier, label = label, placeholder = hint, suffix = unit, error = error,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> Options(label: String, options: List<T>, selected: T?, text: @Composable (T) -> String, onSelect: (T?) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Eyebrow(label, Modifier.padding(start = 6.dp))
+        Eyebrow(label, Modifier.padding(start = 4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { option -> LionChip(text(option), option == selected, { onSelect(option.takeIf { it != selected }) }) }
         }

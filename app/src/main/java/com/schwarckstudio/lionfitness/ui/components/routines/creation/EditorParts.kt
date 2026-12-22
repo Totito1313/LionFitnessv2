@@ -109,9 +109,9 @@ fun PlanIdentity(
         Box(
             modifier = Modifier
                 .pressable({ picking = true }, scaleDown = 0.92f)
-                .size(54.dp)
+                .size(52.dp)
                 .clip(CircleShape)
-                .background(LionTheme.colors.CardBackground)
+                .background(LionTheme.colors.Cell)
                 .semantics { contentDescription = change },
             contentAlignment = Alignment.Center
         ) { PlanIcon(iconKey, fallbackIcon) }

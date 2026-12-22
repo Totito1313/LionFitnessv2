@@ -68,7 +68,7 @@ Frases con mayúscula solo al principio.
 | `LionSlideToConfirm` | Lo que no debe pasar por un toque sin querer: terminar o descartar un entrenamiento |
 | `LionDropDownMenu`, `LionDropdownMenuItem` | Menús que se abren desde un botón. La opción elegida lleva su marca |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
-| `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja |
+| `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 12 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
 | `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar o descartar se confirma en una, con los dos botones lado a lado si caben |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
 | `LionEmpty` | Estado vacío |

@@ -117,9 +117,8 @@ private fun MetricField(metric: BodyMetric, text: String, onChange: (String) -> 
         modifier = modifier,
         label = label,
         placeholder = guide?.localText(1) ?: "0",
+        suffix = metric.unit,
         error = if (text.isNotBlank() && metric.parse(text) == null) stringResource(R.string.body_invalid) else null,
-        background = LionTheme.colors.Cell,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-        trailing = { Text(metric.unit, style = LionType.body, color = LionTheme.colors.TextTertiary) }
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
     )
 }

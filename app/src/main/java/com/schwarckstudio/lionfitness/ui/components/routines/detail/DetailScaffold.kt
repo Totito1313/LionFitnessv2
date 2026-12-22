@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -152,7 +150,7 @@ private fun StopSheet(onDismiss: () -> Unit, onStop: (String?) -> Unit) {
     LionSheet(onDismiss, title = stringResource(R.string.detail_stop_title), subtitle = stringResource(R.string.detail_stop_message)) {
         LionTextField(
             reason, { reason = it.take(200) }, placeholder = stringResource(R.string.detail_stop_hint),
-            singleLine = false, minLines = 2, background = LionTheme.colors.Cell
+            singleLine = false, minLines = 2
         )
         Spacer(Modifier.height(16.dp))
         LionButton(stringResource(R.string.detail_stop), { onStop(reason.trim().ifBlank { null }) }, Modifier.fillMaxWidth(), LionButtonStyle.Danger)

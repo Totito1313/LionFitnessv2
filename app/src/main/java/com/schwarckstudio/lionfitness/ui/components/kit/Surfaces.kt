@@ -47,6 +47,7 @@ object LionShapes {
     val Card = RoundedCornerShape(26.dp)
     val Cell = RoundedCornerShape(16.dp)
     val Button = RoundedCornerShape(24.dp)
+    val Field = RoundedCornerShape(12.dp)
     val Pill = RoundedCornerShape(50)
 }
 

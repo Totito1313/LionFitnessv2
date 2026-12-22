@@ -63,7 +63,6 @@ fun PhaseEditor(
 ) {
     var pickingFocus by rememberSaveable { mutableStateOf(false) }
     var showExtras by rememberSaveable { mutableStateOf(false) }
-    val field = LionTheme.colors.Cell
 
     LionCard(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -77,17 +76,15 @@ fun PhaseEditor(
             value = phase.name,
             onValueChange = { onChange(phase.copy(name = it)) },
             placeholder = stringResource(R.string.editor_phase_name_hint),
-            background = field,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
         )
         LionPickerField(
             label = stringResource(R.string.create_program_phase_focus),
             value = phase.focus.label,
             placeholder = "",
-            onClick = { pickingFocus = true },
-            background = field
+            onClick = { pickingFocus = true }
         )
-        Eyebrow(stringResource(R.string.create_program_weeks), Modifier.padding(start = 6.dp, top = 6.dp))
+        Eyebrow(stringResource(R.string.create_program_weeks), Modifier.padding(start = 4.dp, top = 6.dp))
         if (phase.weeks.isEmpty()) {
             Text(
                 stringResource(R.string.editor_phase_no_weeks),
@@ -166,7 +163,6 @@ private fun FocusSheet(current: PhaseFocus, onPick: (PhaseFocus) -> Unit, onDism
 
 @Composable
 private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> Unit) {
-    val field = LionTheme.colors.Cell
     var editing by remember { mutableStateOf<Int?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         LionTextField(
@@ -175,8 +171,7 @@ private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> U
             label = stringResource(R.string.editor_phase_notes),
             placeholder = stringResource(R.string.editor_phase_notes_hint),
             singleLine = false,
-            minLines = 3,
-            background = field
+            minLines = 3
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LionTextField(
@@ -185,7 +180,6 @@ private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> U
                 label = stringResource(R.string.editor_phase_calories),
                 placeholder = "2500",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                background = field,
                 modifier = Modifier.weight(1f)
             )
             LionTextField(
@@ -193,11 +187,10 @@ private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> U
                 onValueChange = { onChange(phase.copy(dietType = it)) },
                 label = stringResource(R.string.detail_diet),
                 placeholder = stringResource(R.string.editor_phase_diet_hint),
-                background = field,
                 modifier = Modifier.weight(1f)
             )
         }
-        Eyebrow(stringResource(R.string.editor_supplements), Modifier.padding(start = 6.dp, top = 6.dp))
+        Eyebrow(stringResource(R.string.editor_supplements), Modifier.padding(start = 4.dp, top = 6.dp))
         phase.supplements.forEachIndexed { index, supplement ->
             Column(
                 Modifier.pressable({ editing = index }, scaleDown = 0.98f).fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 6.dp),
@@ -232,18 +225,17 @@ private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> U
 @Composable
 private fun SupplementSheet(initial: PhaseSupplement?, onSave: (PhaseSupplement) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
     var draft by remember { mutableStateOf(initial ?: PhaseSupplement("")) }
-    val field = LionTheme.colors.Cell
     LionSheet(onDismissRequest = onDismiss, title = stringResource(R.string.editor_supplement)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LionTextField(draft.name, { draft = draft.copy(name = it) }, label = stringResource(R.string.editor_supplement_name), placeholder = "Creatina", background = field)
+            LionTextField(draft.name, { draft = draft.copy(name = it) }, label = stringResource(R.string.editor_supplement_name), placeholder = "Creatina")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LionTextField(
                     draft.dose, { draft = draft.copy(dose = it) }, Modifier.weight(1f),
-                    label = stringResource(R.string.editor_supplement_dose), placeholder = "5 g", background = field
+                    label = stringResource(R.string.editor_supplement_dose), placeholder = "5 g"
                 )
                 LionTextField(
                     draft.timing, { draft = draft.copy(timing = it) }, Modifier.weight(1f),
-                    label = stringResource(R.string.editor_supplement_when), placeholder = stringResource(R.string.editor_supplement_when_hint), background = field
+                    label = stringResource(R.string.editor_supplement_when), placeholder = stringResource(R.string.editor_supplement_when_hint)
                 )
             }
             LionButton(

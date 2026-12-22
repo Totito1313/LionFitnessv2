@@ -129,6 +129,7 @@ private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, on
         )
         LionTextField(
             state.password, { edit { copy(password = it) } }, placeholder = stringResource(R.string.auth_password_hint), icon = UiIcons.Lock,
+            help = if (state.isSignUp) stringResource(R.string.auth_password_rule) else null,
             visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions { focus.clearFocus(); onSubmit() }
@@ -138,10 +139,10 @@ private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, on
                 { showPassword = !showPassword }, size = 36.dp
             )
         }
-        val note = state.message ?: R.string.auth_password_rule.takeIf { state.isSignUp }
+        val note = state.message
         if (note != null) Text(
             stringResource(note), style = LionType.secondary,
-            color = if (state.message != null && state.isError) LionTheme.colors.NegativeText else LionTheme.colors.TextSecondary,
+            color = if (state.isError) LionTheme.colors.NegativeText else LionTheme.colors.TextSecondary,
             modifier = Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }
         )
     }

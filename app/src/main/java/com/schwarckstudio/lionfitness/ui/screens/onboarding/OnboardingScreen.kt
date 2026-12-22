@@ -87,7 +87,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
                 Spacer(Modifier.height(24.dp))
                 if (shown == 0) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Goal.entries.forEach { GoalCard(it, it == state.goal) { viewModel.edit { copy(goal = it) } } }
-                } else ProfileFields(state, viewModel::edit, LionTheme.colors.CardBackground)
+                } else ProfileFields(state, viewModel::edit)
             }
         }
         LionButton(
