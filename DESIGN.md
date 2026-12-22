@@ -68,13 +68,13 @@ Frases con mayúscula solo al principio.
 | `LionButton`, `LionIconButton`, `LionChip`, `LionTabs`, `LionSegments`, `LionTag` | Acciones y elección |
 | `LionSwitch` + `Modifier.switchRow` | Encender y apagar. La fila entera responde, no solo la perilla |
 | `LionSlider` | Elegir un valor de una escala; se pega a sus pasos y vibra en cada uno |
-| `LionSlideToConfirm` | Lo que no debe pasar por un toque sin querer: terminar o descartar un entrenamiento |
+| `LionSlideToConfirm` | Lo que no debe pasar por un toque sin querer: terminar o descartar un entrenamiento. Con `SlideState` enseña que se está guardando y, en verde, que quedó guardado |
 | `LionDropDownMenu`, `LionDropdownMenuItem` | Menús que se abren desde un botón. La opción elegida lleva su marca |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 12 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
 | `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar o descartar se confirma en una, con los dos botones lado a lado si caben |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
-| `LionEmpty` | Estado vacío |
+| `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
 | `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse |
 

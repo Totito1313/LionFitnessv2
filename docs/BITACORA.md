@@ -13,7 +13,11 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
   desplazar, resplandor y movimiento. Las medidas quedaron en `DESIGN.md`.
 - Nuevo: el botón enlace, el apilado de los dos botones de una hoja si el texto no cabe, la ayuda y la unidad de los campos, las
   cifras que giran (`RollingFigure`), la entrada en cascada y el resplandor detrás del mapa muscular.
-- Son 114 pruebas. Las 78 pantallas y estados se miraron en claro y en oscuro.
+- Al terminar un entrenamiento con series pendientes, la hoja espera a que se guarde, lo dice en verde y abre el resumen. Antes se
+  cerraba al soltar, sin decir nada.
+- Las pantallas vacías llevan los tres círculos en el color de acento.
+- Son 115 pruebas. Las 79 pantallas y estados se miraron en claro y en oscuro.
+- APK de prueba firmado con la llave de siempre: se instala encima del anterior sin perder sus datos.
 
 **Decisiones que conviene recordar**
 
@@ -27,14 +31,14 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 **Sin comprobar**
 
 - Nada en un teléfono: la fluidez del Frost, la vibración, cómo se ven en movimiento el giro de las cifras y la cascada, y la letra grande.
-- No hay APK de prueba: falta la llave de firma en este computador. `assembleDebug` sí compila.
 
 **Pendiente de decidir**
 
 - Si pasan a ser los de fábrica el acento #0BD1C9, el fondo Pincelada y las letras Bebas Neue e Inter (que habría que incluir). Hoy son
-  cian, Aura, Anton y Quicksand.
+  cian, Aura, Anton y Quicksand. Lo mismo con los títulos de sección: 24 sp en Anton aquí, 20 en la letra del cuerpo allí.
+- Los avisos cortos siguen siendo los del sistema. Los de CeroFiao son una pieza nueva, no una variante de las que ya hay.
 
-**Por dónde seguir:** el APK de prueba en cuanto esté la llave, y las correcciones de las pantallas (LF-904), que se dan por número.
+**Por dónde seguir:** las correcciones de las pantallas (LF-904), que se dan por número.
 
 ## 22 de diciembre de 2026
 
