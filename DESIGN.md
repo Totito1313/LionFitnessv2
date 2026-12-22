@@ -54,7 +54,7 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
 
 ## Letra (`LionType`)
 
-Anton para títulos y cifras (`display(tamaño)`), One UI Sans para el resto: `title`, `body`, `secondary`, `caption`,
+Anton para títulos y cifras (`display(tamaño)`), Quicksand para el resto: `title`, `body`, `secondary`, `caption`,
 `label`, `button` y `control` (lo que se toca), `number` (cifras que se alinean) y `micro` (solo dentro de un dibujo). Se pueden cambiar en Ajustes.
 Frases con mayúscula solo al principio.
 
@@ -102,7 +102,8 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 
 - **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve.
   Mide 56 dp. Lo que pasa por debajo se desenfoca (5 dp, tinte 0,3 y grano 0,05), del todo arriba y cada vez menos hacia
-  abajo, sin línea. El título va siempre a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres
+  abajo, sin línea; con subtítulo o con la cifra encogida aguanta entero algo más, para que la letra pequeña se lea. El
+  título va siempre a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres
   puntos crece desde su botón y lo cubre; es liso, sin Frost, porque suele caer sobre un degradado.
 - **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
   barra sobre su propio fondo, así la lista pasa desenfocada por detrás.

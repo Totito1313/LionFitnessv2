@@ -244,7 +244,7 @@ private const val BarTint = 0.3f
 /** Hasta dónde llega el desvanecido, contado desde abajo: en casi todas las pantallas, el fondo entero. */
 private val FadeLength = 200.dp
 
-/** Lento al principio, así el título queda sobre lo más desenfocado, y sin escalón al final. */
+/** Aguanta casi entero hasta la altura del título y luego cae. */
 private val FadeCurve = Easing { it * it }
 
 /** El fondo de un botón de la barra: desenfoca lo de atrás, con un velo claro y una sombra pareja alrededor. */

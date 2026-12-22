@@ -44,7 +44,7 @@ val LionEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 private const val PressScale = 0.93f
 private const val PressDamping = 0.45f
 
-/** Las vibraciones de la app, por lo que significan. Con "Hápticos" apagado en Ajustes no suena ninguna. */
+/** Cada vibración tiene el nombre de lo que cuenta, no el de cómo suena. Con la vibración apagada en Ajustes, ninguna. */
 class LionHaptics internal constructor(private val view: View, private val enabled: Boolean) {
     /** Cambiar de pestaña, elegir en una lista. */
     fun tick() = play(HapticFeedbackConstants.CLOCK_TICK)
@@ -83,7 +83,7 @@ fun rememberLionHaptics(): LionHaptics {
     return remember(view, enabled) { LionHaptics(view, enabled) }
 }
 
-/** Se encoge mientras se presiona y vuelve con un resorte que rebota. Una pieza grande se encoge menos ([scale]). */
+/** La respuesta al dedo. A una pieza grande le basta un [scale] más cercano a 1. */
 @Composable
 fun Modifier.pressBounce(source: InteractionSource, scale: Float = PressScale): Modifier {
     if (!LocalMotionEnabled.current) return this
@@ -119,7 +119,7 @@ enum class IconGesture(internal val dx: Float = 0f, internal val dy: Float = 0f,
     Spin(millis = 560), Shake(millis = 460), Pulse, Right(dx = 1f), Left(dx = -1f), Up(dy = -1f), Down(dy = 1f)
 }
 
-/** El gesto que le toca a [icon] por lo que significa. */
+/** Un reloj se sacude, una flecha se asoma hacia donde apunta; sin nada mejor, late. */
 fun gestureFor(icon: ImageVector): IconGesture = when (icon) {
     UiIcons.Repeat, UiIcons.Undo, UiIcons.History, UiIcons.Plates -> IconGesture.Spin
     UiIcons.Trash, UiIcons.Bell, UiIcons.Lock, UiIcons.Timer -> IconGesture.Shake
@@ -130,7 +130,7 @@ fun gestureFor(icon: ImageVector): IconGesture = when (icon) {
     else -> IconGesture.Pulse
 }
 
-/** El ícono hace su gesto cada vez que se presiona lo que lo lleva ([source]). Se anima al dibujar, sin recomponer. */
+/** Mueve el ícono con cada toque del botón que lo contiene, que comparte su [source]. */
 @Composable
 fun Modifier.iconGesture(source: InteractionSource, icon: ImageVector): Modifier {
     if (!LocalMotionEnabled.current) return this
@@ -174,8 +174,8 @@ internal object MotionSession {
 }
 
 /**
- * Un turno de entrada: lo que aparece mientras dura entra en orden, uno tras otro; lo que aparece después, al
- * desplazarse, ya está en su sitio. No es estado de Compose: se lee al componer cada pieza.
+ * El reparto de turnos de una cascada. Solo da turno en el primer instante: una fila que sale al desplazar la lista no
+ * se anima. Sus campos no son `State` a propósito, para que pedir turno no recomponga a las demás.
  */
 @Stable
 class Stagger internal constructor(private val active: Boolean, private val stepMillis: Int) {

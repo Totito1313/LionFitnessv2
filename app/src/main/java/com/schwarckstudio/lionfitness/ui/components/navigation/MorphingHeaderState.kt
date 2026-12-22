@@ -31,7 +31,7 @@ data class HeaderTravel(val collapse: Float, val rise: Float) {
     /** 0 bajo la barra, 1 en su sitio. */
     fun risen(offset: Float): Float = if (rise <= 0f) 0f else ((offset - collapse) / rise).coerceIn(0f, 1f)
 
-    /** Hasta dónde se asienta al soltar el dedo, o null si ya está en un extremo. */
+    /** A qué extremo va al soltarlo; null si no hay nada que mover. */
     fun snap(offset: Float): Float? = when {
         offset <= 0.5f || offset >= total - 0.5f -> null
         offset < collapse / 2f -> 0f
@@ -81,7 +81,7 @@ class MorphingHeaderState internal constructor(
         gesture++
     }
 
-    /** Al soltar a medio camino, se asienta en el extremo más cercano. */
+    /** Lo lleva hasta un extremo: a medias no se queda. */
     suspend fun settle() {
         val target = travel.snap(offset) ?: return
         val mine = ++gesture
@@ -91,13 +91,13 @@ class MorphingHeaderState internal constructor(
     }
 
     val connection = object : NestedScrollConnection {
-        // Al subir el contenido, primero se encoge el encabezado
+        // Hacia arriba manda el encabezado y la lista espera
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
             if (source == NestedScrollSource.UserInput) grab()
             return if (available.y >= 0f) Offset.Zero else Offset(0f, -moveBy(-available.y))
         }
 
-        // Al bajar, la lista llega arriba y lo que sobra lo abre
+        // Hacia abajo manda la lista: el encabezado solo se abre con lo que ella no usa
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
             if (available.y <= 0f) Offset.Zero else Offset(0f, -moveBy(-available.y))
 

@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.abs
 
-/** Contraste WCAG entre dos colores opacos (1:1 a 21:1). */
+/** El contraste de WCAG, de 1 a 21. Con transparencias no vale: antes hay que mezclarlas con su fondo. */
 fun contrastRatio(a: Color, b: Color): Float {
     val la = a.luminance()
     val lb = b.luminance()
@@ -23,7 +23,7 @@ fun Color.readableOn(background: Color, minRatio: Float = 4.5f): Color {
     return (1..19).map { lerp(this, target, it * 0.05f) }.firstOrNull { contrastRatio(it, background) >= minRatio } ?: target
 }
 
-/** [this] con el tono girado [degrees] en el círculo cromático, con la misma saturación y luminosidad. */
+/** Otro color igual de vivo y de claro, [degrees] más allá en la rueda. */
 fun Color.rotateHue(degrees: Float): Color {
     val max = maxOf(red, green, blue)
     val min = minOf(red, green, blue)

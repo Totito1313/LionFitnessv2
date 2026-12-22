@@ -27,14 +27,14 @@ import com.schwarckstudio.lionfitness.ui.theme.rotateHue
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 
-/** Cuánto gira el tono del acento en cada sección: todas son de la misma familia y ninguna es igual a otra. */
+/** Los grados que cada sección aparta su color del acento: se parecen entre sí sin repetirse. */
 enum class Aura(private val hueShift: Float) {
     Home(0f), Statistics(20f), Workouts(-8f), Routines(-16f), Exercises(12f), Body(-20f), Settings(8f);
 
     fun color(accent: Color): Color = accent.rotateHue(hueShift)
 }
 
-/** En oscuro el resplandor pesa más; en claro es un tinte. */
+/** Sobre blanco, un resplandor igual de fuerte ensuciaría el fondo. */
 internal fun auraAlpha(dark: Boolean): Float = if (dark) 0.42f else 0.16f
 
 /** Entre fotogramas del fondo: se mueve lento y con unos 60 por segundo le basta, también en pantallas de 120 Hz. */
@@ -119,7 +119,7 @@ fun rememberBackdropPhase(allowed: Boolean = true, style: Backdrop = LocalAppear
     return phase
 }
 
-/** Se compila una vez y lo comparten todas las pantallas: cada dibujo pone sus valores justo antes de pintar. */
+/** Compilarlo cuesta: hay uno para toda la app, y quien dibuja le pasa antes todos sus valores. */
 private object BackdropShader {
     @get:RequiresApi(Build.VERSION_CODES.TIRAMISU)
     val shader: RuntimeShader? by lazy {

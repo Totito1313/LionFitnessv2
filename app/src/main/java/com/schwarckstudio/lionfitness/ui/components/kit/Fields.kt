@@ -44,8 +44,8 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 private val FieldHeight = 52.dp
 
 /**
- * El campo de formulario de la app: rótulo arriba, relleno suave, filo del acento al enfocar (rojo si hay [error]) y
- * la ayuda o el error debajo. [suffix] es la unidad de lo que se escribe; [trailing], un botón.
+ * Donde se escribe. El rótulo va arriba y la ayuda, debajo, donde también sale el [error]; el filo dice cuál se está
+ * escribiendo. [suffix] es la unidad de lo que se escribe; [trailing], un botón.
  */
 @Composable
 fun LionTextField(

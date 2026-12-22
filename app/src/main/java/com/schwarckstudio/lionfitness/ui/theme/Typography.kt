@@ -22,9 +22,8 @@ import com.schwarckstudio.lionfitness.R
  */
 
 /**
- * Un peso de una fuente variable, con el eje `wght` fijado. Sin `variationSettings`,
- * `Font(resId, weight)` carga la instancia por defecto (400) para todos los pesos y ningún
- * título ni cifra salía en negrita.
+ * Una fuente variable no cambia de peso por pedirlo en `Font`: hay que fijar también su eje `wght`, o todo sale
+ * en 400.
  */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private fun variableFont(resId: Int, weight: FontWeight): Font =

@@ -41,13 +41,13 @@ private const val RollMillis = 650
 /** Al entrar, el dígito de la izquierda se detiene primero. */
 private const val EnterStagger = 70
 
-/** Al cambiar se detienen todos a la vez; sus toques se separan esto para sentirse uno por uno. */
+/** Al cambiar se detienen todos a la vez: sin esta espera, sus vibraciones serían una sola. */
 private const val TickStagger = 35L
 
 /**
  * Una cifra cuyos dígitos giran como un rodillo. Con [enterKey] dan una vuelta entera la primera vez que se ve con la
- * app abierta; después, el que cambia gira hasta el nuevo por el camino corto. Cada dígito se reconoce por su lugar
- * contando desde la derecha: al crecer la cifra, los que ya estaban siguen siendo los mismos.
+ * app abierta; después solo se mueve el que cambia, por donde quede más cerca. Los lugares se cuentan desde la derecha:
+ * de 980 a 1.020 aparece el 1 y los demás conservan el suyo.
  */
 @Composable
 fun RollingFigure(

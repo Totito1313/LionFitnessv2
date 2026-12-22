@@ -24,9 +24,8 @@ private val EdgeLength = 24.dp
 
 /**
  * Lo que queda sin ver se pierde en el borde, bajo el color de lo que haya detrás, en vez de cortarse en seco. Se
- * hace borrando el contenido y no pintando encima: sobre el Frost, un color pintado dejaría ver el corte. Crece con lo
- * que falta: arriba del todo no hay nada arriba, y abajo del todo, nada abajo. Se lee al dibujar, así que desplazar no
- * recompone.
+ * hace borrando el contenido y no pintando encima: sobre el Frost, un color pintado dejaría ver el corte. Cuanto menos
+ * queda por ver de ese lado, menos se borra, y en el tope nada. Desplazar solo redibuja.
  */
 fun Modifier.fadingEdges(scroll: ScrollState, vertical: Boolean = true): Modifier = edges(vertical) { length ->
     val max = scroll.maxValue

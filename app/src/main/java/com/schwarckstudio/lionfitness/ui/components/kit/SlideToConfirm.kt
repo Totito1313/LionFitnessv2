@@ -177,7 +177,7 @@ fun LionSlideToConfirm(
     }
 }
 
-/** El texto con un brillo que lo recorre en la dirección del gesto. */
+/** Un brillo pasa por el rótulo de izquierda a derecha: por ahí va el gesto. */
 @Composable
 private fun Shimmer(text: String, modifier: Modifier) {
     val glint = LionTheme.colors.Background

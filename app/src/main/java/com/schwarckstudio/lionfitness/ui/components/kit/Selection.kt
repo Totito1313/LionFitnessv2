@@ -111,7 +111,7 @@ private fun rememberSharedTextSize(texts: List<String>, style: TextStyle, width:
     }
 }
 
-/** Píldora de opción (filtros, selección única o múltiple): con el acento si está elegida, neutra si no. */
+/** Una opción de un filtro o de una lista corta. La elegida se pinta con el acento. */
 @Composable
 fun LionChip(
     text: String,
@@ -141,7 +141,7 @@ fun LionChip(
     }
 }
 
-/** Un dato corto en una píldora del color de lo que dice ("Intermedio", "En uso"). No es un botón. */
+/** Una etiqueta para leer, no para tocar: "Intermedio", "En uso". */
 @Composable
 fun LionTag(
     text: String,

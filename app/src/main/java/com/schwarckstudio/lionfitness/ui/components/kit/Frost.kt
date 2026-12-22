@@ -24,11 +24,8 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 
 /**
- * El Frost de las hojas, los menús, los controles y lo que va dentro.
- *
- * Es plano, como una tarjeta translúcida: un solo tono que deja pasar lo de atrás. Sin brillo, sin degradado y
- * sin filo claro: eso lo haría parecer cristal. Las hojas y los menús desenfocan lo que tienen detrás
- * ([LocalFrostSource]); detrás de un control solo está el fondo, que ya es difuso, y basta la transparencia.
+ * Las superficies que dejan ver lo que tapan: un color liso con transparencia, sin adornos de cristal. Solo las hojas
+ * y los menús desenfocan ([LocalFrostSource]), porque pasan por encima de textos; un control tiene detrás el fondo.
  */
 enum class FrostLevel {
     /** Una hoja o el panel de un menú, sobre el contenido. */
@@ -49,7 +46,7 @@ private val Blur = 20.dp
 internal const val NoBlurAlpha = 0.94f
 
 /**
- * Opacidad del relleno de [level]. Con [tint] en 1 no se ve nada detrás; hacia 0, casi solo el desenfoque.
+ * Opacidad del relleno de [level]. [tint] va de 0, lo más transparente, a 1, liso.
  * Un control tapa más que una hoja: detrás no lleva desenfoque y con menos no se distinguiría del fondo.
  */
 internal fun frostAlpha(level: FrostLevel, tint: Float = Tint): Float {
@@ -61,7 +58,7 @@ internal fun frostAlpha(level: FrostLevel, tint: Float = Tint): Float {
     }
 }
 
-/** Un control dentro de una tarjeta de su mismo color no se vería: ahí es un velo, como las celdas. */
+/** En una tarjeta, que es de su mismo color, un control se perdería; por eso allí usa el nivel de las celdas. */
 internal fun frostLevelAt(level: FrostLevel, cardDepth: Int): FrostLevel =
     if (level == FrostLevel.Control && cardDepth > 0) FrostLevel.Item else level
 
@@ -93,13 +90,13 @@ internal fun LionColors.onFrostSheet(): LionColors {
 /** Lo que hay detrás de una hoja o de un menú: la app entera y, dentro de una hoja, también esa hoja. */
 val LocalFrostSource = staticCompositionLocalOf<HazeState?> { null }
 
-/** Cuántas hojas hay abiertas por debajo: cada una desenfoca solo lo que está detrás de ella. */
+/** El lugar de esta hoja en la pila: así no se desenfoca a sí misma ni a las que tiene encima. */
 internal val LocalFrostDepth = staticCompositionLocalOf { 0 }
 
 /** Cuántas tarjetas u hojas envuelven a esta pieza. */
 internal val LocalCardDepth = staticCompositionLocalOf { 0 }
 
-/** Va en el contenedor más de afuera, por encima (1) de la fuente de las barras (0), que está dentro. */
+/** Marca lo que verán borroso las hojas y los menús. Las barras tienen su propia fuente, con índice 0, dentro de esta. */
 fun Modifier.frostSource(state: HazeState): Modifier = hazeSource(state, zIndex = 1f)
 
 /** El panel de una hoja o de un menú, con su sombra. [solid] es su color, liso si el Frost está apagado. */

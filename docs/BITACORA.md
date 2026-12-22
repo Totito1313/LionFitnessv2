@@ -8,21 +8,33 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 **Hecho**
 
 - La suite pasa también en Windows: allí Robolectric usaba un SQLite sin `VACUUM INTO` y Java no renombra sobre un archivo que existe.
-- Frost (LF-905): tinte 0,6, desenfoque de 20 dp y sin grano. Los menús tienen su color (`Menu`) y la isla de navegación el suyo
-  (`Island`), para que no cambie al tocar las hojas. Son 112 pruebas: la del grano se fue con él.
+- LF-905, pieza por pieza contra el código de CeroFiao y con los valores que tiene puestos en el teléfono: Frost, barra de arriba,
+  botones, interruptor, chips, desplegables, pestañas, deslizador, deslizar para confirmar, hojas, campos, tarjetas, bordes al
+  desplazar, resplandor y movimiento. Las medidas quedaron en `DESIGN.md`.
+- Nuevo: el botón enlace, el apilado de los dos botones de una hoja si el texto no cabe, la ayuda y la unidad de los campos, las
+  cifras que giran (`RollingFigure`), la entrada en cascada y el resplandor detrás del mapa muscular.
+- Son 114 pruebas. Las 78 pantallas y estados se miraron en claro y en oscuro.
+
+**Decisiones que conviene recordar**
+
+- «Completar serie» se queda en 54 dp, aunque los botones de CeroFiao llegan a 44: se toca cansado y sin mirar.
+- La barra de navegación no se tocó, tampoco el fondo que tiene detrás.
+- Se distingue de CeroFiao a propósito, para que se lea: dentro de una hoja los textos y las celdas se ajustan (`onFrostSheet`); en la
+  barra, con subtítulo o con la cifra encogida, el desenfoque aguanta entero hasta más abajo; en claro las hojas llevan el velo
+  oscuro detrás; y lo que se desplaza en una hoja se borra en el borde en vez de taparse con su color, que sobre el Frost se notaba.
+- No se trajo lo que ninguna pantalla usa: la tarjeta que se inclina, los destellos de un logro, el campo con prefijo o las pestañas con línea.
 
 **Sin comprobar**
 
-- Nada en un teléfono. En claro, el rojo de «Eliminar» en un menú sobre un degradado azul se lee, pero con poco contraste.
-- No hay APK de prueba: falta la llave de firma en este computador.
+- Nada en un teléfono: la fluidez del Frost, la vibración, cómo se ven en movimiento el giro de las cifras y la cascada, y la letra grande.
+- No hay APK de prueba: falta la llave de firma en este computador. `assembleDebug` sí compila.
 
 **Pendiente de decidir**
 
-- El tamaño del botón de completar serie: los de CeroFiao miden 36, 40 o 44 dp; el de aquí, 54.
+- Si pasan a ser los de fábrica el acento #0BD1C9, el fondo Pincelada y las letras Bebas Neue e Inter (que habría que incluir). Hoy son
+  cian, Aura, Anton y Quicksand.
 
-**Por dónde seguir:** la barra de arriba. Desenfoque progresivo de 5 dp, tinte 0,3 y grano 0,05; 56 dp de alto; título de 26 sp; botones
-de 46 dp con relleno al 0,6 y sombra al 0,3. `glass()` y `EdgeFade` los comparte la barra de navegación, que no se toca: la de arriba
-necesita los suyos. Al bajar `BarHeight` de 64 a 56 dp hay que mirar que el encabezado encogido (`FigureHeader`) quepa.
+**Por dónde seguir:** el APK de prueba en cuanto esté la llave, y las correcciones de las pantallas (LF-904), que se dan por número.
 
 ## 22 de diciembre de 2026
 
