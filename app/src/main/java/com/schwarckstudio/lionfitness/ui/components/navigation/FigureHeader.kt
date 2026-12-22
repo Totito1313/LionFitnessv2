@@ -1,0 +1,150 @@
+package com.schwarckstudio.lionfitness.ui.components.navigation
+
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
+import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import kotlin.math.roundToInt
+
+/**
+ * Lo que acompaña a la cifra: abierto ocupa todo el ancho, encogido se queda a la derecha con
+ * [collapsedWidth]. Con [scales] se achica entero, como un dibujo; sin él se estrecha y su letra no cambia.
+ */
+class HeaderExtra(
+    val height: Dp,
+    val collapsedWidth: Dp,
+    val scales: Boolean = false,
+    val content: @Composable (collapsed: () -> Float) -> Unit
+)
+
+/** El dato que resume la pantalla. */
+class HeaderFigure(
+    val label: String,
+    val value: String,
+    val unit: String? = null,
+    val detail: String? = null,
+    val detailColor: Color = Color.Unspecified,
+    val extra: HeaderExtra? = null
+)
+
+private val Side = 16.dp
+private val ExtraGap = 14.dp
+private val BottomGap = 8.dp
+// Anton trae mucho aire arriba y abajo: la cifra ocupa esto, no lo que dice su letra
+private val FigureHeight = 62.sp
+private const val FigureScale = 0.46f
+private const val LabelScale = 0.92f
+
+/** Una pantalla con encabezado. El alto se calcula con la letra: si la persona la agranda, crece. */
+@Composable
+fun rememberFigureHeaderState(extraHeight: Dp? = null): MorphingHeaderState {
+    val text = with(LocalDensity.current) {
+        LionType.body.lineHeight.toDp() * 2 + FigureHeight.toDp()
+    }
+    return rememberMorphingHeaderState(text + BottomGap + (extraHeight?.let { it + ExtraGap } ?: 0.dp))
+}
+
+/**
+ * La cifra grande de una pantalla. Al desplazar el contenido se achica hasta caber en la barra superior,
+ * con su nombre encima y lo que la acompaña a la derecha.
+ */
+@Composable
+fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Modifier = Modifier) {
+    val drag = rememberDraggableState { delta -> state.moveBy(-delta) }
+    val colors = LionTheme.colors
+    Layout(
+        modifier = modifier.fillMaxWidth().draggable(
+            drag, Orientation.Vertical, enabled = true,
+            onDragStarted = { state.grab() }, onDragStopped = { state.settle() }
+        ),
+        content = {
+            Text(
+                header.label, Modifier.layoutId("label"), style = LionType.body, color = colors.TextSecondary,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                figureWithUnit(header.value, header.unit, unitSize = 24.sp), Modifier.layoutId("figure"),
+                style = LionType.display(56.sp, 62.sp), color = colors.TextPrimary, maxLines = 1, softWrap = false
+            )
+            Text(
+                header.detail.orEmpty(), Modifier.layoutId("detail"), style = LionType.body,
+                color = if (header.detailColor == Color.Unspecified) colors.TextSecondary else header.detailColor,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            header.extra?.let { extra -> Box(Modifier.layoutId("extra")) { extra.content { state.collapsed } } }
+        }
+    ) { measurables, constraints ->
+        val p = state.collapsed
+        val side = Side.roundToPx()
+        val width = constraints.maxWidth - side * 2
+        val height = state.heightPx.roundToInt()
+        val bar = state.barPx
+        fun child(id: String) = measurables.firstOrNull { it.layoutId == id }
+        val line = Constraints(maxWidth = width)
+        val label = child("label")!!.measure(line)
+        // Con una cifra muy larga y la letra grande, antes se achica que se corta
+        val figure = child("figure")!!.measure(Constraints())
+        val fit = (width / figure.width.coerceAtLeast(1).toFloat()).coerceAtMost(1f)
+        val detail = child("detail")!!.measure(line)
+        val figureHeight = FigureHeight.toPx()
+        val figureAir = (figure.height - figureHeight) / 2f
+
+        val extra = header.extra
+        val narrow = (extra?.collapsedWidth ?: 0.dp).roundToPx()
+        val extraWidth = if (extra == null || extra.scales) width else lerp(width.toFloat(), narrow.toFloat(), p).roundToInt()
+        val extraHeight = extra?.height?.roundToPx() ?: 0
+        val extraPlaceable = child("extra")?.measure(Constraints.fixed(extraWidth, extraHeight))
+
+        val figureScale = lerp(fit, FigureScale, p)
+        val labelScale = lerp(1f, LabelScale, p)
+        // Encogido: el nombre y la cifra, centrados en el alto de la barra
+        val stack = label.height * LabelScale + figureHeight * FigureScale
+        val labelY = lerp(0f, (bar - stack) / 2f, p)
+        val figureY = lerp(label.height + figureHeight * (1 - fit) / 2f, (bar - stack) / 2f + label.height * LabelScale, p)
+
+        layout(constraints.maxWidth, height) {
+            val corner = TransformOrigin(0f, 0f)
+            label.placeWithLayer(side, labelY.roundToInt()) {
+                scaleX = labelScale; scaleY = labelScale; transformOrigin = corner
+            }
+            figure.placeWithLayer(side, (figureY - figureAir * figureScale).roundToInt()) {
+                scaleX = figureScale; scaleY = figureScale; transformOrigin = corner
+            }
+            // Sin nada a la derecha, el detalle se queda con ese sitio; si no cabe, se apaga
+            val free = width - maxOf(figure.width * FigureScale, label.width * LabelScale) - 16.dp.toPx()
+            val stays = extraPlaceable == null && detail.width <= free
+            val detailY = figureY + figureHeight * figureScale
+            detail.placeWithLayer(
+                x = side + if (stays) ((width - detail.width) * p).roundToInt() else 0,
+                y = (if (stays) lerp(detailY, (bar - detail.height) / 2f, p) else detailY).roundToInt()
+            ) { alpha = if (stays) 1f else (1f - p * 2.5f).coerceIn(0f, 1f) }
+            if (extraPlaceable != null) {
+                val scale = if (extra!!.scales) lerp(1f, narrow / width.toFloat(), p) else 1f
+                val x = side + (width - extraWidth * scale)
+                val openY = state.expandedPx - BottomGap.toPx() - extraHeight
+                val y = lerp(openY, (bar - extraHeight * scale) / 2f, p)
+                extraPlaceable.placeWithLayer(x.roundToInt(), y.roundToInt()) {
+                    scaleX = scale; scaleY = scale; transformOrigin = corner
+                }
+            }
+        }
+    }
+}

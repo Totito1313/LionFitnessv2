@@ -1,5 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.screens.statistics
 
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -74,64 +79,90 @@ import kotlin.math.roundToInt
 fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
-    ConfigureTopBar(stringResource(R.string.nav_statistics_short))
-    val stats = state.stats ?: return
-
-    if (!state.hasWorkouts) {
-        Box(Modifier.fillMaxSize().padding(barsPadding(BottomBar.Island)), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Trend, stringResource(R.string.stats_empty_title), stringResource(R.string.stats_empty_message), hero = true)
+    val stats = state.stats
+    if (stats == null || !state.hasWorkouts) {
+        ConfigureTopBar(stringResource(R.string.nav_statistics_short))
+        if (stats != null) {
+            Box(Modifier.fillMaxSize().padding(barsPadding(BottomBar.Island)), contentAlignment = Alignment.Center) {
+                LionEmpty(UiIcons.Trend, stringResource(R.string.stats_empty_title), stringResource(R.string.stats_empty_message), hero = true)
+            }
         }
         return
     }
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = barsPadding(BottomBar.Island, extraTop = 56.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item(key = "summary") { SummaryCard(stats, state.range) }
-            if (stats.muscles.isNotEmpty()) {
-                item(key = "muscles_title") { SectionTitle(stringResource(R.string.stats_muscles), Modifier.padding(top = 10.dp)) }
-                item(key = "muscles") { MusclesCard(stats.muscles) }
-            }
-            item(key = "records_title") { SectionTitle(stringResource(R.string.stats_records), Modifier.padding(top = 10.dp)) }
-            item(key = "records") { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
+
+    var metric by rememberSaveable { mutableStateOf(StatsMetric.Volume) }
+    var selected by remember(state.range) { mutableStateOf<Int?>(null) }
+    val header = rememberFigureHeaderState(extraHeight = 46.dp)
+    ConfigureTopBar(
+        stringResource(R.string.nav_statistics_short),
+        header = TopBarHeader(header, statsFigure(stats, state.range, metric, selected?.let(stats.buckets::getOrNull), viewModel::setRange))
+    )
+    LazyColumn(
+        Modifier.fillMaxSize().morphingContent(header),
+        contentPadding = barsPadding(BottomBar.Island),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item(key = "summary") { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }
+        if (stats.muscles.isNotEmpty()) {
+            item(key = "muscles_title") { SectionTitle(stringResource(R.string.stats_muscles), Modifier.padding(top = 10.dp)) }
+            item(key = "muscles") { MusclesCard(stats.muscles) }
         }
-        LionTabs(
-            options = listOf(stringResource(R.string.stats_month), stringResource(R.string.stats_quarter), stringResource(R.string.stats_year)),
-            selectedIndex = state.range.ordinal,
-            onSelect = { viewModel.setRange(StatsRange.entries[it]) },
-            modifier = Modifier.padding(horizontal = 16.dp)
-                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp)
-        )
+        item(key = "records_title") { SectionTitle(stringResource(R.string.stats_records), Modifier.padding(top = 10.dp)) }
+        item(key = "records") { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
     }
 }
 
-/** Una gráfica y cuatro cifras: tocar una cifra la pone en la gráfica. */
+/** La cifra del encabezado: el total del periodo o, si se señala una barra, la de esa semana o mes. */
 @Composable
-private fun SummaryCard(stats: Stats, range: StatsRange) {
-    var metric by rememberSaveable { mutableStateOf(StatsMetric.Volume) }
-    var selected by remember(range) { mutableStateOf<Int?>(null) }
-    val locale = appLocale
-    val bucket = selected?.let(stats.buckets::getOrNull)
-    val value = bucket?.values?.get(metric) ?: stats.totals.getValue(metric)
-    LionCard(Modifier.fillMaxWidth()) {
-        Text(
-            when {
-                bucket == null -> metric.label()
-                range.monthly -> bucket.start.text("MMMMy", locale).replaceFirstChar { it.uppercase() }
-                else -> stringResource(R.string.stats_week_of, bucket.start.text("dMMM", locale))
-            },
-            style = LionType.secondary, color = LionTheme.colors.TextSecondary
-        )
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                figureWithUnit(value.localText(0), metric.unit()), Modifier.weight(1f),
-                style = LionType.display(38.sp, 46.sp), color = LionTheme.colors.TextPrimary, maxLines = 1
+private fun statsFigure(stats: Stats, range: StatsRange, metric: StatsMetric, bucket: StatsBucket?, onRangeChange: (StatsRange) -> Unit): HeaderFigure {
+    val total = stats.totals.getValue(metric)
+    val previous = stats.previous?.getValue(metric)
+    return HeaderFigure(
+        label = when {
+            bucket == null -> metric.label()
+            range.monthly -> bucket.start.text("MMMMy", appLocale).replaceFirstChar { it.uppercase() }
+            else -> stringResource(R.string.stats_week_of, bucket.start.text("dMMM", appLocale))
+        },
+        value = (bucket?.values?.get(metric) ?: total).localText(0),
+        unit = metric.unit(),
+        detail = when {
+            bucket != null -> metric.label()
+            previous != null -> changeText(total, previous, metric)
+            else -> null
+        },
+        // Más es verde y menos va neutro: entrenar menos un mes no es un error
+        detailColor = if (bucket == null && previous != null && total - previous >= 0.5) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary,
+        extra = HeaderExtra(height = 46.dp, collapsedWidth = 236.dp) {
+            LionTabs(
+                options = listOf(stringResource(R.string.stats_month), stringResource(R.string.stats_quarter), stringResource(R.string.stats_year)),
+                selectedIndex = range.ordinal,
+                onSelect = { onRangeChange(StatsRange.entries[it]) }
             )
-            if (bucket == null) stats.previous?.let { Change(stats.totals.getValue(metric), it.getValue(metric), metric) }
         }
-        Spacer(Modifier.height(10.dp))
+    )
+}
+
+@Composable
+private fun changeText(current: Double, previous: Double, metric: StatsMetric): String {
+    val delta = current - previous
+    if (abs(delta) < 0.5) return stringResource(R.string.stats_same_as_before)
+    val sign = if (delta > 0) "+" else "−"
+    val amount = if (metric == StatsMetric.Workouts || previous <= 0) abs(delta).localText(0) else "${(abs(delta) / previous * 100).roundToInt()} %"
+    return "$sign$amount ${stringResource(R.string.stats_vs_before)}"
+}
+
+/** Una gráfica y cuatro cifras: tocar una cifra la pone en la gráfica y en el encabezado. */
+@Composable
+private fun SummaryCard(
+    stats: Stats,
+    range: StatsRange,
+    metric: StatsMetric,
+    onMetricChange: (StatsMetric) -> Unit,
+    selected: Int?,
+    onSelect: (Int?) -> Unit
+) {
+    val locale = appLocale
+    LionCard(Modifier.fillMaxWidth()) {
         val average = stats.totals.getValue(metric) / stats.buckets.size
         LionBarChart(
             values = stats.buckets.map { it.values.getValue(metric) },
@@ -143,7 +174,7 @@ private fun SummaryCard(stats: Stats, range: StatsRange) {
                 }
             },
             selected = selected,
-            onSelect = { selected = it },
+            onSelect = onSelect,
             description = stringResource(
                 if (range.monthly) R.string.stats_chart_months else R.string.stats_chart_weeks, metric.label(), average.localText(0), metric.unit().orEmpty()
             )
@@ -153,7 +184,7 @@ private fun SummaryCard(stats: Stats, range: StatsRange) {
             if (index > 0) Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { item ->
-                    MetricOption(item, stats.totals.getValue(item), item == metric, { metric = item }, Modifier.weight(1f))
+                    MetricOption(item, stats.totals.getValue(item), item == metric, { onMetricChange(item) }, Modifier.weight(1f))
                 }
             }
         }
@@ -170,24 +201,6 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
     ) {
         Text(metric.label(), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
         Text(figureWithUnit(value.localText(0), metric.unit()), style = LionType.display(22.sp, 28.sp), color = LionTheme.colors.TextPrimary, maxLines = 1)
-    }
-}
-
-/** Más es verde y menos va neutro: entrenar menos un mes no es un error. */
-@Composable
-private fun Change(current: Double, previous: Double, metric: StatsMetric) {
-    val delta = current - previous
-    val text = when {
-        abs(delta) < 0.5 -> stringResource(R.string.stats_same)
-        metric == StatsMetric.Workouts || previous <= 0 -> (if (delta > 0) "+" else "−") + abs(delta).localText(0)
-        else -> (if (delta > 0) "+" else "−") + (abs(delta) / previous * 100).roundToInt() + " %"
-    }
-    Column(horizontalAlignment = Alignment.End) {
-        Text(
-            text, style = LionType.body.copy(fontWeight = FontWeight.Bold),
-            color = if (delta >= 0.5) LionTheme.colors.PositiveText else LionTheme.colors.TextPrimary
-        )
-        Text(stringResource(R.string.stats_vs_before), style = LionType.caption, color = LionTheme.colors.TextTertiary)
     }
 }
 

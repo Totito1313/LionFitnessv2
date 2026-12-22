@@ -230,7 +230,7 @@ private fun TrainingContent(
     }
     val addExercise = {
         replacing = null
-        navigator.navigate(Screen.ExerciseSelection)
+        navigator.navigate(Screen.ExerciseSelection())
     }
 
     Column(
@@ -304,7 +304,7 @@ private fun TrainingContent(
                                 onNote = { sheet = TrainingSheet.Note(exercise) },
                                 onReplace = {
                                     replacing = id
-                                    navigator.navigate(Screen.ExerciseSelection)
+                                    navigator.navigate(Screen.ExerciseSelection(replacing = id, exclude = exercises.map { it.exerciseId }))
                                 },
                                 onPostpone = { onEvent(ActiveTrainingEvent.PostponeExercise(id)) }
                                     .takeIf { !exercise.isCompleted && WorkoutOrder.group(exercises, id).last() != exercises.last() },

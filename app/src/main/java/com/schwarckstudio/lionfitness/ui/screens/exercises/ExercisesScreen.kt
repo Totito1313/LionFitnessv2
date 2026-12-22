@@ -1,5 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.flow.drop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -64,10 +69,14 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.equipmentLabel
 import kotlinx.coroutines.flow.filter
 
-/** El catálogo de ejercicios. En [isSelectionMode] se marcan varios y se devuelven a quien los pidió. */
+/**
+ * El catálogo de ejercicios. En [isSelectionMode] se marcan varios y se devuelven a quien los
+ * pidió. Si es para cambiar uno ([replacing]), basta con tocar el nuevo, y se empieza por los del mismo músculo.
+ */
 @Composable
-fun ExercisesScreen(isSelectionMode: Boolean = false, viewModel: ExercisesViewModel = hiltViewModel()) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null, exclude: List<String> = emptyList(), viewModel: ExercisesViewModel = hiltViewModel()) {
+    val catalog by viewModel.uiState.collectAsStateWithLifecycle()
+    val state = remember(catalog, exclude) { if (exclude.isEmpty()) catalog else catalog.copy(exercises = catalog.exercises.filter { it.id !in exclude }) }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val selected by viewModel.selectedIds.collectAsStateWithLifecycle()
@@ -78,13 +87,18 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, viewModel: ExercisesViewMo
 
     androidx.activity.compose.BackHandler(onBack = leave)
     ConfigureTopBar(
-        title = stringResource(if (isSelectionMode) R.string.exercises_pick_title else R.string.exercises_title),
+        title = stringResource(if (replacing != null) R.string.exercises_replace_title else if (isSelectionMode) R.string.exercises_pick_title else R.string.exercises_title),
         onBackClick = leave,
         closes = isSelectionMode,
         actions = listOf(TopBarAction(stringResource(R.string.exercises_create_custom), UiIcons.Plus) { navigator.navigate(Screen.CreateCustomExercise) })
     )
     // Lo nuevo que se filtra se ve desde arriba, y al recorrer la lista el teclado estorba
-    LaunchedEffect(query, filter) { list.scrollToItem(0) }
+    LaunchedEffect(Unit) { snapshotFlow { query to filter }.drop(1).collect { list.scrollToItem(0) } }
+    var suggested by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(replacing) {
+        if (replacing != null && !suggested) viewModel.suggestInsteadOf(replacing)
+        suggested = true
+    }
     LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.filter { it }.collect { focus.clearFocus() } }
 
     Box(Modifier.fillMaxSize()) {
@@ -95,8 +109,11 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, viewModel: ExercisesViewMo
             state.exercises.isEmpty() -> NoExercises(state, filter, Modifier.padding(bars), viewModel::sync) { navigator.navigate(Screen.CreateCustomExercise) }
             else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.exercises, key = { it.id }) { item ->
-                    ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode }) {
-                        if (isSelectionMode) viewModel.toggleSelection(item.id) else navigator.navigate(Screen.ExerciseDetail(item.id))
+                    ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode && replacing == null }) {
+                        if (replacing != null) {
+                            viewModel.pick(item.id)
+                            leave()
+                        } else if (isSelectionMode) viewModel.toggleSelection(item.id) else navigator.navigate(Screen.ExerciseDetail(item.id))
                     }
                 }
             }

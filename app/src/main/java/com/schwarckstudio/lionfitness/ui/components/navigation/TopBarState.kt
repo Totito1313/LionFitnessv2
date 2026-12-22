@@ -30,8 +30,12 @@ data class TopBarContent(
     val onBack: (() -> Unit)?,
     val closes: Boolean,
     val actions: List<TopBarAction>,
-    val menuItems: List<TopBarMenuItem>
+    val menuItems: List<TopBarMenuItem>,
+    val header: TopBarHeader? = null
 )
+
+/** Un encabezado bajo la barra que, al desplazar el contenido, ocupa su sitio. */
+class TopBarHeader(val state: MorphingHeaderState, val figure: HeaderFigure)
 
 @Stable
 class TopBarState {
@@ -54,12 +58,13 @@ fun ConfigureTopBar(
     onBackClick: (() -> Unit)? = null,
     closes: Boolean = false,
     actions: List<TopBarAction> = emptyList(),
-    menuItems: List<TopBarMenuItem> = emptyList()
+    menuItems: List<TopBarMenuItem> = emptyList(),
+    header: TopBarHeader? = null
 ) {
     val state = LocalTopBarState.current
     val screen = LocalScreen.current
     val isCurrent = LocalNavigator.current.currentScreen == screen
     SideEffect {
-        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBackClick, closes, actions, menuItems)
+        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBackClick, closes, actions, menuItems, header)
     }
 }

@@ -1,5 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.screens.body
 
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -60,7 +64,15 @@ import kotlin.math.abs
 fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) -> Unit, viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var opened by rememberSaveable { mutableStateOf<BodyMetric?>(null) }
-    ConfigureTopBar(stringResource(R.string.body_title))
+    val weights = state.series[BodyMetric.WEIGHT].orEmpty()
+    // Con un solo peso no hay historia que contar: va en una tarjeta, como los demás
+    val hasHistory = weights.size > 1
+    var selected by remember(weights) { mutableStateOf<Int?>(null) }
+    val header = rememberFigureHeaderState()
+    ConfigureTopBar(
+        stringResource(R.string.body_title),
+        header = if (hasHistory) TopBarHeader(header, metricFigure(BodyMetric.WEIGHT, weights, selected)) else null
+    )
     if (state.isLoading) return
 
     if (isMeasuring) MeasureSheet(state, { onMeasuringChange(false) }, { viewModel.save(it); onMeasuringChange(false) })
@@ -69,19 +81,20 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     }
 
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().then(if (hasHistory) Modifier.morphingContent(header) else Modifier),
         contentPadding = barsPadding(BottomBar.IslandAndRow),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "weight") {
-            val weights = state.series[BodyMetric.WEIGHT]
-            if (weights == null) {
+            if (weights.isEmpty()) {
                 LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 28.dp, horizontal = 16.dp)) {
                     LionEmpty(UiIcons.Scale, stringResource(R.string.body_empty_title), stringResource(R.string.body_empty_message)) {
                         LionButton(stringResource(R.string.body_log), { onMeasuringChange(true) }, icon = UiIcons.Plus)
                     }
                 }
-            } else LionCard(Modifier.fillMaxWidth(), onClick = { opened = BodyMetric.WEIGHT }) { MetricHistory(BodyMetric.WEIGHT, weights) }
+            } else LionCard(Modifier.fillMaxWidth(), onClick = { opened = BodyMetric.WEIGHT }) {
+                if (hasHistory) MetricChart(BodyMetric.WEIGHT, weights, selected) { selected = it } else MetricHistory(BodyMetric.WEIGHT, weights)
+            }
         }
         item(key = "composition") {
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -112,36 +125,46 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     }
 }
 
-/** La última cifra (o la que se señale en la gráfica), cuánto cambió y su línea en el tiempo. */
+/** La última cifra (o la que se señale en la gráfica) y cuánto cambió. */
+@Composable
+private fun metricFigure(metric: BodyMetric, entries: List<BodyMeasurementEntity>, selected: Int?): HeaderFigure {
+    val shown = entries[selected?.coerceAtMost(entries.lastIndex) ?: entries.lastIndex]
+    val date = shown.date.text("dMMMMy", appLocale)
+    return HeaderFigure(
+        label = if (selected == null) metric.label() else date,
+        value = shown.value.localText(1),
+        unit = metric.unit,
+        detail = if (selected == null) entries.changeText(metric, appLocale) ?: date else metric.label()
+    )
+}
+
+/** Lo mismo que [metricFigure], en una tarjeta o una hoja, con su línea en el tiempo. */
 @Composable
 internal fun MetricHistory(metric: BodyMetric, entries: List<BodyMeasurementEntity>) {
     var selected by remember(entries) { mutableStateOf<Int?>(null) }
-    val shown = entries[selected ?: entries.lastIndex]
-    val locale = appLocale
-    val change = if (selected == null) entries.changeText(metric, locale) else null
-    Text(
-        if (selected == null) metric.label() else shown.date.text("dMMMMy", locale), style = LionType.secondary, color = LionTheme.colors.TextSecondary
-    )
-    Text(
-        figureWithUnit(shown.value.localText(1), metric.unit), style = LionType.display(44.sp, 52.sp), color = LionTheme.colors.TextPrimary
-    )
-    Text(
-        change ?: shown.date.text("dMMMMy", locale),
-        style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextSecondary
-    )
+    val figure = metricFigure(metric, entries, selected)
+    Text(figure.label, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+    Text(figureWithUnit(figure.value, figure.unit), style = LionType.display(44.sp, 52.sp), color = LionTheme.colors.TextPrimary)
+    Text(figure.detail.orEmpty(), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextSecondary)
     if (entries.size > 1) {
         Spacer(Modifier.height(12.dp))
-        LionLineChart(
-            values = entries.map { it.value },
-            days = entries.map { it.day },
-            startLabel = entries.first().date.text("dMMM", locale),
-            endLabel = entries.last().date.text("dMMM", locale),
-            selected = selected,
-            onSelect = { selected = it },
-            description = "${metric.label()}. ${change.orEmpty()}",
-            format = { it.toLocalText(locale, 1) }
-        )
+        MetricChart(metric, entries, selected) { selected = it }
     }
+}
+
+@Composable
+private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>, selected: Int?, onSelect: (Int?) -> Unit) {
+    val locale = appLocale
+    LionLineChart(
+        values = entries.map { it.value },
+        days = entries.map { it.day },
+        startLabel = entries.first().date.text("dMMM", locale),
+        endLabel = entries.last().date.text("dMMM", locale),
+        selected = selected,
+        onSelect = onSelect,
+        description = "${metric.label()}. ${entries.changeText(metric, locale).orEmpty()}",
+        format = { it.toLocalText(locale, 1) }
+    )
 }
 
 @Composable

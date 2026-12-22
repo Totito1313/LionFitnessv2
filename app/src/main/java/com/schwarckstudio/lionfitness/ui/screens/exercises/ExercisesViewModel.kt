@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
+import kotlinx.coroutines.flow.filterNotNull
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
@@ -122,9 +123,22 @@ class ExercisesViewModel @Inject constructor(
     fun toggleSelection(exerciseId: String) = _selectedIds.update { if (exerciseId in it) it - exerciseId else it + exerciseId }
 
     /** Se entregan en el orden en que se marcaron. */
-    fun confirmSelection() {
+    fun confirmSelection() = deliver(_selectedIds.value)
+
+    /** Elige uno solo. */
+    fun pick(exerciseId: String) = deliver(setOf(exerciseId))
+
+    private fun deliver(ids: Set<String>) {
         val byId = catalog.value.orEmpty().associateBy { it.id }
-        NavigationResultManager.setResult(_selectedIds.value.mapNotNull { byId[it]?.exercise })
+        NavigationResultManager.setResult(ids.mapNotNull { byId[it]?.exercise })
+    }
+
+    /** Para cambiar un ejercicio se empieza por los del mismo músculo. */
+    fun suggestInsteadOf(exerciseId: String) {
+        viewModelScope.launch {
+            val muscle = catalog.filterNotNull().first().find { it.id == exerciseId }?.muscle ?: return@launch
+            _filter.value = ExerciseFilter.Muscle(muscle)
+        }
     }
 
     /** Al salir de la lista: la próxima vez se empieza de cero. */

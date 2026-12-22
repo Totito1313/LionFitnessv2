@@ -522,7 +522,6 @@
     <string name="stats_records">Records</string>
     <string name="stats_no_records">No new records in this period. Try a longer one.</string>
     <string name="stats_week_of">Week of %s</string>
-    <string name="stats_same">Same</string>
     <string name="stats_vs_before">vs. before</string>
     <string name="stats_chart_weeks">%1$s per week, %2$s %3$s on average</string>
     <string name="stats_chart_months">%1$s per month, %2$s %3$s on average</string>
@@ -712,4 +711,10 @@
     <string name="plates_bar_short">Short</string>
     <string name="plates_bar_technique">Technique</string>
     <string name="plates_bar_dumbbell">Dumbbell</string>
+    <plurals name="workouts_unit">
+        <item quantity="one">workout</item>
+        <item quantity="other">workouts</item>
+    </plurals>
+    <string name="stats_same_as_before">Same as before</string>
+    <string name="exercises_replace_title">Swap exercise</string>
 </resources>

@@ -65,7 +65,8 @@ sealed interface Screen {
     @Serializable 
     data class ExerciseDetail(val exerciseId: String) : Screen
     
-    @Serializable data object ExerciseSelection : Screen
+    /** Elegir ejercicios del catálogo. Con [replacing] se elige uno solo, en lugar de ese; [exclude] no se ofrecen. */
+    @Serializable data class ExerciseSelection(val replacing: String? = null, val exclude: List<String> = emptyList()) : Screen
 
     @Serializable data object CreateCustomExercise : Screen
     

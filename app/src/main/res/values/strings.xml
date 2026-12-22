@@ -543,7 +543,6 @@
     <string name="stats_records">Récords</string>
     <string name="stats_no_records">Sin récords nuevos en este tiempo. Prueba un periodo más largo.</string>
     <string name="stats_week_of">Semana del %s</string>
-    <string name="stats_same">Igual</string>
     <string name="stats_vs_before">que antes</string>
     <string name="stats_chart_weeks">%1$s por semana, con una media de %2$s %3$s</string>
     <string name="stats_chart_months">%1$s por mes, con una media de %2$s %3$s</string>
@@ -729,4 +728,11 @@
     <string name="plates_bar_short">Corta</string>
     <string name="plates_bar_technique">Técnica</string>
     <string name="plates_bar_dumbbell">Mancuerna</string>
+    <plurals name="workouts_unit">
+        <item quantity="one">entreno</item>
+        <item quantity="many">entrenos</item>
+        <item quantity="other">entrenos</item>
+    </plurals>
+    <string name="stats_same_as_before">Igual que antes</string>
+    <string name="exercises_replace_title">Cambiar ejercicio</string>
 </resources>

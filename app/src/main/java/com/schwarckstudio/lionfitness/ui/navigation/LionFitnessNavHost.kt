@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -126,6 +127,8 @@ private val Screen.canOpenWorkout: Boolean
         else -> true
     }
 
+private fun stateKey(index: Int, screen: Screen) = "$index:$screen"
+
 /** Las pantallas y las barras que flotan encima de ellas. */
 @Composable
 fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) {
@@ -141,6 +144,15 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     LaunchedEffect(currentScreen) {
         scrollingDown = false
         if (currentScreen != Screen.BodyMeasurements) measuring = false
+    }
+    // Lo que cada pantalla del historial recuerda (el desplazamiento, lo abierto) dura lo que ella en él
+    val savedScreens = rememberSaveableStateHolder()
+    val savedKeys = rememberSaveable { mutableListOf<String>() }
+    LaunchedEffect(navigator.backStack.toList()) {
+        val alive = navigator.backStack.mapIndexed { index, it -> stateKey(index, it) }
+        (savedKeys - alive.toSet()).forEach(savedScreens::removeState)
+        savedKeys.clear()
+        savedKeys.addAll(alive)
     }
     BackToHomeThenExit(navigator, activity)
     val mainViewModel = hiltViewModel<MainViewModel>(activity)
@@ -159,11 +171,14 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                 modifier = Modifier.fillMaxSize().haze(hazeState).nestedScroll(scrollWatcher),
                 label = "screen"
             ) { screen ->
-                CompositionLocalProvider(LocalScreen provides screen) {
-                    when (screen) {
-                        Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })
-                        Screen.BodyMeasurements -> BodyMeasurementsScreen(measuring, { measuring = it })
-                        else -> ScreenContent(screen, navigator)
+                val key = remember { stateKey(navigator.backStack.lastIndex, screen) }
+                savedScreens.SaveableStateProvider(key) {
+                    CompositionLocalProvider(LocalScreen provides screen) {
+                        when (screen) {
+                            Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })
+                            Screen.BodyMeasurements -> BodyMeasurementsScreen(measuring, { measuring = it })
+                            else -> ScreenContent(screen, navigator)
+                        }
                     }
                 }
             }
@@ -219,7 +234,7 @@ private fun BottomBars(navigator: LionNavigator, action: QuickAction?, hazeState
 
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(section != null, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-            EdgeFade(hazeState, bottomInset + 92.dp, fromTop = false)
+            EdgeFade(hazeState, { bottomInset + 92.dp }, fromTop = false)
         }
         if (menuOpen) {
             Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { menuOpen = false })
@@ -334,7 +349,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.TrashBin -> TrashBinScreen()
 
         Screen.Exercises -> ExercisesScreen()
-        Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true)
+        is Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true, replacing = screen.replacing, exclude = screen.exclude)
         is Screen.ExerciseDetail -> ExerciseDetailScreen(screen.exerciseId)
         Screen.CreateCustomExercise -> CreateCustomExerciseScreen()
 

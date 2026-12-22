@@ -63,7 +63,7 @@ fun CreateRoutineScreen(
         viewModel.moveExercise(from.key as String, to.key as String)
         haptics.tick()
     }
-    val addExercise = { navigator.navigate(Screen.ExerciseSelection) }
+    val addExercise = { navigator.navigate(Screen.ExerciseSelection()) }
 
     EditorScaffold(
         title = stringResource(if (isEditMode) R.string.editor_routine_edit else R.string.create_routine_title),

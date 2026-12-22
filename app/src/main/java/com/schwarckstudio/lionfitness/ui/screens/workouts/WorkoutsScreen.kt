@@ -1,5 +1,11 @@
 package com.schwarckstudio.lionfitness.ui.screens.workouts
 
+import androidx.compose.ui.graphics.graphicsLayer
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -63,21 +69,22 @@ import com.schwarckstudio.lionfitness.util.toLocalDate
 fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
-    ConfigureTopBar(stringResource(R.string.nav_workouts_short))
-
-    if (state.isLoading) return
-    if (state.reports.isEmpty()) {
+    val week = state.week
+    if (state.isLoading || week == null || state.reports.isEmpty()) {
+        ConfigureTopBar(stringResource(R.string.nav_workouts_short))
+        if (state.isLoading) return
         Box(Modifier.fillMaxSize().padding(barsPadding(BottomBar.IslandAndRow)), contentAlignment = Alignment.Center) {
             LionEmpty(UiIcons.Barbell, stringResource(R.string.workouts_empty_title), stringResource(R.string.workouts_empty_desc), hero = true)
         }
         return
     }
+    val header = rememberFigureHeaderState(extraHeight = 60.dp)
+    ConfigureTopBar(stringResource(R.string.nav_workouts_short), header = TopBarHeader(header, weekFigure(week)))
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().morphingContent(header),
         contentPadding = barsPadding(BottomBar.IslandAndRow),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        state.week?.let { item(key = "week") { WeekCard(it) } }
         state.history.forEach { (period, workouts) ->
             item(key = period.toString()) { SectionTitle(period.title(), Modifier.padding(top = 8.dp)) }
             items(workouts, key = { it.id }) { workout ->
@@ -90,6 +97,18 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
         }
     }
 }
+
+/** Los entrenos de la semana, y sus siete días, que al encogerse el encabezado quedan en siete puntos. */
+@Composable
+private fun weekFigure(week: WeekSummary) = HeaderFigure(
+    label = stringResource(R.string.workouts_this_week),
+    value = week.workouts.toString(),
+    unit = pluralStringResource(R.plurals.workouts_unit, week.workouts),
+    detail = "${week.volumeKg.localText(0)} kg  ·  ${durationText(week.seconds)}".takeIf { week.workouts > 0 },
+    extra = HeaderExtra(height = 60.dp, collapsedWidth = 168.dp, scales = true) { collapsed ->
+        WeekStrip(week.days, week.today, lettersAlpha = { 1f - collapsed() * 2 })
+    }
+)
 
 @Composable
 private fun HistoryPeriod.title(): String = when (this) {
@@ -114,13 +133,13 @@ fun WeekCard(week: WeekSummary, modifier: Modifier = Modifier, onClick: (() -> U
 
 /** [planned] rodea los días que el plan reserva para entrenar. */
 @Composable
-fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, planned: List<Boolean>? = null) {
+fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, planned: List<Boolean>? = null, lettersAlpha: () -> Float = { 1f }) {
     val summary = pluralStringResource(R.plurals.workouts_days_trained, days.count { it }, days.count { it })
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = summary }, horizontalArrangement = Arrangement.SpaceBetween) {
         days.forEachIndexed { index, trained ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    weekDayLetter(index), style = LionType.label,
+                    weekDayLetter(index), Modifier.graphicsLayer { alpha = lettersAlpha().coerceIn(0f, 1f) }, style = LionType.label,
                     color = if (index == today) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
                 )
                 Box(

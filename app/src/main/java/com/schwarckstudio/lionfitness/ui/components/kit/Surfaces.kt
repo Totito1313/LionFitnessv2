@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -174,7 +175,12 @@ fun StatCell(
 
 /** "4.320 kg": la cifra en la letra de títulos y la unidad pequeña, en la del cuerpo. */
 @Composable
-fun figureWithUnit(value: String, unit: String?, unitColor: Color = LionTheme.colors.TextSecondary): AnnotatedString {
+fun figureWithUnit(
+    value: String,
+    unit: String?,
+    unitColor: Color = LionTheme.colors.TextSecondary,
+    unitSize: TextUnit = LionType.secondary.fontSize
+): AnnotatedString {
     val unitStyle = LionType.secondary
     return buildAnnotatedString {
         append(value)
@@ -182,7 +188,7 @@ fun figureWithUnit(value: String, unit: String?, unitColor: Color = LionTheme.co
             withStyle(
                 SpanStyle(
                     color = unitColor,
-                    fontSize = unitStyle.fontSize,
+                    fontSize = unitSize,
                     fontFamily = unitStyle.fontFamily,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                     letterSpacing = androidx.compose.ui.unit.TextUnit(0f, androidx.compose.ui.unit.TextUnitType.Sp)

@@ -1,5 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -53,7 +60,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.hazeChild
 
-private val BarHeight = 64.dp
+internal val BarHeight = 64.dp
 
 /** Lo que flota abajo en una pantalla: nada, la isla de navegación, o la isla con una fila de botones encima. */
 enum class BottomBar(val space: Dp) { None(28.dp), Island(104.dp), IslandAndRow(172.dp) }
@@ -78,9 +85,17 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, mod
     AnimatedVisibility(content != null, modifier, enter = fadeIn(tween(200)), exit = fadeOut(tween(200))) {
         val shown = content ?: remember { state.content } ?: return@AnimatedVisibility
         Box(Modifier.fillMaxWidth()) {
-            EdgeFade(hazeState, WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + BarHeight + 14.dp, fromTop = true)
+            val fade = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + BarHeight + 14.dp
+            val header = shown.header
+            val density = LocalDensity.current
+            EdgeFade(hazeState, { fade + with(density) { (header?.state?.extraPx ?: 0f).toDp() } }, fromTop = true)
+            // El título se aparta mientras el encabezado sube a su sitio
             Row(
-                Modifier.fillMaxWidth().statusBarsPadding().height(BarHeight).padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth().statusBarsPadding().height(BarHeight).padding(horizontal = 16.dp).graphicsLayer {
+                    val risen = header?.state?.risen ?: 0f
+                    alpha = (1f - risen * 1.6f).coerceIn(0f, 1f)
+                    translationY = -risen * 18.dp.toPx()
+                },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AnimatedVisibility(
@@ -107,6 +122,19 @@ fun TopBar(state: TopBarState, currentScreen: Screen, hazeState: HazeState?, mod
                         shown.actions.forEach { GlassIcon(it.icon, it.label, it.onClick) }
                         if (shown.menuItems.isNotEmpty()) MoreMenu(shown.menuItems)
                     }
+                }
+            }
+            AnimatedContent(
+                targetState = header,
+                transitionSpec = { fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(120)) using null },
+                contentKey = { it?.state },
+                label = "header"
+            ) { target ->
+                if (target != null) {
+                    FigureHeader(
+                        target.state, target.figure,
+                        Modifier.statusBarsPadding().offset { IntOffset(0, (BarHeight.toPx() - target.state.shiftPx).roundToInt()) }
+                    )
                 }
             }
         }
@@ -164,24 +192,30 @@ private fun MoreMenu(items: List<TopBarMenuItem>) {
  * línea que diga dónde empieza la barra. Arriba y abajo es el mismo, en espejo.
  */
 @Composable
-fun EdgeFade(hazeState: HazeState?, height: Dp, fromTop: Boolean, modifier: Modifier = Modifier) {
+fun EdgeFade(hazeState: HazeState?, height: () -> Dp, fromTop: Boolean, modifier: Modifier = Modifier) {
     val color = LionTheme.colors.Background
-    val stops = arrayOf(0f to 1f, 0.62f to 0.92f, 0.8f to 0.55f, 0.92f to 0.16f, 1f to 0f)
-    fun brush(tint: Color, scale: Float): Brush {
-        val colors = stops.map { (at, alpha) -> (if (fromTop) at else 1f - at) to tint.copy(alpha = alpha * scale) }
+    // Se apaga en los últimos 32 dp, sea cual sea el alto: lo que hay sobre la barra se lee siempre
+    val stops = arrayOf(0f to 0.94f, 0.35f to 0.72f, 0.65f to 0.3f, 0.85f to 0.08f, 1f to 0f)
+    fun DrawScope.brush(tint: Color): Brush {
+        val length = (32.dp.toPx() / size.height).coerceAtMost(1f)
+        val fading = stops.map { (at, alpha) -> (1f - length + at * length) to tint.copy(alpha = alpha) }
+        val colors = (listOf(0f to tint) + fading).map { (at, color) -> (if (fromTop) at else 1f - at) to color }
         return Brush.verticalGradient(*colors.sortedBy { it.first }.toTypedArray())
     }
     val blurred = hazeState != null && LionTheme.blurEnabled
     Box(
         modifier
             .fillMaxWidth()
-            .height(height)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, height().roundToPx()))
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            }
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
-                drawRect(brush(Color.Black, 1f), blendMode = BlendMode.DstIn)
+                drawRect(brush(Color.Black), blendMode = BlendMode.DstIn)
             }
             .then(if (blurred) Modifier.hazeChild(hazeState!!, HazeStyle(backgroundColor = color, blurRadius = 12.dp, tint = null)) else Modifier)
-            .background(color.copy(alpha = if (blurred) 0.72f else 1f))
+            .background(color.copy(alpha = if (blurred) 0.84f else 1f))
     )
 }
