@@ -43,6 +43,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
+import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
@@ -80,18 +82,20 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
     }
     val header = rememberFigureHeaderState(extraHeight = 60.dp)
     ConfigureTopBar(stringResource(R.string.nav_workouts_short), header = TopBarHeader(header, weekFigure(week)))
+    val cascade = rememberStagger()
     LazyColumn(
         Modifier.fillMaxSize().morphingContent(header),
         contentPadding = barsPadding(BottomBar.IslandAndRow),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         state.history.forEach { (period, workouts) ->
-            item(key = period.toString()) { SectionTitle(period.title(), Modifier.padding(top = 8.dp)) }
+            item(key = period.toString()) { SectionTitle(period.title(), Modifier.staggerIn(cascade).padding(top = 8.dp)) }
             items(workouts, key = { it.id }) { workout ->
                 WorkoutRow(
                     workout,
                     onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) },
-                    onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) }
+                    onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) },
+                    modifier = Modifier.staggerIn(cascade)
                 )
             }
         }
@@ -101,6 +105,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
 /** Los entrenos de la semana, y sus siete días, que al encogerse el encabezado quedan en siete puntos. */
 @Composable
 private fun weekFigure(week: WeekSummary) = HeaderFigure(
+    key = "week",
     label = stringResource(R.string.workouts_this_week),
     value = week.workouts.toString(),
     unit = pluralStringResource(R.plurals.workouts_unit, week.workouts),

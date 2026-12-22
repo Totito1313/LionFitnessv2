@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import kotlin.math.roundToInt
@@ -35,8 +35,9 @@ class HeaderExtra(
     val content: @Composable (collapsed: () -> Float) -> Unit
 )
 
-/** El dato que resume la pantalla. */
+/** El dato que resume la pantalla. Con [key] se recuerda que la cifra ya entró girando con la app abierta. */
 class HeaderFigure(
+    val key: String,
     val label: String,
     val value: String,
     val unit: String? = null,
@@ -80,9 +81,9 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
                 header.label, Modifier.layoutId("label"), style = LionType.body, color = colors.TextSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Text(
-                figureWithUnit(header.value, header.unit, unitSize = 24.sp), Modifier.layoutId("figure"),
-                style = LionType.display(56.sp, 62.sp), color = colors.TextPrimary, maxLines = 1, softWrap = false
+            RollingFigure(
+                header.value, LionType.display(56.sp, 62.sp), Modifier.layoutId("figure"),
+                unit = header.unit, unitSize = 24.sp, enterKey = header.key
             )
             Text(
                 header.detail.orEmpty(), Modifier.layoutId("detail"), style = LionType.body,

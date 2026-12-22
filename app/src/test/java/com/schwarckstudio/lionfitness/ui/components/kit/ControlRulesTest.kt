@@ -12,6 +12,15 @@ import org.junit.Test
 
 class ControlRulesTest {
     @Test
+    fun `a digit rolls the short way, and only forwards while the figure enters`() {
+        assertEquals(10f, rollTarget(9f, 0, forward = false))
+        assertEquals(-1f, rollTarget(0f, 9, forward = false))
+        assertEquals(3f, rollTarget(5f, 3, forward = false))
+        assertEquals(13f, rollTarget(5f, 3, forward = true))
+        assertEquals(5f, rollTarget(-2.5f, 5, forward = true))
+    }
+
+    @Test
     fun `frost gets denser with the tint and never leaves the scale`() {
         for (level in FrostLevel.entries) {
             val steps = (0..10).map { frostAlpha(level, it / 10f) }

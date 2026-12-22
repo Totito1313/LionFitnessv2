@@ -10,12 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
-import kotlinx.coroutines.isActive
-import kotlin.math.cos
-import kotlin.math.sin
+import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.pow
+import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.isActive
 
 @Composable
 fun ConfettiEffect(
@@ -31,6 +32,7 @@ fun ConfettiEffect(
         Color(0xFFFF2D55)  // Pink
     )
 ) {
+    if (!LocalMotionEnabled.current) return
     val particles = remember { 
         List(150) { ConfettiParticle.random(colors) }
     }

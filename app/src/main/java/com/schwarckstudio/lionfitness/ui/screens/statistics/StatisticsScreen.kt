@@ -117,6 +117,7 @@ private fun statsFigure(stats: Stats, range: StatsRange, metric: StatsMetric, bu
     val total = stats.totals.getValue(metric)
     val previous = stats.previous?.getValue(metric)
     return HeaderFigure(
+        key = "progress",
         label = when {
             bucket == null -> metric.label()
             range.monthly -> bucket.start.text("MMMMy", appLocale).replaceFirstChar { it.uppercase() }

@@ -54,6 +54,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
+import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -104,6 +106,7 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     }
     LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.filter { it }.collect { focus.clearFocus() } }
 
+    val cascade = rememberStagger(catalog.shownFor)
     Box(Modifier.fillMaxSize()) {
         val hasSelection = isSelectionMode && selected.isNotEmpty()
         val bars = barsPadding(if (hasSelection) BottomBar.Island else BottomBar.None, pinned = search)
@@ -112,7 +115,7 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
             state.exercises.isEmpty() -> NoExercises(state, filter, Modifier.padding(bars), viewModel::sync) { navigator.navigate(Screen.CreateCustomExercise) }
             else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(state.exercises, key = { it.id }) { item ->
-                    ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode && replacing == null }) {
+                    ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode && replacing == null }, Modifier.staggerIn(cascade)) {
                         if (replacing != null) {
                             viewModel.pick(item.id)
                             leave()
@@ -173,9 +176,9 @@ private fun ExerciseFilter.label(): String = when (this) {
 
 /** [isSelected] es null cuando no se está eligiendo: entonces la fila abre el ejercicio. */
 @Composable
-private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, onClick: () -> Unit) {
+private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modifier = Modifier, onClick: () -> Unit) {
     LionCard(
-        Modifier.fillMaxWidth().then(
+        modifier.fillMaxWidth().then(
             if (isSelected == null) Modifier else Modifier.semantics { toggleableState = if (isSelected) ToggleableState.On else ToggleableState.Off }
         ),
         contentPadding = PaddingValues(12.dp), onClick = onClick

@@ -30,6 +30,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
+import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.PinnedHeader
@@ -83,18 +85,19 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
             if (state.isLoading) return@HorizontalPager
             when (page) {
-                0 -> PlanList(state.routines, EmptyPlans.Routines, tabs, { navigator.navigate(newPlanScreen(0)) }) { routine ->
+                0 -> PlanList(state.routines, EmptyPlans.Routines, tabs, { navigator.navigate(newPlanScreen(0)) }) { routine, entrance ->
                     RoutineCard(
                         routine,
                         onClick = { navigator.navigate(Screen.RoutineDetail(routine.id)) },
-                        onStart = { navigator.navigate(Screen.ActiveWorkout(routine.id)) }
+                        onStart = { navigator.navigate(Screen.ActiveWorkout(routine.id)) },
+                        modifier = entrance
                     )
                 }
-                1 -> PlanList(state.weekly, EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { weekly ->
-                    WeeklyCard(weekly, today, onClick = { navigator.navigate(Screen.WeeklyRoutineDetail(weekly.id)) })
+                1 -> PlanList(state.weekly, EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { weekly, entrance ->
+                    WeeklyCard(weekly, today, onClick = { navigator.navigate(Screen.WeeklyRoutineDetail(weekly.id)) }, modifier = entrance)
                 }
-                else -> PlanList(state.programs, EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { program ->
-                    ProgramCard(program, onClick = { navigator.navigate(Screen.ProgramDetail(program.id)) })
+                else -> PlanList(state.programs, EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { program, entrance ->
+                    ProgramCard(program, onClick = { navigator.navigate(Screen.ProgramDetail(program.id)) }, modifier = entrance)
                 }
             }
         }
@@ -109,7 +112,7 @@ private enum class EmptyPlans(val icon: ImageVector, val title: Int, val message
 
 /** Una lista por secciones: en uso, favoritos, propios e importados. Con una sola sección no hacen falta títulos. */
 @Composable
-private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, card: @Composable (T) -> Unit) {
+private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, card: @Composable (T, Modifier) -> Unit) {
     val padding = barsPadding(BottomBar.IslandAndRow, pinned = pinned)
     if (plans.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
@@ -128,11 +131,12 @@ private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: P
         }
     }
     val order = listOf(R.string.plans_in_use, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported)
+    val cascade = rememberStagger()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         order.forEach { section ->
             val items = sections[section] ?: return@forEach
-            if (sections.size > 1) item(key = section) { SectionTitle(stringResource(section), Modifier.padding(top = 6.dp)) }
-            items(items, key = { it.id }) { card(it) }
+            if (sections.size > 1) item(key = section) { SectionTitle(stringResource(section), Modifier.staggerIn(cascade).padding(top = 6.dp)) }
+            items(items, key = { it.id }) { card(it, Modifier.staggerIn(cascade)) }
         }
     }
 }

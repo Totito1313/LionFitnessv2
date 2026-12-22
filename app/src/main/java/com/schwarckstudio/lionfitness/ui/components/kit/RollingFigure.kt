@@ -1,0 +1,138 @@
+package com.schwarckstudio.lionfitness.ui.components.kit
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+
+private const val RollMillis = 650
+
+/** Al entrar, el dígito de la izquierda se detiene primero. */
+private const val EnterStagger = 70
+
+/** Al cambiar se detienen todos a la vez; sus toques se separan esto para sentirse uno por uno. */
+private const val TickStagger = 35L
+
+/**
+ * Una cifra cuyos dígitos giran como un rodillo. Con [enterKey] dan una vuelta entera la primera vez que se ve con la
+ * app abierta; después, el que cambia gira hasta el nuevo por el camino corto. Cada dígito se reconoce por su lugar
+ * contando desde la derecha: al crecer la cifra, los que ya estaban siguen siendo los mismos.
+ */
+@Composable
+fun RollingFigure(
+    value: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = LionTheme.colors.TextPrimary,
+    unit: String? = null,
+    unitSize: TextUnit = LionType.secondary.fontSize,
+    enterKey: String? = null
+) {
+    if (!LocalMotionEnabled.current) {
+        Text(figureWithUnit(value, unit, unitSize = unitSize), modifier, color, maxLines = 1, softWrap = false, style = style)
+        return
+    }
+    val measurer = rememberTextMeasurer(cacheSize = 10)
+    val glyphs = remember(measurer, style) { List(10) { measurer.measure(it.toString(), style, maxLines = 1) } }
+    var entering by remember { mutableStateOf(enterKey != null && MotionSession.firstTime(enterKey)) }
+    if (entering) LaunchedEffect(Unit) {
+        delay(RollMillis + EnterStagger * 12L)
+        entering = false
+    }
+    val shown = remember { booleanArrayOf(false) }
+    SideEffect { shown[0] = true }
+
+    val digits = value.count { it.isDigit() }
+    Row(modifier.clearAndSetSemantics { text = AnnotatedString(listOfNotNull(value, unit).joinToString(" ")) }) {
+        var index = 0
+        value.forEach { char ->
+            val order = index
+            val place = digits - index
+            if (char.isDigit()) index++
+            key(if (char.isDigit()) "$place" else "$place$char") {
+                if (char.isDigit()) {
+                    RollingDigit(
+                        digit = char.digitToInt(), glyphs = glyphs, color = color, order = order, entering = entering,
+                        // Uno que aparece con la cifra ya en pantalla entra desde tres más abajo
+                        spin = if (entering) 10 else if (shown[0]) 3 else 0,
+                        modifier = Modifier.alignBy(FirstBaseline)
+                    )
+                } else Text(char.toString(), Modifier.alignBy(FirstBaseline), color, maxLines = 1, style = style)
+            }
+        }
+        if (!unit.isNullOrBlank()) {
+            Text(figureWithUnit("", unit, unitSize = unitSize), Modifier.alignBy(FirstBaseline), maxLines = 1, softWrap = false, style = style)
+        }
+    }
+}
+
+/** Hasta dónde gira un rodillo que va por [from] para quedar en [digit]. [forward]: sin desandar, aunque dé más vuelta. */
+internal fun rollTarget(from: Float, digit: Int, forward: Boolean): Float {
+    val turns = (from - digit) / 10f
+    return digit + 10f * if (forward) ceil(turns) else turns.roundToInt().toFloat()
+}
+
+@Composable
+private fun RollingDigit(
+    digit: Int, glyphs: List<TextLayoutResult>, color: Color, order: Int, entering: Boolean, spin: Int, modifier: Modifier
+) {
+    val haptics = rememberLionHaptics()
+    val position = remember { Animatable((digit - spin).toFloat()) }
+    val first = remember { booleanArrayOf(true) }
+    LaunchedEffect(digit) {
+        val target = if (first[0]) digit.toFloat() else rollTarget(position.value, digit, forward = entering)
+        val wait = if (first[0] && entering) order * EnterStagger else 0
+        first[0] = false
+        if (target == position.value) return@LaunchedEffect
+        position.animateTo(target, tween(if (entering) RollMillis else RollMillis / 2, wait, FastOutSlowInEasing))
+        if (!entering) delay(order * TickStagger)
+        haptics.roll()
+    }
+    Layout(
+        modifier
+            .clipToBounds()
+            .drawBehind {
+                val low = floor(position.value)
+                val passed = position.value - low
+                for (step in 0..1) {
+                    val glyph = glyphs[(low.toInt() + step).mod(10)]
+                    val y = (passed - step) * size.height
+                    if (y > -size.height) drawText(glyph, color, Offset((size.width - glyph.size.width) / 2, y))
+                }
+            }
+    ) { _, _ ->
+        val glyph = glyphs[digit]
+        layout(glyph.size.width, glyph.size.height, mapOf(FirstBaseline to glyph.firstBaseline.roundToInt())) {}
+    }
+}

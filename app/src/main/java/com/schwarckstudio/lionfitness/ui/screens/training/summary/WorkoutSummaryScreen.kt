@@ -1,9 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.summary
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +50,7 @@ import com.schwarckstudio.lionfitness.ui.components.ConfettiEffect
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
@@ -116,8 +114,6 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
 
 @Composable
 private fun SummaryHero(report: WorkoutReport) {
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
     val shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
     Box(
         Modifier.fillMaxWidth().clip(shape).background(LionGradients.EmberDeep.diagonal)
@@ -136,7 +132,7 @@ private fun SummaryHero(report: WorkoutReport) {
             val lifted = report.volumeKg > 0
             val total = if (lifted) report.volumeKg else report.workingSets.toDouble()
             Row(Modifier.padding(top = 26.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text((total * progress.value).localText(0), style = LionType.display(72.sp, 78.sp), color = Color.White)
+                RollingFigure(total.localText(0), LionType.display(72.sp, 78.sp), color = Color.White, enterKey = report.id)
                 Text(
                     if (lifted) stringResource(R.string.summary_lifted) else stringResource(R.string.summary_sets_done),
                     style = LionType.title, color = Color.White.copy(alpha = 0.86f), modifier = Modifier.padding(bottom = 12.dp)

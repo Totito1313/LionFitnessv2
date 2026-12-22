@@ -131,6 +131,7 @@ private fun metricFigure(metric: BodyMetric, entries: List<BodyMeasurementEntity
     val shown = entries[selected?.coerceAtMost(entries.lastIndex) ?: entries.lastIndex]
     val date = shown.date.text("dMMMMy", appLocale)
     return HeaderFigure(
+        key = "body",
         label = if (selected == null) metric.label() else date,
         value = shown.value.localText(1),
         unit = metric.unit,

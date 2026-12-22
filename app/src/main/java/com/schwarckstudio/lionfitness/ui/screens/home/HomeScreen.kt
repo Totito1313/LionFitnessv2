@@ -33,7 +33,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
+import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
@@ -63,34 +66,39 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
     )
     if (state.isLoading) return
 
+    // Las tarjetas suben una tras otra solo al abrir la app: volver a Inicio no hace esperar
+    val entrance = rememberStagger(active = remember { MotionSession.firstTime("home") }, stepMillis = 70)
+    @Composable fun Modifier.enters() = staggerIn(entrance, offsetY = 20.dp)
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = barsPadding(BottomBar.Island),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "today") {
-            TodayCard(
-                plan = state.plan,
-                hasRoutines = state.routines.isNotEmpty(),
-                onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
-                onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
-                onOpenRoutines = { navigator.replace(Screen.Routines) },
-                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) }
-            )
+            Box(Modifier.enters()) {
+                TodayCard(
+                    plan = state.plan,
+                    hasRoutines = state.routines.isNotEmpty(),
+                    onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
+                    onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
+                    onOpenRoutines = { navigator.replace(Screen.Routines) },
+                    onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) }
+                )
+            }
         }
         state.week?.let { week ->
             item(key = "week") {
-                WeekCard(week, onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { it != null })
+                WeekCard(week, Modifier.enters(), onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { it != null })
             }
         }
         if (state.routines.isNotEmpty()) {
             item(key = "routines_title") {
-                SectionTitle(stringResource(R.string.home_your_routines), Modifier.padding(top = 10.dp)) {
+                SectionTitle(stringResource(R.string.home_your_routines), Modifier.enters().padding(top = 10.dp)) {
                     SeeAll { navigator.replace(Screen.Routines) }
                 }
             }
             item(key = "routines") {
-                LazyRow(Modifier.bleed(16), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyRow(Modifier.enters().bleed(16), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(state.routines, key = { it.id }) { routine ->
                         RoutineTile(
                             routine,
@@ -103,13 +111,14 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
         }
         if (state.recent.isNotEmpty()) {
             item(key = "recent_title") {
-                SectionTitle(stringResource(R.string.home_recent), Modifier.padding(top = 10.dp)) { SeeAll { navigator.replace(Screen.Workouts) } }
+                SectionTitle(stringResource(R.string.home_recent), Modifier.enters().padding(top = 10.dp)) { SeeAll { navigator.replace(Screen.Workouts) } }
             }
             items(state.recent, key = { it.id }) { workout ->
                 WorkoutRow(
                     workout,
                     onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) },
-                    onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) }
+                    onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) },
+                    modifier = Modifier.enters()
                 )
             }
             item(key = "activity_title") {

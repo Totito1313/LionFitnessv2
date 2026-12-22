@@ -88,6 +88,16 @@ como poco.
 Tarjetas y celdas llevan radio de 28 dp, 16 de margen interior (12 si dentro va una foto o el panel de una serie) y 12 entre
 una y otra; un cuadro pequeño (`LionShapes.Tile`), 18,7. No tienen borde ni sombra.
 
+## Movimiento (`kit/Motion.kt`)
+
+Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
+
+- **Tocar**: lo que se presiona se encoge al 93 % y vuelve con un rebote; una tarjeta, al 95 %. El ícono hace un gesto según lo que significa.
+- **Entrar**: las filas de una lista caen en cascada (420 ms, 40 entre una y otra) al cargar y al cambiar un filtro. En
+  Inicio suben las tarjetas, solo al abrir la app. Lo que aparece al desplazarse ya está en su sitio (`staggerIn`).
+- **Cifras** (`RollingFigure`): la de un encabezado y la del resumen giran como un rodillo; dan la vuelta entera solo la
+  primera vez. Es para una cifra por pantalla, no para las de una tabla.
+
 ## Navegación
 
 - **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve.

@@ -32,11 +32,11 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import kotlin.math.PI
+import kotlin.math.sin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.sin
 
 /** La curva de la app: sale rápido y frena suave. */
 val LionEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
@@ -167,30 +167,55 @@ fun Modifier.iconGesture(source: InteractionSource, icon: ImageVector): Modifier
     }
 }
 
+/** Lo que solo se anima la primera vez que se ve con la app abierta. */
+internal object MotionSession {
+    private val seen = mutableSetOf<String>()
+    fun firstTime(key: String): Boolean = seen.add(key)
+}
+
 /**
  * Un turno de entrada: lo que aparece mientras dura entra en orden, uno tras otro; lo que aparece después, al
  * desplazarse, ya está en su sitio. No es estado de Compose: se lee al componer cada pieza.
  */
 @Stable
-class Stagger internal constructor() {
-    private val startedAt = SystemClock.uptimeMillis()
+class Stagger internal constructor(private val active: Boolean, private val stepMillis: Int) {
+    private var startedAt = SystemClock.uptimeMillis()
     private var claimed = 0
-    internal fun claim(): Int = if (elapsed() < 900) claimed++.coerceAtMost(12) else -1
-    internal fun elapsed(): Long = SystemClock.uptimeMillis() - startedAt
+    internal var round = 0
+        private set
+
+    internal fun claim(): Int = if (active && elapsed() < 900) claimed++.coerceAtMost(12) else -1
+    internal fun waitFor(order: Int): Long = (order * stepMillis - elapsed()).coerceAtLeast(0)
+    internal fun restart() {
+        startedAt = SystemClock.uptimeMillis()
+        claimed = 0
+        round++
+    }
+
+    private fun elapsed() = SystemClock.uptimeMillis() - startedAt
 }
 
+/** Vuelve a empezar cuando cambia [key]: otro filtro, otra búsqueda. */
 @Composable
-fun rememberStagger(): Stagger = remember { Stagger() }
+fun rememberStagger(key: Any? = null, active: Boolean = true, stepMillis: Int = 40): Stagger {
+    val stagger = remember { Stagger(active, stepMillis) }
+    val last = remember { arrayOf(key) }
+    if (last[0] != key) {
+        last[0] = key
+        stagger.restart()
+    }
+    return stagger
+}
 
-/** La pieza aparece subiendo [offsetY] hasta su sitio, cuando le toca. */
+/** La pieza aparece mientras llega a su sitio desde [offsetY]: las filas de una lista caen; las tarjetas de Inicio suben. */
 @Composable
-fun Modifier.staggerIn(stagger: Stagger, offsetY: Dp = 18.dp): Modifier {
+fun Modifier.staggerIn(stagger: Stagger, offsetY: Dp = (-15).dp): Modifier {
     if (!LocalMotionEnabled.current) return this
-    val order = remember(stagger) { stagger.claim() }
-    if (order < 0) return this
-    val progress = remember(stagger) { Animatable(0f) }
-    LaunchedEffect(progress) {
-        delay((order * 40L - stagger.elapsed()).coerceAtLeast(0))
+    val round = stagger.round
+    val order = remember(stagger, round) { stagger.claim() }
+    val progress = remember(stagger, round) { Animatable(if (order < 0) 1f else 0f) }
+    if (order >= 0) LaunchedEffect(progress) {
+        delay(stagger.waitFor(order))
         progress.animateTo(1f, tween(420, easing = LionEasing))
     }
     return graphicsLayer {
