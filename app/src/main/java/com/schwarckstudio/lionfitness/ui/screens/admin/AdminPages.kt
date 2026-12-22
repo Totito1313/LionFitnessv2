@@ -68,7 +68,7 @@ internal enum class AdminPage(
         AdminSection.Bars, { UiIcons.Level }, "Barras y encabezados", "Bars and headers",
         "La de arriba, el encabezado que se encoge y el fondo de abajo", "The top one, the shrinking header and the bottom background",
         listOf(
-            KnobGroups.barMaterial, KnobGroups.covered, KnobGroups.topBar, KnobGroups.barButtons, KnobGroups.header, KnobGroups.leaving,
+            KnobGroups.barMaterial, KnobGroups.covered, KnobGroups.topBar, KnobGroups.barButtons, KnobGroups.header, KnobGroups.leaving, KnobGroups.swap,
             KnobGroups.bottomMaterial, KnobGroups.bottomFade
         )
     ),

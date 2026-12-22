@@ -12,6 +12,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,6 +51,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -61,10 +64,12 @@ import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
+import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
+import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
-import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropState
 import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
@@ -118,6 +123,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlin.math.roundToInt
 
 val LocalNavigator = staticCompositionLocalOf<LionNavigator> { error("No Navigator provided") }
 
@@ -203,6 +209,9 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     }
 
     val motion = LionTheme.tokens.motion
+    val swap = LionTheme.tokens.swap
+    val density = LocalDensity.current
+    val from = rememberSwapFrom(navigator.backStack.size, currentScreen)
     // Por dónde va cada sección de dos caras: la píldora sigue al dedo
     val facePagers = remember { mutableStateMapOf<Destination, PagerState>() }
     val backdrop = rememberBackdropState(allowed = currentScreen.backdropMoves) { scrolled[currentKey] ?: 0f }
@@ -214,7 +223,12 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
             Box(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { AnimatedContent(
                 targetState = currentScreen,
-                transitionSpec = { fadeIn(tween(motion.screenEnter)) togetherWith fadeOut(tween(motion.screenExit)) },
+                transitionSpec = {
+                    // Lo viejo se va rápido y lo nuevo llega detrás, del lado del que se viene
+                    val shift = (motion.screenShift * density.density).roundToInt() * from.x
+                    fadeIn(tween(motion.screenEnter, swap.wait, LionEasing)) + slideInHorizontally(tween(motion.screenEnter, swap.wait, LionEasing)) { shift } togetherWith
+                        fadeOut(tween(motion.screenExit)) + slideOutHorizontally(tween(motion.screenExit)) { -shift } using null
+                },
                 modifier = Modifier.fillMaxSize().nestedScroll(scrollWatcher),
                 contentKey = { if (it.facesOfSection.isEmpty()) it else it.destination!! },
                 label = "screen"
@@ -244,12 +258,19 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                 }
             } }
             BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, facePagers[currentScreen.destination], hazeState, scrollingDown)
-            TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter)) { screen ->
+            TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter), from) { screen ->
                 facePagers[screen.destination]?.let { pager -> screen.facesOfSection.indexOfFirst { it.screen == screen } - pager.facePosition } ?: 0f
             }
         }
         ImportSheet(mainViewModel.shareImportEvent)
     }
+}
+
+/** De qué lado llega la pantalla nueva: se compara cuántas había en el historial al cambiar con las que hay ahora. */
+@Composable
+private fun rememberSwapFrom(depth: Int, screen: Screen): SwapFrom {
+    val last = remember { intArrayOf(depth) }
+    return remember(screen) { SwapFrom.forDepth(depth - last[0]).also { last[0] = depth } }
 }
 
 /** Desde cualquier raíz se vuelve a Inicio; desde Inicio hay que presionar dos veces para salir. */

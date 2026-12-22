@@ -62,10 +62,10 @@ fun rememberFigureHeaderState(extraHeight: Dp? = null): MorphingHeaderState {
 
 /**
  * La cifra grande de una pantalla. Al desplazar el contenido se achica hasta caber en la barra superior,
- * con su nombre encima y lo que la acompaña a la derecha.
+ * con su nombre encima y lo que la acompaña a la derecha. [piece] viste cada parte, en orden, para que entren una tras otra.
  */
 @Composable
-fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Modifier = Modifier) {
+fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Modifier = Modifier, piece: @Composable (order: Int) -> Modifier = { Modifier }) {
     val drag = rememberDraggableState { delta -> state.moveBy(-delta) }
     val colors = LionTheme.colors
     val tokens = LionTheme.tokens.header
@@ -78,19 +78,19 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
         ),
         content = {
             Text(
-                header.label, Modifier.layoutId("label"), style = LionType.body, color = colors.TextSecondary,
+                header.label, Modifier.layoutId("label").then(piece(0)), style = LionType.body, color = colors.TextSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             RollingFigure(
-                header.value, LionType.display(tokens.figure.sp, figureLine), Modifier.layoutId("figure"),
+                header.value, LionType.display(tokens.figure.sp, figureLine), Modifier.layoutId("figure").then(piece(1)),
                 unit = header.unit, unitSize = tokens.figure.sp * 0.43f, enterKey = header.key
             )
             Text(
-                header.detail.orEmpty(), Modifier.layoutId("detail"), style = LionType.body,
+                header.detail.orEmpty(), Modifier.layoutId("detail").then(piece(2)), style = LionType.body,
                 color = if (header.detailColor == Color.Unspecified) colors.TextSecondary else header.detailColor,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            header.extra?.let { extra -> Box(Modifier.layoutId("extra")) { extra.content { state.collapsed } } }
+            header.extra?.let { extra -> Box(Modifier.layoutId("extra").then(piece(3))) { extra.content { state.collapsed } } }
         }
     ) { measurables, constraints ->
         val p = state.collapsed

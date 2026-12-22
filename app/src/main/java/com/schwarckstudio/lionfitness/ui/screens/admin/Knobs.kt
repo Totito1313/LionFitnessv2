@@ -159,7 +159,7 @@ internal object KnobGroups {
         number("Título", "Title", 18f..36f, 1f, KnobUnit.Sp, { titleSize }, { copy(titleSize = it) })
         switch("Subtítulo", "Subtitle", read = { subtitle }, write = { copy(subtitle = it) })
         switch("Línea fina debajo", "Hairline below", read = { hairline }, write = { copy(hairline = it) })
-        millis("Cambio entre pantallas", "Change between screens", 0f..600f, read = { transition }, write = { copy(transition = it) })
+        millis("Cambio del fondo de la barra", "Change of the bar background", 0f..600f, read = { transition }, write = { copy(transition = it) })
     }
 
     val barButtons = group("Botones de la barra", "Bar buttons", TopBar) {
@@ -178,8 +178,15 @@ internal object KnobGroups {
         percent("Rótulo encogido", "Shrunken label", 0.6f..1f, read = { labelScale }, write = { copy(labelScale = it) })
         number("Rebote al asentarse", "Bounce when settling", 0.4f..1f, 0.05f, KnobUnit.Plain, { damping }, { copy(damping = it) })
         number("Fuerza al asentarse", "Strength when settling", 100f..1000f, 50f, KnobUnit.Plain, { stiffness }, { copy(stiffness = it) })
-        millis("Entrada", "Entrance", 0f..600f, read = { enter }, write = { copy(enter = it) })
-        millis("Salida", "Exit", 0f..600f, read = { exit }, write = { copy(exit = it) })
+    }
+
+    val swap = group("Relevo entre pantallas", "Handover between screens", Part({ it.swap }, { t, v -> t.copy(swap = v) })) {
+        millis("Salida de lo viejo", "Old one leaving", 0f..600f, read = { exit }, write = { copy(exit = it) })
+        millis("Espera de lo nuevo", "Wait of the new one", 0f..300f, 10f, read = { wait }, write = { copy(wait = it) })
+        millis("Entrada de lo nuevo", "New one arriving", 0f..800f, read = { enter }, write = { copy(enter = it) })
+        millis("Espera entre piezas", "Wait between pieces", 0f..120f, 10f, read = { step }, write = { copy(step = it) })
+        dp("Recorrido", "Travel", 0f..48f, read = { shift }, write = { copy(shift = it) })
+        dp("Desenfoque de los textos", "Blur of the text", 0f..20f, read = { blur }, write = { copy(blur = it) })
     }
 
     val leaving = group("Título y botones al desplazar", "Title and buttons on scroll", TopBar) {
@@ -411,6 +418,7 @@ internal object KnobGroups {
         millis("Giro de las cifras", "Rolling figures", 0f..1500f, 50f, { roll }, { copy(roll = it) })
         millis("Entrada de una pantalla", "Screen entrance", 0f..600f, read = { screenEnter }, write = { copy(screenEnter = it) })
         millis("Salida de una pantalla", "Screen exit", 0f..600f, read = { screenExit }, write = { copy(screenExit = it) })
+        dp("Recorrido de una pantalla", "Screen travel", 0f..80f, 2f, { screenShift }, { copy(screenShift = it) })
         millis("Espera del segundo deslizamiento", "Wait for the second swipe", 1000f..5000f, 100f, { leaveWait }, { copy(leaveWait = it) })
         dp("Recorrido que cuenta como deslizamiento", "Travel that counts as a swipe", 20f..80f, 2f, { leavePull }, { copy(leavePull = it) })
         dp("Lo que cede mientras tanto", "How much it gives meanwhile", 0f..40f, read = { leaveShift }, write = { copy(leaveShift = it) })

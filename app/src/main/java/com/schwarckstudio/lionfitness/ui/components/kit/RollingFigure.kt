@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.TextUnit
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -38,6 +39,10 @@ import kotlinx.coroutines.delay
 
 /** Al entrar, el dígito de la izquierda se detiene primero. */
 private const val EnterStagger = 70
+
+/** Desde qué parte de su alto empieza a apagarse un dígito que se va, y dónde ya no se ve. */
+private const val FadesFrom = 0.12f
+private const val GoneAt = 0.72f
 
 /** Al cambiar se detienen todos a la vez: sin esta espera, sus vibraciones serían una sola. */
 private const val TickStagger = 35L
@@ -128,7 +133,9 @@ private fun RollingDigit(
                 for (step in 0..1) {
                     val glyph = glyphs[(low.toInt() + step).mod(10)]
                     val y = (passed - step) * size.height
-                    if (y > -size.height) drawText(glyph, color, Offset((size.width - glyph.size.width) / 2, y))
+                    // Se apaga al alejarse de su sitio: el rótulo de encima y el detalle de debajo están pegados a la cifra
+                    val seen = ((GoneAt - abs(passed - step)) / (GoneAt - FadesFrom)).coerceIn(0f, 1f)
+                    if (seen > 0f) drawText(glyph, color, Offset((size.width - glyph.size.width) / 2, y), alpha = seen)
                 }
             }
     ) { _, _ ->

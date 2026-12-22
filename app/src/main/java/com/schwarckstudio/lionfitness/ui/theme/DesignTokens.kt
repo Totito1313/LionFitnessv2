@@ -38,6 +38,7 @@ data class DesignTokens(
     val menu: MenuTokens = MenuTokens(),
     val slide: SlideTokens = SlideTokens(),
     val header: HeaderTokens = HeaderTokens(),
+    val swap: SwapTokens = SwapTokens(),
     val motion: MotionTokens = MotionTokens(),
     val type: TypeTokens = TypeTokens(),
     val colors: ColorOverrides = ColorOverrides()
@@ -346,9 +347,21 @@ data class HeaderTokens(
     val figureScale: Float = 0.46f,
     val labelScale: Float = 0.92f,
     val damping: Float = 0.85f,
-    val stiffness: Float = 400f,
-    val enter: Int = 300,
-    val exit: Int = 200
+    val stiffness: Float = 400f
+)
+
+/** El relevo de lo que ocupa el mismo sitio en dos pantallas: el título, los botones, el encabezado. En milisegundos y dp. */
+@Immutable
+@Serializable
+data class SwapTokens(
+    val exit: Int = 150,
+    /** Lo que espera lo nuevo, y lo que tarda. */
+    val wait: Int = 30,
+    val enter: Int = 280,
+    /** Lo que se retrasa cada pieza detrás de la anterior. */
+    val step: Int = 30,
+    val shift: Float = 12f,
+    val blur: Float = 6f
 )
 
 @Immutable
@@ -374,8 +387,10 @@ data class MotionTokens(
     val stagger: Int = 40,
     val enter: Int = 420,
     val roll: Int = 650,
-    val screenEnter: Int = 240,
-    val screenExit: Int = 200,
+    val screenEnter: Int = 260,
+    val screenExit: Int = 150,
+    /** Lo que se corre de lado una pantalla al entrar en ella o al volver. */
+    val screenShift: Float = 28f,
     /** Lo que se espera el segundo deslizamiento para salir de una pantalla con pestañas. */
     val leaveWait: Int = 2500,
     /** Cuánto hay que correrla para que cuente, y cuánto cede mientras tanto. */
