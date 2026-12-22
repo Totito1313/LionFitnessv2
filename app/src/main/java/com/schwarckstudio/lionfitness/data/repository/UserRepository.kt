@@ -97,6 +97,22 @@ class UserRepository @Inject constructor(
         }
     }
 
+    /**
+     * Quien probó la app sin cuenta y luego crea una conserva lo que ya había contado de sí. Si el
+     * perfil de la cuenta no se pudo leer no se toca nada: podría tener uno y se lo pisaríamos.
+     */
+    suspend fun adoptGuestProfile(accountId: String) {
+        val own = userDao.getUserSync(accountId)
+        if (own == null || own.isOnboarded) return
+        val guest = userDao.getUserSync(GUEST_ID)?.takeIf { it.isOnboarded } ?: return
+        updateProfile {
+            copy(
+                displayName = displayName ?: guest.displayName, photoUrl = photoUrl ?: guest.photoUrl, isOnboarded = true,
+                gender = guest.gender, age = guest.age, weight = guest.weight, height = guest.height, goal = guest.goal
+            )
+        }
+    }
+
     private fun blankProfile(account: UserInfo?): UserEntity {
         fun metadata(key: String) = (account?.userMetadata?.get(key) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
         return UserEntity(account?.id ?: GUEST_ID, account?.email.orEmpty(), metadata("full_name"), metadata("avatar_url"))

@@ -1,6 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.detail
 
-import android.graphics.Bitmap
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
-import com.schwarckstudio.lionfitness.data.model.Resource
 import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -45,6 +44,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.routines.ShareState
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
@@ -69,7 +71,7 @@ fun DetailScaffold(
     actions: DetailActions,
     /** Los planes que lo incluyen: se avisa antes de borrarlo. */
     usedIn: List<String>,
-    shareState: Resource<Bitmap>?,
+    shareState: ShareState?,
     onShareDismiss: () -> Unit,
     onBack: () -> Unit,
     bottomButton: @Composable () -> Unit,
@@ -167,18 +169,27 @@ fun BottomAction(modifier: Modifier = Modifier, button: @Composable () -> Unit) 
 }
 
 @Composable
-private fun ShareResult(state: Resource<Bitmap>?, onDismiss: () -> Unit) {
+private fun ShareResult(state: ShareState?, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val navigator = LocalNavigator.current
     when (state) {
-        is Resource.Success -> QrCodeDialog(qrBitmap = state.data, onDismiss = onDismiss)
-        is Resource.Error -> {
+        ShareState.Creating, is ShareState.Ready -> QrCodeDialog((state as? ShareState.Ready)?.qr, onDismiss)
+        ShareState.NeedsAccount -> LionConfirmSheet(
+            title = stringResource(R.string.share_account_title),
+            message = stringResource(R.string.share_account_message),
+            confirmText = stringResource(R.string.settings_sign_in),
+            onConfirm = { onDismiss(); navigator.navigate(Screen.Login) },
+            onDismissRequest = onDismiss,
+            icon = UiIcons.Share
+        )
+        ShareState.Failed -> {
             val message = stringResource(R.string.detail_share_error)
-            LaunchedEffect(state) {
-                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+            LaunchedEffect(Unit) {
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 onDismiss()
             }
         }
-        is Resource.Loading, null -> Unit
+        null -> Unit
     }
 }
 

@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.data.local.model
 
+import com.schwarckstudio.lionfitness.util.inLanguage
+
 enum class SetType {
     NORMAL,
     WARMUP,
@@ -16,11 +18,11 @@ enum class SetType {
     fun toDisplayName(): String {
         return when (this) {
             NORMAL -> "Normal"
-            WARMUP -> "Calentamiento"
+            WARMUP -> inLanguage("Calentamiento", "Warm-up")
             DROP_SET -> "Drop Set"
-            FAILURE -> "Fallo"
+            FAILURE -> inLanguage("Fallo", "To failure")
             TABATA -> "Tabata"
-            PARTIAL_REPS -> "Parciales"
+            PARTIAL_REPS -> inLanguage("Parciales", "Partials")
             MYO_REPS -> "Myo Reps"
             FEEDER_SET -> "Feeder"
             TOP_SET -> "Top Set"

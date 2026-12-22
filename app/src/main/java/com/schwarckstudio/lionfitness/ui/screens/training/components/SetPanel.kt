@@ -127,9 +127,8 @@ fun SetPanel(
         shape = RoundedCornerShape(22.dp),
         contentPadding = PaddingValues(12.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SetTypePicker(set, canDelete, onTypeChange, onDelete)
-            Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SetTypePicker(set, canDelete, onTypeChange, onDelete) }
             PanelPill(
                 text = set.rpe?.let { "RPE ${it.toDouble().localText(1)}" } ?: stringResource(R.string.train_effort),
                 icon = if (set.rpe == null) UiIcons.Plus else null,
@@ -309,6 +308,7 @@ internal fun FigureInput(
                 }
             }
         )
+        Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             StepButton(UiIcons.Minus, lessDescription, canGoLower, Modifier.weight(1f)) { step(-1) }
             StepButton(UiIcons.Plus, moreDescription, true, Modifier.weight(1f)) { step(1) }
@@ -386,7 +386,10 @@ private fun PanelPill(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(14.dp))
-        Text(text, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1)
+        Text(
+            text, Modifier.weight(1f, fill = false), color, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold),
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
         if (trailingIcon != null) Icon(trailingIcon, null, tint = color, modifier = Modifier.size(12.dp))
     }
 }

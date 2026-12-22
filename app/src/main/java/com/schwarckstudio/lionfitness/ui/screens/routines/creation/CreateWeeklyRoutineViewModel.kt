@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.util.inLanguage
 
 /** Una rutina que se puede poner en un día. */
 data class RoutineOption(
@@ -39,7 +40,8 @@ data class RoutineOption(
     /** Series por músculo. */
     val muscles: Map<String, Float>
 ) : PlanOption {
-    override val summary: String get() = "$minutes min  ·  $exercises ejercicios  ·  ${difficulty.label}"
+    override val summary: String get() = "$minutes min  ·  " +
+        (if (exercises == 1) inLanguage("1 ejercicio", "1 exercise") else inLanguage("$exercises ejercicios", "$exercises exercises")) + "  ·  ${difficulty.label}"
 }
 
 data class CreateWeeklyState(
@@ -107,7 +109,7 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
             .associateBy { it.id }
         original = weekly.takeIf { isEdit }
         _state.value = CreateWeeklyState(
-            name = if (isEdit) weekly.name else "${weekly.name} (Copia)",
+            name = if (isEdit) weekly.name else "${weekly.name} (${inLanguage("copia", "copy")})",
             iconKey = weekly.iconKey,
             days = WEEK_DAY_CODES.indices.map { day -> refs.filter { weekDayIndex(it.dayOfWeek) == day }.mapNotNull { byId[it.routineId] } }
         )

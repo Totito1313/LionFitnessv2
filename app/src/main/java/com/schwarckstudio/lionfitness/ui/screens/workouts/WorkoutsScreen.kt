@@ -51,7 +51,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
+import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
@@ -120,7 +120,7 @@ fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, pl
         days.forEachIndexed { index, trained ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    WEEK_DAY_CODES[index], style = LionType.label,
+                    weekDayLetter(index), style = LionType.label,
                     color = if (index == today) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
                 )
                 Box(

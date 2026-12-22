@@ -86,7 +86,7 @@ fun CompositionScreen(viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
 @Composable
 private fun BreakdownCard(point: Composition) {
     val lean = LionTheme.colors.Chart
-    val fat = LionTheme.colors.AccentOrange
+    val fat = LionTheme.colors.ChartSecond
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(18.dp)) {
         Text(LocalDate.ofEpochDay(point.day).text("dMMMMy", appLocale), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         Text(figureWithUnit(point.weight.localText(1), "kg"), style = LionType.display(44.sp, 52.sp), color = LionTheme.colors.TextPrimary)

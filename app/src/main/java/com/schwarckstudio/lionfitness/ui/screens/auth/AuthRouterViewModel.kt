@@ -25,6 +25,7 @@ class AuthRouterViewModel @Inject constructor(
                 account != null -> {
                     settingsRepository.setGuest(false)
                     userRepository.refreshUserProfile(account.id)
+                    userRepository.adoptGuestProfile(account.id)
                 }
                 !settingsRepository.isGuest.first() -> return@launch onLogin()
             }

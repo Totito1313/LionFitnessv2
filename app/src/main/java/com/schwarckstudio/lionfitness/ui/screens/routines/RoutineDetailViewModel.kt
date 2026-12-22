@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.screens.routines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.dto.export.ExportType
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
@@ -10,6 +11,7 @@ import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.data.mapper.toDomain
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -17,6 +19,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.util.inLanguage
 
 data class RoutineDetailUiState(
     val routine: RoutineEntity? = null,
@@ -38,36 +41,17 @@ data class RoutineDetailExerciseUiModel(
 class RoutineDetailViewModel @Inject constructor(
     private val routinesRepository: RoutinesRepository,
     workoutRepository: WorkoutRepository,
-    private val shareContentUseCase: com.schwarckstudio.lionfitness.domain.usecase.sharing.ShareContentUseCase,
-    private val qrCodeGenerator: com.schwarckstudio.lionfitness.util.QrCodeGenerator
+    private val sharing: PlanSharing
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(RoutineDetailUiState())
     val uiState: StateFlow<RoutineDetailUiState> = _uiState.asStateFlow()
     
-    // Sharing State
-    private val _shareState = MutableStateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?>(null)
-    val shareState: StateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?> = _shareState.asStateFlow()
+    val shareState: StateFlow<ShareState?> = sharing.state
 
-    fun clearShareState() {
-        _shareState.value = null
-    }
+    fun shareRoutine(routineId: String) = sharing.share(viewModelScope, routineId, ExportType.ROUTINE)
 
-    fun shareRoutine(routineId: String) {
-        viewModelScope.launch {
-            _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Loading()
-            
-            val linkResult = shareContentUseCase(routineId, com.schwarckstudio.lionfitness.data.dto.export.ExportType.ROUTINE)
-            
-            if (linkResult is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
-                // Generate QR from Link
-                val qrResult = qrCodeGenerator.generateQrCode(linkResult.data!!)
-                _shareState.value = qrResult
-            } else {
-                _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Error((linkResult as com.schwarckstudio.lionfitness.data.model.Resource.Error).message ?: "Error generando enlace")
-            }
-        }
-    }
+    fun clearShareState() = sharing.dismiss()
 
     private val shownRoutineId = MutableStateFlow<String?>(null)
 
@@ -143,16 +127,18 @@ class RoutineDetailViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = "Rutina no encontrada"
+                                error = inLanguage("Quizá la borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash.")
                             )
                         }
                     }
                 }.collect()
+            } catch (e: CancellationException) {
+                throw e // Se pasó a ver otro: no es un error
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = "Error al cargar rutina: ${e.message}"
+                        error = inLanguage("No se pudo abrir. Vuelve a intentarlo.", "It could not be opened. Try again.")
                     )
                 }
             }

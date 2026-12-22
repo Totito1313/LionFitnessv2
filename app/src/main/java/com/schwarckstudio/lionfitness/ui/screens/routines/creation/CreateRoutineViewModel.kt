@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.util.inLanguage
 
 data class CreateRoutineState(
     val name: String = "",
@@ -125,7 +126,7 @@ class CreateRoutineViewModel @Inject constructor(
             )
         }
         _state.value = CreateRoutineState(
-            name = if (isEdit) routine.name else "${routine.name} (Copia)",
+            name = if (isEdit) routine.name else "${routine.name} (${inLanguage("copia", "copy")})",
             iconKey = routine.iconKey,
             exercises = exercises
         )

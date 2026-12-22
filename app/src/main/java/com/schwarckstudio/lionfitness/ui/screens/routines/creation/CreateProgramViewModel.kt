@@ -27,19 +27,26 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.UUID
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.util.inLanguage
 
-/** Lo que se busca en una fase. Se guarda el rótulo. */
-enum class PhaseFocus(val label: String) {
-    ADAPTACION("Adaptación"),
-    HIPERTROFIA("Hipertrofia"),
-    FUERZA("Fuerza"),
-    POTENCIA("Potencia"),
-    RESISTENCIA("Resistencia"),
-    DEFINICION("Definición"),
-    VOLUMEN("Volumen"),
-    RECOMPOSICION("Recomposición"),
-    FUNCIONAL("Funcional"),
-    DESCARGA("Descarga / Recuperación")
+/** Lo que se busca en una fase. Se guarda [stored], el nombre en español, sea cual sea el idioma. */
+enum class PhaseFocus(val stored: String, private val en: String) {
+    ADAPTACION("Adaptación", "Adaptation"),
+    HIPERTROFIA("Hipertrofia", "Hypertrophy"),
+    FUERZA("Fuerza", "Strength"),
+    POTENCIA("Potencia", "Power"),
+    RESISTENCIA("Resistencia", "Endurance"),
+    DEFINICION("Definición", "Cutting"),
+    VOLUMEN("Volumen", "Bulking"),
+    RECOMPOSICION("Recomposición", "Recomposition"),
+    FUNCIONAL("Funcional", "Functional"),
+    DESCARGA("Descarga / Recuperación", "Deload / Recovery");
+
+    val label: String get() = inLanguage(stored, en)
+
+    companion object {
+        fun from(stored: String?): PhaseFocus? = entries.find { it.stored == stored }
+    }
 }
 
 @Serializable
@@ -56,7 +63,7 @@ data class WeeklyOption(
     val days: Int,
     val difficulty: Difficulty
 ) : PlanOption {
-    override val summary: String get() = "${if (days == 1) "1 día" else "$days días"}  ·  ${difficulty.label}"
+    override val summary: String get() = (if (days == 1) inLanguage("1 día", "1 day") else inLanguage("$days días", "$days days")) + "  ·  ${difficulty.label}"
 }
 
 data class ProgramPhase(
@@ -142,7 +149,7 @@ class CreateProgramViewModel @Inject constructor(
             val first = ofPhase.first()
             ProgramPhase(
                 name = first.phaseName,
-                focus = PhaseFocus.entries.find { it.label == first.phaseFocus } ?: PhaseFocus.HIPERTROFIA,
+                focus = PhaseFocus.from(first.phaseFocus) ?: PhaseFocus.HIPERTROFIA,
                 weeks = ofPhase.sortedBy { it.weekNumber }.mapNotNull { byId[it.weeklyRoutineId] },
                 description = first.phaseDescription.orEmpty(),
                 calories = first.phaseCalories,
@@ -153,7 +160,7 @@ class CreateProgramViewModel @Inject constructor(
         }
         original = program.takeIf { isEdit }
         _state.value = CreateProgramState(
-            name = if (isEdit) program.name else "${program.name} (Copia)",
+            name = if (isEdit) program.name else "${program.name} (${inLanguage("copia", "copy")})",
             iconKey = program.iconKey,
             phases = phases.ifEmpty { listOf(ProgramPhase()) }
         )
@@ -207,7 +214,7 @@ class CreateProgramViewModel @Inject constructor(
                             weekNumber = week++,
                             phaseNumber = index + 1,
                             phaseName = phase.name.trim(),
-                            phaseFocus = phase.focus.label,
+                            phaseFocus = phase.focus.stored,
                             phaseDescription = phase.description,
                             phaseCalories = phase.calories,
                             phaseDietType = phase.dietType.ifBlank { null },

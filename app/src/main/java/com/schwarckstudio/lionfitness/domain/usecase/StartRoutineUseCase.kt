@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.util.inLanguage
 
 class StartRoutineUseCase @Inject constructor(
     private val routinesRepository: RoutinesRepository,
@@ -15,7 +16,7 @@ class StartRoutineUseCase @Inject constructor(
     suspend operator fun invoke(routineId: String?): Boolean {
         if (routineId == null) {
             // Free Workout
-            activeWorkoutManager.startWorkout("Entreno libre", emptyList<ActiveWorkoutExercise>())
+            activeWorkoutManager.startWorkout(inLanguage("Entreno libre", "Free workout"), emptyList<ActiveWorkoutExercise>())
             return true
         }
 

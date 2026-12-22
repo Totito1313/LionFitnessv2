@@ -2,18 +2,22 @@ package com.schwarckstudio.lionfitness.ui.screens.routines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.dto.export.ExportType
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity
 import com.schwarckstudio.lionfitness.data.local.relation.ProgramWithWeeklyRoutines
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlinx.serialization.json.Json
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
+import com.schwarckstudio.lionfitness.util.inLanguage
 
 data class ProgramPhaseUi(
     val number: Int,
@@ -40,36 +44,17 @@ data class ProgramDetailUiState(
 @HiltViewModel
 class ProgramDetailViewModel @Inject constructor(
     private val routinesRepository: RoutinesRepository,
-    private val shareContentUseCase: com.schwarckstudio.lionfitness.domain.usecase.sharing.ShareContentUseCase,
-    private val qrCodeGenerator: com.schwarckstudio.lionfitness.util.QrCodeGenerator
+    private val sharing: PlanSharing
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(ProgramDetailUiState())
     val uiState: StateFlow<ProgramDetailUiState> = _uiState.asStateFlow()
     
-    // Sharing State
-    private val _shareState = MutableStateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?>(null)
-    val shareState: StateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?> = _shareState.asStateFlow()
+    val shareState: StateFlow<ShareState?> = sharing.state
 
-    fun clearShareState() {
-        _shareState.value = null
-    }
+    fun shareProgram(programId: String) = sharing.share(viewModelScope, programId, ExportType.PROGRAM)
 
-    fun shareProgram(programId: String) {
-        viewModelScope.launch {
-            _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Loading()
-            
-            val linkResult = shareContentUseCase(programId, com.schwarckstudio.lionfitness.data.dto.export.ExportType.PROGRAM)
-            
-            if (linkResult is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
-                // Generate QR from Link
-                val qrResult = qrCodeGenerator.generateQrCode(linkResult.data!!)
-                _shareState.value = qrResult
-            } else {
-                _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Error((linkResult as com.schwarckstudio.lionfitness.data.model.Resource.Error).message ?: "Error generando enlace")
-            }
-        }
-    }
+    fun clearShareState() = sharing.dismiss()
     
     private var loading: Job? = null
 
@@ -110,16 +95,16 @@ class ProgramDetailViewModel @Inject constructor(
                         val phases = phasesGrouped.map { (phaseNum, phaseRefs) ->
                             // Get phase metadata from first ref (all refs in same phase have same name/focus)
                             val firstRef = phaseRefs.first()
-                            val phaseName = firstRef.phaseName.ifEmpty { "Fase $phaseNum" }
-                            val phaseFocus = firstRef.phaseFocus.ifEmpty { "General" }
+                            val phaseName = firstRef.phaseName.ifEmpty { "${inLanguage("Fase", "Phase")} $phaseNum" }
+                            val phaseFocus = PhaseFocus.from(firstRef.phaseFocus)?.label ?: firstRef.phaseFocus.ifEmpty { "General" }
                             
                             // Calculate week range for this phase
                             val minWeek = phaseRefs.minOf { it.weekNumber }
                             val maxWeekInPhase = phaseRefs.maxOf { it.weekNumber }
                             val weekRange = if (minWeek == maxWeekInPhase) {
-                                "Semana $minWeek"
+                                "${inLanguage("Semana", "Week")} $minWeek"
                             } else {
-                                "Semanas $minWeek-$maxWeekInPhase"
+                                "${inLanguage("Semanas", "Weeks")} $minWeek-$maxWeekInPhase"
                             }
                             
                             // Get weekly routines WITH their week counts (not distinct!)
@@ -181,16 +166,18 @@ class ProgramDetailViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = "Programa no encontrado"
+                                error = inLanguage("Quizá lo borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash.")
                             )
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e // Se pasó a ver otro: no es un error
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: "Error desconocido"
+                        error = inLanguage("No se pudo abrir. Vuelve a intentarlo.", "It could not be opened. Try again.")
                     )
                 }
             }

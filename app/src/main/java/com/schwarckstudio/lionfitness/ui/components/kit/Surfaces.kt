@@ -22,12 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
@@ -110,7 +108,9 @@ fun IconCircle(
 /** Rótulo en mayúsculas de un campo, una cifra o un grupo. */
 @Composable
 fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = LionTheme.colors.TextTertiary) {
-    Text(text.uppercase(), modifier, color, style = LionType.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Con letra grande se junta un poco: mejor eso que cortar la palabra
+    val style = LionType.label.let { if (LocalDensity.current.fontScale > 1.1f) it.copy(letterSpacing = 0.sp) else it }
+    Text(text.uppercase(), modifier, color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Título de sección en la letra de títulos, con una acción opcional a la derecha. */
@@ -151,9 +151,11 @@ fun StatCell(
     valueStyle: TextStyle = LionType.display(androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp)),
     shape: Shape = LionShapes.Cell
 ) {
-    LionCell(modifier, color = color, shape = shape, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
+    // Con letra grande, el sitio del ícono (que es de adorno) y parte del margen son para el rótulo
+    val bigText = LocalDensity.current.fontScale > 1.1f
+    LionCell(modifier, color = color, shape = shape, contentPadding = PaddingValues(horizontal = if (bigText) 10.dp else 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
+            if (icon != null && !bigText) {
                 Icon(icon, null, tint = iconColor, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(6.dp))
             }
@@ -187,27 +189,6 @@ fun figureWithUnit(value: String, unit: String?, unitColor: Color = LionTheme.co
                 )
             ) { append(" $unit") }
         }
-    }
-}
-
-/**
- * Resplandor suave de color en lo alto de la pantalla: dice de qué se trata sin pesar. Va en el
- * fondo de la pantalla, antes del scroll; la barra superior lo deja ver a través de su desenfoque.
- */
-@Composable
-fun Modifier.lionAura(color: Color): Modifier {
-    val dark = LionTheme.colors.Background.luminance() < 0.2f
-    val alpha = if (dark) 0.38f else 0.16f
-    return drawBehind {
-        drawRect(
-            Brush.radialGradient(
-                0f to color.copy(alpha = alpha),
-                0.45f to color.copy(alpha = alpha * 0.45f),
-                1f to Color.Transparent,
-                center = Offset(size.width * 0.5f, -size.width * 0.18f),
-                radius = size.width * 1.05f
-            )
-        )
     }
 }
 

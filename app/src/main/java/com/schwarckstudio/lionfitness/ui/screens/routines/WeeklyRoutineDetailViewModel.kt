@@ -2,18 +2,23 @@ package com.schwarckstudio.lionfitness.ui.screens.routines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.dto.export.ExportType
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity
 import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import com.schwarckstudio.lionfitness.util.weekDayIndex
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.util.inLanguage
+import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
+import com.schwarckstudio.lionfitness.util.weekDayName
 
 data class DayWithRoutines(
     val dayName: String,
@@ -37,38 +42,18 @@ data class WeeklyRoutineDetailUiState(
 @HiltViewModel
 class WeeklyRoutineDetailViewModel @Inject constructor(
     private val routinesRepository: RoutinesRepository,
-    private val shareContentUseCase: com.schwarckstudio.lionfitness.domain.usecase.sharing.ShareContentUseCase,
-    private val qrCodeGenerator: com.schwarckstudio.lionfitness.util.QrCodeGenerator
+    private val sharing: PlanSharing
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(WeeklyRoutineDetailUiState())
     val uiState: StateFlow<WeeklyRoutineDetailUiState> = _uiState.asStateFlow()
     
-    // Sharing State
-    private val _shareState = MutableStateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?>(null)
-    val shareState: StateFlow<com.schwarckstudio.lionfitness.data.model.Resource<android.graphics.Bitmap>?> = _shareState.asStateFlow()
+    val shareState: StateFlow<ShareState?> = sharing.state
 
-    fun clearShareState() {
-        _shareState.value = null
-    }
+    fun shareWeeklyRoutine(weeklyRoutineId: String) = sharing.share(viewModelScope, weeklyRoutineId, ExportType.WEEKLY_ROUTINE)
 
-    fun shareWeeklyRoutine(weeklyRoutineId: String) {
-        viewModelScope.launch {
-            _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Loading()
-            
-            val linkResult = shareContentUseCase(weeklyRoutineId, com.schwarckstudio.lionfitness.data.dto.export.ExportType.WEEKLY_ROUTINE)
-            
-            if (linkResult is com.schwarckstudio.lionfitness.data.model.Resource.Success) {
-                // Generate QR from Link
-                val qrResult = qrCodeGenerator.generateQrCode(linkResult.data!!)
-                _shareState.value = qrResult
-            } else {
-                _shareState.value = com.schwarckstudio.lionfitness.data.model.Resource.Error((linkResult as com.schwarckstudio.lionfitness.data.model.Resource.Error).message ?: "Error generando enlace")
-            }
-        }
-    }
+    fun clearShareState() = sharing.dismiss()
     
-    private val dayNames = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
     
     private var loading: Job? = null
 
@@ -94,7 +79,7 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                         // Map routines by ID for easy lookup
                         val routineMap = weeklyWithRoutines.routines.associateBy { it.id }
                         
-                        val daysWithRoutines = dayNames.mapIndexed { index, dayName ->
+                        val daysWithRoutines = WEEK_DAY_CODES.indices.map { index ->
                             val dayRefs = crossRefs.filter { weekDayIndex(it.dayOfWeek) == index }
                                 .sortedBy { it.orderInDay }
                                 
@@ -103,7 +88,7 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                             }
 
                             DayWithRoutines(
-                                dayName = dayName,
+                                dayName = weekDayName(index),
                                 dayIndex = index,
                                 routines = routinesForDay
                             )
@@ -171,16 +156,18 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = "Rutina semanal no encontrada"
+                                error = inLanguage("Quizá lo borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash.")
                             )
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e // Se pasó a ver otro: no es un error
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: "Error desconocido"
+                        error = inLanguage("No se pudo abrir. Vuelve a intentarlo.", "It could not be opened. Try again.")
                     )
                 }
             }

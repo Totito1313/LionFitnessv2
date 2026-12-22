@@ -2,6 +2,10 @@
 
 Fecha: 22 de diciembre de 2026. Basado en la lectura del código de V1 (`LionFitness`) y V2 (`LionFitnessv2`).
 
+> **Actualización del mismo día.** Las secciones 1 a 3 describen el punto de partida. Después se rediseñaron
+> todas las pantallas y se resolvió buena parte de las fases 1 y 2. Lo hecho está marcado en la sección 6 y
+> resumido en la 9. **Lo siguiente es la Fase 0 y que el entrenamiento en curso sobreviva al cierre de la app.**
+
 ## 1. Decisión: seguimos en V2 y rescatamos piezas de V1
 
 | | V1 (nov 2025) | V2 (feb 2026) |
@@ -152,38 +156,49 @@ Cada fase se cierra solo cuando cumple su criterio. Tamaño relativo: S, M, L.
 
 ### Fase 1. Entrenar sin perder nada (L), la prioridad
 - [x] B2: registrar peso, reps y RPE reales.
-- [ ] B4: entreno libre.
+- [x] B4: entreno libre.
 - [ ] B3: sesión persistida, servicio en primer plano y retomar tras cierre. El servicio de tipo `health`
       exige además un permiso en tiempo de ejecución (p. ej. `ACTIVITY_RECOGNITION`) desde Android 14.
-- [ ] Modo sin cuenta (B1) y catálogo incluido en la app.
+- [x] Modo sin cuenta (B1). Lo que se cuenta de uno mismo pasa a la cuenta si luego se crea.
+- [ ] Catálogo incluido en la app. Sin él, una instalación nueva solo tiene los ejercicios que cree la persona
+      mientras el servidor no responda.
 - [ ] Series por tiempo y distancia, peso corporal y superseries.
-- [ ] Temporizador único con descanso por serie, vibración y notificación.
-- [ ] Guardado de la sesión en una sola transacción, con volumen total.
-- [ ] Píldora de entrenamiento activo conectada.
-- [ ] Rediseño de la pantalla según la sección 5.
+- [x] Temporizador único con descanso por serie y vibración.
+- [ ] Aviso del descanso en la notificación (llega con el servicio en primer plano).
+- [x] Guardar el volumen total de la sesión.
+- [ ] Guardar la sesión en una sola transacción.
+- [x] Píldora de entrenamiento activo conectada.
+- [x] Rediseño de la pantalla según la sección 5.
+- [x] Abrir otra rutina con un entreno en marcha pregunta antes de descartarlo.
 
 **Cierre:** se completa un entreno real en modo avión, se mata la app a mitad y no se pierde ninguna serie.
 
 ### Fase 2. Solo datos reales (M)
-- [ ] Consultas de estadísticas y récords (peso máximo, 1RM estimado, volumen).
-- [ ] Mapa de calor, semana actual y días completados reales en Inicio.
-- [ ] Medidas corporales con registro, historial y gráfica.
-- [ ] Historial y progreso por ejercicio.
-- [ ] Editar, eliminar y favorito en los tres detalles, y navegación por id.
-- [ ] Ocultar las pantallas vacías.
+- [x] Consultas de estadísticas y récords (peso máximo, 1RM estimado, volumen).
+- [x] Semana actual y días completados reales en Inicio; calendario de actividad en Entrenos.
+- [x] Medidas corporales con registro, historial y gráfica.
+- [x] Historial y progreso por ejercicio.
+- [x] Editar, eliminar y favorito en los tres detalles, y navegación por id.
+- [x] Perfil y Composición con datos reales. Comunidad y Noticias dicen que aún no hay nada; falta decidir si se
+      quitan del menú hasta que existan.
+- [ ] Las calorías del detalle de rutina son una estimación por tiempo: decidir si se quedan.
 
 **Cierre:** ninguna pantalla muestra un valor que no venga de la base de datos.
 
 ### Fase 3. Cuenta y sincronización (L)
 - [ ] Migración de modelo de la sección 4.
 - [ ] Sincronización en segundo plano y paso de datos locales a la cuenta nueva.
-- [ ] Recuperar contraseña, perfil, exportar datos (portar de V1) y borrar cuenta.
+- [x] Perfil editable, con y sin cuenta.
+- [ ] Cola para subir los cambios de perfil hechos sin conexión.
+- [ ] Recuperar contraseña (se retiró el enlace, que no hacía nada), exportar datos (portar de V1) y borrar cuenta.
 - [ ] Enlaces de compartir con la app cerrada.
 
 **Cierre:** desinstalar, reinstalar e iniciar sesión devuelve todo el historial.
 
 ### Fase 4. Pulido y beta (M)
-- [ ] Nueva navegación, primer uso, accesibilidad e inglés completo.
+- [x] Primer uso nuevo, barra de navegación pulida e interfaz en inglés.
+- [ ] Repaso de accesibilidad con TalkBack en un teléfono real.
+- [ ] Unidades en libras y pulgadas, y avisos: se quitaron de Ajustes porque no hacían nada.
 - [ ] Resolver licencias (sección 7) y sustituir lo que haga falta.
 - [ ] `targetSdk` 36, firma propia, minificación e informes de fallos.
 - [ ] Política de privacidad y ficha de Play Store. Prueba cerrada.
@@ -219,3 +234,22 @@ Cada fase se cierra solo cuando cumple su criterio. Tamaño relativo: S, M, L.
 - Toda lógica de entrenamiento y toda migración llevan prueba.
 - Terminado significa: funciona sin conexión, tiene estado vacío y de error, está en ES/EN y no usa datos
   simulados.
+
+## 9. Lo hecho en el rediseño
+
+**Pantallas.** Todas comparten ahora las mismas piezas (`ui/components/kit`): tarjetas, filas, botones, campos,
+hojas inferiores, gráficas y estados vacíos. La barra de navegación se conserva y se pulió: vidrio, indicador que
+se desliza, se encoge al bajar y un solo menú de esquina.
+
+**Datos.** Inicio, Progreso, Entrenos, Cuerpo, Perfil y el historial de cada ejercicio salen de lo guardado en el
+teléfono. Las medidas del cuerpo tienen tabla propia (base de datos versión 23, con migración probada).
+
+**Se quitó por no hacer nada o por inventar datos:** calorías, pulsaciones y distancia de Progreso, el radar
+muscular (ahora barras), las tarjetas reordenables, "Crear con IA", el enlace de contraseña olvidada y los ajustes
+de unidades, avisos, sonidos, ayuda y privacidad.
+
+**Pruebas.** 35, sobre registro de series, reglas del entrenamiento, edición de planes, cuentas de progreso,
+modo sin cuenta y migración de la base de datos.
+
+**Sin comprobar todavía:** la app en un teléfono real y todo lo que pasa por Supabase (acceso, catálogo,
+animaciones y compartir), porque el proyecto está en pausa.

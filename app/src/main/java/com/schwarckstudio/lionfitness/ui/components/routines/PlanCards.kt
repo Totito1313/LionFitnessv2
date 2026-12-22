@@ -40,7 +40,7 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.WeeklyItem
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
+import com.schwarckstudio.lionfitness.util.weekDayLetter
 
 /** Una rutina en la lista: tocarla la abre, el botón la empieza. */
 @Composable
@@ -98,7 +98,7 @@ fun PlanDays(days: List<String?>, today: Int, modifier: Modifier = Modifier) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    WEEK_DAY_CODES[index],
+                    weekDayLetter(index),
                     style = LionType.label.copy(fontWeight = if (routine != null) FontWeight.Bold else FontWeight.Medium),
                     color = when {
                         isToday && routine != null -> LionTheme.colors.OnPrimary

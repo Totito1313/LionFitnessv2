@@ -35,12 +35,15 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.inLanguage
 
-enum class DetailTag(val label: String, val icon: ImageVector) {
-    AI_CREATED("IA", UiIcons.Sparkle),
-    IMPORTED("Importada", UiIcons.Share),
-    FAVORITE("Favorita", UiIcons.HeartFilled),
-    IN_USE("En uso", UiIcons.Check)
+enum class DetailTag(private val es: String, private val en: String, val icon: ImageVector) {
+    AI_CREATED("IA", "AI", UiIcons.Sparkle),
+    IMPORTED("Importada", "Imported", UiIcons.Share),
+    FAVORITE("Favorita", "Favorite", UiIcons.HeartFilled),
+    IN_USE("En uso", "In use", UiIcons.Check);
+
+    val label: String get() = inLanguage(es, en)
 }
 
 /** Un color por tipo de plan, siempre con contraste suficiente para el texto blanco. */

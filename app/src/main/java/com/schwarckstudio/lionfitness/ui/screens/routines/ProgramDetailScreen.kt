@@ -133,7 +133,7 @@ fun ProgramDetailScreen(
             }
         }
         DetailStats(
-            DetailStat(stringResource(R.string.program_duration_label), "${state.totalWeeks}", "sem", UiIcons.Clock),
+            DetailStat(stringResource(R.string.program_duration_label), "${state.totalWeeks}", stringResource(R.string.profile_streak_unit), UiIcons.Clock),
             DetailStat(stringResource(R.string.program_phases_label), "${state.phases.size}", icon = UiIcons.Layers),
             DetailStat(stringResource(R.string.detail_times_done), "${state.executions.count { it.status == ExecutionStatus.COMPLETED }}", icon = UiIcons.Check)
         )

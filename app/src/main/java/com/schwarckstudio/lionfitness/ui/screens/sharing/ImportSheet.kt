@@ -39,8 +39,9 @@ fun ImportSheet(sharedIds: Flow<String>, viewModel: ImportViewModel = hiltViewMo
 
     val current = state ?: return
     if (current is Resource.Error) {
+        val message = stringResource(R.string.import_error)
         LaunchedEffect(current) {
-            Toast.makeText(context, current.message, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             viewModel.dismiss()
         }
         return
