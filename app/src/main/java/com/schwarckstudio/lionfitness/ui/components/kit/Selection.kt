@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -48,6 +49,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 
 private val TabHeight = 36.dp
 private val TabSpring = spring<Dp>(dampingRatio = 0.8f, stiffness = 400f)
+private val TabColorSpring = spring<Color>(dampingRatio = 0.8f, stiffness = 400f)
+private const val TabMinSize = 10f
 
 /**
  * Pestañas a todo el ancho: una píldora se desliza bajo la elegida. Todas llevan el mismo tamaño de letra, el
@@ -62,13 +65,13 @@ fun LionTabs(
     gradient: LionGradient? = null
 ) {
     val colors = LionTheme.colors
-    val style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold)
-    BoxWithConstraints(modifier.fillMaxWidth().frostControl(LionShapes.Pill).padding(4.dp).selectableGroup()) {
+    val style = LionType.control.copy(fontWeight = FontWeight.SemiBold)
+    BoxWithConstraints(modifier.fillMaxWidth().frostControl(LionShapes.Button).padding(4.dp).selectableGroup()) {
         val width = maxWidth / options.size.coerceAtLeast(1)
-        val shared = rememberSharedTextSize(options, style, width - 12.dp)
+        val shared = rememberSharedTextSize(options, style, width - 8.dp)
         val x by animateDpAsState(width * selectedIndex.coerceIn(0, options.lastIndex.coerceAtLeast(0)), TabSpring, label = "tab")
-        val start by animateColorAsState(gradient?.start ?: colors.Segment, tween(200), label = "tabStart")
-        val end by animateColorAsState(gradient?.end ?: colors.Segment, tween(200), label = "tabEnd")
+        val start by animateColorAsState(gradient?.start ?: colors.Segment, TabColorSpring, label = "tabStart")
+        val end by animateColorAsState(gradient?.end ?: colors.Segment, TabColorSpring, label = "tabEnd")
         Box(
             Modifier.offset(x = x).width(width).height(TabHeight).shadow(2.dp, LionShapes.Pill)
                 .background(Brush.horizontalGradient(listOf(start, end)), LionShapes.Pill)
@@ -77,31 +80,34 @@ fun LionTabs(
             options.forEachIndexed { index, option ->
                 val selected = index == selectedIndex
                 val color by animateColorAsState(
-                    if (selected) gradient?.onTop ?: colors.TextPrimary else colors.TextSecondary, tween(200), label = "tabText"
+                    if (selected) gradient?.onTop ?: colors.TextPrimary else colors.TextSecondary, tween(150), label = "tabText"
                 )
                 Box(
-                    Modifier.weight(1f).height(TabHeight)
-                        .pressable({ if (!selected) onSelect(index) }, role = Role.Tab, haptic = { if (!selected) tick() })
+                    Modifier.weight(1f).height(TabHeight).clip(LionShapes.Pill)
+                        .pressable({ if (!selected) onSelect(index) }, scaleDown = 1f, role = Role.Tab, indication = ripple(), haptic = { if (!selected) tick() })
                         .semantics { this.selected = selected },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(option, style = style.copy(fontSize = shared), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        option, style = style.copy(fontSize = shared, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+                        color = color, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
     }
 }
 
-/** El mayor tamaño, de medio en medio punto y hasta un 70 % del normal, con el que [texts] caben en [width]. */
+/** El mayor tamaño, de medio en medio punto, con el que [texts] caben en [width]. */
 @Composable
 private fun rememberSharedTextSize(texts: List<String>, style: TextStyle, width: Dp): TextUnit {
     val measurer = rememberTextMeasurer()
     val available = with(LocalDensity.current) { width.roundToPx() }
     return remember(texts, style, available) {
         val largest = style.fontSize.value
-        generateSequence(largest) { it - 0.5f }.takeWhile { it > largest * 0.7f }
+        generateSequence(largest) { it - 0.5f }.takeWhile { it > TabMinSize }
             .firstOrNull { size -> texts.all { measurer.measure(it, style.copy(fontSize = size.sp), maxLines = 1).size.width <= available } }
-            .let { (it ?: (largest * 0.7f)).sp }
+            .let { (it ?: TabMinSize).sp }
     }
 }
 
