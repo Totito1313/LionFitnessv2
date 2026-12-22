@@ -16,25 +16,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
 import com.schwarckstudio.lionfitness.ui.screens.training.components.estimatedOneRepMax
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.dayText
 import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.domain.model.Mark
-import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.util.text
-import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.toLocalText
 
 /** Lo mejor que se ha hecho de un ejercicio, en lo que se mida, y cuántas veces. */
@@ -65,7 +65,7 @@ fun ExerciseHistoryStats(sessions: List<ExerciseSession>, measure: Measure, colo
                 ?.let { Triple(R.string.history_best_pace, clockText(it.toLong()), "/km") }
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         stats.forEach { (label, value, unit) -> StatCell(stringResource(label), value, Modifier.weight(1f), unit, color = color) }
         StatCell(stringResource(R.string.history_sessions), sessions.size.toString(), Modifier.weight(1f), color = color)
     }
@@ -96,11 +96,11 @@ fun ExerciseSessionCard(session: ExerciseSession, modifier: Modifier = Modifier,
             )
             Text(
                 session.name, style = LionType.secondary, color = LionTheme.colors.TextSecondary,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp)
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = LionSpace.x8)
             )
         }
-        Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Spacer(Modifier.height(LionSpace.x8))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             session.sets.forEach { set ->
                 LionTag(
                     text = set.mark.text(),

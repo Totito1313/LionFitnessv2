@@ -13,7 +13,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -27,6 +26,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 @Composable
@@ -74,7 +74,7 @@ fun CreateProgramScreen(
         onSave = { viewModel.save(onBack) },
         onClose = onBack
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             item(key = "identity") {
                 PlanIdentity(
                     name = state.name,

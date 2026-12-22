@@ -67,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.blurBehind
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -144,7 +145,7 @@ fun TopBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val inset by animateDpAsState(if (hasBack) (bar.buttonSize + 10f).dp else 0.dp, spring(stiffness = Spring.StiffnessMediumLow), label = "inset")
-                BarTitle(shown.title, shown.subtitle.takeIf { bar.subtitle }, { header?.state?.offset ?: 0f }, Modifier.weight(1f).padding(start = inset + 8.dp))
+                BarTitle(shown.title, shown.subtitle.takeIf { bar.subtitle }, { header?.state?.offset ?: 0f }, Modifier.weight(1f).padding(start = inset + LionSpace.x8))
                 BarActions(hazeState, shown.actions, shown.menuItems, menuKey = currentScreen)
             }
             BackButton(
@@ -222,17 +223,18 @@ private fun BarTitle(title: String, subtitle: String?, moved: () -> Float, modif
 private fun BackButton(hazeState: HazeState?, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val side = LionTheme.tokens.topBar.side.dp
-    val slide = with(density) { 20.dp.roundToPx() }
+    val motion = LionTheme.tokens.motion
+    val slide = LionSpace.x20.let { with(density) { it.roundToPx() } }
     AnimatedContent(
         targetState = icon,
         transitionSpec = {
-            fadeIn(tween(200)) + slideInHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { -slide } togetherWith
-                fadeOut(tween(200)) + slideOutHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) { -slide } using null
+            fadeIn(tween(motion.short)) + slideInHorizontally(spring(motion.slideDamping, motion.slideStiffness)) { -slide } togetherWith
+                fadeOut(tween(motion.short)) + slideOutHorizontally(spring(motion.slideDamping, motion.slideStiffness)) { -slide } using null
         },
         label = "back"
     ) { shown ->
         if (shown != null) {
-            Box(modifier.padding(start = side - 2.dp, end = 30.dp, bottom = 30.dp).barGlass(hazeState)) {
+            Box(modifier.padding(start = side - LionSpace.x2, end = LionSpace.x28, bottom = LionSpace.x28).barGlass(hazeState)) {
                 BarIcon(shown, stringResource(if (shown == UiIcons.Close) R.string.content_desc_close else R.string.content_desc_back), onClick)
             }
         }
@@ -246,7 +248,7 @@ private fun BarActions(hazeState: HazeState?, actions: List<TopBarAction>, menuI
     val size = LionTheme.tokens.topBar.buttonSize.dp
     val width by animateDpAsState(size * count, spring(stiffness = Spring.StiffnessMediumLow), label = "actions")
     if (width < 1.dp) return
-    Box(Modifier.padding(start = 12.dp).size(width, size).barGlass(hazeState)) {
+    Box(Modifier.padding(start = LionSpace.x12).size(width, size).barGlass(hazeState)) {
         Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true)) {
             actions.forEach { BarIcon(it.icon, it.label, it.onClick) }
             if (menuItems.isNotEmpty()) key(menuKey) { MoreMenu(menuItems) }
@@ -267,7 +269,7 @@ private fun MoreMenu(items: List<TopBarMenuItem>) {
 private fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
     val bar = LionTheme.tokens.topBar
     Box(
-        Modifier.size(bar.buttonSize.dp).padding(4.dp).clip(CircleShape).pressable(onClick, indication = ripple()).semantics { contentDescription = label },
+        Modifier.size(bar.buttonSize.dp).padding(LionSpace.x4).clip(CircleShape).pressable(onClick, indication = ripple()).semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) { Icon(icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(bar.buttonIcon.dp)) }
 }

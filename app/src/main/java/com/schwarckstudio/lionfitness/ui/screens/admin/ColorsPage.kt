@@ -48,6 +48,8 @@ import com.schwarckstudio.lionfitness.ui.theme.ColorToken
 import com.schwarckstudio.lionfitness.ui.theme.DarkLionColors
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LightLionColors
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
@@ -69,7 +71,7 @@ internal fun ColorsPage(tokens: DesignTokens, onColor: (ColorToken, Boolean, Str
     editing?.let { token ->
         ColorSheet(token, token.read(palette), token.name in tokens.colors.of(dark), { onColor(token, dark, it) }, { editing = null })
     }
-    Text(AdminTexts.colorsHint, Modifier.padding(horizontal = 4.dp), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+    Text(AdminTexts.colorsHint, Modifier.padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
     LionTabs(listOf(AdminTexts.light, AdminTexts.dark), if (dark) 1 else 0, { dark = it == 1 })
     ColorGroup.entries.forEach { group ->
         LionRowGroup(group.label) {
@@ -84,13 +86,13 @@ internal fun ColorsPage(tokens: DesignTokens, onColor: (ColorToken, Boolean, Str
 @Composable
 private fun ColorRow(token: ColorToken, color: Color, changed: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.pressable(onClick, scaleDown = 0.98f).fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
         Swatch(color, Modifier.size(32.dp))
         Text(token.label, Modifier.weight(1f), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextPrimary)
         Text(color.toHex(), style = LionType.number, color = if (changed) LionTheme.colors.AccentText else LionTheme.colors.TextSecondary)
-        Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(16.dp))
+        Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Small))
     }
 }
 
@@ -119,7 +121,7 @@ private fun ColorSheet(token: ColorToken, color: Color, own: Boolean, onChange: 
         onChange(text)
     }
     LionSheet(onDismiss, title = token.label, subtitle = token.group.label) {
-        Column(Modifier.fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             Swatch(hsv.toColor(), Modifier.fillMaxWidth().height(56.dp))
             LionTextField(
                 text,

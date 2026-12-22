@@ -72,6 +72,8 @@ import com.schwarckstudio.lionfitness.ui.screens.body.label
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
@@ -83,7 +85,7 @@ import kotlinx.coroutines.delay
 /** Una muestra que cambia con los mandos de abajo. */
 @Composable
 internal fun Preview(content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         SectionTitle(AdminTexts.preview)
         Column(verticalArrangement = Arrangement.spacedBy(LionTheme.tokens.card.gap.dp), content = content)
     }
@@ -94,14 +96,14 @@ internal fun CardSample() {
     LionCard(Modifier.fillMaxWidth()) {
         Text(AdminTexts.sample, style = LionType.title, color = LionTheme.colors.TextPrimary)
         Text(AdminTexts.sampleText, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(LionSpace.x12))
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             StatCell(AdminTexts.option + " 1", "12", Modifier.weight(1f))
             StatCell(AdminTexts.option + " 2", "3.450", Modifier.weight(1f), unit = "kg")
         }
     }
     LionCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             Box(Modifier.size(56.dp).clip(LionShapes.Tile).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
                 Icon(UiIcons.Barbell, null, tint = LionTheme.colors.TextPrimary)
             }
@@ -112,11 +114,11 @@ internal fun CardSample() {
 
 @Composable
 internal fun ControlSample() {
-    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         var tab by remember { mutableIntStateOf(0) }
         var text by remember { mutableStateOf("") }
         LionButton(AdminTexts.option, {}, Modifier.fillMaxWidth(), icon = UiIcons.Play)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             LionButton(AdminTexts.option, {}, style = LionButtonStyle.Secondary, size = LionButtonSize.Medium)
             LionButton(AdminTexts.option, {}, style = LionButtonStyle.Secondary, size = LionButtonSize.Small)
             LionChip(AdminTexts.option, true, {})
@@ -137,7 +139,7 @@ internal fun SheetSample() {
         }
     }
     if (confirm) LionConfirmSheet(AdminTexts.sample, AdminTexts.sampleText, AdminTexts.option, { confirm = false }, { confirm = false })
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         LionButton(AdminTexts.openSheet, { sheet = true }, Modifier.fillMaxWidth())
         LionButton(AdminTexts.openConfirm, { confirm = true }, Modifier.fillMaxWidth(), LionButtonStyle.Secondary)
         Box {
@@ -151,7 +153,7 @@ internal fun SheetSample() {
 
 @Composable
 internal fun TypePreview(look: Appearance, onTitle: (TitleFont) -> Unit, onBody: (BodyFont) -> Unit) {
-    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         Text(AdminTexts.sample, style = LionType.figure, color = LionTheme.colors.TextPrimary)
         Text(AdminTexts.sample, style = LionType.section, color = LionTheme.colors.TextPrimary)
         Text(AdminTexts.sample, style = LionType.title, color = LionTheme.colors.TextPrimary)
@@ -176,11 +178,11 @@ internal fun TypePreview(look: Appearance, onTitle: (TitleFont) -> Unit, onBody:
 @Composable
 private fun FontRow(name: String, style: TextStyle, selected: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.pressable(onClick, scaleDown = 0.98f, role = Role.RadioButton).semantics { this.selected = selected }.fillMaxWidth().heightIn(min = 56.dp),
+        Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, role = Role.RadioButton).semantics { this.selected = selected }.fillMaxWidth().heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(name, Modifier.weight(1f), style = style, color = LionTheme.colors.TextPrimary)
-        if (selected) Icon(UiIcons.Check, null, tint = LionTheme.colors.AccentText, modifier = Modifier.size(20.dp))
+        if (selected) Icon(UiIcons.Check, null, tint = LionTheme.colors.AccentText, modifier = Modifier.size(LionIcon.Row))
     }
 }
 
@@ -188,12 +190,12 @@ private fun FontRow(name: String, style: TextStyle, selected: Boolean, onClick: 
 internal fun MotionSample() {
     var round by remember { mutableIntStateOf(0) }
     var on by remember { mutableStateOf(true) }
-    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         RollingFigure(if (round % 2 == 0) "12.480" else "9.735", LionType.hero, unit = "kg")
         LionProgressBar(if (round % 2 == 0) 0.8f else 0.35f)
         key(round) {
             val stagger = rememberStagger()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 repeat(4) { IconCircle(UiIcons.all[it + 15], Modifier.staggerIn(stagger)) }
             }
         }
@@ -216,7 +218,7 @@ internal fun SlideSample() {
 /** Los tres bordes, cada uno con una fila que se puede arrastrar. */
 @Composable
 internal fun EdgeOptions(selected: EdgeStyle, onSelect: (EdgeStyle) -> Unit) {
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         EdgeStyle.entries.forEach { style ->
             val chosen = style == selected
             LionCell(
@@ -226,14 +228,14 @@ internal fun EdgeOptions(selected: EdgeStyle, onSelect: (EdgeStyle) -> Unit) {
             ) {
                 Text(style.label, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
                 Text(style.note, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(LionSpace.x10))
                 CompositionLocalProvider(
                     LocalAppearance provides LocalAppearance.current.copy(edges = style), LocalEdgeColor provides LionTheme.colors.Sheet
                 ) {
                     val scroll = rememberScrollState(initial = 60)
                     Row(
-                        Modifier.background(LionTheme.colors.Sheet, LionShapes.Pill).clip(LionShapes.Pill).fadingHorizontalScroll(scroll).padding(6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Modifier.background(LionTheme.colors.Sheet, LionShapes.Pill).clip(LionShapes.Pill).fadingHorizontalScroll(scroll).padding(LionSpace.x6),
+                        horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
                     ) { MuscleGroup.entries.forEach { LionTag(it.label) } }
                 }
             }

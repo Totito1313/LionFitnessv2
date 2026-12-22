@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
@@ -78,7 +80,7 @@ fun LionDropDownMenu(
                         scaleY = scaleX
                         transformOrigin = TransformOrigin(0.5f, 0f)
                     }
-                    .widthIn(min = minWidth).heightIn(max = tokens.maxHeight.dp).fadingVerticalScroll().padding(vertical = 4.dp),
+                    .widthIn(min = minWidth).heightIn(max = tokens.maxHeight.dp).fadingVerticalScroll().padding(vertical = LionSpace.x4),
                 content = content
             )
         }
@@ -99,16 +101,16 @@ fun LionDropdownMenuItem(
 ) {
     val source = remember { MutableInteractionSource() }
     Row(
-        modifier.pressable(onClick, scaleDown = 0.97f, source = source).fillMaxWidth().heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp).semantics { if (selected) this.selected = true },
+        modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, source = source).fillMaxWidth().heightIn(min = LionSpace.touch)
+            .padding(horizontal = LionSpace.x16, vertical = LionSpace.x8).semantics { if (selected) this.selected = true },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
-        if (icon != null) Icon(icon, null, tint = iconColor, modifier = Modifier.size(20.dp).iconGesture(source, icon))
+        if (icon != null) Icon(icon, null, tint = iconColor, modifier = Modifier.size(LionIcon.Row).iconGesture(source, icon))
         Column(Modifier.weight(1f)) {
             Text(text, style = LionType.body.copy(fontWeight = FontWeight.Medium), color = textColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) Text(subtitle, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 2)
         }
-        if (selected) Icon(UiIcons.Check, null, tint = LionTheme.colors.PositiveText, modifier = Modifier.size(16.dp))
+        if (selected) Icon(UiIcons.Check, null, tint = LionTheme.colors.PositiveText, modifier = Modifier.size(LionIcon.Small))
     }
 }

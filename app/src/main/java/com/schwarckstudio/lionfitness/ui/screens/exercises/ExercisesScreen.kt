@@ -65,6 +65,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHea
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -114,7 +116,7 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
         when {
             state.isLoading -> Unit
             state.exercises.isEmpty() -> NoExercises(state, filter, Modifier.padding(bars), viewModel::sync) { navigator.navigate(Screen.CreateCustomExercise) }
-            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bars, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
                 items(state.exercises, key = { it.id }) { item ->
                     ExerciseRow(item, isSelected = (item.id in selected).takeIf { isSelectionMode && replacing == null }, Modifier.staggerIn(cascade)) {
                         if (replacing != null) {
@@ -145,11 +147,11 @@ private fun SearchHeader(
 ) {
     val focus = LocalFocusManager.current
     Column(
-        Modifier.fillMaxWidth().padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxWidth().padding(top = LionSpace.x4),
+        verticalArrangement = Arrangement.spacedBy(LionSpace.x10)
     ) {
         LionTextField(
-            value = query, onValueChange = onQuery, modifier = Modifier.padding(horizontal = 16.dp),
+            value = query, onValueChange = onQuery, modifier = Modifier.padding(horizontal = LionSpace.x16),
             placeholder = stringResource(R.string.exercises_search_hint), icon = UiIcons.Search, shape = LionShapes.Pill,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions { focus.clearFocus() },
@@ -161,7 +163,7 @@ private fun SearchHeader(
         val peek = with(LocalDensity.current) { 72.dp.roundToPx() }
         // El filtro elegido se ve entero, con el anterior asomando
         LaunchedEffect(selected, filters) { filters.indexOf(selected).takeIf { it >= 0 }?.let { row.animateScrollToItem(it, -peek) } }
-        LazyRow(state = row, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(state = row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             items(filters) { LionChip(it.label(), it == selected, { onFilter(it) }) }
         }
     }
@@ -182,11 +184,11 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
         modifier.fillMaxWidth().then(
             if (isSelected == null) Modifier else Modifier.semantics { toggleableState = if (isSelected) ToggleableState.On else ToggleableState.Off }
         ),
-        contentPadding = PaddingValues(12.dp), onClick = onClick
+        contentPadding = PaddingValues(LionSpace.x12), onClick = onClick
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = 56.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 Text(
                     item.exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.title, color = LionTheme.colors.TextPrimary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis
@@ -196,7 +198,7 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
                     style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-            if (isSelected == null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+            if (isSelected == null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(end = LionSpace.x6).size(LionIcon.Medium))
             else CheckMark(isSelected)
         }
     }
@@ -205,12 +207,12 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
 @Composable
 private fun CheckMark(isChecked: Boolean) {
     Box(
-        Modifier.padding(end = 4.dp).size(28.dp).background(
+        Modifier.padding(end = LionSpace.x4).size(28.dp).background(
             if (isChecked) LionTheme.colors.Primary else LionTheme.colors.Neutral, androidx.compose.foundation.shape.CircleShape
         ),
         contentAlignment = Alignment.Center
     ) {
-        Icon(if (isChecked) UiIcons.Check else UiIcons.Plus, null, tint = if (isChecked) LionTheme.colors.OnPrimary else LionTheme.colors.TextSecondary, modifier = Modifier.size(15.dp))
+        Icon(if (isChecked) UiIcons.Check else UiIcons.Plus, null, tint = if (isChecked) LionTheme.colors.OnPrimary else LionTheme.colors.TextSecondary, modifier = Modifier.size(LionIcon.Small))
     }
 }
 

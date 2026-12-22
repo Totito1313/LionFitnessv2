@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
@@ -137,12 +138,12 @@ fun LionSheetCard(
         LocalEdgeColor provides frostPanelColor(colors.Sheet)
     ) {
         Column(modifier.then(if (source != null) Modifier.hazeSource(source, zIndex = 2f + depth) else Modifier).frostPanel(LionShapes.Sheet)) {
-            Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(vertical = LionSpace.x12), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(tokens.sheet.handleWidth.dp, tokens.sheet.handleHeight.dp).clip(CircleShape).background(LionTheme.colors.Separator))
             }
             if (title != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = tokens.sheet.padding.dp).padding(bottom = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = tokens.sheet.padding.dp).padding(bottom = LionSpace.x12),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -199,18 +200,18 @@ fun LionConfirmContent(
 ) {
     val accent = if (destructive) LionTheme.colors.NegativeText else LionTheme.colors.TextPrimary
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 4.dp, bottom = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = LionSpace.x8).padding(top = LionSpace.x4, bottom = LionSpace.x8),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         IconCircle(icon, color = accent, size = 56.dp, background = accent.copy(alpha = 0.15f))
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(LionSpace.x16))
         Text(
             title, style = LionType.question, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() }
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(LionSpace.x8))
         Text(message, style = LionType.secondary, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(LionSpace.x24))
         ButtonPair {
             LionButton(dismissText, onDismiss, style = LionButtonStyle.Secondary)
             LionButton(confirmText, onConfirm, style = if (destructive) LionButtonStyle.DangerSolid else LionButtonStyle.Primary)

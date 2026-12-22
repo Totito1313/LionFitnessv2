@@ -213,10 +213,11 @@ internal fun navColor(selected: Boolean): Color {
 @Composable
 internal fun Modifier.popWhen(selected: Boolean): Modifier {
     val pop = remember { Animatable(1f) }
+    val motion = LionTheme.tokens.motion
     LaunchedEffect(selected) {
         if (selected) {
             pop.snapTo(0.72f)
-            pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 420f))
+            pop.animateTo(1f, spring(motion.popDamping, motion.popStiffness))
         }
     }
     return graphicsLayer {

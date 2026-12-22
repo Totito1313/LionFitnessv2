@@ -41,6 +41,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import kotlin.math.abs
@@ -61,7 +62,8 @@ fun LionBarChart(
     height: Dp = 150.dp
 ) {
     val grow = remember { Animatable(0f) }
-    LaunchedEffect(values) { grow.snapTo(0f); grow.animateTo(1f, tween(500, easing = LionEasing)) }
+    val motion = LionTheme.tokens.motion
+    LaunchedEffect(values) { grow.snapTo(0f); grow.animateTo(1f, tween(motion.long, easing = LionEasing)) }
     val hairline = LionTheme.colors.Hairline
     val empty = LionTheme.colors.Track
     val measurer = rememberTextMeasurer()
@@ -150,7 +152,7 @@ fun LionLineChart(
             drawCircle(surface, 7.dp.toPx(), marked)
             drawCircle(color, 5.dp.toPx(), marked)
         }
-        Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().padding(top = LionSpace.x2), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(startLabel, style = LionType.label, color = LionTheme.colors.TextTertiary)
             Text(endLabel, style = LionType.label, color = LionTheme.colors.TextTertiary)
         }

@@ -47,6 +47,7 @@ import com.schwarckstudio.lionfitness.domain.logic.SwipeTwice
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.Face
 import com.schwarckstudio.lionfitness.ui.components.navigation.islandShadow
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import kotlinx.coroutines.delay
@@ -113,10 +114,10 @@ private fun LeaveHint(previous: Face, warned: Boolean, modifier: Modifier) {
     val name = stringResource(previous.label)
     val text = stringResource(R.string.swipe_again, name)
     Row(
-        modifier.padding(start = 12.dp).islandShadow().clip(CircleShape).background(LionTheme.colors.Cta)
+        modifier.padding(start = LionSpace.x12).islandShadow().clip(CircleShape).background(LionTheme.colors.Cta)
             .semantics { liveRegion = LiveRegionMode.Polite; if (warned) contentDescription = text }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = LionSpace.x16, vertical = LionSpace.x12),
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x10), verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(20.dp)) { previous.icon(LionTheme.colors.OnCta) }
         Text(text, Modifier.clearAndSetSemantics {}, style = LionType.body, color = LionTheme.colors.OnCta, maxLines = 1)

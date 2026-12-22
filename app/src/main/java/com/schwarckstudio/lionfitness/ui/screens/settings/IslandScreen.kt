@@ -48,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.screens.admin.AdminViewModel
 import com.schwarckstudio.lionfitness.ui.screens.admin.IslandKinds
 import com.schwarckstudio.lionfitness.ui.screens.admin.KnobCard
 import com.schwarckstudio.lionfitness.ui.screens.admin.KnobGroups
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -62,7 +63,7 @@ fun IslandScreen(viewModel: AdminViewModel = hiltViewModel()) {
     var menuShown by rememberSaveable { mutableStateOf(false) }
     val preview = rememberPinnedHeader(estimate = (LionTheme.tokens.island.height + 24f).dp) {
         val island = LionTheme.tokens.island
-        Box(Modifier.fillMaxWidth().padding(horizontal = island.side.dp).padding(top = 8.dp, bottom = 16.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = island.side.dp).padding(top = LionSpace.x8, bottom = LionSpace.x16), contentAlignment = Alignment.Center) {
             FloatingNavBar(
                 items = state.island, current = shown, isMenuOpen = menuShown,
                 onNavigate = { shown = it; face = 0; menuShown = false }, onMenuClick = { menuShown = !menuShown }, hazeState = null,
@@ -75,9 +76,9 @@ fun IslandScreen(viewModel: AdminViewModel = hiltViewModel()) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(pinned = preview)),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
+        verticalArrangement = Arrangement.spacedBy(LionSpace.x22)
     ) {
-        Text(stringResource(R.string.island_hint), Modifier.padding(horizontal = 4.dp), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        Text(stringResource(R.string.island_hint), Modifier.padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         LionRowGroup(stringResource(R.string.island_inside)) {
             LionOrderRows(state.island, { from, to -> viewModel.setIsland(state.island.moved(from, to)) }) { destination, handle ->
                 DestinationRow(destination, stringResource(R.string.island_home_note).takeIf { IslandLayout.isFixed(destination) }) {
@@ -108,7 +109,7 @@ fun IslandScreen(viewModel: AdminViewModel = hiltViewModel()) {
             if (!canAdd) {
                 Hairline()
                 Text(
-                    stringResource(R.string.island_full), Modifier.padding(vertical = 14.dp), style = LionType.secondary, color = LionTheme.colors.TextSecondary
+                    stringResource(R.string.island_full), Modifier.padding(vertical = LionSpace.x14), style = LionType.secondary, color = LionTheme.colors.TextSecondary
                 )
             }
         }
@@ -134,6 +135,6 @@ private fun DestinationRow(destination: Destination, note: String? = null, trail
     LionRow(
         destination.label(), subtitle = note,
         leading = { IconCircle(38.dp) { color: Color -> DestinationIcon(destination, color) } },
-        trailing = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { trailing() } }
+        trailing = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) { trailing() } }
     )
 }

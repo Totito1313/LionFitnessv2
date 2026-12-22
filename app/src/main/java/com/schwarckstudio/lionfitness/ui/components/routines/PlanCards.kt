@@ -36,6 +36,8 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.PlanItem
 import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramItem
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
 import com.schwarckstudio.lionfitness.ui.screens.routines.WeeklyItem
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -44,7 +46,7 @@ import com.schwarckstudio.lionfitness.util.weekDayLetter
 /** Una rutina en la lista: tocarla la abre, el botón la empieza. */
 @Composable
 fun RoutineCard(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit, modifier: Modifier = Modifier) {
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         PlanHeader(
             item = routine,
             fallbackIcon = UiIcons.Barbell,
@@ -68,14 +70,14 @@ fun RoutineCard(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit, 
 @Composable
 fun WeeklyCard(weekly: WeeklyItem, today: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val days = weekly.days.count { it != null }
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         PlanHeader(
             item = weekly,
             fallbackIcon = UiIcons.Calendar,
             subtitle = "${pluralStringResource(R.plurals.plans_days, days, days)}  ·  ${weekly.difficulty.label}",
             detail = if (weekly.isActive) weekly.days[today]?.let { stringResource(R.string.plans_today, it) } ?: stringResource(R.string.detail_rest_today) else ""
         ) { if (weekly.isActive) InUseTag() }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(LionSpace.x12))
         PlanDays(weekly.days, if (weekly.isActive) today else -1)
     }
 }
@@ -83,7 +85,7 @@ fun WeeklyCard(weekly: WeeklyItem, today: Int, onClick: () -> Unit, modifier: Mo
 /** Los siete días del plan; llenos los de entrenamiento. El subtítulo ya dice cuántos son. */
 @Composable
 fun PlanDays(days: List<String?>, today: Int, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         days.forEachIndexed { index, routine ->
             val isToday = index == today
             Box(
@@ -113,7 +115,7 @@ fun PlanDays(days: List<String?>, today: Int, modifier: Modifier = Modifier) {
 /** Un programa: cuánto dura, en qué semana va y cómo se reparten sus fases. */
 @Composable
 fun ProgramCard(program: ProgramItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         PlanHeader(
             item = program,
             fallbackIcon = UiIcons.Layers,
@@ -122,9 +124,9 @@ fun ProgramCard(program: ProgramItem, onClick: () -> Unit, modifier: Modifier = 
             else program.phases.joinToString(" → ") { it.first }
         ) { if (program.isActive) InUseTag() }
         if (program.phases.isNotEmpty()) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(LionSpace.x14))
             // Cada fase ocupa lo que dura; se llena según las semanas ya hechas
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                 var before = 0
                 program.phases.forEach { (_, weeks) ->
                     LionProgressBar(
@@ -136,7 +138,7 @@ fun ProgramCard(program: ProgramItem, onClick: () -> Unit, modifier: Modifier = 
                     before += weeks
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(LionSpace.x4))
         }
     }
 }
@@ -156,14 +158,14 @@ private fun PlanHeader(
         Box(Modifier.size(56.dp).clip(LionShapes.Tile).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
             PlanIcon(item.iconKey, fallbackIcon)
         }
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
                 Text(
                     item.name, style = LionType.title, color = LionTheme.colors.TextPrimary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
                 )
                 if (item.isFavorite) {
-                    Icon(UiIcons.HeartFilled, stringResource(R.string.plans_favorite), tint = LionTheme.colors.AccentRed, modifier = Modifier.size(14.dp))
+                    Icon(UiIcons.HeartFilled, stringResource(R.string.plans_favorite), tint = LionTheme.colors.AccentRed, modifier = Modifier.size(LionIcon.Tiny))
                 }
             }
             Text(subtitle, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

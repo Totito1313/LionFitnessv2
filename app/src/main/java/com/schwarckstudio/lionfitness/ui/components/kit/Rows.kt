@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -29,9 +31,9 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 /** Un grupo de filas con su título encima. */
 @Composable
 fun LionRowGroup(title: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         if (title != null) SectionTitle(title)
-        LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), content = content)
+        LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6), content = content)
     }
 }
 
@@ -51,20 +53,20 @@ fun LionRow(
     trailing: @Composable (() -> Unit)? = null
 ) {
     Row(
-        modifier.then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick) else Modifier).fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp),
+        modifier.then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick) else Modifier).fillMaxWidth().heightIn(min = 60.dp).padding(vertical = LionSpace.x8),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (leading != null) Box(Modifier.padding(end = 12.dp)) { leading() }
-        else if (icon != null) IconCircle(icon, Modifier.padding(end = 12.dp), color = color, size = 38.dp)
+        if (leading != null) Box(Modifier.padding(end = LionSpace.x12)) { leading() }
+        else if (icon != null) IconCircle(icon, Modifier.padding(end = LionSpace.x12), color = color, size = 38.dp)
         Column(Modifier.weight(1f)) {
             Text(title, style = LionType.body.copy(fontWeight = FontWeight.Medium), color = color)
             if (subtitle != null) Text(subtitle, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         }
         if (value != null) Text(
-            value, Modifier.padding(start = 12.dp), style = LionType.body, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
+            value, Modifier.padding(start = LionSpace.x12), style = LionType.body, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
-        if (trailing != null) Box(Modifier.padding(start = 12.dp)) { trailing() }
-        else if (onClick != null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = 8.dp).size(16.dp))
+        if (trailing != null) Box(Modifier.padding(start = LionSpace.x12)) { trailing() }
+        else if (onClick != null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = LionSpace.x8).size(LionIcon.Small))
     }
 }
 

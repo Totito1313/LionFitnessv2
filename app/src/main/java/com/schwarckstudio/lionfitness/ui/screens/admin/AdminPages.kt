@@ -39,6 +39,11 @@ internal enum class AdminPage(
         "Esquinas, borde, sombra, aire y opacidad", "Corners, border, shadow, spacing and opacity",
         listOf(KnobGroups.card, KnobGroups.cell, KnobGroups.blocks)
     ),
+    Space(
+        AdminSection.Look, { UiIcons.Ruler }, "Espacio e íconos", "Spacing and icons",
+        "Cuánto aire hay en toda la app y cuánto miden los íconos", "How much air the whole app has and how big icons are",
+        listOf(KnobGroups.space, KnobGroups.icons)
+    ),
     Controls(
         AdminSection.Look, { UiIcons.Target }, "Botones y campos", "Buttons and fields",
         "Tamaños y esquinas de lo que se toca", "Sizes and corners of what you touch",

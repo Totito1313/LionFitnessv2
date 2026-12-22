@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.ProgramPhase
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -64,7 +65,7 @@ fun PhaseEditor(
     var pickingFocus by rememberSaveable { mutableStateOf(false) }
     var showExtras by rememberSaveable { mutableStateOf(false) }
 
-    LionCard(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LionCard(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.editor_phase, number),
@@ -84,15 +85,15 @@ fun PhaseEditor(
             placeholder = "",
             onClick = { pickingFocus = true }
         )
-        Eyebrow(stringResource(R.string.create_program_weeks), Modifier.padding(start = 4.dp, top = 6.dp))
+        Eyebrow(stringResource(R.string.create_program_weeks), Modifier.padding(start = LionSpace.x4, top = LionSpace.x6))
         if (phase.weeks.isEmpty()) {
             Text(
                 stringResource(R.string.editor_phase_no_weeks),
-                style = LionType.body, color = LionTheme.colors.TextSecondary, modifier = Modifier.padding(horizontal = 6.dp)
+                style = LionType.body, color = LionTheme.colors.TextSecondary, modifier = Modifier.padding(horizontal = LionSpace.x6)
             )
         }
         phase.weeks.forEachIndexed { index, week ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = LionSpace.touch).padding(start = LionSpace.x6), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         week.name, style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
@@ -118,7 +119,7 @@ fun PhaseEditor(
             style = LionButtonStyle.Secondary, size = LionButtonSize.Medium, icon = UiIcons.Plus, modifier = Modifier.fillMaxWidth()
         )
         Row(
-            Modifier.pressable({ showExtras = !showExtras }, scaleDown = 0.98f).fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 6.dp),
+            Modifier.pressable({ showExtras = !showExtras }, scaleDown = LionTheme.tokens.motion.pressWide).fillMaxWidth().heightIn(min = LionSpace.touch).padding(horizontal = LionSpace.x6),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(stringResource(R.string.editor_phase_extras), style = LionType.body, color = LionTheme.colors.TextSecondary, modifier = Modifier.weight(1f))
@@ -155,7 +156,7 @@ private fun PhaseMenu(onDuplicate: () -> Unit, onDelete: (() -> Unit)?) {
 @Composable
 private fun FocusSheet(current: PhaseFocus, onPick: (PhaseFocus) -> Unit, onDismiss: () -> Unit) {
     LionSheet(onDismissRequest = onDismiss, title = stringResource(R.string.create_program_phase_focus)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             PhaseFocus.entries.forEach { LionChip(it.label, selected = it == current, onClick = { onPick(it) }) }
         }
     }
@@ -164,7 +165,7 @@ private fun FocusSheet(current: PhaseFocus, onPick: (PhaseFocus) -> Unit, onDism
 @Composable
 private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> Unit) {
     var editing by remember { mutableStateOf<Int?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         LionTextField(
             value = phase.description,
             onValueChange = { onChange(phase.copy(description = it)) },
@@ -173,7 +174,7 @@ private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> U
             singleLine = false,
             minLines = 3
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             LionTextField(
                 value = phase.calories?.toString() ?: "",
                 onValueChange = { text -> onChange(phase.copy(calories = text.filter { it.isDigit() }.take(5).toIntOrNull())) },
@@ -190,10 +191,10 @@ private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> U
                 modifier = Modifier.weight(1f)
             )
         }
-        Eyebrow(stringResource(R.string.editor_supplements), Modifier.padding(start = 4.dp, top = 6.dp))
+        Eyebrow(stringResource(R.string.editor_supplements), Modifier.padding(start = LionSpace.x4, top = LionSpace.x6))
         phase.supplements.forEachIndexed { index, supplement ->
             Column(
-                Modifier.pressable({ editing = index }, scaleDown = 0.98f).fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 6.dp),
+                Modifier.pressable({ editing = index }, scaleDown = LionTheme.tokens.motion.pressWide).fillMaxWidth().heightIn(min = LionSpace.touch).padding(horizontal = LionSpace.x6),
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(supplement.name, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
@@ -226,9 +227,9 @@ private fun PhaseExtrasEditor(phase: ProgramPhase, onChange: (ProgramPhase) -> U
 private fun SupplementSheet(initial: PhaseSupplement?, onSave: (PhaseSupplement) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
     var draft by remember { mutableStateOf(initial ?: PhaseSupplement("")) }
     LionSheet(onDismissRequest = onDismiss, title = stringResource(R.string.editor_supplement)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             LionTextField(draft.name, { draft = draft.copy(name = it) }, label = stringResource(R.string.editor_supplement_name), placeholder = "Creatina")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 LionTextField(
                     draft.dose, { draft = draft.copy(dose = it) }, Modifier.weight(1f),
                     label = stringResource(R.string.editor_supplement_dose), placeholder = "5 g"
@@ -240,7 +241,7 @@ private fun SupplementSheet(initial: PhaseSupplement?, onSave: (PhaseSupplement)
             }
             LionButton(
                 stringResource(R.string.common_save), { onSave(draft.copy(name = draft.name.trim())) },
-                enabled = draft.name.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                enabled = draft.name.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = LionSpace.x6)
             )
             if (initial != null) {
                 LionButton(stringResource(R.string.common_delete), onDelete, style = LionButtonStyle.Danger, modifier = Modifier.fillMaxWidth())

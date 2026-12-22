@@ -15,10 +15,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
-import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import dev.chrisbanes.haze.HazeState
@@ -28,10 +29,10 @@ import dev.chrisbanes.haze.HazeState
 fun CornerMenu(items: List<Destination>, hazeState: HazeState?, onOpen: (Destination) -> Unit, modifier: Modifier = Modifier) {
     val (sections, others) = items.partition { it < Destination.News }
     Column(
-        modifier.width(224.dp).glass(hazeState, LionShapes.Menu).padding(8.dp)
+        modifier.width(224.dp).glass(hazeState, LionShapes.Menu).padding(LionSpace.x8)
     ) {
         sections.forEach { MenuRow(it, onOpen) }
-        if (sections.isNotEmpty() && others.isNotEmpty()) Hairline(Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+        if (sections.isNotEmpty() && others.isNotEmpty()) Hairline(Modifier.padding(horizontal = LionSpace.x12, vertical = LionSpace.x6))
         others.forEach { MenuRow(it, onOpen) }
     }
 }
@@ -39,9 +40,9 @@ fun CornerMenu(items: List<Destination>, hazeState: HazeState?, onOpen: (Destina
 @Composable
 private fun MenuRow(destination: Destination, onOpen: (Destination) -> Unit) {
     Row(
-        Modifier.pressable({ onOpen(destination) }, scaleDown = 0.97f).fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp),
+        Modifier.pressable({ onOpen(destination) }, scaleDown = LionTheme.tokens.motion.pressWide).fillMaxWidth().heightIn(min = LionSpace.touch).padding(horizontal = LionSpace.x12),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)
     ) {
         Box(Modifier.size(24.dp)) { DestinationIcon(destination, LionTheme.colors.TextPrimary) }
         Text(destination.label(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)

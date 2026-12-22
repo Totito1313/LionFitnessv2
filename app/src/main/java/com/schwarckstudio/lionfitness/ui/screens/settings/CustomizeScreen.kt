@@ -42,6 +42,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -65,9 +66,9 @@ fun CustomizeScreen(page: BlockPage, viewModel: BlocksViewModel = hiltViewModel(
         { viewModel.set(page, BlockLayout.default(page)); isResetting = false }, { isResetting = false }, icon = UiIcons.Undo, destructive = true
     )
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding()), verticalArrangement = Arrangement.spacedBy(22.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding()), verticalArrangement = Arrangement.spacedBy(LionSpace.x22)
     ) {
-        Text(stringResource(R.string.blocks_hint), Modifier.padding(horizontal = 4.dp), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        Text(stringResource(R.string.blocks_hint), Modifier.padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         if (placed.isNotEmpty()) LionRowGroup(stringResource(R.string.blocks_shown)) {
             LionOrderRows(blocks, { from, to -> viewModel.set(page, placed.moved(from, to)) }) { block, handle ->
                 val half = placed.any { it.block == block && it.half }
@@ -92,7 +93,7 @@ fun CustomizeScreen(page: BlockPage, viewModel: BlocksViewModel = hiltViewModel(
                 }
             }
             if (missing.isEmpty()) Text(
-                stringResource(R.string.blocks_all_shown), Modifier.padding(vertical = 14.dp), style = LionType.secondary, color = LionTheme.colors.TextSecondary
+                stringResource(R.string.blocks_all_shown), Modifier.padding(vertical = LionSpace.x14), style = LionType.secondary, color = LionTheme.colors.TextSecondary
             )
         }
         if (placed != BlockLayout.default(page)) {
@@ -110,6 +111,6 @@ private fun waitingNote(block: Block): String? = if (block.waitsForData) stringR
 private fun BlockRow(block: Block, note: String?, onClick: (() -> Unit)?, trailing: @Composable () -> Unit) {
     LionRow(
         stringResource(block.title), icon = block.icon, subtitle = note, onClick = onClick,
-        trailing = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { trailing() } }
+        trailing = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) { trailing() } }
     )
 }

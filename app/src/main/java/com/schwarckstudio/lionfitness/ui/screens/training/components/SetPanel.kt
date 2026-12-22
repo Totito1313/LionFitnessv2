@@ -68,6 +68,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -123,9 +125,9 @@ fun SetPanel(
 
     LionCell(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(12.dp)
+        contentPadding = PaddingValues(LionSpace.x12)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SetTypePicker(set, canDelete, onTypeChange, onDelete) }
             PanelPill(
                 text = set.rpe?.let { effortText(it) } ?: stringResource(R.string.train_effort),
@@ -134,8 +136,8 @@ fun SetPanel(
                 onClick = onEffortClick
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(LionSpace.x12))
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             val half = Modifier.weight(1f)
             val change = { input: SetInput -> onValuesChange(input) }
             when (measure) {
@@ -161,7 +163,7 @@ fun SetPanel(
         val target = setText(locale, null, set.targetReps.takeIf { measure.hasReps }, set.targetSeconds, set.targetMeters)
         val references = listOf(R.string.train_previous to previous, R.string.train_target to target).filter { it.second.isNotEmpty() }
         if (references.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(LionSpace.x10))
             Text(
                 text = references.map { (label, text) -> stringResource(label) + " " + text }.joinToString("  ·  "),
                 style = LionType.secondary,
@@ -170,7 +172,7 @@ fun SetPanel(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(LionSpace.x12))
         val complete = {
             // Con el cronómetro en marcha, terminar la serie también lo para
             val mark = stopwatch?.seconds?.let { set.copy(seconds = it) }?.toLog(measure) ?: set.toLog(measure)
@@ -185,7 +187,7 @@ fun SetPanel(
             }
         }
         if (measure == Measure.TIME && !set.isCompleted && stopwatch != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
                 StopwatchButton(stopwatch, onStop = { onValuesChange(set.input.copy(seconds = it)) })
                 Box(Modifier.weight(1f)) { CompleteButton(false, complete) }
             }
@@ -351,12 +353,12 @@ private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
             .clip(LionShapes.Pill)
             .background(background)
             .toggleable(value = completed, role = Role.Checkbox, onValueChange = { onToggle() })
-            .padding(horizontal = 20.dp, vertical = 6.dp),
+            .padding(horizontal = LionSpace.x20, vertical = LionSpace.x6),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(UiIcons.Check, null, tint = content, modifier = Modifier.size(20.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            Icon(UiIcons.Check, null, tint = content, modifier = Modifier.size(LionIcon.Row))
             Text(
                 text = stringResource(if (completed) R.string.train_set_completed else R.string.train_complete_set),
                 style = LionType.title,
@@ -416,10 +418,10 @@ internal fun FigureInput(
         modifier = modifier
             .clip(LionShapes.Tile)
             .background(edge)
-            .padding(8.dp),
+            .padding(LionSpace.x8),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(LionSpace.x4))
         Eyebrow(label, color = if (error) colors.NegativeText else colors.TextTertiary)
         BasicTextField(
             value = shown,
@@ -446,8 +448,8 @@ internal fun FigureInput(
                 }
             }
         )
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Spacer(Modifier.height(LionSpace.x6))
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             StepButton(UiIcons.Minus, lessDescription, canGoLower, Modifier.weight(1f)) { step(-1) }
             StepButton(UiIcons.Plus, moreDescription, canGoHigher, Modifier.weight(1f)) { step(1) }
         }
@@ -459,14 +461,14 @@ private fun StepButton(icon: ImageVector, description: String, enabled: Boolean,
     val color = LionTheme.colors.TextPrimary.copy(alpha = if (enabled) 1f else 0.3f)
     Box(
         modifier = modifier
-            .pressable(onClick, enabled = enabled, scaleDown = 0.92f)
+            .pressable(onClick, enabled = enabled)
             .height(44.dp)
             .clip(LionShapes.Pill)
             .background(LionTheme.colors.Cell)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
+        Icon(icon, null, tint = color, modifier = Modifier.size(LionIcon.Row))
     }
 }
 
@@ -483,7 +485,7 @@ private fun SetTypePicker(set: ActiveWorkoutSet, canDelete: Boolean, onTypeChang
             onClick = { open = true }
         )
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x8))
             SetType.entries.forEach { type ->
                 LionDropdownMenuItem(
                     text = type.toDisplayName(),
@@ -515,20 +517,20 @@ private fun PanelPill(
 ) {
     Row(
         modifier = Modifier
-            .pressable(onClick, scaleDown = 0.94f)
+            .pressable(onClick)
             .heightIn(min = 40.dp)
             .clip(LionShapes.Pill)
             .background(LionTheme.colors.CardBackground)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = LionSpace.x14),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)
     ) {
-        if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(14.dp))
+        if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(LionIcon.Tiny))
         Text(
             text, Modifier.weight(1f, fill = false), color, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
-        if (trailingIcon != null) Icon(trailingIcon, null, tint = color, modifier = Modifier.size(12.dp))
+        if (trailingIcon != null) Icon(trailingIcon, null, tint = color, modifier = Modifier.size(LionIcon.Tiny))
     }
 }
 
@@ -549,11 +551,11 @@ fun SetRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .pressable(onClick, scaleDown = 0.98f)
-            .heightIn(min = 48.dp)
+            .pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide)
+            .heightIn(min = LionSpace.touch)
             .clip(LionShapes.Button)
             .background(background)
-            .padding(start = 6.dp, end = 14.dp),
+            .padding(start = LionSpace.x6, end = LionSpace.x14),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (set.isCompleted) {
@@ -566,7 +568,7 @@ fun SetRow(
                 contentAlignment = Alignment.Center
             ) {
                 Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(UiIcons.Check, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(15.dp))
+                    Icon(UiIcons.Check, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Small))
                 }
             }
         } else {
@@ -580,7 +582,7 @@ fun SetRow(
                 }
             }
         }
-        Spacer(Modifier.size(4.dp))
+        Spacer(Modifier.size(LionSpace.x4))
         Text(
             text = if (set.isCompleted) set.toLog(measure).text() else set.planText(measure).ifEmpty { name },
             style = LionType.number,
@@ -589,7 +591,7 @@ fun SetRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalAlignment = Alignment.CenterVertically) {
             if (set.isPersonalRecord) {
                 LionTag(stringResource(R.string.train_record), color = colors.GoldText, icon = UiIcons.Trophy, background = colors.Gold.copy(alpha = 0.18f))
             }

@@ -60,6 +60,7 @@ import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekStripHeight
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutRow
 import com.schwarckstudio.lionfitness.ui.screens.workouts.weekFigure
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -143,7 +144,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
                 WeekCard(it, onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { day -> day != null })
             }
             Block.HomeRoutines -> Titled(block, { SeeAll { navigator.replace(Screen.Routines) } }) {
-                LazyRow(Modifier.bleed(16), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyRow(Modifier.bleed(16), contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                     items(state.routines, key = { it.id }) { routine ->
                         RoutineTile(
                             routine,
@@ -191,7 +192,7 @@ private fun SeeAll(onClick: () -> Unit) =
 /** Una rutina para empezarla sin salir de Inicio. */
 @Composable
 private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit) {
-    LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(16.dp), onClick = onClick) {
+    LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp), contentAlignment = Alignment.CenterStart) { PlanIcon(routine.iconKey, UiIcons.Barbell) }
             Spacer(Modifier.weight(1f))
@@ -202,7 +203,7 @@ private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -
                 )
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(LionSpace.x14))
         Text(
             routine.name, style = LionType.title, color = LionTheme.colors.TextPrimary, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis
         )

@@ -37,6 +37,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -70,7 +71,7 @@ fun TrashBinScreen(viewModel: TrashBinViewModel = hiltViewModel()) {
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         items(items, key = { it.id }) { item ->
             TrashRow(item, Modifier.animateItem(), { viewModel.restore(item) }, { deleting = listOf(item) })
         }
@@ -86,12 +87,12 @@ private fun TrashRow(item: TrashItem, modifier: Modifier, onRestore: () -> Unit,
             TrashKind.PROGRAM -> R.string.trash_program
         }
     )
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconCircle(
                 when (item.kind) { TrashKind.ROUTINE -> UiIcons.Barbell; TrashKind.WEEKLY -> UiIcons.Calendar; TrashKind.PROGRAM -> UiIcons.Layers }, size = 42.dp
             )
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(item.name, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(kind, item.deletedAt?.let { dayText(it, appLocale) }).joinToString("  ·  "),
@@ -100,7 +101,7 @@ private fun TrashRow(item: TrashItem, modifier: Modifier, onRestore: () -> Unit,
             }
             LionButton(stringResource(R.string.trash_restore), onRestore, style = LionButtonStyle.Secondary, size = LionButtonSize.Small)
             LionIconButton(
-                UiIcons.Trash, stringResource(R.string.trash_delete_forever), onDelete, Modifier.padding(start = 6.dp), size = 36.dp,
+                UiIcons.Trash, stringResource(R.string.trash_delete_forever), onDelete, Modifier.padding(start = LionSpace.x6), size = 36.dp,
                 tint = LionTheme.colors.NegativeText
             )
         }

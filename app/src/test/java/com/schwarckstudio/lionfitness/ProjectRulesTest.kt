@@ -36,6 +36,10 @@ class ProjectRulesTest {
     fun `rounded corners come from LionShapes`() = assertNoMatches(ui, Regex("""RoundedCornerShape\(\d{2,}"""))
 
     @Test
+    fun `spacing comes from LionSpace`() =
+        assertNoMatches(ui, Regex("""\b(padding|spacedBy|PaddingValues|Spacer)\([^)]*(?<![\w.])([2-9]|[1-9]\d+)(\.\d+)?\.dp"""))
+
+    @Test
     fun `the database is never wiped and every version can be reached`() {
         assertNoMatches(sources, Regex("""fallbackToDestructiveMigration\(\)"""))
         val steps = DatabaseMigrations.ALL_MIGRATIONS.map { it.startVersion to it.endVersion }

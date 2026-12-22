@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -25,6 +24,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -50,7 +50,7 @@ fun ImportSheet(sharedIds: Flow<String>, viewModel: ImportViewModel = hiltViewMo
     LionSheet(viewModel::dismiss, title = stringResource(R.string.import_title)) {
         if (content != null) SharedSummary(content)
         else Text(stringResource(R.string.import_loading), style = LionType.body, color = LionTheme.colors.TextSecondary)
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(LionSpace.x18))
         LionButton(
             stringResource(R.string.import_save), viewModel::confirmImport, Modifier.fillMaxWidth(),
             loading = content == null, enabled = content != null
@@ -60,12 +60,12 @@ fun ImportSheet(sharedIds: Flow<String>, viewModel: ImportViewModel = hiltViewMo
 
 @Composable
 private fun SharedSummary(content: SharedContentDto) {
-    LionCell(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LionCell(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         Text(content.title.orEmpty(), style = LionType.title, color = LionTheme.colors.TextPrimary)
         content.description?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 4)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             LionTag(
                 stringResource(
                     when (content.type) {

@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -59,8 +60,8 @@ fun LicenseScreen() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AboutHeader(onAdmin = { navigator.navigate(Screen.Admin()) })
-        Spacer(Modifier.height(28.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        Spacer(Modifier.height(LionSpace.x28))
+        Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x22)) {
             LionRowGroup(stringResource(R.string.license_developed_by)) {
                 LionRow("Schwarck Studio", icon = UiIcons.Sparkle, subtitle = "Alan Schwarck")
             }
@@ -75,7 +76,7 @@ fun LicenseScreen() {
                 LionRow(stringResource(R.string.license_telegram), icon = UiIcons.Users, onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM)), noBrowser) })
             }
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(LionSpace.x28))
         Text(
             stringResource(R.string.license_rights, LocalDate.now().year) + "\n" + stringResource(R.string.license_open_source_notice), Modifier.fillMaxWidth(),
             style = LionType.caption, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
@@ -99,8 +100,8 @@ private fun AboutHeader(onAdmin: () -> Unit) {
         ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(painterResource(R.drawable.ic_launcher_logo), null, Modifier.padding(top = 12.dp).size(190.dp), tint = LionTheme.colors.TextPrimary)
-        Spacer(Modifier.height(16.dp))
+        Icon(painterResource(R.drawable.ic_launcher_logo), null, Modifier.padding(top = LionSpace.x12).size(190.dp), tint = LionTheme.colors.TextPrimary)
+        Spacer(Modifier.height(LionSpace.x16))
         Text(stringResource(R.string.app_name), style = LionType.display, color = LionTheme.colors.TextPrimary)
         Text(stringResource(R.string.license_version_format, BuildConfig.VERSION_NAME), style = LionType.body, color = LionTheme.colors.TextSecondary)
     }

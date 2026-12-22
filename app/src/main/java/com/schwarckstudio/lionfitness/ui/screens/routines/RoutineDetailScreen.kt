@@ -15,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
@@ -27,6 +26,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailActions
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailHeroSection
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailScaffold
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailSpacing
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStat
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailTag
@@ -34,11 +34,11 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.HeroKind
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.QuietMessage
-import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailSpacing
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.RoutineDetailExerciseCard
+import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.dayText
@@ -105,7 +105,7 @@ fun RoutineDetailScreen(
         )
         // La descripción automática solo repite los nombres de los ejercicios, que ya están abajo
         if (!routine.description.isNullOrBlank() && state.exercises.none { routine.description.startsWith(it.exercise.name) }) {
-            ExpandableText(routine.description, Modifier.padding(horizontal = 4.dp))
+            ExpandableText(routine.description, Modifier.padding(horizontal = LionSpace.x4))
         }
         LionTabs(
             options = listOf(stringResource(R.string.routine_exercises_tab), stringResource(R.string.routine_history_tab)),
@@ -124,8 +124,8 @@ fun RoutineDetailScreen(
             if (state.exercises.isEmpty()) QuietMessage(stringResource(R.string.routine_no_exercises))
             MuscleFocusCard(state.muscleFocus, work = state.muscleWork)
             if (state.usedIn.isNotEmpty()) {
-                SectionTitle(stringResource(R.string.detail_used_in), Modifier.padding(top = 8.dp))
-                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+                SectionTitle(stringResource(R.string.detail_used_in), Modifier.padding(top = LionSpace.x8))
+                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
                     state.usedIn.forEach { weekly ->
                         IconRow(UiIcons.Calendar, weekly.name, stringResource(R.string.detail_weekly)) {
                             navigator.navigate(Screen.WeeklyRoutineDetail(weekly.id))
@@ -145,7 +145,7 @@ private fun SessionHistory(sessions: List<WorkoutSessionEntity>, onOpen: (id: St
         QuietMessage(stringResource(R.string.detail_no_sessions))
         return
     }
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
         Column(verticalArrangement = Arrangement.Top) {
             sessions.forEach { session ->
                 IconRow(

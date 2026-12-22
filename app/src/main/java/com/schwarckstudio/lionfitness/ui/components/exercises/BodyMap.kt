@@ -16,9 +16,9 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import kotlin.math.pow
 
@@ -43,7 +43,7 @@ fun BodyMap(work: Map<Muscle, Float>, modifier: Modifier = Modifier) {
     val worked = work.entries.filter { it.value > 0f }.sortedByDescending { it.value }.joinToString(", ") { it.key.label }
     val description = stringResource(R.string.body_map_description, worked)
     val colors = bodyColors()
-    Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         listOf(BodyShapes.front, BodyShapes.back).forEach { side ->
             Canvas(Modifier.fillMaxHeight().aspectRatio(WHOLE_BODY.width / WHOLE_BODY.height)) { drawBody(side, work, WHOLE_BODY, colors) }
         }

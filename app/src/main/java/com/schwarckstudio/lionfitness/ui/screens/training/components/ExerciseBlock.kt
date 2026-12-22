@@ -46,6 +46,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -88,7 +90,7 @@ fun ExerciseBlock(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(tween(LionTheme.tokens.motion.medium, easing = LionEasing)),
-        contentPadding = PaddingValues(12.dp),
+        contentPadding = PaddingValues(LionSpace.x12),
         onClick = if (expanded) null else actions.onExpand
     ) {
         if (expanded) ExpandedExercise(exercise, selectedSetId, actions) else CollapsedExercise(exercise)
@@ -100,7 +102,7 @@ private fun CollapsedExercise(exercise: ActiveWorkoutExercise) {
     val colors = LionTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath, exercise.target)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
             Text(
                 text = exercise.exerciseName,
                 style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
@@ -121,16 +123,16 @@ private fun CollapsedExercise(exercise: ActiveWorkoutExercise) {
         }
         when {
             exercise.isCompleted -> Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(UiIcons.Check, stringResource(R.string.train_all_sets_done), tint = LionTheme.colors.OnDark, modifier = Modifier.size(15.dp))
+                Icon(UiIcons.Check, stringResource(R.string.train_all_sets_done), tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Small))
             }
             exercise.completedSets > 0 -> Text(
                 text = "${exercise.completedSets}/${exercise.sets.size}",
                 style = LionType.number,
                 color = colors.PositiveText
             )
-            else -> Icon(UiIcons.ChevronDown, null, tint = colors.TextTertiary, modifier = Modifier.size(18.dp))
+            else -> Icon(UiIcons.ChevronDown, null, tint = colors.TextTertiary, modifier = Modifier.size(LionIcon.Medium))
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(LionSpace.x6))
     }
 }
 
@@ -141,7 +143,7 @@ private fun ExpandedExercise(exercise: ActiveWorkoutExercise, selectedSetId: Str
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         ExerciseThumb(exercise.exerciseImageUrl, exercise.localMediaPath, exercise.target, size = 56.dp)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
             Text(
                 text = exercise.exerciseName,
                 style = LionType.title,
@@ -162,16 +164,16 @@ private fun ExpandedExercise(exercise: ActiveWorkoutExercise, selectedSetId: Str
         ExerciseMenu(exercise, actions)
     }
     if (!exercise.note.isNullOrBlank()) {
-        Spacer(Modifier.height(10.dp))
-        LionCell(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp), onClick = actions.onNote) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(UiIcons.Note, null, tint = colors.TextSecondary, modifier = Modifier.padding(top = 1.dp).size(16.dp))
+        Spacer(Modifier.height(LionSpace.x10))
+        LionCell(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x12, vertical = LionSpace.x10), onClick = actions.onNote) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+                Icon(UiIcons.Note, null, tint = colors.TextSecondary, modifier = Modifier.padding(top = 1.dp).size(LionIcon.Small))
                 Text(exercise.note, style = LionType.secondary, color = colors.TextSecondary)
             }
         }
     }
-    Spacer(Modifier.height(10.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Spacer(Modifier.height(LionSpace.x10))
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         exercise.sets.forEachIndexed { index, set ->
             if (index == current) {
                 SetPanel(
@@ -189,7 +191,7 @@ private fun ExpandedExercise(exercise: ActiveWorkoutExercise, selectedSetId: Str
             }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    Spacer(Modifier.height(LionSpace.x4))
     LionButton(
         text = stringResource(R.string.train_add_set),
         onClick = actions.onAddSet,

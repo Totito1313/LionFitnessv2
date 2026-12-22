@@ -44,9 +44,11 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
 
@@ -84,14 +86,14 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
+        verticalArrangement = Arrangement.spacedBy(LionSpace.x22)
     ) {
         AccountCard(state) { navigator.navigate(Screen.Profile) }
 
         LionRowGroup(stringResource(R.string.settings_appearance)) {
             LionTabs(
                 listOf(R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark).map { stringResource(it) },
-                state.themeMode.ordinal, { viewModel.setTheme(ThemeMode.entries[it]) }, Modifier.padding(vertical = 10.dp)
+                state.themeMode.ordinal, { viewModel.setTheme(ThemeMode.entries[it]) }, Modifier.padding(vertical = LionSpace.x10)
             )
             AccentPicker(state.appearance.accent, viewModel::setAccent)
             Hairline()
@@ -162,10 +164,10 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 @Composable
 private fun AccountCard(state: SettingsUiState, onClick: () -> Unit) {
     val profile = state.profile
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ProfilePhoto(profile?.displayName, profile?.photoUrl, 56.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x14)) {
                 Text(
                     profile?.displayName ?: stringResource(R.string.profile_no_name), style = LionType.section, color = LionTheme.colors.TextPrimary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -175,7 +177,7 @@ private fun AccountCard(state: SettingsUiState, onClick: () -> Unit) {
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(16.dp))
+            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Small))
         }
     }
 }
@@ -188,7 +190,7 @@ private fun RestRow(seconds: Int, onChange: (Int) -> Unit) {
         Text(clockText(seconds.toLong()), style = LionType.number, color = LionTheme.colors.TextPrimary)
     }
     LionSlider(seconds, onChange, REST_SECONDS, label, step = 15, valueText = clockText(seconds.toLong()))
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(LionSpace.x8))
 }
 
 @Composable
@@ -202,7 +204,7 @@ private fun DownloadRow(download: Download?, onStart: () -> Unit) {
         else -> stringResource(R.string.settings_download_progress, download.done, download.total)
     }
     LionRow(stringResource(R.string.settings_download), icon = UiIcons.Camera, subtitle = note, onClick = onStart.takeIf { !running })
-    if (running && download.total > 0) LionProgressBar(download.done / download.total.toFloat(), Modifier.fillMaxWidth().padding(bottom = 12.dp))
+    if (running && download.total > 0) LionProgressBar(download.done / download.total.toFloat(), Modifier.fillMaxWidth().padding(bottom = LionSpace.x12))
 }
 
 @Composable
@@ -211,7 +213,7 @@ private fun <T> ChoiceSheet(title: String, options: List<T>, selected: T, label:
         options.forEachIndexed { index, option ->
             if (index > 0) Hairline()
             LionRow(label(option), onClick = { onSelect(option); onDismiss() }) {
-                if (option == selected) Icon(UiIcons.Check, stringResource(R.string.common_selected), tint = LionTheme.colors.AccentText, modifier = Modifier.size(20.dp))
+                if (option == selected) Icon(UiIcons.Check, stringResource(R.string.common_selected), tint = LionTheme.colors.AccentText, modifier = Modifier.size(LionIcon.Row))
             }
         }
     }

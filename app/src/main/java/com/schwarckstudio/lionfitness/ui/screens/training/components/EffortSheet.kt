@@ -19,13 +19,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
@@ -56,7 +56,7 @@ fun EffortSheet(current: Float?, onSelect: (Float?) -> Unit, onDismiss: () -> Un
     ) {
         EffortGrid(current, onSelect)
         if (current != null) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(LionSpace.x12))
             LionButton(stringResource(R.string.effort_clear), { onSelect(null) }, Modifier.fillMaxWidth(), style = LionButtonStyle.Secondary)
         }
     }
@@ -64,20 +64,20 @@ fun EffortSheet(current: Float?, onSelect: (Float?) -> Unit, onDismiss: () -> Un
 
 @Composable
 private fun EffortGrid(current: Float?, onSelect: (Float) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         (1..10).chunked(5).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 row.forEach { value ->
                     val color = effortColor(value.toFloat())
                     val selected = current?.toInt() == value
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .pressable({ onSelect(value.toFloat()) }, scaleDown = 0.92f, role = Role.RadioButton)
+                            .pressable({ onSelect(value.toFloat()) }, role = Role.RadioButton)
                             .clip(LionShapes.Tile)
                             .background(if (selected) color else color.copy(alpha = 0.10f))
                             .semantics(mergeDescendants = true) { this.selected = selected }
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = LionSpace.x10),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         // En oscuro los colores de texto son claros: encima de ellos va el fondo, no el blanco

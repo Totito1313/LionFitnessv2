@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionGradient
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
@@ -65,7 +67,7 @@ fun LionTabs(
     val height = LionTheme.tokens.button.tab.dp
     val motion = LionTheme.tokens.motion
     val style = LionType.control.copy(fontWeight = FontWeight.SemiBold)
-    BoxWithConstraints(modifier.fillMaxWidth().frostControl(LionShapes.Button).padding(4.dp).selectableGroup()) {
+    BoxWithConstraints(modifier.fillMaxWidth().frostControl(LionShapes.Button).padding(LionSpace.x4).selectableGroup()) {
         val width = maxWidth / options.size.coerceAtLeast(1)
         val shared = rememberSharedTextSize(options, style, width - 8.dp)
         val x by animateDpAsState(width * selectedIndex.coerceIn(0, options.lastIndex.coerceAtLeast(0)), spring(motion.slideDamping, motion.slideStiffness), label = "tab")
@@ -130,12 +132,12 @@ fun LionChip(
             .frostControl(LionShapes.Pill)
             .background(background)
             .focusRing(source, LionShapes.Pill)
-            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .padding(horizontal = LionSpace.x12, vertical = LionSpace.x4)
             .semantics { this.selected = selected },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x4, Alignment.CenterHorizontally)
     ) {
-        if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(18.dp).iconGesture(source, icon))
+        if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(LionIcon.Medium).iconGesture(source, icon))
         Text(text, style = LionType.chip, color = content, maxLines = 1)
     }
 }
@@ -154,11 +156,11 @@ fun LionTag(
             .heightIn(min = 24.dp)
             .clip(LionShapes.Pill)
             .background(background)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+            .padding(horizontal = LionSpace.x8, vertical = LionSpace.x2),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)
     ) {
-        if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(14.dp))
+        if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(LionIcon.Tiny))
         Text(
             text = text,
             style = LionType.tag,

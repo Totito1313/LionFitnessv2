@@ -45,6 +45,8 @@ import com.schwarckstudio.lionfitness.ui.theme.ActionPlace
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.IslandStyle
 import com.schwarckstudio.lionfitness.ui.theme.IslandTokens
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalDesignTokens
@@ -106,12 +108,12 @@ private fun KindCard(kind: IslandKind, chosen: Boolean, tokens: DesignTokens, it
             .then(if (chosen) Modifier else Modifier.pressable(onChoose, role = Role.RadioButton, haptic = { tick() }))
             .semantics { selected = chosen }
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(kind.title), style = LionType.title, color = colors.TextPrimary)
                 Text(stringResource(kind.note), style = LionType.secondary, color = colors.TextSecondary)
             }
-            if (chosen) Icon(UiIcons.Check, null, tint = colors.AccentText, modifier = Modifier.size(22.dp))
+            if (chosen) Icon(UiIcons.Check, null, tint = colors.AccentText, modifier = Modifier.size(LionIcon.Large))
         }
         Demo(chosen, onChoose, tokens.copy(island = if (chosen) tokens.island else kind.apply(tokens.island)), items)
         extra()
@@ -136,7 +138,7 @@ private fun Demo(live: Boolean, onChoose: () -> Unit, tokens: DesignTokens, item
     }
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDesignTokens provides tokens, LocalDensity provides Density(density.density * DemoScale, density.fontScale)) {
-        Box(Modifier.fillMaxWidth().heightIn(min = (tokens.island.height + tokens.island.rowHeight + tokens.island.rowGap).dp).padding(vertical = 12.dp), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxWidth().heightIn(min = (tokens.island.height + tokens.island.rowHeight + tokens.island.rowGap).dp).padding(vertical = LionSpace.x12), contentAlignment = Alignment.BottomCenter) {
             NavigationBars(
                 items, current, isMenuOpen = false, onNavigate = { current = it; face = 0 }, onMenuClick = {}, hazeState = null,
                 modifier = Modifier.clearAndSetSemantics {}, face = face, onFace = { face = it },

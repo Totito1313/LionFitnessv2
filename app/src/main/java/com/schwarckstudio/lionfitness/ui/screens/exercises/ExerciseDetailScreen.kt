@@ -62,6 +62,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -85,11 +86,11 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
     // El ViewModel puede tener aún el ejercicio anterior
     val exercise = state.exercise?.takeIf { it.id == exerciseId } ?: return
     LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
         item(key = "header") { ExerciseHeader(exercise) }
         item(key = "tabs") {
-            LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = 4.dp))
+            LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = LionSpace.x4))
         }
         if (tab == 0) technique(exercise) else log(state.sessions, exercise.measure) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
@@ -98,7 +99,7 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExerciseHeader(exercise: Exercise) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
         // Si no carga, mejor empezar por el nombre que por un hueco enorme
         var hasMedia by remember(exercise.id) { mutableStateOf(!exercise.gifUrl.isNullOrBlank() || !exercise.localMediaPath.isNullOrBlank()) }
         if (hasMedia) {
@@ -113,7 +114,7 @@ private fun ExerciseHeader(exercise: Exercise) {
             }
         }
         Text(exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.figure, color = LionTheme.colors.TextPrimary)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             LionTag(exercise.muscleGroup().label, color = LionTheme.colors.InfoText)
             if (exercise.equipment.isNotBlank()) LionTag(equipmentLabel(exercise.equipment), color = LionTheme.colors.TextPrimary)
             levelLabel(exercise.difficulty)?.let { LionTag(it, color = LionTheme.colors.TextPrimary) }
@@ -131,15 +132,15 @@ private fun LazyListScope.technique(exercise: Exercise) {
     }
     if (muscles.isNotEmpty()) item(key = "muscles") { MusclesCard(muscles) }
     if (steps.isNotEmpty()) item(key = "steps") {
-        Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(top = LionSpace.x4), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             SectionTitle(stringResource(R.string.exercise_how_to))
-            LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
                 steps.forEachIndexed { index, step ->
                     Row {
                         Box(Modifier.size(28.dp).background(LionTheme.colors.Cell, CircleShape), contentAlignment = Alignment.Center) {
                             Text((index + 1).toString(), style = LionType.number, color = LionTheme.colors.TextPrimary)
                         }
-                        Text(step.trim(), Modifier.weight(1f).padding(start = 12.dp, top = 3.dp), style = LionType.body, color = LionTheme.colors.TextPrimary)
+                        Text(step.trim(), Modifier.weight(1f).padding(start = LionSpace.x12, top = LionSpace.x4), style = LionType.body, color = LionTheme.colors.TextPrimary)
                     }
                 }
             }
@@ -154,7 +155,7 @@ private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure
     if (sessions == null) return
     if (sessions.isEmpty()) {
         item(key = "empty") {
-            Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(vertical = LionSpace.x24), contentAlignment = Alignment.Center) {
                 LionEmpty(UiIcons.History, stringResource(R.string.history_empty_title), stringResource(R.string.history_empty_message))
             }
         }
@@ -163,7 +164,7 @@ private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure
     item(key = "stats") { ExerciseHistoryStats(sessions, measure, LionTheme.colors.CardBackground) }
     val measured = sessions.filter { it.figure(measure) > 0 }.sortedBy { it.date }
     if (measured.size > 1) item(key = "progress") { ProgressCard(measured, measure) }
-    item(key = "sessions_title") { SectionTitle(stringResource(R.string.exercise_sessions), Modifier.padding(top = 6.dp)) }
+    item(key = "sessions_title") { SectionTitle(stringResource(R.string.exercise_sessions), Modifier.padding(top = LionSpace.x6)) }
     items(sessions, key = { it.id }) { ExerciseSessionCard(it, color = LionTheme.colors.CardBackground) { onOpenWorkout(it.id) } }
 }
 
@@ -192,7 +193,7 @@ private fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure) {
             style = LionType.secondary, color = LionTheme.colors.TextSecondary
         )
         Text(figureWithUnit(text(shown.figure(measure), if (measure == Measure.DISTANCE) 2 else 1), unit), style = LionType.headline, color = LionTheme.colors.TextPrimary)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(LionSpace.x8))
         LionLineChart(
             values = sessions.map { it.figure(measure) },
             days = sessions.map { it.date.toLocalDate().toEpochDay() },
@@ -215,7 +216,7 @@ private fun MusclesCard(muscles: Map<Muscle, Float>) {
     LionCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BodyMap(muscles, Modifier.height(196.dp).glow(LionTheme.colors.Chart))
-            Column(Modifier.weight(1f).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f).padding(start = LionSpace.x16), verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
                 MuscleNames(R.string.exercise_mainly_works, main.map { it.key }, LionType.title)
                 MuscleNames(R.string.exercise_also_works, helpers.map { it.key }, LionType.body)
             }

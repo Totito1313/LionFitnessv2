@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 /** Barra de avance en píldora. [progress] de 0 a 1. */
@@ -50,7 +51,7 @@ fun LionSegments(
     color: Color = LionTheme.colors.AccentGreen,
     height: Dp = 5.dp
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (progress.size > 12) 2.dp else 4.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (progress.size > 12) LionSpace.x2 else LionSpace.x4)) {
         progress.forEach { LionProgressBar(it, Modifier.weight(1f), color = color, height = height) }
     }
 }

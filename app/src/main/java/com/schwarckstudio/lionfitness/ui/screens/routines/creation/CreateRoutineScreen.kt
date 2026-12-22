@@ -33,6 +33,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -81,7 +82,7 @@ fun CreateRoutineScreen(
             state = list,
             modifier = Modifier.fillMaxSize(),
             contentPadding = padding,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
         ) {
             item(key = "identity") {
                 PlanIdentity(
@@ -100,7 +101,7 @@ fun CreateRoutineScreen(
                         title = stringResource(R.string.editor_routine_empty_title),
                         message = stringResource(R.string.editor_routine_empty_message),
                         hero = true,
-                        modifier = Modifier.fillMaxWidth().padding(top = 32.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = LionSpace.x32)
                     ) { LionButton(stringResource(R.string.train_add_exercise), addExercise, icon = UiIcons.Plus) }
                 }
             } else {

@@ -42,6 +42,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -70,13 +71,13 @@ fun CompositionScreen(viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
         return
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.IslandAndRow)), verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.IslandAndRow)), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
         BreakdownCard(points.last())
         PartCard(stringResource(R.string.composition_lean), points, { it.lean })
         PartCard(stringResource(R.string.composition_fat), points, { it.fat })
         Text(
-            stringResource(R.string.composition_note), Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            stringResource(R.string.composition_note), Modifier.padding(horizontal = LionSpace.x8, vertical = LionSpace.x6),
             style = LionType.caption, color = LionTheme.colors.TextSecondary
         )
     }
@@ -86,16 +87,16 @@ fun CompositionScreen(viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
 private fun BreakdownCard(point: Composition) {
     val lean = LionTheme.colors.Chart
     val fat = LionTheme.colors.ChartSecond
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16)) {
         Text(LocalDate.ofEpochDay(point.day).text("dMMMMy", appLocale), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         Text(figureWithUnit(point.weight.localText(1), "kg"), style = LionType.display, color = LionTheme.colors.TextPrimary)
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth().height(28.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Spacer(Modifier.height(LionSpace.x14))
+        Row(Modifier.fillMaxWidth().height(28.dp), horizontalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
             Box(Modifier.weight(point.lean.toFloat().coerceAtLeast(0.01f)).fillMaxHeight().background(lean, RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp, topEnd = 3.dp, bottomEnd = 3.dp)))
             Box(Modifier.weight(point.fat.toFloat().coerceAtLeast(0.01f)).fillMaxHeight().background(fat, RoundedCornerShape(topStart = 3.dp, bottomStart = 3.dp, topEnd = 10.dp, bottomEnd = 10.dp)))
         }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Spacer(Modifier.height(LionSpace.x14))
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             Part(lean, stringResource(R.string.composition_lean), point.lean, 100 - point.fatPercent, Modifier.weight(1f))
             Part(fat, stringResource(R.string.composition_fat), point.fat, point.fatPercent, Modifier.weight(1f))
         }
@@ -105,7 +106,7 @@ private fun BreakdownCard(point: Composition) {
 @Composable
 private fun Part(color: Color, label: String, kilos: Double, percent: Double, modifier: Modifier) {
     Column(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             Box(Modifier.size(10.dp).background(color, CircleShape))
             Text(label, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         }
@@ -124,11 +125,11 @@ private fun PartCard(title: String, points: List<Composition>, value: (Compositi
     fun date(point: Composition) = LocalDate.ofEpochDay(point.day).text("dMMM", locale)
     val delta = value(points.last()) - value(points.first())
     val change = stringResource(R.string.body_change, (if (delta < 0) "−" else "+") + kotlin.math.abs(delta).localText(1), "kg", date(points.first()))
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16)) {
         Text(title, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         Text(figureWithUnit(value(shown).localText(1), "kg"), style = LionType.figure, color = LionTheme.colors.TextPrimary)
         Text(if (selected == null) change else date(shown), style = LionType.body, color = LionTheme.colors.TextSecondary)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(LionSpace.x12))
         LionLineChart(
             values = points.map(value), days = points.map { it.day }, startLabel = date(points.first()), endLabel = date(points.last()),
             selected = selected, onSelect = { selected = it }, description = "$title. $change", format = { it.toLocalText(locale, 1) }

@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.FirstStep
@@ -29,6 +28,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -47,12 +48,12 @@ private val FirstStep.look: StepLook
 @Composable
 internal fun FirstStepsCard(steps: FirstSteps, onStep: (FirstStep) -> Unit, onHide: () -> Unit) {
     val total = FirstStep.entries.size
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
-        Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x16, bottom = LionSpace.x8)) {
+        Row(Modifier.padding(bottom = LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             LionRing(steps.done.size / total.toFloat(), color = LionTheme.colors.Primary) {
-                Icon(Block.HomeStart.icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(20.dp))
+                Icon(Block.HomeStart.icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(LionIcon.Row))
             }
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x14)) {
                 Text(
                     stringResource(Block.HomeStart.title), Modifier.semantics { heading() }, style = LionType.section, color = LionTheme.colors.TextPrimary
                 )
@@ -79,9 +80,9 @@ internal fun FirstStepsCard(steps: FirstSteps, onStep: (FirstStep) -> Unit, onHi
             )
         }
         if (FirstStep.Workout !in steps.done) {
-            Hairline(Modifier.padding(top = 6.dp))
+            Hairline(Modifier.padding(top = LionSpace.x6))
             Text(
-                stringResource(R.string.home_steps_promise), Modifier.padding(vertical = 12.dp), style = LionType.secondary,
+                stringResource(R.string.home_steps_promise), Modifier.padding(vertical = LionSpace.x12), style = LionType.secondary,
                 color = LionTheme.colors.TextSecondary
             )
         }

@@ -57,6 +57,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -69,7 +71,7 @@ import kotlinx.coroutines.delay
 internal fun LabPage() {
     val haptics = rememberLionHaptics()
     Block(AdminTexts.haptics) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             listOf<Pair<String, LionHaptics.() -> Unit>>(
                 "tick" to { tick() }, "tap" to { tap() }, "step" to { step() }, "roll" to { roll() }, "toggle on" to { toggle(true) },
                 "toggle off" to { toggle(false) }, "threshold" to { threshold() }, "confirm" to { confirm() }, "reject" to { reject() }
@@ -82,7 +84,7 @@ internal fun LabPage() {
         LionButton(AdminTexts.again, { value = (1_000..20_000).random() }, Modifier.fillMaxWidth(), LionButtonStyle.Secondary, icon = UiIcons.Repeat)
     }
     Block(AdminTexts.waiting) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
             LionSpinner(size = 32.dp)
             LionRing(0.7f)
             LionSegments(listOf(1f, 1f, 0.4f, 0f), Modifier.weight(1f))
@@ -100,9 +102,9 @@ internal fun LabPage() {
 
 @Composable
 private fun Block(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         SectionTitle(title)
-        LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x14), content = content)
     }
 }
 
@@ -121,10 +123,10 @@ private fun Icons() {
     val shown = UiIcons.all.filter { it.name.contains(query, ignoreCase = true) }
     LionCard(Modifier.fillMaxWidth()) {
         shown.chunked(4).forEach { row ->
-            Row(Modifier.padding(vertical = 8.dp)) {
+            Row(Modifier.padding(vertical = LionSpace.x8)) {
                 row.forEach { icon ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(24.dp))
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+                        Icon(icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(LionIcon.Large))
                         Text(icon.name.substringAfter('.'), style = LionType.micro, color = LionTheme.colors.TextSecondary, maxLines = 1)
                     }
                 }
@@ -138,19 +140,19 @@ private fun Icons() {
 private fun Components() {
     Block("LionButton") {
         LionButtonStyle.entries.filter { it != LionButtonStyle.OnHero }.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 row.forEach { LionButton(it.name, {}, Modifier.weight(1f), it, icon = UiIcons.Plus) }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             LionButtonSize.entries.forEach { LionButton(it.name, {}, size = it) }
         }
         LionButton("loading", {}, Modifier.fillMaxWidth(), loading = true)
         LionButton("enabled = false", {}, Modifier.fillMaxWidth(), enabled = false)
     }
     Block("LionIconButton · IconCircle") {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10), verticalAlignment = Alignment.CenterVertically) {
             LionButtonSize.entries.forEach { LionIconButton(UiIcons.Edit, it.name, {}, size = it.height) }
             LionIconButton(UiIcons.Play, "Primary", {}, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary)
             IconCircle(UiIcons.Flame, color = LionTheme.colors.WarningText)
@@ -159,10 +161,10 @@ private fun Components() {
     }
     Block("LionChip · LionTag") {
         var chosen by remember { mutableIntStateOf(0) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             repeat(3) { LionChip("${AdminTexts.option} ${it + 1}", it == chosen, { chosen = it }) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             val colors = LionTheme.colors
             listOf(colors.TextSecondary, colors.PositiveText, colors.NegativeText, colors.WarningText, colors.InfoText, colors.TealText, colors.PurpleText)
                 .forEach { LionTag(AdminTexts.option, color = it, icon = UiIcons.Flame) }
@@ -191,7 +193,7 @@ private fun Components() {
         LionPickerField(AdminTexts.option, null, AdminTexts.search, {})
     }
     Block("LionSlideToConfirm") { SlideSample() }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         SectionTitle("LionCard · LionCell · StatCell")
         CardSample()
     }
@@ -206,14 +208,14 @@ private fun Components() {
     Block("LionProgressBar · LionSegments · LionRing · LionSpinner") {
         LionProgressBar(0.6f)
         LionSegments(listOf(1f, 1f, 0.5f, 0f))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x16), verticalAlignment = Alignment.CenterVertically) {
             LionRing(0.75f) { Text("75", style = LionType.number, color = LionTheme.colors.TextPrimary) }
             LionSpinner()
         }
     }
     Block("LionGradients") {
         listOf(LionGradients.Aqua, LionGradients.Sprout, LionGradients.Ember).forEach {
-            Box(Modifier.fillMaxWidth().height(64.dp).clip(LionShapes.Cell).background(it.diagonal).padding(horizontal = 16.dp), Alignment.CenterStart) {
+            Box(Modifier.fillMaxWidth().height(64.dp).clip(LionShapes.Cell).background(it.diagonal).padding(horizontal = LionSpace.x16), Alignment.CenterStart) {
                 Text(AdminTexts.sample, style = LionType.section, color = it.onTop)
             }
         }

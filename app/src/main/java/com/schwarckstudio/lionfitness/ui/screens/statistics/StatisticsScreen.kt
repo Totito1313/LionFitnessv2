@@ -64,6 +64,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHea
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -178,10 +179,10 @@ private fun SummaryCard(
                 if (range.monthly) R.string.stats_chart_months else R.string.stats_chart_weeks, metric.label(), average.localText(0), metric.unit().orEmpty()
             )
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(LionSpace.x14))
         StatsMetric.entries.chunked(2).forEachIndexed { index, pair ->
-            if (index > 0) Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (index > 0) Spacer(Modifier.height(LionSpace.x8))
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 pair.forEach { item ->
                     MetricOption(item, stats.totals.getValue(item), item == metric, { onMetricChange(item) }, Modifier.weight(1f))
                 }
@@ -196,7 +197,7 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
         modifier.pressable(onClick).background(LionTheme.colors.Cell, LionShapes.Cell)
             .then(if (isSelected) Modifier.border(2.dp, LionTheme.colors.Chart, LionShapes.Cell) else Modifier)
             .semantics(mergeDescendants = true) { selected = isSelected; role = Role.Tab }
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)
     ) {
         Text(metric.label(), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
         Text(figureWithUnit(value.localText(0), metric.unit()), style = LionType.stat, color = LionTheme.colors.TextPrimary, maxLines = 1)
@@ -206,7 +207,7 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
 @Composable
 private fun MusclesCard(muscles: List<Pair<MuscleGroup, Int>>, work: Map<Muscle, Float>) {
     val max = muscles.first().second
-    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         BodyMap(work, Modifier.align(Alignment.CenterHorizontally).height(240.dp).glow(LionTheme.colors.Chart))
         muscles.forEach { (muscle, sets) ->
             Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
@@ -237,16 +238,16 @@ private fun RecordsCard(records: List<LiftRecord>, onOpenExercise: (String) -> U
         return
     }
     val locale = appLocale
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
         records.take(8).forEachIndexed { index, record ->
             if (index > 0) Hairline()
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 64.dp).pressable({ onOpenExercise(record.exercise.exerciseId) }, scaleDown = 0.98f)
+                Modifier.fillMaxWidth().heightIn(min = 64.dp).pressable({ onOpenExercise(record.exercise.exerciseId) }, scaleDown = LionTheme.tokens.motion.pressWide)
                     .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, record.exercise.target, size = 44.dp)
-                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                     Text(
                         record.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis

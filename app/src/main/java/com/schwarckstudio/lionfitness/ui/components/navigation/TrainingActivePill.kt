@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +23,9 @@ import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
@@ -35,12 +37,12 @@ fun TrainingActivePill(state: ActiveWorkoutState, onClick: () -> Unit, modifier:
     val resting = state.isRestTimerRunning && state.restTimeTotal > 0
     Row(
         modifier = modifier
-            .pressable(onClick, scaleDown = 0.97f, onClickLabel = stringResource(R.string.train_pill_open), haptic = { tap() })
+            .pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_pill_open), haptic = { tap() })
             .islandShadow()
             .height(LionTheme.tokens.island.rowHeight.dp)
             .clip(CircleShape)
             .background(LionGradients.Aqua.diagonal)
-            .padding(start = 8.dp, end = 18.dp),
+            .padding(start = LionSpace.x8, end = LionSpace.x18),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LionRing(
@@ -54,9 +56,9 @@ fun TrainingActivePill(state: ActiveWorkoutState, onClick: () -> Unit, modifier:
             color = LionTheme.colors.OnDark,
             track = LionTheme.colors.OnDark.copy(alpha = 0.28f)
         ) {
-            Icon(if (resting) UiIcons.Timer else UiIcons.Barbell, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(20.dp))
+            Icon(if (resting) UiIcons.Timer else UiIcons.Barbell, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Row))
         }
-        Column(Modifier.padding(start = 10.dp), verticalArrangement = Arrangement.Center) {
+        Column(Modifier.padding(start = LionSpace.x10), verticalArrangement = Arrangement.Center) {
             Text(
                 state.routineName, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.OnDark,
                 maxLines = 1, overflow = TextOverflow.Ellipsis

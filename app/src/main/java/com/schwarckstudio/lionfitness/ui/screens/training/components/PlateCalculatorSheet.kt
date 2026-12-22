@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -125,18 +126,18 @@ private fun PlateCalculator(
         background = colors.Cell,
         modifier = Modifier.fillMaxWidth()
     )
-    Spacer(Modifier.height(16.dp))
-    Eyebrow(stringResource(R.string.plates_bar), Modifier.padding(start = 4.dp))
-    Spacer(Modifier.height(8.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Spacer(Modifier.height(LionSpace.x16))
+    Eyebrow(stringResource(R.string.plates_bar), Modifier.padding(start = LionSpace.x4))
+    Spacer(Modifier.height(LionSpace.x8))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         BAR_NAMES.forEach { (weight, name) ->
             LionChip("${stringResource(name)} · ${weight.localText()} kg", selected = bar == weight, onClick = { onBarChange(weight) })
         }
     }
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(LionSpace.x16))
     LionCell(Modifier.fillMaxWidth()) {
         Barbell(plates)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(LionSpace.x12))
         val locale = appLocale
         val perSide = plates.groupingBy { it }.eachCount().entries.joinToString("  +  ") { (weight, count) ->
             if (count > 1) "$count × ${weight.toLocalText(locale)}" else weight.toLocalText(locale)
@@ -149,7 +150,7 @@ private fun PlateCalculator(
             modifier = Modifier.fillMaxWidth()
         )
         if (target > 0 && loaded != target) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(LionSpace.x4))
             Text(
                 text = stringResource(if (target < bar) R.string.plates_below_bar else R.string.plates_closest, loaded.localText()),
                 style = LionType.secondary,
@@ -159,10 +160,10 @@ private fun PlateCalculator(
             )
         }
     }
-    Spacer(Modifier.height(16.dp))
-    Eyebrow(stringResource(R.string.plates_available), Modifier.padding(start = 4.dp))
-    Spacer(Modifier.height(8.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Spacer(Modifier.height(LionSpace.x16))
+    Eyebrow(stringResource(R.string.plates_available), Modifier.padding(start = LionSpace.x4))
+    Spacer(Modifier.height(LionSpace.x8))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         PlateCalculator.PLATES.forEach { weight ->
             val has = weight in available
             // Sin ningún disco no hay nada que calcular: el último no se puede quitar
@@ -183,7 +184,7 @@ private fun Barbell(plates: List<Double>) {
         Box(Modifier.weight(1f).height(8.dp).background(steel, RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)))
         Box(Modifier.size(9.dp, 30.dp).background(steel.copy(alpha = 0.5f), RoundedCornerShape(3.dp)))
         plates.forEach { weight ->
-            Spacer(Modifier.width(2.dp))
+            Spacer(Modifier.width(LionSpace.x2))
             val plate = LionTheme.colors.plate(weight)
             Box(
                 modifier = Modifier.size(plate.width, plate.height).background(plate.color, RoundedCornerShape(6.dp)),
@@ -197,7 +198,7 @@ private fun Barbell(plates: List<Double>) {
                 )
             }
         }
-        Spacer(Modifier.width(2.dp))
+        Spacer(Modifier.width(LionSpace.x2))
         Box(Modifier.width(44.dp).height(14.dp).background(steel, RoundedCornerShape(topEnd = 5.dp, bottomEnd = 5.dp)))
     }
 }

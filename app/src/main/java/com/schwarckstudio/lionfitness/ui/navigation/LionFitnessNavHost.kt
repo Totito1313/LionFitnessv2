@@ -6,7 +6,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -325,10 +324,11 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, actio
             compact = scrollingDown
         )
         val corner = TransformOrigin(1f, 1f)
+        val motion = LionTheme.tokens.motion
         AnimatedVisibility(
             visible = menuOpen,
-            enter = fadeIn(tween(150)) + scaleIn(spring(0.75f, Spring.StiffnessMediumLow), 0.6f, corner),
-            exit = fadeOut(tween(110)) + scaleOut(tween(110), 0.8f, corner),
+            enter = fadeIn(tween(motion.short)) + scaleIn(spring(motion.popDamping, motion.popStiffness), 0.6f, corner),
+            exit = fadeOut(tween(motion.quick)) + scaleOut(tween(motion.quick), 0.8f, corner),
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = island.side.dp, bottom = (island.bottom + island.height + island.rowGap).dp)
         ) {
             CornerMenu(IslandLayout.inMenu(items), hazeState, {

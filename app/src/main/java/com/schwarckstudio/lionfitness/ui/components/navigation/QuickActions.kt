@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
@@ -61,8 +62,8 @@ fun QuickActionButton(action: QuickAction, modifier: Modifier = Modifier, round:
             contentAlignment = Alignment.Center, label = "action", contentKey = { it.label to it.icon.name }
         ) { shown ->
             Row(
-                Modifier.padding(horizontal = if (round) 0.dp else 8.dp).clearAndSetSemantics {},
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Modifier.padding(horizontal = if (round) 0.dp else LionSpace.x8).clearAndSetSemantics {},
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)
             ) {
                 Icon(shown.icon, null, tint = ink, modifier = Modifier.size(if (round) island.icon.dp else 20.dp))
                 if (!round) Text(shown.label, style = LionType.title, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

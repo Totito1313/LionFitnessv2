@@ -69,6 +69,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
@@ -148,7 +150,7 @@ fun LionSlideToConfirm(
         var armed by remember { mutableStateOf(false) }
         val x = if (dragging) dragX else rest.value
         val progress = (x / end).coerceIn(0f, 1f)
-        val thumbScale by animateFloatAsState(if (dragging) 1.06f else 1f, spring(0.5f, 500f), label = "slideThumb")
+        val thumbScale by animateFloatAsState(if (dragging) 1.06f else 1f, LionTheme.tokens.motion.let { spring(it.popDamping, it.popStiffness) }, label = "slideThumb")
         val fill by animateFloatAsState(if (done) 1f else 0.12f + 0.22f * progress, label = "slideFill")
 
         LaunchedEffect(state, end) {
@@ -208,7 +210,7 @@ fun LionSlideToConfirm(
             AnimatedContent(state, Modifier.fillMaxSize(), { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "slideText") { shown ->
                 // El hueco libre está al lado contrario del pulgar
                 val clear = thumbSide + inset
-                val padding = if (shown == SlideState.Idle) PaddingValues(start = clear, end = 12.dp) else PaddingValues(start = 12.dp, end = clear)
+                val padding = if (shown == SlideState.Idle) PaddingValues(start = clear, end = LionSpace.x12) else PaddingValues(start = LionSpace.x12, end = clear)
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     when (shown) {
                         SlideState.Idle -> Shimmer(text, enabled, Modifier.graphicsLayer { alpha = (1f - progress * 1.5f).coerceIn(0f, 1f) })
@@ -226,9 +228,9 @@ fun LionSlideToConfirm(
                     state, transitionSpec = { (fadeIn(tween(160)) + scaleIn(initialScale = 0.6f)) togetherWith fadeOut(tween(100)) }, label = "slideThumbIcon"
                 ) { shown ->
                     when (shown) {
-                        SlideState.Idle -> Icon(icon, null, tint = onThumb, modifier = Modifier.size(24.dp))
+                        SlideState.Idle -> Icon(icon, null, tint = onThumb, modifier = Modifier.size(LionIcon.Large))
                         SlideState.Working -> LionSpinner(color = onThumb, size = 20.dp)
-                        SlideState.Done -> Icon(UiIcons.Check, null, tint = onThumb, modifier = Modifier.size(26.dp))
+                        SlideState.Done -> Icon(UiIcons.Check, null, tint = onThumb, modifier = Modifier.size(LionIcon.Large))
                     }
                 }
             }

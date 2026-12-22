@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.newPlanScreen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import java.time.LocalDate
@@ -69,7 +70,7 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
             ),
             selectedIndex = pager.targetPage,
             onSelect = onTabSelected,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
+            modifier = Modifier.padding(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x4)
         )
     }
     ConfigureTopBar(
@@ -132,10 +133,10 @@ private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: P
     }
     val order = listOf(R.string.plans_in_use, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported)
     val cascade = rememberStagger()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         order.forEach { section ->
             val items = sections[section] ?: return@forEach
-            if (sections.size > 1) item(key = section) { SectionTitle(stringResource(section), Modifier.staggerIn(cascade).padding(top = 6.dp)) }
+            if (sections.size > 1) item(key = section) { SectionTitle(stringResource(section), Modifier.staggerIn(cascade).padding(top = LionSpace.x6)) }
             items(items, key = { it.id }) { card(it, Modifier.staggerIn(cascade)) }
         }
     }

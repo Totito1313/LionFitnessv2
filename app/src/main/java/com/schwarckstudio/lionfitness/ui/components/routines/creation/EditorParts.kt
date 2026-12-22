@@ -58,7 +58,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -79,7 +81,7 @@ fun EditorScaffold(
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.fillMaxSize().imePadding()) {
-        content(PaddingValues(start = 16.dp, end = 16.dp, top = top + 76.dp, bottom = bottom + 120.dp))
+        content(PaddingValues(start = LionSpace.x16, end = LionSpace.x16, top = top + LionTheme.tokens.topBar.height.dp + LionSpace.x20, bottom = bottom + LionSpace.action + LionSpace.x16))
         if (!WindowInsets.isImeVisible) {
             BottomAction(Modifier.align(Alignment.BottomCenter)) {
                 LionButton(
@@ -108,10 +110,10 @@ fun PlanIdentity(
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     val change = stringResource(R.string.editor_change_icon)
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         Box(
             modifier = Modifier
-                .pressable({ picking = true }, scaleDown = 0.92f)
+                .pressable({ picking = true })
                 .size(52.dp)
                 .clip(CircleShape)
                 .background(LionTheme.colors.Cell)
@@ -133,14 +135,14 @@ fun PlanIdentity(
                 columns = GridCells.Adaptive(54.dp),
                 modifier = Modifier.heightIn(max = 420.dp).fadingEdges(grid),
                 state = grid,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(LionSpace.x8),
+                verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
             ) {
                 items(LionIcons.getAllIconResIds()) { (key, resource) ->
                     val chosen = key == iconKey
                     Box(
                         modifier = Modifier
-                            .pressable({ onIconSelected(key); picking = false }, scaleDown = 0.9f)
+                            .pressable({ onIconSelected(key); picking = false })
                             .aspectRatio(1f)
                             .clip(CircleShape)
                             .background(if (chosen) LionTheme.colors.TextPrimary else LionTheme.colors.Cell)
@@ -150,7 +152,7 @@ fun PlanIdentity(
                         Icon(
                             painterResource(resource), key,
                             tint = if (chosen) LionTheme.colors.Background else LionTheme.colors.TextPrimary,
-                            modifier = Modifier.size(26.dp)
+                            modifier = Modifier.size(LionIcon.Large)
                         )
                     }
                 }
@@ -163,8 +165,8 @@ fun PlanIdentity(
 @Composable
 fun PlanIcon(iconKey: String?, fallback: ImageVector, modifier: Modifier = Modifier, tint: Color = LionTheme.colors.TextPrimary) {
     val resource = iconKey?.let { LionIcons.getDrawableResId(it) }
-    if (resource != null) Icon(painterResource(resource), null, tint = tint, modifier = modifier.size(26.dp))
-    else Icon(fallback, null, tint = tint, modifier = modifier.size(24.dp))
+    if (resource != null) Icon(painterResource(resource), null, tint = tint, modifier = modifier.size(LionIcon.Large))
+    else Icon(fallback, null, tint = tint, modifier = modifier.size(LionIcon.Large))
 }
 
 /** Algo que se puede sumar a un plan: una rutina a un día o una semana a una fase. */
@@ -189,7 +191,7 @@ fun <T : PlanOption> OptionSheet(
 ) {
     LionSheet(onDismissRequest = onDismiss, title = title, subtitle = subtitle) {
         if (options.isEmpty()) {
-            Text(emptyText, style = LionType.body, color = LionTheme.colors.TextSecondary, modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp))
+            Text(emptyText, style = LionType.body, color = LionTheme.colors.TextSecondary, modifier = Modifier.padding(horizontal = LionSpace.x4, vertical = LionSpace.x12))
         } else {
             val list = rememberLazyListState()
             LazyColumn(Modifier.heightIn(max = 380.dp).fadingEdges(list), list) {
@@ -201,7 +203,7 @@ fun <T : PlanOption> OptionSheet(
             onClick = onCreate,
             icon = UiIcons.Plus,
             style = if (options.isEmpty()) LionButtonStyle.Primary else LionButtonStyle.Secondary,
-            modifier = Modifier.padding(top = 10.dp).fillMaxWidth()
+            modifier = Modifier.padding(top = LionSpace.x10).fillMaxWidth()
         )
     }
 }

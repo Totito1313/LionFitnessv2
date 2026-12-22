@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
@@ -138,9 +139,9 @@ fun LionButton(
             .background(background)
             .then(if (style == LionButtonStyle.Outline) Modifier.border(1.dp, LionTheme.colors.Separator, shape) else Modifier)
             .focusRing(source, shape)
-            .padding(horizontal = size.padding, vertical = 6.dp),
+            .padding(horizontal = size.padding, vertical = LionSpace.x6),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+        horizontalArrangement = Arrangement.spacedBy(LionSpace.x8, Alignment.CenterHorizontally)
     ) {
         when {
             loading -> LionSpinner(color = content, size = size.icon)

@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusC
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -94,7 +95,7 @@ fun CreateWeeklyRoutineScreen(
         onSave = { viewModel.save { navigator.back() } },
         onClose = { navigator.back() }
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             item {
                 PlanIdentity(
                     name = state.name,
@@ -112,7 +113,7 @@ fun CreateWeeklyRoutineScreen(
                 )
             }
             item {
-                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x4)) {
                     state.days.forEachIndexed { day, routines ->
                         if (day > 0) Hairline()
                         DayEditor(
@@ -132,7 +133,7 @@ fun CreateWeeklyRoutineScreen(
 @Composable
 private fun DayEditor(name: String, routines: List<RoutineOption>, onAdd: () -> Unit, onRemove: (id: String) -> Unit) {
     val training = routines.isNotEmpty()
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(44.dp).background(if (training) LionTheme.colors.TextPrimary else LionTheme.colors.Cell, CircleShape),
             contentAlignment = Alignment.Center
@@ -143,7 +144,7 @@ private fun DayEditor(name: String, routines: List<RoutineOption>, onAdd: () -> 
                 color = if (training) LionTheme.colors.Background else LionTheme.colors.TextSecondary
             )
         }
-        Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).padding(start = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             if (!training) Text(stringResource(R.string.weekly_routine_rest_day), style = LionType.body, color = LionTheme.colors.TextSecondary)
             routines.forEach { routine ->
                 Row(verticalAlignment = Alignment.CenterVertically) {

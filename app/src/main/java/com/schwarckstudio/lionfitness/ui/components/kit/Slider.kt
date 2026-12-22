@@ -74,7 +74,7 @@ fun LionSlider(
     val change by rememberUpdatedState(onChange)
     val finished by rememberUpdatedState(onChangeFinished)
     var dragging by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (dragging) 0.9f else 1f, spring(0.6f, 400f), label = "sliderThumb")
+    val scale by animateFloatAsState(if (dragging) 0.9f else 1f, LionTheme.tokens.motion.let { spring(it.popDamping, it.popStiffness) }, label = "sliderThumb")
     val corner by animateDpAsState(if (dragging) TrackSize / 2 else 0.dp, label = "sliderFill")
     val fraction = ((value - range.first) / (range.last - range.first).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
 

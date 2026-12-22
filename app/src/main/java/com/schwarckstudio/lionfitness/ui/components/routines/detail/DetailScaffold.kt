@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.routines.ShareState
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
@@ -130,12 +131,12 @@ fun DetailScaffold(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .statusBarsPadding()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = LionSpace.x16),
                     verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                 ) {
                     Spacer(Modifier.height(LionTheme.tokens.topBar.height.dp)) // La barra superior flota encima
                     content()
-                    Spacer(Modifier.navigationBarsPadding().height(104.dp))
+                    Spacer(Modifier.navigationBarsPadding().height(LionSpace.action))
                 }
                 BottomAction(Modifier.align(Alignment.BottomCenter), bottomButton)
             }
@@ -151,7 +152,7 @@ private fun StopSheet(onDismiss: () -> Unit, onStop: (String?) -> Unit) {
             reason, { reason = it.take(200) }, placeholder = stringResource(R.string.detail_stop_hint),
             singleLine = false, minLines = 2
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(LionSpace.x16))
         LionButton(stringResource(R.string.detail_stop), { onStop(reason.trim().ifBlank { null }) }, Modifier.fillMaxWidth(), LionButtonStyle.Danger)
     }
 }
@@ -164,7 +165,7 @@ fun BottomAction(modifier: Modifier = Modifier, button: @Composable () -> Unit) 
         modifier
             .fillMaxWidth()
             .background(Brush.verticalGradient(0f to background.copy(alpha = 0f), 0.45f to background.copy(alpha = 0.92f), 1f to background))
-            .padding(start = 16.dp, end = 16.dp, top = 32.dp, bottom = 16.dp)
+            .padding(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x32, bottom = LionSpace.x16)
             .navigationBarsPadding()
     ) { button() }
 }
@@ -198,7 +199,7 @@ class DetailStat(val label: String, val value: String, val unit: String? = null,
 
 @Composable
 fun DetailStats(vararg stats: DetailStat) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         stats.forEach {
             StatCell(it.label, it.value, Modifier.weight(1f), it.unit, it.icon, color = LionTheme.colors.CardBackground)
         }

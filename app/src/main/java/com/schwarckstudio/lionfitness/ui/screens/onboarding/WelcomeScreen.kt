@@ -30,6 +30,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileViewModel
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -51,7 +52,7 @@ fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: Profile
 
     Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.align(Alignment.Center).padding(horizontal = 24.dp).graphicsLayer {
+            Modifier.align(Alignment.Center).padding(horizontal = LionSpace.x24).graphicsLayer {
                 alpha = enter.value
                 scaleX = 0.85f + 0.15f * enter.value
                 scaleY = scaleX
@@ -60,7 +61,7 @@ fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: Profile
         ) {
             if (isNewUser) IconCircle(UiIcons.Check, size = 112.dp, color = LionTheme.colors.OnPrimary, background = LionTheme.colors.Primary)
             else ProfilePhoto(profile?.displayName, profile?.photoUrl, 112.dp)
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(LionSpace.x28))
             Text(
                 when {
                     isNewUser -> stringResource(R.string.welcome_all_set)
@@ -69,7 +70,7 @@ fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: Profile
                 },
                 style = LionType.display, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(LionSpace.x8))
             Text(
                 stringResource(if (isNewUser) R.string.welcome_new_user_subtitle else R.string.welcome_returning_user_subtitle),
                 Modifier.widthIn(max = 320.dp), style = LionType.body, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
@@ -78,7 +79,7 @@ fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: Profile
         ConfettiEffect(Modifier.fillMaxSize())
         LionButton(
             stringResource(R.string.welcome_continue), onContinue,
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp).fillMaxWidth()
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(LionSpace.x20).fillMaxWidth()
         )
     }
 }

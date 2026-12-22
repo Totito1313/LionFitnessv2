@@ -47,6 +47,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -83,7 +84,7 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
         onSave = { viewModel.save { navigator.back() } },
         onClose = close
     ) { padding ->
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), verticalArrangement = Arrangement.spacedBy(LionSpace.x22)) {
             LionTextField(
                 draft.name, { viewModel.edit { copy(name = it.take(80)) } }, label = stringResource(R.string.create_exercise_name),
                 placeholder = stringResource(R.string.create_exercise_name_hint),
@@ -102,8 +103,8 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
             val photo = draft.photo
             if (photo == null) {
                 LionCard(
-                    Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp), onClick = { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+                    Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = LionSpace.x24), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(LionSpace.x10), onClick = { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
                 ) {
                     IconCircle(UiIcons.Camera, size = 48.dp)
                     Text(stringResource(R.string.create_exercise_photo), style = LionType.title, color = LionTheme.colors.TextPrimary)
@@ -112,7 +113,7 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
                 AsyncImage(photo, stringResource(R.string.create_exercise_photo_chosen), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 LionIconButton(
                     UiIcons.Close, stringResource(R.string.create_exercise_photo_remove), { viewModel.edit { copy(photo = null) } },
-                    Modifier.align(Alignment.TopEnd).padding(10.dp), size = 40.dp, background = LionTheme.colors.CardBackground
+                    Modifier.align(Alignment.TopEnd).padding(LionSpace.x10), size = 40.dp, background = LionTheme.colors.CardBackground
                 )
             }
         }
@@ -123,9 +124,9 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> Choice(label: String, options: List<T>, selected: T?, text: (T) -> String, onSelect: (T?) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Eyebrow(label, Modifier.padding(start = 4.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        Eyebrow(label, Modifier.padding(start = LionSpace.x4))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             options.forEach { LionChip(text(it), it == selected, { onSelect(it.takeIf { it != selected }) }) }
         }
     }

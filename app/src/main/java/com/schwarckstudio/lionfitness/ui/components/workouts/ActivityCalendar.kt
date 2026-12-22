@@ -5,12 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +35,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -105,14 +106,14 @@ fun ActivityCalendar(setsByDay: Map<LocalDate, Int>, today: LocalDate, modifier:
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(LionSpace.x8))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(selected?.let { dayDetail(it, setsByDay[it] ?: 0) }.orEmpty(), Modifier.weight(1f), style = LionType.secondary, color = colors.TextSecondary)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                 Text(stringResource(R.string.activity_less), style = LionType.caption, color = colors.TextTertiary)
-                Spacer(Modifier.size(2.dp))
+                Spacer(Modifier.size(LionSpace.x2))
                 levels.forEach { Box(Modifier.size(11.dp).clip(RoundedCornerShape(3.5.dp)).background(it)) }
-                Spacer(Modifier.size(2.dp))
+                Spacer(Modifier.size(LionSpace.x2))
                 Text(stringResource(R.string.activity_more), style = LionType.caption, color = colors.TextTertiary)
             }
         }

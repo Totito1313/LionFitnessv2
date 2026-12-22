@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import sh.calvin.reorderable.ReorderableColumn
@@ -51,7 +52,7 @@ fun <T : Any> LionOrderRows(
                     if (index > 0) Hairline()
                     row(item) {
                         Box(Modifier.size(36.dp).draggableHandle(onDragStarted = { haptics.tap() }), contentAlignment = Alignment.Center) {
-                            Icon(UiIcons.Drag, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(20.dp))
+                            Icon(UiIcons.Drag, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Row))
                         }
                     }
                 }

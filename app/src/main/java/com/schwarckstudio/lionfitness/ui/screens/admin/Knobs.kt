@@ -294,6 +294,20 @@ internal object KnobGroups {
         dp("Esquinas de la miniatura", "Thumbnail corners", 0f..32f, read = { tileRadius }, write = { copy(tileRadius = it) })
     }
 
+    val space = group("Espacio", "Spacing", Part({ it.space }, { t, v -> t.copy(space = v) })) {
+        percent("Densidad", "Density", 0.7f..1.3f, 0.05f, { density }, { copy(density = it) })
+        dp("Alto mínimo de lo que se toca", "Minimum height of what you touch", 40f..64f, read = { touch }, write = { copy(touch = it) })
+        dp("Sitio para el botón fijo de abajo", "Room for the fixed bottom button", 72f..160f, 2f, { action }, { copy(action = it) })
+    }
+
+    val icons = group("Íconos", "Icons", Part({ it.icon }, { t, v -> t.copy(icon = v) })) {
+        dp("Mínimo", "Tiny", 10f..20f, read = { tiny }, write = { copy(tiny = it) })
+        dp("Pequeño", "Small", 12f..24f, read = { small }, write = { copy(small = it) })
+        dp("Mediano", "Medium", 14f..26f, read = { medium }, write = { copy(medium = it) })
+        dp("De una fila", "In a row", 14f..28f, read = { row }, write = { copy(row = it) })
+        dp("Grande", "Large", 18f..36f, read = { large }, write = { copy(large = it) })
+    }
+
     val blocks = group("Bloques", "Blocks", Part({ it.blocks }, { t, v -> t.copy(blocks = v) })) {
         dp("Alto mínimo en media fila", "Minimum height in half a row", 96f..200f, 2f, { tile }, { copy(tile = it) })
         dp("Gráfica pequeña", "Small chart", 24f..80f, read = { chart }, write = { copy(chart = it) })
@@ -342,6 +356,7 @@ internal object KnobGroups {
 
     val press = group("Al tocar", "On touch", Motion) {
         percent("Encogido al presionar", "Shrink on press", 0.8f..1f, read = { pressScale }, write = { copy(pressScale = it) })
+        percent("Lo mismo en filas enteras", "The same in full rows", 0.9f..1f, read = { pressWide }, write = { copy(pressWide = it) })
         number("Rebote al soltar", "Bounce on release", 0.2f..1f, 0.05f, KnobUnit.Plain, { pressDamping }, { copy(pressDamping = it) })
         switch("Los íconos se mueven", "Icons move", read = { iconGestures }, write = { copy(iconGestures = it) })
     }
@@ -353,6 +368,8 @@ internal object KnobGroups {
         millis("Llenado de barras y anillos", "Bars and rings filling", 0f..1500f, 50f, { long }, { copy(long = it) })
         number("Rebote de interruptores y pestañas", "Bounce of switches and tabs", 0.4f..1f, 0.05f, KnobUnit.Plain, { slideDamping }, { copy(slideDamping = it) })
         number("Fuerza de interruptores y pestañas", "Strength of switches and tabs", 100f..1200f, 50f, KnobUnit.Plain, { slideStiffness }, { copy(slideStiffness = it) })
+        number("Rebote de lo que salta", "Bounce of what pops", 0.3f..1f, 0.05f, KnobUnit.Plain, { popDamping }, { copy(popDamping = it) })
+        number("Fuerza de lo que salta", "Strength of what pops", 100f..1200f, 50f, KnobUnit.Plain, { popStiffness }, { copy(popStiffness = it) })
     }
 
     val entering = group("Entradas y cifras", "Entrances and figures", Motion) {

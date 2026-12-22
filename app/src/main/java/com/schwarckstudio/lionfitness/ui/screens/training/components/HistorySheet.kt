@@ -23,6 +23,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Un día en que se hizo el ejercicio. */
@@ -60,9 +61,9 @@ private fun HistoryContent(sessions: List<ExerciseSession>, measure: Measure) {
         return
     }
     ExerciseHistoryStats(sessions, measure)
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(LionSpace.x12))
     val list = rememberLazyListState()
-    LazyColumn(Modifier.fadingEdges(list), list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fadingEdges(list), list, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         items(sessions, key = { it.id }) { ExerciseSessionCard(it) }
     }
 }

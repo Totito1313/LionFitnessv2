@@ -44,6 +44,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramPhaseUi
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -65,13 +67,13 @@ fun DetailRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f) else Modifier)
+            .then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier)
             .heightIn(min = 60.dp)
-            .padding(vertical = 8.dp),
+            .padding(vertical = LionSpace.x8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         leading()
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
             Text(
                 text = title,
                 style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
@@ -85,7 +87,7 @@ fun DetailRow(
         }
         trailing?.invoke(this)
         if (onClick != null) {
-            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = 6.dp).size(16.dp))
+            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = LionSpace.x6).size(LionIcon.Small))
         }
     }
 }
@@ -144,7 +146,7 @@ fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: Stri
                     color = if (isCurrent) LionTheme.colors.OnDark else LionTheme.colors.TextPrimary
                 )
             }
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(phase.name, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text("${phase.weekRange}  ·  ${phase.focus}", style = LionType.secondary, color = LionTheme.colors.TextSecondary)
             }
@@ -158,9 +160,9 @@ fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: Stri
                 )
             }
         }
-        AnimatedVisibility(expanded && hasMore) { PhaseExtras(phase, Modifier.padding(top = 14.dp)) }
+        AnimatedVisibility(expanded && hasMore) { PhaseExtras(phase, Modifier.padding(top = LionSpace.x14)) }
         if (phase.weeklyRoutines.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(LionSpace.x12))
             Hairline()
             phase.weeklyRoutines.groupBy { it.id }.forEach { (id, weeks) ->
                 IconRow(
@@ -176,10 +178,10 @@ fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: Stri
 
 @Composable
 private fun PhaseExtras(phase: ProgramPhaseUi, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         if (phase.description.isNotBlank()) Text(phase.description, style = LionType.body, color = LionTheme.colors.TextPrimary)
         if (phase.calories != null || !phase.dietType.isNullOrBlank()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 phase.calories?.let {
                     StatCell(stringResource(R.string.detail_calories), it.toDouble().localText(0), Modifier.weight(1f), unit = "kcal", icon = UiIcons.Flame)
                 }
@@ -189,7 +191,7 @@ private fun PhaseExtras(phase: ProgramPhaseUi, modifier: Modifier = Modifier) {
             }
         }
         phase.supplements.forEach { supplement ->
-            LionCell(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
+            LionCell(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x14, vertical = LionSpace.x10)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(supplement.name, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
@@ -226,7 +228,7 @@ fun PlanRuns(runs: List<PlanRun>) {
         QuietMessage(stringResource(R.string.detail_no_runs))
         return
     }
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
         runs.forEach { run ->
             val (label, color) = run.status.look()
             DetailRow(
@@ -238,7 +240,7 @@ fun PlanRuns(runs: List<PlanRun>) {
     }
     runs.find { it.id == open }?.let { run ->
         LionSheet(onDismissRequest = { open = null }, title = stringResource(run.status.look().first), subtitle = runDates(run)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 run.stoppedAt?.let { LabeledCell(stringResource(R.string.detail_run_reached), it) }
                 run.reason?.takeIf { it.isNotBlank() }?.let { LabeledCell(stringResource(R.string.detail_run_reason), it) }
             }
@@ -256,7 +258,7 @@ private fun runDates(run: PlanRun): String {
 private fun LabeledCell(label: String, value: String) {
     LionCell(Modifier.fillMaxWidth()) {
         Eyebrow(label)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(LionSpace.x4))
         Text(value, style = LionType.body, color = LionTheme.colors.TextPrimary)
     }
 }

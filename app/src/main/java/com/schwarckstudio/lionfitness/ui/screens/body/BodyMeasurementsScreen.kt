@@ -48,6 +48,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -85,7 +87,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     ) { block, _ ->
         when (block) {
             Block.BodyWeight -> if (weights.isEmpty()) {
-                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 28.dp, horizontal = 16.dp)) {
+                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = LionSpace.x28, horizontal = LionSpace.x16)) {
                     LionEmpty(UiIcons.Scale, stringResource(R.string.body_empty_title), stringResource(R.string.body_empty_message)) {
                         LionButton(stringResource(R.string.body_log), { onMeasuringChange(true) }, icon = UiIcons.Plus)
                     }
@@ -101,7 +103,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                 stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note)
             )
             Block.BodyPerimeters -> Titled(block) {
-                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x4)) {
                     BodyMetric.PERIMETERS.forEachIndexed { index, metric ->
                         if (index > 0) Hairline()
                         PerimeterRow(metric, state.series[metric].orEmpty()) { opened = metric }
@@ -136,7 +138,7 @@ internal fun MetricHistory(metric: BodyMetric, entries: List<BodyMeasurementEnti
     Text(figureWithUnit(figure.value, figure.unit), style = LionType.display, color = LionTheme.colors.TextPrimary)
     Text(figure.detail.orEmpty(), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextSecondary)
     if (entries.size > 1) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(LionSpace.x12))
         MetricChart(metric, entries, selected) { selected = it }
     }
 }
@@ -172,10 +174,10 @@ private fun MetricTile(metric: BodyMetric, state: BodyUiState, onOpen: (BodyMetr
 private fun PerimeterRow(metric: BodyMetric, entries: List<BodyMeasurementEntity>, onClick: () -> Unit) {
     val last = entries.lastOrNull()
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).pressable(onClick, scaleDown = 0.98f).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+        Column(Modifier.weight(1f).padding(vertical = LionSpace.x8)) {
             Text(metric.label(), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextPrimary)
             if (last != null) {
                 Text(
@@ -185,7 +187,7 @@ private fun PerimeterRow(metric: BodyMetric, entries: List<BodyMeasurementEntity
         }
         if (last != null) Text(figureWithUnit(last.value.localText(1), metric.unit), style = LionType.stat, color = LionTheme.colors.TextPrimary)
         else Text(stringResource(R.string.body_add), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.InfoText)
-        Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = 8.dp).size(16.dp))
+        Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = LionSpace.x8).size(LionIcon.Small))
     }
 }
 

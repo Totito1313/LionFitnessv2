@@ -29,6 +29,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSegments
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -49,12 +51,12 @@ fun WorkoutHeader(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 12.dp)
+            .padding(horizontal = LionSpace.x16)
+            .padding(top = LionSpace.x8, bottom = LionSpace.x12)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LionIconButton(UiIcons.ChevronDown, stringResource(R.string.train_back), onBack)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(
                     text = state.routineName,
                     style = LionType.stat,
@@ -73,15 +75,15 @@ fun WorkoutHeader(
                         )
                         .heightIn(min = 24.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)
                 ) {
-                    Icon(if (state.isPaused) UiIcons.Play else UiIcons.Timer, null, tint = clockColor, modifier = Modifier.size(15.dp))
+                    Icon(if (state.isPaused) UiIcons.Play else UiIcons.Timer, null, tint = clockColor, modifier = Modifier.size(LionIcon.Small))
                     Text(clockText(state.liveStats.durationSeconds), style = LionType.number, color = clockColor)
                     if (state.isPaused) {
                         Text(stringResource(R.string.train_paused), style = LionType.secondary, color = clockColor)
                     } else if (state.liveStats.heartRate > 0) {
-                        Spacer(Modifier.size(4.dp))
-                        Icon(UiIcons.HeartFilled, null, tint = colors.AccentRed, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.size(LionSpace.x4))
+                        Icon(UiIcons.HeartFilled, null, tint = colors.AccentRed, modifier = Modifier.size(LionIcon.Tiny))
                         Text(state.liveStats.heartRate.toString(), style = LionType.number, color = clockColor)
                     }
                 }
@@ -89,9 +91,9 @@ fun WorkoutHeader(
             LionButton(stringResource(R.string.train_finish), onFinish, size = LionButtonSize.Medium)
         }
         if (state.exercises.isNotEmpty()) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(LionSpace.x14))
             LionSegments(state.exercises.map { if (it.sets.isEmpty()) 0f else it.completedSets / it.sets.size.toFloat() })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(LionSpace.x8))
             Row {
                 Text(
                     text = stringResource(R.string.train_sets_done, state.completedSets, state.completedSets + state.pendingSets),

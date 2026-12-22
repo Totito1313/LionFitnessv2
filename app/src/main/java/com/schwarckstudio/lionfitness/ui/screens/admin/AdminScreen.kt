@@ -52,6 +52,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -65,7 +67,7 @@ fun AdminScreen(pageName: String?, viewModel: AdminViewModel = hiltViewModel()) 
     ConfigureTopBar(page?.title ?: AdminTexts.title, onBackClick = { navigator.back() })
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
+        verticalArrangement = Arrangement.spacedBy(LionSpace.x22)
     ) {
         if (!state.ready) return@Column
         if (page == null) AdminIndex(state, { navigator.navigate(Screen.Admin(it.name)) }, { navigator.navigate(Screen.Settings) })
@@ -94,9 +96,9 @@ private fun AdminIndex(state: AdminUiState, onOpen: (AdminPage) -> Unit, onSetti
 private fun AdminRow(title: String, summary: String, icon: ImageVector, changes: Int, onClick: () -> Unit) {
     val status = changesText(changes)
     LionRow(title, icon = icon, subtitle = summary, onClick = onClick, trailing = {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             if (status != null) Text(status, style = LionType.tag, color = LionTheme.colors.AccentText, maxLines = 1)
-            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(16.dp))
+            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Small))
         }
     })
 }
@@ -106,7 +108,7 @@ private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: Ad
     when (page) {
         AdminPage.Colors -> ColorsPage(state.tokens, viewModel::setColor)
         AdminPage.Type -> TypePreview(state.look, viewModel::setTitleFont, viewModel::setBodyFont)
-        AdminPage.Cards -> Preview { CardSample() }
+        AdminPage.Cards, AdminPage.Space -> Preview { CardSample() }
         AdminPage.Controls -> Preview { ControlSample() }
         AdminPage.Sheets -> SheetSample()
         AdminPage.Frost -> LionRowGroup(null) {
@@ -154,7 +156,7 @@ internal fun KnobCard(group: KnobGroup, tokens: DesignTokens, update: ((DesignTo
                 }
                 is ChoiceKnob -> Column {
                     KnobTitle(knob, tokens, update)
-                    LionTabs(knob.labels, knob.read(tokens), { choice -> update { knob.write(it, choice) } }, Modifier.padding(top = 8.dp, bottom = 12.dp))
+                    LionTabs(knob.labels, knob.read(tokens), { choice -> update { knob.write(it, choice) } }, Modifier.padding(top = LionSpace.x8, bottom = LionSpace.x12))
                 }
             }
         }
@@ -164,14 +166,14 @@ internal fun KnobCard(group: KnobGroup, tokens: DesignTokens, update: ((DesignTo
 @Composable
 private fun KnobTitle(knob: Knob, tokens: DesignTokens, update: ((DesignTokens) -> DesignTokens) -> Unit) {
     val changed = knob.changed(tokens)
-    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = LionSpace.x12), verticalAlignment = Alignment.CenterVertically) {
         Text(knob.label, Modifier.weight(1f), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextPrimary)
         Row(
             if (changed) Modifier.pressable({ update(knob::reset) }, onClickLabel = AdminTexts.reset).heightIn(min = 24.dp) else Modifier.heightIn(min = 24.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)
         ) {
             Text(knob.text(tokens), style = LionType.number, color = if (changed) LionTheme.colors.AccentText else LionTheme.colors.TextSecondary)
-            if (changed) Icon(UiIcons.Undo, null, tint = LionTheme.colors.AccentText, modifier = Modifier.size(16.dp))
+            if (changed) Icon(UiIcons.Undo, null, tint = LionTheme.colors.AccentText, modifier = Modifier.size(LionIcon.Small))
         }
     }
 }
@@ -189,10 +191,10 @@ private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
         AdminTexts.resetAllTitle, AdminTexts.resetAllMessage, AdminTexts.reset, { confirming = false; onApply(AdminSetup()) }, { confirming = false },
         icon = UiIcons.Undo, destructive = true
     )
-    Text(AdminTexts.setupHint, Modifier.padding(horizontal = 4.dp), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+    Text(AdminTexts.setupHint, Modifier.padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
     Column(verticalArrangement = Arrangement.spacedBy(LionTheme.tokens.card.gap.dp)) {
         LionTabs(listOf(AdminTexts.onlyChanged, AdminTexts.everything), if (onlyChanged) 0 else 1, { onlyChanged = it == 0 })
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             LionButton(AdminTexts.copy, {
                 clipboard.setPrimaryClip(ClipData.newPlainText(AdminTexts.title, text))
                 say(AdminTexts.copied)

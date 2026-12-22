@@ -15,9 +15,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
@@ -33,13 +33,13 @@ fun ExpandableText(
     if (text.isBlank()) return
     var expanded by remember(text) { mutableStateOf(false) }
     var overflows by remember(text) { mutableStateOf(false) }
-    Column((if (overflows) modifier.pressable({ expanded = !expanded }, scaleDown = 0.99f) else modifier).animateContentSize()) {
+    Column((if (overflows) modifier.pressable({ expanded = !expanded }, scaleDown = LionTheme.tokens.motion.pressWide) else modifier).animateContentSize()) {
         Text(
             text, style = style, color = color, maxLines = if (expanded) Int.MAX_VALUE else minimizedMaxLines, overflow = TextOverflow.Ellipsis,
             onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow }
         )
         if (overflows) Text(
-            stringResource(if (expanded) R.string.text_less else R.string.text_more), Modifier.padding(top = 4.dp),
+            stringResource(if (expanded) R.string.text_less else R.string.text_more), Modifier.padding(top = LionSpace.x4),
             style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary
         )
     }

@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSegments
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileFields
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -58,8 +59,8 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
     var step by rememberSaveable { mutableIntStateOf(0) }
     BackHandler(step > 0) { step-- }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = LionSpace.x20, vertical = LionSpace.x12)) {
+        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             if (step > 0) LionIconButton(UiIcons.Back, stringResource(R.string.common_back), { step-- })
             LionSegments(List(STEPS) { if (it <= step) 1f else 0f }, Modifier.weight(1f), color = LionTheme.colors.TextPrimary)
             LionButton(stringResource(R.string.onboarding_skip), { viewModel.edit { OnboardingUiState() }; viewModel.save(onFinished) }, style = LionButtonStyle.Ghost, size = LionButtonSize.Small)
@@ -72,18 +73,18 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             },
             label = "step"
         ) { shown ->
-            Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(vertical = 24.dp)) {
+            Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(vertical = LionSpace.x24)) {
                 Text(
                     stringResource(if (shown == 0) R.string.onboarding_goal_title else R.string.onboarding_about_title),
                     style = LionType.headline, color = LionTheme.colors.TextPrimary
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(LionSpace.x6))
                 Text(
                     stringResource(if (shown == 0) R.string.onboarding_goal_subtitle else R.string.onboarding_about_subtitle),
                     style = LionType.body, color = LionTheme.colors.TextSecondary
                 )
-                Spacer(Modifier.height(24.dp))
-                if (shown == 0) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Spacer(Modifier.height(LionSpace.x24))
+                if (shown == 0) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
                     Goal.entries.forEach { GoalCard(it, it == state.goal) { viewModel.edit { copy(goal = it) } } }
                 } else ProfileFields(state, viewModel::edit)
             }
@@ -103,7 +104,7 @@ private fun GoalCard(goal: Goal, isSelected: Boolean, onClick: () -> Unit) {
         Modifier.fillMaxWidth().semantics { selected = isSelected; role = Role.RadioButton },
         color = if (isSelected) LionTheme.colors.Primary else LionTheme.colors.CardBackground, onClick = onClick
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             IconCircle(
                 when (goal) { Goal.GAIN_MUSCLE -> UiIcons.Barbell; Goal.LOSE_WEIGHT -> UiIcons.Flame; Goal.KEEP_FIT -> UiIcons.Heart },
                 color = content, size = 48.dp

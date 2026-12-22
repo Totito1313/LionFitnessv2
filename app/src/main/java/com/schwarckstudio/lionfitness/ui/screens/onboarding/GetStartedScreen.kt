@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.onboarding
 
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +28,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
@@ -37,22 +38,22 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 fun GetStartedScreen(onContinue: () -> Unit, viewModel: GetStartedViewModel = hiltViewModel()) {
     Column(
         Modifier.fillMaxSize().background(LionGradients.Aqua.diagonal)
-            .statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp)
+            .statusBarsPadding().navigationBarsPadding().padding(horizontal = LionSpace.x24, vertical = LionSpace.x20)
     ) {
         Column(Modifier.weight(1f).fadingVerticalScroll(), verticalArrangement = Arrangement.Bottom) {
             Icon(
                 painterResource(R.drawable.ic_launcher_logo), stringResource(R.string.app_logo_desc),
                 Modifier.align(Alignment.CenterHorizontally).size(210.dp), tint = LionTheme.colors.OnDark
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(LionSpace.x28))
             Text(stringResource(R.string.get_started_title), style = LionType.display, color = LionTheme.colors.OnDark)
-            Spacer(Modifier.height(20.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Spacer(Modifier.height(LionSpace.x20))
+            Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
                 Feature(UiIcons.Calendar, stringResource(R.string.get_started_plan))
                 Feature(UiIcons.Barbell, stringResource(R.string.get_started_log))
                 Feature(UiIcons.Trend, stringResource(R.string.get_started_progress))
             }
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(LionSpace.x28))
         }
         LionButton(
             stringResource(R.string.onboarding_get_started), { viewModel.completeGetStarted(onContinue) }, Modifier.fillMaxWidth(), style = LionButtonStyle.OnHero
@@ -62,7 +63,7 @@ fun GetStartedScreen(onContinue: () -> Unit, viewModel: GetStartedViewModel = hi
 
 @Composable
 private fun Feature(icon: ImageVector, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
         IconCircle(icon, color = LionTheme.colors.OnDark, size = 42.dp)
         Text(text, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = 0.86f))
     }

@@ -35,6 +35,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -51,10 +52,10 @@ internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Ma
     val values = written.mapNotNull { (metric, text) -> metric.parse(text)?.let { metric to it } }.toMap()
 
     LionSheet(onDismiss, title = stringResource(R.string.body_log_title), subtitle = stringResource(R.string.body_log_message)) {
-        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             val fields = listOf(BodyMetric.WEIGHT) + BodyMetric.COMPOSITION + if (showTape) BodyMetric.PERIMETERS else emptyList()
             fields.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                     pair.forEach { metric ->
                         val guide = state.last(metric)?.value ?: state.profileWeight.takeIf { metric == BodyMetric.WEIGHT }
                         MetricField(metric, texts[metric].orEmpty(), { texts[metric] = it }, guide, Modifier.weight(1f), metric.label())
@@ -65,7 +66,7 @@ internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Ma
                 stringResource(R.string.body_add_tape), { showTape = true }, Modifier.fillMaxWidth(), style = LionButtonStyle.Outline, icon = UiIcons.Ruler
             )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(LionSpace.x16))
         LionButton(
             stringResource(R.string.common_save), { onSave(values) }, Modifier.fillMaxWidth(),
             enabled = values.isNotEmpty() && values.size == written.size
@@ -85,21 +86,21 @@ internal fun MetricSheet(
     var text by rememberSaveable(metric) { mutableStateOf("") }
     val value = metric.parse(text)
     LionSheet(onDismiss, title = metric.label()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             MetricField(metric, text, { text = it }, entries.lastOrNull()?.value, Modifier.weight(1f))
             LionButton(stringResource(R.string.common_save), { value?.let(onSave); text = "" }, size = LionButtonSize.Medium, enabled = value != null)
         }
         if (entries.isEmpty()) return@LionSheet
-        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll().padding(top = 18.dp)) {
+        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll().padding(top = LionSpace.x18)) {
             MetricHistory(metric, entries)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(LionSpace.x12))
             entries.asReversed().forEach { entry ->
                 Hairline()
                 Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(entry.date.text("EEEdMMMy", appLocale), Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.TextSecondary)
                     Text(figureWithUnit(entry.value.localText(1), metric.unit), style = LionType.number, color = LionTheme.colors.TextPrimary)
                     LionIconButton(
-                        UiIcons.Trash, stringResource(R.string.common_delete), { onDelete(entry) }, Modifier.padding(start = 10.dp),
+                        UiIcons.Trash, stringResource(R.string.common_delete), { onDelete(entry) }, Modifier.padding(start = LionSpace.x10),
                         size = 40.dp, tint = LionTheme.colors.TextSecondary
                     )
                 }

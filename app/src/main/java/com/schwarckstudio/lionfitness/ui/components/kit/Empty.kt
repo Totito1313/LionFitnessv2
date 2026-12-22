@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
@@ -40,7 +41,7 @@ fun LionEmpty(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = if (hero) 24.dp else 20.dp),
+            .padding(horizontal = LionSpace.x24, vertical = if (hero) LionSpace.x24 else LionSpace.x20),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (hero) {
@@ -52,7 +53,7 @@ fun LionEmpty(
         } else {
             IconCircle(icon, size = 56.dp, color = color)
         }
-        Spacer(Modifier.height(if (hero) 24.dp else 14.dp))
+        Spacer(Modifier.height(if (hero) LionSpace.x24 else LionSpace.x14))
         Text(
             text = title,
             style = if (hero) LionType.figure else LionType.title,
@@ -60,7 +61,7 @@ fun LionEmpty(
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() }
         )
-        Spacer(Modifier.height(if (hero) 8.dp else 4.dp))
+        Spacer(Modifier.height(if (hero) LionSpace.x8 else LionSpace.x4))
         Text(
             text = message,
             style = if (hero) LionType.body else LionType.secondary,
@@ -69,7 +70,7 @@ fun LionEmpty(
             modifier = Modifier.widthIn(max = 320.dp)
         )
         if (action != null) {
-            Spacer(Modifier.height(if (hero) 24.dp else 16.dp))
+            Spacer(Modifier.height(if (hero) LionSpace.x24 else LionSpace.x16))
             action()
         }
     }

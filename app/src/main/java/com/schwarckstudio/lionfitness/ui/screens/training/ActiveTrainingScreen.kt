@@ -77,6 +77,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.HistoryShee
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestDock
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -265,8 +266,8 @@ private fun TrainingContent(
                 LazyColumn(
                     state = list,
                     modifier = Modifier.fillMaxSize().fadeTop(list),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x4, bottom = LionSpace.x16),
+                    verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
                 ) {
                     val supersets = exercises.map { it.supersetId }
                     itemsIndexed(exercises, key = { _, it -> it.exerciseId }) { position, exercise ->
@@ -336,7 +337,7 @@ private fun TrainingContent(
                         )
                     }
                     // Lugar para que el descanso no tape la última tarjeta
-                    item(key = "space") { Spacer(Modifier.height(if (state.isRestTimerRunning) 200.dp else 24.dp).navigationBarsPadding()) }
+                    item(key = "space") { Spacer(Modifier.height(if (state.isRestTimerRunning) 200.dp else LionSpace.x24).navigationBarsPadding()) }
                 }
             }
 
@@ -353,7 +354,7 @@ private fun TrainingContent(
                     next = nextSetText(state, current),
                     onAddSeconds = { onEvent(ActiveTrainingEvent.AddRestTime(it)) },
                     onSkip = { onEvent(ActiveTrainingEvent.CancelRestTimer) },
-                    modifier = Modifier.navigationBarsPadding().padding(12.dp)
+                    modifier = Modifier.navigationBarsPadding().padding(LionSpace.x12)
                 )
             }
         }
@@ -389,7 +390,7 @@ private fun AllDone(completedSets: Int, onFinish: () -> Unit, modifier: Modifier
             style = LionType.body,
             color = LionTheme.colors.TextSecondary
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(LionSpace.x14))
         LionButton(stringResource(R.string.train_finish_workout), onFinish, Modifier.fillMaxWidth())
     }
 }
@@ -481,10 +482,10 @@ private fun FinishSheet(state: ActiveWorkoutState, onFinish: () -> Unit, onDisca
             else pluralStringResource(R.plurals.train_pending_message, state.completedSets, state.completedSets),
             style = LionType.body,
             color = LionTheme.colors.TextSecondary,
-            modifier = Modifier.padding(horizontal = 2.dp)
+            modifier = Modifier.padding(horizontal = LionSpace.x2)
         )
-        Spacer(Modifier.height(20.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(LionSpace.x20))
+        Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             if (!nothingDone) LionSlideToConfirm(
                 stringResource(R.string.train_slide_finish), { sent = true; onFinish() }, icon = UiIcons.Check,
                 state = saving, doneText = stringResource(R.string.train_saved)
@@ -519,7 +520,7 @@ private fun NoteSheet(exercise: ActiveWorkoutExercise, onSave: (String) -> Unit,
             singleLine = false,
             minLines = 3
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(LionSpace.x12))
         LionButton(stringResource(R.string.train_save), { onSave(note.trim()) }, Modifier.fillMaxWidth())
     }
 }

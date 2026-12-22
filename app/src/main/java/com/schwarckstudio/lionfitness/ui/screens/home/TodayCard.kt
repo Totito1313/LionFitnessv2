@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +31,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -129,17 +131,17 @@ private fun HeroCard(
             icon, null, tint = LionTheme.colors.OnDark.copy(alpha = 0.10f),
             modifier = Modifier.align(Alignment.TopEnd).offset(x = 38.dp, y = (-22).dp).size(190.dp).rotate(-18f)
         )
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(LionSpace.x20)) {
             Text(
                 eyebrow, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.OnDark.copy(alpha = 0.88f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 60.dp)
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = LionSpace.x40 + LionSpace.x20)
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(LionSpace.x6))
             Text(title, style = LionType.headline, color = LionTheme.colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(LionSpace.x6))
             Text(text, style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = 0.92f))
-            Spacer(Modifier.height(20.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp), content = actions)
+            Spacer(Modifier.height(LionSpace.x20))
+            Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x4), content = actions)
         }
     }
 }
@@ -150,14 +152,14 @@ private fun HeroButton(text: String, icon: ImageVector, onClick: () -> Unit) {
         Modifier.fillMaxWidth().height(52.dp).pressable(onClick).clip(LionShapes.Pill).background(LionTheme.colors.OnDark),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(17.dp))
-        Text(text, Modifier.padding(start = 8.dp), style = LionType.title, color = LionTheme.colors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(icon, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(LionIcon.Small))
+        Text(text, Modifier.padding(start = LionSpace.x8), style = LionType.title, color = LionTheme.colors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 private fun HeroLink(text: String, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).pressable(onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().heightIn(min = LionSpace.touch).pressable(onClick), contentAlignment = Alignment.Center) {
         Text(
             text, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis
         )

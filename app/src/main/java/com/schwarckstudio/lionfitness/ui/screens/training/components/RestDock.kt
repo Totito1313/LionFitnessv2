@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.util.clockText
@@ -52,7 +53,7 @@ fun RestDock(
             .shadow(LionTheme.tokens.sheet.shadow.dp, shape, clip = false)
             .clip(shape)
             .background(LionTheme.colors.Dock)
-            .padding(16.dp)
+            .padding(LionSpace.x16)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column {
@@ -63,7 +64,7 @@ fun RestDock(
             if (next != null) {
                 Column(Modifier.widthIn(max = 210.dp), horizontalAlignment = Alignment.End) {
                     Eyebrow(stringResource(R.string.train_next), color = LionTheme.colors.OnDark.copy(alpha = 0.65f))
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(LionSpace.x4))
                     Text(
                         text = next,
                         style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
@@ -75,15 +76,15 @@ fun RestDock(
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(LionSpace.x10))
         LionProgressBar(
             progress = if (totalSeconds > 0) secondsLeft / totalSeconds.toFloat() else 0f,
             color = LionTheme.colors.OnDark,
             track = LionTheme.colors.OnDark.copy(alpha = 0.18f),
             height = 4.dp
         )
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(LionSpace.x14))
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             DockButton(stringResource(R.string.train_rest_less), stringResource(R.string.train_rest_less_desc), Modifier.weight(1f)) { onAddSeconds(-15) }
             DockButton(stringResource(R.string.train_rest_more), stringResource(R.string.train_rest_more_desc), Modifier.weight(1f)) { onAddSeconds(15) }
             DockButton(stringResource(R.string.train_rest_skip), null, Modifier.weight(1.3f), filled = true, onClick = onSkip)
@@ -95,7 +96,7 @@ fun RestDock(
 private fun DockButton(text: String, description: String?, modifier: Modifier, filled: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier = modifier
-            .pressable(onClick, scaleDown = 0.94f)
+            .pressable(onClick)
             .height(44.dp)
             .clip(LionShapes.Pill)
             .background(if (filled) LionTheme.colors.OnDark else LionTheme.colors.OnDark.copy(alpha = 0.14f))

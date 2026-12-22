@@ -52,6 +52,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingUiState
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -73,18 +74,18 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
+        verticalArrangement = Arrangement.spacedBy(LionSpace.x22)
     ) {
-        Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().padding(top = LionSpace.x8), horizontalAlignment = Alignment.CenterHorizontally) {
             ProfilePhoto(profile.displayName, profile.photoUrl, 104.dp)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(LionSpace.x14))
             Text(
                 profile.displayName ?: stringResource(R.string.profile_no_name), style = LionType.figure,
                 color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
             )
             Text(profile.email.ifBlank { stringResource(R.string.profile_guest) }, style = LionType.body, color = LionTheme.colors.TextSecondary)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             val card = LionTheme.colors.CardBackground
             StatCell(stringResource(R.string.profile_workouts), state.workouts.toString(), Modifier.weight(1f), color = card)
             StatCell(stringResource(R.string.profile_time), state.hours.localText(if (state.hours < 10) 1 else 0), Modifier.weight(1f), "h", color = card)
@@ -122,7 +123,7 @@ private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (Strin
         )
     }
     LionSheet(onDismiss, title = stringResource(R.string.profile_edit)) {
-        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
             LionTextField(
                 name, { name = it.take(60) }, label = stringResource(R.string.create_exercise_name),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
@@ -130,7 +131,7 @@ private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (Strin
             Options(stringResource(R.string.profile_goal), Goal.entries, fields.goal, { stringResource(it.label) }) { fields = fields.copy(goal = it) }
             ProfileFields(fields, { change -> fields = fields.change() }, asksWeight = false)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(LionSpace.x16))
         LionButton(stringResource(R.string.common_save), { onSave(name, fields) }, Modifier.fillMaxWidth(), enabled = fields.isValid)
     }
 }
@@ -139,9 +140,9 @@ private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (Strin
 @Composable
 internal fun ProfileFields(state: OnboardingUiState, edit: (OnboardingUiState.() -> OnboardingUiState) -> Unit, asksWeight: Boolean = true) {
     val invalid = stringResource(R.string.body_invalid)
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
         Options(stringResource(R.string.profile_gender), Gender.entries, state.gender, { stringResource(it.label) }) { edit { copy(gender = it) } }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             NumberField(
                 stringResource(R.string.profile_age), stringResource(R.string.profile_years_unit), state.age, "25",
                 invalid.takeIf { state.age.isNotBlank() && state.ageValue == null }, Modifier.weight(1f)
@@ -169,9 +170,9 @@ private fun NumberField(label: String, unit: String, value: String, hint: String
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> Options(label: String, options: List<T>, selected: T?, text: @Composable (T) -> String, onSelect: (T?) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Eyebrow(label, Modifier.padding(start = 4.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        Eyebrow(label, Modifier.padding(start = LionSpace.x4))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             options.forEach { option -> LionChip(text(option), option == selected, { onSelect(option.takeIf { it != selected }) }) }
         }
     }

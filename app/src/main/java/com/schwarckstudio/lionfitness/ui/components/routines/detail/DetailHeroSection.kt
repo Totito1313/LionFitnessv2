@@ -33,6 +33,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.theme.LionGradient
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -88,12 +89,12 @@ fun DetailHeroSection(
                 modifier = Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-18).dp).size(170.dp).rotate(-18f)
             )
         }
-        Column(Modifier.fillMaxWidth().heightIn(min = 190.dp).padding(20.dp)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 190.dp).padding(LionSpace.x20)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
                 HeroTag(difficulty.label, UiIcons.Level)
                 tags.forEach { HeroTag(it.label, it.icon) }
             }
-            Spacer(Modifier.weight(1f).heightIn(min = 24.dp))
+            Spacer(Modifier.weight(1f).heightIn(min = LionSpace.x24))
             Text(
                 text = title,
                 style = LionType.headline,

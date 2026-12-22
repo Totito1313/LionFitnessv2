@@ -68,6 +68,8 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.EffortSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.color
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortColor
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
@@ -139,13 +141,13 @@ fun RoutineExerciseCard(
     onClick: (() -> Unit)? = null
 ) {
     var expanded by rememberSaveable { mutableStateOf(editor != null) }
-    LionCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+    LionCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x12)) {
         Row(
-            modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f) else Modifier),
+            modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.muscleGroup, size = 52.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(
                     text = exercise.name,
                     style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
@@ -166,7 +168,7 @@ fun RoutineExerciseCard(
             }
             if (dragHandle != null) {
                 Box(dragHandle.size(40.dp), contentAlignment = Alignment.Center) {
-                    Icon(UiIcons.Drag, stringResource(R.string.plan_reorder), tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(20.dp))
+                    Icon(UiIcons.Drag, stringResource(R.string.plan_reorder), tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Row))
                 }
             }
             LionIconButton(
@@ -178,7 +180,7 @@ fun RoutineExerciseCard(
             )
         }
         AnimatedVisibility(expanded) {
-            Column(Modifier.padding(top = 10.dp)) {
+            Column(Modifier.padding(top = LionSpace.x10)) {
                 if (editor == null) ReadOnlySets(exercise.sets) else EditableSets(exercise.sets, exercise.measure, editor)
             }
         }
@@ -190,7 +192,7 @@ private fun ReadOnlySets(sets: List<PlannedSet>) {
     sets.forEach { set ->
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp), verticalAlignment = Alignment.CenterVertically) {
             SetNumber(set, Modifier.width(52.dp))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(LionSpace.x12))
             Text(
                 text = setText(appLocale, set.weight, set.repsText, set.durationSeconds, set.distance).ifEmpty { "—" },
                 style = LionType.number,
@@ -203,10 +205,10 @@ private fun ReadOnlySets(sets: List<PlannedSet>) {
                     effortText(set.rpe),
                     style = LionType.caption,
                     color = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = LionSpace.x8)
                 )
             }
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(LionSpace.x4))
         }
     }
 }
@@ -255,7 +257,7 @@ private fun WeightCell(set: PlannedSet, onChange: (PlannedSet) -> Unit, modifier
 
 @Composable
 private fun RepsCell(set: PlannedSet, onChange: (PlannedSet) -> Unit, modifier: Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         PlanField(
             text = set.repsMin?.takeIf { it > 0 }?.toString() ?: "",
             description = stringResource(R.string.plan_reps_min_of, set.number),
@@ -290,23 +292,23 @@ private fun EditableSets(sets: List<PlannedSet>, measure: Measure, editor: Plann
     var effortFor by remember { mutableStateOf<Int?>(null) }
     val columns = remember(measure) { columns(measure) }
 
-    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().padding(bottom = LionSpace.x6), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         ColumnLabel(stringResource(R.string.plan_set), Modifier.width(SetColumn))
         columns.forEach { ColumnLabel(stringResource(it.title), Modifier.weight(it.weight)) }
         ColumnLabel(if (LocalEffortAsRir.current) "RIR" else "RPE", Modifier.width(EffortColumn))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         sets.forEachIndexed { index, set ->
             val change = { new: PlannedSet -> editor.onSetChange(index, new) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
                 SetMenu(set, canDelete = sets.size > 1, { change(set.copy(type = it)) }, { editor.onDeleteSet(index) })
                 columns.forEach { it.cell(set, change, Modifier.weight(it.weight)) }
                 EffortCell(set.rpe, Modifier.width(EffortColumn)) { effortFor = index }
             }
         }
     }
-    Spacer(Modifier.height(6.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Spacer(Modifier.height(LionSpace.x6))
+    Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         LionButton(
             text = stringResource(R.string.train_add_set),
             onClick = editor.onAddSet,
@@ -367,18 +369,18 @@ private fun SetMenu(set: PlannedSet, canDelete: Boolean, onTypeChange: (SetType)
     Box {
         Row(
             modifier = Modifier
-                .pressable({ open = true }, scaleDown = 0.92f)
+                .pressable({ open = true })
                 .size(SetColumn, 44.dp)
                 .semantics { contentDescription = label },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
             SetNumber(set)
-            Spacer(Modifier.width(3.dp))
+            Spacer(Modifier.width(LionSpace.x4))
             Icon(UiIcons.ChevronDown, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(10.dp))
         }
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x8))
             SetType.entries.forEach { type ->
                 LionDropdownMenuItem(
                     text = type.toDisplayName(),
@@ -405,7 +407,7 @@ private fun EffortCell(rpe: Float?, modifier: Modifier, onClick: () -> Unit) {
     val color = rpe?.let { effortColor(it) } ?: LionTheme.colors.TextTertiary
     Box(
         modifier = modifier
-            .pressable(onClick, scaleDown = 0.92f)
+            .pressable(onClick)
             .height(44.dp)
             .clip(LionShapes.Field)
             .background(if (rpe == null) LionTheme.colors.Cell else color.copy(alpha = 0.12f)),
@@ -450,7 +452,7 @@ private fun PlanField(
         modifier = modifier.semantics { contentDescription = description },
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().height(44.dp).clip(LionShapes.Field).background(background).padding(horizontal = 4.dp),
+                Modifier.fillMaxWidth().height(44.dp).clip(LionShapes.Field).background(background).padding(horizontal = LionSpace.x4),
                 contentAlignment = Alignment.Center
             ) {
                 if (shown.text.isEmpty()) Text("—", style = style, color = LionTheme.colors.TextTertiary)

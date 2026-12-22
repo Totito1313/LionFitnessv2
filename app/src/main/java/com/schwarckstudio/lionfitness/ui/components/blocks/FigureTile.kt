@@ -19,6 +19,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -42,21 +44,21 @@ fun FigureTile(
     visual: (@Composable () -> Unit)? = null
 ) {
     LionCard(modifier.fillMaxWidth().heightIn(min = LionTheme.tokens.blocks.tile.dp), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(icon, null, tint = iconColor, modifier = Modifier.size(15.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+            Icon(icon, null, tint = iconColor, modifier = Modifier.size(LionIcon.Small))
             Text(
                 label, Modifier.weight(1f), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            if (onClick != null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(14.dp))
+            if (onClick != null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Tiny))
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(LionSpace.x6))
         Text(
             figureWithUnit(value ?: "—", unit.takeIf { value != null }), style = LionType.tile, maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = if (value != null) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
         )
         Text(note, style = LionType.secondary, color = noteColor, maxLines = noteLines, overflow = TextOverflow.Ellipsis)
         if (visual != null) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(LionSpace.x12))
             Box(Modifier.fillMaxWidth().heightIn(min = LionTheme.tokens.blocks.chart.dp), contentAlignment = Alignment.CenterStart) { visual() }
         }
     }

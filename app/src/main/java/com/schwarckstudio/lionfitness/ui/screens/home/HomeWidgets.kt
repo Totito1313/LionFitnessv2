@@ -43,6 +43,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.screens.body.reference
 import com.schwarckstudio.lionfitness.ui.screens.statistics.LiftRecord
 import com.schwarckstudio.lionfitness.ui.screens.statistics.MAIN_MUSCLES
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -55,8 +56,8 @@ import kotlin.math.abs
 /** Lo que se hace a diario, a un toque desde Inicio. */
 @Composable
 internal fun QuickActionsCard(onTrain: () -> Unit, onRoutine: () -> Unit, onWeight: () -> Unit, onExercises: () -> Unit) {
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x8, vertical = LionSpace.x16)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             Action(UiIcons.Play, R.string.home_action_train, onTrain, Modifier.weight(1f))
             Action(UiIcons.Layers, R.string.home_action_routine, onRoutine, Modifier.weight(1f))
             Action(UiIcons.Scale, R.string.home_action_weight, onWeight, Modifier.weight(1f))
@@ -69,7 +70,7 @@ internal fun QuickActionsCard(onTrain: () -> Unit, onRoutine: () -> Unit, onWeig
 private fun Action(icon: ImageVector, @StringRes label: Int, onClick: () -> Unit, modifier: Modifier) {
     Column(
         modifier.pressable(onClick).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
         IconCircle(icon, color = LionTheme.colors.OnPrimary, size = LionTheme.tokens.blocks.action.dp, background = LionTheme.colors.Primary)
         Text(
@@ -169,11 +170,11 @@ internal fun RecordsTile(records: List<LiftRecord>, onClick: () -> Unit) {
 internal fun MusclesCard(week: MuscleWeek, onClick: () -> Unit) {
     val top = week.groups.first().second.toFloat()
     LionCard(Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
             BodyMap(week.work, Modifier.height(LionTheme.tokens.blocks.bodyMap.dp).glow(LionTheme.colors.Chart))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
                 week.groups.take(4).forEach { (muscle, sets) ->
-                    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 muscle.label, Modifier.weight(1f), style = LionType.secondary, color = LionTheme.colors.TextPrimary, maxLines = 1,
@@ -188,7 +189,7 @@ internal fun MusclesCard(week: MuscleWeek, onClick: () -> Unit) {
         }
         val missing = MAIN_MUSCLES - week.groups.map { it.first }.toSet()
         if (missing.isNotEmpty()) Text(
-            stringResource(R.string.stats_missing_muscles, missing.joinToString(", ") { it.label }), Modifier.padding(top = 14.dp),
+            stringResource(R.string.stats_missing_muscles, missing.joinToString(", ") { it.label }), Modifier.padding(top = LionSpace.x14),
             style = LionType.secondary, color = LionTheme.colors.TextSecondary
         )
     }

@@ -1,8 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
-import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.mutableStateOf
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,18 +9,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.common.ExpandableText
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DayRow
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailActions
@@ -38,6 +37,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRun
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRuns
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import java.time.LocalDate
 
@@ -125,14 +125,14 @@ fun WeeklyRoutineDetailScreen(
             DetailStat(stringResource(R.string.weekly_routine_days_label), "$trainingDays", "/ 7", UiIcons.Calendar),
             DetailStat(stringResource(R.string.detail_time_per_week), "${state.totalTime / 60000}", "min", UiIcons.Clock)
         )
-        if (!weekly.description.isNullOrBlank()) ExpandableText(weekly.description, Modifier.padding(horizontal = 4.dp))
+        if (!weekly.description.isNullOrBlank()) ExpandableText(weekly.description, Modifier.padding(horizontal = LionSpace.x4))
         LionTabs(
             options = listOf(stringResource(R.string.weekly_routine_calendar_tab), stringResource(R.string.routine_history_tab)),
             selectedIndex = tab,
             onSelect = { tab = it }
         )
         if (tab == 0) {
-            LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+            LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
                 state.daysWithRoutines.forEach { day ->
                     DayRow(day.dayName, day.routines.map { it.name }, isToday = day.dayIndex == today, onClick = {
                         day.routines.firstOrNull()?.let { navigator.navigate(Screen.RoutineDetail(it.id)) }

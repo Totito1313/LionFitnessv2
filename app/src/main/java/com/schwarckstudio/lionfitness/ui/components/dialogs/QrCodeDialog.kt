@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.dialogs
 
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,13 +19,15 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 /** El código para llevar un plan a otro teléfono. El fondo es blanco siempre: así lo leen todas las cámaras. */
 @Composable
 fun QrCodeDialog(qrBitmap: Bitmap?, onDismiss: () -> Unit) {
     LionSheet(onDismiss, title = stringResource(R.string.share_qr_title), subtitle = stringResource(R.string.share_qr_subtitle)) {
         Box(
-            Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth().aspectRatio(1f).background(LionTheme.colors.Paper, LionShapes.Card).padding(20.dp),
+            Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp).fillMaxWidth().aspectRatio(1f).background(LionTheme.colors.Paper, LionShapes.Card).padding(LionSpace.x20),
             contentAlignment = Alignment.Center
         ) {
             if (qrBitmap != null) Image(qrBitmap.asImageBitmap(), stringResource(R.string.share_qr_description), Modifier.fillMaxSize())

@@ -56,6 +56,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHea
 import com.schwarckstudio.lionfitness.ui.components.workouts.mainMuscles
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -86,10 +88,10 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
     LazyColumn(
         Modifier.fillMaxSize().morphingContent(header),
         contentPadding = barsPadding(BottomBar.IslandAndRow),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
         state.history.forEach { (period, workouts) ->
-            item(key = period.toString()) { SectionTitle(period.title(), Modifier.staggerIn(cascade).padding(top = 8.dp)) }
+            item(key = period.toString()) { SectionTitle(period.title(), Modifier.staggerIn(cascade).padding(top = LionSpace.x8)) }
             items(workouts, key = { it.id }) { workout ->
                 WorkoutRow(
                     workout,
@@ -133,8 +135,8 @@ private fun HistoryPeriod.title(): String = when (this) {
 fun WeekCard(week: WeekSummary, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, planned: List<Boolean>? = null) {
     LionCard(modifier.fillMaxWidth(), onClick = onClick) {
         WeekStrip(week.days, week.today, planned = planned)
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(LionSpace.x14))
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             StatCell(stringResource(R.string.nav_workouts_short), week.workouts.toString(), Modifier.weight(1f))
             StatCell(stringResource(R.string.report_volume), week.volumeKg.localText(0), Modifier.weight(1.3f), "kg")
             StatCell(stringResource(R.string.report_time), (week.seconds / 60).toString(), Modifier.weight(1f), "min")
@@ -148,7 +150,7 @@ fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, pl
     val summary = pluralStringResource(R.plurals.workouts_days_trained, days.count { it }, days.count { it })
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = summary }, horizontalArrangement = Arrangement.SpaceBetween) {
         days.forEachIndexed { index, trained ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
                 Text(
                     weekDayLetter(index), Modifier.graphicsLayer { alpha = lettersAlpha().coerceIn(0f, 1f) }, style = LionType.label,
                     color = if (index == today) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
@@ -166,7 +168,7 @@ fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, pl
                     ),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (trained) Icon(UiIcons.Check, null, tint = LionTheme.colors.OnPrimary, modifier = Modifier.size(18.dp))
+                    if (trained) Icon(UiIcons.Check, null, tint = LionTheme.colors.OnPrimary, modifier = Modifier.size(LionIcon.Medium))
                     else if (index == today) Box(Modifier.size(6.dp).clip(CircleShape).background(LionTheme.colors.TextPrimary))
                 }
             }
@@ -178,7 +180,7 @@ fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, pl
 @Composable
 fun WorkoutRow(workout: WorkoutReport, onClick: () -> Unit, onRepeat: (() -> Unit)?, modifier: Modifier = Modifier) {
     val date = workout.startTime.toLocalDate()
-    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(
                 Modifier.size(width = 52.dp, height = 56.dp).clip(LionShapes.Tile).background(LionTheme.colors.Cell),
@@ -188,8 +190,8 @@ fun WorkoutRow(workout: WorkoutReport, onClick: () -> Unit, onRepeat: (() -> Uni
                 Text(date.text("EEE", appLocale).trimEnd('.'), style = LionType.caption, color = LionTheme.colors.TextSecondary)
                 Text(date.dayOfMonth.toString(), style = LionType.stat, color = LionTheme.colors.TextPrimary)
             }
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
                     Text(
                         workout.name, style = LionType.title, color = LionTheme.colors.TextPrimary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)

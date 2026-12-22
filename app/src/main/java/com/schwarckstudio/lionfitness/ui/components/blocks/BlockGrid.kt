@@ -49,6 +49,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import sh.calvin.reorderable.ReorderableItem
@@ -120,7 +121,7 @@ fun BlockGrid(
                         LionButton(stringResource(page.customizeTitle), { navigator.navigate(Screen.Customize(page)) }, icon = UiIcons.Layers)
                     }
                 }
-            } else Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
+            } else Box(Modifier.fillMaxWidth().padding(top = LionSpace.x4), contentAlignment = Alignment.Center) {
                 LionButton(
                     stringResource(page.customizeTitle), { navigator.navigate(Screen.Customize(page)) },
                     style = LionButtonStyle.Secondary, size = LionButtonSize.Small, icon = UiIcons.Layers
@@ -133,7 +134,7 @@ fun BlockGrid(
 /** Un bloque de fila entera: su título y, debajo, su tarjeta. */
 @Composable
 fun Titled(block: Block, trailing: @Composable (RowScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(LionTheme.tokens.card.gap.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionTheme.tokens.card.gap.dp)) {
         SectionTitle(stringResource(block.title), trailing = trailing)
         content()
     }
@@ -149,7 +150,7 @@ internal fun BlockSheet(
     LionSheet(onDismiss, title = stringResource(item.block.title), subtitle = stringResource(R.string.blocks_options_note)) {
         if (item.block.canBeHalf) LionTabs(
             listOf(stringResource(R.string.blocks_half), stringResource(R.string.blocks_whole)), if (item.half) 0 else 1,
-            { onChange(BlockLayout.resize(placed, item.block, it == 0)) }, Modifier.padding(bottom = 8.dp)
+            { onChange(BlockLayout.resize(placed, item.block, it == 0)) }, Modifier.padding(bottom = LionSpace.x8)
         )
         if (index > 0) LionRow(stringResource(R.string.order_up), icon = UiIcons.ArrowUp, onClick = { moveTo(shown[index - 1]) }) {}
         if (index in 0 until shown.lastIndex) LionRow(stringResource(R.string.order_down), icon = UiIcons.ArrowDown, onClick = { moveTo(shown[index + 1]) }) {}

@@ -25,6 +25,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.glow
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import kotlin.math.roundToInt
@@ -50,9 +51,9 @@ fun MuscleFocusCard(
 
     LionCard(modifier.fillMaxWidth()) {
         Text(title, style = LionType.title, color = LionTheme.colors.TextPrimary)
-        if (work.isNotEmpty()) BodyMap(work, Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp).height(216.dp).glow(LionTheme.colors.Chart))
-        Spacer(Modifier.height(14.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (work.isNotEmpty()) BodyMap(work, Modifier.align(Alignment.CenterHorizontally).padding(top = LionSpace.x10).height(216.dp).glow(LionTheme.colors.Chart))
+        Spacer(Modifier.height(LionSpace.x14))
+        Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             bars.forEach { (muscle, value) ->
                 Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(

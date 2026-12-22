@@ -51,6 +51,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -64,14 +65,14 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
     Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
-                .widthIn(max = 480.dp).padding(horizontal = 20.dp, vertical = 24.dp),
+                .widthIn(max = 480.dp).padding(horizontal = LionSpace.x20, vertical = LionSpace.x24),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
                 painterResource(R.drawable.ic_launcher_logo), stringResource(R.string.app_logo_desc),
                 Modifier.size(148.dp), tint = LionTheme.colors.TextPrimary
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(LionSpace.x16))
             Text(
                 stringResource(if (state.isSignUp) R.string.auth_join_movement else R.string.auth_title),
                 style = LionType.headline, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
@@ -80,19 +81,19 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
                 stringResource(if (state.isSignUp) R.string.auth_subtitle_signup else R.string.auth_subtitle_login),
                 style = LionType.body, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(LionSpace.x24))
             LionTabs(
                 listOf(stringResource(R.string.auth_login_tab), stringResource(R.string.auth_create_account_button)), if (state.isSignUp) 1 else 0,
                 { tab -> viewModel.edit { copy(isSignUp = tab == 1) } }
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(LionSpace.x16))
             Form(state, viewModel::edit, viewModel::submit)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(LionSpace.x16))
             LionButton(
                 stringResource(if (state.isSignUp) R.string.auth_create_account_button else R.string.auth_enter_button), viewModel::submit,
                 Modifier.fillMaxWidth(), enabled = state.canSubmit, loading = state.isLoading
             )
-            Row(Modifier.padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(vertical = LionSpace.x18), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
                 Hairline(Modifier.weight(1f))
                 Text(stringResource(R.string.auth_or), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
                 Hairline(Modifier.weight(1f))
@@ -101,7 +102,7 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
                 stringResource(R.string.auth_continue_google), viewModel::signInWithGoogle, Modifier.fillMaxWidth(),
                 style = LionButtonStyle.Secondary, image = painterResource(R.drawable.ic_google_logo)
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(LionSpace.x8))
             LionButton(stringResource(R.string.auth_guest), { viewModel.continueAsGuest(onDone) }, Modifier.fillMaxWidth(), style = LionButtonStyle.Ghost)
             Text(
                 stringResource(R.string.auth_guest_note), style = LionType.caption, color = LionTheme.colors.TextSecondary,
@@ -115,7 +116,7 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
 private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, onSubmit: () -> Unit) {
     var showPassword by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         AnimatedVisibility(state.isSignUp) {
             LionTextField(
                 state.name, { edit { copy(name = it) } }, placeholder = stringResource(R.string.auth_full_name), icon = UiIcons.User,
@@ -142,7 +143,7 @@ private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, on
         if (note != null) Text(
             stringResource(note), style = LionType.secondary,
             color = if (state.isError) LionTheme.colors.NegativeText else LionTheme.colors.TextSecondary,
-            modifier = Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }
+            modifier = Modifier.padding(horizontal = LionSpace.x4).semantics { liveRegion = LiveRegionMode.Polite }
         )
     }
 }

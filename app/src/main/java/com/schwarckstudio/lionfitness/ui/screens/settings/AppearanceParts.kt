@@ -40,6 +40,8 @@ import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -49,24 +51,24 @@ import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 @Composable
 internal fun AccentPicker(selected: Accent, onSelect: (Accent) -> Unit) {
     val dark = LionTheme.isDark
-    Column(Modifier.padding(top = 12.dp, bottom = 10.dp)) {
+    Column(Modifier.padding(top = LionSpace.x12, bottom = LionSpace.x10)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.settings_accent), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextPrimary)
             Text(selected.label, style = LionType.body, color = LionTheme.colors.TextSecondary)
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(LionSpace.x4))
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.SpaceBetween) {
             Accent.entries.forEach { accent ->
                 val chosen = accent == selected
                 val color = accent.color(dark)
-                val size by animateDpAsState(if (chosen) 34.dp else 26.dp, spring(0.6f, 500f), label = "accent")
+                val size by animateDpAsState(if (chosen) 34.dp else 26.dp, LionTheme.tokens.motion.let { spring(it.popDamping, it.popStiffness) }, label = "accent")
                 Box(
                     Modifier.weight(1f).height(44.dp).pressable({ onSelect(accent) }, role = Role.RadioButton)
                         .semantics { contentDescription = accent.label; this.selected = chosen },
                     contentAlignment = Alignment.Center
                 ) {
                     Box(Modifier.size(size).background(color, CircleShape), contentAlignment = Alignment.Center) {
-                        if (chosen) Icon(UiIcons.Check, null, tint = contentColorOn(color), modifier = Modifier.size(16.dp))
+                        if (chosen) Icon(UiIcons.Check, null, tint = contentColorOn(color), modifier = Modifier.size(LionIcon.Small))
                     }
                 }
             }
@@ -78,15 +80,15 @@ internal fun AccentPicker(selected: Accent, onSelect: (Accent) -> Unit) {
 @Composable
 internal fun BackdropSheet(appearance: Appearance, onSelect: (Backdrop) -> Unit, onMoves: (Boolean) -> Unit, onDismiss: () -> Unit) {
     LionSheet(onDismiss, title = stringResource(R.string.settings_backdrop)) {
-        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             Backdrop.entries.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                     row.forEach { BackdropOption(it, it == appearance.backdrop, { onSelect(it) }, Modifier.weight(1f)) }
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(LionSpace.x8))
         LionSwitchRow(
             stringResource(R.string.settings_backdrop_moves), appearance.backdropMoves, onMoves,
             subtitle = stringResource(R.string.settings_backdrop_moves_note), enabled = appearance.backdrop != Backdrop.Clean
@@ -99,7 +101,7 @@ private fun BackdropOption(style: Backdrop, selected: Boolean, onClick: () -> Un
     val colors = LionTheme.colors
     Column(
         modifier.pressable(onClick, role = Role.RadioButton).semantics(mergeDescendants = true) { this.selected = selected },
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x6)
     ) {
         Box(
             Modifier.fillMaxWidth().height(116.dp).clip(LionShapes.Tile).lionBackdrop(colors.Primary, style = style)

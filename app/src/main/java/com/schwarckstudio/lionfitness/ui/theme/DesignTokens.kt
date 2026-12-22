@@ -24,6 +24,8 @@ data class DesignTokens(
     val island: IslandTokens = IslandTokens(),
     val frost: FrostTokens = FrostTokens(),
     val edges: EdgeTokens = EdgeTokens(),
+    val space: SpaceTokens = SpaceTokens(),
+    val icon: IconTokens = IconTokens(),
     val card: CardTokens = CardTokens(),
     val blocks: BlockTokens = BlockTokens(),
     val button: ButtonTokens = ButtonTokens(),
@@ -204,6 +206,27 @@ data class CardTokens(
     val shadow: CardShadow = CardShadow.None
 )
 
+/** El aire de toda la app. Se lee por [LionSpace]. */
+@Immutable
+@Serializable
+data class SpaceTokens(
+    /** Por cuánto se multiplica cada separación: menos, todo más junto. */
+    val density: Float = 1f,
+    val touch: Float = 48f,
+    val action: Float = 104f
+)
+
+/** Los íconos que van con un texto. Se leen por [LionIcon]. */
+@Immutable
+@Serializable
+data class IconTokens(
+    val tiny: Float = 14f,
+    val small: Float = 16f,
+    val medium: Float = 18f,
+    val row: Float = 20f,
+    val large: Float = 24f
+)
+
 /** Lo que llevan dentro los bloques de Inicio, Progreso y Cuerpo. */
 @Immutable
 @Serializable
@@ -284,6 +307,8 @@ data class MotionTokens(
     /** A cuánto se encoge lo que se presiona y cuánto rebota: menos es más rebote. */
     val pressScale: Float = 0.93f,
     val pressDamping: Float = 0.45f,
+    /** Lo mismo en lo que ocupa todo el ancho, que con el otro se movería demasiado. */
+    val pressWide: Float = 0.98f,
     /** Cuánto tarda un cambio: de color al presionar, de elegido a no elegido, de tamaño, y el llenado de una barra. */
     val quick: Int = 100,
     val short: Int = 200,
@@ -292,6 +317,9 @@ data class MotionTokens(
     /** El resorte de lo que corre por una pista: interruptores, pestañas, deslizadores. */
     val slideDamping: Float = 0.7f,
     val slideStiffness: Float = 400f,
+    /** El resorte de lo que salta al elegirlo, al agarrarlo o al aparecer. */
+    val popDamping: Float = 0.6f,
+    val popStiffness: Float = 450f,
     /** Lo que espera cada fila detrás de la anterior al entrar, y lo que tarda. */
     val stagger: Int = 40,
     val enter: Int = 420,

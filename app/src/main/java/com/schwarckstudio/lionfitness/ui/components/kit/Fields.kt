@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -78,7 +80,7 @@ fun LionTextField(
     )
     Column(modifier.alpha(if (enabled) 1f else 0.5f)) {
         if (label != null) {
-            Eyebrow(label, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            Eyebrow(label, Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x8))
         }
         BasicTextField(
             value = value,
@@ -106,13 +108,13 @@ fun LionTextField(
                         .clip(shape)
                         .background(colors.Cell)
                         .border(1.dp, border, shape)
-                        .padding(start = 16.dp, end = if (trailing == null) 16.dp else 8.dp),
+                        .padding(start = LionSpace.x16, end = if (trailing == null) LionSpace.x16 else LionSpace.x8),
                     verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
                 ) {
-                    if (icon != null) Icon(icon, null, tint = colors.TextSecondary, modifier = Modifier.size(20.dp))
+                    if (icon != null) Icon(icon, null, tint = colors.TextSecondary, modifier = Modifier.size(LionIcon.Row))
                     // El margen de arriba y abajo es del texto: así un botón a la derecha no hace crecer el campo
-                    Box(Modifier.weight(1f).padding(vertical = 12.dp), contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart) {
+                    Box(Modifier.weight(1f).padding(vertical = LionSpace.x12), contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart) {
                         if (value.isEmpty()) {
                             Text(placeholder, style = LionType.body, color = colors.TextSecondary, maxLines = if (singleLine) 1 else 3, overflow = TextOverflow.Ellipsis)
                         }
@@ -126,7 +128,7 @@ fun LionTextField(
         val below = error ?: help
         if (below != null) Text(
             below, style = LionType.caption, color = if (error != null) colors.NegativeText else colors.TextSecondary,
-            modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+            modifier = Modifier.padding(start = LionSpace.x4, top = LionSpace.x8)
         )
     }
 }
@@ -143,20 +145,20 @@ fun LionPickerField(
 ) {
     val colors = LionTheme.colors
     Column(modifier) {
-        Eyebrow(label, Modifier.padding(start = 4.dp, bottom = 8.dp))
+        Eyebrow(label, Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x8))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .pressable(onClick, scaleDown = 0.98f)
+                .pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide)
                 .heightIn(min = LionTheme.tokens.field.height.dp)
                 .clip(LionShapes.Field)
                 .background(colors.Cell)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = LionSpace.x16, vertical = LionSpace.x12),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
-                Icon(icon, null, tint = colors.TextSecondary, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
+                Icon(icon, null, tint = colors.TextSecondary, modifier = Modifier.size(LionIcon.Row))
+                Spacer(Modifier.width(LionSpace.x8))
             }
             Text(
                 text = value ?: placeholder,
@@ -166,7 +168,7 @@ fun LionPickerField(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            Icon(UiIcons.ChevronDown, null, tint = colors.TextSecondary, modifier = Modifier.size(16.dp))
+            Icon(UiIcons.ChevronDown, null, tint = colors.TextSecondary, modifier = Modifier.size(LionIcon.Small))
         }
     }
 }

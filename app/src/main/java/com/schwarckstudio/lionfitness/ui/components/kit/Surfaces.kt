@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.components.navigation.softShadow
 import com.schwarckstudio.lionfitness.ui.theme.CardShadow
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
@@ -176,7 +178,7 @@ fun SectionTitle(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = LionSpace.x4),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -206,15 +208,15 @@ fun StatCell(
 ) {
     // Con letra grande, el sitio del ícono (que es de adorno) y parte del margen son para el rótulo
     val bigText = LocalDensity.current.fontScale > 1.1f
-    LionCell(modifier, color = color, shape = shape, contentPadding = PaddingValues(horizontal = if (bigText) 10.dp else 14.dp, vertical = 12.dp)) {
+    LionCell(modifier, color = color, shape = shape, contentPadding = PaddingValues(horizontal = if (bigText) LionSpace.x10 else LionSpace.x14, vertical = LionSpace.x12)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null && !bigText) {
-                Icon(icon, null, tint = iconColor, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(6.dp))
+                Icon(icon, null, tint = iconColor, modifier = Modifier.size(LionIcon.Small))
+                Spacer(Modifier.width(LionSpace.x6))
             }
             Eyebrow(label)
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(LionSpace.x6))
         Text(
             text = figureWithUnit(value, unit),
             style = valueStyle,

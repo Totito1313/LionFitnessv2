@@ -90,7 +90,7 @@ fun FloatingNavBar(
     val chosen = items.getOrNull(target)
     val position by animateFloatAsState(target.coerceAtLeast(0).toFloat(), spring(island.damping, island.stiffness), label = "indicator")
     val indicatorAlpha by animateFloatAsState(if (target < 0) 0f else 1f, tween(motion.short), label = "indicatorAlpha")
-    val shrink by animateFloatAsState(if (compact && island.shrinks && !isMenuOpen) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 380f), label = "compact")
+    val shrink by animateFloatAsState(if (compact && island.shrinks && !isMenuOpen) 1f else 0f, spring(island.damping, island.stiffness), label = "compact")
     val names by animateFloatAsState(if (island.labels) 1f else 0f, tween(motion.medium), label = "names")
     val divided = island.style == IslandStyle.Mitosis && chosen?.faces?.isNotEmpty() == true
     val split by animateFloatAsState(if (divided) 1f else 0f, morph, label = "split")

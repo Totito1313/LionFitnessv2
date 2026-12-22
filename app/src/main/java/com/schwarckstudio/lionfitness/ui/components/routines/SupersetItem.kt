@@ -13,6 +13,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
@@ -39,5 +40,5 @@ private fun Modifier.supersetItem(isFirst: Boolean, isLast: Boolean, spacing: Dp
             drawLine(color, Offset(x, start), Offset(x, if (isLast) size.height - 14.dp.toPx() else size.height), 3.dp.toPx(), StrokeCap.Round)
             if (isFirst) drawText(label, topLeft = Offset(4.dp.toPx(), 4.dp.toPx()))
         }
-        .padding(start = 16.dp, top = top)
+        .padding(start = LionSpace.x16, top = top)
 }

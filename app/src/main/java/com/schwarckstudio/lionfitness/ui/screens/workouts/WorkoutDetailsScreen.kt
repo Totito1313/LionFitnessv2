@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -39,6 +38,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.ReportStats
 import com.schwarckstudio.lionfitness.ui.components.workouts.shareWorkout
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -100,19 +100,19 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = barsPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
         ) {
             item { ReportStats(report) }
             if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous) }
             if (!report.session.note.isNullOrBlank()) item {
                 LionCard(Modifier.fillMaxWidth()) { Text(report.session.note, style = LionType.body, color = LionTheme.colors.TextPrimary) }
             }
-            item { SectionTitle(stringResource(R.string.nav_exercises), Modifier.padding(top = 8.dp)) }
+            item { SectionTitle(stringResource(R.string.nav_exercises), Modifier.padding(top = LionSpace.x8)) }
             items(report.exercises, key = { it.exerciseId }) { exercise ->
                 ReportExerciseCard(exercise, onClick = { navigator.navigate(Screen.ExerciseDetail(exercise.exerciseId)) })
             }
             item { MuscleFocusCard(report.muscles.entries.associate { it.key.label to it.value.toFloat() }, work = report.muscleWork) }
-            item { Box(Modifier.padding(bottom = 76.dp)) }
+            item { Box(Modifier.padding(bottom = LionSpace.action - LionSpace.x28)) }
         }
         BottomAction(Modifier.align(Alignment.BottomCenter)) {
             LionButton(stringResource(R.string.workouts_repeat), { navigator.navigate(Screen.RepeatWorkout(workoutId)) }, Modifier.fillMaxWidth(), icon = UiIcons.Repeat)

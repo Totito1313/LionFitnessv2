@@ -40,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRuns
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.QuietMessage
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -128,7 +129,7 @@ fun ProgramDetailScreen(
                     )
                     currentPhase?.let { Text(it.name, style = LionType.secondary, color = LionTheme.colors.TextSecondary) }
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(LionSpace.x12))
                 LionProgressBar(week / state.totalWeeks.coerceAtLeast(1).toFloat(), Modifier.fillMaxWidth(), LionTheme.colors.AccentPurple, height = 8.dp)
             }
         }
@@ -137,7 +138,7 @@ fun ProgramDetailScreen(
             DetailStat(stringResource(R.string.program_phases_label), "${state.phases.size}", icon = UiIcons.Layers),
             DetailStat(stringResource(R.string.detail_times_done), "${state.executions.count { it.status == ExecutionStatus.COMPLETED }}", icon = UiIcons.Check)
         )
-        if (!program.description.isNullOrBlank()) ExpandableText(program.description, Modifier.padding(horizontal = 4.dp))
+        if (!program.description.isNullOrBlank()) ExpandableText(program.description, Modifier.padding(horizontal = LionSpace.x4))
         LionTabs(
             options = listOf(stringResource(R.string.program_phases_tab), stringResource(R.string.routine_history_tab)),
             selectedIndex = tab,
