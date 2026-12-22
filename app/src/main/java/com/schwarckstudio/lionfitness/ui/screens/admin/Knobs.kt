@@ -377,6 +377,10 @@ internal object KnobGroups {
         dp("Ancho del asa", "Handle width", 0f..64f, 2f, { handleWidth }, { copy(handleWidth = it) })
         dp("Grosor del asa", "Handle thickness", 2f..8f, read = { handleHeight }, write = { copy(handleHeight = it) })
         dp("Sombra", "Shadow", 0f..32f, read = { shadow }, write = { copy(shadow = it) })
+        number("Rebote al subir", "Bounce when rising", 0.4f..1f, 0.02f, KnobUnit.Plain, { damping }, { copy(damping = it) })
+        number("Fuerza al subir", "Strength when rising", 100f..1000f, 20f, KnobUnit.Plain, { stiffness }, { copy(stiffness = it) })
+        percent("Tamaño del que parte", "Starting size", 0.7f..1f, read = { scale }, write = { copy(scale = it) })
+        millis("Cierre", "Closing", 0f..600f, read = { exit }, write = { copy(exit = it) })
     }
 
     val menu = group("Menús", "Menus", Part({ it.menu }, { t, v -> t.copy(menu = v) })) {
@@ -384,7 +388,11 @@ internal object KnobGroups {
         dp("Ancho", "Width", 160f..320f, 10f, { width }, { copy(width = it) })
         dp("Alto máximo", "Maximum height", 200f..640f, 20f, { maxHeight }, { copy(maxHeight = it) })
         dp("Sombra", "Shadow", 0f..32f, read = { shadow }, write = { copy(shadow = it) })
-        millis("Apertura", "Opening", 0f..608f, 16f, { millis }, { copy(millis = it) })
+        number("Rebote al abrirse", "Bounce when opening", 0.4f..1f, 0.02f, KnobUnit.Plain, { damping }, { copy(damping = it) })
+        number("Fuerza al abrirse", "Strength when opening", 100f..1000f, 20f, KnobUnit.Plain, { stiffness }, { copy(stiffness = it) })
+        percent("Tamaño del que parte", "Starting size", 0.5f..1f, read = { scale }, write = { copy(scale = it) })
+        percent("Alto del que parte", "Starting height", 0f..1f, 0.05f, { reveal }, { copy(reveal = it) })
+        millis("Cierre", "Closing", 0f..600f, read = { exit }, write = { copy(exit = it) })
     }
 
     val slide = group("Riel", "Rail", Part({ it.slide }, { t, v -> t.copy(slide = v) })) {

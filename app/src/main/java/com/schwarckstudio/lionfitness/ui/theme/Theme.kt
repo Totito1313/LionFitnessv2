@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -56,6 +57,11 @@ fun LionFitnessTheme(
         MaterialTheme(remember(colors, darkTheme) { colors.toMaterialScheme(darkTheme) }, typography = materialTypography(), content = content)
     }
 }
+
+/** El mismo tema con otra forma de moverse las piezas de Material: así sus hojas suben y bajan con los tokens de la app. */
+@Composable
+fun LionMotionScheme(scheme: MotionScheme, content: @Composable () -> Unit) =
+    MaterialTheme(MaterialTheme.colorScheme, scheme, MaterialTheme.shapes, materialTypography(), content)
 
 /** La paleta del modo, con el acento de [look] hasta donde llegue y, encima, lo cambiado a mano. */
 fun lionColors(dark: Boolean, look: Appearance, overrides: ColorOverrides = ColorOverrides()): LionColors {

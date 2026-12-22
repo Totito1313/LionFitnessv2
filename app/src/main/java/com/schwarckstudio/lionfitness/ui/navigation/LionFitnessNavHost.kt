@@ -6,12 +6,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -65,12 +62,15 @@ import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheetHost
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
+import com.schwarckstudio.lionfitness.ui.components.kit.menuReveal
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropState
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberMenuMotion
 import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
 import com.schwarckstudio.lionfitness.ui.components.navigation.Face
@@ -166,9 +166,13 @@ private val Screen.backdropMoves: Boolean
 
 private fun stateKey(index: Int, screen: Screen) = "$index:$screen"
 
+/** La app entera: las pantallas, las barras y, por encima, las hojas. */
+@Composable
+fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) = LionSheetHost { ScreensAndBars(navigator) }
+
 /** Las pantallas y las barras que flotan encima de ellas. */
 @Composable
-fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) {
+private fun ScreensAndBars(navigator: LionNavigator) {
     val activity = LocalContext.current as ComponentActivity
     val currentScreen = navigator.currentScreen
     val topBarState = remember { TopBarState() }
@@ -345,13 +349,11 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, actio
             workout = if (workout.isActive) { { TrainingActivePill(workout, { navigator.navigate(Screen.ActiveTraining) }) } } else null,
             compact = scrollingDown
         )
-        val corner = TransformOrigin(1f, 1f)
-        val motion = LionTheme.tokens.motion
-        AnimatedVisibility(
-            visible = menuOpen,
-            enter = fadeIn(tween(motion.short)) + scaleIn(spring(motion.popDamping, motion.popStiffness), 0.6f, corner),
-            exit = fadeOut(tween(motion.quick)) + scaleOut(tween(motion.quick), 0.8f, corner),
-            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = island.side.dp, bottom = (island.bottom + island.height + island.rowGap).dp)
+        // Nace del botón que lo abre, en la esquina de la isla
+        val menu = rememberMenuMotion(menuOpen)
+        if (menu.isPresent) Box(
+            Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = island.side.dp, bottom = (island.bottom + island.height + island.rowGap).dp)
+                .menuReveal(menu, LionTheme.tokens.menu.radius.dp) { TransformOrigin(1f, 1f) }
         ) {
             CornerMenu(IslandLayout.inMenu(items), hazeState, {
                 menuOpen = false

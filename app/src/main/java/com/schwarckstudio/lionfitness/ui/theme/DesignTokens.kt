@@ -315,7 +315,12 @@ data class SheetTokens(
     val maxHeight: Float = 0.9f,
     val handleWidth: Float = 36f,
     val handleHeight: Float = 4f,
-    val shadow: Float = 16f
+    val shadow: Float = 16f,
+    /** Sube con un resorte, algo más pequeña de lo que queda, y baja en [exit] milisegundos. */
+    val damping: Float = 0.82f,
+    val stiffness: Float = 380f,
+    val scale: Float = 0.94f,
+    val exit: Int = 240
 )
 
 @Immutable
@@ -325,7 +330,12 @@ data class MenuTokens(
     val width: Float = 230f,
     val maxHeight: Float = 420f,
     val shadow: Float = 12f,
-    val millis: Int = 336
+    /** Se abre con un resorte, desde esta parte de su tamaño y de su alto, y se cierra en [exit] milisegundos. */
+    val damping: Float = 0.76f,
+    val stiffness: Float = 420f,
+    val scale: Float = 0.86f,
+    val reveal: Float = 0.3f,
+    val exit: Int = 160
 )
 
 @Immutable

@@ -22,19 +22,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
@@ -64,9 +58,9 @@ private val sheetPadding: PaddingValues
 /**
  * La hoja que sube desde abajo. Flota: va separada de los lados y del borde inferior, con las
  * cuatro esquinas redondas. La de Material queda transparente y la tarjeta se dibuja dentro, así
- * que el arrastre para cerrar y el teclado siguen funcionando. Se abre siempre entera.
+ * que el arrastre para cerrar y el teclado siguen funcionando. Se abre siempre entera. Se cierre como se
+ * cierre, baja: basta con dejar de llamarla.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LionSheet(
     onDismissRequest: () -> Unit,
@@ -76,16 +70,7 @@ fun LionSheet(
     contentPadding: PaddingValues = sheetPadding,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        shape = RectangleShape,
-        containerColor = Color.Transparent,
-        tonalElevation = 0.dp,
-        dragHandle = null,
-        scrimColor = LionTheme.colors.Scrim,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
-    ) {
+    HostedSheet(onDismissRequest) {
         LionSheetCard(
             modifier = modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -171,7 +156,6 @@ fun LionSheetCard(
 }
 
 /** Hoja de confirmación: ícono, pregunta, explicación y dos botones, lado a lado si caben. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LionConfirmSheet(
     title: String,
