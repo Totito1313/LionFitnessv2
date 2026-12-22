@@ -1,317 +1,129 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.Difficulty
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.LionTypography
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.ui.res.stringResource
-import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.EQUIPMENT_OPTIONS
+import com.schwarckstudio.lionfitness.util.equipmentLabel
 
-import androidx.hilt.navigation.compose.hiltViewModel
-
-@OptIn(ExperimentalMaterial3Api::class)
+/** Añadir al catálogo un ejercicio propio. Solo el nombre y el músculo son obligatorios. */
 @Composable
-fun CreateCustomExerciseScreen(
-    viewModel: CreateCustomExerciseViewModel = hiltViewModel()
-) {
+fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltViewModel()) {
+    val draft by viewModel.draft.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
-    val scrollState = rememberScrollState()
+    var confirmExit by rememberSaveable { mutableStateOf(false) }
+    val leave = { viewModel.reset(); navigator.back() }
+    val close = { if (draft == ExerciseDraft()) leave() else confirmExit = true }
+    val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> if (uri != null) viewModel.edit { copy(photo = uri) } }
 
-    val name by viewModel.name.collectAsState()
-    val muscle by viewModel.muscle.collectAsState()
-    val equipment by viewModel.equipment.collectAsState()
-    val level by viewModel.level.collectAsState()
-    val instructions by viewModel.instructions.collectAsState()
-    val mediaUri by viewModel.mediaUri.collectAsState()
-    val isSaving by viewModel.isSaving.collectAsState()
-
-
-    val isValid = name.isNotBlank() && !isSaving
-    
-
-
-    // Configure Global TopBar
-    com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar(
-        variant = com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant.Edit,
+    BackHandler(onBack = close)
+    if (confirmExit) {
+        LionConfirmSheet(
+            title = stringResource(R.string.create_exercise_discard_title), message = stringResource(R.string.create_exercise_discard_message),
+            confirmText = stringResource(R.string.create_exercise_discard), onConfirm = { confirmExit = false; leave() },
+            onDismissRequest = { confirmExit = false }, icon = UiIcons.Trash, destructive = true
+        )
+    }
+    EditorScaffold(
         title = stringResource(R.string.create_exercise_title),
-        onBackClick = { navigator.back() },
-        rightIconVector = Icons.Filled.Save,
-        onActionClick = { 
-            if (isValid) {
-                viewModel.saveExercise {
-                    navigator.back()
-                }
-            } else {
-                 // Optional: Show toast "Completa los campos"
-            }
-        }
-    )
-    Spacer(modifier = Modifier.height(70.dp))
-    Scaffold(
-        containerColor = LionTheme.colors.Background,
-         contentWindowInsets = WindowInsets.statusBars // Handle insets properly with transparent nav bar
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(scrollState)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            // Content matches design with correct colors
-            
-            // 1. Media Picker Area
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1.5f)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(LionTheme.colors.CardBackground) // Updated to CardBackground
-                    .clickable { 
-                        // TODO: Launch Image Picker
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                if (mediaUri != null) {
-                    Text("Media Selected (Placeholder)")
-                } else {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(LionTheme.colors.Background),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.AddPhotoAlternate,
-                                contentDescription = null,
-                                tint = LionTheme.colors.TextSecondary
-                            )
-                        }
-                        Text(
-                            stringResource(R.string.create_exercise_add_media),
-                            style = LionTypography.bodyMedium,
-                            color = LionTheme.colors.TextSecondary
-                        )
-                    }
-                }
-            }
-
-            // 2. Name
-            CustomTextField(
-                label = "NOMBRE",
-                value = name,
-                onValueChange = viewModel::onNameChange,
-                placeholder = "Ej. Press Militar"
+        saveText = stringResource(R.string.create_exercise_save),
+        missing = when {
+            draft.name.isBlank() -> stringResource(R.string.create_exercise_needs_name)
+            draft.muscle == null -> stringResource(R.string.create_exercise_needs_muscle)
+            else -> null
+        },
+        isSaving = draft.isSaving,
+        onSave = { viewModel.save { navigator.back() } },
+        onClose = close
+    ) { padding ->
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            LionTextField(
+                draft.name, { viewModel.edit { copy(name = it.take(80)) } }, label = stringResource(R.string.create_exercise_name),
+                placeholder = stringResource(R.string.create_exercise_name_hint),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
             )
-
-            // 3. Muscle 
-            CustomDropdownField(
-                label = "MÚSCULO PRINCIPAL",
-                value = muscle,
-                placeholder = "Seleccionar",
-                icon = SamsungIcons.EnergyScore,
-                options = com.schwarckstudio.lionfitness.data.model.MuscleGroup.entries.map { it.label },
-                onOptionSelected = { viewModel.onMuscleChange(it) }
+            Choice(stringResource(R.string.create_exercise_muscle), MuscleGroup.entries - MuscleGroup.OTHER, draft.muscle, { it.label }) { viewModel.edit { copy(muscle = it) } }
+            Choice(stringResource(R.string.create_exercise_equipment), EQUIPMENT_OPTIONS, draft.equipment, ::equipmentLabel) { viewModel.edit { copy(equipment = it) } }
+            Choice(stringResource(R.string.create_exercise_level), Difficulty.entries, draft.level, { it.label }) { viewModel.edit { copy(level = it) } }
+            LionTextField(
+                draft.instructions, { viewModel.edit { copy(instructions = it.take(2000)) } }, label = stringResource(R.string.create_exercise_steps),
+                placeholder = stringResource(R.string.create_exercise_steps_hint), singleLine = false, minLines = 4,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
             )
-
-            // 4. Equipment & Level (Row)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    CustomDropdownField(
-                        label = "EQUIPO",
-                        value = equipment,
-                        placeholder = "Seleccionar",
-                        icon = SamsungIcons.Bolt,
-                        options = listOf("Mancuernas", "Barra", "Máquina", "Peso Corporal", "Cables", "Kettlebell", "Otro"),
-                        onOptionSelected = { viewModel.onEquipmentChange(it) }
-                    )
-                }
-                Box(modifier = Modifier.weight(1f)) {
-                    CustomDropdownField(
-                        label = "NIVEL",
-                        value = level,
-                        placeholder = "Seleccionar",
-                        icon = SamsungIcons.BodyComposition,
-                        options = com.schwarckstudio.lionfitness.data.model.Difficulty.entries.map { it.label },
-                        onOptionSelected = { viewModel.onLevelChange(it) }
-                    )
-                }
-            }
-
-            // 5. Instructions
-            CustomTextField(
-                label = "INSTRUCCIONES",
-                value = instructions,
-                onValueChange = viewModel::onInstructionsChange,
-                placeholder = "Describe paso a paso cómo realizar el ejercicio...",
-                singleLine = false,
-                minLines = 4,
-                trailingIcon = {
-                     Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = "Info",
-                        tint = LionTheme.colors.TextSecondary,
-                        modifier = Modifier.size(20.dp).padding(end = 12.dp, bottom = 12.dp)
-                     )
-                }
-            )
-            
-            Spacer(modifier = Modifier.height(32.dp))
-        }
-    }
-}
-
-@Composable
-fun CustomTextField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    singleLine: Boolean = true,
-    minLines: Int = 1,
-    trailingIcon: @Composable (() -> Unit)? = null
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = label.uppercase(),
-            style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 12.sp),
-            color = LionTheme.colors.TextSecondary,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-        
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            textStyle = TextStyle(
-                color = LionTheme.colors.TextPrimary,
-                fontSize = 16.sp,
-                fontFamily = LionTypography.bodyMedium.fontFamily
-            ),
-            singleLine = singleLine,
-            minLines = minLines,
-            decorationBox = { innerTextField ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(LionTheme.colors.CardBackground) // Updated to CardBackground
-                        .padding(horizontal = 16.dp, vertical = 16.dp),
-                    verticalAlignment = if (minLines > 1) Alignment.Top else Alignment.CenterVertically
+            val photo = draft.photo
+            if (photo == null) {
+                LionCard(
+                    Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp), onClick = { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
                 ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        if (value.isEmpty()) {
-                            Text(
-                                text = placeholder,
-                                style = LionTypography.bodyMedium.copy(color = LionTheme.colors.TextSecondary.copy(alpha = 0.5f))
-                            )
-                        }
-                        innerTextField()
-                    }
-                    if (trailingIcon != null) {
-                        trailingIcon()
-                    }
+                    IconCircle(UiIcons.Camera, size = 48.dp)
+                    Text(stringResource(R.string.create_exercise_photo), style = LionType.title, color = LionTheme.colors.TextPrimary)
                 }
+            } else Box(Modifier.fillMaxWidth().aspectRatio(1.4f).clip(LionShapes.Card)) {
+                AsyncImage(photo, stringResource(R.string.create_exercise_photo_chosen), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                LionIconButton(
+                    UiIcons.Close, stringResource(R.string.create_exercise_photo_remove), { viewModel.edit { copy(photo = null) } },
+                    Modifier.align(Alignment.TopEnd).padding(10.dp), size = 40.dp, iconSize = 15.dp, background = LionTheme.colors.CardBackground
+                )
             }
-        )
+        }
     }
 }
 
+/** Una pregunta con sus respuestas a la vista. Tocar la elegida la quita. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CustomDropdownField(
-    label: String,
-    value: String,
-    placeholder: String = "",
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    options: List<String> = emptyList(),
-    onOptionSelected: (String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = label.uppercase(),
-            style = LionTypography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 12.sp),
-            color = LionTheme.colors.TextSecondary,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-        
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(LionTheme.colors.CardBackground) // Updated to CardBackground
-                    .clickable { expanded = true }
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = if (value.isNotEmpty()) value else placeholder,
-                    style = LionTypography.bodyMedium.copy(
-                        color = if (value.isNotEmpty()) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary.copy(alpha = 0.5f)
-                    )
-                )
-                
-                if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = LionTheme.colors.TextSecondary.copy(alpha = 0.7f),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-
-            // Dropdown Menu
-            com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                options.forEach { option ->
-                    com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem(
-                        text = option,
-                        onClick = {
-                            onOptionSelected(option)
-                            expanded = false
-                        }
-                    )
-                }
-            }
+private fun <T> Choice(label: String, options: List<T>, selected: T?, text: (T) -> String, onSelect: (T?) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Eyebrow(label, Modifier.padding(start = 6.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { LionChip(text(it), it == selected, { onSelect(it.takeIf { it != selected }) }) }
         }
     }
 }

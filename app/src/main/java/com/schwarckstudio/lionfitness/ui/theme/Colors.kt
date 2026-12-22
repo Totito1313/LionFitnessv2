@@ -95,6 +95,9 @@ data class LionColors(
     val Gold: Color,
     val GoldText: Color,
 
+    // El color de los datos en las gráficas de una sola serie
+    val Chart: Color,
+
     // Degradado de los héroes; el texto encima va en blanco
     val HeroStart: Color,
     val HeroEnd: Color
@@ -167,6 +170,7 @@ val LightLionColors = LionColors(
 
     Gold = Color(0xFFF5B301),
     GoldText = Color(0xFF8A6100),
+    Chart = Color(0xFF0B7FE0),
 
     HeroStart = Color(0xFF0B7FE0),
     HeroEnd = Color(0xFF0A4BD6)
@@ -239,6 +243,7 @@ val DarkLionColors = LionColors(
 
     Gold = Color(0xFFFFC83D),
     GoldText = Color(0xFFFFD36B),
+    Chart = Color(0xFF3987E5),
 
     HeroStart = Color(0xFF0A6CC2),
     HeroEnd = Color(0xFF0A3CAF)

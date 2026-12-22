@@ -1,310 +1,169 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsRun
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Pool
-import androidx.compose.material.icons.filled.SelfImprovement
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.height
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
-import androidx.compose.material3.Icon
-import androidx.compose.foundation.border
-import com.schwarckstudio.lionfitness.ui.components.home.FigmaHeatMap
-import com.schwarckstudio.lionfitness.ui.components.home.FigmaRoutineDay
-import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutine
-import com.schwarckstudio.lionfitness.ui.components.home.FigmaWeeklyRoutineSection
-import com.schwarckstudio.lionfitness.ui.components.home.NoActiveWeeklyRoutineCard
-import com.schwarckstudio.lionfitness.ui.components.home.HeatMapDay
-import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryCard
-import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryData
-import com.schwarckstudio.lionfitness.ui.components.home.MissedWorkoutCard
-import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutineItem
-import com.schwarckstudio.lionfitness.ui.components.home.AIRoutinesGrid
-import com.schwarckstudio.lionfitness.ui.components.home.CreateRoutineSelectionDialog
-import com.schwarckstudio.lionfitness.ui.components.home.QuickRoutinesGrid
-import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
-import com.schwarckstudio.lionfitness.ui.theme.LionColors
-import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.hilt.navigation.compose.hiltViewModel
-import java.time.LocalDate
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIcon
+import com.schwarckstudio.lionfitness.ui.components.workouts.ActivityCalendar
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
+import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekCard
+import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutRow
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.text
+import java.time.LocalDate
 
-/**
- * Home Screen - Figma Accurate Version (Complete)
- * Based on Figma node 4:832 "Inicio"
- * Includes: Missed workout, HeatMap, Weekly Routines, Quick Routines, Workout History
- */
+/** Lo primero que se ve: qué toca hoy, cómo va la semana y con qué empezar. */
 @Composable
-fun HomeScreen(
-    viewModel: HomeViewModel = hiltViewModel(),
-    onNavigateToRoutine: (String) -> Unit = {},
-    onStartWorkout: (String) -> Unit = {},
-    onNavigateToAllRoutines: () -> Unit = {},
-    onNavigateToActiveTraining: () -> Unit = {},
-    onNavigateToCreateRoutine: () -> Unit = {},
-    onNavigateToCreateWeeklyRoutine: () -> Unit = {},
-    onNavigateToCreateProgram: () -> Unit = {},
-    onNavigateToCreateAIRoutine: () -> Unit = {},
-    onNavigateToWorkouts: () -> Unit = {},
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsState()
-    val activeRoutine by viewModel.activeWeeklyRoutine.collectAsState()
-    
-    // Collect new StateFlows
-    val heatMapData by viewModel.heatMapData.collectAsState()
-    val quickRoutines by viewModel.quickRoutines.collectAsState()
+fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.current
+    val today = remember { LocalDate.now() }
+    ConfigureTopBar(
+        title = state.userName?.let { stringResource(R.string.home_hello, it) } ?: stringResource(R.string.nav_home),
+        subtitle = today.text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() }
+    )
+    if (state.isLoading) return
 
-    val aiRoutines by viewModel.aiRoutines.collectAsState()
-    val workoutHistory by viewModel.workoutHistory.collectAsState()
-
-    // Localized strings
-    val routinesLabel = stringResource(R.string.nav_routines)
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(LionTheme.colors.Background)
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = barsPadding(BottomBar.Island),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        if (uiState is HomeUiState.Loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center),
-                color = LionTheme.colors.Primary
+        item(key = "today") {
+            TodayCard(
+                plan = state.plan,
+                hasRoutines = state.routines.isNotEmpty(),
+                onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
+                onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
+                onOpenRoutines = { navigator.replace(Screen.Routines) },
+                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) }
             )
-        } else {
-            val scrollState = rememberScrollState()
-            val topBarState = com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState.current
-            var showCreateDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
-            
-            // Pass scroll offset to TopBar for animation
-            androidx.compose.runtime.LaunchedEffect(scrollState.value) {
-                topBarState.scrollOffset = scrollState.value.toFloat()
+        }
+        state.week?.let { week ->
+            item(key = "week") {
+                WeekCard(week, onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { it != null })
             }
-            
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
-            ) {
-                // TopBar Overlay Spacer
-                Spacer(modifier = Modifier.height(Spacing.massive + Spacing.lg))
-                Spacer(modifier = Modifier.height(40.dp))
-                
-                // Missed Workout Card (Placeholder logic for now)
-                val hasMissedWorkout = remember { false } // TODO: Connect to VM
-                if (hasMissedWorkout) {
-                    MissedWorkoutCard(
-                        routineName = stringResource(R.string.home_missed_workout),
-                        onStartWorkout = { onStartWorkout("missed") },
-                        onPostpone = { onNavigateToActiveTraining() },
-                        onDismiss = { /* dismiss */ },
-                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
+        }
+        if (state.routines.isNotEmpty()) {
+            item(key = "routines_title") {
+                SectionTitle(stringResource(R.string.home_your_routines), Modifier.padding(top = 10.dp)) {
+                    SeeAll { navigator.replace(Screen.Routines) }
                 }
-                
-                // Heat Map Section
-                FigmaHeatMap(
-                    data = heatMapData,
-                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                // Weekly Routine Section
-                // Persistent Title
-                Text(
-                    text = "Próxima rutina",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = LionTheme.colors.TextPrimary,
-                    modifier = Modifier.padding(start = Spacing.screenHorizontal)
-                )
-                
-                Spacer(modifier = Modifier.height(12.dp))
-
-                if (activeRoutine != null) {
-                    FigmaWeeklyRoutineSection(
-                        routines = listOf(activeRoutine!!),
-                        onRoutineClick = onNavigateToRoutine,
-                        onCreateRoutineClick = onNavigateToCreateRoutine,
-                        onActivateWeeklyClick = { /* TODO: Implement logic */ }
-                    )
-                     Spacer(modifier = Modifier.height(24.dp))
-                } else {
-                     // Empty State (Redesigned)
-                    NoActiveWeeklyRoutineCard(
-                        onCreateRoutineClick = onNavigateToCreateRoutine,
-                        onSelectRoutineClick = onNavigateToAllRoutines
-                    )
-                     Spacer(modifier = Modifier.height(24.dp))
-                }
-                
-                // Quick Routines Section (Favorites)
-                QuickRoutinesGrid(
-                    items = quickRoutines,
-                    title = "Rutinas favoritas",
-                    emptyStateText = "No tienes rutinas favoritas",
-                    emptyStateButtonText = "Seleccionar",
-                    onItemClick = { item ->
-                        if (item.id == "all" || item.title == routinesLabel) {
-                            onNavigateToAllRoutines()
-                        } else {
-                            onNavigateToRoutine(item.title) // Keeping title for now if that's what's expected, can switch to id
-                        }
-                    },
-                    onCreateClick = { showCreateDialog = true },
-                    onSeeAllClick = onNavigateToAllRoutines,
-                    onEmptyStateClick = onNavigateToAllRoutines,
-                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // AI Recommendations Section
-                AIRoutinesGrid(
-                    items = aiRoutines,
-                    title = "Recomendado por IA",
-                    emptyStateText = "No tienes rutinas IA",
-                    emptyStateButtonText = "Crear rutina IA",
-                    onItemClick = { item -> 
-                        onNavigateToRoutine(item.title)
-                    },
-                    onEmptyStateClick = onNavigateToCreateAIRoutine,
-                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                // Workout History Section
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.screenHorizontal),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.home_workout_history),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = LionTheme.colors.TextPrimary
-                        )
-                        
-                        Text(
-                            text = "Ver más",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = LionTheme.colors.AccentUser,
-                            modifier = Modifier.clickable { onNavigateToWorkouts() }
+            }
+            item(key = "routines") {
+                LazyRow(Modifier.bleed(16), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(state.routines, key = { it.id }) { routine ->
+                        RoutineTile(
+                            routine,
+                            onClick = { navigator.navigate(Screen.RoutineDetail(routine.id)) },
+                            onStart = { navigator.navigate(Screen.ActiveWorkout(routine.id)) }
                         )
                     }
-                    
-                    if (workoutHistory.isEmpty()) {
-                        Text(
-                            text = "No hay historial reciente",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = LionTheme.colors.TextSecondary,
-                            modifier = Modifier.padding(vertical = 10.dp)
-                        )
-                    } else {
-                        workoutHistory.forEach { item ->
-                            WorkoutHistoryCard(
-                                workout = item,
-                                onClick = { /* Navigate to details */ }
-                            )
-                        }
-                    }
                 }
-                
-                // Bottom padding for navbar
-                Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
             }
-            if (showCreateDialog) {
-                com.schwarckstudio.lionfitness.ui.components.home.CreateRoutineSelectionDialog(
-                    onDismissRequest = { showCreateDialog = false },
-                    onCreateRoutine = {
-                        showCreateDialog = false
-                        onNavigateToCreateRoutine()
-                    },
-                    onCreateWeeklyRoutine = {
-                        showCreateDialog = false
-                        onNavigateToCreateWeeklyRoutine()
-                    },
-                    onCreateProgram = {
-                        showCreateDialog = false
-                        onNavigateToCreateProgram()
-                    },
-                    onCreateAIRoutine = {
-                        showCreateDialog = false
-                        onNavigateToCreateAIRoutine()
-                    }
+        }
+        if (state.recent.isNotEmpty()) {
+            item(key = "recent_title") {
+                SectionTitle(stringResource(R.string.home_recent), Modifier.padding(top = 10.dp)) { SeeAll { navigator.replace(Screen.Workouts) } }
+            }
+            items(state.recent, key = { it.id }) { workout ->
+                WorkoutRow(
+                    workout,
+                    onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) },
+                    onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) }
                 )
             }
+            item(key = "activity_title") {
+                SectionTitle(stringResource(R.string.home_activity), Modifier.padding(top = 10.dp)) {
+                    if (state.streakWeeks > 1) {
+                        LionTag(
+                            pluralStringResource(R.plurals.home_streak, state.streakWeeks, state.streakWeeks),
+                            color = LionTheme.colors.PositiveText, icon = UiIcons.Flame
+                        )
+                    }
+                }
+            }
+            item(key = "activity") { ActivityCalendar(state.setsByDay, today) }
         }
     }
 }
 
-// generateHeatMapData moved to ViewModel
+@Composable
+private fun SeeAll(onClick: () -> Unit) =
+    LionButton(stringResource(R.string.home_see_all), onClick, style = LionButtonStyle.Ghost, size = LionButtonSize.Small)
 
-// generateRoutines() removed as it is no longer used by the main screen logic, 
-// strictly speaking we should remove the function definition to clean up, 
-// but let's just leave it out of the replacement scope or replace it with empty if I want to delete it.
-// I will replace the function body with a comment or remove it.
-
-
-
-private fun generateHistory(): List<WorkoutHistoryData> {
-    return listOf(
-        WorkoutHistoryData(
-            id = "1", routineName = "Nombre de Rutina", date = "Fecha",
-            durationMinutes = 60, activeMinutes = 45, exerciseCount = 5, volumeKg = "1.0k", caloriesBurned = 320,
-            accentColor = Color(0xFF6366F1), muscleGroups = listOf("Pecho", "Tríceps")
-        ),
-        WorkoutHistoryData(
-            id = "2", routineName = "Pierna", date = "Ayer",
-            durationMinutes = 45, activeMinutes = 30, exerciseCount = 6, volumeKg = "2.0k", caloriesBurned = 280,
-            accentColor = Color(0xFF22C9A6), muscleGroups = listOf("Cuádriceps", "Femoral")
-        ),
-        WorkoutHistoryData(
-            id = "3", routineName = "Full Body", date = "Hace 2 días",
-            durationMinutes = 70, activeMinutes = 60, exerciseCount = 8, volumeKg = "3.0k", caloriesBurned = 450,
-            accentColor = Color(0xFFF59E0B), isPr = true, prCount = 3, muscleGroups = listOf("Todo el cuerpo")
+/** Una rutina para empezarla sin salir de Inicio. */
+@Composable
+private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit) {
+    LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(14.dp), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp), contentAlignment = Alignment.CenterStart) { PlanIcon(routine.iconKey, UiIcons.Barbell) }
+            Spacer(Modifier.weight(1f))
+            if (routine.exercises > 0) {
+                LionIconButton(
+                    UiIcons.Play, stringResource(R.string.detail_start_today, routine.name), onStart,
+                    size = 40.dp, iconSize = 16.dp, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            routine.name, style = LionType.title, color = LionTheme.colors.TextPrimary, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis
         )
-    )
+        Text(
+            listOfNotNull(
+                pluralStringResource(R.plurals.detail_exercises, routine.exercises, routine.exercises),
+                routine.minutes.takeIf { it > 0 }?.let { "$it min" }
+            ).joinToString(" · "),
+            style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
-@Preview(showBackground = true, heightDp = 1600)
-@Composable
-private fun PreviewHomeScreen() {
-    LionFitnessTheme {
-        HomeScreen()
-    }
+/** Una fila que se desplaza de lado llega hasta los bordes de la pantalla, aunque la lista tenga margen. */
+private fun Modifier.bleed(margin: Int): Modifier = layout { measurable, constraints ->
+    val extra = margin.dp.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minWidth = constraints.maxWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
 }

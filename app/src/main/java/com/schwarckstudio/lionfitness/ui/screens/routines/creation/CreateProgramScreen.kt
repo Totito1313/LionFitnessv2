@@ -71,8 +71,7 @@ fun CreateProgramScreen(
         },
         isSaving = state.isSaving,
         onSave = { viewModel.save(onBack) },
-        onClose = onBack,
-        enabled = navigator.currentScreen == screen
+        onClose = onBack
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item(key = "identity") {

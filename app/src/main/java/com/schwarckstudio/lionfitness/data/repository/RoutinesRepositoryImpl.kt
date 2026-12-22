@@ -160,7 +160,7 @@ class RoutinesRepositoryImpl @Inject constructor(
         // 1. Deactivate all programs
         routineDao.deactivateAllPrograms()
         // 2. Activate specific program
-        routineDao.activateProgram(programId)
+        routineDao.activateProgram(programId, startDate = System.currentTimeMillis())
         
         // 3. Create execution record
         val executionId = java.util.UUID.randomUUID().toString()

@@ -16,7 +16,6 @@ object DatabaseMigrations {
                 }
             }
 
-    /** Lista de todas las migraciones disponibles */
     /**
      * Migration from version 12 to 13: Add imageUrl column to routines, weekly_routines, and
      * programs
@@ -232,6 +231,14 @@ object DatabaseMigrations {
                 }
             }
 
+    /** Migration from version 22 to 23: Add body measurements */
+    val MIGRATION_22_23 =
+            object : Migration(22, 23) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `body_measurements` (`metric` TEXT NOT NULL, `day` INTEGER NOT NULL, `value` REAL NOT NULL, PRIMARY KEY(`metric`, `day`))")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -245,6 +252,7 @@ object DatabaseMigrations {
                     MIGRATION_18_19,
                     MIGRATION_19_20,
                     MIGRATION_20_21,
-                    MIGRATION_21_22
+                    MIGRATION_21_22,
+                    MIGRATION_22_23
             )
 }

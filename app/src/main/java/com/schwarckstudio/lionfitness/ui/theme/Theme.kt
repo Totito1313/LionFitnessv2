@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
@@ -169,4 +170,8 @@ object LionTheme {
     val blurEnabled: Boolean
         @Composable
         get() = LocalBlurEnabled.current
+
+    val isDark: Boolean
+        @Composable
+        get() = colors.Background.luminance() < 0.5f
 }

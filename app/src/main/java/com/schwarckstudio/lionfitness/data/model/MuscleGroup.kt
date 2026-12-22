@@ -9,7 +9,7 @@ enum class MuscleGroup(val id: String, val label: String) {
     TRICEPS("triceps", "Tríceps"),
     ABS("abs", "Abdomen"),
     CARDIO("cardio", "Cardio"),
-    FULL_BODY("full_body", "Cuerpo Completo"),
+    FULL_BODY("full_body", "Cuerpo completo"),
     OTHER("other", "Otro");
 
     companion object {

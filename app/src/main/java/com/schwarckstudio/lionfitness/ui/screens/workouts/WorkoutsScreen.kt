@@ -1,323 +1,189 @@
 package com.schwarckstudio.lionfitness.ui.screens.workouts
 
-import android.content.Intent
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.ui.res.stringResource
-import com.schwarckstudio.lionfitness.R
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.schwarckstudio.lionfitness.ui.components.common.EmptyState
-import com.schwarckstudio.lionfitness.ui.components.navigation.WorkoutFloatingToolbar
-import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutExerciseSummary
-import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryCard
-import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutHistoryData
-import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.workouts.mainMuscles
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.durationText
+import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.toLocalDate
 
-/**
- * Workouts Screen
- * Training history with completed workouts
- */
+/** Lo entrenado hasta hoy: la semana en curso y el historial. */
 @Composable
-fun WorkoutsScreen(
-    onNavigateToWorkout: (String) -> Unit = {},
-    onStartEmptyWorkout: () -> Unit = {},
-    onRepeatWorkout: (String) -> Unit = {},
-    onCreateRoutineFromWorkout: (exerciseIds: List<String>) -> Unit = {},
-    modifier: Modifier = Modifier,
-    viewModel: WorkoutsViewModel = hiltViewModel()
-) {
-    val uiState by viewModel.uiState.collectAsState()
-    val hazeState = remember { HazeState() }
-    val context = LocalContext.current
-    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
-    
-    // Handle ViewModel events
-    LaunchedEffect(Unit) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is WorkoutsEvent.NavigateToActiveWorkout -> {
-                    if (event.sessionId != null) {
-                        onRepeatWorkout(event.sessionId)
-                    } else {
-                        onStartEmptyWorkout()
-                    }
-                }
-                is WorkoutsEvent.NavigateToCreateRoutine -> {
-                    onCreateRoutineFromWorkout(event.exerciseIds)
-                }
-                is WorkoutsEvent.ShareWorkout -> {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, event.shareText)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Compartir entrenamiento"))
-                }
-                is WorkoutsEvent.Error -> {
-                    snackbarHostState.showSnackbar(event.message)
-                }
-                // ShowDeleteConfirmation handled by state
-            }
-        }
-    }
+fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.current
+    ConfigureTopBar(stringResource(R.string.nav_workouts_short))
 
-        
-    val hasAnyWorkouts = uiState.thisWeekWorkouts.isNotEmpty() || 
-                         uiState.lastWeekWorkouts.isNotEmpty() || 
-                         uiState.olderWorkouts.isNotEmpty()
-        
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(LionTheme.colors.Background)
-    ) {
-        androidx.compose.material3.SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 110.dp)
-        )
-        if (uiState.deleteConfirmationSessionId != null) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { viewModel.dismissDelete() },
-                title = { Text(stringResource(R.string.common_delete), color = LionTheme.colors.TextPrimary) },
-                text = { Text("¿Estás seguro de que quieres eliminar este entrenamiento? Esta acción no se puede deshacer.", color = LionTheme.colors.TextSecondary) },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = { viewModel.confirmDelete() }) {
-                        Text(stringResource(R.string.common_delete), color = LionTheme.colors.AccentRed)
-                    }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { viewModel.dismissDelete() }) {
-                        Text(stringResource(R.string.common_cancel), color = LionTheme.colors.TextSecondary)
-                    }
-                },
-                containerColor = LionTheme.colors.CardBackground,
-                titleContentColor = LionTheme.colors.TextPrimary,
-                textContentColor = LionTheme.colors.TextSecondary
-            )
+    if (state.isLoading) return
+    if (state.reports.isEmpty()) {
+        Box(Modifier.fillMaxSize().padding(barsPadding(BottomBar.IslandAndRow)), contentAlignment = Alignment.Center) {
+            LionEmpty(UiIcons.Barbell, stringResource(R.string.workouts_empty_title), stringResource(R.string.workouts_empty_desc), hero = true)
         }
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .haze(hazeState)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.screenHorizontal)
-        ) {
-            // Spacer for TopBar
-            Spacer(modifier = Modifier.height(100.dp))
-            Spacer(modifier = Modifier.height(Spacing.lg))
-            
-            if (!hasAnyWorkouts) {
-                EmptyState(
-                    icon = Icons.Default.FitnessCenter,
-                    title = stringResource(R.string.workouts_empty_title),
-                    description = stringResource(R.string.workouts_empty_desc)
+        return
+    }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = barsPadding(BottomBar.IslandAndRow),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        state.week?.let { item(key = "week") { WeekCard(it) } }
+        state.history.forEach { (period, workouts) ->
+            item(key = period.toString()) { SectionTitle(period.title(), Modifier.padding(top = 8.dp)) }
+            items(workouts, key = { it.id }) { workout ->
+                WorkoutRow(
+                    workout,
+                    onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) },
+                    onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) }
                 )
-            } else {
-                // This Week Section
-                if (uiState.thisWeekWorkouts.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.workouts_this_week),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = LionTheme.colors.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(Spacing.md))
-                    
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                    ) {
-                        uiState.thisWeekWorkouts.forEach { workout ->
-                            WorkoutHistoryCard(
-                                workout = workout,
-                                onClick = { onNavigateToWorkout(workout.id) },
-                                onRepeatClick = { viewModel.repeatWorkout(workout.id) },
-                                onEditClick = { /* TODO: Edit functionality */ },
-                                onDeleteClick = { viewModel.requestDelete(workout.id) },
-                                onShareClick = { viewModel.shareWorkout(workout.id) },
-                                onCreateRoutineClick = { viewModel.createRoutineFromWorkout(workout.id) }
-                            )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryPeriod.title(): String = when (this) {
+    HistoryPeriod.ThisWeek -> stringResource(R.string.workouts_this_week)
+    HistoryPeriod.LastWeek -> stringResource(R.string.workouts_last_week)
+    is HistoryPeriod.Month -> month.atDay(1).text("MMMMy", appLocale).replaceFirstChar { it.uppercase() }
+}
+
+/** Los siete días con los que ya se entrenó marcados, y lo que suman. */
+@Composable
+fun WeekCard(week: WeekSummary, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, planned: List<Boolean>? = null) {
+    LionCard(modifier.fillMaxWidth(), onClick = onClick) {
+        WeekStrip(week.days, week.today, planned = planned)
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatCell(stringResource(R.string.nav_workouts_short), week.workouts.toString(), Modifier.weight(1f))
+            StatCell(stringResource(R.string.report_volume), week.volumeKg.localText(0), Modifier.weight(1.3f), "kg")
+            StatCell(stringResource(R.string.report_time), (week.seconds / 60).toString(), Modifier.weight(1f), "min")
+        }
+    }
+}
+
+/** [planned] rodea los días que el plan reserva para entrenar. */
+@Composable
+fun WeekStrip(days: List<Boolean>, today: Int, modifier: Modifier = Modifier, planned: List<Boolean>? = null) {
+    val summary = pluralStringResource(R.plurals.workouts_days_trained, days.count { it }, days.count { it })
+    Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = summary }, horizontalArrangement = Arrangement.SpaceBetween) {
+        days.forEachIndexed { index, trained ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    WEEK_DAY_CODES[index], style = LionType.label,
+                    color = if (index == today) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
+                )
+                Box(
+                    Modifier.size(36.dp).clip(CircleShape).background(
+                        when {
+                            trained -> LionTheme.colors.Primary
+                            index == today -> LionTheme.colors.Neutral
+                            else -> LionTheme.colors.Cell
                         }
-                    }
-                    
-                    Spacer(modifier = Modifier.height(Spacing.sectionGap))
-                }
-                
-                // Last Week Section
-                if (uiState.lastWeekWorkouts.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.workouts_last_week),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = LionTheme.colors.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(Spacing.md))
-                    
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                    ) {
-                        uiState.lastWeekWorkouts.forEach { workout ->
-                            WorkoutHistoryCard(
-                                workout = workout,
-                                onClick = { onNavigateToWorkout(workout.id) },
-                                onRepeatClick = { viewModel.repeatWorkout(workout.id) },
-                                onEditClick = { /* TODO: Edit functionality */ },
-                                onDeleteClick = { viewModel.requestDelete(workout.id) },
-                                onShareClick = { viewModel.shareWorkout(workout.id) },
-                                onCreateRoutineClick = { viewModel.createRoutineFromWorkout(workout.id) }
-                            )
-                        }
-                    }
-                    
-                    Spacer(modifier = Modifier.height(Spacing.sectionGap))
-                }
-                
-                // Older Workouts Section
-                if (uiState.olderWorkouts.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.workouts_older),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = LionTheme.colors.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(Spacing.md))
-                    
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                    ) {
-                        uiState.olderWorkouts.forEach { workout ->
-                            WorkoutHistoryCard(
-                                workout = workout,
-                                onClick = { onNavigateToWorkout(workout.id) },
-                                onRepeatClick = { viewModel.repeatWorkout(workout.id) },
-                                onEditClick = { /* TODO: Edit functionality */ },
-                                onDeleteClick = { viewModel.requestDelete(workout.id) },
-                                onShareClick = { viewModel.shareWorkout(workout.id) },
-                                onCreateRoutineClick = { viewModel.createRoutineFromWorkout(workout.id) }
-                            )
-                        }
-                    }
+                    ).then(
+                        if (!trained && index >= today && planned?.get(index) == true) Modifier.border(1.5.dp, LionTheme.colors.TextTertiary, CircleShape)
+                        else Modifier
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (trained) Icon(UiIcons.Check, null, tint = LionTheme.colors.OnPrimary, modifier = Modifier.size(18.dp))
+                    else if (index == today) Box(Modifier.size(6.dp).clip(CircleShape).background(LionTheme.colors.TextPrimary))
                 }
             }
-            
-            // Bottom padding for navbar
-            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
         }
-        
-        // Floating Toolbar - Bottom Left
-        WorkoutFloatingToolbar(
-            hazeState = hazeState,
-            onStartEmptyWorkout = { viewModel.startEmptyWorkout() },
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = Spacing.md, bottom = Spacing.massive + Spacing.xxxl)
-        )
     }
 }
 
-@Preview(showBackground = true, heightDp = 900)
+/** Una línea del historial: qué día, qué se hizo y cuánto. */
 @Composable
-private fun PreviewWorkoutsScreen() {
-    LionFitnessTheme {
-        WorkoutsScreenPreviewContent()
-    }
-}
-
-@Composable
-private fun WorkoutsScreenPreviewContent() {
-    val sampleWorkouts = listOf(
-        WorkoutHistoryData(
-            id = "1",
-            routineName = "Push Day",
-            date = "4 de Enero, 2026",
-            durationMinutes = 58,
-            activeMinutes = 45,
-            exerciseCount = 6,
-            volumeKg = "4.5k",
-            caloriesBurned = 320,
-            accentColor = Color(0xFF6366F1),
-            isPr = true,
-            prCount = 2,
-            muscleGroups = listOf("Pecho", "Hombro", "Tríceps"),
-            exercises = listOf(
-                WorkoutExerciseSummary("1", "Press Banca", 4, 32, 80.0),
-                WorkoutExerciseSummary("2", "Press Inclinado", 3, 24, 60.0)
-            )
-        ),
-        WorkoutHistoryData(
-            id = "2",
-            routineName = "Pull Day",
-            date = "3 de Enero, 2026",
-            durationMinutes = 52,
-            activeMinutes = 40,
-            exerciseCount = 6,
-            volumeKg = "3.8k",
-            caloriesBurned = 290,
-            accentColor = Color(0xFFEC4899),
-            muscleGroups = listOf("Espalda", "Bíceps")
-        )
-    )
-    
-    val hazeState = remember { HazeState() }
-    
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(LionTheme.colors.Background)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .haze(hazeState)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.screenHorizontal)
-        ) {
-            Spacer(modifier = Modifier.height(100.dp))
-            Spacer(modifier = Modifier.height(Spacing.lg))
-            
-            Text(
-                text = "Esta Semana",
-                style = MaterialTheme.typography.headlineMedium,
-                color = LionTheme.colors.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(Spacing.md))
-            
+fun WorkoutRow(workout: WorkoutReport, onClick: () -> Unit, onRepeat: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val date = workout.startTime.toLocalDate()
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                Modifier.size(width = 52.dp, height = 56.dp).clip(LionShapes.Cell).background(LionTheme.colors.Cell),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                sampleWorkouts.forEach { workout ->
-                    WorkoutHistoryCard(workout = workout)
+                Text(date.text("EEE", appLocale).trimEnd('.'), style = LionType.caption, color = LionTheme.colors.TextSecondary)
+                Text(date.dayOfMonth.toString(), style = LionType.display(22.sp, 26.sp), color = LionTheme.colors.TextPrimary)
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        workout.name, style = LionType.title, color = LionTheme.colors.TextPrimary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (workout.records.isNotEmpty()) {
+                        LionTag(
+                            workout.records.size.toString(), color = LionTheme.colors.GoldText, icon = UiIcons.Trophy,
+                            background = LionTheme.colors.Gold.copy(alpha = 0.18f)
+                        )
+                    }
+                }
+                Text(
+                    "${durationText(workout.seconds)}  ·  ${workout.volumeKg.localText(0)} kg",
+                    style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1
+                )
+                val muscles = workout.mainMuscles()
+                if (muscles.isNotEmpty()) {
+                    Text(
+                        muscles, style = LionType.secondary.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextTertiary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
-            
-            Spacer(modifier = Modifier.height(Spacing.massive + Spacing.xxxl + Spacing.lg))
+            if (onRepeat != null) LionIconButton(UiIcons.Repeat, stringResource(R.string.workouts_repeat), onRepeat, size = 40.dp, iconSize = 18.dp)
         }
-        
-        WorkoutFloatingToolbar(
-            hazeState = hazeState,
-            onStartEmptyWorkout = {},
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = Spacing.md, bottom = Spacing.massive + Spacing.xxxl)
-        )
     }
 }

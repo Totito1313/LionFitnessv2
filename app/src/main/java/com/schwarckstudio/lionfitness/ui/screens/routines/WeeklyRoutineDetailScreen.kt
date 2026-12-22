@@ -1,5 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableStateOf
+import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,13 +44,13 @@ import java.time.LocalDate
 @Composable
 fun WeeklyRoutineDetailScreen(
     weeklyRoutineId: String,
-    isActive: Boolean = true,
     viewModel: WeeklyRoutineDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
     val state by viewModel.uiState.collectAsState()
     val shareState by viewModel.shareState.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var confirmStart by rememberSaveable { mutableStateOf(false) }
     val today = remember { LocalDate.now().dayOfWeek.value - 1 } // lunes = 0
 
     LaunchedEffect(weeklyRoutineId) { viewModel.loadWeeklyRoutine(weeklyRoutineId) }
@@ -55,23 +59,45 @@ fun WeeklyRoutineDetailScreen(
     val trainingDays = state.daysWithRoutines.count { it.routines.isNotEmpty() }
     val todaysRoutine = state.daysWithRoutines.find { it.dayIndex == today }?.routines?.firstOrNull()
 
+    val context = LocalContext.current
+    val managed = stringResource(R.string.detail_stop_managed)
+    if (confirmStart) {
+        LionConfirmSheet(
+            title = stringResource(R.string.detail_use_weekly_title),
+            message = stringResource(R.string.detail_use_weekly_message),
+            confirmText = stringResource(R.string.detail_use_weekly),
+            onConfirm = { confirmStart = false; viewModel.start(weeklyRoutineId) },
+            onDismissRequest = { confirmStart = false },
+            icon = UiIcons.Calendar
+        )
+    }
+
     DetailScaffold(
         kindName = stringResource(R.string.detail_weekly),
-        isActive = isActive,
         isLoading = state.isLoading || weekly == null,
         error = state.error,
         isFavorite = weekly?.isFavorite == true,
         actions = DetailActions(
             onEdit = { navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId, isEditMode = true)) },
+            onDuplicate = { navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId, isEditMode = false)) },
             onShare = { viewModel.shareWeeklyRoutine(weeklyRoutineId) },
             onToggleFavorite = { viewModel.toggleFavorite(weeklyRoutineId) },
-            onDelete = { viewModel.softDeleteWeeklyRoutine(weeklyRoutineId) { navigator.back() } }
+            onDelete = { viewModel.softDeleteWeeklyRoutine(weeklyRoutineId) { navigator.back() } },
+            onStop = if (weekly?.isActive == true) { reason ->
+                viewModel.stop(weeklyRoutineId, reason) { program -> Toast.makeText(context, managed.format(program), Toast.LENGTH_LONG).show() }
+            } else null
         ),
+        usedIn = state.usedIn.map { it.name },
         shareState = shareState,
         onShareDismiss = viewModel::clearShareState,
         onBack = { navigator.back() },
         bottomButton = {
-            LionButton(
+            if (weekly?.isActive != true) LionButton(
+                text = stringResource(R.string.detail_use_weekly),
+                onClick = { confirmStart = true },
+                enabled = trainingDays > 0,
+                modifier = Modifier.fillMaxWidth()
+            ) else LionButton(
                 text = if (todaysRoutine != null) stringResource(R.string.detail_start_today, todaysRoutine.name)
                 else stringResource(R.string.detail_rest_today),
                 onClick = { todaysRoutine?.let { navigator.navigate(Screen.ActiveWorkout(it.id)) } },

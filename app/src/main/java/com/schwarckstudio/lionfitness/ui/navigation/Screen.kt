@@ -91,7 +91,6 @@ sealed interface Screen {
     @Serializable    data object ImportRoutine : Screen {
         fun createRoute(routineJson: String) = "import_routine/$routineJson"
     }
-    @Serializable data object CreateAIRoutine : Screen
     
     companion object {
         // Main navigation items usage helpers

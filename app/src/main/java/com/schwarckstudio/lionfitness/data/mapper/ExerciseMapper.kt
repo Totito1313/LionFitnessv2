@@ -45,6 +45,7 @@ fun Exercise.toEntity(): ExerciseEntity {
         difficulty = difficulty,
         language = language,
         isCustom = isCustom,
-        userNotes = userNotes
+        userNotes = userNotes,
+        localMediaPath = localMediaPath
     )
 }

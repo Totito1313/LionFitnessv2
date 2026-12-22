@@ -148,8 +148,9 @@ interface RoutineDao {
     @Query("UPDATE programs SET isActive = 0")
     suspend fun deactivateAllPrograms()
 
-    @Query("UPDATE programs SET isActive = 1 WHERE id = :id")
-    suspend fun activateProgram(id: String)
+    // The current week is counted from the day it starts, not from the day it was created
+    @Query("UPDATE programs SET isActive = 1, startDate = :startDate WHERE id = :id")
+    suspend fun activateProgram(id: String, startDate: Long)
     
     @Query("UPDATE programs SET isActive = 0 WHERE id = :id")
     suspend fun deactivateProgram(id: String)

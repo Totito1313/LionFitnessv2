@@ -204,6 +204,13 @@ class ProgramDetailViewModel @Inject constructor(
         }
     }
 
+    fun stopProgram(programId: String, reason: String?, week: Int) {
+        viewModelScope.launch {
+            routinesRepository.stopProgram(programId, reason, endWeek = week)
+            loadProgram(programId)
+        }
+    }
+
     fun softDeleteProgram(programId: String, onDeleted: () -> Unit) {
         viewModelScope.launch {
             routinesRepository.softDeleteProgram(programId)

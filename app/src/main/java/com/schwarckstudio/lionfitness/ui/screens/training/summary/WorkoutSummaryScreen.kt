@@ -1,219 +1,156 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.summary
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.schwarckstudio.lionfitness.data.local.relation.WorkoutSessionWithSets
-import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.usecase.previousOf
+import com.schwarckstudio.lionfitness.ui.components.ConfettiEffect
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
+import com.schwarckstudio.lionfitness.ui.components.workouts.ReportComparison
+import com.schwarckstudio.lionfitness.ui.components.workouts.ReportExerciseCard
+import com.schwarckstudio.lionfitness.ui.components.workouts.ReportRecords
+import com.schwarckstudio.lionfitness.ui.components.workouts.ReportStats
+import com.schwarckstudio.lionfitness.ui.components.workouts.shareWorkout
+import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsViewModel
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.localText
 
+/** Lo que se acaba de lograr, justo al terminar: primero la cifra, después los récords y el detalle. */
 @Composable
-fun WorkoutSummaryScreen(
-    workoutId: String,
-    onNavigateHome: () -> Unit,
-    viewModel: WorkoutSummaryViewModel = hiltViewModel()
-) {
-    LaunchedEffect(workoutId) {
-        viewModel.loadWorkout(workoutId)
+fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewModel: WorkoutsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val report = state.reports.find { it.id == workoutId }
+    val previous = remember(state.reports, workoutId) { report?.let(state.reports::previousOf) }
+    val context = LocalContext.current
+    val locale = appLocale
+    val haptics = rememberLionHaptics()
+    var celebrated by rememberSaveable { mutableStateOf(false) }
+    BackHandler(onBack = onNavigateHome)
+    LaunchedEffect(report != null) {
+        if (report != null && !celebrated) {
+            haptics.confirm()
+            celebrated = true
+        }
     }
 
-    val sessionWithSets by viewModel.session.collectAsState()
-
-    Scaffold(
-        bottomBar = {
-            Button(
-                onClick = onNavigateHome,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .height(56.dp),
-                shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-            ) {
-                Text("Volver al Inicio", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+    Box(Modifier.fillMaxSize().background(LionTheme.colors.Background)) {
+        if (report == null) return@Box
+        val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 108.dp
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { SummaryHero(report) }
+            item { ReportStats(report, Modifier.padding(horizontal = 16.dp)) }
+            if (previous != null) item { ReportComparison(report, previous, Modifier.padding(horizontal = 16.dp)) }
+            if (report.records.isNotEmpty()) {
+                item { SectionTitle(stringResource(R.string.report_records), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
+                item { ReportRecords(report.records, Modifier.padding(horizontal = 16.dp)) }
             }
+            item { SectionTitle(stringResource(R.string.nav_exercises), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
+            items(report.exercises, key = { it.exerciseId }) { ReportExerciseCard(it, Modifier.padding(horizontal = 16.dp)) }
+            item { MuscleFocusCard(report.muscles.entries.associate { it.key.label to it.value.toFloat() }, Modifier.padding(horizontal = 16.dp)) }
         }
-    ) { padding ->
-        if (sessionWithSets != null) {
-            val session = sessionWithSets!!.session
-            val sets = sessionWithSets!!.sets
-            val prCount = sets.count { it.isPersonalRecord }
-            val totalSets = sets.size
-            
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                item {
-                    Spacer(modifier = Modifier.height(48.dp))
-                    
-                    // Success Icon
-                    Box(
-                        modifier = Modifier
-                            .size(100.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(64.dp)
-                        )
-                    }
-                    
-                    Spacer(modifier = Modifier.height(24.dp))
-                    
-                    Text(
-                        text = "¡Entrenamiento Completado!",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                    
-                    Text(
-                        text = session.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        textAlign = TextAlign.Center
-                    )
-                    
-                    Spacer(modifier = Modifier.height(32.dp))
-                }
-                
-                // PR Banner
-                if (prCount > 0) {
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9C4)), // Light Gold
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = null,
-                                    tint = Color(0xFFFFB300), // Dark Gold
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Column {
-                                    Text(
-                                        text = "¡Nuevos Récords!",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFF57F17)
-                                    )
-                                    Text(
-                                        text = "Has superado $prCount récords personales hoy.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = Color(0xFFF9A825)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                
-                // Stats Grid
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        SummaryStatCard(
-                            modifier = Modifier.weight(1f),
-                            label = "TIEMPO",
-                            value = formatDuration(session.durationSeconds),
-                            icon = SamsungIcons.Time
-                        )
-                        SummaryStatCard(
-                            modifier = Modifier.weight(1f),
-                            label = "VOLUMEN",
-                            value = "${session.totalVolumeKg.toInt()} kg", // Simplify
-                            icon = SamsungIcons.WeightScale
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                         SummaryStatCard(
-                            modifier = Modifier.weight(1f),
-                            label = "SERIES",
-                            value = "$totalSets",
-                            icon = SamsungIcons.Workout
-                        )
-                        SummaryStatCard(
-                            modifier = Modifier.weight(1f),
-                            label = "CALORÍAS",
-                            value = "${session.totalCalories}",
-                            icon = SamsungIcons.EnergyScore
-                        )
-                    }
-                }
-            }
-        } else {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+        ConfettiEffect(Modifier.fillMaxSize())
+        BottomAction(Modifier.align(Alignment.BottomCenter)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LionIconButton(
+                    UiIcons.Share, stringResource(R.string.common_share), { context.shareWorkout(report, locale) },
+                    size = 54.dp, background = LionTheme.colors.Neutral
+                )
+                LionButton(stringResource(R.string.summary_done), onNavigateHome, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-fun SummaryStatCard(
-    modifier: Modifier = Modifier,
-    label: String,
-    value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector
-) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.5f)),
-        shape = RoundedCornerShape(16.dp)
+private fun SummaryHero(report: WorkoutReport) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
+    val shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
+    Box(
+        Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(listOf(LionTheme.colors.HeroStart, LionTheme.colors.HeroEnd)))
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Icon(
+            UiIcons.Barbell, null, tint = Color.White.copy(alpha = 0.12f),
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = 46.dp, y = 28.dp).size(230.dp).rotate(-18f)
+        )
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 26.dp)) {
+            Text(
+                stringResource(R.string.summary_title), style = LionType.display(40.sp, 46.sp), color = Color.White,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(report.name, style = LionType.title, color = Color.White.copy(alpha = 0.86f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Un entreno con el peso del cuerpo no mueve kilos: ahí cuentan las series
+            val lifted = report.volumeKg > 0
+            val total = if (lifted) report.volumeKg else report.workingSets.toDouble()
+            Row(Modifier.padding(top = 26.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text((total * progress.value).localText(0), style = LionType.display(72.sp, 78.sp), color = Color.White)
+                Text(
+                    if (lifted) stringResource(R.string.summary_lifted) else stringResource(R.string.summary_sets_done),
+                    style = LionType.title, color = Color.White.copy(alpha = 0.86f), modifier = Modifier.padding(bottom = 12.dp)
+                )
+            }
+            if (report.records.isNotEmpty()) {
+                val count = report.records.size
+                LionTag(
+                    pluralStringResource(R.plurals.summary_new_records, count, count), Modifier.padding(top = 10.dp),
+                    color = Color.White, icon = UiIcons.Trophy, background = Color.White.copy(alpha = 0.2f)
+                )
+            }
         }
     }
-}
-
-private fun formatDuration(seconds: Long): String {
-    val h = seconds / 3600
-    val m = (seconds % 3600) / 60
-    val s = seconds % 60
-    return if (h > 0) String.format("%dh %02dm", h, m) else String.format("%02dm %02ds", m, s)
 }

@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.ui.theme.QuicksandFontFamily
 import com.schwarckstudio.lionfitness.ui.theme.QuicksandTitleFontFamily
 import androidx.compose.ui.text.font.FontFamily
 import io.github.jan.supabase.auth.handleDeeplinks
+import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -40,6 +41,8 @@ class MainActivity : ComponentActivity() {
 
     @javax.inject.Inject
     lateinit var supabaseClient: io.github.jan.supabase.SupabaseClient
+
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -64,8 +67,16 @@ class MainActivity : ComponentActivity() {
             val themeMode by viewModel.themeMode.collectAsState(initial = "system")
             val isSystemDark = isSystemInDarkTheme()
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
+            val language by settingsRepository.language.collectAsState(initial = null)
+            androidx.compose.runtime.LaunchedEffect(language) {
+                val chosen = language ?: return@LaunchedEffect
+                if (chosen != AppLanguage.current(this@MainActivity)) {
+                    AppLanguage.save(this@MainActivity, chosen)
+                    recreate()
+                }
+            }
             val titleFontName by settingsRepository.titleFont.collectAsState(initial = "Anton")
-            val bodyFontName by settingsRepository.bodyFont.collectAsState(initial = "One UI Sans")
+            val bodyFontName by settingsRepository.bodyFont.collectAsState(initial = "Quicksand")
             
             val titleFontFamily = when(titleFontName) {
                 "Anton" -> AntonFontFamily

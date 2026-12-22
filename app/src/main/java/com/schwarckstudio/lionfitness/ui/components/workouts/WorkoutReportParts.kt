@@ -1,0 +1,194 @@
+package com.schwarckstudio.lionfitness.ui.components.workouts
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
+import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
+import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.screens.training.components.color
+import com.schwarckstudio.lionfitness.ui.screens.training.components.liftText
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.durationText
+import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.toLocalText
+import java.util.Locale
+import kotlin.math.abs
+
+/** Tiempo, volumen y series: lo que resume cualquier entrenamiento. */
+@Composable
+fun ReportStats(report: WorkoutReport, modifier: Modifier = Modifier) {
+    val color = LionTheme.colors.CardBackground
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StatCell(stringResource(R.string.report_time), (report.seconds / 60).toString(), Modifier.weight(1f), "min", UiIcons.Clock, color = color)
+        StatCell(stringResource(R.string.report_volume), report.volumeKg.localText(0), Modifier.weight(1.25f), "kg", UiIcons.Weight, color = color)
+        StatCell(stringResource(R.string.report_sets), report.workingSets.toString(), Modifier.weight(1f), icon = UiIcons.Layers, color = color)
+    }
+}
+
+/** Cómo salió frente a la última vez que se hizo la misma rutina. */
+@Composable
+fun ReportComparison(report: WorkoutReport, previous: WorkoutReport, modifier: Modifier = Modifier) {
+    val delta = report.volumeKg - previous.volumeKg
+    val color = when {
+        delta > 0.5 -> LionTheme.colors.PositiveText
+        delta < -0.5 -> LionTheme.colors.WarningText
+        else -> LionTheme.colors.InfoText
+    }
+    LionCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconCircle(UiIcons.Trend, color = color, size = 44.dp)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(
+                    text = when {
+                        delta > 0.5 -> stringResource(R.string.report_more_volume, abs(delta).localText(0))
+                        delta < -0.5 -> stringResource(R.string.report_less_volume, abs(delta).localText(0))
+                        else -> stringResource(R.string.report_same_volume)
+                    },
+                    style = LionType.title,
+                    color = LionTheme.colors.TextPrimary
+                )
+                Text(
+                    stringResource(R.string.report_previous, previous.volumeKg.localText(0), previous.workingSets),
+                    style = LionType.secondary, color = LionTheme.colors.TextSecondary
+                )
+            }
+        }
+    }
+}
+
+/** Los récords del día, uno por ejercicio. */
+@Composable
+fun ReportRecords(records: List<ExerciseReport>, modifier: Modifier = Modifier) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+        records.forEachIndexed { index, exercise ->
+            if (index > 0) Hairline()
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 60.dp).semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconCircle(UiIcons.Trophy, color = LionTheme.colors.GoldText, size = 40.dp, background = LionTheme.colors.Gold.copy(alpha = 0.18f))
+                Text(
+                    exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
+                )
+                exercise.record?.let {
+                    Text(liftText(it.weight, it.reps.toString()), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.GoldText)
+                }
+            }
+        }
+    }
+}
+
+/** Un ejercicio del entrenamiento con todas sus series. */
+@Composable
+fun ReportExerciseCard(exercise: ExerciseReport, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = 0.98f) else Modifier),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, size = 48.dp)
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(
+                    exercise.displayName(), style = LionType.title, color = LionTheme.colors.TextPrimary,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    "${exercise.muscle.label}  ·  ${exercise.volumeKg.localText(0)} kg",
+                    style = LionType.secondary, color = LionTheme.colors.TextSecondary
+                )
+            }
+            if (onClick != null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        exercise.sets.forEachIndexed { index, set ->
+            Hairline()
+            SetRow(index + 1, set)
+        }
+    }
+}
+
+@Composable
+private fun SetRow(number: Int, set: WorkoutSetEntity) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            number.toString(), style = LionType.number, color = LionTheme.colors.TextTertiary,
+            textAlign = TextAlign.Center, modifier = Modifier.width(24.dp)
+        )
+        Text(
+            liftText(set.weight, set.reps.toString()),
+            style = LionType.body.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+            color = LionTheme.colors.TextPrimary,
+            modifier = Modifier.weight(1f).padding(start = 6.dp)
+        )
+        if (set.isPersonalRecord) {
+            LionTag(stringResource(R.string.report_record), color = LionTheme.colors.GoldText, icon = UiIcons.Trophy, background = LionTheme.colors.Gold.copy(alpha = 0.18f))
+        } else if (set.type != SetType.NORMAL) LionTag(set.type.toDisplayName(), color = set.type.color())
+        set.rpe?.let { LionTag("RPE ${it.toDouble().localText(1)}") }
+    }
+}
+
+@Composable
+fun ExerciseReport.displayName(): String = name ?: stringResource(R.string.report_unknown_exercise)
+
+/** "Pecho, Hombros y 1 más" no cabe en una fila: con los dos principales basta. */
+fun WorkoutReport.mainMuscles(): String = muscles.keys.take(2).joinToString(", ") { it.label }
+
+/** Abre el menú de compartir del teléfono con el entrenamiento en texto. */
+fun Context.shareWorkout(report: WorkoutReport, locale: Locale) {
+    val lines = buildList {
+        add("${report.name} · LionFitness")
+        add(
+            listOf(
+                durationText(report.seconds),
+                "${report.volumeKg.toLocalText(locale, 0, grouping = true)} kg",
+                resources.getQuantityString(R.plurals.train_sets_count, report.workingSets, report.workingSets)
+            ).joinToString(" · ")
+        )
+        report.exercises.forEach { exercise ->
+            val best = exercise.workingSets.maxByOrNull { it.weight } ?: return@forEach
+            val name = exercise.name ?: getString(R.string.report_unknown_exercise)
+            val lift = if (best.weight > 0) "${best.weight.toLocalText(locale)} kg × ${best.reps}" else getString(R.string.train_reps_target, best.reps.toString())
+            add("• $name: $lift" + if (exercise.record != null) " (${getString(R.string.report_record)})" else "")
+        }
+    }
+    val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, lines.joinToString("\n"))
+    startActivity(Intent.createChooser(intent, null))
+}

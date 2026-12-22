@@ -1,178 +1,89 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import androidx.compose.ui.res.stringResource
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import java.time.LocalDate
 
+/** Acerca de: la versión, quién la hace y cómo escribirle. */
 @Composable
 fun LicenseScreen() {
-    val scrollState = rememberScrollState()
+    val navigator = LocalNavigator.current
+    val context = LocalContext.current
+    ConfigureTopBar(stringResource(R.string.settings_about_app), onBackClick = { navigator.back() })
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(LionTheme.colors.Background)
-            .verticalScroll(scrollState)
-            .padding(horizontal = Spacing.screenHorizontal),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // TopBar Spacing (Status Bar + TopBar Height + Extra Padding)
-        Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-        Spacer(modifier = Modifier.height(64.dp))
-        Spacer(modifier = Modifier.height(Spacing.md))
-
-        // App Logo
-        Box(
-            modifier = Modifier
-                .size(400.dp)
-                .clip(CircleShape)
-                .background(LionTheme.colors.Surface),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                contentDescription = "LionFitness Logo",
-                modifier = Modifier.size(400.dp),
-                tint = LionTheme.colors.Primary
-            )
-        }
-        
-        Spacer(modifier = Modifier.height(Spacing.lg))
-        
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-            color = LionTheme.colors.TextPrimary
-        )
-        
-        Text(
-            text = stringResource(R.string.license_version_format, "0.0.1"),
-            style = MaterialTheme.typography.bodyMedium,
-            color = LionTheme.colors.TextSecondary
-        )
-        
-        Spacer(modifier = Modifier.height(Spacing.xl))
-
-        // Developer Info Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = LionTheme.colors.Surface),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.license_developed_by),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = LionTheme.colors.TextSecondary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Schwarck Studio",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = LionTheme.colors.Primary
-                )
-                 Text(
-                    text = "Alan Schwarck",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = LionTheme.colors.TextPrimary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.license_rights_reserved),
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    color = LionTheme.colors.TextSecondary
-                )
+        Icon(painterResource(R.drawable.ic_launcher_logo), null, Modifier.padding(top = 12.dp).size(190.dp), tint = LionTheme.colors.TextPrimary)
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.app_name), style = LionType.display(40.sp, 48.sp), color = LionTheme.colors.TextPrimary)
+        Text(stringResource(R.string.license_version_format, BuildConfig.VERSION_NAME), style = LionType.body, color = LionTheme.colors.TextSecondary)
+        Spacer(Modifier.height(28.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            LionRowGroup(stringResource(R.string.license_developed_by)) {
+                LionRow("Schwarck Studio", icon = UiIcons.Sparkle, subtitle = "Alan Schwarck")
+            }
+            LionRowGroup(stringResource(R.string.license_contact)) {
+                val subject = stringResource(R.string.license_contact_subject)
+                val noMail = stringResource(R.string.license_error_no_email_app)
+                val noBrowser = stringResource(R.string.license_error_link)
+                LionRow(stringResource(R.string.license_email), icon = UiIcons.Mail, onClick = {
+                    context.open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$CONTACT_EMAIL")).putExtra(Intent.EXTRA_SUBJECT, subject), noMail)
+                })
+                Hairline()
+                LionRow(stringResource(R.string.license_telegram), icon = UiIcons.Users, onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM)), noBrowser) })
             }
         }
-        
-        Spacer(modifier = Modifier.height(Spacing.lg))
-
-        // Contact Buttons
-        val context = androidx.compose.ui.platform.LocalContext.current
-        
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Email Button
-            val contactSubject = stringResource(R.string.license_contact_subject)
-            val emailError = stringResource(R.string.license_error_no_email_app)
-            
-            OutlinedButton(
-                onClick = {
-                    val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-                        data = android.net.Uri.parse("mailto:alanleones2013@gmail.com")
-                        putExtra(android.content.Intent.EXTRA_SUBJECT, contactSubject)
-                    }
-                    try {
-                        context.startActivity(intent)
-                    } catch (e: Exception) {
-                        android.widget.Toast.makeText(context, emailError, android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = LionTheme.colors.Primary),
-                border = androidx.compose.foundation.BorderStroke(1.dp, LionTheme.colors.Primary)
-            ) {
-                Text(stringResource(R.string.license_email), textAlign = TextAlign.Center)
-            }
-
-            // Telegram Button
-            val linkError = stringResource(R.string.license_error_link)
-            
-            Button(
-                onClick = {
-                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/+gEx5B3jPHu4zM2Ux"))
-                    try {
-                        context.startActivity(intent)
-                    } catch (e: Exception) {
-                        android.widget.Toast.makeText(context, linkError, android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(containerColor = LionTheme.colors.Primary, contentColor = LionTheme.colors.OnPrimary)
-            ) {
-                Text(stringResource(R.string.license_telegram), textAlign = TextAlign.Center)
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(Spacing.lg))
-        
-        // Libraries / Open Source
+        Spacer(Modifier.height(28.dp))
         Text(
-            text = stringResource(R.string.license_open_source_notice),
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            color = LionTheme.colors.TextSecondary,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = Spacing.md)
+            stringResource(R.string.license_rights, LocalDate.now().year) + "\n" + stringResource(R.string.license_open_source_notice), Modifier.fillMaxWidth(),
+            style = LionType.caption, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
         )
-        
-        // Extra bottom padding for scrolling
-        Spacer(modifier = Modifier.height(Spacing.xxl))
     }
+}
+
+private const val CONTACT_EMAIL = "alanleones2013@gmail.com"
+private const val TELEGRAM = "https://t.me/+gEx5B3jPHu4zM2Ux"
+
+private fun Context.open(intent: Intent, error: String) = try {
+    startActivity(intent)
+} catch (e: ActivityNotFoundException) {
+    Toast.makeText(this, error, Toast.LENGTH_SHORT).show()
 }

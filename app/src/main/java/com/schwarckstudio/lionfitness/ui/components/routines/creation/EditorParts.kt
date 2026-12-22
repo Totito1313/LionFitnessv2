@@ -53,7 +53,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
@@ -71,10 +70,9 @@ fun EditorScaffold(
     isSaving: Boolean,
     onSave: () -> Unit,
     onClose: () -> Unit,
-    enabled: Boolean,
     content: @Composable BoxScope.(PaddingValues) -> Unit
 ) {
-    ConfigureTopBar(variant = TopBarVariant.CreateRoutine, title = title, onBackClick = onClose, enabled = enabled)
+    ConfigureTopBar(title = title, onBackClick = onClose, closes = true)
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.fillMaxSize().background(LionTheme.colors.Background).imePadding()) {

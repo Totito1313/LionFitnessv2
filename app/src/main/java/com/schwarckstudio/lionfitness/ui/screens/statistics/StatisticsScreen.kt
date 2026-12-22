@@ -1,169 +1,159 @@
 package com.schwarckstudio.lionfitness.ui.screens.statistics
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.MonitorHeart
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.schwarckstudio.lionfitness.R
 import androidx.compose.ui.res.stringResource
-import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
-import com.schwarckstudio.lionfitness.ui.components.statistics.*
-import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
+import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LionBarChart
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.training.components.liftText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyGridState
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.dayText
+import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.text
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
-/**
- * Statistics Screen with reorderable grid
- * Charts, progress tracking and performance metrics
- */
+/** Cómo va el entrenamiento con el tiempo: cuánto, qué músculos y qué récords. */
 @Composable
-fun StatisticsScreen(
-    modifier: Modifier = Modifier,
-    viewModel: StatisticsScreenViewModel = hiltViewModel()
-) {
-    val hapticFeedback = LocalHapticFeedback.current
-    val uiState by viewModel.uiState.collectAsState()
-    
+fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.current
+    ConfigureTopBar(stringResource(R.string.nav_statistics_short))
+    val stats = state.stats ?: return
 
-
-    val recordsList = remember {
-        listOf(
-            RecordItemData("Sentadilla", "140 kg", "12 Ene"),
-            RecordItemData("Press Banca", "100 kg", "05 Feb"),
-            RecordItemData("Peso Muerto", "160 kg", "20 Ene"),
-            RecordItemData("Press Militar", "60 kg", "01 Feb")
-        )
+    if (!state.hasWorkouts) {
+        Box(Modifier.fillMaxSize().padding(barsPadding(BottomBar.Island)), contentAlignment = Alignment.Center) {
+            LionEmpty(UiIcons.Trend, stringResource(R.string.stats_empty_title), stringResource(R.string.stats_empty_message), hero = true)
+        }
+        return
     }
-
-    // Achievements list removed
-
-    
-    // Configure TopBar dynamically based on edit mode
-    val topBarState = LocalTopBarState.current
-    val isEditMode = uiState.isEditMode
-    
-    val title = stringResource(R.string.statistics_title)
-    LaunchedEffect(isEditMode) {
-        topBarState.update(
-            variant = TopBarVariant.Standard,
-            title = title,
-            rightIcon = if (isEditMode) R.drawable.ic_samsung_check else R.drawable.ic_samsung_more,
-            onActionClick = {
-                viewModel.toggleEditMode()
-            }
-        )
-    }
-    
-    // LazyGrid state
-    val lazyGridState = rememberLazyGridState()
-    
-    // Pass scroll offset to TopBar
-    LaunchedEffect(lazyGridState.firstVisibleItemScrollOffset) {
-        topBarState.scrollOffset = lazyGridState.firstVisibleItemScrollOffset.toFloat()
-    }
-    
-    // Reorderable state
-    val reorderableLazyGridState = rememberReorderableLazyGridState(lazyGridState) { from, to ->
-        viewModel.moveItem(from.index, to.index)
-        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-    }
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(LionTheme.colors.Background)
-    ) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            state = lazyGridState,
-            contentPadding = PaddingValues(
-                start = Spacing.screenHorizontal,
-                end = Spacing.screenHorizontal,
-                top = 100.dp,
-                bottom = Spacing.massive + Spacing.xxxl
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize()
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = barsPadding(BottomBar.Island, extraTop = 56.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(
-                items = uiState.sections,
-                key = { it.name },
-                span = { section ->
-                    GridItemSpan(
-                        when (section) {
-                            StatisticsSection.TIME_SUMMARY -> 1
-                            StatisticsSection.WORKOUTS_SUMMARY -> 1
-                            StatisticsSection.WEEKLY_BALANCE -> 2
-                            StatisticsSection.BEST_RECORDS -> 2
-                            StatisticsSection.CONSISTENCY -> 2
-                            // Deleted Sections
-                            StatisticsSection.CALORIES_METRIC -> 1
-                            StatisticsSection.BPM_METRIC -> 1
-                            StatisticsSection.DISTANCE_METRIC -> 1
-                            StatisticsSection.SETS_METRIC -> 1
-                        }
-                    )
+            item(key = "summary") { SummaryCard(stats, state.range) }
+            if (stats.muscles.isNotEmpty()) {
+                item(key = "muscles_title") { SectionTitle(stringResource(R.string.stats_muscles), Modifier.padding(top = 10.dp)) }
+                item(key = "muscles") { MusclesCard(stats.muscles) }
+            }
+            item(key = "records_title") { SectionTitle(stringResource(R.string.stats_records), Modifier.padding(top = 10.dp)) }
+            item(key = "records") { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
+        }
+        LionTabs(
+            options = listOf(stringResource(R.string.stats_month), stringResource(R.string.stats_quarter), stringResource(R.string.stats_year)),
+            selectedIndex = state.range.ordinal,
+            onSelect = { viewModel.setRange(StatsRange.entries[it]) },
+            modifier = Modifier.padding(horizontal = 16.dp)
+                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp)
+        )
+    }
+}
+
+/** Una gráfica y cuatro cifras: tocar una cifra la pone en la gráfica. */
+@Composable
+private fun SummaryCard(stats: Stats, range: StatsRange) {
+    var metric by rememberSaveable { mutableStateOf(StatsMetric.Volume) }
+    var selected by remember(range) { mutableStateOf<Int?>(null) }
+    val locale = appLocale
+    val bucket = selected?.let(stats.buckets::getOrNull)
+    val value = bucket?.values?.get(metric) ?: stats.totals.getValue(metric)
+    LionCard(Modifier.fillMaxWidth()) {
+        Text(
+            when {
+                bucket == null -> metric.label()
+                range.monthly -> bucket.start.text("MMMMy", locale).replaceFirstChar { it.uppercase() }
+                else -> stringResource(R.string.stats_week_of, bucket.start.text("dMMM", locale))
+            },
+            style = LionType.secondary, color = LionTheme.colors.TextSecondary
+        )
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                figureWithUnit(value.localText(0), metric.unit()), Modifier.weight(1f),
+                style = LionType.display(38.sp, 46.sp), color = LionTheme.colors.TextPrimary, maxLines = 1
+            )
+            if (bucket == null) stats.previous?.let { Change(stats.totals.getValue(metric), it.getValue(metric), metric) }
+        }
+        Spacer(Modifier.height(10.dp))
+        val average = stats.totals.getValue(metric) / stats.buckets.size
+        LionBarChart(
+            values = stats.buckets.map { it.values.getValue(metric) },
+            labels = stats.buckets.mapIndexed { index, it ->
+                when {
+                    range.monthly -> it.start.text("MMM", locale).take(1).uppercase()
+                    range == StatsRange.Quarter && (stats.buckets.lastIndex - index) % 3 != 0 -> ""
+                    else -> it.start.text("dMMM", locale)
                 }
-            ) { section ->
-                ReorderableItem(
-                    state = reorderableLazyGridState,
-                    key = section.name
-                ) { isDragging ->
-                    val elevation by animateDpAsState(
-                        targetValue = if (isDragging) 8.dp else 0.dp,
-                        label = "elevation"
-                    )
-                    
-                    Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                        shadowElevation = elevation,
-                        color = Color.Transparent,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .longPressDraggableHandle(
-                                onDragStarted = {
-                                    if (!uiState.isEditMode) {
-                                        viewModel.toggleEditMode()
-                                    }
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                },
-                                onDragStopped = {
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                }
-                            )
-                            .animateItem()
-                    ) {
-                        SectionContent(
-                            section = section,
-                            uiState = uiState,
-                            recordsList = recordsList
-                        )
-                    }
+            },
+            selected = selected,
+            onSelect = { selected = it },
+            description = stringResource(
+                if (range.monthly) R.string.stats_chart_months else R.string.stats_chart_weeks, metric.label(), average.localText(0), metric.unit().orEmpty()
+            )
+        )
+        Spacer(Modifier.height(14.dp))
+        StatsMetric.entries.chunked(2).forEachIndexed { index, pair ->
+            if (index > 0) Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { item ->
+                    MetricOption(item, stats.totals.getValue(item), item == metric, { metric = item }, Modifier.weight(1f))
                 }
             }
         }
@@ -171,96 +161,105 @@ fun StatisticsScreen(
 }
 
 @Composable
-private fun SectionContent(
-    section: StatisticsSection,
-    uiState: StatisticsUiState,
-    recordsList: List<RecordItemData>
-) {
-    when (section) {
-        StatisticsSection.TIME_SUMMARY -> {
-            StatSummaryCard(
-                title = stringResource(R.string.statistics_total_time),
-                value = "8h 20m",
-                change = "↑ 12%",
-                icon = SamsungIcons.Time,
-                iconColor = LionTheme.colors.TextPrimary,
-                modifier = Modifier.fillMaxWidth()
-            )
+private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    Column(
+        modifier.pressable(onClick).background(LionTheme.colors.Cell, LionShapes.Cell)
+            .then(if (isSelected) Modifier.border(2.dp, LionTheme.colors.Chart, LionShapes.Cell) else Modifier)
+            .semantics(mergeDescendants = true) { selected = isSelected; role = Role.Tab }
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) {
+        Text(metric.label(), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
+        Text(figureWithUnit(value.localText(0), metric.unit()), style = LionType.display(22.sp, 28.sp), color = LionTheme.colors.TextPrimary, maxLines = 1)
+    }
+}
+
+/** Más es verde y menos va neutro: entrenar menos un mes no es un error. */
+@Composable
+private fun Change(current: Double, previous: Double, metric: StatsMetric) {
+    val delta = current - previous
+    val text = when {
+        abs(delta) < 0.5 -> stringResource(R.string.stats_same)
+        metric == StatsMetric.Workouts || previous <= 0 -> (if (delta > 0) "+" else "−") + abs(delta).localText(0)
+        else -> (if (delta > 0) "+" else "−") + (abs(delta) / previous * 100).roundToInt() + " %"
+    }
+    Column(horizontalAlignment = Alignment.End) {
+        Text(
+            text, style = LionType.body.copy(fontWeight = FontWeight.Bold),
+            color = if (delta >= 0.5) LionTheme.colors.PositiveText else LionTheme.colors.TextPrimary
+        )
+        Text(stringResource(R.string.stats_vs_before), style = LionType.caption, color = LionTheme.colors.TextTertiary)
+    }
+}
+
+@Composable
+private fun MusclesCard(muscles: List<Pair<MuscleGroup, Int>>) {
+    val max = muscles.first().second
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        muscles.forEach { (muscle, sets) ->
+            Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    muscle.label, Modifier.width(92.dp), style = LionType.body, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                LionProgressBar(sets / max.toFloat(), Modifier.weight(1f), color = LionTheme.colors.Chart, height = 10.dp)
+                Text(sets.toString(), Modifier.width(40.dp), style = LionType.number, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.End)
+            }
         }
-        StatisticsSection.WORKOUTS_SUMMARY -> {
-            StatSummaryCard(
-                title = stringResource(R.string.statistics_workouts_completed),
-                value = "12",
-                change = "↑ 2",
-                icon = SamsungIcons.Workout,
-                iconColor = Color(0xFF007AFF),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        StatisticsSection.WEEKLY_BALANCE -> {
-            WeeklyBalanceCard(
-                radarData = uiState.radarData,
-                ghostData = uiState.ghostData,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        StatisticsSection.BEST_RECORDS -> {
-            BestRecordsCard(records = recordsList)
-        }
-        StatisticsSection.CONSISTENCY -> {
-            ConsistencyCard(
-                trainedDays = 12,
-                targetDays = 20
-            )
-        }
-        // Removed Chart & Load Progress
-        StatisticsSection.CALORIES_METRIC -> {
-            StatSummaryCard(
-                title = stringResource(R.string.statistics_calories),
-                value = "2.4k",
-                change = "↑ 340",
-                icon = Icons.Rounded.LocalFireDepartment,
-                iconColor = Color(0xFFFF9500),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        StatisticsSection.BPM_METRIC -> {
-            com.schwarckstudio.lionfitness.ui.components.body.MetricCard(
-                title = stringResource(R.string.statistics_avg_bpm),
-                value = "145",
-                change = "↑ 5 bpm",
-                icon = Icons.Rounded.MonitorHeart,
-                iconColor = Color(0xFFF44336),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        StatisticsSection.DISTANCE_METRIC -> {
-            com.schwarckstudio.lionfitness.ui.components.body.MetricCard(
-                title = stringResource(R.string.statistics_distance),
-                value = "12.5 km",
-                change = "↑ 2.3 km",
-                icon = SamsungIcons.Sports,
-                iconColor = Color(0xFF00BFA5),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        StatisticsSection.SETS_METRIC -> {
-            com.schwarckstudio.lionfitness.ui.components.body.MetricCard(
-                title = stringResource(R.string.statistics_total_sets),
-                value = "284",
-                change = "↑ 32",
-                icon = SamsungIcons.Workout,
-                iconColor = Color(0xFF9C27B0),
-                modifier = Modifier.fillMaxWidth()
+        val missing = MAIN_MUSCLES - muscles.map { it.first }.toSet()
+        if (missing.isNotEmpty()) {
+            Hairline()
+            Text(
+                stringResource(R.string.stats_missing_muscles, missing.joinToString(", ") { it.label }),
+                style = LionType.secondary, color = LionTheme.colors.TextSecondary
             )
         }
     }
 }
 
-@Preview(showBackground = true, heightDp = 1500)
 @Composable
-private fun PreviewStatisticsScreen() {
-    LionFitnessTheme {
-        // Preview without ViewModel
+private fun RecordsCard(records: List<LiftRecord>, onOpenExercise: (String) -> Unit) {
+    if (records.isEmpty()) {
+        LionCard(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.stats_no_records), style = LionType.body, color = LionTheme.colors.TextSecondary)
+        }
+        return
     }
+    val locale = appLocale
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+        records.take(8).forEachIndexed { index, record ->
+            if (index > 0) Hairline()
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 64.dp).pressable({ onOpenExercise(record.exercise.exerciseId) }, scaleDown = 0.98f)
+                    .semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, size = 44.dp)
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(
+                        record.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    Text(dayText(record.date, locale), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+                }
+                Text(
+                    liftText(record.weight, record.reps.toString()), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.GoldText
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsMetric.label(): String = stringResource(
+    when (this) {
+        StatsMetric.Workouts -> R.string.nav_workouts_short
+        StatsMetric.Volume -> R.string.report_volume
+        StatsMetric.Time -> R.string.report_time
+        StatsMetric.Sets -> R.string.report_sets
+    }
+)
+
+private fun StatsMetric.unit(): String? = when (this) {
+    StatsMetric.Volume -> "kg"
+    StatsMetric.Time -> "min"
+    else -> null
 }

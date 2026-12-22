@@ -1,96 +1,95 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.data.model.Difficulty
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.model.Exercise
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 
+data class ExerciseDraft(
+    val name: String = "",
+    val muscle: MuscleGroup? = null,
+    /** Como lo guarda el catálogo ("barbell"). */
+    val equipment: String? = null,
+    val level: Difficulty? = null,
+    /** Un paso por línea. */
+    val instructions: String = "",
+    val photo: Uri? = null,
+    val isSaving: Boolean = false
+)
+
 @HiltViewModel
 class CreateCustomExerciseViewModel @Inject constructor(
-    private val exerciseRepository: ExerciseRepository
+    private val exerciseRepository: ExerciseRepository,
+    private val settingsRepository: SettingsRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val _name = MutableStateFlow("")
-    val name: StateFlow<String> = _name.asStateFlow()
+    private val _draft = MutableStateFlow(ExerciseDraft())
+    val draft: StateFlow<ExerciseDraft> = _draft.asStateFlow()
 
-    private val _muscle = MutableStateFlow("")
-    val muscle: StateFlow<String> = _muscle.asStateFlow()
+    fun edit(change: ExerciseDraft.() -> ExerciseDraft) = _draft.update(change)
 
-    private val _equipment = MutableStateFlow("")
-    val equipment: StateFlow<String> = _equipment.asStateFlow()
-
-    private val _level = MutableStateFlow("")
-    val level: StateFlow<String> = _level.asStateFlow()
-
-    private val _instructions = MutableStateFlow("")
-    val instructions: StateFlow<String> = _instructions.asStateFlow()
-
-    private val _mediaUri = MutableStateFlow<String?>(null)
-    val mediaUri: StateFlow<String?> = _mediaUri.asStateFlow()
-
-    private val _isSaving = MutableStateFlow(false)
-    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
-
-    fun onNameChange(newValue: String) {
-        _name.value = newValue
+    /** El ViewModel sobrevive a la pantalla: cada ejercicio nuevo empieza en blanco. */
+    fun reset() {
+        _draft.value = ExerciseDraft()
     }
 
-    fun onMuscleChange(newValue: String) {
-        _muscle.value = newValue
-    }
-
-    fun onEquipmentChange(newValue: String) {
-        _equipment.value = newValue
-    }
-
-    fun onLevelChange(newValue: String) {
-        _level.value = newValue
-    }
-
-    fun onInstructionsChange(newValue: String) {
-        _instructions.value = newValue
-    }
-
-    fun onMediaSelected(uri: String?) {
-        _mediaUri.value = uri
-    }
-
-    fun saveExercise(onSuccess: () -> Unit) {
+    fun save(onSaved: () -> Unit) {
+        val draft = _draft.value
+        val muscle = draft.muscle
+        if (draft.isSaving || draft.name.isBlank() || muscle == null) return
+        _draft.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            _isSaving.value = true
-            try {
-                val newExercise = Exercise(
-                    id = UUID.randomUUID().toString(),
-                    name = _name.value,
-                    bodyPart = _muscle.value.lowercase(), 
-                    equipment = _equipment.value.lowercase(),
-                    target = _muscle.value.lowercase(), // Default target to bodyPart for now
-                    difficulty = _level.value.ifEmpty { "beginner" },
-                    instructions = listOf(_instructions.value),
-                    language = "es", // Defaulting to Spanish context
-                    // Default values for required fields
+            val id = UUID.randomUUID().toString()
+            exerciseRepository.upsertExercise(
+                Exercise(
+                    id = id,
+                    name = draft.name.trim(),
+                    bodyPart = muscle.id,
+                    equipment = draft.equipment ?: "other",
+                    target = muscle.id,
                     gifUrl = null,
                     secondaryMuscles = emptyList(),
-                    category = "custom", // was "strength" or similar, "custom" is likely safer or keep "strength"
+                    instructions = draft.instructions.lines().map { it.trim() }.filter { it.isNotEmpty() },
+                    category = "custom",
                     description = null,
+                    difficulty = draft.level?.name?.lowercase().orEmpty(),
+                    // La lista solo enseña los del idioma en uso
+                    language = settingsRepository.language.first(),
                     isCustom = true,
-                    userNotes = null
+                    localMediaPath = draft.photo?.let { savePhoto(id, it) }
                 )
-                exerciseRepository.upsertExercise(newExercise)
-                onSuccess()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                // Handle error
-            } finally {
-                _isSaving.value = false
-            }
+            )
+            reset()
+            onSaved()
         }
+    }
+
+    /** Se copia: el permiso sobre la foto elegida se pierde al cerrar la app. */
+    private suspend fun savePhoto(id: String, photo: Uri): String? = withContext(Dispatchers.IO) {
+        val file = File(context.filesDir, "custom_exercises/$id")
+        file.parentFile?.mkdirs()
+        runCatching {
+            context.contentResolver.openInputStream(photo)!!.use { input -> file.outputStream().use(input::copyTo) }
+            file.absolutePath
+        }.getOrNull()
     }
 }

@@ -46,7 +46,6 @@ import com.schwarckstudio.lionfitness.util.localText
 @Composable
 fun RoutineDetailScreen(
     routineId: String,
-    isActive: Boolean = true,
     viewModel: RoutineDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -60,16 +59,17 @@ fun RoutineDetailScreen(
     val routine = state.routine
     DetailScaffold(
         kindName = stringResource(R.string.detail_routine),
-        isActive = isActive,
         isLoading = state.isLoading || routine == null,
         error = state.error,
         isFavorite = routine?.isFavorite == true,
         actions = DetailActions(
             onEdit = { navigator.navigate(Screen.CreateRoutine(routineId, isEditMode = true)) },
+            onDuplicate = { navigator.navigate(Screen.CreateRoutine(routineId, isEditMode = false)) },
             onShare = { viewModel.shareRoutine(routineId) },
             onToggleFavorite = { viewModel.toggleFavorite(routineId) },
             onDelete = { viewModel.softDeleteRoutine(routineId) { navigator.back() } }
         ),
+        usedIn = state.usedIn.map { it.name },
         shareState = shareState,
         onShareDismiss = viewModel::clearShareState,
         onBack = { navigator.back() },

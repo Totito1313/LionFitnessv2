@@ -53,3 +53,12 @@ fun dayText(millis: Long, locale: Locale): String {
     val skeleton = if (date.year == LocalDate.now().year) "dMMM" else "dMMMy"
     return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
 }
+
+fun Long.toLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
+
+/** El lunes de la semana de esta fecha. */
+fun LocalDate.weekStart(): LocalDate = minusDays((dayOfWeek.value - 1).toLong())
+
+/** Fecha escrita con lo que pide [skeleton] ("EEEdMMM") en el orden de cada idioma. */
+fun LocalDate.text(skeleton: String, locale: Locale): String =
+    format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))

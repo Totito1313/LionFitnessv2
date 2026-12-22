@@ -1,0 +1,208 @@
+package com.schwarckstudio.lionfitness.ui.components.kit
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import kotlin.math.abs
+
+/**
+ * Barras de una sola serie. Con el dedo se elige una ([onSelect]); la cifra de la elegida la escribe
+ * quien la usa, arriba, y aquí solo se resalta. Una etiqueta vacía no se dibuja.
+ */
+@Composable
+fun LionBarChart(
+    values: List<Double>,
+    labels: List<String>,
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+    description: String,
+    modifier: Modifier = Modifier,
+    color: Color = LionTheme.colors.Chart,
+    height: Dp = 150.dp
+) {
+    val grow = remember { Animatable(0f) }
+    LaunchedEffect(values) { grow.snapTo(0f); grow.animateTo(1f, tween(500, easing = LionEasing)) }
+    val hairline = LionTheme.colors.Hairline
+    val empty = LionTheme.colors.Track
+    val measurer = rememberTextMeasurer()
+    val label = LionType.label.copy(color = LionTheme.colors.TextTertiary)
+    val activeLabel = label.copy(color = LionTheme.colors.TextPrimary)
+    Canvas(
+        modifier.fillMaxWidth().height(height).semantics { contentDescription = description }.scrub(values.size, selected, onSelect)
+    ) {
+        if (values.isEmpty()) return@Canvas
+        val plot = size.height - 22.dp.toPx()
+        val slot = size.width / values.size
+        val bar = minOf(slot - 2.dp.toPx(), 26.dp.toPx())
+        val max = values.max().takeIf { it > 0 } ?: 1.0
+        listOf(0f, 0.5f).forEach { drawLine(hairline, Offset(0f, plot * it), Offset(size.width, plot * it), 1.dp.toPx()) }
+        values.forEachIndexed { index, value ->
+            val center = slot * (index + 0.5f)
+            // Un periodo sin datos deja una marca en la base: no es que falte la barra
+            val barHeight = if (value <= 0) 3.dp.toPx() else maxOf((plot * (value / max)).toFloat() * grow.value, 6.dp.toPx())
+            val radius = CornerRadius(minOf(5.dp.toPx(), bar / 2))
+            val path = Path().apply {
+                addRoundRect(RoundRect(Rect(center - bar / 2, plot - barHeight, center + bar / 2, plot), topLeft = radius, topRight = radius))
+            }
+            drawPath(path, if (value <= 0) empty else if (selected == null || selected == index) color else color.copy(alpha = 0.32f))
+            axisLabel(measurer, labels.getOrElse(index) { "" }, center, plot, if (selected == index) activeLabel else label)
+        }
+    }
+}
+
+/**
+ * Una línea con su relleno suave. El eje no arranca en cero: aquí importa el cambio (el peso, un
+ * récord), y por eso se escriben el máximo y el mínimo. [days] separa los puntos según el tiempo que
+ * pasó entre ellos; sin él van a la misma distancia. Con el dedo se recorre punto a punto.
+ */
+@Composable
+fun LionLineChart(
+    values: List<Double>,
+    startLabel: String,
+    endLabel: String,
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+    description: String,
+    format: (Double) -> String,
+    modifier: Modifier = Modifier,
+    days: List<Long>? = null,
+    color: Color = LionTheme.colors.Chart,
+    height: Dp = 160.dp
+) {
+    val hairline = LionTheme.colors.Hairline
+    val surface = LionTheme.colors.CardBackground
+    val cursor = LionTheme.colors.TextTertiary
+    val measurer = rememberTextMeasurer()
+    val label = LionType.label.copy(color = LionTheme.colors.TextTertiary)
+    val positions = remember(values.size, days) {
+        val span = days?.let { it.last() - it.first() }?.takeIf { it > 0 }
+        values.indices.map { i -> if (span != null) (days[i] - days.first()) / span.toFloat() else if (values.size == 1) 0.5f else i / (values.size - 1f) }
+    }
+    Column(modifier) {
+        Canvas(
+            Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }
+                .scrub(values.size, selected, onSelect) { x -> positions.indices.minBy { abs(positions[it] - x) } }
+        ) {
+            if (values.isEmpty()) return@Canvas
+            val top = 20.dp.toPx()
+            val bottom = size.height - 20.dp.toPx()
+            val side = 6.dp.toPx()
+            val max = values.max()
+            val min = values.min()
+            val range = (max - min).takeIf { it > 0 } ?: 1.0
+            fun point(index: Int) = Offset(
+                x = side + (size.width - side * 2) * positions[index],
+                y = if (max == min) (top + bottom) / 2 else (bottom - (bottom - top) * ((values[index] - min) / range)).toFloat()
+            )
+            listOf(top, bottom).forEach { drawLine(hairline, Offset(0f, it), Offset(size.width, it), 1.dp.toPx()) }
+            if (max != min) {
+                drawText(measurer, format(max), Offset(0f, 1.dp.toPx()), label)
+                drawText(measurer, format(min), Offset(0f, bottom + 4.dp.toPx()), label)
+            }
+            if (values.size > 1) {
+                val line = Path().apply {
+                    values.indices.forEach { i ->
+                        val p = point(i)
+                        if (i == 0) moveTo(p.x, p.y) else {
+                            val before = point(i - 1)
+                            val middle = (before.x + p.x) / 2
+                            cubicTo(middle, before.y, middle, p.y, p.x, p.y)
+                        }
+                    }
+                }
+                val fill = Path().apply { addPath(line); lineTo(point(values.lastIndex).x, bottom); lineTo(point(0).x, bottom); close() }
+                drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.22f), Color.Transparent), top, bottom))
+                drawPath(line, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            val marked = point((selected ?: values.lastIndex).coerceIn(values.indices))
+            if (selected != null) drawLine(cursor, Offset(marked.x, top), Offset(marked.x, bottom), 1.dp.toPx())
+            drawCircle(surface, 7.dp.toPx(), marked)
+            drawCircle(color, 5.dp.toPx(), marked)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(startLabel, style = LionType.label, color = LionTheme.colors.TextTertiary)
+            Text(endLabel, style = LionType.label, color = LionTheme.colors.TextTertiary)
+        }
+    }
+}
+
+private fun DrawScope.axisLabel(measurer: TextMeasurer, text: String, center: Float, plot: Float, style: TextStyle) {
+    if (text.isEmpty()) return
+    val layout = measurer.measure(text, style, maxLines = 1, softWrap = false)
+    val x = (center - layout.size.width / 2f).coerceIn(0f, maxOf(0f, size.width - layout.size.width))
+    drawText(layout, topLeft = Offset(x, plot + 6.dp.toPx()))
+}
+
+/** Tocar elige un dato (o lo suelta, si ya lo estaba) y arrastrar de lado los recorre. Arrastrar en vertical sigue moviendo la lista. */
+@Composable
+private fun Modifier.scrub(
+    count: Int,
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+    /** Qué dato hay en un punto del ancho, de 0 a 1. */
+    indexAt: (Float) -> Int = { (it * count).toInt() }
+): Modifier {
+    val haptics = rememberLionHaptics()
+    val current by rememberUpdatedState(selected)
+    val select by rememberUpdatedState(onSelect)
+    val find by rememberUpdatedState(indexAt)
+    return pointerInput(count) {
+        if (count == 0) return@pointerInput
+        fun nearest(x: Float) = find((x / size.width).coerceIn(0f, 1f)).coerceIn(0, count - 1)
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            var last = -1
+            fun move(x: Float) {
+                val index = nearest(x)
+                if (index != last) { last = index; haptics.tick(); select(index) }
+            }
+            val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume(); move(change.position.x) }
+            if (drag != null) {
+                horizontalDrag(drag.id) { it.consume(); move(it.position.x) }
+            } else if (currentEvent.changes.none { it.isConsumed } && currentEvent.changes.all { !it.pressed }) {
+                val index = nearest(down.position.x)
+                haptics.tick()
+                select(index.takeIf { it != current })
+            }
+        }
+    }
+}

@@ -37,32 +37,38 @@ import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.model.Resource
 import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Lo que se puede hacer con una rutina, un plan semanal o un programa desde su menú. */
 class DetailActions(
     val onEdit: () -> Unit,
+    val onDuplicate: () -> Unit,
     val onShare: () -> Unit,
     val onToggleFavorite: () -> Unit,
-    val onDelete: () -> Unit
+    val onDelete: () -> Unit,
+    /** Dejar de seguir el plan, con el motivo si se escribe. Null si no está en uso. */
+    val onStop: ((reason: String?) -> Unit)? = null
 )
 
 /** La estructura que comparten los detalles de rutina, plan semanal y programa. */
 @Composable
 fun DetailScaffold(
     kindName: String,
-    isActive: Boolean,
     isLoading: Boolean,
     error: String?,
     isFavorite: Boolean,
     actions: DetailActions,
+    /** Los planes que lo incluyen: se avisa antes de borrarlo. */
+    usedIn: List<String>,
     shareState: Resource<Bitmap>?,
     onShareDismiss: () -> Unit,
     onBack: () -> Unit,
@@ -70,19 +76,20 @@ fun DetailScaffold(
     content: @Composable ColumnScope.() -> Unit
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var stopping by rememberSaveable { mutableStateOf(false) }
     ConfigureTopBar(
-        variant = TopBarVariant.Detail,
         title = kindName,
         onBackClick = onBack,
-        enabled = isActive,
-        menuItems = listOf(
+        menuItems = listOfNotNull(
             TopBarMenuItem(stringResource(R.string.common_edit), actions.onEdit, UiIcons.Edit),
+            TopBarMenuItem(stringResource(R.string.detail_duplicate), actions.onDuplicate, UiIcons.Copy),
             TopBarMenuItem(
                 stringResource(if (isFavorite) R.string.detail_remove_favorite else R.string.detail_add_favorite),
                 actions.onToggleFavorite,
                 if (isFavorite) UiIcons.HeartFilled else UiIcons.Heart
             ),
             TopBarMenuItem(stringResource(R.string.common_share), actions.onShare, UiIcons.Share),
+            actions.onStop?.let { TopBarMenuItem(stringResource(R.string.detail_stop), { stopping = true }, UiIcons.Pause) },
             TopBarMenuItem(stringResource(R.string.common_delete), { confirmDelete = true }, UiIcons.Trash, LionTheme.colors.NegativeText)
         )
     )
@@ -90,7 +97,8 @@ fun DetailScaffold(
     if (confirmDelete) {
         LionConfirmSheet(
             title = stringResource(R.string.detail_delete_title),
-            message = stringResource(R.string.detail_delete_message),
+            message = if (usedIn.isEmpty()) stringResource(R.string.detail_delete_message)
+            else stringResource(R.string.detail_delete_used_message, usedIn.joinToString(", ")),
             confirmText = stringResource(R.string.common_delete),
             onConfirm = { confirmDelete = false; actions.onDelete() },
             onDismissRequest = { confirmDelete = false },
@@ -98,6 +106,8 @@ fun DetailScaffold(
             destructive = true
         )
     }
+
+    if (stopping) StopSheet({ stopping = false }, { stopping = false; actions.onStop?.invoke(it) })
 
     Box(Modifier.fillMaxSize().background(LionTheme.colors.Background)) {
         when {
@@ -127,6 +137,19 @@ fun DetailScaffold(
                 BottomAction(Modifier.align(Alignment.BottomCenter), bottomButton)
             }
         }
+    }
+}
+
+@Composable
+private fun StopSheet(onDismiss: () -> Unit, onStop: (String?) -> Unit) {
+    var reason by rememberSaveable { mutableStateOf("") }
+    LionSheet(onDismiss, title = stringResource(R.string.detail_stop_title), subtitle = stringResource(R.string.detail_stop_message)) {
+        LionTextField(
+            reason, { reason = it.take(200) }, placeholder = stringResource(R.string.detail_stop_hint),
+            singleLine = false, minLines = 2, background = LionTheme.colors.Cell
+        )
+        Spacer(Modifier.height(16.dp))
+        LionButton(stringResource(R.string.detail_stop), { onStop(reason.trim().ifBlank { null }) }, Modifier.fillMaxWidth(), LionButtonStyle.Danger)
     }
 }
 

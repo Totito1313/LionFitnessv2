@@ -66,7 +66,7 @@ class MainViewModel @Inject constructor(
 
                 // Check for active session
                 val session = authRepository.getCurrentUser()
-                _startDestination.value = if (session != null) {
+                _startDestination.value = if (session != null || settingsRepository.isGuest.first()) {
                     Screen.Home
                 } else {
                     Screen.Login

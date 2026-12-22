@@ -2,116 +2,68 @@ package com.schwarckstudio.lionfitness.ui.screens.body
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.schwarckstudio.lionfitness.data.repository.BodyScreenRepository
+import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
+import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
+import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Collections
+import java.time.LocalDate
 import javax.inject.Inject
 
-enum class BodySection {
-    WEIGHT_CHART,
-    FAT_METRIC,
-    MUSCLE_METRIC,
-    WATER_METRIC,
-    BMI_METRIC,
-    MEASUREMENTS_CONTROL,
-    HISTORY
-}
+data class BodyUiState(
+    val isLoading: Boolean = true,
+    /** Las medidas de cada cosa, de la más antigua a la más reciente. Solo están las que tienen alguna. */
+    val series: Map<BodyMetric, List<BodyMeasurementEntity>> = emptyMap(),
+    /** Del perfil; en cm y kg. */
+    val height: Double? = null,
+    val profileWeight: Double? = null
+) {
+    fun last(metric: BodyMetric): BodyMeasurementEntity? = series[metric]?.last()
 
-data class BodyMeasurementsUiState(
-    val sections: List<BodySection> = listOf(
-        BodySection.WEIGHT_CHART,
-        BodySection.FAT_METRIC,
-        BodySection.MUSCLE_METRIC,
-        BodySection.WATER_METRIC,
-        BodySection.BMI_METRIC,
-        BodySection.MEASUREMENTS_CONTROL,
-        BodySection.HISTORY
-    ),
-    val isEditMode: Boolean = false,
-    val hasUnsavedChanges: Boolean = false
-)
+    val bmi: Double? get() = bmi(last(BodyMetric.WEIGHT)?.value, height)
+}
 
 @HiltViewModel
 class BodyMeasurementsViewModel @Inject constructor(
-    private val repository: BodyScreenRepository
+    private val bodyDao: BodyDao,
+    userRepository: UserRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(BodyMeasurementsUiState())
-    val uiState: StateFlow<BodyMeasurementsUiState> = _uiState.asStateFlow()
+    private val profile: Flow<UserEntity?> = userRepository.profile.map<UserEntity, UserEntity?> { it }.onStart { emit(null) }
 
-    init {
-        viewModelScope.launch {
-            repository.bodyMeasurementsOrder.collect { orderIds ->
-                val sections = orderIds.mapNotNull { id ->
-                    try {
-                        BodySection.valueOf(id)
-                    } catch (e: IllegalArgumentException) {
-                        null
-                    }
-                }
-                
-                // Ensure all sections are present (in case of new enums or corrupted data)
-                val allSections = BodySection.values().toList()
-                val missingSections = allSections.filter { !sections.contains(it) }
-                val finalSections = sections + missingSections
-                
-                _uiState.update { it.copy(sections = finalSections) }
-            }
-        }
+    val uiState: StateFlow<BodyUiState> = combine(bodyDao.getAll(), profile) { measurements, user ->
+        BodyUiState(false, measurements.groupBy { it.metric }, user?.height, user?.weight)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BodyUiState())
+
+    fun save(values: Map<BodyMetric, Double>, day: LocalDate = LocalDate.now()) {
+        viewModelScope.launch { bodyDao.save(values.map { (metric, value) -> BodyMeasurementEntity(metric, day.toEpochDay(), value) }) }
     }
 
-    fun toggleEditMode() {
-        if (_uiState.value.isEditMode) {
-             // Exiting edit mode
-            saveOrder()
-        }
-        _uiState.update { it.copy(isEditMode = !it.isEditMode) }
-    }
-    
-    fun cancelEditMode() {
-         _uiState.update { it.copy(isEditMode = false) }
-         // Re-trigger collection to reset order? 
-         // For complexity, let's just create a refresh logic or rely on the next collection if needed. 
-         // But simplest is to just manually reset if we stored the original. 
-         // Actually, if we just reload strictly from repo, we might need to properly re-fetch.
-         // For now, let's assume save on exit or just 'Finish'.
-         // If "Cancel" is desired, we would need to store original order.
-         // Given the requirements "save on exit", I'll just toggle.
-         // But the user said "button to save changes", implying explicit save.
-    }
-
-    fun moveItem(from: Int, to: Int) {
-        if (!_uiState.value.isEditMode) return
-        
-        val currentList = _uiState.value.sections.toMutableList()
-        if (from in currentList.indices && to in currentList.indices) {
-             if (from < to) {
-                for (i in from until to) {
-                    Collections.swap(currentList, i, i + 1)
-                }
-            } else {
-                for (i in from downTo to + 1) {
-                    Collections.swap(currentList, i, i - 1)
-                }
-            }
-            _uiState.update { it.copy(sections = currentList, hasUnsavedChanges = true) }
-        }
-    }
-
-    fun saveOrder() {
-        viewModelScope.launch {
-            repository.saveBodyMeasurementsOrder(
-                _uiState.value.sections.map { it.name }
-            )
-            _uiState.update { it.copy(hasUnsavedChanges = false) }
-        }
+    fun delete(measurement: BodyMeasurementEntity) {
+        viewModelScope.launch { bodyDao.delete(measurement.metric, measurement.day) }
     }
 }
+
+fun bmi(weightKg: Double?, heightCm: Double?): Double? {
+    if (weightKg == null || heightCm == null || heightCm < 50) return null
+    val meters = heightCm / 100
+    return weightKg / (meters * meters)
+}
+
+/** Contra qué se compara la última medida: la más antigua de los 30 días anteriores a ella. */
+fun List<BodyMeasurementEntity>.reference(): BodyMeasurementEntity? {
+    val last = lastOrNull() ?: return null
+    return firstOrNull { it.day >= last.day - 30 && it.day < last.day }
+}
+
+/** Lo que se escribió en un campo: admite coma o punto. Null si no es una medida posible. */
+fun BodyMetric.parse(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it <= max }

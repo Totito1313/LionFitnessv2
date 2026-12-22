@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.local
 
+import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -31,9 +32,10 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         RoutineSetEntity::class,
         WorkoutSessionEntity::class,
         WorkoutSetEntity::class,
-        DailyRoutineCompletionEntity::class
+        DailyRoutineCompletionEntity::class,
+        BodyMeasurementEntity::class
     ],
-    version = 22,
+    version = 23,
     exportSchema = false
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)
@@ -41,6 +43,7 @@ abstract class LionDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun routineDao(): RoutineDao
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun bodyDao(): BodyDao
     abstract fun exerciseStatsDao(): ExerciseStatsDao
     abstract fun workoutDao(): com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
 }

@@ -44,12 +44,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
-private const val WEEK_MILLIS = 7L * 24 * 60 * 60 * 1000
 
 @Composable
 fun ProgramDetailScreen(
     programId: String,
-    isActive: Boolean = true,
     viewModel: ProgramDetailViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
@@ -81,16 +79,18 @@ fun ProgramDetailScreen(
 
     DetailScaffold(
         kindName = stringResource(R.string.detail_program),
-        isActive = isActive,
         isLoading = state.isLoading || program == null,
         error = state.error,
         isFavorite = program?.isFavorite == true,
         actions = DetailActions(
             onEdit = { navigator.navigate(Screen.CreateProgram(programId, isEditMode = true)) },
+            onDuplicate = { navigator.navigate(Screen.CreateProgram(programId, isEditMode = false)) },
             onShare = { viewModel.shareProgram(programId) },
             onToggleFavorite = { viewModel.toggleFavorite(programId) },
-            onDelete = { viewModel.softDeleteProgram(programId) { navigator.back() } }
+            onDelete = { viewModel.softDeleteProgram(programId) { navigator.back() } },
+            onStop = if (inUse) { reason -> viewModel.stopProgram(programId, reason, week) } else null
         ),
+        usedIn = emptyList(),
         shareState = shareState,
         onShareDismiss = viewModel::clearShareState,
         onBack = { navigator.back() },

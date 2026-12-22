@@ -1,592 +1,177 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
+import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
-import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarVariant
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropDownMenu
-import com.schwarckstudio.lionfitness.ui.components.common.LionDropdownMenuItem
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
-import coil.compose.AsyncImage
-import com.schwarckstudio.lionfitness.data.model.UserTier
-import androidx.compose.ui.layout.ContentScale
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.clockText
+
+/** Lo que se elige de una lista en una hoja. */
+private enum class Choice { Language, TitleFont, BodyFont }
 
 @Composable
-fun SettingsScreen(
-    onNavigateToGetStarted: () -> Unit,
-    onNavigateToLicense: () -> Unit,
-    onNavigateToProfile: () -> Unit,
-    onNavigateToTrashBin: () -> Unit,
-    onLoggedOut: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel()
-) {
-    val state by viewModel.uiState.collectAsState()
-    val scrollState = rememberScrollState()
-    val context = androidx.compose.ui.platform.LocalContext.current
+fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.current
+    var choosing by rememberSaveable { mutableStateOf<Choice?>(null) }
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    ConfigureTopBar(stringResource(R.string.settings_title), onBackClick = { navigator.back() })
 
-    // Map internal values to display labels
-    val languageLabel = if (state.language == "es") stringResource(R.string.settings_language_spanish) else stringResource(R.string.settings_language_english)
-    val textLight = stringResource(R.string.settings_light_label)
-    val textDark = stringResource(R.string.settings_dark_label)
-    val textSystem = stringResource(R.string.settings_system_label)
-
-    val themeLabel = when (state.themeMode) {
-        ThemeMode.LIGHT -> textLight
-        ThemeMode.DARK -> textDark
-        ThemeMode.SYSTEM -> textSystem
-    }
-    
-    val textMetric = stringResource(R.string.settings_metric_detailed)
-    val textImperial = stringResource(R.string.settings_imperial_detailed)
-
-    val unitLabel = if (state.unitSystem == UnitSystem.METRIC) textMetric else textImperial
-
-    // Configure the global TopBar
-    ConfigureTopBar(
-        variant = TopBarVariant.Standard,
-        title = stringResource(R.string.settings_title),
-        onBackClick = { /* Handle back if needed, or remove if main tab, or use onNavigateUp from navController if available */ }
-    )
-
-    Scaffold(
-        containerColor = LionTheme.colors.Background
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(scrollState)
-                .padding(bottom = 100.dp, top = 70.dp) // Space for NavBar if present
-        ) {
-            // Profile Section
-            ProfileHeader(
-                name = state.userName,
-                email = state.userEmail,
-                tier = state.userTier,
-                avatarUrl = state.userProfileUrl,
-                onClick = onNavigateToProfile
-            )
-
-            Spacer(modifier = Modifier.height(Spacing.sectionGap))
-
-            // General Section
-            SettingsSection(title = stringResource(R.string.settings_appearance)) {
-                // Language
-                SettingsDropdownItem(
-                    icon = painterResource(R.drawable.ic_settings_language),
-                    title = stringResource(R.string.settings_language),
-                    currentValue = languageLabel,
-                    options = listOf("Español", "English"),
-                    onOptionSelected = {
-                        val code = if (it == "Español") "es" else "en"
-                        viewModel.updateLanguage(code)
-                    }
-                )
-
-                HorizontalDivider(color = LionTheme.colors.CardBorder)
-
-                // Theme
-                SettingsDropdownItem(
-                    icon = painterResource(R.drawable.ic_settings_appearance),
-                    title = stringResource(R.string.settings_theme),
-                    currentValue = themeLabel,
-                    options = listOf(textSystem, textLight, textDark),
-                    onOptionSelected = { label ->
-                        val mode = when(label) {
-                            textLight -> ThemeMode.LIGHT
-                            textDark -> ThemeMode.DARK
-                            else -> ThemeMode.SYSTEM
-                        }
-                        viewModel.updateThemeMode(mode)
-                    }
-                )
-
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Title Font
-                SettingsDropdownItem(
-                    icon = null, // Or a text icon
-                    title = stringResource(R.string.settings_font_title),
-                    currentValue = state.titleFont,
-                    options = listOf("Anton", "Bebas Neue", "Barlow"),
-                    onOptionSelected = { viewModel.updateTitleFont(it) }
-                )
-
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Body Font
-                SettingsDropdownItem(
-                    icon = null,
-                    title = stringResource(R.string.settings_font_body),
-                    currentValue = state.bodyFont,
-                    options = listOf("One UI Sans", "Quicksand"),
-                    onOptionSelected = { viewModel.updateBodyFont(it) }
-                )
-                
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Download Resources
-                SettingsActionItem(
-                    icon = painterResource(R.drawable.ic_settings_appearance), // Using appearance icon as placeholder
-                    title = "Descargar recursos (GIFs)",
-                    isDownloading = state.isDownloading,
-                    progress = state.downloadProgress,
-                    downloadCount = state.downloadCount,
-                    downloadTotal = state.downloadTotal,
-                    onClick = {
-                        android.widget.Toast.makeText(context, "Iniciando descarga...", android.widget.Toast.LENGTH_SHORT).show()
-                        viewModel.downloadGifs {
-                            android.widget.Toast.makeText(context, "Descarga completada", android.widget.Toast.LENGTH_LONG).show()
-                        }
-                    }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(Spacing.sectionGap))
-
-            // Preferences
-            SettingsSection(title = stringResource(R.string.settings_notifications)) {
-                // Units
-                SettingsDropdownItem(
-                    icon = painterResource(R.drawable.ic_settings_preferences), // Using preferences icon for units or maybe create a specific one
-                    title = stringResource(R.string.settings_units),
-                    currentValue = unitLabel,
-                    options = listOf(textMetric, textImperial),
-                    onOptionSelected = {
-                        val sys = if (it == textMetric) UnitSystem.METRIC else UnitSystem.IMPERIAL
-                        viewModel.updateUnitSystem(sys)
-                    }
-                )
-
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Notifications
-                SettingsSwitchItem(
-                    icon = painterResource(R.drawable.ic_settings_notification),
-                    title = stringResource(R.string.settings_notifications),
-                    checked = state.notificationsEnabled,
-                    onCheckedChange = viewModel::updateNotificationsEnabled
-                )
-                
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Sound Effects
-                SettingsSwitchItem(
-                    icon = null, // Or add a sound icon
-                    title = stringResource(R.string.settings_sound),
-                    checked = state.soundEffects,
-                    onCheckedChange = viewModel::updateSoundEffects
-                )
-
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Haptic Feedback
-                SettingsSwitchItem(
-                    icon = null, // Or vibration icon
-                    title = stringResource(R.string.settings_haptics),
-                    checked = state.hapticFeedback,
-                    onCheckedChange = viewModel::updateHapticFeedback
-                )
-
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Keep Screen On
-                SettingsSwitchItem(
-                    icon = null, // Or screen icon
-                    title = stringResource(R.string.settings_keep_screen),
-                    checked = state.keepScreenOn,
-                    onCheckedChange = viewModel::updateKeepScreenOn
-                )
-            }
-
-            Spacer(modifier = Modifier.height(Spacing.sectionGap))
-
-            // Support & About
-            SettingsSection(title = stringResource(R.string.settings_about)) {
-                // Help
-                SettingsActionItem(
-                    icon = painterResource(R.drawable.ic_settings_help),
-                    title = stringResource(R.string.settings_help_action),
-                    onClick = { /* Navigate to Help */ }
-                )
-
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Privacy
-                SettingsActionItem(
-                    icon = painterResource(R.drawable.ic_settings_privacy),
-                    title = stringResource(R.string.settings_privacy),
-                    onClick = { /* Navigate to Privacy */ }
-                )
-
-                HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // About
-                SettingsActionItem(
-                    icon = painterResource(R.drawable.ic_settings_about),
-                    title = stringResource(R.string.settings_about_app),
-                    onClick = onNavigateToLicense
-                )
-                
-                 HorizontalDivider(color = LionTheme.colors.InactiveColor.copy(alpha = 0.1f))
-
-                // Logout
-                SettingsActionItem(
-                    icon = painterResource(R.drawable.ic_settings_logout),
-                    title = stringResource(R.string.settings_logout),
-                    titleColor = LionTheme.colors.AccentRed,
-                    onClick = { 
-                        viewModel.logout {
-                            onLoggedOut() 
-                        }
-                    }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(Spacing.sectionGap))
-
-            // Data & Storage
-            SettingsSection(title = "Datos y Almacenamiento") {
-                // Trash Bin
-                SettingsActionItem(
-                    icon = null,
-                    title = "Papelera",
-                    onClick = onNavigateToTrashBin
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun ProfileHeader(
-    name: String,
-    email: String,
-    tier: UserTier,
-    avatarUrl: String?,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md)
-            .clip(RoundedCornerShape(16.dp))
-            .background(LionTheme.colors.CardBackground)
-            .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Avatar Placeholder or Image
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .clip(CircleShape)
-                .background(LionTheme.colors.Primary.copy(alpha = 0.1f))
-                .border(2.dp, LionTheme.colors.Primary, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            if (avatarUrl != null) {
-                AsyncImage(
-                    model = avatarUrl,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Icon(
-                   painter = painterResource(R.drawable.ic_settings_profile),
-                   contentDescription = null,
-                   tint = LionTheme.colors.Primary
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = name.ifEmpty { stringResource(R.string.default_user_name) },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = LionTheme.colors.TextPrimary
-                )
-                
-                Spacer(modifier = Modifier.width(8.dp))
-                
-                val badgeColor = when(tier) {
-                    UserTier.PRO, UserTier.ELITE -> LionTheme.colors.Primary
-                    UserTier.FREE -> LionTheme.colors.InactiveColor
-                }
-                
-                Surface(
-                    color = badgeColor,
-                    shape = RoundedCornerShape(4.dp)
-                ) {
-                    Text(
-                        text = tier.name,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = LionTheme.colors.OnPrimary
-                    )
-                }
-            }
-            Text(
-                text = email,
-                style = MaterialTheme.typography.bodySmall,
-                color = LionTheme.colors.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Icon(
-            painter = painterResource(R.drawable.ic_settings_chevron),
-            contentDescription = null,
-            tint = LionTheme.colors.TextSecondary,
-            modifier = Modifier.size(24.dp) // Adjusted size for chevron
+    val goToLogin = { viewModel.leave { navigator.replaceAll(Screen.Login) } }
+    if (confirmLeave) {
+        LionConfirmSheet(
+            title = stringResource(R.string.settings_logout_title), message = stringResource(R.string.settings_logout_message),
+            confirmText = stringResource(R.string.settings_logout), onConfirm = { confirmLeave = false; goToLogin() },
+            onDismissRequest = { confirmLeave = false }, icon = UiIcons.User, destructive = true
         )
     }
-}
-
-@Composable
-fun SettingsSection(
-    title: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Column(modifier = Modifier.padding(horizontal = Spacing.screenHorizontal)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge, // Appropriately sized section header
-            color = LionTheme.colors.TextSecondary,
-            modifier = Modifier.padding(bottom = Spacing.xs, start = Spacing.xs)
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(LionTheme.colors.CardBackground)
-                .border(1.dp, LionTheme.colors.CardBorder, RoundedCornerShape(20.dp))
-        ) {
-            content()
-        }
+    when (choosing) {
+        Choice.Language -> ChoiceSheet(stringResource(R.string.settings_language), LANGUAGES.keys.toList(), state.language, { LANGUAGES.getValue(it) }, { choosing = null }, viewModel::setLanguage)
+        Choice.TitleFont -> ChoiceSheet(stringResource(R.string.settings_font_title), TITLE_FONTS, state.titleFont, { it }, { choosing = null }, viewModel::setTitleFont)
+        Choice.BodyFont -> ChoiceSheet(stringResource(R.string.settings_font_body), BODY_FONTS, state.bodyFont, { it }, { choosing = null }, viewModel::setBodyFont)
+        null -> Unit
     }
-}
 
-@Composable
-fun SettingsActionItem(
-    icon: Painter? = null,
-    title: String,
-    titleColor: Color = LionTheme.colors.TextPrimary,
-    isDownloading: Boolean = false,
-    progress: Float = 0f,
-    downloadCount: Int = 0,
-    downloadTotal: Int = 0,
-    onClick: () -> Unit
-) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = !isDownloading, onClick = onClick)
-            .padding(16.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)),
+        verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                if (icon != null) {
-                    Icon(
-                        painter = icon,
-                        contentDescription = null,
-                        tint = if (titleColor == LionTheme.colors.AccentRed) titleColor else LionTheme.colors.TextPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(16.dp))
-                }
-                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = titleColor)
-            }
-            
-            if (!isDownloading) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_settings_chevron),
-                    contentDescription = null,
-                    tint = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
+        AccountCard(state) { navigator.navigate(Screen.Profile) }
 
-        if (isDownloading) {
-            Spacer(modifier = Modifier.height(Spacing.md))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Progreso",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = LionTheme.colors.TextSecondary
-                    )
-                    Text(
-                        text = "$downloadCount de $downloadTotal",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = LionTheme.colors.TextPrimary
-                    )
-                }
-                LinearProgressIndicator(
-                    progress = { progress.coerceIn(0f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = LionTheme.colors.Primary,
-                    trackColor = LionTheme.colors.Primary.copy(alpha = 0.2f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SettingsSwitchItem(
-    icon: Painter? = null,
-    title: String,
-    description: String? = null,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (icon != null) {
-                Icon(
-                    painter = icon,
-                    contentDescription = null,
-                    tint = LionTheme.colors.TextPrimary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-            }
-            Column {
-                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
-                if (description != null) {
-                    Text(text = description, style = MaterialTheme.typography.labelMedium, color = LionTheme.colors.TextSecondary)
-                }
-            }
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = LionTheme.colors.OnPrimary,
-                checkedTrackColor = LionTheme.colors.Primary,
-                uncheckedThumbColor = LionTheme.colors.Surface, // Adjusted for aesthetics
-                uncheckedTrackColor = LionTheme.colors.InactiveColor,
-                uncheckedBorderColor = Color.Transparent
+        LionRowGroup(stringResource(R.string.settings_appearance)) {
+            LionTabs(
+                listOf(R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark).map { stringResource(it) },
+                state.themeMode.ordinal, { viewModel.setTheme(ThemeMode.entries[it]) }, Modifier.padding(vertical = 10.dp)
             )
-        )
+            LionRow(stringResource(R.string.settings_language), value = LANGUAGES[state.language], onClick = { choosing = Choice.Language })
+            Hairline()
+            LionRow(stringResource(R.string.settings_font_title), value = state.titleFont, onClick = { choosing = Choice.TitleFont })
+            Hairline()
+            LionRow(stringResource(R.string.settings_font_body), value = state.bodyFont, onClick = { choosing = Choice.BodyFont })
+        }
+
+        LionRowGroup(stringResource(R.string.settings_training)) {
+            LionRow(stringResource(R.string.settings_rest), icon = UiIcons.Timer, subtitle = stringResource(R.string.settings_rest_note)) {
+                RestStepper(state.restSeconds, viewModel::setRest)
+            }
+            Hairline()
+            LionSwitchRow(
+                stringResource(R.string.settings_keep_screen), state.keepScreenOn, viewModel::setKeepScreenOn,
+                icon = UiIcons.Eye, subtitle = stringResource(R.string.settings_keep_screen_note)
+            )
+            Hairline()
+            LionSwitchRow(stringResource(R.string.settings_haptics), state.haptics, viewModel::setHaptics, icon = UiIcons.Sparkle)
+        }
+
+        LionRowGroup(stringResource(R.string.settings_data)) {
+            DownloadRow(state.download, viewModel::downloadImages)
+            Hairline()
+            LionRow(stringResource(R.string.trash_title), icon = UiIcons.Trash, onClick = { navigator.navigate(Screen.TrashBin) })
+        }
+
+        LionRowGroup(stringResource(R.string.settings_more)) {
+            LionRow(stringResource(R.string.settings_about_app), icon = UiIcons.Info, onClick = { navigator.navigate(Screen.License) })
+            Hairline()
+            if (state.isGuest) LionRow(stringResource(R.string.settings_sign_in), icon = UiIcons.User, subtitle = stringResource(R.string.settings_sign_in_note), onClick = goToLogin)
+            else LionRow(stringResource(R.string.settings_logout), icon = UiIcons.User, color = LionTheme.colors.NegativeText, onClick = { confirmLeave = true })
+        }
     }
 }
 
 @Composable
-fun SettingsDropdownItem(
-    icon: Painter? = null,
-    title: String,
-    currentValue: String,
-    options: List<String>,
-    onOptionSelected: (String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = true }
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    Icon(
-                        painter = icon,
-                        contentDescription = null,
-                        tint = LionTheme.colors.TextPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(16.dp))
-                }
-                Text(text = title, style = MaterialTheme.typography.bodyMedium, color = LionTheme.colors.TextPrimary)
-            }
-            
-            Row(verticalAlignment = Alignment.CenterVertically) {
+private fun AccountCard(state: SettingsUiState, onClick: () -> Unit) {
+    val profile = state.profile
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ProfilePhoto(profile?.displayName, profile?.photoUrl, 56.dp)
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                 Text(
-                    text = currentValue,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.padding(end = 8.dp)
+                    profile?.displayName ?: stringResource(R.string.profile_no_name), style = LionType.section, color = LionTheme.colors.TextPrimary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                Icon(
-                    painter = painterResource(R.drawable.ic_settings_chevron),
-                    contentDescription = null,
-                    tint = LionTheme.colors.TextSecondary,
-                    modifier = Modifier.size(20.dp)
+                Text(
+                    profile?.email?.ifBlank { null } ?: stringResource(R.string.profile_guest), style = LionType.secondary, color = LionTheme.colors.TextSecondary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-        }
-
-        LionDropDownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.background(Color.Transparent)
-        ) {
-            options.forEach { option ->
-                LionDropdownMenuItem(
-                    text = option,
-                    textColor = if (option == currentValue) LionTheme.colors.Primary else LionTheme.colors.TextPrimary,
-                    onClick = {
-                        onOptionSelected(option)
-                        expanded = false
-                    }
-                )
-            }
+            Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(16.dp))
         }
     }
 }
 
+@Composable
+private fun RestStepper(seconds: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        LionIconButton(UiIcons.Minus, stringResource(R.string.settings_rest_less), { onChange(seconds - 15) }, size = 40.dp, iconSize = 15.dp, enabled = seconds > REST_SECONDS.first)
+        Text(clockText(seconds.toLong()), Modifier.widthIn(min = 52.dp), style = LionType.number, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center)
+        LionIconButton(UiIcons.Plus, stringResource(R.string.settings_rest_more), { onChange(seconds + 15) }, size = 40.dp, iconSize = 15.dp, enabled = seconds < REST_SECONDS.last)
+    }
+}
 
+@Composable
+private fun DownloadRow(download: Download?, onStart: () -> Unit) {
+    val running = download != null && !download.isFinished
+    val note = when {
+        download == null -> stringResource(R.string.settings_download_note)
+        download.total == 0 && running -> stringResource(R.string.settings_download_checking)
+        download.isFinished && download.done >= download.total -> stringResource(R.string.settings_download_done)
+        download.isFinished -> stringResource(R.string.settings_download_partial, download.done, download.total)
+        else -> stringResource(R.string.settings_download_progress, download.done, download.total)
+    }
+    LionRow(stringResource(R.string.settings_download), icon = UiIcons.Camera, subtitle = note, onClick = onStart.takeIf { !running })
+    if (running && download!!.total > 0) LionProgressBar(download.done / download.total.toFloat(), Modifier.fillMaxWidth().padding(bottom = 12.dp))
+}
+
+@Composable
+private fun ChoiceSheet(title: String, options: List<String>, selected: String, label: (String) -> String, onDismiss: () -> Unit, onSelect: (String) -> Unit) {
+    LionSheet(onDismiss, title = title) {
+        options.forEachIndexed { index, option ->
+            if (index > 0) Hairline()
+            LionRow(label(option), onClick = { onSelect(option); onDismiss() }) {
+                if (option == selected) Icon(UiIcons.Check, stringResource(R.string.common_selected), tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}

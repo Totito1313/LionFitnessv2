@@ -74,8 +74,7 @@ fun CreateRoutineScreen(
         },
         isSaving = state.isSaving,
         onSave = { viewModel.save { navigator.back() } },
-        onClose = { navigator.back() },
-        enabled = navigator.currentScreen == screen
+        onClose = { navigator.back() }
     ) { padding ->
         LazyColumn(
             state = list,

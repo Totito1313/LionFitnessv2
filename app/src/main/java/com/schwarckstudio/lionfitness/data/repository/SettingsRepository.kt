@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -27,6 +28,9 @@ interface SettingsRepository {
     val titleFont: Flow<String> // "Anton" or "Bebas Neue"
     val bodyFont: Flow<String> // "One UI Sans" or "Google Sans"
     val isFirstRun: Flow<Boolean>
+
+    /** Se eligió usar la app sin cuenta: todo queda en el teléfono. */
+    val isGuest: Flow<Boolean>
     val restTimerDuration: Flow<Int> // Default: 90 seconds
 
     suspend fun setLanguage(language: String)
@@ -39,6 +43,7 @@ interface SettingsRepository {
     suspend fun setTitleFont(fontName: String)
     suspend fun setBodyFont(fontName: String)
     suspend fun setFirstRunCompleted()
+    suspend fun setGuest(guest: Boolean)
     suspend fun setRestTimerDuration(seconds: Int)
 }
 
@@ -60,6 +65,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val TITLE_FONT = stringPreferencesKey("title_font")
         val BODY_FONT = stringPreferencesKey("body_font")
         val FIRST_RUN = booleanPreferencesKey("first_run")
+        val GUEST = booleanPreferencesKey("guest")
         val REST_TIMER_DURATION = intPreferencesKey("rest_timer_duration")
     }
 
@@ -67,8 +73,14 @@ class SettingsRepositoryImpl @Inject constructor(
         preferences[Keys.FIRST_RUN] ?: true
     }
 
+    override val isGuest: Flow<Boolean> = dataStore.data.map { it[Keys.GUEST] ?: false }
+
+    override suspend fun setGuest(guest: Boolean) {
+        dataStore.edit { it[Keys.GUEST] = guest }
+    }
+
     override val language: Flow<String> = dataStore.data.map { preferences ->
-        preferences[Keys.LANGUAGE] ?: "es" // Default to Spanish
+        preferences[Keys.LANGUAGE] ?: AppLanguage.deviceDefault
     }
 
     override val unitSystem: Flow<String> = dataStore.data.map { preferences ->

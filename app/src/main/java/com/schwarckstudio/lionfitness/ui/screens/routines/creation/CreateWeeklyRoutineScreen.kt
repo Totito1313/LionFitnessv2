@@ -92,8 +92,7 @@ fun CreateWeeklyRoutineScreen(
         },
         isSaving = state.isSaving,
         onSave = { viewModel.save { navigator.back() } },
-        onClose = { navigator.back() },
-        enabled = navigator.currentScreen == screen
+        onClose = { navigator.back() }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {

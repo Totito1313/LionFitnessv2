@@ -31,6 +31,9 @@ class ExerciseRepository @Inject constructor(
         }
     }
 
+    /** El catálogo entero, en cualquier idioma: para ponerle nombre a lo que ya se entrenó. */
+    fun getAllExercises(): Flow<List<Exercise>> = exerciseDao.getAllExercises().map { list -> list.map { it.toDomain() } }
+
     fun searchExercises(query: String, language: String): Flow<List<Exercise>> {
         return exerciseDao.searchExercises(query, language).map { list ->
             list.map { it.toDomain() }

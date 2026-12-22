@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.screens.training.components
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.local.relation.WorkoutSessionWithSets
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -20,12 +21,7 @@ class ExerciseHistoryViewModel @AssistedInject constructor(
 
     /** Del más reciente al más antiguo. Null mientras carga. */
     val sessions: StateFlow<List<ExerciseSession>?> = workoutRepository.getAllSessionsWithSets()
-        .map { all ->
-            all.mapNotNull { (session, sets) ->
-                val own = sets.filter { it.exerciseId == exerciseId }.sortedBy { it.setNumber }
-                if (own.isEmpty()) null else ExerciseSession(session.id, session.name, session.startTime, own)
-            }.sortedByDescending { it.date }
-        }
+        .map { it.sessionsOf(exerciseId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     @AssistedFactory
@@ -33,3 +29,9 @@ class ExerciseHistoryViewModel @AssistedInject constructor(
         fun create(exerciseId: String): ExerciseHistoryViewModel
     }
 }
+
+/** Los días que se hizo un ejercicio, del más reciente al más antiguo. */
+fun List<WorkoutSessionWithSets>.sessionsOf(exerciseId: String): List<ExerciseSession> = mapNotNull { (session, sets) ->
+    val own = sets.filter { it.exerciseId == exerciseId }.sortedBy { it.setNumber }
+    if (own.isEmpty()) null else ExerciseSession(session.id, session.name, session.startTime, own)
+}.sortedByDescending { it.date }

@@ -1,0 +1,47 @@
+package com.schwarckstudio.lionfitness.domain.usecase
+
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import javax.inject.Inject
+
+/** Todos los entrenamientos terminados, del más reciente al más antiguo. */
+class GetWorkoutReportsUseCase @Inject constructor(
+    private val workoutRepository: WorkoutRepository,
+    private val exerciseRepository: ExerciseRepository
+) {
+    operator fun invoke(): Flow<List<WorkoutReport>> = combine(
+        workoutRepository.getAllSessionsWithSets(),
+        exerciseRepository.getAllExercises()
+    ) { sessions, catalog ->
+        val exercises = catalog.associateBy { it.id }
+        sessions.map { (session, sets) ->
+            WorkoutReport(
+                session = session,
+                exercises = sets.sortedBy { it.completedAt }.groupBy { it.exerciseId }.map { (id, done) ->
+                    val exercise = exercises[id]
+                    ExerciseReport(
+                        exerciseId = id,
+                        name = exercise?.name,
+                        muscle = MuscleGroup.parse(exercise?.target).takeIf { it != MuscleGroup.OTHER } ?: MuscleGroup.parse(exercise?.bodyPart),
+                        gifUrl = exercise?.gifUrl,
+                        localMediaPath = exercise?.localMediaPath,
+                        sets = done.sortedBy { it.setNumber }
+                    )
+                }
+            )
+        }
+    }.flowOn(Dispatchers.Default)
+}
+
+/** La vez anterior que se hizo la misma rutina, para comparar. */
+fun List<WorkoutReport>.previousOf(report: WorkoutReport): WorkoutReport? {
+    val routineId = report.session.routineId ?: return null
+    return filter { it.session.routineId == routineId && it.startTime < report.startTime }.maxByOrNull { it.startTime }
+}

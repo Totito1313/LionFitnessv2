@@ -141,11 +141,11 @@
     
     <!-- ========== PANTALLA DE EJERCICIOS ========== -->
     <string name="exercises_title">Ejercicios</string>
-    <string name="exercises_search_hint">Buscar ejercicios...</string>
+    <string name="exercises_search_hint">Buscar ejercicio</string>
     <string name="exercises_all_filter">Todos</string>
     <string name="exercises_custom_title">Mis Ejercicios</string>
     <string name="exercises_no_results">No se encontraron ejercicios</string>
-    <string name="exercises_create_custom">Crear ejercicio personalizado</string>
+    <string name="exercises_create_custom">Crear ejercicio</string>
     
     <!-- ========== DETALLE DE EJERCICIO ========== -->
     <string name="exercise_detail_title">Detalle de Ejercicio</string>
@@ -158,17 +158,17 @@
     <string name="exercise_category">Categoría</string>
     
     <!-- ========== CREAR EJERCICIO PERSONALIZADO ========== -->
-    <string name="create_exercise_title">Crear Ejercicio</string>
-    <string name="create_exercise_name_hint">Nombre del ejercicio</string>
+    <string name="create_exercise_title">Nuevo ejercicio</string>
+    <string name="create_exercise_name_hint">Ej. Press militar en máquina</string>
     <string name="create_exercise_description_hint">Descripción (opcional)</string>
     <string name="create_exercise_body_part">Parte del cuerpo</string>
-    <string name="create_exercise_equipment">Equipamiento</string>
+    <string name="create_exercise_equipment">Equipo</string>
     <string name="create_exercise_target">Músculo objetivo</string>
     <string name="create_exercise_add_media">Agregar foto o video</string>
     
     <!-- ========== PANTALLA DE RUTINAS (Lista) ========== -->
     <string name="routines_title">Rutinas</string>
-    <string name="routines_individual_tab">Individuales</string>
+    <string name="routines_individual_tab">Rutinas</string>
     <string name="routines_weekly_tab">Semanales</string>
     <string name="routines_programs_tab">Programas</string>
     <string name="routines_no_individual">No tienes rutinas individuales</string>
@@ -272,9 +272,9 @@
     <string name="common_remove">Remover</string>
     
     <string name="nav_exercises_short">Ejercicios</string>
-    <string name="nav_statistics_short">Estadística</string>
+    <string name="nav_statistics_short">Progreso</string>
     <string name="nav_workouts_short">Entrenos</string>
-    <string name="nav_measurements_short">Medidas</string>
+    <string name="nav_measurements_short">Cuerpo</string>
     <string name="nav_menu_short">Menú</string>
     <string name="content_desc_search">Buscar</string>
     <string name="content_desc_filter">Filtrar</string>
@@ -297,12 +297,12 @@
     
     <!-- ========== AUTHENTICATION ========== -->
     <string name="auth_welcome_back">Bienvenido de nuevo</string>
-    <string name="auth_join_movement">Únete al movimiento</string>
-    <string name="auth_subtitle_login">Tu mejor versión te está esperando.</string>
-    <string name="auth_subtitle_signup">Empieza tu transformación hoy mismo.</string>
-    <string name="auth_login_tab">Iniciar Sesión</string>
+    <string name="auth_join_movement">Crea tu cuenta</string>
+    <string name="auth_subtitle_login">Tu progreso te está esperando.</string>
+    <string name="auth_subtitle_signup">Para no perder tus planes al cambiar de teléfono.</string>
+    <string name="auth_login_tab">Entrar</string>
     <string name="auth_signup_tab">Registrarse</string>
-    <string name="auth_full_name">Nombre Completo</string>
+    <string name="auth_full_name">Nombre</string>
     <string name="auth_full_name_placeholder">Juan Pérez</string>
     <string name="auth_email">Email</string>
     <string name="auth_email_placeholder">nombre@ejemplo.com</string>
@@ -311,7 +311,7 @@
     <string name="auth_confirm_password">Confirmar Contraseña</string>
     <string name="auth_forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="auth_enter_button">Entrar</string>
-    <string name="auth_create_account_button">Crear Cuenta</string>
+    <string name="auth_create_account_button">Crear cuenta</string>
     <string name="auth_or_continue_with">O continúa con</string>
     <string name="auth_google_sign_in_desc">Iniciar sesión con Google</string>
     <string name="auth_toggle_password_desc">Alternar visibilidad de contraseña</string>
@@ -331,23 +331,23 @@
     <string name="onboarding_weight_label">PESO (KG)</string>
     <string name="onboarding_height_label">ALTURA (CM)</string>
 
-    <string name="onboarding_goal_title">Tu Objetivo Principal</string>
-    <string name="onboarding_goal_subtitle">Selecciona qué es lo que más te interesa lograr.</string>
-    <string name="goal_lose_weight">Perder Peso</string>
-    <string name="goal_lose_weight_desc">Quemar grasa y tonificar</string>
-    <string name="goal_gain_muscle">Ganar Músculo</string>
-    <string name="goal_gain_muscle_desc">Aumentar fuerza y volumen</string>
-    <string name="goal_keep_fit">Mantenerse en Forma</string>
-    <string name="goal_keep_fit_desc">Mejorar resistencia y salud</string>
+    <string name="onboarding_goal_title">¿Qué buscas?</string>
+    <string name="onboarding_goal_subtitle">Podrás cambiarlo cuando quieras en tu perfil.</string>
+    <string name="goal_lose_weight">Perder peso</string>
+    <string name="goal_lose_weight_desc">Bajar grasa sin perder fuerza</string>
+    <string name="goal_gain_muscle">Ganar músculo</string>
+    <string name="goal_gain_muscle_desc">Más fuerza y más volumen</string>
+    <string name="goal_keep_fit">Mantenerme en forma</string>
+    <string name="goal_keep_fit_desc">Moverme y sentirme bien</string>
     <string name="common_finish">Finalizar</string>
 
 
 
     <!-- ========== WELCOME SCREEN ========== -->
-    <string name="welcome_all_set">¡Todo Listo!</string>
-    <string name="welcome_back_user_format">¡Bienvenido de vuelta, %1$s!</string>
-    <string name="welcome_new_user_subtitle">Tu perfil ha sido configurado con éxito. Es hora de empezar tu transformación.</string>
-    <string name="welcome_returning_user_subtitle">Es hora de continuar con tu progreso.</string>
+    <string name="welcome_all_set">¡Todo listo!</string>
+    <string name="welcome_back_user_format">Hola otra vez, %1$s</string>
+    <string name="welcome_new_user_subtitle">Empieza por crear una rutina o por un entreno libre.</string>
+    <string name="welcome_returning_user_subtitle">Sigue donde lo dejaste.</string>
     <string name="common_success">Éxito</string>
     <string name="profile_photo">Foto de perfil</string>
 
@@ -381,8 +381,8 @@
     <string name="settings_units_imperial">Imperial</string>
     <string name="settings_notifications">Notificaciones</string>
     <string name="settings_sound">Sonidos</string>
-    <string name="settings_haptics">Hápticos</string>
-    <string name="settings_keep_screen">Mantener pantalla encendida</string>
+    <string name="settings_haptics">Vibración al tocar</string>
+    <string name="settings_keep_screen">Pantalla encendida</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_licenses">Licencias</string>
     <string name="settings_privacy">Privacidad</string>
@@ -397,7 +397,7 @@
     <string name="auth_password_hint">Contraseña</string>
 
     <string name="onboarding_welcome">Bienvenido</string>
-    <string name="onboarding_get_started">Comenzar</string>
+    <string name="onboarding_get_started">Empezar</string>
     <string name="onboarding_goal">¿Cuál es tu objetivo?</string>
     <string name="onboarding_experience">¿Cuál es tu experiencia?</string>
     
@@ -451,16 +451,16 @@
     <string name="weekly_routine_stop_message">Para detener la rutina, por favor indica el motivo (máximo 30 palabras):</string>
 
     <!-- Routine Detail Screen -->
-    <string name="routine_muscle_focus_title">Enfoque Muscular</string>
+    <string name="routine_muscle_focus_title">Enfoque muscular</string>
     <string name="routine_total_sets">Series Totales</string>
     <string name="routine_estimated_calories">Calorías Est.</string>
 
 
     <string name="active_workout_ongoing_title">Entrenando</string>
-    <string name="workouts_empty_title">Sin entrenamientos</string>
-    <string name="workouts_empty_desc">Aún no has completado ningún entrenamiento. ¡Empieza uno ahora!</string>
-    <string name="workouts_this_week">Esta Semana</string>
-    <string name="workouts_last_week">Semana Pasada</string>
+    <string name="workouts_empty_title">Todavía no entrenaste</string>
+    <string name="workouts_empty_desc">Cuando termines un entrenamiento lo verás aquí, con cada serie y tus récords.</string>
+    <string name="workouts_this_week">Esta semana</string>
+    <string name="workouts_last_week">Semana pasada</string>
     <string name="workouts_older">Anteriores</string>
     <string name="workout_records_achieved">récords batidos</string>
     <string name="workout_more_exercises">ejercicios más</string>
@@ -488,12 +488,12 @@
     <string name="settings_metric_detailed">Métrico (kg/cm)</string>
     <string name="settings_imperial_detailed">Imperial (lb/in)</string>
     <string name="settings_help_action">Ayuda</string>
-    <string name="settings_about_app">Acerca de</string>
-    <string name="settings_font_title">Fuente de Títulos</string>
-    <string name="settings_font_body">Fuente de Cuerpo</string>
+    <string name="settings_about_app">Acerca de LionFitness</string>
+    <string name="settings_font_title">Letra de los títulos</string>
+    <string name="settings_font_body">Letra del texto</string>
     <string name="default_user_name">Usuario</string>
 
-    <string name="license_developed_by">Desarrollado por</string>
+    <string name="license_developed_by">Hecha por</string>
     <string name="license_version_format">Versión %s</string>
     <string name="license_rights_reserved">© 2024 - 2025 Todos los derechos reservados</string>
     <string name="license_contact_subject">Contacto desde LionFitness Android</string>
@@ -501,7 +501,7 @@
     <string name="license_email">Correo</string>
     <string name="license_telegram">Telegram</string>
     <string name="license_error_link">No se pudo abrir el enlace</string>
-    <string name="license_open_source_notice">Esta aplicación utiliza librerías de código abierto.</string>
+    <string name="license_open_source_notice">Hecha con librerías de código abierto.</string>
 
     <!-- ========== COMPONENTES DE ESTADÍSTICAS ========== -->
     <string name="stats_ai_tips_tab">AI Tips</string>
@@ -610,8 +610,8 @@
     <string name="month_short_dec">Dic</string>
 
     <!-- Sharing & Importing -->
-    <string name="share_qr_title">Escanear para Importar</string>
-    <string name="share_qr_subtitle">Usa otro dispositivo para importar este contenido</string>
+    <string name="share_qr_title">Escanéalo en el otro teléfono</string>
+    <string name="share_qr_subtitle">En Rutinas, toca el botón de escanear.</string>
     <string name="share_generating">Generando código QR...</string>
     <string name="import_dialog_title">Importar Contenido</string>
     <string name="import_dialog_confirm">Importar</string>
@@ -742,7 +742,7 @@
     <string name="detail_calories">Calorías</string>
     <string name="detail_diet">Dieta</string>
     <string name="detail_time_per_week">Por semana</string>
-    <string name="detail_times_done">Completado</string>
+    <string name="detail_times_done">Hecho</string>
     <string name="detail_used_in">La usas en</string>
     <string name="detail_today">hoy</string>
     <string name="detail_week_of">Semana %1$d de %2$d</string>
@@ -818,4 +818,267 @@
     <string name="train_other_message">«%s» sigue abierto. Si empiezas este otro, lo que llevas registrado se descarta.</string>
     <string name="train_other_replace">Descartar y empezar este</string>
     <string name="train_other_keep">Seguir con el que tengo</string>
+    <string name="train_pill_open">Volver al entreno</string>
+    <string name="train_pill_rest">Descanso %s</string>
+    <string name="train_pill_paused">En pausa</string>
+    <string name="quick_train">Entrenar</string>
+    <string name="quick_new_routine">Nueva rutina</string>
+    <string name="quick_new_weekly">Nuevo plan</string>
+    <string name="quick_new_program">Nuevo programa</string>
+    <string name="quick_ai">Crear con IA</string>
+    <string name="nav_body_metrics">Medidas</string>
+    <string name="nav_body_composition">Composición</string>
+    <string name="nav_exit_hint">Presiona de nuevo para salir</string>
+    <string name="import_title">Te compartieron esto</string>
+    <string name="import_loading">Buscando lo que te compartieron…</string>
+    <string name="import_save">Guardar en mis rutinas</string>
+    <string name="import_type_routine">Rutina</string>
+    <string name="import_type_weekly">Plan semanal</string>
+    <string name="import_type_program">Programa</string>
+    <string name="report_title">Entrenamiento</string>
+    <string name="report_time">Tiempo</string>
+    <string name="report_volume">Volumen</string>
+    <string name="report_sets">Series</string>
+    <string name="report_record">Récord</string>
+    <string name="report_records">Récords nuevos</string>
+    <string name="report_unknown_exercise">Ejercicio eliminado</string>
+    <string name="report_more_volume">%s kg más que la última vez</string>
+    <string name="report_less_volume">%s kg menos que la última vez</string>
+    <string name="report_same_volume">El mismo volumen que la última vez</string>
+    <string name="report_previous">Antes: %1$s kg en %2$d series</string>
+    <string name="report_to_routine">Crear una rutina con esto</string>
+    <string name="report_delete_title">¿Eliminar este entrenamiento?</string>
+    <string name="report_delete_message">Se borran sus series y deja de contar en tu progreso. No se puede deshacer.</string>
+    <string name="report_missing_message">Este entrenamiento ya no está en tu historial.</string>
+    <string name="summary_title">¡Buen trabajo!</string>
+    <string name="summary_lifted">kg levantados</string>
+    <string name="summary_sets_done">series hechas</string>
+    <string name="summary_done">Listo</string>
+    <string name="workouts_repeat">Repetir entrenamiento</string>
+    <plurals name="workouts_days_trained">
+        <item quantity="one">Entrenaste %d día esta semana</item>
+        <item quantity="many">Entrenaste %d días esta semana</item>
+        <item quantity="other">Entrenaste %d días esta semana</item>
+    </plurals>
+    <plurals name="summary_new_records">
+        <item quantity="one">%d récord nuevo</item>
+        <item quantity="many">%d récords nuevos</item>
+        <item quantity="other">%d récords nuevos</item>
+    </plurals>
+    <string name="plans_scan">Escanear un QR compartido</string>
+    <string name="plans_scan_invalid">Ese código no es de LionFitness</string>
+    <string name="plans_scan_failed">No se pudo abrir la cámara</string>
+    <string name="plans_new">Crear desde cero</string>
+    <string name="plans_today">Hoy: %s</string>
+    <string name="plans_in_use">En uso</string>
+    <string name="plans_favorite">Favorita</string>
+    <string name="plans_favorites">Favoritas</string>
+    <string name="plans_mine">Tuyas</string>
+    <string name="plans_imported">Importadas</string>
+    <string name="plans_empty_routines_title">Crea tu primera rutina</string>
+    <string name="plans_empty_routines_message">Elige los ejercicios una vez y empieza cada entrenamiento con todo listo.</string>
+    <string name="plans_empty_weekly_title">Organiza tu semana</string>
+    <string name="plans_empty_weekly_message">Reparte tus rutinas por días y la app te dirá qué toca hoy.</string>
+    <string name="plans_empty_programs_title">Piensa a largo plazo</string>
+    <string name="plans_empty_programs_message">Un programa une varias semanas en fases, con un objetivo para cada una.</string>
+    <string name="detail_duplicate">Duplicar</string>
+    <string name="detail_stop">Dejar de usar</string>
+    <string name="detail_stop_title">¿Dejar este plan?</string>
+    <string name="detail_stop_message">Lo que ya entrenaste se queda en tu historial.</string>
+    <string name="detail_stop_hint">¿Por qué lo dejas? (opcional)</string>
+    <string name="detail_stop_managed">Este plan es parte de %s. Detén el programa para dejarlo.</string>
+    <string name="detail_use_weekly">Usar este plan</string>
+    <string name="detail_use_weekly_title">¿Usar este plan?</string>
+    <string name="detail_use_weekly_message">En Inicio verás qué toca cada día. Si seguías otro plan, este lo reemplaza.</string>
+    <string name="detail_delete_used_message">La usas en: %s. Al borrarla, esos días quedan libres. Podrás recuperarla desde la papelera.</string>
+    <plurals name="home_streak">
+        <item quantity="one">%d semana seguida</item>
+        <item quantity="many">%d semanas seguidas</item>
+        <item quantity="other">%d semanas seguidas</item>
+    </plurals>
+    <string name="activity_less">Menos</string>
+    <string name="activity_more">Más</string>
+    <string name="activity_no_training">Sin entrenar</string>
+    <string name="home_hello">Hola, %s</string>
+    <string name="home_today">Hoy</string>
+    <string name="home_start">Para empezar</string>
+    <string name="home_see_all">Ver todo</string>
+    <string name="home_your_routines">Tus rutinas</string>
+    <string name="home_recent">Últimos entrenos</string>
+    <string name="home_activity">Actividad</string>
+    <string name="home_free_title">¿Qué entrenas hoy?</string>
+    <string name="home_free_message">Elige una de tus rutinas. Si usas un plan semanal, aquí verás qué toca cada día.</string>
+    <string name="home_choose_routine">Elegir rutina</string>
+    <string name="home_free_workout">Entrenamiento libre</string>
+    <string name="home_first_title">Tu primer entreno</string>
+    <string name="home_first_message">Crea una rutina con tus ejercicios, o empieza sin plan y ve añadiendo sobre la marcha.</string>
+    <string name="home_done_title">Hecho por hoy</string>
+    <string name="home_rest_title">Hoy descansas</string>
+    <string name="home_week_done">Ya completaste la semana.</string>
+    <string name="home_next_tomorrow">Mañana: %s</string>
+    <string name="home_next_day">El %1$s: %2$s</string>
+    <string name="home_missed">Recuperar el %s</string>
+    <string name="home_missed_named">Recuperar el %1$s: %2$s</string>
+    <string name="stats_empty_title">Aún no hay nada que medir</string>
+    <string name="stats_empty_message">Termina tu primer entrenamiento y aquí verás cuánto entrenas, qué músculos trabajas y tus récords.</string>
+    <string name="stats_month">5 semanas</string>
+    <string name="stats_quarter">3 meses</string>
+    <string name="stats_year">12 meses</string>
+    <string name="stats_muscles">Series por músculo</string>
+    <string name="stats_missing_muscles">Sin trabajar: %s</string>
+    <string name="stats_records">Récords</string>
+    <string name="stats_no_records">Sin récords nuevos en este tiempo. Prueba un periodo más largo.</string>
+    <string name="stats_week_of">Semana del %s</string>
+    <string name="stats_same">Igual</string>
+    <string name="stats_vs_before">que antes</string>
+    <string name="stats_chart_weeks">%1$s por semana, con una media de %2$s %3$s</string>
+    <string name="stats_chart_months">%1$s por mes, con una media de %2$s %3$s</string>
+    <string name="body_log">Registrar</string>
+    <string name="body_log_title">Medidas de hoy</string>
+    <string name="body_log_message">Rellena solo lo que hayas medido.</string>
+    <string name="body_add">Añadir</string>
+    <string name="body_add_tape">Añadir medidas con cinta</string>
+    <string name="body_invalid">Revisa este número</string>
+    <string name="body_empty_title">Empieza por tu peso</string>
+    <string name="body_empty_message">Regístralo de vez en cuando y verás cómo cambia. Puedes añadir también grasa, músculo y medidas.</string>
+    <string name="body_change">%1$s %2$s desde el %3$s</string>
+    <string name="body_no_change">Igual que el %s</string>
+    <string name="body_bmi_needs_height">Falta tu altura en el perfil</string>
+    <string name="body_bmi_needs_weight">Registra tu peso</string>
+    <string name="body_bmi_note">No distingue músculo de grasa</string>
+    <string name="body_metric_fat">Grasa</string>
+    <string name="body_metric_muscle">Músculo</string>
+    <string name="body_metric_water">Agua</string>
+    <string name="body_metric_neck">Cuello</string>
+    <string name="body_metric_shoulders">Hombros</string>
+    <string name="body_metric_chest">Pecho</string>
+    <string name="body_metric_arm">Brazo</string>
+    <string name="body_metric_waist">Cintura</string>
+    <string name="body_metric_hips">Cadera</string>
+    <string name="body_metric_thigh">Muslo</string>
+    <string name="body_metric_calf">Pantorrilla</string>
+    <string name="exercises_pick_title">Elegir ejercicios</string>
+    <string name="exercises_mine">Creados por ti</string>
+    <string name="exercises_clear_search">Borrar búsqueda</string>
+    <string name="exercises_loading_title">Descargando el catálogo</string>
+    <string name="exercises_loading_message">Solo pasa la primera vez. Después funciona sin conexión.</string>
+    <string name="exercises_offline_title">No se pudo cargar el catálogo</string>
+    <string name="exercises_offline_message">Revisa tu conexión y vuelve a intentarlo. También puedes crear tus propios ejercicios.</string>
+    <string name="exercises_retry">Reintentar</string>
+    <string name="exercises_mine_empty_title">Aún no has creado ninguno</string>
+    <string name="exercises_mine_empty_message">Si algo que haces no está en el catálogo, añádelo aquí.</string>
+    <string name="exercises_no_results_title">Sin resultados</string>
+    <string name="exercises_no_results_message">Prueba con otra palabra o quita el filtro. Si no existe, puedes crearlo.</string>
+    <string name="exercise_title">Ejercicio</string>
+    <string name="exercise_tab_technique">Técnica</string>
+    <string name="exercise_tab_log">Tu registro</string>
+    <string name="exercise_created_by_you">Creado por ti</string>
+    <string name="exercise_also_works">También trabaja</string>
+    <string name="exercise_how_to">Cómo se hace</string>
+    <string name="exercise_no_steps_title">Sin instrucciones</string>
+    <string name="exercise_no_steps_message">Este ejercicio no tiene pasos escritos.</string>
+    <string name="exercise_sessions">Cada vez que lo hiciste</string>
+    <string name="exercise_one_rm_estimate">Repetición máxima estimada</string>
+    <string name="exercise_progress_description">Repetición máxima estimada: de %1$s a %2$s kg</string>
+    <string name="create_exercise_save">Guardar ejercicio</string>
+    <string name="create_exercise_needs_name">Ponle un nombre</string>
+    <string name="create_exercise_needs_muscle">Elige el músculo principal</string>
+    <string name="create_exercise_name">Nombre</string>
+    <string name="create_exercise_muscle">Músculo principal</string>
+    <string name="create_exercise_level">Nivel</string>
+    <string name="create_exercise_steps">Cómo se hace</string>
+    <string name="create_exercise_steps_hint">Escribe un paso por línea</string>
+    <string name="create_exercise_photo">Añadir una foto</string>
+    <string name="create_exercise_photo_chosen">Foto del ejercicio</string>
+    <string name="create_exercise_photo_remove">Quitar la foto</string>
+    <string name="create_exercise_discard_title">¿Descartar el ejercicio?</string>
+    <string name="create_exercise_discard_message">Perderás lo que has escrito.</string>
+    <string name="create_exercise_discard">Descartar</string>
+    <plurals name="exercises_add_count">
+        <item quantity="one">Añadir %d ejercicio</item>
+        <item quantity="many">Añadir %d ejercicios</item>
+        <item quantity="other">Añadir %d ejercicios</item>
+    </plurals>
+    <string name="settings_training">Entrenamiento</string>
+    <string name="settings_data">Datos</string>
+    <string name="settings_more">Más</string>
+    <string name="settings_rest">Descanso entre series</string>
+    <string name="settings_rest_note">Si la rutina no dice otro</string>
+    <string name="settings_rest_less">Menos descanso</string>
+    <string name="settings_rest_more">Más descanso</string>
+    <string name="settings_keep_screen_note">Mientras entrenas</string>
+    <string name="settings_download">Imágenes de los ejercicios</string>
+    <string name="settings_download_note">Descárgalas para verlas sin conexión</string>
+    <string name="settings_download_checking">Buscando las que faltan…</string>
+    <string name="settings_download_progress">%1$d de %2$d</string>
+    <string name="settings_download_done">Todo descargado</string>
+    <string name="settings_download_partial">Se descargaron %1$d de %2$d. Toca para reintentar.</string>
+    <string name="settings_logout_title">¿Cerrar sesión?</string>
+    <string name="settings_logout_message">Tus rutinas y entrenos se quedan guardados en este teléfono.</string>
+    <string name="settings_sign_in">Entrar con una cuenta</string>
+    <string name="settings_sign_in_note">Ahora todo está solo en este teléfono</string>
+    <string name="trash_title">Papelera</string>
+    <string name="trash_empty_action">Vaciar papelera</string>
+    <string name="trash_empty_title">¿Vaciar la papelera?</string>
+    <string name="trash_delete_title">¿Borrar «%s»?</string>
+    <string name="trash_delete_message">No se podrá recuperar. Los entrenos que ya hiciste no se tocan.</string>
+    <string name="trash_delete_forever">Borrar para siempre</string>
+    <string name="trash_restore">Restaurar</string>
+    <string name="trash_none_title">Papelera vacía</string>
+    <string name="trash_none_message">Las rutinas y los planes que borres aparecerán aquí, por si cambias de idea.</string>
+    <string name="trash_routine">Rutina</string>
+    <string name="trash_weekly">Plan semanal</string>
+    <string name="trash_program">Programa</string>
+    <string name="license_contact">Contacto</string>
+    <string name="license_rights">© 2024–%d Schwarck Studio. Todos los derechos reservados.</string>
+    <string name="community_soon_title">La comunidad está en camino</string>
+    <string name="community_soon_message">Por ahora puedes pasarle tus rutinas a otra persona con un código QR, desde el menú de cada una.</string>
+    <string name="community_soon_action">Ver mis rutinas</string>
+    <string name="news_soon_title">Sin noticias por ahora</string>
+    <string name="news_soon_message">Aquí aparecerán las novedades de LionFitness.</string>
+    <string name="composition_empty_title">Mira qué hay en tu peso</string>
+    <string name="composition_empty_message">Registra tu peso y tu porcentaje de grasa para separar lo que es grasa de lo que no.</string>
+    <string name="composition_lean">Masa magra</string>
+    <string name="composition_fat">Grasa</string>
+    <string name="composition_note">La masa magra es todo lo que no es grasa: músculo, hueso, agua y órganos. Se calcula con tu peso y tu porcentaje de grasa medidos con pocos días de diferencia.</string>
+    <string name="share_qr_description">Código QR del plan</string>
+    <string name="text_more">Ver más</string>
+    <string name="text_less">Ver menos</string>
+    <string name="auth_title">Hola de nuevo</string>
+    <string name="auth_or">o</string>
+    <string name="auth_guest">Seguir sin cuenta</string>
+    <string name="auth_guest_note">Todo se guarda solo en este teléfono. Puedes crear una cuenta más tarde.</string>
+    <string name="auth_show_password">Mostrar contraseña</string>
+    <string name="auth_hide_password">Ocultar contraseña</string>
+    <string name="auth_password_rule">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="auth_confirm_email">Te enviamos un correo. Confirma tu cuenta desde ahí y vuelve a entrar.</string>
+    <string name="auth_error_network">No se pudo conectar con el servidor. Revisa tu conexión o sigue sin cuenta.</string>
+    <string name="auth_error_credentials">El correo o la contraseña no son correctos.</string>
+    <string name="auth_error_exists">Ya hay una cuenta con ese correo. Prueba a entrar.</string>
+    <string name="auth_error_weak">Elige una contraseña más larga o menos común.</string>
+    <string name="auth_error_rate">Demasiados intentos. Espera un momento y prueba otra vez.</string>
+    <string name="auth_error_generic">Algo salió mal. Inténtalo otra vez.</string>
+    <string name="get_started_title">Hazte más fuerte, semana a semana</string>
+    <string name="get_started_plan">Arma tus rutinas y repártelas en la semana.</string>
+    <string name="get_started_log">Registra cada serie con lo que hiciste la última vez a la vista.</string>
+    <string name="get_started_progress">Mira cómo suben tus marcas y tu volumen.</string>
+    <string name="onboarding_skip">Ahora no</string>
+    <string name="onboarding_about_title">Sobre ti</string>
+    <string name="onboarding_about_subtitle">Da contexto a tus medidas, como el IMC. Deja en blanco lo que prefieras.</string>
+    <string name="welcome_back">Hola otra vez</string>
+    <string name="welcome_continue">Ir a Inicio</string>
+    <string name="profile_no_name">Sin nombre</string>
+    <string name="profile_guest">Sin cuenta</string>
+    <string name="profile_workouts">Entrenos</string>
+    <string name="profile_time">Tiempo</string>
+    <string name="profile_streak">Racha</string>
+    <string name="profile_streak_unit">sem</string>
+    <string name="profile_data">Tus datos</string>
+    <string name="profile_goal">Objetivo</string>
+    <string name="profile_age">Edad</string>
+    <string name="profile_years">%d años</string>
+    <string name="profile_years_unit">años</string>
+    <string name="profile_gender">Género</string>
+    <string name="profile_body">Peso y medidas</string>
+    <string name="profile_body_note">Se llevan en Cuerpo</string>
 </resources>

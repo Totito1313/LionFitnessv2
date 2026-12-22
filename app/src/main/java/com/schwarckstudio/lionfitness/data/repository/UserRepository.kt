@@ -1,19 +1,29 @@
 package com.schwarckstudio.lionfitness.data.repository
 
+import android.util.Log
 import com.schwarckstudio.lionfitness.data.local.dao.UserDao
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.manager.SubscriptionManager
 import com.schwarckstudio.lionfitness.data.model.UserTier
 import com.schwarckstudio.lionfitness.data.remote.SupabaseSource
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.onEach
+import com.schwarckstudio.lionfitness.data.remote.UserProfileDto
+import io.github.jan.supabase.auth.user.UserInfo
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 @Singleton
 class UserRepository @Inject constructor(
     private val userDao: UserDao,
-    private val supabaseSource: SupabaseSource
+    private val supabaseSource: SupabaseSource,
+    private val authRepository: AuthRepository
 ) {
 
     /**
@@ -58,61 +68,42 @@ class UserRepository @Inject constructor(
         }
     }
 
-    suspend fun updateUserOnboarding(
-        userId: String,
-        gender: String?,
-        age: Int?,
-        weight: Double?,
-        height: Double?,
-        goal: String?,
-        isOnboarded: Boolean
-    ) {
-        var currentUser = userDao.getUserSync(userId)
-        
-        // If user not found locally, try to refresh from remote first
-        if (currentUser == null) {
-            refreshUserProfile(userId)
-            currentUser = userDao.getUserSync(userId)
-        }
-        
-        // If still null, we iterate on a basic user entity if possible, or just fail cleanly (but allow proceed in logic)
-        if (currentUser == null) {
-            println("UserRepository Warning: User $userId not found locally even after refresh.")
-            return 
-        }
+    /** Quien usa la app: su perfil guardado o, si aún no hay, lo que se sepa de su cuenta. Sin cuenta también hay perfil, solo en el teléfono. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val profile: Flow<UserEntity> = authRepository.currentUser.flatMapLatest { account ->
+        getUserProfile(account?.id ?: GUEST_ID).map { it ?: blankProfile(account) }
+    }
 
-        val updatedUser = currentUser.copy(
-            gender = gender,
-            age = age,
-            weight = weight,
-            height = height,
-            goal = goal,
-            isOnboarded = isOnboarded
-        )
-        // 1. Update Local (Offline-first)
-        userDao.insertUser(updatedUser)
-        
-        // 2. Sync to Remote (Supabase)
+    /** Guarda en el teléfono y, si hay cuenta, también en el servidor. */
+    suspend fun updateProfile(change: UserEntity.() -> UserEntity) {
+        val account = authRepository.getCurrentUser()
+        val id = account?.id ?: GUEST_ID
+        if (account != null && userDao.getUserSync(id) == null) refreshUserProfile(id)
+        val updated = (userDao.getUserSync(id) ?: blankProfile(account)).change()
+        userDao.insertUser(updated)
+        if (account == null) return
         try {
             supabaseSource.updateUserProfile(
-                com.schwarckstudio.lionfitness.data.remote.UserProfileDto(
-                    id = updatedUser.id,
-                    email = updatedUser.email,
-                    displayName = updatedUser.displayName,
-                    photoUrl = updatedUser.photoUrl,
-                    tier = updatedUser.tier,
-                    isOnboarded = updatedUser.isOnboarded,
-                    gender = updatedUser.gender,
-                    age = updatedUser.age,
-                    weight = updatedUser.weight,
-                    height = updatedUser.height,
-                    goal = updatedUser.goal
+                UserProfileDto(
+                    id = updated.id, email = updated.email, displayName = updated.displayName, photoUrl = updated.photoUrl, tier = updated.tier,
+                    isOnboarded = updated.isOnboarded, gender = updated.gender, age = updated.age, weight = updated.weight, height = updated.height, goal = updated.goal
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            println("UserRepository Error: Failed to sync onboarding data to Supabase. ${e.message}")
-            e.printStackTrace()
-            // In a real offline-first app, we would mark this record as "dirty" / "needs_sync"
+            // Sin conexión se queda en el teléfono. Aún no hay cola para reintentarlo después.
+            Log.w("UserRepository", "El perfil no se pudo subir", e)
         }
+    }
+
+    private fun blankProfile(account: UserInfo?): UserEntity {
+        fun metadata(key: String) = (account?.userMetadata?.get(key) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+        return UserEntity(account?.id ?: GUEST_ID, account?.email.orEmpty(), metadata("full_name"), metadata("avatar_url"))
+    }
+
+    companion object {
+        /** El perfil de quien no tiene cuenta. */
+        const val GUEST_ID = "guest"
     }
 }

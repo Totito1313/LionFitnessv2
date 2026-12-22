@@ -1,222 +1,108 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.Spacing
-import java.text.SimpleDateFormat
-import java.util.*
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.dayText
 
+/** Lo borrado, por si se borró sin querer. */
 @Composable
-fun TrashBinScreen(
-    viewModel: TrashBinViewModel = hiltViewModel(),
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsState()
-    val colors = LionTheme.colors
-    val spacing = Spacing
-
-    LaunchedEffect(Unit) {
-        viewModel.loadDeletedItems()
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.Background)
-            .padding(horizontal = spacing.screenHorizontal)
-            .padding(top = 90.dp) // TopBar offset
-    ) {
-        // Header Stats
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = spacing.md),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "${uiState.totalItems} elementos eliminados",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.TextSecondary
-            )
-            
-            if (uiState.totalItems > 0) {
-                TextButton(
-                    onClick = { viewModel.emptyTrash() }
-                ) {
-                    Text(
-                        text = "Vaciar papelera",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.AccentRed
-                    )
-                }
-            }
+fun TrashBinScreen(viewModel: TrashBinViewModel = hiltViewModel()) {
+    val items = viewModel.items.collectAsStateWithLifecycle().value
+    val navigator = LocalNavigator.current
+    // Lo que se va a borrar para siempre: uno o todos
+    var deleting by remember { mutableStateOf<List<TrashItem>?>(null) }
+    ConfigureTopBar(
+        stringResource(R.string.trash_title), onBackClick = { navigator.back() },
+        menuItems = if (items.isNullOrEmpty()) emptyList() else {
+            listOf(TopBarMenuItem(stringResource(R.string.trash_empty_action), { deleting = items }, UiIcons.Trash, LionTheme.colors.NegativeText))
         }
-
-        if (uiState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = colors.Primary)
-            }
-        } else if (uiState.totalItems == 0) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "🗑️",
-                        fontSize = 48.sp
-                    )
-                    Spacer(modifier = Modifier.height(spacing.md))
-                    Text(
-                        text = "La papelera está vacía",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.TextSecondary
-                    )
-                }
-            }
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-                contentPadding = PaddingValues(bottom = 100.dp)
-            ) {
-                // Routines Section
-                if (uiState.deletedRoutines.isNotEmpty()) {
-                    item {
-                        SectionHeader(title = "Rutinas (${uiState.deletedRoutines.size})")
-                    }
-                    items(uiState.deletedRoutines, key = { it.id }) { routine ->
-                        DeletedItemCard(
-                            name = routine.name,
-                            deletedAt = routine.deletedAt,
-                            onRestore = { viewModel.restoreRoutine(routine.id) },
-                            onPermanentDelete = { viewModel.permanentlyDeleteRoutine(routine.id) }
-                        )
-                    }
-                }
-                
-                // Weekly Routines Section
-                if (uiState.deletedWeeklyRoutines.isNotEmpty()) {
-                    item {
-                        SectionHeader(title = "Rutinas Semanales (${uiState.deletedWeeklyRoutines.size})")
-                    }
-                    items(uiState.deletedWeeklyRoutines, key = { it.id }) { weeklyRoutine ->
-                        DeletedItemCard(
-                            name = weeklyRoutine.name,
-                            deletedAt = weeklyRoutine.deletedAt,
-                            onRestore = { viewModel.restoreWeeklyRoutine(weeklyRoutine.id) },
-                            onPermanentDelete = { viewModel.permanentlyDeleteWeeklyRoutine(weeklyRoutine.id) }
-                        )
-                    }
-                }
-                
-                // Programs Section
-                if (uiState.deletedPrograms.isNotEmpty()) {
-                    item {
-                        SectionHeader(title = "Programas (${uiState.deletedPrograms.size})")
-                    }
-                    items(uiState.deletedPrograms, key = { it.id }) { program ->
-                        DeletedItemCard(
-                            name = program.name,
-                            deletedAt = program.deletedAt,
-                            onRestore = { viewModel.restoreProgram(program.id) },
-                            onPermanentDelete = { viewModel.permanentlyDeleteProgram(program.id) }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(title: String) {
-    val colors = LionTheme.colors
-    
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = colors.TextSecondary,
-        modifier = Modifier.padding(vertical = Spacing.sm)
     )
-}
-
-@Composable
-private fun DeletedItemCard(
-    name: String,
-    deletedAt: Long?,
-    onRestore: () -> Unit,
-    onPermanentDelete: () -> Unit
-) {
-    val colors = LionTheme.colors
-    
-    val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }
-    val formattedDate = deletedAt?.let { dateFormat.format(Date(it)) } ?: "Fecha desconocida"
-    
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp)),
-        colors = CardDefaults.cardColors(containerColor = colors.CardBackground)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Spacing.md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "Eliminado: $formattedDate",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.TextSecondary
-                )
-            }
-            
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                TextButton(onClick = onRestore) {
-                    Text(
-                        text = "Restaurar",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.Primary
-                    )
-                }
-                TextButton(onClick = onPermanentDelete) {
-                    Text(
-                        text = "Eliminar",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.AccentRed
-                    )
-                }
-            }
+    deleting?.let { targets ->
+        LionConfirmSheet(
+            title = if (targets.size == 1) stringResource(R.string.trash_delete_title, targets.first().name) else stringResource(R.string.trash_empty_title),
+            message = stringResource(R.string.trash_delete_message), confirmText = stringResource(R.string.trash_delete_forever),
+            onConfirm = { viewModel.delete(targets); deleting = null }, onDismissRequest = { deleting = null }, icon = UiIcons.Trash, destructive = true
+        )
+    }
+    if (items == null) return
+    if (items.isEmpty()) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            LionEmpty(UiIcons.Trash, stringResource(R.string.trash_none_title), stringResource(R.string.trash_none_message), hero = true)
+        }
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(items, key = { it.id }) { item ->
+            TrashRow(item, Modifier.animateItem(), { viewModel.restore(item) }, { deleting = listOf(item) })
         }
     }
 }
 
+@Composable
+private fun TrashRow(item: TrashItem, modifier: Modifier, onRestore: () -> Unit, onDelete: () -> Unit) {
+    val kind = stringResource(
+        when (item.kind) {
+            TrashKind.ROUTINE -> R.string.trash_routine
+            TrashKind.WEEKLY -> R.string.trash_weekly
+            TrashKind.PROGRAM -> R.string.trash_program
+        }
+    )
+    LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconCircle(
+                when (item.kind) { TrashKind.ROUTINE -> UiIcons.Barbell; TrashKind.WEEKLY -> UiIcons.Calendar; TrashKind.PROGRAM -> UiIcons.Layers }, size = 42.dp
+            )
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(item.name, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    listOfNotNull(kind, item.deletedAt?.let { dayText(it, appLocale) }).joinToString("  ·  "),
+                    style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
+            LionButton(stringResource(R.string.trash_restore), onRestore, style = LionButtonStyle.Secondary, size = LionButtonSize.Small)
+            LionIconButton(
+                UiIcons.Trash, stringResource(R.string.trash_delete_forever), onDelete, Modifier.padding(start = 6.dp), size = 36.dp, iconSize = 16.dp,
+                tint = LionTheme.colors.NegativeText
+            )
+        }
+    }
+}

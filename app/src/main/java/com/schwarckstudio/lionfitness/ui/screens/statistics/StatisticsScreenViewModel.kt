@@ -2,160 +2,100 @@ package com.schwarckstudio.lionfitness.ui.screens.statistics
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
-import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
-import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
-import com.schwarckstudio.lionfitness.data.repository.StatisticsScreenRepository
-import com.schwarckstudio.lionfitness.domain.logic.RadarStatsCalculator
-import com.schwarckstudio.lionfitness.ui.components.statistics.RadarDataPoint
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
+import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 import javax.inject.Inject
 
-enum class StatisticsSection {
-    TIME_SUMMARY,
-    WORKOUTS_SUMMARY,
-    WEEKLY_BALANCE,
-    BEST_RECORDS,
-    CONSISTENCY,
-    // VOLUME_CHART, LOAD_PROGRESS, ACHIEVEMENTS removed
-    CALORIES_METRIC,
-    BPM_METRIC,
-    DISTANCE_METRIC,
-    SETS_METRIC
+/** Cuánto se mira hacia atrás y en qué trozos se parte. */
+enum class StatsRange(val buckets: Int, val monthly: Boolean) {
+    Month(5, false), Quarter(13, false), Year(12, true);
+
+    /** El primer día de cada trozo, del más antiguo al actual. */
+    fun starts(today: LocalDate): List<LocalDate> {
+        val current = if (monthly) today.withDayOfMonth(1) else today.weekStart()
+        return (buckets - 1 downTo 0).map { if (monthly) current.minusMonths(it.toLong()) else current.minusWeeks(it.toLong()) }
+    }
 }
 
+enum class StatsMetric { Workouts, Volume, Time, Sets;
+
+    fun of(reports: List<WorkoutReport>): Double = when (this) {
+        Workouts -> reports.size.toDouble()
+        Volume -> reports.sumOf { it.volumeKg }
+        Time -> reports.sumOf { it.seconds } / 60.0
+        Sets -> reports.sumOf { it.workingSets }.toDouble()
+    }
+}
+
+data class StatsBucket(val start: LocalDate, val values: Map<StatsMetric, Double>)
+
+data class LiftRecord(val exercise: ExerciseReport, val weight: Double, val reps: Int, val date: Long)
+
+data class Stats(
+    val buckets: List<StatsBucket>,
+    val totals: Map<StatsMetric, Double>,
+    /** El mismo tiempo, justo antes, para comparar. Null si entonces no se entrenó. */
+    val previous: Map<StatsMetric, Double>?,
+    val muscles: List<Pair<MuscleGroup, Int>>,
+    val records: List<LiftRecord>
+)
+
 data class StatisticsUiState(
-    val sections: List<StatisticsSection> = listOf(
-        StatisticsSection.TIME_SUMMARY,
-        StatisticsSection.WORKOUTS_SUMMARY,
-        StatisticsSection.WEEKLY_BALANCE,
-        StatisticsSection.BEST_RECORDS,
-        StatisticsSection.CONSISTENCY,
-        // Removed sections
-        StatisticsSection.CALORIES_METRIC,
-        StatisticsSection.BPM_METRIC,
-        StatisticsSection.DISTANCE_METRIC,
-        StatisticsSection.SETS_METRIC
-    ),
-    val isEditMode: Boolean = false,
-    val hasUnsavedChanges: Boolean = false,
-    val radarData: List<RadarDataPoint> = emptyList(),
-    val ghostData: List<RadarDataPoint>? = null,
-    val radarScore: Int = 0
+    val isLoading: Boolean = true,
+    val hasWorkouts: Boolean = false,
+    val range: StatsRange = StatsRange.Month,
+    val stats: Stats? = null
 )
 
 @HiltViewModel
-class StatisticsScreenViewModel @Inject constructor(
-    private val repository: StatisticsScreenRepository,
-    private val exerciseStatsDao: ExerciseStatsDao,
-    private val exerciseRepository: ExerciseRepository,
-    private val routinesRepository: RoutinesRepository,
-    private val radarCalculator: RadarStatsCalculator
-) : ViewModel() {
+class StatisticsScreenViewModel @Inject constructor(getReports: GetWorkoutReportsUseCase) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(StatisticsUiState())
-    val uiState: StateFlow<StatisticsUiState> = _uiState.asStateFlow()
+    private val range = MutableStateFlow(StatsRange.Month)
 
-    init {
-        viewModelScope.launch {
-            // Load Widget Order
-            launch {
-                repository.statisticsWidgetOrder.collect { orderIds ->
-                    val sections = orderIds.mapNotNull { id ->
-                        try {
-                            StatisticsSection.valueOf(id)
-                        } catch (e: IllegalArgumentException) {
-                            null
-                        }
-                    }
-                    
-                    // Ensure all sections are present
-                    val allSections = StatisticsSection.values().toList()
-                    val missingSections = allSections.filter { !sections.contains(it) }
-                    val finalSections = sections + missingSections
-                    
-                    _uiState.update { it.copy(sections = finalSections) }
-                }
-            }
+    val uiState: StateFlow<StatisticsUiState> = combine(getReports(), range) { reports, range ->
+        StatisticsUiState(isLoading = false, hasWorkouts = reports.isNotEmpty(), range = range, stats = statsOf(reports, range, LocalDate.now()))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StatisticsUiState())
 
-            // Load Radar Data
-            launch {
-                loadRadarData()
-            }
-        }
+    fun setRange(range: StatsRange) {
+        this.range.value = range
     }
+}
 
-    private suspend fun loadRadarData() {
-        // 1. Fetch Exercises (Need metadata for categories)
-        // Using "es" as default language for categories logic for now, or match user settings if available.
-        // Assuming localized names don't affect the category/bodyPart keys which should be consistent.
-        val exercises = exerciseRepository.getExercises("es").first() 
-        
-        // 2. Fetch Stats
-        val stats = exerciseStatsDao.getAllStats().first()
+/** Los grupos que conviene no dejar de lado: si uno falta, se dice. */
+val MAIN_MUSCLES = listOf(
+    MuscleGroup.CHEST, MuscleGroup.BACK, MuscleGroup.LEGS, MuscleGroup.SHOULDERS, MuscleGroup.BICEPS, MuscleGroup.TRICEPS, MuscleGroup.ABS
+)
 
-        // 3. Fetch Active Weekly Routine (Ghost Data Source)
-        // Logic: Find a weekly routine that covers TODAY.
-        val allWeeklyRoutines = routinesRepository.getAllWeeklyRoutines().first()
-        val today = LocalDate.now().toEpochDay() // Or timestamp depending on format. 
-        // WeeklyRoutineEntity uses `startDate` and `endDate` as Long timestamps (ms).
-        val nowMs = System.currentTimeMillis()
-        
-        val activeRoutine = allWeeklyRoutines.find { 
-            // Simple check if now is within range. If start/end are 0, might be permanent or invalid.
-            nowMs >= it.weeklyRoutine.startDate && nowMs <= it.weeklyRoutine.endDate
-        } ?: allWeeklyRoutines.maxByOrNull { it.weeklyRoutine.endDate } // Fallback to latest if no active found
-
-        // 4. Calculate
-        val (actual, ghost) = radarCalculator.calculateWeeklyRadarData(exercises, stats, activeRoutine)
-        
-        // 5. Calculate Score
-        // Simple placeholder score calculation logic
-        val score = if (actual.isNotEmpty()) {
-            (actual.map { it.value }.average() * 100).toInt().coerceIn(0, 100)
-        } else 0
-
-        _uiState.update { 
-            it.copy(
-                radarData = actual,
-                ghostData = ghost,
-                radarScore = score
-            ) 
-        }
-    }
-
-    fun toggleEditMode() {
-        if (_uiState.value.isEditMode) {
-            // Exiting edit mode - save
-            saveOrder()
-        }
-        _uiState.update { it.copy(isEditMode = !it.isEditMode) }
-    }
-
-    fun moveItem(from: Int, to: Int) {
-        val currentList = _uiState.value.sections.toMutableList()
-        if (from in currentList.indices && to in currentList.indices) {
-            // Move item from 'from' to 'to'
-            val item = currentList.removeAt(from)
-            currentList.add(to, item)
-            _uiState.update { it.copy(sections = currentList, hasUnsavedChanges = true) }
-        }
-    }
-
-    fun saveOrder() {
-        viewModelScope.launch {
-            repository.saveStatisticsWidgetOrder(
-                _uiState.value.sections.map { it.name }
-            )
-            _uiState.update { it.copy(hasUnsavedChanges = false) }
-        }
-    }
+fun statsOf(reports: List<WorkoutReport>, range: StatsRange, today: LocalDate): Stats {
+    val starts = range.starts(today)
+    val first = starts.first()
+    val dated = reports.map { it.startTime.toLocalDate() to it }
+    val current = dated.filter { (date, _) -> date >= first }
+    // El periodo actual va por la mitad: se compara con los mismos días del anterior, no con el anterior entero
+    val previousFirst = if (range.monthly) first.minusMonths(range.buckets.toLong()) else first.minusWeeks(range.buckets.toLong())
+    val previousLast = if (range.monthly) today.minusMonths(range.buckets.toLong()) else today.minusWeeks(range.buckets.toLong())
+    val previous = dated.filter { (date, _) -> date in previousFirst..previousLast }.map { it.second }
+    val inRange = current.map { it.second }
+    return Stats(
+        buckets = starts.mapIndexed { index, start ->
+            val end = starts.getOrNull(index + 1) ?: today.plusDays(1)
+            StatsBucket(start, StatsMetric.entries.associateWith { metric -> metric.of(current.filter { (date, _) -> date >= start && date < end }.map { it.second }) })
+        },
+        totals = StatsMetric.entries.associateWith { it.of(inRange) },
+        previous = StatsMetric.entries.associateWith { it.of(previous) }.takeIf { previous.isNotEmpty() },
+        muscles = inRange.flatMap { it.muscles.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() }.toList().sortedByDescending { it.second },
+        records = inRange.flatMap { report -> report.records.mapNotNull { exercise -> exercise.record?.let { LiftRecord(exercise, it.weight, it.reps, report.startTime) } } }
+            .groupBy { it.exercise.exerciseId }.map { (_, list) -> list.maxBy { it.weight } }.sortedByDescending { it.date }
+    )
 }

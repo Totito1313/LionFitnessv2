@@ -2,93 +2,75 @@ package com.schwarckstudio.lionfitness.ui.screens.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
+import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.model.AGE_RANGE
+import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Gender
+import com.schwarckstudio.lionfitness.data.model.Goal
+import com.schwarckstudio.lionfitness.data.model.HEIGHT_RANGE
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.ui.screens.body.parse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
+
+/** Nada es obligatorio. */
+data class OnboardingUiState(
+    val goal: Goal? = null,
+    val gender: Gender? = null,
+    val age: String = "",
+    val height: String = "",
+    val weight: String = "",
+    val isSaving: Boolean = false
+) {
+    val ageValue: Int? get() = age.toIntOrNull()?.takeIf { it in AGE_RANGE }
+    val heightValue: Double? get() = parseHeight(height)
+    val weightValue: Double? get() = BodyMetric.WEIGHT.parse(weight)
+
+    /** Lo que se escribió se entiende. En blanco también vale. */
+    val isValid: Boolean
+        get() = (age.isBlank() || ageValue != null) && (height.isBlank() || heightValue != null) && (weight.isBlank() || weightValue != null)
+}
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     private val userRepository: UserRepository,
-    private val authRepository: com.schwarckstudio.lionfitness.data.repository.AuthRepository
+    private val bodyDao: BodyDao
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(OnboardingUiState())
-    val uiState = _uiState.asStateFlow()
+    private val _state = MutableStateFlow(OnboardingUiState())
+    val state: StateFlow<OnboardingUiState> = _state.asStateFlow()
 
-    fun onGenderSelected(gender: String) {
-        _uiState.update { it.copy(gender = gender) }
-    }
+    fun edit(change: OnboardingUiState.() -> OnboardingUiState) = _state.update(change)
 
-    fun onAgeChanged(age: String) {
-        _uiState.update { it.copy(age = age) }
-    }
-
-    fun onWeightChanged(weight: String) {
-        _uiState.update { it.copy(weight = weight) }
-    }
-
-    fun onHeightChanged(height: String) {
-        _uiState.update { it.copy(height = height) }
-    }
-
-    fun onGoalSelected(goal: String) {
-        _uiState.update { it.copy(goal = goal) }
-    }
-
-    fun submitData(onSuccess: () -> Unit) {
-         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            val state = _uiState.value
-            
-            // Log attempt
-            println("Onboarding: Submitting Data... Gender: ${state.gender}, Age: ${state.age}")
-            
-            val user = authRepository.getCurrentUser()
-            if (user == null) {
-                 println("Onboarding Error: User is null.")
-                 // Fallback: If user is "logged in" but auth returns null, we should probably try to proceed or exit
-                 // But for now, just stop loading.
-                 _uiState.update { it.copy(isLoading = false) }
-                 return@launch
-            }
-            
-            try {
-                // Attempt to update. If returns false/throws, we might want to handle it.
-                // We updated UserRepository to just run.
-                userRepository.updateUserOnboarding(
-                    userId = user.id,
-                    gender = state.gender,
-                    age = state.age.toIntOrNull(),
-                    weight = state.weight.toDoubleOrNull(),
-                    height = state.height.toDoubleOrNull(),
-                    goal = state.goal,
-                    isOnboarded = true
+    fun save(onDone: () -> Unit) {
+        val data = _state.value
+        if (data.isSaving || !data.isValid) return
+        _state.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            val weight = data.weightValue
+            // El peso es la primera medida de Cuerpo
+            if (weight != null) bodyDao.save(listOf(BodyMeasurementEntity(BodyMetric.WEIGHT, LocalDate.now().toEpochDay(), weight)))
+            userRepository.updateProfile {
+                copy(
+                    goal = data.goal?.value ?: goal, gender = data.gender?.value ?: gender, age = data.ageValue ?: age,
+                    height = data.heightValue ?: height, weight = weight ?: this.weight, isOnboarded = true
                 )
-                println("Onboarding: Data saved successfully.")
-                onSuccess()
-            } catch (e: Exception) {
-                println("Onboarding Error: Failed to save data. ${e.message}")
-                e.printStackTrace()
-                // IMPORTANT: For User Experience, if saving fails, we might still want to "finish" so they aren't stuck.
-                // Or show an error. For now, proceeding to Welcome Back anyway to unblock.
-                // Ideally this should be a "Retry" UI. But the user said "It doesn't navigate".
-                onSuccess()
-            } finally {
-                _uiState.update { it.copy(isLoading = false) }
             }
+            _state.value = OnboardingUiState()
+            onDone()
         }
     }
 }
 
-data class OnboardingUiState(
-    val gender: String? = null,
-    val age: String = "",
-    val weight: String = "",
-    val height: String = "",
-    val goal: String? = null,
-    val isLoading: Boolean = false
-)
+/** En centímetros. "1,75" también se entiende: son metros. */
+fun parseHeight(text: String): Double? {
+    val value = text.trim().replace(',', '.').toDoubleOrNull() ?: return null
+    return (if (value < 3) value * 100 else value).takeIf { it in HEIGHT_RANGE }
+}

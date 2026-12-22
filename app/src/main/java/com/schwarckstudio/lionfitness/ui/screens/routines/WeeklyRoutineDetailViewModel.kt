@@ -187,6 +187,23 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
         }
     }
 
+    fun start(weeklyRoutineId: String) {
+        viewModelScope.launch {
+            routinesRepository.setWeeklyRoutineActive(weeklyRoutineId)
+            loadWeeklyRoutine(weeklyRoutineId)
+        }
+    }
+
+    /** Si lo lleva un programa en marcha no se puede dejar suelto: [onManaged] recibe el nombre del programa. */
+    fun stop(weeklyRoutineId: String, reason: String?, onManaged: (program: String) -> Unit) {
+        viewModelScope.launch {
+            val program = routinesRepository.getProgramsUsingWeeklyRoutine(weeklyRoutineId).find { it.isActive }
+            if (program != null) return@launch onManaged(program.name)
+            routinesRepository.setWeeklyRoutineInactive(weeklyRoutineId, reason)
+            loadWeeklyRoutine(weeklyRoutineId)
+        }
+    }
+
     fun softDeleteWeeklyRoutine(weeklyRoutineId: String, onDeleted: () -> Unit) {
         viewModelScope.launch {
             routinesRepository.softDeleteWeeklyRoutine(weeklyRoutineId)

@@ -2,236 +2,105 @@ package com.schwarckstudio.lionfitness.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.repository.AuthRepository
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
-import com.schwarckstudio.lionfitness.data.model.UserTier
+import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
+
+data class SettingsUiState(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val language: String = AppLanguage.deviceDefault,
+    val titleFont: String = TITLE_FONTS.first(),
+    val bodyFont: String = BODY_FONTS.first(),
+    val keepScreenOn: Boolean = false,
+    val haptics: Boolean = true,
+    val restSeconds: Int = 90,
+    val isGuest: Boolean = false,
+    val profile: UserEntity? = null,
+    val download: Download? = null
+)
+
+/** Las imágenes de los ejercicios que faltan por bajar. */
+data class Download(val done: Int, val total: Int, val isFinished: Boolean = false)
+
+enum class ThemeMode(val value: String) {
+    SYSTEM("system"), LIGHT("light"), DARK("dark");
+
+    companion object {
+        fun from(value: String): ThemeMode = entries.find { it.value == value } ?: SYSTEM
+    }
+}
+
+val TITLE_FONTS = listOf("Anton", "Bebas Neue", "Barlow")
+val BODY_FONTS = listOf("One UI Sans", "Quicksand")
+val LANGUAGES = mapOf("es" to "Español", "en" to "English")
+val REST_SECONDS = 30..300
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val repository: SettingsRepository,
+    private val settings: SettingsRepository,
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository,
-    private val exerciseRepository: com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+    private val exerciseRepository: ExerciseRepository,
+    userRepository: UserRepository
 ) : ViewModel() {
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val combinedUserFlow = authRepository.currentUser.flatMapLatest { authUser ->
-        if (authUser != null) {
-            userRepository.getUserProfile(authUser.id).map { localUser ->
-                authUser to localUser
-            }
-        } else {
-            flowOf(null to null)
-        }
-    }
+    private val download = MutableStateFlow<Download?>(null)
 
-    private val _isDownloading = MutableStateFlow(false)
-    private val _downloadProgress = MutableStateFlow(0f)
-    private val _downloadCount = MutableStateFlow(0)
-    private val _downloadTotal = MutableStateFlow(0)
+    private val state: Flow<SettingsUiState> = combine(settings.themeMode, settings.language, settings.titleFont, settings.bodyFont) { theme, language, title, body ->
+        SettingsUiState(ThemeMode.from(theme), language, title, body)
+    }.combine(combine(settings.keepScreenOn, settings.hapticFeedback, settings.restTimerDuration, ::Triple)) { state, (screen, haptics, rest) ->
+        state.copy(keepScreenOn = screen, haptics = haptics, restSeconds = rest)
+    }
 
     val uiState: StateFlow<SettingsUiState> = combine(
-        repository.language,
-        repository.unitSystem,
-        repository.themeMode,
-        repository.keepScreenOn,
-        repository.notificationsEnabled,
-        repository.soundEffects,
-        repository.hapticFeedback,
-        repository.titleFont,
-        repository.bodyFont,
-        combinedUserFlow,
-        _isDownloading,
-        _downloadProgress,
-        _downloadCount,
-        _downloadTotal
-    ) { args ->
-        val language = args[0] as String
-        val unitSystem = args[1] as String
-        val themeMode = args[2] as String
-        val keepScreenOn = args[3] as Boolean
-        val notificationsEnabled = args[4] as Boolean
-        val soundEffects = args[5] as Boolean
-        val hapticFeedback = args[6] as Boolean
-        val titleFont = args[7] as String
-        val bodyFont = args[8] as String
-        val flowResult = args[9] as Pair<io.github.jan.supabase.auth.user.UserInfo?, com.schwarckstudio.lionfitness.data.local.entity.UserEntity?>
-        val isDownloading = args[10] as Boolean
-        val downloadProgress = args[11] as Float
-        val downloadCount = args[12] as Int
-        val downloadTotal = args[13] as Int
-        
-        val authUser = flowResult.first
-        val localUser = flowResult.second
+        state, userRepository.profile, authRepository.currentUser.map { it == null }, download
+    ) { state, profile, isGuest, download ->
+        state.copy(profile = profile, isGuest = isGuest, download = download)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
-        val userTier = try {
-            val tierStr = localUser?.tier ?: "FREE"
-            if (tierStr == "PLUS") UserTier.PRO else UserTier.valueOf(tierStr)
-        } catch (e: Exception) {
-            UserTier.FREE
-        }
-        
-        val displayName = localUser?.displayName 
-            ?: authUser?.userMetadata?.get("full_name")?.toString()?.replace("\"", "")
-            ?: "Usuario"
-            
-        val photoUrl = localUser?.photoUrl 
-            ?: authUser?.userMetadata?.get("avatar_url")?.toString()?.replace("\"", "")
-        
-        SettingsUiState(
-            language = language,
-            unitSystem = UnitSystem.from(unitSystem),
-            themeMode = ThemeMode.from(themeMode),
-            keepScreenOn = keepScreenOn,
-            notificationsEnabled = notificationsEnabled,
-            soundEffects = soundEffects,
-            hapticFeedback = hapticFeedback,
-            titleFont = titleFont,
-            bodyFont = bodyFont,
-            userName = displayName,
-            userEmail = localUser?.email ?: authUser?.email ?: "",
-            userTier = userTier,
-            userProfileUrl = photoUrl,
-            isDownloading = isDownloading,
-            downloadProgress = downloadProgress,
-            downloadCount = downloadCount,
-            downloadTotal = downloadTotal
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = SettingsUiState()
-    )
+    fun setTheme(mode: ThemeMode) = change { setThemeMode(mode.value) }
+    fun setLanguage(language: String) = change { setLanguage(language) }
+    fun setTitleFont(font: String) = change { setTitleFont(font) }
+    fun setBodyFont(font: String) = change { setBodyFont(font) }
+    fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }
+    fun setHaptics(on: Boolean) = change { setHapticFeedback(on) }
+    fun setRest(seconds: Int) = change { setRestTimerDuration(seconds.coerceIn(REST_SECONDS)) }
 
-    fun logout(onComplete: () -> Unit) {
+    private fun change(action: suspend SettingsRepository.() -> Unit) {
+        viewModelScope.launch { settings.action() }
+    }
+
+    fun downloadImages() {
+        if (download.value?.isFinished == false) return
+        download.value = Download(0, 0)
         viewModelScope.launch {
+            try {
+                exerciseRepository.downloadMissingGifs(settings.language.first()) { _, done, total -> download.value = Download(done, total) }
+            } finally {
+                download.value = download.value?.copy(isFinished = true)
+            }
+        }
+    }
+
+    /** Lo entrenado se queda en el teléfono; solo se cierra la cuenta. */
+    fun leave(onDone: () -> Unit) {
+        viewModelScope.launch {
+            settings.setGuest(false)
             authRepository.signOut()
-            onComplete()
-        }
-    }
-
-    fun updateLanguage(language: String) {
-        viewModelScope.launch { repository.setLanguage(language) }
-    }
-
-    fun updateUnitSystem(unitSystem: UnitSystem) {
-        viewModelScope.launch { repository.setUnitSystem(unitSystem.value) }
-    }
-
-    fun updateThemeMode(themeMode: ThemeMode) {
-        viewModelScope.launch { repository.setThemeMode(themeMode.value) }
-    }
-
-    fun updateKeepScreenOn(enabled: Boolean) {
-        viewModelScope.launch { repository.setKeepScreenOn(enabled) }
-    }
-
-    fun updateNotificationsEnabled(enabled: Boolean) {
-        viewModelScope.launch { repository.setNotificationsEnabled(enabled) }
-    }
-
-    fun updateSoundEffects(enabled: Boolean) {
-        viewModelScope.launch { repository.setSoundEffects(enabled) }
-    }
-
-    fun updateHapticFeedback(enabled: Boolean) {
-        viewModelScope.launch { repository.setHapticFeedback(enabled) }
-    }
-
-    fun updateTitleFont(fontName: String) {
-        viewModelScope.launch {
-            repository.setTitleFont(fontName)
-        }
-    }
-
-    fun updateBodyFont(fontName: String) {
-        viewModelScope.launch {
-            repository.setBodyFont(fontName)
-        }
-    }
-
-    fun downloadGifs(onComplete: () -> Unit) {
-        viewModelScope.launch {
-            _isDownloading.value = true
-            _downloadProgress.value = 0f
-            
-            val languageCode = uiState.value.language
-            exerciseRepository.downloadMissingGifs(languageCode) { progress, current, total ->
-                _downloadProgress.value = progress
-                _downloadCount.value = current
-                _downloadTotal.value = total
-            }
-            
-            _isDownloading.value = false
-            withContext(kotlinx.coroutines.Dispatchers.Main) {
-                onComplete()
-            }
-        }
-    }
-}
-
-data class SettingsData(
-    val language: String,
-    val unitSystem: UnitSystem,
-    val themeMode: ThemeMode,
-    val keepScreenOn: Boolean,
-    val notificationsEnabled: Boolean,
-    val soundEffects: Boolean
-)
-
-data class SettingsIntermediateState(
-    val data: SettingsData,
-    val hapticFeedback: Boolean,
-    val titleFont: String,
-    val bodyFont: String
-)
-
-data class SettingsUiState(
-    val language: String = "fr",
-    val unitSystem: UnitSystem = UnitSystem.METRIC,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val keepScreenOn: Boolean = false,
-    val notificationsEnabled: Boolean = true,
-    val soundEffects: Boolean = true,
-    val hapticFeedback: Boolean = true,
-    val titleFont: String = "Anton",
-    val bodyFont: String = "Open Sans",
-    val userName: String = "",
-    val userEmail: String = "",
-    val userTier: UserTier = UserTier.FREE,
-    val userProfileUrl: String? = null,
-    val isDownloading: Boolean = false,
-    val downloadProgress: Float = 0f,
-    val downloadCount: Int = 0,
-    val downloadTotal: Int = 0
-)
-
-enum class UnitSystem(val value: String) {
-    METRIC("metric"),
-    IMPERIAL("imperial");
-
-    companion object {
-        fun from(value: String): UnitSystem {
-            return entries.find { it.value == value } ?: METRIC
-        }
-    }
-}
-
-enum class ThemeMode(val value: String) {
-    SYSTEM("system"),
-    LIGHT("light"),
-    DARK("dark");
-
-    companion object {
-        fun from(value: String): ThemeMode {
-            return entries.find { it.value == value } ?: SYSTEM
+            onDone()
         }
     }
 }
