@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
 import com.schwarckstudio.lionfitness.data.local.model.SetType
@@ -194,7 +195,7 @@ private fun ReadOnlySets(sets: List<PlannedSet>) {
             if (set.type != SetType.NORMAL) LionTag(set.type.toDisplayName(), color = set.type.color())
             if (set.rpe != null) {
                 Text(
-                    "RPE ${set.rpe.toDouble().localText(1)}",
+                    effortText(set.rpe),
                     style = LionType.caption,
                     color = LionTheme.colors.TextSecondary,
                     modifier = Modifier.padding(start = 8.dp)

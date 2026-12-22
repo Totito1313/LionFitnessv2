@@ -1,5 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.screens.training
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,7 +26,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +54,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -59,7 +65,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionOutlineButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
-import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -69,6 +74,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseBlo
 import com.schwarckstudio.lionfitness.ui.screens.training.components.HistorySheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestDock
+import com.schwarckstudio.lionfitness.ui.screens.training.components.supersetItem
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
 import com.schwarckstudio.lionfitness.ui.screens.training.components.planText
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -114,6 +120,8 @@ fun ActiveTrainingScreen(
     // Al salir, no antes: así la pantalla no se vacía mientras se abre el resumen
     DisposableEffect(Unit) { onDispose { viewModel.forgetFinishedWorkout() } }
 
+    if (state.isActive) AskForNotifications()
+
     val view = LocalView.current
     DisposableEffect(view, keepScreenOn) {
         view.keepScreenOn = keepScreenOn
@@ -134,7 +142,11 @@ fun ActiveTrainingScreen(
     }
 
     when {
-        state.isActive || state.isFinished -> TrainingContent(state, viewModel::onEvent, onNavigateBack)
+        state.isActive || state.isFinished -> TrainingContent(state, viewModel::onEvent, onNavigateBack) { weight, onClose ->
+            val bar by viewModel.barWeight.collectAsStateWithLifecycle()
+            val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
+            PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose)
+        }
         couldNotStart -> CenteredMessage {
             LionEmpty(
                 icon = UiIcons.Search,
@@ -147,6 +159,25 @@ fun ActiveTrainingScreen(
     }
 }
 
+/**
+ * El permiso para la notificación del entrenamiento se pide aquí, donde se entiende para qué es, y no
+ * al abrir la app. Si se dice que no, todo funciona igual, solo que sin verla.
+ */
+@Composable
+private fun AskForNotifications() {
+    if (Build.VERSION.SDK_INT < 33) return
+    val context = LocalContext.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        val granted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!granted && !asked) {
+            asked = true
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
 @Composable
 private fun CenteredMessage(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(LionTheme.colors.Background), contentAlignment = Alignment.Center) { content() }
@@ -154,9 +185,13 @@ private fun CenteredMessage(content: @Composable () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TrainingContent(state: ActiveWorkoutState, onEvent: (ActiveTrainingEvent) -> Unit, onNavigateBack: () -> Unit) {
+private fun TrainingContent(
+    state: ActiveWorkoutState,
+    onEvent: (ActiveTrainingEvent) -> Unit,
+    onNavigateBack: () -> Unit,
+    platesSheet: @Composable (weight: Double, onClose: () -> Unit) -> Unit
+) {
     val navigator = LocalNavigator.current
-    val haptics = rememberLionHaptics()
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -175,24 +210,28 @@ private fun TrainingContent(state: ActiveWorkoutState, onEvent: (ActiveTrainingE
         if (scroll && index >= 0) scope.launch { list.animateScrollToItem(index) }
     }
 
+    // Mientras se elige el sustituto de un ejercicio en el catálogo, cuál es
+    var replacing by rememberSaveable { mutableStateOf<String?>(null) }
     OnExercisesPicked { ids ->
+        val replaced = replacing.also { replacing = null }
+        if (replaced != null) {
+            onEvent(ActiveTrainingEvent.ReplaceExercise(replaced, ids.first()))
+            openId = ids.first()
+            return@OnExercisesPicked
+        }
         ids.forEach { onEvent(ActiveTrainingEvent.AddNewExercise(it)) }
         // Con un ejercicio a medias se sigue en él; si no queda nada pendiente, se abre el nuevo
         if (state.pendingSets == 0) openId = ids.first()
-    }
-
-    // Aviso de que se acabó el descanso, pero no el de uno que terminó antes de abrir la pantalla
-    var announcedRests by rememberSaveable { mutableIntStateOf(state.restsFinished) }
-    LaunchedEffect(state.restsFinished) {
-        if (state.restsFinished > announcedRests) haptics.confirm()
-        announcedRests = state.restsFinished
     }
 
     val finish = {
         if (state.pendingSets == 0 && state.completedSets > 0) onEvent(ActiveTrainingEvent.FinishWorkout)
         else sheet = TrainingSheet.Finish
     }
-    val addExercise = { navigator.navigate(Screen.ExerciseSelection) }
+    val addExercise = {
+        replacing = null
+        navigator.navigate(Screen.ExerciseSelection)
+    }
 
     Column(
         Modifier
@@ -223,8 +262,11 @@ private fun TrainingContent(state: ActiveWorkoutState, onEvent: (ActiveTrainingE
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(exercises, key = { it.exerciseId }) { exercise ->
+                    itemsIndexed(exercises, key = { _, it -> it.exerciseId }) { position, exercise ->
                         val id = exercise.exerciseId
+                        val above = exercises.getOrNull(position - 1)
+                        val below = exercises.getOrNull(position + 1)
+                        val inSuperset = exercise.supersetId != null
                         ExerciseBlock(
                             exercise = exercise,
                             expanded = id == current?.exerciseId,
@@ -240,10 +282,10 @@ private fun TrainingContent(state: ActiveWorkoutState, onEvent: (ActiveTrainingE
                                     val set = exercise.sets[index]
                                     onEvent(ActiveTrainingEvent.CompleteSet(id, index, set.weightToLog, set.repsToLog, set.rpe))
                                     selectedSetId = null
-                                    // Con la última serie se pasa al siguiente ejercicio, tras dejar ver la marca verde
-                                    val wasLast = !set.isCompleted && exercise.sets.count { !it.isCompleted } == 1
-                                    val next = nextExercise(exercises, id)
-                                    if (wasLast && next != null) {
+                                    // Si lo que sigue es otro ejercicio (se acabó este, o toca el otro de la superserie)
+                                    // se pasa a él, tras dejar ver la marca verde
+                                    val next = exercises.takeIf { !set.isCompleted }?.withSetDone(id, index)?.let { WorkoutOrder.after(it, id) }?.exercise
+                                    if (next != null && next.exerciseId != id) {
                                         openId = id
                                         scope.launch {
                                             delay(500)
@@ -260,12 +302,26 @@ private fun TrainingContent(state: ActiveWorkoutState, onEvent: (ActiveTrainingE
                                     sheet = TrainingSheet.Plates(set?.weightToLog ?: 0.0)
                                 },
                                 onNote = { sheet = TrainingSheet.Note(exercise) },
+                                onReplace = {
+                                    replacing = id
+                                    navigator.navigate(Screen.ExerciseSelection)
+                                },
+                                onPostpone = { onEvent(ActiveTrainingEvent.PostponeExercise(id)) }
+                                    .takeIf { !exercise.isCompleted && WorkoutOrder.group(exercises, id).last() != exercises.last() },
+                                onLink = { onEvent(ActiveTrainingEvent.LinkWithNext(id)) }
+                                    .takeIf { below != null && (!inSuperset || below.supersetId != exercise.supersetId) },
+                                onUnlink = { onEvent(ActiveTrainingEvent.Unlink(id)) }.takeIf { inSuperset },
                                 onRemove = {
                                     if (exercise.completedSets == 0) onEvent(ActiveTrainingEvent.RemoveExercise(id))
                                     else sheet = TrainingSheet.Remove(exercise)
                                 }
                             ),
-                            modifier = Modifier.animateItem()
+                            modifier = Modifier.animateItem().supersetItem(
+                                isInSuperset = inSuperset,
+                                isFirst = above?.supersetId != exercise.supersetId,
+                                isLast = below?.supersetId != exercise.supersetId,
+                                spacing = 10.dp
+                            )
                         )
                     }
                     if (state.pendingSets == 0) {
@@ -303,23 +359,20 @@ private fun TrainingContent(state: ActiveWorkoutState, onEvent: (ActiveTrainingE
         }
     }
 
-    TrainingSheets(sheet, state, onEvent, onNavigateBack) { sheet = null }
+    TrainingSheets(sheet, state, onEvent, onNavigateBack, platesSheet) { sheet = null }
 }
 
-/** El que sigue en la lista con series por hacer; si ya no hay más abajo, el primero que quedó atrás. */
-private fun nextExercise(exercises: List<ActiveWorkoutExercise>, afterId: String): ActiveWorkoutExercise? {
-    val index = exercises.indexOfFirst { it.exerciseId == afterId }
-    val order = exercises.drop(index + 1) + exercises.take(index.coerceAtLeast(0))
-    return order.firstOrNull { !it.isCompleted && it.sets.isNotEmpty() }
+/** Cómo quedan los ejercicios al marcar una serie, para saber qué sigue antes de que el estado lo diga. */
+private fun List<ActiveWorkoutExercise>.withSetDone(exerciseId: String, setIndex: Int) = map { exercise ->
+    if (exercise.exerciseId != exerciseId) exercise
+    else exercise.copy(sets = exercise.sets.mapIndexed { index, set -> if (index == setIndex) set.copy(isCompleted = true) else set })
 }
 
 /** "Serie 3 · 67,5 kg × 8-12", con el nombre del ejercicio delante si cambia. */
 @Composable
 private fun nextSetText(state: ActiveWorkoutState, current: ActiveWorkoutExercise?): String? {
-    val exercise = current?.takeIf { !it.isCompleted }
-        ?: current?.let { nextExercise(state.exercises, it.exerciseId) }
-        ?: return null
-    val set = exercise.sets[exercise.nextSetIndex ?: return null]
+    val (exercise, index) = current?.let { WorkoutOrder.after(state.exercises, it.exerciseId) } ?: return null
+    val set = exercise.sets[index]
     val plan = set.planText()
     return when {
         exercise.exerciseId != current?.exerciseId || set.setNumber == 1 -> listOf(exercise.exerciseName, plan)
@@ -363,6 +416,7 @@ private fun TrainingSheets(
     state: ActiveWorkoutState,
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
+    platesSheet: @Composable (weight: Double, onClose: () -> Unit) -> Unit,
     onClose: () -> Unit
 ) {
     when (sheet) {
@@ -384,7 +438,7 @@ private fun TrainingSheets(
                 onDismiss = onClose
             )
         }
-        is TrainingSheet.Plates -> PlateCalculatorSheet(sheet.weight, onClose)
+        is TrainingSheet.Plates -> platesSheet(sheet.weight, onClose)
         is TrainingSheet.History -> HistorySheet(sheet.exercise.exerciseId, sheet.exercise.exerciseName, onClose)
         is TrainingSheet.Note -> NoteSheet(
             exercise = sheet.exercise,

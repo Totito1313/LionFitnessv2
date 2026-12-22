@@ -118,6 +118,14 @@ private val Screen.section: Section?
         else -> null
     }
 
+/** No interrumpe la entrada a la app, ni vuelve a abrir el entrenamiento que ya está en pantalla. */
+private val Screen.canOpenWorkout: Boolean
+    get() = when (this) {
+        Screen.GetStarted, Screen.Login, Screen.AuthRouter, Screen.Onboarding, Screen.Welcome, is Screen.WelcomeBack,
+        Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> false
+        else -> true
+    }
+
 /** Las pantallas y las barras que flotan encima de ellas. */
 @Composable
 fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) {
@@ -135,6 +143,13 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
         if (currentScreen != Screen.BodyMeasurements) measuring = false
     }
     BackToHomeThenExit(navigator, activity)
+    val mainViewModel = hiltViewModel<MainViewModel>(activity)
+    val openWorkout by mainViewModel.openWorkout.collectAsStateWithLifecycle()
+    LaunchedEffect(openWorkout) {
+        if (!openWorkout) return@LaunchedEffect
+        mainViewModel.workoutOpened()
+        if (navigator.currentScreen.canOpenWorkout) navigator.navigate(Screen.ActiveTraining)
+    }
 
     CompositionLocalProvider(LocalNavigator provides navigator, LocalTopBarState provides topBarState) {
         Box(Modifier.fillMaxSize().background(LionTheme.colors.Background)) {
@@ -155,7 +170,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
             BottomBars(navigator, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, hazeState, scrollingDown)
             TopBar(topBarState, currentScreen, hazeState, Modifier.align(Alignment.TopCenter))
         }
-        ImportSheet(hiltViewModel<MainViewModel>(activity).shareImportEvent)
+        ImportSheet(mainViewModel.shareImportEvent)
     }
 }
 

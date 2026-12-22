@@ -30,8 +30,8 @@ class PhoneWearableListenerService : WearableListenerService() {
     private fun handleCommand(command: String) {
         serviceScope.launch {
             when (command) {
-                WearableConstants.COMMAND_PAUSE -> activeWorkoutManager.pauseResumeTimer() // Assuming toggle logic or add explicit pause
-                WearableConstants.COMMAND_RESUME -> activeWorkoutManager.pauseResumeTimer()
+                WearableConstants.COMMAND_PAUSE -> activeWorkoutManager.pauseWorkout()
+                WearableConstants.COMMAND_RESUME -> activeWorkoutManager.pauseWorkout()
                 WearableConstants.COMMAND_FINISH -> {
                      // Finish logic might be complex to trigger from background, 
                      // usually we prefer the UI to handle it or show a notification.

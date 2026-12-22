@@ -1,11 +1,13 @@
 package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import kotlinx.serialization.Serializable
 import java.util.UUID
 
 /**
  * Represents a set being performed or completed in an active workout.
  */
+@Serializable
 data class ActiveWorkoutSet(
     val id: String = UUID.randomUUID().toString(),
     val exerciseId: String,

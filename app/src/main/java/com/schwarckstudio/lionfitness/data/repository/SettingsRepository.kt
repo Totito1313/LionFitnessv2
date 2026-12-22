@@ -1,9 +1,12 @@
 package com.schwarckstudio.lionfitness.data.repository
 
 import android.content.Context
+import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -32,6 +35,13 @@ interface SettingsRepository {
     /** Se eligió usar la app sin cuenta: todo queda en el teléfono. */
     val isGuest: Flow<Boolean>
     val restTimerDuration: Flow<Int> // Default: 90 seconds
+    /** Lo de "la última vez" sale de la misma rutina, si ya se hizo; si no, de cualquier entrenamiento. */
+    val previousFromSameRoutine: Flow<Boolean>
+    /** El esfuerzo se muestra como repeticiones en reserva (RIR) en vez de RPE. Se guarda siempre en RPE. */
+    val effortAsRir: Flow<Boolean>
+    /** Lo que hay en el gimnasio de cada quien, para la calculadora de discos. */
+    val barWeight: Flow<Double>
+    val availablePlates: Flow<Set<Double>>
 
     suspend fun setLanguage(language: String)
     suspend fun setUnitSystem(unitSystem: String)
@@ -45,6 +55,10 @@ interface SettingsRepository {
     suspend fun setFirstRunCompleted()
     suspend fun setGuest(guest: Boolean)
     suspend fun setRestTimerDuration(seconds: Int)
+    suspend fun setPreviousFromSameRoutine(enabled: Boolean)
+    suspend fun setEffortAsRir(enabled: Boolean)
+    suspend fun setBarWeight(weight: Double)
+    suspend fun setAvailablePlates(plates: Set<Double>)
 }
 
 @Singleton
@@ -67,6 +81,10 @@ class SettingsRepositoryImpl @Inject constructor(
         val FIRST_RUN = booleanPreferencesKey("first_run")
         val GUEST = booleanPreferencesKey("guest")
         val REST_TIMER_DURATION = intPreferencesKey("rest_timer_duration")
+        val PREVIOUS_SAME_ROUTINE = booleanPreferencesKey("previous_same_routine")
+        val EFFORT_AS_RIR = booleanPreferencesKey("effort_as_rir")
+        val BAR_WEIGHT = doublePreferencesKey("bar_weight")
+        val PLATES = stringSetPreferencesKey("plates")
     }
 
     override val isFirstRun: Flow<Boolean> = dataStore.data.map { preferences ->
@@ -161,5 +179,28 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setRestTimerDuration(seconds: Int) {
         dataStore.edit { it[Keys.REST_TIMER_DURATION] = seconds }
+    }
+
+    override val previousFromSameRoutine: Flow<Boolean> = dataStore.data.map { it[Keys.PREVIOUS_SAME_ROUTINE] ?: false }
+    override val effortAsRir: Flow<Boolean> = dataStore.data.map { it[Keys.EFFORT_AS_RIR] ?: false }
+    override val barWeight: Flow<Double> = dataStore.data.map { it[Keys.BAR_WEIGHT] ?: PlateCalculator.BARS.first() }
+    override val availablePlates: Flow<Set<Double>> = dataStore.data.map { preferences ->
+        preferences[Keys.PLATES]?.mapNotNull { it.toDoubleOrNull() }?.toSet()?.ifEmpty { null } ?: PlateCalculator.PLATES.toSet()
+    }
+
+    override suspend fun setPreviousFromSameRoutine(enabled: Boolean) {
+        dataStore.edit { it[Keys.PREVIOUS_SAME_ROUTINE] = enabled }
+    }
+
+    override suspend fun setEffortAsRir(enabled: Boolean) {
+        dataStore.edit { it[Keys.EFFORT_AS_RIR] = enabled }
+    }
+
+    override suspend fun setBarWeight(weight: Double) {
+        dataStore.edit { it[Keys.BAR_WEIGHT] = weight }
+    }
+
+    override suspend fun setAvailablePlates(plates: Set<Double>) {
+        dataStore.edit { it[Keys.PLATES] = plates.map(Double::toString).toSet() }
     }
 }

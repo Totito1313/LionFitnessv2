@@ -98,6 +98,21 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             }
             Hairline()
             LionSwitchRow(
+                stringResource(R.string.settings_sound), state.sounds, viewModel::setSounds,
+                icon = UiIcons.Bell, subtitle = stringResource(R.string.settings_sound_note)
+            )
+            Hairline()
+            LionSwitchRow(
+                stringResource(R.string.settings_previous), state.previousFromSameRoutine, viewModel::setPreviousFromSameRoutine,
+                icon = UiIcons.History, subtitle = stringResource(R.string.settings_previous_note)
+            )
+            Hairline()
+            LionSwitchRow(
+                stringResource(R.string.settings_rir), state.effortAsRir, viewModel::setEffortAsRir,
+                icon = UiIcons.Level, subtitle = stringResource(R.string.settings_rir_note)
+            )
+            Hairline()
+            LionSwitchRow(
                 stringResource(R.string.settings_keep_screen), state.keepScreenOn, viewModel::setKeepScreenOn,
                 icon = UiIcons.Eye, subtitle = stringResource(R.string.settings_keep_screen_note)
             )

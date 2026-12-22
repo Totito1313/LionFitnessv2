@@ -14,17 +14,7 @@ class WorkoutRepositoryImpl @Inject constructor(
     private val workoutDao: WorkoutDao
 ) : WorkoutRepository {
 
-    override suspend fun insertSession(session: WorkoutSessionEntity) {
-        workoutDao.insertSession(session)
-    }
-
-    override suspend fun insertSet(set: WorkoutSetEntity) {
-        workoutDao.insertSet(set)
-    }
-
-    override suspend fun updateSession(session: WorkoutSessionEntity) {
-        workoutDao.updateSession(session)
-    }
+    override suspend fun saveWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>) = workoutDao.saveWorkout(session, sets)
 
     override suspend fun deleteSession(sessionId: String) {
         workoutDao.deleteSession(sessionId)
@@ -46,7 +36,7 @@ class WorkoutRepositoryImpl @Inject constructor(
         return workoutDao.getMaxWeight(exerciseId)
     }
 
-    override suspend fun getLastSessionForExercise(exerciseId: String): WorkoutSessionWithSets? {
-        return workoutDao.getLastSessionForExercise(exerciseId)
+    override suspend fun getLastSessionForExercise(exerciseId: String, routineId: String?): WorkoutSessionWithSets? {
+        return workoutDao.getLastSessionForExercise(exerciseId, routineId)
     }
 }

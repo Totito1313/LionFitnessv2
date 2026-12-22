@@ -28,6 +28,9 @@ data class SettingsUiState(
     val keepScreenOn: Boolean = false,
     val haptics: Boolean = true,
     val restSeconds: Int = 90,
+    val sounds: Boolean = true,
+    val previousFromSameRoutine: Boolean = false,
+    val effortAsRir: Boolean = false,
     val isGuest: Boolean = false,
     val profile: UserEntity? = null,
     val download: Download? = null
@@ -63,6 +66,8 @@ class SettingsViewModel @Inject constructor(
         SettingsUiState(ThemeMode.from(theme), language, title, body)
     }.combine(combine(settings.keepScreenOn, settings.hapticFeedback, settings.restTimerDuration, ::Triple)) { state, (screen, haptics, rest) ->
         state.copy(keepScreenOn = screen, haptics = haptics, restSeconds = rest)
+    }.combine(combine(settings.soundEffects, settings.previousFromSameRoutine, settings.effortAsRir, ::Triple)) { state, (sounds, previous, rir) ->
+        state.copy(sounds = sounds, previousFromSameRoutine = previous, effortAsRir = rir)
     }
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -77,6 +82,9 @@ class SettingsViewModel @Inject constructor(
     fun setBodyFont(font: String) = change { setBodyFont(font) }
     fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }
     fun setHaptics(on: Boolean) = change { setHapticFeedback(on) }
+    fun setSounds(on: Boolean) = change { setSoundEffects(on) }
+    fun setPreviousFromSameRoutine(on: Boolean) = change { setPreviousFromSameRoutine(on) }
+    fun setEffortAsRir(on: Boolean) = change { setEffortAsRir(on) }
     fun setRest(seconds: Int) = change { setRestTimerDuration(seconds.coerceIn(REST_SECONDS)) }
 
     private fun change(action: suspend SettingsRepository.() -> Unit) {

@@ -13,10 +13,14 @@ interface WorkoutDao {
     suspend fun insertSession(session: WorkoutSessionEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSet(set: WorkoutSetEntity)
+    suspend fun insertSets(sets: List<WorkoutSetEntity>)
 
-    @Update
-    suspend fun updateSession(session: WorkoutSessionEntity)
+    /** Todo o nada: un entrenamiento sin sus series, o a medias, es peor que ninguno. */
+    @Transaction
+    suspend fun saveWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>) {
+        insertSession(session)
+        insertSets(sets)
+    }
 
     @Transaction
     @Query("SELECT * FROM workout_sessions WHERE id = :sessionId")
@@ -35,15 +39,15 @@ interface WorkoutDao {
     @Query("SELECT MAX(weight) FROM workout_sets WHERE exerciseId = :exerciseId")
     suspend fun getMaxWeight(exerciseId: String): Double?
 
-    // Get the last completed session that contains a specific exercise
+    /** El último entrenamiento con ese ejercicio; con [routineId], solo entre los de esa rutina. */
     @Transaction
     @Query("""
         SELECT * FROM workout_sessions 
         WHERE id IN (
             SELECT sessionId FROM workout_sets WHERE exerciseId = :exerciseId
-        ) AND endTime IS NOT NULL
+        ) AND endTime IS NOT NULL AND (:routineId IS NULL OR routineId = :routineId)
         ORDER BY endTime DESC
         LIMIT 1
     """)
-    suspend fun getLastSessionForExercise(exerciseId: String): WorkoutSessionWithSets?
+    suspend fun getLastSessionForExercise(exerciseId: String, routineId: String? = null): WorkoutSessionWithSets?
 }

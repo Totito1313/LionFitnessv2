@@ -32,6 +32,9 @@ val LocalElevation = staticCompositionLocalOf { Elevation }
 val LocalIconSize = staticCompositionLocalOf { IconSize }
 val LocalComponentSize = staticCompositionLocalOf { ComponentSize }
 val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
+
+/** El esfuerzo se lee en repeticiones en reserva (RIR) y no en RPE. Guardado va siempre en RPE. */
+val LocalEffortAsRir = staticCompositionLocalOf { false }
 val LocalTitleFontFamily = staticCompositionLocalOf { AntonFontFamily }
 val LocalBodyFontFamily = staticCompositionLocalOf { OneUiSansFontFamily }
 val LocalBlurEnabled = staticCompositionLocalOf { false }

@@ -54,10 +54,7 @@ class FinishWorkoutUseCase @Inject constructor(
         }
 
         // 3. Save to DB
-        workoutRepository.insertSession(sessionEntity)
-        setEntities.forEach { 
-            workoutRepository.insertSet(it)
-        }
+        workoutRepository.saveWorkout(sessionEntity, setEntities)
 
         // 4. Update plan progress if routine belongs to an active plan
         if (state.routineId != null) {

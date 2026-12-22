@@ -22,7 +22,8 @@ import kotlinx.coroutines.flow.filter
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-    private val authRepository: com.schwarckstudio.lionfitness.data.repository.AuthRepository
+    private val authRepository: com.schwarckstudio.lionfitness.data.repository.AuthRepository,
+    private val workoutManager: com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 ) : ViewModel() {
 
     private val _isLoading = MutableStateFlow(true)
@@ -49,7 +50,25 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private val _openWorkout = MutableStateFlow(false)
+    /** Hay que ir al entrenamiento en curso: se tocó su notificación o quedó a medias al cerrarse la app. */
+    val openWorkout = _openWorkout.asStateFlow()
+
+    fun openWorkout() {
+        viewModelScope.launch {
+            workoutManager.restore()
+            _openWorkout.value = workoutManager.state.value.isActive
+        }
+    }
+
+    fun workoutOpened() {
+        _openWorkout.value = false
+    }
+
     init {
+        viewModelScope.launch {
+            if (workoutManager.restore()) _openWorkout.value = true
+        }
         viewModelScope.launch {
             // Wait for splash delay
             

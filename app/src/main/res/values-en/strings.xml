@@ -297,7 +297,7 @@
         <item quantity="other">%d sets</item>
     </plurals>
     <string name="effort_title">How much was left?</string>
-    <string name="effort_subtitle">Reps you could still do (RPE)</string>
+    <string name="effort_subtitle">Reps you could still do (%s)</string>
     <string name="effort_none">none</string>
     <string name="effort_left">%d more</string>
     <string name="effort_easy">easy</string>
@@ -681,4 +681,35 @@
     <string name="program_activate_title">Start program?</string>
     <string name="program_activate_message">Starting this program pauses any other active program.</string>
     <string name="routine_muscle_focus_title">Muscle focus</string>
+    <string name="notif_channel">Workout in progress</string>
+    <string name="notif_training">Training</string>
+    <string name="notif_paused">Workout paused</string>
+    <string name="notif_rest">Rest</string>
+    <string name="notif_next">Next: %1$s</string>
+    <string name="notif_all_done">All sets done</string>
+    <string name="notif_set_done">Set done</string>
+    <string name="notif_pause">Pause</string>
+    <string name="notif_resume">Resume</string>
+    <string name="notif_more_rest">+15 s</string>
+    <string name="notif_skip_rest">Skip rest</string>
+    <string name="train_replace">Swap for another exercise</string>
+    <string name="train_later">Leave for last</string>
+    <string name="train_superset_link">Superset with the next one</string>
+    <string name="train_superset_unlink">Take out of the superset</string>
+    <string name="train_superset">Superset</string>
+    <string name="effort_rir">RIR %1$s</string>
+    <string name="effort_rpe">RPE %1$s</string>
+    <string name="settings_sound">Sound when the rest ends</string>
+    <string name="settings_sound_note">Lowers the music for a moment. On silent, only through headphones.</string>
+    <string name="settings_previous">Last time, in the same routine</string>
+    <string name="settings_previous_note">If you did the routine before, compare with it and not with any workout.</string>
+    <string name="settings_rir">Effort as RIR</string>
+    <string name="settings_rir_note">Reps left in the tank instead of RPE. RIR 2 is RPE 8.</string>
+    <string name="plates_available">Plates you have</string>
+    <string name="plates_bar_olympic">Olympic</string>
+    <string name="plates_bar_women">Women\'s</string>
+    <string name="plates_bar_ez">EZ</string>
+    <string name="plates_bar_short">Short</string>
+    <string name="plates_bar_technique">Technique</string>
+    <string name="plates_bar_dumbbell">Dumbbell</string>
 </resources>

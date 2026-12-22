@@ -1,6 +1,14 @@
 package com.schwarckstudio.lionfitness
 
 import android.os.Bundle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
+import com.schwarckstudio.lionfitness.service.ActiveWorkoutService
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -42,6 +50,9 @@ class MainActivity : ComponentActivity() {
     @javax.inject.Inject
     lateinit var supabaseClient: io.github.jan.supabase.SupabaseClient
 
+    @javax.inject.Inject
+    lateinit var workoutManager: ActiveWorkoutManager
+
     override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,11 +73,19 @@ class MainActivity : ComponentActivity() {
         }
 
         enableEdgeToEdge()
-        
+        openWorkoutIfAsked(intent)
+        // El servicio solo puede arrancar con la app a la vista, y aquí lo está
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                workoutManager.state.map { it.isActive }.distinctUntilChanged().collect { if (it) ActiveWorkoutService.start(this@MainActivity) }
+            }
+        }
+
         setContent {
             val themeMode by viewModel.themeMode.collectAsState(initial = "system")
             val isSystemDark = isSystemInDarkTheme()
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
+            val effortAsRir by settingsRepository.effortAsRir.collectAsState(initial = false)
             val language by settingsRepository.language.collectAsState(initial = null)
             androidx.compose.runtime.LaunchedEffect(language) {
                 val chosen = language ?: return@LaunchedEffect
@@ -99,7 +118,8 @@ class MainActivity : ComponentActivity() {
             }
 
             androidx.compose.runtime.CompositionLocalProvider(
-                com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled
+                com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled,
+                com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir
             ) {
                 LionFitnessTheme(
                     darkTheme = darkTheme,
@@ -130,10 +150,20 @@ class MainActivity : ComponentActivity() {
         }
     }
     
+    /** Se tocó la notificación del entrenamiento. */
+    private fun openWorkoutIfAsked(intent: android.content.Intent?) {
+        if (intent?.action == ACTION_OPEN_WORKOUT) viewModel.openWorkout()
+    }
+
+    companion object {
+        const val ACTION_OPEN_WORKOUT = "com.schwarckstudio.lionfitness.OPEN_WORKOUT"
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         android.util.Log.d("DEBUG_AUTH", "MainActivity onNewIntent. Intent data: ${intent?.data}")
         setIntent(intent) // Important: Update the intent for any future calls to getIntent()
+        openWorkoutIfAsked(intent)
         
         val data = intent.data
         if (data != null && data.scheme == "lionfitness" && data.host == "share") {

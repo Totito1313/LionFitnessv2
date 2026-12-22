@@ -21,12 +21,16 @@ data class ActiveWorkoutState(
     val restTimeRemaining: Int = 0,
     /** Duración completa del descanso en curso, para dibujar su avance. */
     val restTimeTotal: Int = 0,
+    /** La hora del reloj a la que termina el descanso en curso. */
+    val restEndsAt: Long = 0,
     /** Sube en uno cada vez que un descanso llega a cero por sí solo (no cuando se salta). */
     val restsFinished: Int = 0,
     
     // Status
     val isPaused: Boolean = false,
     val isFinished: Boolean = false,
+    /** Quedó a medias al cerrarse la app y se recuperó. */
+    val wasRestored: Boolean = false,
     
     // WearOS Connection
     val isWatchConnected: Boolean = false

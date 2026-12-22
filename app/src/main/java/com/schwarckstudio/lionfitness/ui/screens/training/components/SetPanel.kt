@@ -130,7 +130,7 @@ fun SetPanel(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SetTypePicker(set, canDelete, onTypeChange, onDelete) }
             PanelPill(
-                text = set.rpe?.let { "RPE ${it.toDouble().localText(1)}" } ?: stringResource(R.string.train_effort),
+                text = set.rpe?.let { effortText(it) } ?: stringResource(R.string.train_effort),
                 icon = if (set.rpe == null) UiIcons.Plus else null,
                 color = set.rpe?.let { effortColor(it) } ?: LionTheme.colors.TextPrimary,
                 onClick = onEffortClick
@@ -457,7 +457,7 @@ fun SetRow(
             }
             if (set.type != SetType.NORMAL) LionTag(set.type.toDisplayName(), color = set.type.color())
             if (set.rpe != null) {
-                Text("RPE ${set.rpe.toDouble().localText(1)}", style = LionType.caption, color = colors.TextSecondary)
+                Text(effortText(set.rpe), style = LionType.caption, color = colors.TextSecondary)
             }
         }
     }

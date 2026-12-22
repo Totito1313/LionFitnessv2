@@ -34,6 +34,7 @@ object UiIcons {
     val History by lazy { stroke("History", "M4.6 9.4A8 8 0 1 1 4 12.6M4 4.8v4.8h4.8M12 8.2v4.3l2.9 1.7") }
     val Calendar by lazy { stroke("Calendar", "M5.5 5.5h13A1.5 1.5 0 0 1 20 7v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5zM4 10h16M8 3.2v4M16 3.2v4") }
 
+    val Bell by lazy { stroke("Bell", "M6.2 10a5.8 5.8 0 0 1 11.6 0c0 4.6 1.9 6.2 1.9 6.2H4.3S6.2 14.6 6.2 10ZM10 19.3a2.2 2.2 0 0 0 4 0") }
     val Barbell by lazy { stroke("Barbell", "M7.2 6.5v11M16.8 6.5v11M4 9v6M20 9v6M7.2 12h9.6", width = 2f) }
     val Plates by lazy { stroke("Plates", "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 9.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8zM12 6.3a5.7 5.7 0 0 1 5.7 5.7") }
     val Weight by lazy { stroke("Weight", "M8.2 8.6h7.6a2 2 0 0 1 2 1.7l1.2 7.4a2 2 0 0 1-2 2.3H7a2 2 0 0 1-2-2.3l1.2-7.4a2 2 0 0 1 2-1.7zM9.3 8.6a3 3 0 1 1 5.4 0") }

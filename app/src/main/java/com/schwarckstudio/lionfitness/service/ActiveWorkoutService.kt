@@ -1,138 +1,127 @@
 package com.schwarckstudio.lionfitness.service
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
-import android.os.Build
+import android.content.pm.ServiceInfo
 import android.os.IBinder
-import androidx.core.app.NotificationCompat
-import com.schwarckstudio.lionfitness.MainActivity
-import com.schwarckstudio.lionfitness.R
+import android.os.PowerManager
+import android.util.Log
+import androidx.core.content.ContextCompat
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
+import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * Mantiene vivo el entrenamiento con la app en segundo plano y la pantalla apagada: la notificación
+ * con la serie que toca, el descanso y su aviso. Se cierra solo cuando el entrenamiento termina.
+ */
 @AndroidEntryPoint
 class ActiveWorkoutService : Service() {
 
-    @Inject
-    lateinit var activeWorkoutManager: ActiveWorkoutManager
+    @Inject lateinit var manager: ActiveWorkoutManager
+    @Inject lateinit var restAlert: RestAlert
 
-    private val serviceScope = CoroutineScope(Dispatchers.Main)
-    private var stateJob: Job? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private lateinit var notification: WorkoutNotification
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var isWatching = false
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        notification = WorkoutNotification(this)
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lionfitness:rest").apply { setReferenceCounted(false) }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!goToForeground()) return START_NOT_STICKY
+        watch()
         when (intent?.action) {
-            ACTION_START -> startForegroundService()
-            ACTION_STOP -> stopForegroundService()
-            ACTION_PAUSE -> activeWorkoutManager.pauseWorkout()
-            ACTION_RESUME -> activeWorkoutManager.pauseWorkout() // Toggle
+            ACTION_COMPLETE -> manager.completeNextSet()
+            ACTION_TOGGLE_PAUSE -> manager.pauseWorkout()
+            ACTION_SKIP_REST -> manager.cancelRestTimer()
+            ACTION_MORE_REST -> manager.addRestTime(15)
         }
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
-    private fun startForegroundService() {
-        createNotificationChannel()
-        
-        // Start observing state to update notification
-        stateJob?.cancel()
-        stateJob = activeWorkoutManager.state.onEach { state ->
-            if (!state.isActive) {
-                stopForegroundService()
-                return@onEach
-            }
-            updateNotification(state.liveStats.durationSeconds, state.isPaused)
-        }.launchIn(serviceScope)
-
-        startForeground(NOTIFICATION_ID, buildNotification("00:00", false))
-    }
-
-    private fun stopForegroundService() {
-        stopForeground(true)
+    /** Si Android no lo permite (lo reinició él, con la app cerrada), el entrenamiento espera a que se abra la app. */
+    private fun goToForeground(): Boolean = try {
+        startForeground(WorkoutNotification.ID, notification.build(manager.state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)
+        true
+    } catch (e: RuntimeException) {
+        Log.w("ActiveWorkoutService", "Could not go to the foreground", e)
         stopSelf()
-        stateJob?.cancel()
+        false
     }
 
-    private fun updateNotification(durationSeconds: Long, isPaused: Boolean) {
-        val formattedTime = formatTime(durationSeconds)
-        val notification = buildNotification(formattedTime, isPaused)
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.notify(NOTIFICATION_ID, notification)
-    }
-
-    private fun buildNotification(time: String, isPaused: Boolean): Notification {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent, PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val pauseResumeAction = if (isPaused) {
-            NotificationCompat.Action(
-                android.R.drawable.ic_media_play, "Reanudar",
-                getServicePendingIntent(ACTION_RESUME)
-            )
-        } else {
-            NotificationCompat.Action(
-                android.R.drawable.ic_media_pause, "Pausar",
-                getServicePendingIntent(ACTION_PAUSE)
-            )
-        }
-
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Entrenamiento Activo")
-            .setContentText("Tiempo: $time")
-            .setSmallIcon(R.drawable.ic_launcher_foreground) // Use appropriate icon
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .addAction(pauseResumeAction)
-            .setOnlyAlertOnce(true)
-            .build()
-    }
-    
-    private fun getServicePendingIntent(action: String): PendingIntent {
-        val intent = Intent(this, ActiveWorkoutService::class.java).apply {
-            this.action = action
-        }
-        return PendingIntent.getService(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-    }
-
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Entrenamiento Activo",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+    private fun watch() {
+        if (isWatching) return
+        isWatching = true
+        scope.launch {
+            // Si el sistema reinició la app, el entrenamiento está en el archivo y no en memoria
+            manager.restore()
+            launch {
+                manager.state.map { WorkoutNotification.key(it) }.distinctUntilChanged().collect {
+                    val state = manager.state.value
+                    if (state.isActive) notification.show(state) else stop()
+                }
+            }
+            launch {
+                manager.state.map { if (it.isRestTimerRunning) it.restEndsAt else null }.distinctUntilChanged().collect { endsAt ->
+                    val left = (endsAt ?: 0) - System.currentTimeMillis()
+                    if (left > 0) wakeLock?.acquire(left + 5_000) else releaseWakeLock()
+                }
+            }
+            var announced = manager.state.value.restsFinished
+            manager.state.map { it.restsFinished }.distinctUntilChanged().collect {
+                if (it > announced) restAlert.play()
+                announced = it
+            }
         }
     }
-    
-    private fun formatTime(seconds: Long): String {
-        val m = seconds / 60
-        val s = seconds % 60
-        return "%02d:%02d".format(m, s)
+
+    private fun stop() {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun releaseWakeLock() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        releaseWakeLock()
+        super.onDestroy()
     }
 
     companion object {
-        const val ACTION_START = "ACTION_START"
-        const val ACTION_STOP = "ACTION_STOP"
-        const val ACTION_PAUSE = "ACTION_PAUSE"
-        const val ACTION_RESUME = "ACTION_RESUME"
-        
-        const val CHANNEL_ID = "active_workout_channel"
-        const val NOTIFICATION_ID = 101
+        const val ACTION_COMPLETE = "complete"
+        const val ACTION_TOGGLE_PAUSE = "toggle_pause"
+        const val ACTION_SKIP_REST = "skip_rest"
+        const val ACTION_MORE_REST = "more_rest"
+
+        /** Con la app abierta: Android no deja arrancarlo desde el fondo. */
+        fun start(context: Context) {
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, ActiveWorkoutService::class.java))
+            } catch (e: IllegalStateException) {
+                Log.w("ActiveWorkoutService", "Could not start", e)
+            }
+        }
     }
 }

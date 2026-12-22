@@ -312,7 +312,7 @@
         <item quantity="other">%d series</item>
     </plurals>
     <string name="effort_title">¿Cuánto te quedaba?</string>
-    <string name="effort_subtitle">Repeticiones que aún podías hacer (RPE)</string>
+    <string name="effort_subtitle">Repeticiones que aún podías hacer (%s)</string>
     <string name="effort_none">ninguna</string>
     <string name="effort_left">%d más</string>
     <string name="effort_easy">suave</string>
@@ -698,4 +698,35 @@
     <string name="share_account_title">Compartir necesita una cuenta</string>
     <string name="share_account_message">El plan se sube a la nube para que el otro teléfono pueda leerlo. Lo que ya tienes aquí se queda.</string>
     <string name="import_error">No se pudo abrir lo que te compartieron. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="notif_channel">Entrenamiento en curso</string>
+    <string name="notif_training">Entrenando</string>
+    <string name="notif_paused">Entrenamiento en pausa</string>
+    <string name="notif_rest">Descanso</string>
+    <string name="notif_next">Sigue: %1$s</string>
+    <string name="notif_all_done">Series completas</string>
+    <string name="notif_set_done">Serie hecha</string>
+    <string name="notif_pause">Pausar</string>
+    <string name="notif_resume">Reanudar</string>
+    <string name="notif_more_rest">+15 s</string>
+    <string name="notif_skip_rest">Saltar descanso</string>
+    <string name="train_replace">Cambiar por otro ejercicio</string>
+    <string name="train_later">Dejar para el final</string>
+    <string name="train_superset_link">Superserie con el siguiente</string>
+    <string name="train_superset_unlink">Sacar de la superserie</string>
+    <string name="train_superset">Superserie</string>
+    <string name="effort_rir">RIR %1$s</string>
+    <string name="effort_rpe">RPE %1$s</string>
+    <string name="settings_sound">Sonido al terminar el descanso</string>
+    <string name="settings_sound_note">Baja la música un momento. En silencio, solo por los audífonos.</string>
+    <string name="settings_previous">La última vez, en la misma rutina</string>
+    <string name="settings_previous_note">Si la rutina ya se hizo, compara con ella y no con cualquier entrenamiento.</string>
+    <string name="settings_rir">Esfuerzo en RIR</string>
+    <string name="settings_rir_note">Repeticiones que quedaban, en vez de RPE. RIR 2 es RPE 8.</string>
+    <string name="plates_available">Discos que hay</string>
+    <string name="plates_bar_olympic">Olímpica</string>
+    <string name="plates_bar_women">Femenina</string>
+    <string name="plates_bar_ez">EZ</string>
+    <string name="plates_bar_short">Corta</string>
+    <string name="plates_bar_technique">Técnica</string>
+    <string name="plates_bar_dumbbell">Mancuerna</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
@@ -161,7 +162,7 @@ private fun SetRow(number: Int, set: WorkoutSetEntity) {
         if (set.isPersonalRecord) {
             LionTag(stringResource(R.string.report_record), color = LionTheme.colors.GoldText, icon = UiIcons.Trophy, background = LionTheme.colors.Gold.copy(alpha = 0.18f))
         } else if (set.type != SetType.NORMAL) LionTag(set.type.toDisplayName(), color = set.type.color())
-        set.rpe?.let { LionTag("RPE ${it.toDouble().localText(1)}") }
+        set.rpe?.let { LionTag(effortText(it)) }
     }
 }
 

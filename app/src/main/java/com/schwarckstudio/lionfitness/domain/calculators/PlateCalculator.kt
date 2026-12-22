@@ -1,6 +1,10 @@
 package com.schwarckstudio.lionfitness.domain.calculators
 
 object PlateCalculator {
+    /** Lo que pesan las barras: olímpica, femenina, EZ, corta y técnica, y el eje de una mancuerna de discos. */
+    val BARS = listOf(20.0, 15.0, 10.0, 7.5, 5.0, 2.5)
+    val PLATES = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25)
+
     /**
      * Calculates the plates needed for one side of the bar.
      * @param targetWeight The total weight to achieve.
@@ -11,7 +15,7 @@ object PlateCalculator {
     fun calculatePlates(
         targetWeight: Double,
         barWeight: Double = 20.0,
-        availablePlates: List<Double> = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25)
+        availablePlates: List<Double> = PLATES
     ): List<Double> {
         if (targetWeight <= barWeight) return emptyList()
 

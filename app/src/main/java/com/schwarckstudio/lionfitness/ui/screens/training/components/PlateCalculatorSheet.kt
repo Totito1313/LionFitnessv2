@@ -3,6 +3,8 @@ package com.schwarckstudio.lionfitness.ui.screens.training.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,7 +49,13 @@ import com.schwarckstudio.lionfitness.util.toLocalText
 import kotlin.math.ceil
 import kotlin.math.floor
 
-private val BARS = listOf(20.0, 15.0, 10.0)
+/** Las barras y cómo las llaman en el gimnasio. */
+private val BAR_NAMES = PlateCalculator.BARS.zip(
+    listOf(
+        R.string.plates_bar_olympic, R.string.plates_bar_women, R.string.plates_bar_ez,
+        R.string.plates_bar_short, R.string.plates_bar_technique, R.string.plates_bar_dumbbell
+    )
+)
 
 /** Los colores reglamentarios de los discos: así se reconocen en el gimnasio. */
 private class Plate(val height: Dp, val width: Dp, val color: Color)
@@ -66,24 +73,37 @@ private fun plate(weight: Double) = when (weight) {
 /** Qué discos van a cada lado de la barra para llegar a un peso. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlateCalculatorSheet(initialWeight: Double, onDismiss: () -> Unit) {
+fun PlateCalculatorSheet(
+    initialWeight: Double,
+    bar: Double,
+    available: Set<Double>,
+    onBarChange: (Double) -> Unit,
+    onAvailableChange: (Set<Double>) -> Unit,
+    onDismiss: () -> Unit
+) {
     LionSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.plates_title),
         subtitle = stringResource(R.string.plates_subtitle)
     ) {
-        PlateCalculator(initialWeight)
+        PlateCalculator(initialWeight, bar, available, onBarChange, onAvailableChange)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlateCalculator(initialWeight: Double) {
+private fun PlateCalculator(
+    initialWeight: Double,
+    bar: Double,
+    available: Set<Double>,
+    onBarChange: (Double) -> Unit,
+    onAvailableChange: (Set<Double>) -> Unit
+) {
     val colors = LionTheme.colors
     val locale = appLocale
-    var bar by rememberSaveable { mutableDoubleStateOf(BARS.first()) }
     var total by rememberSaveable { mutableStateOf<Double?>(initialWeight.takeIf { it > 0 } ?: 60.0) }
     val target = total ?: 0.0
-    val plates = remember(target, bar) { PlateCalculator.calculatePlates(target, bar) }
+    val plates = remember(target, bar, available) { PlateCalculator.calculatePlates(target, bar, available.toList()) }
     val loaded = bar + plates.sum() * 2
 
     FigureInput(
@@ -106,9 +126,9 @@ private fun PlateCalculator(initialWeight: Double) {
     Spacer(Modifier.height(16.dp))
     Eyebrow(stringResource(R.string.plates_bar), Modifier.padding(start = 4.dp))
     Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BARS.forEach { weight ->
-            LionChip("${weight.localText()} kg", selected = bar == weight, onClick = { bar = weight }, modifier = Modifier.weight(1f))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BAR_NAMES.forEach { (weight, name) ->
+            LionChip("${stringResource(name)} · ${weight.localText()} kg", selected = bar == weight, onClick = { onBarChange(weight) })
         }
     }
     Spacer(Modifier.height(16.dp))
@@ -135,6 +155,16 @@ private fun PlateCalculator(initialWeight: Double) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+    }
+    Spacer(Modifier.height(16.dp))
+    Eyebrow(stringResource(R.string.plates_available), Modifier.padding(start = 4.dp))
+    Spacer(Modifier.height(8.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlateCalculator.PLATES.forEach { weight ->
+            val has = weight in available
+            // Sin ningún disco no hay nada que calcular: el último no se puede quitar
+            LionChip(weight.localText(), selected = has, onClick = { if (!has) onAvailableChange(available + weight) else if (available.size > 1) onAvailableChange(available - weight) })
         }
     }
 }

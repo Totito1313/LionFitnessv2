@@ -28,6 +28,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
+import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 
 /** De verde (sobraba mucho) a rojo (al fallo). */
@@ -38,6 +40,12 @@ fun effortColor(rpe: Float): Color = when {
     else -> LionTheme.colors.NegativeText
 }
 
+/** "RPE 8" o, si así se eligió en Ajustes, "RIR 2". */
+@Composable
+fun effortText(rpe: Float): String =
+    if (LocalEffortAsRir.current) stringResource(R.string.effort_rir, (10 - rpe).toDouble().localText(1))
+    else stringResource(R.string.effort_rpe, rpe.toDouble().localText(1))
+
 /** Esfuerzo de la serie. Se pregunta en repeticiones que quedaban, que se entiende sin saber qué es el RPE. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +53,7 @@ fun EffortSheet(current: Float?, onSelect: (Float?) -> Unit, onDismiss: () -> Un
     LionSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.effort_title),
-        subtitle = stringResource(R.string.effort_subtitle)
+        subtitle = stringResource(R.string.effort_subtitle, if (LocalEffortAsRir.current) "RIR" else "RPE")
     ) {
         EffortGrid(current, onSelect)
         if (current != null) {
@@ -75,7 +83,7 @@ private fun EffortGrid(current: Float?, onSelect: (Float) -> Unit) {
                     ) {
                         // En oscuro los colores de texto son claros: encima de ellos va el fondo, no el blanco
                         val content = if (selected) LionTheme.colors.CardBackground else color
-                        Text(value.toString(), style = LionType.display(26.sp), color = content)
+                        Text((if (LocalEffortAsRir.current) 10 - value else value).toString(), style = LionType.display(26.sp), color = content)
                         Text(
                             text = when {
                                 value == 10 -> stringResource(R.string.effort_none)

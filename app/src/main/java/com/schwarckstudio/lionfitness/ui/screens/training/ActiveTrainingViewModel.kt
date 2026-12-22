@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
@@ -24,7 +25,7 @@ class ActiveTrainingViewModel @Inject constructor(
     private val activeWorkoutManager: ActiveWorkoutManager,
     private val finishWorkoutUseCase: FinishWorkoutUseCase,
     private val startRoutineUseCase: StartRoutineUseCase,
-    settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     // The manager's own flow: a copy of it would replay the previous workout when reopening the screen
@@ -32,6 +33,19 @@ class ActiveTrainingViewModel @Inject constructor(
 
     val keepScreenOn: StateFlow<Boolean> = settingsRepository.keepScreenOn
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val barWeight: StateFlow<Double> = settingsRepository.barWeight
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlateCalculator.BARS.first())
+    val availablePlates: StateFlow<Set<Double>> = settingsRepository.availablePlates
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlateCalculator.PLATES.toSet())
+
+    fun setBarWeight(weight: Double) {
+        viewModelScope.launch { settingsRepository.setBarWeight(weight) }
+    }
+
+    fun setAvailablePlates(plates: Set<Double>) {
+        viewModelScope.launch { settingsRepository.setAvailablePlates(plates) }
+    }
 
     private val _couldNotStart = MutableStateFlow(false)
     /** The routine or the workout to repeat no longer exists. */
@@ -110,6 +124,10 @@ class ActiveTrainingViewModel @Inject constructor(
             }
             is ActiveTrainingEvent.AddNewExercise -> activeWorkoutManager.addExercise(event.exerciseId)
             is ActiveTrainingEvent.RemoveExercise -> activeWorkoutManager.removeExercise(event.exerciseId)
+            is ActiveTrainingEvent.ReplaceExercise -> activeWorkoutManager.replaceExercise(event.exerciseId, event.newExerciseId)
+            is ActiveTrainingEvent.PostponeExercise -> activeWorkoutManager.postponeExercise(event.exerciseId)
+            is ActiveTrainingEvent.LinkWithNext -> activeWorkoutManager.linkWithNext(event.exerciseId)
+            is ActiveTrainingEvent.Unlink -> activeWorkoutManager.unlink(event.exerciseId)
             is ActiveTrainingEvent.UpdateExerciseNote -> activeWorkoutManager.updateExerciseNote(event.exerciseId, event.note)
         }
     }
@@ -163,5 +181,10 @@ sealed class ActiveTrainingEvent {
     
     data class AddNewExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class RemoveExercise(val exerciseId: String) : ActiveTrainingEvent()
+    data class ReplaceExercise(val exerciseId: String, val newExerciseId: String) : ActiveTrainingEvent()
+    data class PostponeExercise(val exerciseId: String) : ActiveTrainingEvent()
+    /** Superset with the exercise below. */
+    data class LinkWithNext(val exerciseId: String) : ActiveTrainingEvent()
+    data class Unlink(val exerciseId: String) : ActiveTrainingEvent()
     data class UpdateExerciseNote(val exerciseId: String, val note: String) : ActiveTrainingEvent()
 }

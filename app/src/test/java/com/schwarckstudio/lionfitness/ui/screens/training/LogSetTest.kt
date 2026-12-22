@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
@@ -78,7 +79,8 @@ class LogSetTest {
             workouts,
             ExerciseRepository(db.exerciseDao(), offlineClient, context),
             NoWatch,
-            settings
+            settings,
+            WorkoutDraftStore(context)
         )
         viewModel = ActiveTrainingViewModel(
             manager,
