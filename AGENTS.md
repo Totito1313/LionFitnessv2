@@ -21,6 +21,8 @@ lo que no quede escrito aquí se pierde.
 
 **Interfaz** (detalle en `DESIGN.md`)
 - Todo color sale de `LionTheme.colors`, todo tamaño de letra de `LionType`, todo texto de `strings.xml` en español **y** en inglés.
+- Nada lleva números propios: separaciones de `LionSpace`, tamaños de `LionSize` y `LionIcon`, tiempos y resortes de `LionTheme.tokens`. Un
+  token nuevo lleva su mando en Administración.
 - Cada cambio se mira en claro y en oscuro.
 - Una sola barra superior (`ConfigureTopBar`) y una sola barra de navegación. La barra de navegación no se toca salvo que se pida.
 - Antes de crear una pieza, búscala en `ui/components/kit`. Si sirve para dos pantallas, va ahí.
@@ -98,8 +100,10 @@ En cada push, GitHub Actions corre lo mismo y deja el APK en la pestaña *Action
 | `domain/manager/ActiveWorkoutManager` | El entrenamiento en curso: borrador, descansos, superseries, guardar |
 | `service` | Notificación en vivo y aviso del descanso |
 | `data/local` | Room, migraciones y catálogo incluido |
+| `ui/theme` | Tokens: colores, letra, medidas y movimiento |
 | `ui/components/kit` | Piezas de interfaz compartidas |
+| `ui/components/blocks` | Los bloques de Inicio, Progreso y Cuerpo |
 | `ui/components/navigation` | Barra superior, encabezados que se transforman, barra de navegación |
-| `ui/screens` | Una carpeta por área |
+| `ui/screens` | Una carpeta por área; `admin` es Administración |
 
 Las guías de `.agent/skills` son de principios de 2026. Si contradicen a este archivo o al código, manda el código.

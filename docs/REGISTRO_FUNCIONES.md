@@ -13,14 +13,15 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905); falta el flujo y la distribución de cada pantalla |
-| 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 3 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
-| 4 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
-| 5 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 6 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
-| 7 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Elegir la barra de navegación | LF-910 | Las tres están en la app: hay que probarlas en el teléfono y dejar una de fábrica |
+| 2 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905) e Inicio es nuevo (LF-210); falta el flujo de las demás |
+| 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
+| 4 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
+| 5 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
+| 6 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 7 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
+| 8 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
+| 9 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
 
@@ -57,6 +58,9 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-207 | Carpetas de rutinas | ⬜ | Docs | |
 | LF-208 | Rutinas de ejemplo para empezar | ⬜ | Repaso | Ahora es posible: el catálogo viene incluido |
 | LF-209 | Crear una rutina con IA | 🧊 | App, Docs | Necesita servidor; el botón se quitó |
+| LF-210 | Inicio nuevo: la semana arriba, primeros pasos, acciones rápidas y bloques de volumen, peso, racha, récords y músculos | 🟡 | Pedido | Falta usarlo unos días en el teléfono |
+| LF-211 | Reordenar los bloques de Inicio, Progreso y Cuerpo manteniéndolos pulsados | 🟡 | Pedido | También media fila, quitar y volver a poner. Falta probar el arrastre con el dedo |
+| LF-212 | Pasar de Entrenos a Rutinas deslizando, y salir de Rutinas con dos deslizamientos | 🟡 | Pedido | Cuerpo y Composición, con uno. Falta probarlo con el dedo |
 
 ## 3xx · Ejercicios
 
@@ -120,9 +124,10 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-800 | Pruebas y APK en cada push | ✅ | Pedido | |
 | LF-806 | APK de prueba con firma release y sin pasar por el acceso | 🟡 | Pedido | Falta decidir dónde se guarda la llave para firmar siempre igual |
 | LF-801 | Firma propia, versión ligera e informes de fallos | ⬜ | Repaso | Hoy el release va con la llave de pruebas |
-| LF-802 | `targetSdk` 36 | ⬜ | Repaso | Google Play lo exige a las apps nuevas |
+| LF-802 | `targetSdk` 36 | ✅ | Repaso | Google Play lo exige a las apps nuevas |
 | LF-803 | Licencias de las animaciones, la letra One UI Sans y los iconos | ⬜ | Repaso | Sin aclararlas no se debe publicar |
 | LF-804 | Repaso con TalkBack en un teléfono | ⬜ | Repaso | |
+| LF-807 | Compose, Kotlin, Gradle, Haze y el resto, en su última versión | ✅ | Pedido | Salieron las librerías que nadie usaba |
 | LF-805 | Limpiar la raíz del repo | ⬜ | Repaso | Archivos ajenos al código, uno de 15 MB |
 
 ## 9xx · Interfaz y marca
@@ -135,3 +140,8 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-903 | Color de acento a elegir entre ocho | ✅ | Pedido | |
 | LF-904 | Corregir flujo, distribución y diseño de las pantallas | 🟡 | Pedido | Las 79 están capturadas en claro y oscuro; faltan las correcciones |
 | LF-905 | Que cada componente sea igual al de CeroFiao: tamaños, opacidades, variantes y movimiento | ✅ | Pedido | |
+| LF-906 | Barra de arriba, desenfoque progresivo y encabezados como en CeroFiao, cambiando entre sí | 🟡 | Pedido | Falta medir su fluidez en un teléfono |
+| LF-907 | Administración de todos los componentes, desde Acerca de | ✅ | Pedido | Colores, letra, piezas, barras y movimiento, en vivo; se copia y se pega |
+| LF-908 | Isla de navegación configurable: qué lleva, en qué orden y con o sin nombres | ✅ | Pedido | |
+| LF-909 | Todo con tokens propios: color, letra, formas, separaciones, tamaños, tiempos y resortes | ✅ | Pedido | Lo vigilan `ProjectRulesTest` y `AdminTest`. Los dibujos llevan sus medidas |
+| LF-910 | Tres maneras de alternar entre las caras de una sección: encima, píldora dentro de píldora y mitosis | 🟡 | Pedido | De fábrica, encima. Falta elegir una tras probarlas |

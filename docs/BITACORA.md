@@ -3,6 +3,43 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 22 de diciembre de 2026, en el computador (segunda tanda)
+
+**Hecho**
+
+- LF-807: Compose, Kotlin, Gradle, Haze y el resto al día; `targetSdk` 36. Se quitaron las librerías sin uso (Rive, Shimmer, Confetti,
+  Telephoto, Navigation 3 y las letras de Google).
+- LF-906: el fondo de la barra de arriba, los bordes al desplazar y los encabezados, rehechos como en CeroFiao: tapan más con contenido
+  debajo y un encabezado se convierte en el siguiente.
+- LF-907: Administración, con cinco toques o manteniendo pulsado el nombre de la app en Acerca de.
+- LF-908 y LF-910: la isla se configura, y hay tres maneras de alternar entre las caras de una sección.
+- LF-909: separaciones, tamaños, íconos, tiempos y resortes salieron de las pantallas. Una prueba impide que vuelvan.
+- LF-210: Inicio nuevo. LF-211: los bloques se mueven manteniéndolos pulsados. LF-212: paso lateral entre Entrenos y Rutinas.
+- Son 157 pruebas. El recorrido de capturas tiene 170 pasos, en claro y en oscuro, y sale entero sin fallas.
+
+**Decisiones que conviene recordar**
+
+- La isla sale de fábrica como estaba («Encima»). La recomendada para probar es la píldora dentro de píldora ancha: abre donde se
+  tocó, no cambia de sitio el resto y deja libre la fila de encima.
+- La cara de la izquierda de cada píldora lleva ahora el dibujo de su sección, igual en las tres barras.
+- El aviso del primer deslizamiento no caduca con el gesto: `SwipeTwice` no sabe de relojes y quien cuenta el tiempo es la pantalla.
+- En Inicio, menos volumen que la semana pasada va en gris y no en rojo: una semana floja no es un error.
+- La semana va en el encabezado de Inicio. El bloque «Esta semana» sigue, sin colocar, en «Personalizar».
+
+**Sin comprobar**
+
+- Nada con el dedo: pulsación larga, arrastre, deslizamientos, cinco toques y vibraciones se probaron simulados.
+- La fluidez de las barras nuevas, del desenfoque y del paso lateral en un teléfono, y la batería.
+- Copiar, pegar y compartir la configuración desde Administración en un dispositivo.
+- Teléfonos de 360 dp con cinco secciones y píldora dentro de píldora: los íconos quedan a unos 42 dp entre sí.
+
+**Pendiente de decidir**
+
+- Qué barra queda de fábrica.
+- Si pasan a ser los de fábrica el acento #0BD1C9, el fondo Pincelada y las letras Bebas Neue e Inter.
+
+**Por dónde seguir:** probar las tres barras y el Inicio en el teléfono; después, las correcciones de las pantallas (LF-904), por número.
+
 ## 22 de diciembre de 2026, en el computador
 
 **Hecho**

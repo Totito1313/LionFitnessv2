@@ -16,6 +16,30 @@ lo importante abajo y nada que lea como un formulario.
 5. **El color nunca va solo**: siempre con texto o icono.
 6. **Nada tiembla.** Lo que aparece o cambia no empuja lo que se está tocando.
 
+## Tokens (`ui/theme/DesignTokens.kt`)
+
+**Ninguna pieza lleva números propios.** Lo que mide, tapa o tarda se lee de `LionTheme.tokens`, y Administración lo cambia en
+vivo. En el teléfono solo se guarda lo que se aparte de fábrica.
+
+| Qué | De dónde sale |
+|---|---|
+| Color, letra y formas | `LionTheme.colors`, `LionType`, `LionShapes` |
+| Aire entre las cosas y dentro de ellas | `LionSpace.x2` … `x40`; el número es lo que mide con la densidad de fábrica |
+| Alto mínimo de lo que se toca y sitio para el botón fijo de abajo | `LionSpace.touch` (48 dp), `LionSpace.action` |
+| Íconos junto a un texto | `LionIcon.Tiny`, `Small`, `Medium`, `Row`, `Large` (14 a 24 dp) |
+| Círculos, miniaturas, botones redondos y filas | `LionSize.Dot`, `Small`, `Medium`, `Large`, `Thumb`, `Tile`, `Row`, `Loader` |
+| Tiempos y resortes | `tokens.motion`: `quick`, `short`, `medium`, `long`; `slide…` para lo que corre por una pista y `pop…` para lo que salta |
+| Cada pieza | `tokens.card`, `blocks`, `button`, `toggle`, `field`, `sheet`, `menu`, `slide`, `topBar`, `header`, `island`, `frost`, `edges` |
+
+Un token nuevo lleva su mando en `ui/screens/admin/Knobs.kt`: `AdminTest` falla si a uno le falta o le sobra. `ProjectRulesTest`
+vigila colores, letra, esquinas y separaciones. Siguen con número propio, porque son dibujo y no medida: los discos, las gráficas en
+Canvas, el calendario, las ilustraciones y la coreografía de deslizar para confirmar.
+
+**Administración** se abre desde Ajustes › Acerca de, con cinco toques en el nombre de la app o manteniéndolo pulsado. Tiene una
+página por familia de piezas con su muestra, un catálogo con todos los componentes e íconos, un laboratorio para probar vibraciones y
+animaciones, y la configuración actual para copiarla, pegarla o volver a la de fábrica. Es para quien hace la app: lo que elige
+cualquiera está en Ajustes.
+
 ## Color (`ui/theme/Colors.kt`)
 
 | Uso | Token |
@@ -74,9 +98,10 @@ Frases con mayúscula solo al principio.
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 12 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
 | `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar o descartar se confirma en una, con los dos botones lado a lado si caben |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
+| `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
-| `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse |
+| `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
 
 Los botones miden 36, 40 o 44 dp, con radio de 24 dp y letra mediana; el de acción de una pantalla es el de 44. Sus
 estilos: `Primary`, `Secondary` (neutro, con Frost), `Outline` (añadir al final de una lista), `Ghost`, `Link` (lleva a otra
@@ -87,6 +112,21 @@ como poco.
 
 Tarjetas y celdas llevan radio de 28 dp, 16 de margen interior (12 si dentro va una foto o el panel de una serie) y 12 entre
 una y otra; un cuadro pequeño (`LionShapes.Tile`), 18,7. No tienen borde ni sombra.
+
+## Bloques (`ui/components/blocks`)
+
+Inicio, Progreso y Cuerpo están hechos de bloques (`Block`) que cada persona ordena, quita o pone a media fila.
+
+- **Mantener pulsado** un bloque lo levanta y se arrastra con los demás apartándose. Soltarlo sin moverlo abre sus opciones: media fila
+  o entera, y quitarlo. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
+- Un bloque sin nada que contar no sale: `hasContent` lo decide la pantalla. En «Personalizar» se dice que saldrá cuando haya datos.
+- `FigureTile` es el bloque de una sola cifra: nombre, cifra, una nota y, si ayuda, una gráfica pequeña. Dos vecinos miden igual.
+- El orden de fábrica está en `Block`. Uno que no va de entrada lleva `placed = false` y espera en «Personalizar».
+
+**Inicio** abre con la semana en grande (cuántos entrenos van de los del plan y los siete días), que se encoge en la barra. Debajo: qué
+toca hoy, las acciones rápidas, cuatro cifras, las rutinas, los músculos de los últimos siete días y los últimos entrenos. A quien
+empieza le sale «Primeros pasos»: cuatro cosas que hacer, con la siguiente en el color de acento. Se va sola al completarla o tras cinco
+entrenos, y se puede quitar antes. Sin datos no hay cifras en cero: hay qué hacer para que aparezcan.
 
 ## Movimiento (`kit/Motion.kt`)
 
@@ -100,17 +140,26 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 
 ## Navegación
 
-- **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve.
-  Mide 56 dp. Lo que pasa por debajo se desenfoca (5 dp, tinte 0,3 y grano 0,05), del todo arriba y cada vez menos hacia
-  abajo, sin línea; con subtítulo o con la cifra encogida aguanta entero algo más, para que la letra pequeña se lea. El
-  título va siempre a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres
-  puntos crece desde su botón y lo cubre; es liso, sin Frost, porque suele caer sobre un degradado.
+- **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve. Mide 56 dp.
+  Su fondo desenfoca del todo arriba y cada vez menos hacia abajo, sin línea: 5 dp, tinte 0,3 y grano 0,05 a lo largo de 200 dp. **Con
+  algo pasando por debajo tapa más** (12 dp y 0,72) y se alarga un poco, para que nunca se lean dos textos a la vez; arriba del todo
+  vuelve a ser casi transparente. El título va a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres puntos
+  crece desde su botón y lo cubre; es liso, sin Frost, porque suele caer sobre un degradado.
 - **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
   barra sobre su propio fondo, así la lista pasa desenfocada por detrás.
-- **Encabezado que se transforma** (`MorphingHeaderState` + `FigureHeader`): la cifra ocupa el alto de la pantalla y, al
-  desplazar, se encoge hasta quedar en la barra. Lo llevan Progreso, Entrenos y Cuerpo. Viene de CeroFiao. Si se
-  suelta a medias, termina solo hacia el lado más cercano.
-- **Barra de navegación**: isla de vidrio con Inicio, Progreso, Entrenos, Cuerpo y el menú; se encoge al bajar. Es la pieza que mejor funciona: no se cambia sin pedirlo.
+- **Encabezado que se transforma** (`FigureHeader`): la cifra ocupa el alto de la pantalla y, al desplazar, se encoge hasta quedar en la
+  barra. Lo llevan Inicio, Progreso, Entrenos y Cuerpo. Si se suelta a medias, termina solo hacia el lado más cercano. El título y los
+  botones se van a medida que llega. Lo dibuja la barra, no la pantalla: al pasar de una sección a otra, una cifra se convierte en la
+  otra.
+- **Barra de navegación**: isla de vidrio que se encoge al bajar. En Ajustes › Isla de navegación se elige qué secciones lleva, en qué orden y
+  si enseña sus nombres; lo que se saca queda en el menú. Los nombres se ocultan solos si no caben. Al entrar en una sección con dos
+  caras (Entrenos y Rutinas, Cuerpo y Composición) hay tres maneras de alternar, a elegir en Administración › Isla de navegación:
+  - **Encima** (de fábrica): la píldora de las dos caras y el botón de la acción, en una fila sobre la isla.
+  - **Píldora dentro de píldora**: la sección se abre dentro de la propia isla y las caras nacen de su ícono. Ancha o delgada.
+  - **Mitosis**: la sección se separa de la isla como una célula que se divide, y vuelve a unirse al salir.
+- **Paso lateral** (`FacePager`): entre las dos caras se pasa deslizando, y la píldora, el encabezado y lo fijo van con el dedo. Salir de
+  Rutinas pide **dos deslizamientos** cuando ya no quedan pestañas a ese lado: el primero cede un poco y avisa, porque dentro de Rutinas
+  también se desliza entre pestañas.
 - **Volver** deja cada pantalla como estaba: posición, pestaña y tarjetas abiertas.
 
 ## Mapa muscular (`ui/components/exercises`)
