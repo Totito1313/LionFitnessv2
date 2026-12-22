@@ -24,7 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.layout
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.ui.theme.ActionPlace
 import com.schwarckstudio.lionfitness.ui.theme.IslandStyle
@@ -53,24 +56,29 @@ fun NavigationBars(
 ) {
     val island = LionTheme.tokens.island
     val motion = LionTheme.tokens.motion
-    // Al irse, se va como estaba
+    // Al irse, se va como estaba, también su botón: si se encogiera a la vez, la fila lo recortaría por la mitad
     val last = remember { arrayOf(current) }
-    if (current != null) last[0] = current
+    val lastPiece = remember { arrayOf<Any?>(null) }
+    if (current != null) {
+        last[0] = current
+        lastPiece[0] = workout ?: action
+    }
     val shown = last[0]
+    val room = (island.shadowBlur + island.shadowY).dp
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         AnimatedVisibility(
-            current != null && !isMenuOpen,
+            current != null && !isMenuOpen, Modifier.bleed(room),
             enter = fadeIn(tween(motion.medium)) + slideInVertically { it / 2 },
             exit = fadeOut(tween(motion.short)) + slideOutVertically { it / 2 }
         ) {
             Row(
-                Modifier.widthIn(max = island.maxWidth.dp).fillMaxWidth().padding(bottom = island.rowGap.dp),
+                Modifier.padding(room).widthIn(max = island.maxWidth.dp).fillMaxWidth().padding(bottom = island.rowGap.dp),
                 horizontalArrangement = Arrangement.spacedBy(island.rowGap.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val start = island.action == ActionPlace.Start
                 Box(Modifier.weight(1f), contentAlignment = if (start) Alignment.CenterStart else Alignment.CenterEnd) {
-                    Popping(workout ?: action, if (start) 0f else 1f, { if (it is QuickAction) "action" else it != null }) { piece ->
+                    Popping(lastPiece[0], if (start) 0f else 1f, { if (it is QuickAction) "action" else it != null }) { piece ->
                         if (piece is QuickAction) QuickActionButton(action ?: piece, round = island.action == ActionPlace.Round)
                         else workout?.invoke()
                     }
@@ -81,13 +89,23 @@ fun NavigationBars(
                 }
             }
         }
-        AnimatedVisibility(current != null, enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
+        AnimatedVisibility(current != null, Modifier.bleed(room), enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
             FloatingNavBar(
-                items, shown, isMenuOpen, onNavigate, onMenuClick, hazeState,
+                items, shown, isMenuOpen, onNavigate, onMenuClick, hazeState, Modifier.padding(room),
                 compact = compact, face = face, onFace = onFace, facePosition = facePosition
             )
         }
     }
+}
+
+/**
+ * Le da a lo que contiene [room] más por cada lado sin ocupar más sitio: lo que se desvanece se dibuja aparte, y la sombra se
+ * cortaría en el borde. Lo de dentro lleva ese mismo margen.
+ */
+private fun Modifier.bleed(room: Dp): Modifier = layout { measurable, constraints ->
+    val extra = room.roundToPx()
+    val placed = measurable.measure(constraints.offset(extra * 2, extra * 2))
+    layout((placed.width - extra * 2).coerceAtLeast(0), (placed.height - extra * 2).coerceAtLeast(0)) { placed.place(-extra, -extra) }
 }
 
 /** Una pieza de la fila que aparece creciendo desde la isla y se va por donde vino. [side] es de qué lado queda: 0, a la izquierda; 1, a la derecha. */

@@ -141,7 +141,7 @@
 "OB_inicio_abajo" to { drop(); settle(16); drag(3000f); settle(16) },
 //--
 "P1_tipos_de_barra" to { go(Screen.Admin("Island")); settle(16) },
-"P2_dentro_elegida" to { drag(500f); tap("Píldora dentro de píldora"); settle(20) },
+"P2_dentro_elegida" to { drag(500f) },
 "P3_dentro_inicio" to { go(Screen.Home); settle(16) },
 "P4_dentro_a" to { tap("Entrenos", last = true, wait = 0); frame(90) },
 "P5_dentro_b" to { frame(90) },
@@ -178,7 +178,7 @@
 "R9_llego" to { settle(12); check(nav.currentScreen == Screen.Workouts) { "sigue en ${nav.currentScreen}" } },
 "RA_cuerpo" to { go(Screen.BodyMeasurements); settle(16); swipe(-240f, at = 0.8f, release = false) },
 "RB_composicion" to { drop(); settle(12); check(nav.currentScreen == Screen.VisualComposition) { "sigue en ${nav.currentScreen}" } },
-"RC_dentro_con_el_dedo" to { go(Screen.Admin("Island")); settle(16); drag(500f); tap("Píldora dentro de píldora"); settle(16); go(Screen.Workouts); settle(16); swipe(-150f, release = false) },
+"RC_dentro_con_el_dedo" to { go(Screen.Workouts); settle(16); swipe(-150f, release = false) },
 //--
 "S1_inicio" to { go(Screen.Home); settle(16) },
 "S2_inicio_baja" to { drag(420f) },
