@@ -131,7 +131,7 @@ private fun ToastPill(toast: LionToast, top: Boolean, onGone: () -> Unit) {
             Modifier.padding(vertical = LionSpace.x4).widthIn(max = tokens.toastWidth.dp).graphicsLayer {
                 translationY = offset
                 alpha = 1f - (abs(offset) / (far * 2.5f)).coerceIn(0f, 0.6f)
-            }.islandShadow(LionShapes.Button).frostPanel(LionShapes.Button, LionTheme.colors.Menu, elevation = 0.dp).background(color.copy(alpha = tokens.tint))
+            }.islandShadow(LionShapes.Button).frostFloating(LionShapes.Button).background(color.copy(alpha = tokens.tint))
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .draggable(
                     // Hacia dentro cuesta: por ahí no se va
@@ -147,7 +147,7 @@ private fun ToastPill(toast: LionToast, top: Boolean, onGone: () -> Unit) {
                 toast.action,
                 Modifier.pressable({ toast.onAction(); leaving = true }).clip(LionShapes.Pill).background(color.copy(alpha = tokens.tint))
                     .padding(horizontal = LionSpace.x12, vertical = LionSpace.x6),
-                style = LionType.control.copy(fontWeight = FontWeight.SemiBold), color = inkOnTint(color, tokens.tint, LionTheme.colors.Menu, times = 2)
+                style = LionType.control.copy(fontWeight = FontWeight.SemiBold), color = inkOnTint(color, tokens.tint, LionTheme.colors.CardBackground, times = 2)
             )
         }
     }

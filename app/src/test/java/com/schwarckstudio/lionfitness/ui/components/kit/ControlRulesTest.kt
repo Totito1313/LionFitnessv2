@@ -7,6 +7,7 @@ import com.schwarckstudio.lionfitness.ui.theme.SlideTokens
 import com.schwarckstudio.lionfitness.ui.theme.LightLionColors
 import com.schwarckstudio.lionfitness.ui.theme.NoticeTokens
 import com.schwarckstudio.lionfitness.ui.theme.contrastRatio
+import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -39,10 +40,22 @@ class ControlRulesTest {
     @Test
     fun `text on a sheet or a menu can be read over anything behind it`() {
         val behind = listOf(Color.Black, Color.White, Color(0xFF8A2BE2), Color(0xFF24833F), Color(0xFF00E5FF), Color(0xFFFFCB0C))
-        for (colors in listOf(LightLionColors, DarkLionColors)) for (color in behind) for (alpha in listOf(frostAlpha(FrostLevel.Surface), NoBlurAlpha)) {
-            for (solid in listOf(colors.Sheet, colors.Menu)) {
+        for (colors in listOf(LightLionColors, DarkLionColors)) for (color in behind) {
+            for ((solid, level) in listOf(colors.Sheet to FrostLevel.Surface, colors.CardBackground to FrostLevel.Control)) for (alpha in listOf(frostAlpha(level), NoBlurAlpha)) {
                 val ratio = contrastRatio(colors.TextPrimary, solid.copy(alpha = alpha).compositeOver(color))
                 assertTrue("$color at $alpha: $ratio", ratio >= 4.5f)
+            }
+        }
+    }
+
+    /** El menú de una rutina se abre encima de su tarjeta azul: «Eliminar» se lee igual. */
+    @Test
+    fun `coloured text in a menu can be read over a gradient`() {
+        val blue = Color(0xFF1F6FE0)
+        for (colors in listOf(LightLionColors, DarkLionColors)) for (text in with(colors) { listOf(NegativeText, PositiveText, TextSecondary, AccentText) }) {
+            val shown = text.readableOn(colors.menuOnGradient())
+            for (behind in listOf(colors.CardBackground, colors.CardBackground.copy(alpha = frostAlpha(FrostLevel.Control)).compositeOver(blue))) {
+                assertTrue("$text on $behind: ${contrastRatio(shown, behind)}", contrastRatio(shown, behind) >= 4.5f)
             }
         }
     }

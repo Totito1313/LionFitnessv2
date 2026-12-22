@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,14 +45,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.navigation.glass
 import com.schwarckstudio.lionfitness.ui.components.navigation.islandShadow
-import dev.chrisbanes.haze.HazeState
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
-import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
+import dev.chrisbanes.haze.HazeState
 
 /** Una acción de un [LionActionMenu]: qué hace y, debajo, para qué. */
 @Immutable
@@ -70,17 +68,10 @@ class LionAction(
 @Composable
 fun LionActionMenu(open: Boolean, onDismiss: () -> Unit, actions: List<LionAction>, title: String? = null) {
     val tokens = LionTheme.tokens.actions
-    val fill = LionTheme.colors.Menu
     MenuPopup(open, onDismiss) {
-        CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1, LocalEdgeColor provides frostPanelColor(fill)) {
-            Column(
-                Modifier.frostPanel(LionShapes.Menu, solid = fill, elevation = 0.dp).width(tokens.menuWidth.dp)
-                    .heightIn(max = LionTheme.tokens.menu.maxHeight.dp).fadingVerticalScroll().padding(LionSpace.x8),
-                verticalArrangement = Arrangement.spacedBy(LionSpace.x2)
-            ) {
-                if (title != null) Eyebrow(title, Modifier.padding(start = LionSpace.x10, end = LionSpace.x10, top = LionSpace.x8, bottom = LionSpace.x4))
-                actions.forEach { ActionRow(it, onDismiss) }
-            }
+        FrostMenu(Modifier.width(tokens.menuWidth.dp), spacing = LionSpace.x2) {
+            if (title != null) Eyebrow(title, Modifier.padding(start = LionSpace.x10, end = LionSpace.x10, top = LionSpace.x8, bottom = LionSpace.x4))
+            actions.forEach { ActionRow(it, onDismiss) }
         }
     }
 }

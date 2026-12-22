@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -38,9 +38,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -57,6 +56,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
+import com.schwarckstudio.lionfitness.ui.theme.readableOn
 
 /** Qué clase de cosa se está diciendo: de ahí salen su color y su ícono. */
 enum class LionTone(internal val icon: ImageVector) {
@@ -146,13 +146,10 @@ fun LionBadge(text: String?, modifier: Modifier = Modifier, dot: Boolean = false
 /** Un globo con lo que haga falta, junto al botón que lo contiene. Se cierra al tocar fuera. */
 @Composable
 fun LionPopover(open: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) = MenuPopup(open, onDismiss) {
-    CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1) {
-        Column(
-            Modifier.frostPanel(LionShapes.Menu, LionTheme.colors.Menu, elevation = 0.dp).widthIn(max = LionTheme.tokens.notice.bubble.dp)
-                .padding(horizontal = LionSpace.x16, vertical = LionSpace.x12),
-            content = content
-        )
-    }
+    FrostMenu(
+        Modifier.widthIn(max = LionTheme.tokens.notice.bubble.dp), PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x12),
+        scrolls = false, content = content
+    )
 }
 
 /** Una explicación corta en un globo junto a lo que explica. [content] recibe cómo abrirlo. */

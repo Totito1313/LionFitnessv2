@@ -27,7 +27,6 @@ data class LionColors(
     /** El vidrio de la barra de navegación y de lo que flota con ella. */
     val Island: Color,
     /** El velo de los botones de la barra superior. */
-    val GlassBackground: Color,
     /** El descanso flota sobre todo lo demás: oscuro también en claro. */
     val Dock: Color,
 
@@ -118,7 +117,6 @@ val LightLionColors = LionColors(
     Sheet = Color(0xFFFFFFFF),
     Menu = Color(0xFFE8E8EA),
     Island = Color(0xFFFFFFFF),
-    GlassBackground = Color(0xFFFFFFFF),
     Dock = Color(0xFF0B0B0C),
 
     TextPrimary = Color(0xFF000000),
@@ -190,7 +188,6 @@ val DarkLionColors = LightLionColors.copy(
     Sheet = Color(0xFF18181B),
     Menu = Color(0xFF1C1C1E),
     Island = Color(0xFF1C1C1E),
-    GlassBackground = Color(0xFF262626),
     Dock = Color(0xFF242428),
 
     TextPrimary = Color(0xFFFFFFFF),

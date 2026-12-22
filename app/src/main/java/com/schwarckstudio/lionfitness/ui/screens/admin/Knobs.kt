@@ -165,8 +165,7 @@ internal object KnobGroups {
     val barButtons = group("Botones de la barra", "Bar buttons", TopBar) {
         dp("Tamaño", "Size", 40f..56f, read = { buttonSize }, write = { copy(buttonSize = it) })
         dp("Ícono", "Icon", 16f..32f, read = { buttonIcon }, write = { copy(buttonIcon = it) })
-        switch("Vidrio", "Glass", read = { buttonGlass }, write = { copy(buttonGlass = it) })
-        percent("Velo", "Veil", read = { buttonTint }, write = { copy(buttonTint = it) })
+        switch("Con Frost", "With Frost", read = { buttonGlass }, write = { copy(buttonGlass = it) })
         percent("Borde", "Border", 0f..0.5f, read = { buttonBorder }, write = { copy(buttonBorder = it) })
         percent("Sombra", "Shadow", 0f..0.6f, read = { buttonShadow }, write = { copy(buttonShadow = it) })
         dp("Difuminado de la sombra", "Shadow blur", 0f..40f, read = { buttonShadowBlur }, write = { copy(buttonShadowBlur = it) })
@@ -282,7 +281,6 @@ internal object KnobGroups {
     }
 
     val card = group("Tarjeta", "Card", Card) {
-        percent("Opacidad con Frost", "Opacity with Frost", read = { opacity }, write = { copy(opacity = it) })
         dp("Esquinas", "Corners", 0f..40f, read = { radius }, write = { copy(radius = it) })
         dp("Borde", "Border", 0f..3f, 0.5f, { border }, { copy(border = it) })
         percent("Opacidad del borde", "Border opacity", 0f..0.5f, read = { borderOpacity }, write = { copy(borderOpacity = it) })
@@ -388,6 +386,7 @@ internal object KnobGroups {
         dp("Ancho", "Width", 160f..320f, 10f, { width }, { copy(width = it) })
         dp("Alto máximo", "Maximum height", 200f..640f, 20f, { maxHeight }, { copy(maxHeight = it) })
         dp("Sombra", "Shadow", 0f..32f, read = { shadow }, write = { copy(shadow = it) })
+        dp("Filo", "Edge", 0f..3f, 0.5f, { border }, { copy(border = it) })
         number("Rebote al abrirse", "Bounce when opening", 0.4f..1f, 0.02f, KnobUnit.Plain, { damping }, { copy(damping = it) })
         number("Fuerza al abrirse", "Strength when opening", 100f..1000f, 20f, KnobUnit.Plain, { stiffness }, { copy(stiffness = it) })
         percent("Tamaño del que parte", "Starting size", 0.5f..1f, read = { scale }, write = { copy(scale = it) })

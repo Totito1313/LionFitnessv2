@@ -2,7 +2,6 @@ package com.schwarckstudio.lionfitness.ui.components.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.ui.components.kit.FrostMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -28,9 +28,7 @@ import dev.chrisbanes.haze.HazeState
 @Composable
 fun CornerMenu(items: List<Destination>, hazeState: HazeState?, onOpen: (Destination) -> Unit, modifier: Modifier = Modifier) {
     val (sections, others) = items.partition { it < Destination.News }
-    Column(
-        modifier.width(224.dp).glass(hazeState, LionShapes.Menu).padding(LionSpace.x8)
-    ) {
+    FrostMenu(modifier.islandShadow(LionShapes.Menu).width(LionTheme.tokens.menu.width.dp), source = hazeState, scrolls = false) {
         sections.forEach { MenuRow(it, onOpen) }
         if (sections.isNotEmpty() && others.isNotEmpty()) Hairline(Modifier.padding(horizontal = LionSpace.x12, vertical = LionSpace.x6))
         others.forEach { MenuRow(it, onOpen) }

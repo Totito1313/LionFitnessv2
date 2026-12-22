@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -61,7 +62,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.R
@@ -72,7 +72,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwap
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
-import com.schwarckstudio.lionfitness.ui.components.kit.blurBehind
+import com.schwarckstudio.lionfitness.ui.components.kit.frostFloating
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -329,15 +329,12 @@ private fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit, modif
     ) { Icon(icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(bar.buttonIcon.dp)) }
 }
 
-/** El fondo de un botón de la barra: desenfoca lo de atrás, con un velo claro y una sombra pareja alrededor. */
+/** El fondo de un botón de la barra: el material de las tarjetas, con una sombra pareja alrededor porque flota. */
 @Composable
 private fun Modifier.barGlass(hazeState: HazeState?): Modifier {
     val colors = LionTheme.colors
     val bar = LionTheme.tokens.topBar
-    val glass = bar.buttonGlass && hazeState != null && LionTheme.blurEnabled
     return softShadow(CircleShape, blur = bar.buttonShadowBlur.dp, offsetY = 0.dp, alpha = bar.buttonShadow)
-        .clip(CircleShape)
-        .then(if (glass) Modifier.blurBehind(hazeState!!, colors.Background, bar.material.blur.dp, grain = bar.material.grain) else Modifier)
-        .background(if (bar.buttonGlass) colors.GlassBackground.copy(alpha = bar.buttonTint) else colors.Neutral)
+        .then(if (bar.buttonGlass) Modifier.frostFloating(CircleShape, hazeState, colors.Neutral) else Modifier.clip(CircleShape).background(colors.Neutral))
         .then(if (bar.buttonBorder > 0f) Modifier.border(1.dp, colors.TextPrimary.copy(alpha = bar.buttonBorder), CircleShape) else Modifier)
 }

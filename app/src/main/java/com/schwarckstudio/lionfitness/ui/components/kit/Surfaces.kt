@@ -112,7 +112,7 @@ private fun Surface(
             .then(if (onClick != null) Modifier.pressable(onClick, scaleDown = pressedScale) else Modifier)
             .then(if (isCard && elevation > 0.dp) Modifier.softShadow(shape, elevation * 2.5f, elevation / 2, if (LionTheme.isDark) 0.4f else 0.12f) else Modifier)
             .clip(shape)
-            .background(if (isCard && LocalAppearance.current.frost) color.copy(alpha = tokens.opacity) else color)
+            .background(if (isCard && LocalAppearance.current.frost) frostFill() else color)
             .then(if (isCard && tokens.border > 0f) Modifier.border(tokens.border.dp, LionTheme.colors.TextPrimary.copy(alpha = tokens.borderOpacity), shape) else Modifier)
             .padding(contentPadding),
         verticalArrangement = verticalArrangement,

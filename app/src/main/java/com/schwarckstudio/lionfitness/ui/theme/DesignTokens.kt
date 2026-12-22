@@ -99,8 +99,8 @@ data class TopBarTokens(
     val subtitle: Boolean = true,
     val buttonSize: Float = 46f,
     val buttonIcon: Float = 24f,
+    /** Con el material de las tarjetas; sin él, lisos. */
     val buttonGlass: Boolean = true,
-    val buttonTint: Float = 0.6f,
     val buttonBorder: Float = 0f,
     val buttonShadow: Float = 0.3f,
     val buttonShadowBlur: Float = 25f,
@@ -182,7 +182,7 @@ data class IslandTokens(
 @Immutable
 @Serializable
 data class FrostTokens(
-    /** De 0, lo más transparente, a 1, liso. */
+    /** De 0, lo más transparente, a 1, liso. Manda en tarjetas, controles, menús, botones de la barra y hojas. */
     val tint: Float = 0.6f,
     val blur: Float = 20f,
     val grain: Float = 0f,
@@ -210,8 +210,6 @@ data class CardTokens(
     val cellPadding: Float = 12f,
     /** Entre tarjetas vecinas. */
     val gap: Float = 12f,
-    /** Cuánto tapa la tarjeta con el Frost encendido; apagado es lisa. */
-    val opacity: Float = 0.78f,
     val border: Float = 0f,
     val borderOpacity: Float = 0.08f,
     val shadow: CardShadow = CardShadow.None
@@ -336,6 +334,8 @@ data class MenuTokens(
     val width: Float = 230f,
     val maxHeight: Float = 420f,
     val shadow: Float = 12f,
+    /** El filo que lo separa de una tarjeta que quede debajo. */
+    val border: Float = 0.5f,
     /** Se abre con un resorte, desde esta parte de su tamaño y de su alto, y se cierra en [exit] milisegundos. */
     val damping: Float = 0.76f,
     val stiffness: Float = 420f,

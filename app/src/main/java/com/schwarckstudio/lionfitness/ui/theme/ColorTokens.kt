@@ -48,7 +48,6 @@ enum class ColorToken(
     Sheet(Surfaces, "Hoja", "Sheet", { Sheet }, { copy(Sheet = it) }),
     Menu(Surfaces, "Menú", "Menu", { Menu }, { copy(Menu = it) }),
     Island(Surfaces, "Isla de navegación", "Navigation island", { Island }, { copy(Island = it) }),
-    GlassBackground(Surfaces, "Botones de la barra", "Bar buttons", { GlassBackground }, { copy(GlassBackground = it) }),
     Dock(Surfaces, "Descanso", "Rest dock", { Dock }, { copy(Dock = it) }),
     Paper(Surfaces, "Papel de las fotos", "Photo paper", { Paper }, { copy(Paper = it) }),
 
