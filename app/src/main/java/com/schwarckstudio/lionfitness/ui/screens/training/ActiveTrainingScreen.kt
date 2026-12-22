@@ -478,7 +478,10 @@ private fun FinishSheet(state: ActiveWorkoutState, onFinish: () -> Unit, onDisca
             )
             // Sin series no hay nada que perder; con ellas, no basta un toque
             if (nothingDone) LionButton(stringResource(R.string.train_discard), onDiscard, Modifier.fillMaxWidth(), style = LionButtonStyle.Danger)
-            else LionSlideToConfirm(stringResource(R.string.train_slide_discard), onDiscard, color = LionTheme.colors.NegativeText, icon = UiIcons.Trash)
+            else LionSlideToConfirm(
+                stringResource(R.string.train_slide_discard), onDiscard,
+                color = LionTheme.colors.DangerFill, onColor = LionTheme.colors.OnDanger, icon = UiIcons.Trash
+            )
         }
     }
 }

@@ -41,8 +41,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 import kotlin.math.roundToInt
 
-private val TrackSize = 24.dp
-private val ThumbLength = 36.dp
+private val TrackSize = 20.dp
+private val ThumbLength = 28.dp
 
 /** El valor que toca en [fraction] del recorrido, pegado al paso más cercano. */
 internal fun sliderValue(fraction: Float, range: IntRange, step: Int): Int {
@@ -124,7 +124,7 @@ fun LionSlider(
                 },
             contentAlignment = Alignment.CenterStart
         ) {
-            Box(Modifier.fillMaxWidth().height(TrackSize).frostControl(LionShapes.Pill, solid = LionTheme.colors.Track)) {
+            Box(Modifier.fillMaxWidth().height(TrackSize).frostControl(LionShapes.Pill, solid = LionTheme.colors.Neutral)) {
                 Box(
                     Modifier.fillMaxHeight().width(with(density) { (fraction * length + thumb / 2).toDp() })
                         .clip(RoundedCornerShape(topEnd = corner, bottomEnd = corner)).background(color)
@@ -135,7 +135,7 @@ fun LionSlider(
                     .graphicsLayer { scaleX = scale; scaleY = scale }.background(color, LionShapes.Pill),
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.size(32.dp, 20.dp).shadow(2.dp, LionShapes.Pill).background(contentColorOn(color), LionShapes.Pill))
+                Box(Modifier.size(24.dp, 16.dp).shadow(2.dp, LionShapes.Pill).background(contentColorOn(color), LionShapes.Pill))
             }
         }
     }

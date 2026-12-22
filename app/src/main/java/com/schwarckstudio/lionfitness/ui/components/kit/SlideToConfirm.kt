@@ -62,11 +62,11 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
-private val RailHeight = 58.dp
+private val RailHeight = 57.4.dp
 private val ThumbInset = 5.dp
 private val ThumbSide = RailHeight - ThumbInset * 2
 
@@ -90,6 +90,7 @@ fun LionSlideToConfirm(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     color: Color = LionTheme.colors.Primary,
+    onColor: Color = contentColorOn(color),
     icon: ImageVector = UiIcons.ChevronRight
 ) {
     val haptics = rememberLionHaptics()
@@ -98,7 +99,7 @@ fun LionSlideToConfirm(
     val density = LocalDensity.current
 
     BoxWithConstraints(
-        modifier.fillMaxWidth().height(RailHeight).frostControl(LionShapes.Pill).clearAndSetSemantics {
+        modifier.fillMaxWidth().height(RailHeight).frostControl(LionShapes.Pill, base = LionTheme.colors.Menu).clearAndSetSemantics {
             role = Role.Button
             contentDescription = text
             onClick(label = text) {
@@ -162,7 +163,7 @@ fun LionSlideToConfirm(
                 Modifier.fillMaxHeight().width(ThumbSide + ThumbInset * 2 + with(density) { x.toDp() })
                     .background(color.copy(alpha = 0.12f + 0.22f * progress), LionShapes.Pill)
             )
-            Box(Modifier.fillMaxSize().padding(start = ThumbSide + ThumbInset, end = 14.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().padding(start = ThumbSide + ThumbInset, end = 12.dp), contentAlignment = Alignment.Center) {
                 Shimmer(text, Modifier.graphicsLayer { alpha = (1f - progress * 1.5f).coerceIn(0f, 1f) })
             }
             Box(
@@ -170,7 +171,7 @@ fun LionSlideToConfirm(
                     .shadow(6.dp, LionShapes.Pill).background(color, LionShapes.Pill),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, null, tint = contentColorOn(color), modifier = Modifier.size(22.dp))
+                Icon(icon, null, tint = onColor, modifier = Modifier.size(24.dp))
             }
         }
     }
@@ -182,7 +183,7 @@ private fun Shimmer(text: String, modifier: Modifier) {
     val glint = LionTheme.colors.Background
     val label = @Composable { m: Modifier ->
         Text(
-            text, m, color = LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.SemiBold),
+            text, m, color = LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Medium),
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }

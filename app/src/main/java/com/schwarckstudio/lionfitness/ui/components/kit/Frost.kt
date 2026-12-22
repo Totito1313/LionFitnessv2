@@ -83,10 +83,14 @@ fun Modifier.frostPanel(shape: Shape, solid: Color = LionTheme.colors.Sheet, ele
     return base.hazeEffect(source, HazeStyle(LionTheme.colors.Background, HazeTint(fill), Blur, noiseFactor = 0f))
 }
 
-/** Un control suelto. Apagado el Frost, [solid]. El mismo tono para todos los de una pantalla. */
+/**
+ * Un control suelto, del mismo tono en toda la pantalla. Apagado el Frost, [solid]. Con [base], ese color siempre,
+ * también dentro de una tarjeta o de una hoja.
+ */
 @Composable
-fun Modifier.frostControl(shape: Shape, solid: Color = LionTheme.colors.Neutral): Modifier {
-    if (!LocalAppearance.current.frost) return clip(shape).background(solid)
+fun Modifier.frostControl(shape: Shape, solid: Color = LionTheme.colors.Neutral, base: Color? = null): Modifier {
+    if (!LocalAppearance.current.frost) return clip(shape).background(base ?: solid)
+    if (base != null) return clip(shape).background(base.copy(alpha = frostAlpha(FrostLevel.Control)))
     val level = frostLevelAt(FrostLevel.Control, LocalCardDepth.current)
     val color = if (level == FrostLevel.Item) LionTheme.colors.TextPrimary else LionTheme.colors.CardBackground
     return clip(shape).background(color.copy(alpha = frostAlpha(level)))
