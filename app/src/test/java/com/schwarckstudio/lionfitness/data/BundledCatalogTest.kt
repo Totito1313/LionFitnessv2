@@ -70,12 +70,16 @@ class BundledCatalogTest {
     }
 
     @Test
-    fun `the server catalogue replaces the bundled one in the list without losing it`() = runTest {
+    fun `the server catalogue goes after the bundled one and the person's own`() = runTest {
         catalog.install("es")
-        dao.refreshCatalog(listOf(exercise("0043", "Sentadilla completa", "es")))
+        val bundled = dao.getExercises("es").first().map { it.id }
+        dao.refreshCatalog(listOf(exercise("0043", "Abdominal traducido por máquina", "es")))
+        dao.upsertExercise(exercise("mio", "Zancada mía", "es").copy(isCustom = true))
 
-        assertEquals(listOf("0043"), dao.getExercises("es").first().map { it.id })
-        assertNotNull(dao.getExerciseById("lf_barbell_squat").first())
+        val list = dao.getExercises("es").first().map { it.id }
+        assertEquals("0043", list.last())
+        assertTrue(list.indexOf("mio") < list.indexOf("0043"))
+        assertEquals(bundled, list - setOf("0043", "mio"))
         assertEquals(1, dao.getExerciseCount("es"))
     }
 

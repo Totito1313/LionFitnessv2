@@ -62,6 +62,10 @@ class ExerciseRepository @Inject constructor(
         })
     }
 
+    /**
+     * Baja el catálogo del servidor si cambió. Las imágenes no: son unos 300 MB. Cada una se carga al verla, y
+     * quien las quiera sin conexión las baja en Ajustes.
+     */
     suspend fun syncExercisesIfNeeded(language: String) {
         val tableName = if (language == "es") "exercises_es" else "exercises_en"
         val localCount = exerciseDao.getExerciseCount(language)
@@ -79,9 +83,6 @@ class ExerciseRepository @Inject constructor(
             // Fallback: If network fails, we stick with local data
 
         }
-        
-        // Trigger background download of missing GIFs
-        downloadMissingGifs(language)
     }
 
     suspend fun downloadMissingGifs(

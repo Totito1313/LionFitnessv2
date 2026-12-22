@@ -31,16 +31,13 @@ interface ExerciseDao {
     suspend fun getExercisesByIds(ids: List<String>): List<ExerciseEntity>
 
     /**
-     * El catálogo en un idioma y, en cualquiera, los ejercicios creados por la persona. Los que vienen con la
-     * app ("lf_") se apartan cuando ya se bajó el catálogo del servidor: tendría cada ejercicio dos veces.
+     * El catálogo en un idioma y, en cualquiera, los ejercicios creados por la persona. Primero estos y los que
+     * vienen con la app ("lf_"), revisados a mano; después los del servidor, con nombres traducidos por máquina.
      */
     @Query("""
         SELECT * FROM exercises
-        WHERE isCustom = 1 OR (language = :language AND (
-            substr(id, 1, 3) != 'lf_'
-            OR NOT EXISTS (SELECT 1 FROM exercises WHERE language = :language AND isCustom = 0 AND substr(id, 1, 3) != 'lf_')
-        ))
-        ORDER BY name ASC
+        WHERE isCustom = 1 OR language = :language
+        ORDER BY (isCustom = 0 AND substr(id, 1, 3) != 'lf_'), name ASC
     """)
     fun getExercises(language: String): Flow<List<ExerciseEntity>>
 
