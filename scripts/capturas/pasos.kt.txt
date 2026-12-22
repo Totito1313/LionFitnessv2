@@ -40,6 +40,7 @@
 "FB_resumen_abajo" to { drag(900f) },
 //--
 "G1_ejercicios" to { go(Screen.Exercises); settle(24) },
+"G7_ejercicios_abajo" to { drag(500f) },
 "G2_buscando" to { type("Buscar", "remo"); settle() },
 "G3_ejercicio_tecnica" to { go(Screen.ExerciseDetail("lf_barbell_bench_press_medium_grip")); settle(16) },
 "G4_ejercicio_registro" to { tap("Tu registro"); settle(16) },

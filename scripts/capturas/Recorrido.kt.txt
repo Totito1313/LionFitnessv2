@@ -93,11 +93,22 @@ abstract class Tour(private val dark: Boolean) {
         settle(16)
     }
     fun settle(times: Int = 12) = repeat(times) {
+        compose.runOnUiThread { systemBars() }
         shadowOf(Looper.getMainLooper()).idle(); compose.mainClock.advanceTimeBy(150); Thread.sleep(20)
     }
+    private fun windows() = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().map { (it.root as ViewRootForTest).view.rootView }.distinct()
+
+    /** Las barras del sistema de un teléfono: sin ellas, lo que flota arriba y abajo queda pegado al borde. */
+    private fun systemBars() {
+        val density = compose.activity.resources.displayMetrics.density
+        val insets = android.view.WindowInsets.Builder()
+            .setInsets(android.view.WindowInsets.Type.statusBars(), android.graphics.Insets.of(0, (36 * density).toInt(), 0, 0))
+            .setInsets(android.view.WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, (16 * density).toInt()))
+            .build()
+        compose.activity.window.decorView.dispatchApplyWindowInsets(insets)
+    }
     private fun shot(name: String) {
-        val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
-        val views = roots.map { (it.root as ViewRootForTest).view.rootView }.distinct()
+        val views = windows()
         val w = views[0].width; val h = views[0].height
         var bmp: Bitmap? = null
         compose.runOnUiThread {
