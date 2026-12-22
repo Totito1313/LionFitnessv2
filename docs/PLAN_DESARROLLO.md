@@ -2,9 +2,9 @@
 
 Fecha: 22 de diciembre de 2026. Basado en la lectura del código de V1 (`LionFitness`) y V2 (`LionFitnessv2`).
 
-> **Actualización del mismo día.** Las secciones 1 a 3 describen el punto de partida. Después se rediseñaron
-> todas las pantallas y se resolvió buena parte de las fases 1 y 2. Lo hecho está marcado en la sección 6 y
-> resumido en la 9. **Lo siguiente es la Fase 0 y que el entrenamiento en curso sobreviva al cierre de la app.**
+> **Documento de referencia.** Recoge el análisis de partida, la arquitectura y los riesgos. Lo que está hecho, lo que
+> falta y el orden se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); las casillas de la sección 6 no se
+> actualizan más.
 
 ## 1. Decisión: seguimos en V2 y rescatamos piezas de V1
 

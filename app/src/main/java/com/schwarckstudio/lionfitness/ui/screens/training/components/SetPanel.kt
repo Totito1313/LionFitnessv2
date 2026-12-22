@@ -61,7 +61,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
-import com.schwarckstudio.lionfitness.ui.components.kit.SuccessFill
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -206,7 +205,7 @@ fun SetPanel(
 @Composable
 private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
     val background by animateColorAsState(
-        if (completed) LionTheme.colors.PositiveText.copy(alpha = 0.16f) else SuccessFill, label = "complete"
+        if (completed) LionTheme.colors.PositiveText.copy(alpha = 0.16f) else LionTheme.colors.SuccessFill, label = "complete"
     )
     val content = if (completed) LionTheme.colors.PositiveText else Color.White
     Column(
@@ -426,7 +425,7 @@ fun SetRow(
                     .semantics { contentDescription = name },
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier.size(26.dp).background(SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(UiIcons.Check, null, tint = Color.White, modifier = Modifier.size(15.dp))
                 }
             }

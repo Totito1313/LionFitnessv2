@@ -263,6 +263,9 @@ object LionType {
         @Composable @ReadOnlyComposable get() = text(13.sp, 18.sp, FontWeight.Normal)
     val caption: TextStyle
         @Composable @ReadOnlyComposable get() = text(12.sp, 16.sp, FontWeight.Normal)
+    /** Solo para cifras dentro de un dibujo, como el peso de un disco. */
+    val micro: TextStyle
+        @Composable @ReadOnlyComposable get() = text(10.sp, 12.sp, FontWeight.Bold)
     val label: TextStyle
         @Composable @ReadOnlyComposable get() = text(11.sp, 14.sp, FontWeight.SemiBold).copy(letterSpacing = 0.08.em)
     val number: TextStyle

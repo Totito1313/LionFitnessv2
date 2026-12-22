@@ -63,6 +63,11 @@ android {
     }
 }
 
+// El esquema de cada versión de la base de datos se guarda en el repo: sin él no se puede probar una migración
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // --- Core Android ---
     // Usamos 1.15.0 estable para compatibilidad

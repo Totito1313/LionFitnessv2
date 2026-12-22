@@ -189,7 +189,7 @@ private fun Barbell(plates: List<Double>) {
             ) {
                 Text(
                     text = weight.localText(),
-                    style = LionType.caption.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                    style = LionType.micro,
                     color = if (plate.color.luminance() > 0.35f) Color.Black else Color.White,
                     softWrap = false
                 )

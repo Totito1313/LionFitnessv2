@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
+import com.schwarckstudio.lionfitness.ui.theme.LionType
 
 @Composable
 fun PremiumLock(
@@ -47,8 +48,7 @@ fun PremiumLock(
             Text(
                 text = text,
                 color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                style = LionType.title
             )
         }
     }

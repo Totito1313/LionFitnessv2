@@ -44,7 +44,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
-import com.schwarckstudio.lionfitness.ui.components.kit.SuccessFill
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -118,7 +117,7 @@ private fun CollapsedExercise(exercise: ActiveWorkoutExercise) {
             )
         }
         when {
-            exercise.isCompleted -> Box(Modifier.size(26.dp).background(SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
+            exercise.isCompleted -> Box(Modifier.size(26.dp).background(LionTheme.colors.SuccessFill, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(UiIcons.Check, stringResource(R.string.train_all_sets_done), tint = Color.White, modifier = Modifier.size(15.dp))
             }
             exercise.completedSets > 0 -> Text(

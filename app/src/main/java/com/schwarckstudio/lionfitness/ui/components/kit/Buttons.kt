@@ -74,7 +74,7 @@ fun LionButton(
     val (background, content) = if (!enabled) colors.Track to colors.TextSecondary else when (style) {
         LionButtonStyle.Primary -> colors.Primary to colors.OnPrimary
         LionButtonStyle.Secondary -> colors.Neutral to colors.TextPrimary
-        LionButtonStyle.Success -> SuccessFill to Color.White
+        LionButtonStyle.Success -> LionTheme.colors.SuccessFill to Color.White
         LionButtonStyle.Danger -> colors.NegativeText.copy(alpha = 0.12f) to colors.NegativeText
         LionButtonStyle.Ghost -> Color.Transparent to colors.TextPrimary
         LionButtonStyle.OnHero -> Color.White to Color.Black
@@ -157,6 +157,3 @@ fun LionOutlineButton(
         Text(text, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary, maxLines = 1)
     }
 }
-
-/** Verde con contraste suficiente para texto blanco grande encima (4,6:1). */
-internal val SuccessFill = Color(0xFF24833F)

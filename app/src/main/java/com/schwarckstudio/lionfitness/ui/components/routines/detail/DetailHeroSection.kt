@@ -52,8 +52,8 @@ enum class HeroKind(val icon: ImageVector) { Routine(UiIcons.Barbell), Weekly(Ui
 @Composable
 private fun HeroKind.colors(): List<Color> = when (this) {
     HeroKind.Routine -> listOf(LionTheme.colors.HeroStart, LionTheme.colors.HeroEnd)
-    HeroKind.Weekly -> listOf(Color(0xFF00808F), Color(0xFF00505E))
-    HeroKind.Program -> listOf(Color(0xFF7A3FD0), Color(0xFF46209A))
+    HeroKind.Weekly -> listOf(LionTheme.colors.WeeklyStart, LionTheme.colors.WeeklyEnd)
+    HeroKind.Program -> listOf(LionTheme.colors.ProgramStart, LionTheme.colors.ProgramEnd)
 }
 
 /** El encabezado de una rutina, un plan semanal o un programa: de qué se trata, de un vistazo. */

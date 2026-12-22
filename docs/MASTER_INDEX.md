@@ -1,0 +1,12 @@
+# Índice de documentos
+
+| Documento | Para qué | Estado |
+|---|---|---|
+| [`AGENTS.md`](../AGENTS.md) | Reglas y forma de trabajo | Vigente |
+| [`DESIGN.md`](../DESIGN.md) | La interfaz tal como está | Vigente |
+| [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md) | Qué hay, qué falta y en qué orden | **Vigente: es el plan** |
+| [`BITACORA.md`](BITACORA.md) | Qué se hizo en cada sesión | Vigente |
+| [`PLAN_DESARROLLO.md`](PLAN_DESARROLLO.md) | Análisis de partida: V1 o V2, arquitectura y riesgos | De referencia; los estados se llevan en el registro |
+| [`DATA_STRUCTURE.md`](../DATA_STRUCTURE.md) | Tablas y modelos | Anterior al rediseño: ante la duda, `app/schemas` |
+| [`ROUTINES_DATA_FLOW.md`](../ROUTINES_DATA_FLOW.md) | Cómo se guardaban las rutinas | Desactualizado: ahora es una transacción, `RoutineDao.saveRoutine` |
+| [`SupabaseSchema.sql`](../SupabaseSchema.sql) | Esquema del servidor | Incompleto: solo la tabla `exercises` |

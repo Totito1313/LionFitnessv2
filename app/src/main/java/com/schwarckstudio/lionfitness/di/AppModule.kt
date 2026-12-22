@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.di
 
 import android.content.Context
 import androidx.room.Room
+import com.schwarckstudio.lionfitness.data.local.DatabaseMigrations
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
 import com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
@@ -29,8 +30,10 @@ object AppModule {
             LionDatabase::class.java,
             "lion_fitness.db"
         )
-        .addMigrations(*com.schwarckstudio.lionfitness.data.local.DatabaseMigrations.ALL_MIGRATIONS)
-        .fallbackToDestructiveMigration() // For development only - fallback if migration fails
+        .addMigrations(*DatabaseMigrations.ALL_MIGRATIONS)
+        // Nada se borra al actualizar: si falta una migración, la app falla en las pruebas y no en el teléfono.
+        // Solo las versiones de antes de la primera migración, que nunca salieron del desarrollo, empiezan de cero.
+        .fallbackToDestructiveMigrationFrom(*(1 until DatabaseMigrations.ALL_MIGRATIONS.first().startVersion).toList().toIntArray())
         .build()
     }
 

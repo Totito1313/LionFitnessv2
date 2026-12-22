@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,14 +48,13 @@ fun RestDock(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dark = LionTheme.colors.Background.luminance() < 0.2f
     val shape = RoundedCornerShape(28.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .shadow(18.dp, shape, clip = false)
             .clip(shape)
-            .background(if (dark) Color(0xFF242428) else Color(0xFF0B0B0C))
+            .background(LionTheme.colors.Dock)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -99,9 +99,18 @@ data class LionColors(
     val Chart: Color,
     val ChartSecond: Color,
 
-    // Degradado de los héroes; el texto encima va en blanco
+    // Degradado de los héroes, uno por tipo de plan; el texto encima va en blanco
     val HeroStart: Color,
-    val HeroEnd: Color
+    val HeroEnd: Color,
+    val WeeklyStart: Color,
+    val WeeklyEnd: Color,
+    val ProgramStart: Color,
+    val ProgramEnd: Color,
+
+    /** Verde de "hecho", con contraste para texto blanco encima (4,6:1). */
+    val SuccessFill: Color,
+    /** El descanso flota sobre todo lo demás: oscuro también en claro. */
+    val Dock: Color
 )
 
 val LightLionColors = LionColors(
@@ -175,7 +184,14 @@ val LightLionColors = LionColors(
     ChartSecond = Color(0xFFE06A00),
 
     HeroStart = Color(0xFF0B7FE0),
-    HeroEnd = Color(0xFF0A4BD6)
+    HeroEnd = Color(0xFF0A4BD6),
+    WeeklyStart = Color(0xFF00808F),
+    WeeklyEnd = Color(0xFF00505E),
+    ProgramStart = Color(0xFF7A3FD0),
+    ProgramEnd = Color(0xFF46209A),
+
+    SuccessFill = Color(0xFF24833F),
+    Dock = Color(0xFF0B0B0C)
 )
 
 val DarkLionColors = LionColors(
@@ -249,7 +265,14 @@ val DarkLionColors = LionColors(
     ChartSecond = Color(0xFFD97A1A),
 
     HeroStart = Color(0xFF0A6CC2),
-    HeroEnd = Color(0xFF0A3CAF)
+    HeroEnd = Color(0xFF0A3CAF),
+    WeeklyStart = Color(0xFF00808F),
+    WeeklyEnd = Color(0xFF00505E),
+    ProgramStart = Color(0xFF7A3FD0),
+    ProgramEnd = Color(0xFF46209A),
+
+    SuccessFill = Color(0xFF24833F),
+    Dock = Color(0xFF242428)
 )
 
 // Extension for alpha modification

@@ -36,7 +36,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         BodyMeasurementEntity::class
     ],
     version = 23,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)
 abstract class LionDatabase : RoomDatabase() {
