@@ -21,16 +21,18 @@ class ControlRulesTest {
         }
         assertEquals(1f, frostAlpha(FrostLevel.Surface, 1f), 0.001f)
         assertTrue(frostAlpha(FrostLevel.Item) < frostAlpha(FrostLevel.Control))
-        assertTrue(frostAlpha(FrostLevel.Control) < frostAlpha(FrostLevel.Surface))
+        assertTrue(frostAlpha(FrostLevel.Item) < frostAlpha(FrostLevel.Surface))
     }
 
-    /** Una hoja puede caer sobre un botón negro, uno blanco o un degradado: su texto se lee igual. */
+    /** Una hoja o un menú puede caer sobre un botón negro, uno blanco o un degradado: su texto se lee igual. */
     @Test
-    fun `text on a sheet can be read over anything behind it`() {
+    fun `text on a sheet or a menu can be read over anything behind it`() {
         val behind = listOf(Color.Black, Color.White, Color(0xFF8A2BE2), Color(0xFF24833F), Color(0xFF00E5FF), Color(0xFFFFCB0C))
         for (colors in listOf(LightLionColors, DarkLionColors)) for (color in behind) for (alpha in listOf(frostAlpha(FrostLevel.Surface), NoBlurAlpha)) {
-            val panel = colors.Sheet.copy(alpha = alpha).compositeOver(color)
-            assertTrue("$color at $alpha: ${contrastRatio(colors.TextPrimary, panel)}", contrastRatio(colors.TextPrimary, panel) >= 4.5f)
+            for (solid in listOf(colors.Sheet, colors.Menu)) {
+                val ratio = contrastRatio(colors.TextPrimary, solid.copy(alpha = alpha).compositeOver(color))
+                assertTrue("$color at $alpha: $ratio", ratio >= 4.5f)
+            }
         }
     }
 
@@ -39,15 +41,6 @@ class ControlRulesTest {
         assertEquals(FrostLevel.Control, frostLevelAt(FrostLevel.Control, 0))
         assertEquals(FrostLevel.Item, frostLevelAt(FrostLevel.Control, 1))
         assertEquals(FrostLevel.Surface, frostLevelAt(FrostLevel.Surface, 2))
-    }
-
-    @Test
-    fun `the grain neither lightens nor darkens and is always the same`() {
-        val pixels = grainPixels()
-        assertEquals(GrainSize * GrainSize, pixels.size)
-        val light = pixels.count { it and 0xFFFFFF == 0xFFFFFF } / pixels.size.toFloat()
-        assertTrue("$light", light in 0.48f..0.52f)
-        assertTrue(pixels.contentEquals(grainPixels()))
     }
 
     @Test

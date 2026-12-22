@@ -20,7 +20,7 @@ lo importante abajo y nada que lea como un formulario.
 
 | Uso | Token |
 |---|---|
-| Fondo / tarjeta / celda / hoja | `Background`, `CardBackground`, `Cell`, `Sheet` |
+| Fondo / tarjeta / celda / hoja / menú | `Background`, `CardBackground`, `Cell`, `Sheet`, `Menu` |
 | Acento, lo que va encima y el acento como texto | `Primary`, `OnPrimary`, `AccentText` |
 | Relleno neutro y opción elegida | `Neutral`, `Segment` |
 | Texto | `TextPrimary`, `TextSecondary`, `TextTertiary` |
@@ -44,7 +44,7 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
   Hay cinco estilos en Ajustes; `Limpio` lo quita. Se mueve lento, y se queda quieto mientras se entrena o si el
   teléfono tiene las animaciones apagadas. El velo de la barra de arriba usa el mismo dibujo, así que no se nota.
 - **Frost** (`FrostLevel`): hojas y menús (`frostPanel`) y controles sueltos (`frostControl`) dejan ver, desenfocado, lo
-  que tapan. Una sola receta de tinte, desenfoque y grano para toda la app. Dentro de una tarjeta, un control es un velo.
+  que tapan. Una sola receta para toda la app: tinte 0,6 y desenfoque de 20 dp, sin grano ni borde. Dentro de una tarjeta, un control es un velo.
   Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.
 - Las tarjetas de datos **no** llevan Frost: lo que se lee va sobre un fondo liso.
 

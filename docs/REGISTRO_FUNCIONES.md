@@ -134,4 +134,4 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-902 | Degradados de la marca y cinco fondos de pantalla | 🟡 | Pedido | Falta medir cuánta batería gasta el fondo en movimiento |
 | LF-903 | Color de acento a elegir entre ocho | ✅ | Pedido | |
 | LF-904 | Corregir flujo, distribución y diseño de las pantallas | 🟡 | Pedido | Las 77 están capturadas en claro y oscuro; faltan las correcciones |
-| LF-905 | Que cada componente sea igual al de CeroFiao: tamaños, opacidades, variantes y movimiento | ⬜ | Pedido | Lo que más se nota: las hojas con Frost tapan de más y la barra de arriba casi no deja ver lo de debajo |
+| LF-905 | Que cada componente sea igual al de CeroFiao: tamaños, opacidades, variantes y movimiento | 🟡 | Pedido | Hecho: el Frost. Sigue la barra de arriba y después botones, interruptor, chips, desplegables, pestañas, deslizadores, hojas, campos, tarjetas, fondos y movimiento |

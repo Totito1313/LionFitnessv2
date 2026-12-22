@@ -58,9 +58,9 @@ fun LionDropDownMenu(
         onDismissRequest = onDismissRequest,
         offset = DpOffset(0.dp, 6.dp),
         // El Frost va en el panel entero, también en sus márgenes. Su sombra la pone Material
-        modifier = if (frost) modifier.frostPanel(MenuShape, elevation = 0.dp) else modifier,
+        modifier = if (frost) modifier.frostPanel(MenuShape, solid = LionTheme.colors.Menu, elevation = 0.dp) else modifier,
         shape = MenuShape,
-        containerColor = if (frost) Color.Transparent else LionTheme.colors.Sheet,
+        containerColor = if (frost) Color.Transparent else LionTheme.colors.Menu,
         border = if (frost) null else BorderStroke(0.5.dp, LionTheme.colors.Hairline),
         tonalElevation = 0.dp,
         shadowElevation = 12.dp

@@ -74,6 +74,10 @@ data class LionColors(
     val Segment: Color,
     /** Fondo de hojas inferiores y diálogos. */
     val Sheet: Color,
+    /** Fondo de los menús que se abren desde un botón. */
+    val Menu: Color,
+    /** El vidrio de la barra de navegación y de lo que flota con ella. */
+    val Island: Color,
     val Scrim: Color,
     val Hairline: Color,
     /** Tramo apagado de barras y anillos. */
@@ -112,8 +116,8 @@ val LightLionColors = LionColors(
     Cta = Color(0xFF000000),
     OnCta = Color(0xFFFFFFFF),
     
-    Background = Color(0xFFF1F1F3),
-    Surface = Color(0xFFF1F1F3),
+    Background = Color(0xFFF1F2F3),
+    Surface = Color(0xFFF1F2F3),
     SurfaceVariant = Color(0xFFFCFCFF),
     
     NavBackground = Color(0xFFFFFFFF),
@@ -154,6 +158,8 @@ val LightLionColors = LionColors(
     Neutral = Color(0xFFE6E6E9),
     Segment = Color(0xFFFFFFFF),
     Sheet = Color(0xFFFFFFFF),
+    Menu = Color(0xFFE8E8EA),
+    Island = Color(0xFFFFFFFF),
     Scrim = Color(0x66000000),
     Hairline = Color(0x14000000),
     Track = Color(0xFFE4E4E7),
@@ -207,7 +213,7 @@ val DarkLionColors = LionColors(
     HeatLevel3 = Color(0xFF26A641),
     HeatLevel4 = Color(0xFF39D353),
     
-    CardBackground = Color(0xFF141416),
+    CardBackground = Color(0xFF131315),
     CardBorder = Color(0x00000000),
     
     Error = Color(0xFFEF5350),
@@ -224,7 +230,9 @@ val DarkLionColors = LionColors(
     Cell = Color(0x12FFFFFF),
     Neutral = Color(0xFF26262A),
     Segment = Color(0xFF46464C),
-    Sheet = Color(0xFF1C1C1E),
+    Sheet = Color(0xFF18181B),
+    Menu = Color(0xFF1C1C1E),
+    Island = Color(0xFF1C1C1E),
     Scrim = Color(0x99000000),
     Hairline = Color(0x14FFFFFF),
     Track = Color(0xFF2A2A2E),

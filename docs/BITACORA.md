@@ -3,6 +3,27 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 22 de diciembre de 2026, en el computador
+
+**Hecho**
+
+- La suite pasa también en Windows: allí Robolectric usaba un SQLite sin `VACUUM INTO` y Java no renombra sobre un archivo que existe.
+- Frost (LF-905): tinte 0,6, desenfoque de 20 dp y sin grano. Los menús tienen su color (`Menu`) y la isla de navegación el suyo
+  (`Island`), para que no cambie al tocar las hojas. Son 112 pruebas: la del grano se fue con él.
+
+**Sin comprobar**
+
+- Nada en un teléfono. En claro, el rojo de «Eliminar» en un menú sobre un degradado azul se lee, pero con poco contraste.
+- No hay APK de prueba: falta la llave de firma en este computador.
+
+**Pendiente de decidir**
+
+- El tamaño del botón de completar serie: los de CeroFiao miden 36, 40 o 44 dp; el de aquí, 54.
+
+**Por dónde seguir:** la barra de arriba. Desenfoque progresivo de 5 dp, tinte 0,3 y grano 0,05; 56 dp de alto; título de 26 sp; botones
+de 46 dp con relleno al 0,6 y sombra al 0,3. `glass()` y `EdgeFade` los comparte la barra de navegación, que no se toca: la de arriba
+necesita los suyos. Al bajar `BarHeight` de 64 a 56 dp hay que mirar que el encabezado encogido (`FigureHeader`) quepa.
+
 ## 22 de diciembre de 2026
 
 **Hecho**
@@ -28,7 +49,6 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - Ante una base de datos dañada, Android la borra y crea una vacía. Por eso la copia se comprueba antes de que la abra Room.
 - El velo de la barra de arriba pinta el mismo fondo que la pantalla. Con un color liso se veía una franja, y con uno más
   transparente el texto de debajo se leía a medias.
-- El Frost de una hoja tapa casi el 80 %. Con menos, su texto se perdía sobre un degradado o un botón negro.
 - Las fotos de free-exercise-db no tienen licencia clara: del original solo se usan los textos.
 
 **Sin comprobar**

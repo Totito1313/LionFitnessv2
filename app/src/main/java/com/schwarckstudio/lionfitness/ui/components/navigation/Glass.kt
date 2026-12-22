@@ -41,7 +41,7 @@ import dev.chrisbanes.haze.hazeEffect
  */
 @Composable
 fun Modifier.glass(hazeState: HazeState?, shape: Shape = CircleShape): Modifier {
-    val fill = LionTheme.colors.Sheet
+    val fill = LionTheme.colors.Island
     val blurred = hazeState != null && LionTheme.blurEnabled
     return this
         .softShadow(shape)
