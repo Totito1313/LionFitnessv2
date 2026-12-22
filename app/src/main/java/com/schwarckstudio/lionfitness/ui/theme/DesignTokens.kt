@@ -22,6 +22,7 @@ data class DesignTokens(
     val topBar: TopBarTokens = TopBarTokens(),
     val bottomFade: BottomFadeTokens = BottomFadeTokens(),
     val island: IslandTokens = IslandTokens(),
+    val backdrop: BackdropTokens = BackdropTokens(),
     val frost: FrostTokens = FrostTokens(),
     val edges: EdgeTokens = EdgeTokens(),
     val space: SpaceTokens = SpaceTokens(),
@@ -286,6 +287,18 @@ data class ToggleTokens(
 @Immutable
 @Serializable
 data class FieldTokens(val height: Float = 52f, val radius: Float = 28f)
+
+/** El fondo de la pantalla, sobre lo que trae cada estilo: 1 es tal cual. */
+@Immutable
+@Serializable
+data class BackdropTokens(
+    val intensity: Float = 1f,
+    val speed: Float = 1f,
+    /** Cuánto se apartan del acento los otros dos tonos; a 0, todo es el acento. */
+    val tones: Float = 1f,
+    /** Cuánto responden al dedo y al desplazamiento los de pantalla completa. */
+    val reaction: Float = 1f
+)
 
 /** El selector de color: el cuadro de saturación y brillo, las barras y el círculo que se arrastra. */
 @Immutable

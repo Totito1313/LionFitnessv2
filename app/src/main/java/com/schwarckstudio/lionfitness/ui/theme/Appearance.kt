@@ -55,12 +55,19 @@ enum class AccentReach(private val es: String, private val en: String, private v
 }
 
 /** El fondo de las pantallas: un resplandor arriba, teñido con el acento. */
-enum class Backdrop(private val es: String, private val en: String) {
+enum class Backdrop(private val es: String, private val en: String, val fullScreen: Boolean = false) {
     Aura("Aura", "Aura"),
     Tide("Marea", "Tide"),
     Brushstroke("Pincelada", "Brushstroke"),
     Breeze("Brisa", "Breeze"),
-    Clean("Limpio", "Clean");
+    Clean("Limpio", "Clean"),
+
+    // De arriba abajo, y responden al dedo y al desplazamiento
+    Aurora("Aurora", "Aurora", fullScreen = true),
+    Nebula("Nebulosa", "Nebula", fullScreen = true),
+    Mesh("Malla", "Mesh", fullScreen = true),
+    Relief("Relieve", "Relief", fullScreen = true),
+    Ripples("Ondas", "Ripples", fullScreen = true);
 
     val label: String get() = inLanguage(es, en)
 

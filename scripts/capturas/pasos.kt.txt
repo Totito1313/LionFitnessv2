@@ -71,6 +71,13 @@
 "JD_progreso_forzado" to { go(Screen.Statistics); settle(16); drag(700f) },
 "JE_rutina_forzado" to { go(Screen.RoutineDetail("r1")); settle(16) },
 //--
+"JF_fondos" to { go(Screen.Settings); settle(); tap("Fondo"); settle(20) },
+"JG_aurora" to { tap("Aurora"); go(Screen.Home); settle(40) },
+"JH_nebulosa" to { go(Screen.Settings); settle(); tap("Fondo"); settle(); tap("Nebulosa"); go(Screen.Workouts); settle(40) },
+"JI_malla" to { go(Screen.Settings); settle(); tap("Fondo"); settle(); tap("Malla"); go(Screen.BodyMeasurements); settle(40) },
+"JJ_relieve" to { go(Screen.Settings); settle(); tap("Fondo"); settle(); tap("Relieve"); go(Screen.Routines); settle(40) },
+"JK_ondas" to { go(Screen.Settings); settle(); tap("Fondo"); settle(); tap("Ondas"); go(Screen.Exercises); settle(40) },
+//--
 //EMPTY
 "K1_inicio_vacio" to { go(Screen.Home); settle(16) },
 "K2_rutinas_vacio" to { go(Screen.Routines); settle(16) },

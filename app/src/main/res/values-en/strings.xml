@@ -795,6 +795,8 @@
     <string name="settings_accent_note">What is written on top turns black or white by itself, and each theme adjusts the colour just enough to be seen.</string>
     <string name="settings_accent_use">Use this colour</string>
     <string name="settings_backdrop">Background</string>
+    <string name="settings_backdrop_top">At the top</string>
+    <string name="settings_backdrop_full">Full screen</string>
     <string name="settings_edges">Scroll edge</string>
     <string name="settings_edges_note">How content looks as it passes the edge of a sheet, a list or a row of filters.</string>
     <string name="settings_backdrop_moves">Moving background</string>

@@ -54,6 +54,11 @@ internal enum class AdminPage(
         "Las que suben desde abajo y los desplegables", "The ones from below and the dropdowns",
         listOf(KnobGroups.sheet, KnobGroups.menu)
     ),
+    Backdrop(
+        AdminSection.Look, { UiIcons.Drop }, "Fondo de pantalla", "Backdrop",
+        "Cuál, con cuánta fuerza, a qué ritmo y cuánto responde", "Which one, how strong, how fast and how it responds",
+        listOf(KnobGroups.backdrop)
+    ),
     Frost(
         AdminSection.Look, { UiIcons.Sparkle }, "Frost", "Frost",
         "Lo translúcido: cuánto tapa y cuánto desenfoca", "The translucent look: how much it covers and blurs",
@@ -110,6 +115,7 @@ internal enum class AdminPage(
         val chosen = when (this) {
             Colors -> tokens.colors.light.size + tokens.colors.dark.size
             Type -> listOf(look.titleFont != factory.titleFont, look.bodyFont != factory.bodyFont).count { it }
+            Backdrop -> listOf(look.backdrop != factory.backdrop, look.backdropMoves != factory.backdropMoves).count { it }
             Frost -> if (look.frost != factory.frost) 1 else 0
             Edges -> if (look.edges != factory.edges) 1 else 0
             Setup -> return entries.filter { it != Setup }.sumOf { it.changes(tokens, look) } + settingsChanges(look)
@@ -125,7 +131,7 @@ internal enum class AdminPage(
 
 /** Lo que se eligió en Ajustes › Apariencia y no está en ninguna página. */
 internal fun settingsChanges(look: Appearance): Int = with(Appearance()) {
-    listOf(look.accent != accent || look.ownAccent != ownAccent, look.accentReach != accentReach, look.backdrop != backdrop, look.backdropMoves != backdropMoves).count { it }
+    listOf(look.accent != accent || look.ownAccent != ownAccent, look.accentReach != accentReach).count { it }
 }
 
 /** «3 cambiados», o nada si todo está como de fábrica. */

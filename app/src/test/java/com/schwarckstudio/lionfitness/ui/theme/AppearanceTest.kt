@@ -1,6 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import com.schwarckstudio.lionfitness.ui.components.kit.companionOf
+import com.schwarckstudio.lionfitness.ui.components.kit.highlightOf
+import com.schwarckstudio.lionfitness.ui.components.kit.screenBackdropPeak
 import androidx.compose.ui.graphics.lerp
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import org.junit.Assert.assertEquals
@@ -60,6 +64,24 @@ class AppearanceTest {
             ) + ColorToken.entries.filter { it.group == ColorGroup.Plates }
             for (token in same) assertEquals("$where ${token.name}", token.read(free), token.read(forced))
         }
+    }
+
+    @Test
+    fun `text can be read over a full screen backdrop at its strongest`() {
+        for (dark in listOf(false, true)) for (accent in Accent.entries) for (style in Backdrop.entries.filter { it.fullScreen }) {
+            val colors = lionColors(dark, Appearance(accent = accent))
+            for (tone in listOf(colors.Primary, companionOf(colors.Primary, style), highlightOf(colors.Primary, style))) {
+                val behind = tone.copy(alpha = screenBackdropPeak(dark)).compositeOver(colors.Background)
+                val where = "$style $accent dark=$dark"
+                assertTrue("$where primary", contrastRatio(colors.TextPrimary, behind) >= 7f)
+                assertTrue("$where secondary ${contrastRatio(colors.TextSecondary, behind)}", contrastRatio(colors.TextSecondary, behind) >= 3f)
+            }
+        }
+    }
+
+    @Test
+    fun `a grey accent gives a grey backdrop`() {
+        for (style in Backdrop.entries) assertEquals(null, companionOf(Color.Gray, style).hueDegrees)
     }
 
     @Test

@@ -70,9 +70,11 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
 
 - **Degradados** (`LionGradients`): agua para la rutina y lo de hoy, brote para la semana, brasa para el programa y el
   resumen. Los `…Deep` son los de tarjetas grandes con texto blanco. Uno por pantalla, y solo en su pieza principal.
-- **Fondo** (`lionBackdrop`): un resplandor arriba con el color del acento, girado un poco en cada sección (`Aura`).
-  Hay cinco estilos en Ajustes; `Limpio` lo quita. Se mueve lento, y se queda quieto mientras se entrena o si el
-  teléfono tiene las animaciones apagadas.
+- **Fondo** (`lionBackdrop`): sale del acento, girado un poco en cada sección (`Aura`), y de dos tonos vecinos. Hay uno para toda la app,
+  detrás de las pantallas: al cambiar de sección cambia de tono, sin apagarse. Cuatro ocupan solo la parte de arriba (Aura, Marea,
+  Pincelada y Brisa) y cinco, la pantalla entera (Aurora, Nebulosa, Malla, Relieve y Ondas): estos siguen al dedo y se corren al
+  desplazar. `Limpio` lo quita. Se mueve lento, y se queda quieto mientras se entrena o si el teléfono tiene las animaciones apagadas.
+  Los de pantalla completa tapan como mucho un 30 % en oscuro y un 20 % en claro (`screenBackdropPeak`), porque encima se lee.
 - **Resplandor** (`Modifier.glow`): un color suave detrás de lo que manda en una tarjeta, como el mapa muscular. Uno por
   tarjeta, y ninguno con el fondo `Limpio`.
 - **Frost** (`FrostLevel`): hojas y menús (`frostPanel`) y controles sueltos (`frostControl`) dejan ver, desenfocado, lo

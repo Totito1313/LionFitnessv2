@@ -349,6 +349,13 @@ internal object KnobGroups {
         dp("Esquinas", "Corners", 0f..36f, read = { radius }, write = { copy(radius = it) })
     }
 
+    val backdrop = group("Fondo de pantalla", "Backdrop", Part({ it.backdrop }, { t, v -> t.copy(backdrop = v) })) {
+        percent("Intensidad", "Intensity", 0.2f..2f, 0.05f, read = { intensity }, write = { copy(intensity = it) })
+        percent("Velocidad", "Speed", 0f..3f, 0.1f, read = { speed }, write = { copy(speed = it) })
+        percent("Distancia entre sus tonos", "Distance between its tones", 0f..2f, 0.05f, read = { tones }, write = { copy(tones = it) })
+        percent("Respuesta al dedo y al desplazar", "Response to touch and scroll", 0f..2f, 0.05f, read = { reaction }, write = { copy(reaction = it) })
+    }
+
     val picker = group("Selector de color", "Colour picker", Part({ it.picker }, { t, v -> t.copy(picker = v) })) {
         dp("Alto del cuadro", "Square height", 120f..280f, 4f, { square }, { copy(square = it) })
         dp("Alto de las barras", "Bar height", 16f..44f, read = { bar }, write = { copy(bar = it) })

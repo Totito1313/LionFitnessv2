@@ -815,6 +815,8 @@
     <string name="settings_accent_note">Lo que va escrito encima pasa solo a negro o blanco, y en cada tema el color se ajusta lo justo para verse.</string>
     <string name="settings_accent_use">Usar este color</string>
     <string name="settings_backdrop">Fondo</string>
+    <string name="settings_backdrop_top">Arriba</string>
+    <string name="settings_backdrop_full">Pantalla completa</string>
     <string name="settings_edges">Borde al desplazar</string>
     <string name="settings_edges_note">Cómo se ve lo que pasa por el borde de una hoja, una lista o una fila de filtros.</string>
     <string name="settings_backdrop_moves">Fondo en movimiento</string>

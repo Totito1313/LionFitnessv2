@@ -51,6 +51,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.settings.BackdropPicker
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -111,6 +112,10 @@ private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: Ad
         AdminPage.Cards, AdminPage.Space -> Preview { CardSample() }
         AdminPage.Controls -> Preview { ControlSample() }
         AdminPage.Sheets -> SheetSample()
+        AdminPage.Backdrop -> LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            BackdropPicker(state.look.backdrop, viewModel::setBackdrop)
+            LionSwitchRow(stringResource(R.string.settings_backdrop_moves), state.look.backdropMoves, viewModel::setBackdropMoves)
+        }
         AdminPage.Frost -> LionRowGroup(null) {
             LionSwitchRow("Frost", state.look.frost, viewModel::setFrost, subtitle = AdminTexts.frostSwitchNote)
         }

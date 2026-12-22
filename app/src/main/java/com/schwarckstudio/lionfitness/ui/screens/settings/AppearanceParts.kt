@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.HueStops
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -46,6 +47,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.admin.EdgeOptions
@@ -135,19 +137,28 @@ internal fun AccentSheet(look: Appearance, onPick: (Color) -> Unit, onDismiss: (
 @Composable
 internal fun BackdropSheet(appearance: Appearance, onSelect: (Backdrop) -> Unit, onMoves: (Boolean) -> Unit, onDismiss: () -> Unit) {
     LionSheet(onDismiss, title = stringResource(R.string.settings_backdrop)) {
-        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-            Backdrop.entries.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-                    row.forEach { BackdropOption(it, it == appearance.backdrop, { onSelect(it) }, Modifier.weight(1f)) }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
+        Column(Modifier.weight(1f, fill = false).fadingVerticalScroll()) { BackdropPicker(appearance.backdrop, onSelect) }
         Spacer(Modifier.height(LionSpace.x8))
         LionSwitchRow(
             stringResource(R.string.settings_backdrop_moves), appearance.backdropMoves, onMoves,
             subtitle = stringResource(R.string.settings_backdrop_moves_note), enabled = appearance.backdrop != Backdrop.Clean
         )
+    }
+}
+
+/** Primero los que ocupan solo la parte de arriba y después los de pantalla completa. */
+@Composable
+internal fun BackdropPicker(selected: Backdrop, onSelect: (Backdrop) -> Unit) {
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        Backdrop.entries.partition { !it.fullScreen }.toList().forEach { group ->
+            Eyebrow(stringResource(if (group.first().fullScreen) R.string.settings_backdrop_full else R.string.settings_backdrop_top))
+            group.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+                    row.forEach { BackdropOption(it, it == selected, { onSelect(it) }, Modifier.weight(1f)) }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
     }
 }
 
@@ -159,7 +170,7 @@ private fun BackdropOption(style: Backdrop, selected: Boolean, onClick: () -> Un
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x6)
     ) {
         Box(
-            Modifier.fillMaxWidth().height(116.dp).clip(LionShapes.Tile).lionBackdrop(colors.Primary, style = style)
+            Modifier.fillMaxWidth().height(if (style.fullScreen) 164.dp else 116.dp).clip(LionShapes.Tile).lionBackdrop(colors.Primary, style = style)
                 .border(if (selected) 2.dp else 1.dp, if (selected) colors.AccentText else colors.Hairline, LionShapes.Tile)
         )
         Text(

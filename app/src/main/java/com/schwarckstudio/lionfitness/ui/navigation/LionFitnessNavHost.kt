@@ -64,7 +64,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
-import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropPhase
+import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropState
 import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
 import com.schwarckstudio.lionfitness.ui.components.navigation.Face
@@ -204,20 +205,21 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
     val motion = LionTheme.tokens.motion
     // Por dónde va cada sección de dos caras: la píldora sigue al dedo
     val facePagers = remember { mutableStateMapOf<Destination, PagerState>() }
-    val phase = rememberBackdropPhase(allowed = currentScreen.backdropMoves)
+    val backdrop = rememberBackdropState(allowed = currentScreen.backdropMoves) { scrolled[currentKey] ?: 0f }
+    val aura by animateColorAsState(currentScreen.aura.color(accent), tween(motion.long), label = "aura")
     CompositionLocalProvider(
         LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState
     ) {
-        Box(Modifier.fillMaxSize().frostSource(frostState).background(LionTheme.colors.Background)) {
-            AnimatedContent(
+        Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
+            // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
+            Box(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { AnimatedContent(
                 targetState = currentScreen,
                 transitionSpec = { fadeIn(tween(motion.screenEnter)) togetherWith fadeOut(tween(motion.screenExit)) },
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState).nestedScroll(scrollWatcher),
+                modifier = Modifier.fillMaxSize().nestedScroll(scrollWatcher),
                 contentKey = { if (it.facesOfSection.isEmpty()) it else it.destination!! },
                 label = "screen"
             ) { screen ->
                 val depth = remember { navigator.backStack.lastIndex }
-                val aura by animateColorAsState(screen.aura.color(accent), tween(motion.long), label = "aura")
                 val single: @Composable (Screen) -> Unit = { one ->
                     savedScreens.SaveableStateProvider(stateKey(depth, one)) {
                         CompositionLocalProvider(LocalScreen provides one, LocalHasIsland provides (one.section(island) != null)) {
@@ -231,7 +233,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                         }
                     }
                 }
-                Box(Modifier.fillMaxSize().lionBackdrop(aura, phase = phase)) {
+                Box(Modifier.fillMaxSize()) {
                     val faces = screen.facesOfSection
                     if (faces.isEmpty()) single(screen) else {
                         val pager = rememberPagerState(faces.indexOfFirst { it.screen == screen }.coerceAtLeast(0)) { faces.size }
@@ -240,7 +242,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
                         FacePager(pager, faces, screen, { if (navigator.currentScreen.destination == screen.destination) navigator.replace(it) }, single)
                     }
                 }
-            }
+            } }
             BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, facePagers[currentScreen.destination], hazeState, scrollingDown)
             TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter)) { screen ->
                 facePagers[screen.destination]?.let { pager -> screen.facesOfSection.indexOfFirst { it.screen == screen } - pager.facePosition } ?: 0f

@@ -200,7 +200,7 @@ val DarkLionColors = LightLionColors.copy(
 
     Neutral = Color(0xFF27272A),
     Hover = Color(0xFF3F3F46),
-    Segment = Color(0xFF46464C),
+    Segment = Color(0xFF2A2A2B),
     Separator = Color(0xFF3F3F46),
     Hairline = Color(0x14FFFFFF),
     Track = Color(0xFF2A2A2E),

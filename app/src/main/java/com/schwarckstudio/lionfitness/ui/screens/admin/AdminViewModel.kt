@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
+import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.ColorToken
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
@@ -64,6 +65,8 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
 
     fun setColor(token: ColorToken, dark: Boolean, hex: String?) = update { it.copy(colors = it.colors.with(token, dark, hex)) }
 
+    fun setBackdrop(style: Backdrop) = save { setBackdrop(style.name) }
+    fun setBackdropMoves(on: Boolean) = save { setBackdropMoves(on) }
     fun setFrost(on: Boolean) = save { setFrost(on) }
     fun setEdges(style: EdgeStyle) = save { setEdgeStyle(style.name) }
     fun setTitleFont(font: TitleFont) = save { setTitleFont(font.label) }
