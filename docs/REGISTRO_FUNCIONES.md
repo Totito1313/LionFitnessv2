@@ -42,7 +42,7 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-112 | EMOM, AMRAP y Tabata | ⬜ | Docs | |
 | LF-113 | Descanso flotante fuera de la app (PiP) | 🧊 | Docs | La notificación ya cubre el uso; decidir tras probarla |
 | LF-114 | Calculadora de discos | ✅ | App | |
-| LF-115 | Récords detectados al momento | ✅ | Docs | Peso, reps y 1RM estimado |
+| LF-115 | Récords detectados al momento | 🟡 | Docs | Solo el peso máximo; faltan reps, tiempo y distancia |
 
 ## 2xx · Rutinas, planes y navegación
 
@@ -116,7 +116,8 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
-| LF-800 | Pruebas y APK en cada push | 🟡 | Pedido | Falta ver la primera pasada en GitHub |
+| LF-800 | Pruebas y APK en cada push | ✅ | Pedido | |
+| LF-806 | APK de prueba con firma release y sin pasar por el acceso | 🟡 | Pedido | Falta decidir dónde se guarda la llave para firmar siempre igual |
 | LF-801 | Firma propia, versión ligera e informes de fallos | ⬜ | Repaso | Hoy el release va con la llave de pruebas |
 | LF-802 | `targetSdk` 36 | ⬜ | Repaso | Google Play lo exige a las apps nuevas |
 | LF-803 | Licencias de las animaciones, la letra One UI Sans y los iconos | ⬜ | Repaso | Sin aclararlas no se debe publicar |

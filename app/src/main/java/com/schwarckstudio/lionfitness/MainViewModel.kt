@@ -76,18 +76,18 @@ class MainViewModel @Inject constructor(
             settingsRepository.language.distinctUntilChanged().collect { catalog.install(it) }
         }
         viewModelScope.launch {
-            // Wait for splash delay
-            
-            // Check First Run
+            // El APK de prueba entra sin cuenta, como quien toca "Seguir sin cuenta"
+            if (BuildConfig.SKIP_LOGIN) {
+                awaitSession()
+                if (authRepository.getCurrentUser() == null) settingsRepository.setGuest(true)
+            }
+
             val isFirstRun = settingsRepository.isFirstRun.first()
             
             if (isFirstRun) {
                 _startDestination.value = Screen.GetStarted
             } else {
-                // Wait for Supabase to finish loading session from storage
-                authRepository.initialSessionStatus
-                    .filter { it !is SessionStatus.Initializing }
-                    .first()
+                awaitSession()
 
                 // Check for active session
                 val session = authRepository.getCurrentUser()
@@ -100,5 +100,10 @@ class MainViewModel @Inject constructor(
 
             _isLoading.value = false
         }
+    }
+
+    /** Supabase tarda un momento en leer la sesión guardada: antes de eso parece que no hay cuenta. */
+    private suspend fun awaitSession() {
+        authRepository.initialSessionStatus.filter { it !is SessionStatus.Initializing }.first()
     }
 }

@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Con qué se firma lo que se instala en un teléfono. La llave no está en el repo, que es público:
+// se da con estas variables de entorno. Sin ellas se firma con la de depuración de cada máquina.
+val releaseKeystore = System.getenv("LION_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+val commit = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }.standardOutput.asText.map { it.trim() }
+
 android {
     namespace = "com.schwarckstudio.lionfitness"
     compileSdk = 36 // Intentamos mantener 35 para que funcionen las Previews
@@ -23,8 +28,19 @@ android {
             useSupportLibrary = true
         }
 
+        // Solo el APK de prueba entra sin cuenta por su cuenta (ver el tipo "prueba")
+        buildConfigField("Boolean", "SKIP_LOGIN", "false")
         buildConfigField("String", "SUPABASE_URL", "\"https://piwqnjuzludqpsmevxjc.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_J5bc25BPVJ5jKlNE6oZSPA_riPifFpv\"")
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) create("release") {
+            storeFile = releaseKeystore
+            storePassword = System.getenv("LION_KEYSTORE_PASSWORD")
+            keyAlias = "lionfitness"
+            keyPassword = System.getenv("LION_KEYSTORE_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -34,7 +50,17 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+        // Lo mismo que se publicaría, para probarlo en el teléfono sin pasar por el acceso. Se instala
+        // aparte de la app compilada en el PC, con su propio nombre y sus propios datos.
+        create("prueba") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".prueba"
+            versionNameSuffix = "-prueba.${commit.get()}"
+            buildConfigField("Boolean", "SKIP_LOGIN", "true")
+            ndk { abiFilters += "arm64-v8a" }
         }
     }
     compileOptions {

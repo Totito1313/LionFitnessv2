@@ -56,6 +56,18 @@ lo que no quede escrito aquí se pierde.
 - [ ] Está en español e inglés, en claro y oscuro, y se entiende con TalkBack.
 - [ ] La regla tiene prueba y la suite entera pasa.
 
+### APK para probar en el teléfono
+
+Cada versión final, y cada tanda de cambios que haya que probar, termina con un APK de prueba:
+
+- **Con firma release** (`assemblePrueba`): es lo mismo que se publicaría, no una compilación de depuración.
+- **Sin pasar por el acceso:** `BuildConfig.SKIP_LOGIN` entra sin cuenta. Solo existe en el tipo `prueba`.
+- **Subido a GitHub** (*Releases*, como versión previa) o a Drive, y con el enlace en el mensaje final.
+
+Se instala aparte, como «LionFitness Prueba», con sus propios datos. La llave va en `LION_KEYSTORE` y
+`LION_KEYSTORE_PASSWORD`, **nunca en el repo**. Tiene que ser siempre la misma: con otra, Android obliga a
+desinstalar y se pierden los datos de la prueba.
+
 ### Al cerrar una sesión
 
 - [ ] Suite completa y `assembleDebug` en verde.
@@ -63,12 +75,14 @@ lo que no quede escrito aquí se pierde.
 - [ ] Entrada en `BITACORA.md`: qué se hizo, qué no se comprobó y por dónde seguir.
 - [ ] `DESIGN.md` si cambió una pieza o una regla visual.
 - [ ] Commit y push.
+- [ ] APK de prueba subido, si hay algo que probar.
 
 ## Comandos
 
 ```bash
 ./gradlew :app:testDebugUnitTest :app:assembleDebug     # todo
 ./gradlew :app:testDebugUnitTest --tests '*LogSetTest*' # una clase
+./gradlew :app:assemblePrueba                           # APK para el teléfono, con firma release
 python3 scripts/build_exercise_catalog.py               # rehace el catálogo incluido
 ```
 

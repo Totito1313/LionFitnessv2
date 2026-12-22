@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.MainViewModel
+import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualNavBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ContextualOption
@@ -325,7 +326,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
     val back: () -> Unit = { navigator.back() }
     val toSummary: (String) -> Unit = { navigator.replace(Screen.WorkoutSummary(it)) }
     when (screen) {
-        Screen.GetStarted -> GetStartedScreen(onContinue = { navigator.replaceAll(Screen.Login) })
+        Screen.GetStarted -> GetStartedScreen(onContinue = { navigator.replaceAll(if (BuildConfig.SKIP_LOGIN) Screen.AuthRouter else Screen.Login) })
         Screen.Login -> LoginScreen(onDone = { navigator.replaceAll(Screen.AuthRouter) })
         Screen.AuthRouter -> AuthRouterScreen(
             onOnboarding = { navigator.replaceAll(Screen.Onboarding) },
