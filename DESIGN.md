@@ -46,6 +46,7 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
 - **Frost** (`FrostLevel`): hojas y menús (`frostPanel`) y controles sueltos (`frostControl`) dejan ver, desenfocado, lo
   que tapan. Una sola receta para toda la app: tinte 0,6 y desenfoque de 20 dp, sin grano ni borde. Dentro de una tarjeta, un control es un velo.
   Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.
+  Dentro de una hoja, las celdas son más densas y los textos se ajustan solos para leerse encima (`onFrostSheet`).
 - Las tarjetas de datos **no** llevan Frost: lo que se lee va sobre un fondo liso.
 
 ## Letra (`LionType`)
@@ -68,7 +69,7 @@ Frases con mayúscula solo al principio.
 | `LionDropDownMenu`, `LionDropdownMenuItem` | Menús que se abren desde un botón. La opción elegida lleva su marca |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja |
-| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con margen, siempre abiertas del todo. Borrar o descartar se confirma en una |
+| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar o descartar se confirma en una, con los dos botones lado a lado si caben |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
 | `LionEmpty` | Estado vacío |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
@@ -78,12 +79,15 @@ Los botones miden 36, 40 o 44 dp, con radio de 24 dp y letra mediana; el de acci
 estilos: `Primary`, `Secondary` (neutro, con Frost), `Outline` (añadir al final de una lista), `Ghost`, `Link` (lleva a otra
 parte), `Danger` (rojo suave) y `DangerSolid` (confirmar lo que no se deshace). Apagados van al 50 %. La excepción es
 «Completar serie», de 54 dp: se toca cansado y sin mirar. Chips de 32 dp, etiquetas de 24 e interruptor de 48 × 24.
+Pista del deslizador, 20 dp; deslizar para confirmar, 57. Hojas y menús llevan radio de 28 dp, y un menú, 230 dp de ancho
+como poco.
 
 ## Navegación
 
 - **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve.
   Mide 56 dp. Lo que pasa por debajo se desenfoca (5 dp, tinte 0,3 y grano 0,05), del todo arriba y cada vez menos hacia
-  abajo, sin línea. El título va siempre a 26 sp y las acciones de la derecha comparten una pastilla.
+  abajo, sin línea. El título va siempre a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres
+  puntos crece desde su botón y lo cubre; es liso, sin Frost, porque suele caer sobre un degradado.
 - **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
   barra sobre su propio fondo, así la lista pasa desenfocada por detrás.
 - **Encabezado que se transforma** (`MorphingHeaderState` + `FigureHeader`): la cifra ocupa el alto de la pantalla y, al

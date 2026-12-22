@@ -1,7 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -9,14 +8,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,27 +29,35 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.LocalLionColors
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.hazeSource
 
-private val SheetShape = RoundedCornerShape(30.dp)
+private val SheetShape = RoundedCornerShape(28.dp)
+private val SheetMargin = 12.dp
+private val SheetPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp)
 
 /**
  * La hoja que sube desde abajo. Flota: va separada de los lados y del borde inferior, con las
@@ -59,7 +71,7 @@ fun LionSheet(
     modifier: Modifier = Modifier,
     title: String? = null,
     subtitle: String? = null,
-    contentPadding: PaddingValues = PaddingValues(start = 18.dp, end = 18.dp, bottom = 18.dp),
+    contentPadding: PaddingValues = SheetPadding,
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
@@ -72,13 +84,11 @@ fun LionSheet(
         scrimColor = LionTheme.colors.Scrim,
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
     ) {
-        val margin = 12.dp
-        val bars = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
         LionSheetCard(
             modifier = modifier
-                .padding(horizontal = margin)
-                .padding(bottom = (bars - keyboard).coerceAtLeast(margin))
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = SheetMargin)
+                .padding(bottom = sheetBottom())
                 .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.9f),
             title = title,
             subtitle = subtitle,
@@ -87,6 +97,19 @@ fun LionSheet(
             content = content
         )
     }
+}
+
+/**
+ * Cuánto se separa del borde de abajo: con los botones de navegación, los botones y el margen; con gestos, lo que
+ * mida su barra. Material ya sube la hoja por encima del teclado: con él abierto queda solo el margen.
+ */
+@Composable
+private fun sheetBottom(): Dp {
+    val buttons = WindowInsets.tappableElement.asPaddingValues().calculateBottomPadding()
+    val gestures = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val base = if (buttons > 0.dp) buttons + SheetMargin else gestures
+    return (base - keyboard).coerceAtLeast(SheetMargin)
 }
 
 /**
@@ -99,25 +122,30 @@ fun LionSheetCard(
     title: String? = null,
     subtitle: String? = null,
     onClose: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(start = 18.dp, end = 18.dp, bottom = 18.dp),
+    contentPadding: PaddingValues = SheetPadding,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val depth = LocalFrostDepth.current
     val source = LocalFrostSource.current
-    CompositionLocalProvider(LocalFrostDepth provides depth + 1, LocalCardDepth provides LocalCardDepth.current + 1) {
+    val colors = LionTheme.colors
+    val frost = LocalAppearance.current.frost
+    val inside = remember(colors, frost) { if (frost) colors.onFrostSheet() else colors }
+    CompositionLocalProvider(
+        LocalFrostDepth provides depth + 1, LocalCardDepth provides LocalCardDepth.current + 1, LocalLionColors provides inside
+    ) {
         Column(modifier.then(if (source != null) Modifier.hazeSource(source, zIndex = 2f + depth) else Modifier).frostPanel(SheetShape)) {
-            Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(LionTheme.colors.TextPrimary.copy(alpha = 0.16f)))
+            Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(LionTheme.colors.Separator))
             }
             if (title != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, bottom = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = title,
-                            style = LionType.section,
+                            style = LionType.title,
                             color = LionTheme.colors.TextPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -128,7 +156,7 @@ fun LionSheetCard(
                         }
                     }
                     if (onClose != null) {
-                        LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose, size = 40.dp)
+                        LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose)
                     }
                 }
             }
@@ -137,7 +165,7 @@ fun LionSheetCard(
     }
 }
 
-/** Hoja de confirmación: ícono, pregunta, explicación y dos botones apilados. */
+/** Hoja de confirmación: ícono, pregunta, explicación y dos botones, lado a lado si caben. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LionConfirmSheet(
@@ -168,23 +196,38 @@ fun LionConfirmContent(
 ) {
     val accent = if (destructive) LionTheme.colors.NegativeText else LionTheme.colors.TextPrimary
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 4.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        IconCircle(icon, color = accent, size = 56.dp)
-        Spacer(Modifier.height(14.dp))
-        Text(title, style = LionType.section, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(6.dp))
-        Text(message, style = LionType.body, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(20.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LionButton(
-                text = confirmText,
-                onClick = onConfirm,
-                style = if (destructive) LionButtonStyle.Danger else LionButtonStyle.Primary,
-                modifier = Modifier.fillMaxWidth()
-            )
-            LionButton(dismissText, onDismiss, Modifier.fillMaxWidth(), style = LionButtonStyle.Secondary)
+        IconCircle(icon, color = accent, size = 56.dp, background = accent.copy(alpha = 0.15f))
+        Spacer(Modifier.height(16.dp))
+        Text(
+            title, style = LionType.question, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() }
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(message, style = LionType.secondary, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(24.dp))
+        ButtonPair {
+            LionButton(dismissText, onDismiss, style = LionButtonStyle.Secondary)
+            LionButton(confirmText, onConfirm, style = if (destructive) LionButtonStyle.DangerSolid else LionButtonStyle.Primary)
+        }
+    }
+}
+
+/** Cancelar y confirmar, a medias. Si el texto de alguno no cabe en su mitad, uno sobre otro, con confirmar arriba. */
+@Composable
+private fun ButtonPair(buttons: @Composable () -> Unit) {
+    Layout(buttons) { measurables, constraints ->
+        val total = constraints.maxWidth
+        val half = (total - 12.dp.roundToPx()) / 2
+        val row = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }
+        val width = if (row) half else total
+        val (dismiss, confirm) = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
+        val stacked = confirm.height + 8.dp.roundToPx()
+        layout(total, if (row) maxOf(dismiss.height, confirm.height) else stacked + dismiss.height) {
+            dismiss.placeRelative(0, if (row) 0 else stacked)
+            confirm.placeRelative(if (row) total - half else 0, 0)
         }
     }
 }

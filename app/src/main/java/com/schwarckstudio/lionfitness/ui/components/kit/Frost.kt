@@ -8,10 +8,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.contrastRatio
+import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -59,6 +64,31 @@ internal fun frostAlpha(level: FrostLevel, tint: Float = Tint): Float {
 /** Un control dentro de una tarjeta de su mismo color no se vería: ahí es un velo, como las celdas. */
 internal fun frostLevelAt(level: FrostLevel, cardDepth: Int): FrostLevel =
     if (level == FrostLevel.Control && cardDepth > 0) FrostLevel.Item else level
+
+/**
+ * Los colores dentro de una hoja con Frost: las celdas son un velo más denso que en una tarjeta, y los textos se
+ * ajustan lo justo para leerse encima. Los grises, además, aguantan que detrás quede un botón negro o blanco.
+ */
+internal fun LionColors.onFrostSheet(): LionColors {
+    val cell = TextPrimary.copy(alpha = frostAlpha(FrostLevel.Item))
+    val behind = cell.compositeOver(Sheet)
+    val worst = cell.compositeOver(Sheet.copy(alpha = frostAlpha(FrostLevel.Surface)).compositeOver(TextPrimary))
+    fun Color.grey() = (0..19).map { lerp(this, TextPrimary, it * 0.05f) }
+        .firstOrNull { contrastRatio(it, behind) >= 4.5f && contrastRatio(it, worst) >= 2.5f } ?: TextPrimary
+    return copy(
+        Cell = cell,
+        TextSecondary = TextSecondary.grey(),
+        TextTertiary = TextTertiary.grey(),
+        PositiveText = PositiveText.readableOn(behind),
+        NegativeText = NegativeText.readableOn(behind),
+        WarningText = WarningText.readableOn(behind),
+        InfoText = InfoText.readableOn(behind),
+        AccentText = AccentText.readableOn(behind),
+        TealText = TealText.readableOn(behind),
+        PurpleText = PurpleText.readableOn(behind),
+        GoldText = GoldText.readableOn(behind)
+    )
+}
 
 /** Lo que hay detrás de una hoja o de un menú: la app entera y, dentro de una hoja, también esa hoja. */
 val LocalFrostSource = staticCompositionLocalOf<HazeState?> { null }

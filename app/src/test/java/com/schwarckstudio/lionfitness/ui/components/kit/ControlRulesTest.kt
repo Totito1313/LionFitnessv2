@@ -37,6 +37,25 @@ class ControlRulesTest {
     }
 
     @Test
+    fun `every text colour can be read on a cell inside a sheet`() {
+        for (palette in listOf(LightLionColors, DarkLionColors)) {
+            val colors = palette.onFrostSheet()
+            val cell = colors.Cell.compositeOver(colors.Sheet)
+            val texts = with(colors) {
+                listOf(
+                    TextPrimary, TextSecondary, TextTertiary, PositiveText, NegativeText, WarningText, InfoText, AccentText, TealText, PurpleText, GoldText
+                )
+            }
+            for (text in texts) for (surface in listOf(cell, colors.Sheet)) {
+                assertTrue("$text on $surface: ${contrastRatio(text, surface)}", contrastRatio(text, surface) >= 4.5f)
+            }
+            // Con un botón negro (o blanco, en oscuro) justo detrás
+            val worst = colors.Cell.compositeOver(colors.Sheet.copy(alpha = frostAlpha(FrostLevel.Surface)).compositeOver(colors.TextPrimary))
+            for (text in listOf(colors.TextSecondary, colors.TextTertiary)) assertTrue("$text", contrastRatio(text, worst) >= 2.5f)
+        }
+    }
+
+    @Test
     fun `a control inside a card turns into a veil`() {
         assertEquals(FrostLevel.Control, frostLevelAt(FrostLevel.Control, 0))
         assertEquals(FrostLevel.Item, frostLevelAt(FrostLevel.Control, 1))

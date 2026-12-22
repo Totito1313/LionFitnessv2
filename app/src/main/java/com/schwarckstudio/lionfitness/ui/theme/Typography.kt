@@ -254,6 +254,9 @@ object LionType {
         @Composable @ReadOnlyComposable get() = display(32.sp, 38.sp)
     val section: TextStyle
         @Composable @ReadOnlyComposable get() = display(24.sp, 30.sp)
+    /** La pregunta de una hoja de confirmar. */
+    val question: TextStyle
+        @Composable @ReadOnlyComposable get() = text(20.sp, 26.sp, FontWeight.Bold)
     val title: TextStyle
         @Composable @ReadOnlyComposable get() = text(17.sp, 22.sp, FontWeight.SemiBold)
     val body: TextStyle
