@@ -39,7 +39,7 @@ private const val Rings = 4
 @Composable
 fun LionRadar(
     axes: List<String>, values: List<Float>, description: String, modifier: Modifier = Modifier,
-    color: Color = LionTheme.colors.Chart, before: List<Float>? = null, height: Dp = 216.dp
+    color: Color = LionTheme.colors.Chart, before: List<Float>? = null, height: Dp = 216.dp, beforeColor: Color = LionTheme.colors.TextTertiary
 ) {
     val moves = LocalMotionEnabled.current
     val grow = remember { Animatable(if (moves) 0f else 1f) }
@@ -59,13 +59,13 @@ fun LionRadar(
         }
         (1..Rings).forEach { ring -> drawPath(shape(axes.size) { at(it, ring / Rings.toFloat()) }, colors.Hairline, style = Stroke(1.dp.toPx())) }
         axes.indices.forEach { drawLine(colors.Hairline, center, at(it, 1f), 1.dp.toPx()) }
-        if (before != null) drawPath(
-            shape(axes.size) { at(it, before[it].coerceIn(0f, 1f)) }, colors.TextTertiary,
-            style = Stroke(1.5.dp.toPx(), join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
-        )
         val figure = shape(axes.size) { at(it, values[it].coerceIn(0f, 1f) * grow.value) }
         drawPath(figure, color, alpha = 0.24f)
         drawPath(figure, color, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
+        if (before != null) drawPath(
+            shape(axes.size) { at(it, before[it].coerceIn(0f, 1f)) }, beforeColor,
+            style = Stroke(1.5.dp.toPx(), join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
+        )
         axes.indices.forEach { index ->
             if (values[index] > 0f) drawCircle(color, 3.5.dp.toPx(), at(index, values[index].coerceIn(0f, 1f) * grow.value))
             val name = names[index]

@@ -71,7 +71,9 @@ fun nextLoad(days: List<LoadDay>, asked: IntRange?, step: Double, today: LocalDa
     if (reached || easy) return told(LoadReason.Up, raised(kilos, step, rules.risePercent), least)
     val short = { sets: List<WorkoutSetEntity> -> sets.count { it.reps < least } * 2 > sets.size }
     val before = done.dropLast(1).lastOrNull()?.second
-    if (short(last) && before != null && before.first().weight >= kilos && short(before)) return told(LoadReason.Down, lowered(kilos, step, rules.dropPercent), least)
+    // Si con el mismo peso salen más repeticiones que la otra vez, va bien: bajar sería cortar lo que está subiendo
+    val improving = before != null && before.first().weight == kilos && last.sumOf { it.reps } > before.sumOf { it.reps }
+    if (short(last) && before != null && before.first().weight >= kilos && short(before) && !improving) return told(LoadReason.Down, lowered(kilos, step, rules.dropPercent), least)
     return told(LoadReason.Reps, kilos, (reps.min() + 1).coerceAtMost(goal))
 }
 

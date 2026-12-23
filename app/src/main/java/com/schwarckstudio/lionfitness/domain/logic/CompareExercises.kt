@@ -1,7 +1,8 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity
-import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.BodyArea
+import com.schwarckstudio.lionfitness.data.model.parts
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.util.toLocalDate
@@ -47,11 +48,18 @@ fun numbersOf(id: String, reports: List<WorkoutReport>, entries: List<JournalEnt
     )
 }
 
-/** Los músculos que trabaja alguno de los dos, los que más primero, con cuánto trabaja cada uno. */
-fun sharedMuscles(first: ExerciseReport, second: ExerciseReport, most: Int = 6): List<Triple<Muscle, Float, Float>> {
-    val a = first.work.muscles
-    val b = second.work.muscles
-    return (a.keys + b.keys).distinct().map { Triple(it, a[it] ?: 0f, b[it] ?: 0f) }.sortedByDescending { it.second + it.third }.take(most)
+/**
+ * Lo que trabaja alguno de los dos, de más a menos, con cuánto trabaja cada uno. Si a un músculo le dan por sitios distintos, como
+ * un press plano y uno inclinado, se dice por partes: por músculos parecerían el mismo ejercicio.
+ */
+fun sharedAreas(first: ExerciseReport, second: ExerciseReport, most: Int = 6): List<Triple<BodyArea, Float, Float>> {
+    val a = first.work
+    val b = second.work
+    return (a.muscles.keys + b.muscles.keys).distinct().sortedByDescending { (a.muscles[it] ?: 0f) + (b.muscles[it] ?: 0f) }.flatMap { muscle ->
+        val parts = muscle.parts.filter { it in a.parts || it in b.parts }
+        val differ = parts.any { a.parts[it] != b.parts[it] } && listOf(a, b).all { work -> parts.any { it in work.parts } }
+        if (differ) parts.map { Triple(it, a.parts[it] ?: 0f, b.parts[it] ?: 0f) } else listOf(Triple(muscle, a.muscles[muscle] ?: 0f, b.muscles[muscle] ?: 0f))
+    }.take(most)
 }
 
 /** Los dos que más tiene sentido comparar: trabajan lo mismo y son los que más se han hecho. */

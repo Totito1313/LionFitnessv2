@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.BodySide
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
@@ -43,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.components.photos.PhotosCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -85,10 +87,10 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     if (isMeasuring) MeasureSheet(state, ::closeMeasuring, { viewModel.save(it); closeMeasuring() }, withTape)
     opened?.let { metric ->
         MetricSheet(
-            metric, state.series[metric].orEmpty(), { opened = null }, { viewModel.save(mapOf(metric to it)) }, viewModel::delete, onMuscle = { opened = null; muscle = it }
+            metric, state.series[metric].orEmpty(), { opened = null }, viewModel::save, viewModel::delete, onMuscle = { opened = null; muscle = it }, series = state.series
         )
     }
-    muscle?.let { one -> MuscleSheet(one, { muscle = null }, { muscle = null; navigator.navigate(Screen.ExerciseDetail(it)) }) }
+    muscle?.let { one -> MuscleSheet(one, { muscle = null }, { muscle = null; navigator.navigate(Screen.ExerciseDetail(it)) }, { muscle = null; navigator.navigate(Screen.Photos(one)) }) }
     if (hasGoalSheet) WeightGoalSheet(state.goal, weights.lastOrNull()?.value, state.height, { viewModel.setGoal(it); hasGoalSheet = false }) { hasGoalSheet = false }
     if (hasPartsSheet) CompositionSheet(state.points, { hasPartsSheet = false; opened = BodyMetric.FAT }) { hasPartsSheet = false }
 
@@ -98,6 +100,8 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             when (it) {
                 Block.BodyGoal -> weights.isNotEmpty()
                 Block.BodyChange -> state.points.isNotEmpty()
+                Block.BodySides -> state.sides.isNotEmpty()
+                Block.BodyRatios -> state.ratios.isNotEmpty()
                 else -> true
             }
         }
@@ -128,6 +132,9 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             Block.BodyPerimeters -> Titled(block) {
                 PerimetersCard(state.series) { opened = it }
             }
+            Block.BodySides -> Titled(block) { SidesCard(state.sides) { opened = it } }
+            Block.BodyRatios -> Titled(block) { RatiosCard(state.ratios) }
+            Block.BodyPhotos -> Titled(block) { PhotosCard({ navigator.navigate(Screen.Photos()) }) }
             else -> Unit
         }
     }
@@ -220,7 +227,7 @@ private fun List<BodyMeasurementEntity>.changeText(metric: BodyMetric, locale: L
 internal val BodyMeasurementEntity.date: LocalDate get() = LocalDate.ofEpochDay(day)
 
 @Composable
-internal fun BodyMetric.label(): String = stringResource(
+internal fun BodyMetric.label(): String = whole?.let { "${it.label()} · ${side?.label()?.lowercase()}" } ?: stringResource(
     when (this) {
         BodyMetric.WEIGHT -> R.string.body_weight
         BodyMetric.FAT -> R.string.body_metric_fat
@@ -233,6 +240,9 @@ internal fun BodyMetric.label(): String = stringResource(
         BodyMetric.WAIST -> R.string.body_metric_waist
         BodyMetric.HIPS -> R.string.body_metric_hips
         BodyMetric.THIGH -> R.string.body_metric_thigh
-        BodyMetric.CALF -> R.string.body_metric_calf
+        else -> R.string.body_metric_calf
     }
 )
+
+@Composable
+internal fun BodySide.label(): String = stringResource(if (this == BodySide.Left) R.string.side_left else R.string.side_right)

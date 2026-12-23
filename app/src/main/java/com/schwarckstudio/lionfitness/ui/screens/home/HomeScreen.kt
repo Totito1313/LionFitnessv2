@@ -88,7 +88,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
     if (state.isLoading) return
 
     if (isWeighing) MetricSheet(
-        BodyMetric.WEIGHT, state.weights, { isWeighing = false }, { viewModel.saveWeight(it); isWeighing = false }, viewModel::deleteWeight
+        BodyMetric.WEIGHT, state.weights, { isWeighing = false }, { it[BodyMetric.WEIGHT]?.let(viewModel::saveWeight); isWeighing = false }, viewModel::deleteWeight
     )
     val openProgress = { navigator.replace(Screen.Statistics) }
     // Los bloques suben uno tras otro solo al abrir la app: volver a Inicio no hace esperar
@@ -101,7 +101,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
                 Block.HomeWeek -> state.week != null
                 Block.HomeRoutines -> state.routines.isNotEmpty()
                 Block.HomeMuscles -> state.muscles != null
-                Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeRecent, Block.HomeActivity -> state.recent.isNotEmpty()
+                Block.HomeHeavy -> state.monthKilos > 0
+                Block.HomeSets, Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeRecent, Block.HomeActivity -> state.recent.isNotEmpty()
                 else -> true
             }
         },
@@ -139,6 +140,10 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
             Block.HomeStreak -> StreakTile(state.streakWeeks, state.weeksTrained) { navigator.replace(Screen.Workouts) }
             Block.HomeRecords -> RecordsTile(state.records, openProgress)
             Block.HomeChallenges -> ChallengesTile(state.challenges) { navigator.navigate(Screen.Challenges) }
+            Block.HomeHeavy -> HeavyTile(state.monthKilos, openProgress)
+            Block.HomeSets -> Titled(block, { SeeAll { navigator.replaceAll(Screen.Muscles) } }) {
+                SetsRow(state.sets, Modifier.bleed(16)) { navigator.replaceAll(Screen.Muscles) }
+            }
             Block.HomeMuscles -> Titled(block, {
                 Text(stringResource(R.string.home_last_days), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
             }) { state.muscles?.let { MusclesCard(it) { navigator.replaceAll(Screen.Muscles) } } }

@@ -15,6 +15,6 @@ interface BodyDao {
     @Upsert
     suspend fun save(measurements: List<BodyMeasurementEntity>)
 
-    @Query("DELETE FROM body_measurements WHERE metric = :metric AND day = :day")
-    suspend fun delete(metric: BodyMetric, day: Long)
+    @Query("DELETE FROM body_measurements WHERE metric IN (:metrics) AND day = :day")
+    suspend fun delete(metrics: List<BodyMetric>, day: Long)
 }

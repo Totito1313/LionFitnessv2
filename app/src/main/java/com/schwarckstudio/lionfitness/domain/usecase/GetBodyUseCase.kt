@@ -8,6 +8,7 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.weightOn
+import com.schwarckstudio.lionfitness.domain.logic.withWholes
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +38,7 @@ class GetBodyUseCase @Inject constructor(
         // Lo medido no espera al perfil, que puede tener que buscar la cuenta
         val profile = userRepository.profile.map<UserEntity, UserEntity?> { it }.onStart { emit(null) }
         return combine(bodyDao.getAll(), profile, settings.bodyForm) { measurements, user, chosen ->
-            BodyFacts(measurements.groupBy { it.metric }, user?.height, user?.weight, BodyForm.of(chosen, user?.gender))
+            BodyFacts(measurements.withWholes().groupBy { it.metric }, user?.height, user?.weight, BodyForm.of(chosen, user?.gender))
         }
     }
 }

@@ -287,12 +287,45 @@ object Seed {
                         reps = e.max - n + (if (k == 0) 1 else 0), rpe = 7f + n / 2f, completedAt = start + (o * 3 + n) * 120_000L, isPersonalRecord = k == 0 && n == 1 && o < 2) } }
                 wd.saveWorkout(WorkoutSessionEntity(id = sid, routineId = rid, name = if (rid == "r9") "Core y cardio" else plan.getValue(rid).first, startTime = start, endTime = start + minutes * 60_000L,
                     totalCalories = minutes * 6, avgHeartRate = 118, maxHeartRate = 151, totalVolumeKg = sets.sumOf { it.weight * it.reps }, durationSeconds = minutes * 60L), sets)
+                // Lo que se contó de cada uno; de s1, nada: es el que acaba de terminar
+                if (sid != "s1" && (k + i) % 4 != 3) {
+                    val hurt = if (rid == "r1" && k in 1..2) 1 else 0
+                    val note = mapOf("r2-1" to "Agarre mejor con magnesio. La última serie de jalón, casi al fallo.", "r1-2" to "Noté el hombro al bajar en las elevaciones. Bajé el peso y se pasó.", "r3-3" to "Dormí poco y se notó en la sentadilla.")[sid]
+                    fun told(id: String, exercise: String?) = com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity(id, date.toEpochDay(), start, sid, exercise,
+                        feeling = if (exercise == null) (5 - (k + i * 2) % 3 - k / 6).coerceAtLeast(1) else null, energy = if (exercise == null) 4 - (k + i) % 3 else null, pain = hurt,
+                        painArea = if (hurt > 0) com.schwarckstudio.lionfitness.data.model.PainArea.Shoulder else null, note = if (exercise == null) note else null)
+                    db.journalDao().saveEntries(listOfNotNull(told("n-$sid", null), if (hurt > 0) told("nx-$sid", plan.getValue(rid).second[2].id) else null))
+                }
             }
         }
         val today = java.time.LocalDate.now().toEpochDay()
         listOf(81.2, 80.6, 80.9, 79.8, 79.1, 78.4).forEachIndexed { k, w -> db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.WEIGHT, today - 35 + k * 7, w))) }
         listOf(21.4, 19.8).forEachIndexed { k, w -> db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.FAT, today - 30 + k * 28, w))) }
-        db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.WAIST, today - 2, 84.5)))
+        db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.WAIST, today - 2, 84.5), BodyMeasurementEntity(BodyMetric.WAIST, today - 72, 88.0), BodyMeasurementEntity(BodyMetric.WEIGHT, today - 70, 82.6)))
+        db.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.CHEST, today - 70, 101.0), BodyMeasurementEntity(BodyMetric.CHEST, today - 2, 103.5)))
+        listOf(BodyMetric.ARM_LEFT to 37.6, BodyMetric.ARM_RIGHT to 38.4, BodyMetric.THIGH_LEFT to 58.2, BodyMetric.THIGH_RIGHT to 58.4).forEach { (metric, value) ->
+            db.bodyDao().save(listOf(BodyMeasurementEntity(metric, today - 2, value), BodyMeasurementEntity(metric, today - 28, value - 0.7)))
+        }
+        // Siluetas pintadas aquí mismo: ninguna foto de nadie
+        val photos = File(context.filesDir, "progress_photos").apply { mkdirs() }
+        listOf(70L to 1f, 38L to 0.94f, 3L to 0.88f).forEachIndexed { k, (ago, waist) ->
+            listOf(com.schwarckstudio.lionfitness.data.model.PhotoPose.FRONT, com.schwarckstudio.lionfitness.data.model.PhotoPose.BACK).forEach { pose ->
+                val bitmap = android.graphics.Bitmap.createBitmap(600, 800, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(bitmap).run {
+                    drawColor(listOf(0xFF8FA3B0, 0xFF7F95A8, 0xFF6E8AA0)[k].toInt())
+                    val skin = android.graphics.Paint(1).apply { color = 0xFFC99877.toInt() }
+                    drawCircle(300f, 150f, 62f, skin)
+                    drawRoundRect(300 - 130f, 220f, 300 + 130f, 420f, 70f, 70f, skin)
+                    drawRoundRect(300 - 105f * waist, 330f, 300 + 105f * waist, 560f, 50f, 50f, skin)
+                    drawRoundRect(120f, 240f, 175f, 540f, 28f, 28f, skin); drawRoundRect(425f, 240f, 480f, 540f, 28f, 28f, skin)
+                    drawRect(300 - 108f * waist, 540f, 300 + 108f * waist, 800f, android.graphics.Paint().apply { color = 0xFF2B3440.toInt() })
+                }
+                val name = "${pose.name}-$k"
+                File(photos, "$name.jpg").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+                db.journalDao().savePhoto(com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity(name, today - ago, pose, null, "$name.jpg", if (k == 0) "El primer día" else null))
+            }
+        }
+        listOf(66L to 2, 12L to 4).forEach { (ago, look) -> db.journalDao().saveEntries(listOf(com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity("look-$ago", today - ago, now, muscle = com.schwarckstudio.lionfitness.data.model.Muscle.CHEST, look = look))) }
         dao.insertRoutine(dao.getRoutineById("r1").first()!!.routine.copy(id = "rx", name = "Full body viejo", isDeleted = true, deletedAt = now - 3 * DAY, isFavorite = false))
         db.close()
     }

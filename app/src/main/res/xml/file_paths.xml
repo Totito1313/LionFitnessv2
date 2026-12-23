@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lo único que otra app puede llegar a leer, y solo si se comparte con ella -->
+<!-- Lo único que otra app puede llegar a tocar: lo que se comparte con ella y la foto que está haciendo la cámara -->
 <paths>
     <cache-path name="share" path="share/" />
+    <cache-path name="camera" path="camera/" />
 </paths>

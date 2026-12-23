@@ -53,6 +53,9 @@ import kotlinx.coroutines.delay
 /** Lo que se queda en cada día al ir sumando la semana. */
 private const val DayStep = 850L
 
+/** Con menos músculos seguidos el radar no tiene forma. */
+private const val LeastZones = 3
+
 /** Desde cuánto se está cerca del rango siguiente. */
 private const val NearNext = 0.75f
 
@@ -95,7 +98,7 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
         hasScale = true
     }
     opened?.let { muscle ->
-        MuscleSheet(muscle, onDismiss = { opened = null }, onOpenExercise = { opened = null; openExercise(it) }, onScale = { openScale(muscle) })
+        MuscleSheet(muscle, onDismiss = { opened = null }, onOpenExercise = { opened = null; openExercise(it) }, onPhotos = { opened = null; navigator.navigate(Screen.Photos(muscle)) }, onScale = { openScale(muscle) })
     }
     if (hasScale) RankScaleSheet(state.board, state::nameOf, { hasScale = false }, scaleOf)
 
@@ -106,7 +109,14 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
     ConfigureTopBar(title, actions = listOf(share), header = TopBarHeader(header, bodyFigure(view, state) { view = it }))
     BlockGrid(
         BlockPage.Muscles, barsPadding(BottomBar.IslandAndRow), Modifier.morphingContent(header),
-        hasContent = { block -> block != Block.MusclesBalance || state.balances.any { it.first + it.second > 0f } }
+        hasContent = { block ->
+            when (block) {
+                Block.MusclesBalance -> state.balances.any { it.first + it.second > 0f }
+                Block.MusclesCompare -> state.pair != null
+                Block.MusclesShare -> state.sets.isNotEmpty() && state.goals.count { it.value.isFollowed } >= LeastZones
+                else -> true
+            }
+        }
     ) { block, _ ->
         when (block) {
             Block.MusclesMap -> MapCard(
@@ -122,10 +132,14 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
                     onOlder = { view = BodyView.Week; viewModel.olderWeek() }, onNewer = { view = BodyView.Week; viewModel.newerWeek() }, onOpenExercise = openExercise
                 )
             }
+            Block.MusclesShare -> Titled(block) { ShareCard(state) }
             Block.MusclesRanking -> Titled(block, trailing = { ScaleButton { openScale(null) } }) {
                 RankingCard(state.board, { opened = it }) { navigator.replace(Screen.BodyMeasurements) }
             }
             Block.MusclesBalance -> Titled(block) { BalanceCard(state.balances) }
+            Block.MusclesCompare -> state.pair?.let { pair ->
+                Titled(block) { CompareCard(pair) { navigator.navigate(Screen.Compare(pair.first.exercise.exerciseId, pair.second.exercise.exerciseId)) } }
+            }
             Block.MusclesGoals -> Titled(block) { GoalsCard(state, viewModel::setGoal, openExercise) }
             else -> Unit
         }

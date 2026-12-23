@@ -12,18 +12,10 @@ import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.data.local.DatabaseMigrations
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
+import com.schwarckstudio.lionfitness.data.repository.ProgressPhotos
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsSnapshot
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -34,6 +26,15 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /** Lo que hay en una copia, o en el teléfono, para decidir cuál se queda. */
 data class BackupContents(val createdAt: Long, val workouts: Int, val routines: Int)
@@ -48,7 +49,7 @@ class UnreadableBackup(cause: Throwable? = null) : Exception(cause)
 class BackupFromNewerApp : Exception()
 
 /**
- * Todo lo de la persona en un solo archivo: entrenamientos, rutinas, medidas, ejercicios propios con sus fotos y
+ * Todo lo de la persona en un solo archivo: entrenamientos, rutinas, medidas, ejercicios propios, todas sus fotos y
  * ajustes. Es un ZIP con la base de datos entera, así que una copia vieja se pone al día con las mismas
  * migraciones que la app.
  */
@@ -61,6 +62,7 @@ class BackupManager @Inject constructor(
     private val json = Json { ignoreUnknownKeys = true }
     private val lock = Mutex()
     private val photos = File(context.filesDir, "custom_exercises")
+    private val progress = File(context.filesDir, ProgressPhotos.FOLDER)
 
     /** Lo que había justo antes de recuperar la última copia, por si no era lo que se quería. */
     private val previous = File(context.filesDir, "backups/previous.zip")
@@ -108,7 +110,9 @@ class BackupManager @Inject constructor(
             safety.outputStream().use { zip(it) }
             Files.move(safety.toPath(), previous.toPath(), StandardCopyOption.REPLACE_EXISTING)
 
-            File(backup.folder, PHOTOS).listFiles()?.forEach { it.copyTo(File(photos.apply { mkdirs() }, it.name), overwrite = true) }
+            listOf(PHOTOS to photos, PROGRESS to progress).forEach { (saved, here) ->
+                File(backup.folder, saved).listFiles()?.forEach { it.copyTo(File(here.apply { mkdirs() }, it.name), overwrite = true) }
+            }
             SQLiteDatabase.openDatabase(File(backup.folder, DATA).path, null, SQLiteDatabase.OPEN_READWRITE).use { source ->
                 db.withTransaction {
                     val person = db.userDao().getUserSync(personId)
@@ -117,6 +121,9 @@ class BackupManager @Inject constructor(
                     relocateImages(db.openHelper.writableDatabase)
                 }
             }
+            // Las fotos que ya no son de nadie no se quedan escondidas: están en la copia de lo que había
+            val kept = db.journalDao().getPhotos().first().map { it.fileName }.toSet()
+            progress.listFiles()?.filter { it.name !in kept }?.forEach(File::delete)
             savedSettings?.let { settings.restore(it) }
             backup.folder.deleteRecursively()
         }
@@ -143,6 +150,7 @@ class BackupManager @Inject constructor(
                 zip.add(SETTINGS, json.encodeToString(settings.snapshot()).byteInputStream())
                 zip.add(DATA, copy.inputStream())
                 photos.listFiles()?.filter { it.isFile }?.forEach { zip.add("$PHOTOS/${it.name}", it.inputStream()) }
+                progress.listFiles()?.filter { it.extension == "jpg" }?.forEach { zip.add("$PROGRESS/${it.name}", it.inputStream()) }
             }
         } finally {
             copy.delete()
@@ -228,6 +236,7 @@ class BackupManager @Inject constructor(
         const val SETTINGS = "settings.json"
         const val DATA = "data.db"
         const val PHOTOS = "photos"
-        val PHOTO_NAME = Regex("$PHOTOS/[A-Za-z0-9_-]+")
+        const val PROGRESS = "progress"
+        val PHOTO_NAME = Regex("$PHOTOS/[A-Za-z0-9_-]+|$PROGRESS/[A-Za-z0-9_-]+\\.jpg")
     }
 }

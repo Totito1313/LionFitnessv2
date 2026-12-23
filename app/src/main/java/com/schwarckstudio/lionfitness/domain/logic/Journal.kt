@@ -48,9 +48,12 @@ data class ExerciseComfort(
 /** Los que han molestado, de lo más reciente a lo más antiguo, y luego los que sientan bien, de los más hechos a los menos. */
 fun comfortOf(items: List<JournalItem>): List<ExerciseComfort> {
     // Del más antiguo al más reciente. Si no se dijo nada de molestias, no se puede decir que siente bien
-    val told = items.filter { it.report != null && (it.entry?.pain != null || it.byExercise.any { entry -> entry.pain != null }) }.reversed()
-    return told.flatMap { item -> item.report!!.exercises.filter { it.workingSets.isNotEmpty() }.map { exercise -> Triple(item, exercise, item.byExercise.find { it.exerciseId == exercise.exerciseId }) } }
-        .groupBy { it.second.exerciseId }.values.map { times ->
+    val told = items.filter { it.entry?.pain != null || it.byExercise.any { entry -> entry.pain != null } }.reversed()
+    val known = items.asReversed().flatMap { it.report?.exercises.orEmpty() }.associateBy { it.exerciseId }
+    return told.flatMap { item ->
+        if (item.report == null) listOfNotNull(known[item.entry?.exerciseId]?.let { Triple(item, it, item.entry) })
+        else item.report.exercises.filter { it.workingSets.isNotEmpty() }.map { exercise -> Triple(item, exercise, item.byExercise.find { it.exerciseId == exercise.exerciseId }) }
+    }.groupBy { it.second.exerciseId }.values.map { times ->
             val bad = times.filter { (it.third?.pain ?: 0) > 0 }
             val last = bad.lastOrNull()
             ExerciseComfort(
@@ -108,3 +111,43 @@ fun openPains(entries: List<JournalEntryEntity>, names: Map<String, String>, tod
 /** Días desde el último entreno; null si nunca se ha entrenado. */
 fun daysAway(reports: List<WorkoutReport>, today: LocalDate): Int? =
     reports.maxOfOrNull { it.startTime }?.let { ChronoUnit.DAYS.between(it.toLocalDate(), today).toInt() }
+
+/** Lo que se está contando: de un entreno, de un ejercicio o de un día cualquiera. */
+data class FeelingDraft(
+    val feeling: Int? = null, val energy: Int? = null, val pain: Int? = null, val area: PainArea? = null,
+    /** Con qué ejercicios del entreno molestó. */
+    val hurtBy: Set<String> = emptySet(), val note: String = ""
+) {
+    val isEmpty: Boolean get() = feeling == null && energy == null && pain == null && note.isBlank()
+    val hurts: Boolean get() = (pain ?: 0) > 0
+}
+
+/** Lo ya contado, para seguir desde ahí. */
+fun draftOf(told: List<JournalEntryEntity>, ownExercise: String? = null): FeelingDraft {
+    val main = told.find { it.exerciseId == ownExercise }
+    return FeelingDraft(
+        main?.feeling, main?.energy, main?.pain, main?.painArea,
+        told.filter { it !== main && it.exerciseId != null && (it.pain ?: 0) > 0 }.mapNotNull { it.exerciseId }.toSet(), main?.note.orEmpty()
+    )
+}
+
+/** Lo que hay que escribir para guardar un borrador, y lo que sobra de lo que había. */
+data class JournalChange(val save: List<JournalEntryEntity>, val delete: List<String>)
+
+fun FeelingDraft.over(told: List<JournalEntryEntity>, sessionId: String?, ownExercise: String?, day: LocalDate, now: Long, newId: () -> String): JournalChange {
+    val main = told.find { it.exerciseId == ownExercise }
+    val area = area.takeIf { hurts }
+    val save = mutableListOf<JournalEntryEntity>()
+    val delete = mutableListOf<String>()
+    if (isEmpty) main?.let { delete += it.id }
+    else save += (main ?: JournalEntryEntity(newId(), day.toEpochDay(), now, sessionId, ownExercise))
+        .copy(updatedAt = now, feeling = feeling, energy = energy, pain = pain, painArea = area, note = note.trim().ifEmpty { null })
+    val named = if (hurts) hurtBy else emptySet()
+    val others = told.filter { it !== main && it.exerciseId != null }
+    named.forEach { id ->
+        save += (others.find { it.exerciseId == id } ?: JournalEntryEntity(newId(), day.toEpochDay(), now, sessionId, id)).copy(updatedAt = now, pain = pain, painArea = area)
+    }
+    // El que ya no molesta conserva lo demás que se dijera de él
+    others.filter { it.exerciseId !in named && it.pain != null }.forEach { if (it.note.isNullOrBlank() && it.feeling == null) delete += it.id else save += it.copy(pain = null, painArea = null, updatedAt = now) }
+    return JournalChange(save, delete)
+}

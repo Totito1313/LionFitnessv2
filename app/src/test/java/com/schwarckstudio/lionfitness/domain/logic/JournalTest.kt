@@ -85,4 +85,29 @@ class JournalTest {
         assertNull(numbersOf("nada", reports, emptyList()))
         assertNull(bestPair(reports))
     }
+
+    @Test
+    fun `saving a feeling writes one entry per workout and one per painful exercise`() {
+        var next = 0
+        val draft = FeelingDraft(feeling = 4, pain = 2, area = PainArea.Shoulder, hurtBy = setOf("press"), note = " Bien ")
+        val change = draft.over(emptyList(), "s", null, TODAY, 7) { "id${next++}" }
+        assertEquals(listOf(null, "press"), change.save.map { it.exerciseId })
+        assertEquals("Bien", change.save[0].note)
+        assertEquals(draft.copy(note = "Bien"), draftOf(change.save))
+        // Al quitar la molestia se va lo del ejercicio y queda lo demás
+        val fine = draft.copy(pain = 0).over(change.save, "s", null, TODAY, 8) { error("nada nuevo") }
+        assertEquals(listOf("id0"), fine.save.map { it.id })
+        assertNull(fine.save[0].painArea)
+        assertEquals(listOf("id1"), fine.delete)
+        assertEquals(listOf("id0", "id1"), FeelingDraft().over(change.save, "s", null, TODAY, 9) { error("nada nuevo") }.delete)
+    }
+
+    @Test
+    fun `an exercise that no longer hurts keeps what was written about it`() {
+        val told = listOf(told("a", 0, "s", pain = 2), told("b", 0, "s", "press", pain = 2, note = "Codo cerrado"))
+        val change = FeelingDraft(pain = 0).over(told, "s", null, TODAY, 1) { error("nada nuevo") }
+        assertEquals("Codo cerrado", change.save.single { it.id == "b" }.note)
+        assertNull(change.save.single { it.id == "b" }.pain)
+        assertTrue(change.delete.isEmpty())
+    }
 }

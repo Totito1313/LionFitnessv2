@@ -49,6 +49,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistorySta
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseImage
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCard
 import com.schwarckstudio.lionfitness.ui.components.exercises.figure
+import com.schwarckstudio.lionfitness.ui.components.journal.ExerciseFeeling
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
@@ -61,6 +62,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.workouts.NextLoadCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -92,7 +94,8 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
         TopBarAction(stringResource(if (it.isFavorite) R.string.exercise_unfavorite else R.string.exercise_favorite), if (it.isFavorite) UiIcons.HeartFilled else UiIcons.Heart, viewModel::toggleFavorite)
     }
     val share = if (state.sessions.isNullOrEmpty()) null else TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { navigator.navigate(Screen.Share(ShareTopic.Exercise, exerciseId)) }
-    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite))
+    val compare = if (state.sessions.isNullOrEmpty()) null else TopBarMenuItem(stringResource(R.string.compare_with_other), { navigator.navigate(Screen.Compare(exerciseId)) }, UiIcons.Scale)
+    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite), menuItems = listOfNotNull(compare))
     if (exercise == null) return
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
@@ -101,7 +104,7 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
         item(key = "tabs") {
             LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = LionSpace.x4))
         }
-        if (tab == 0) technique(exercise) else log(state.sessions, exercise.measure, state.nextLoad) { navigator.navigate(Screen.WorkoutDetail(it)) }
+        if (tab == 0) technique(exercise) else log(exerciseId, state.sessions, exercise.measure, state.nextLoad) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
 }
 
@@ -164,7 +167,7 @@ private fun LazyListScope.technique(exercise: Exercise) {
     }
 }
 
-private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure, next: NextLoad?, onOpenWorkout: (String) -> Unit) {
+private fun LazyListScope.log(exerciseId: String, sessions: List<ExerciseSession>?, measure: Measure, next: NextLoad?, onOpenWorkout: (String) -> Unit) {
     if (sessions == null) return
     if (sessions.isEmpty()) {
         item(key = "empty") {
@@ -183,6 +186,7 @@ private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure
     item(key = "stats") { ExerciseHistoryStats(sessions, measure, LionTheme.colors.CardBackground) }
     val measured = sessions.filter { it.figure(measure) > 0 }.sortedBy { it.date }
     if (measured.size > 1) item(key = "progress") { ProgressCard(measured, measure) }
+    item(key = "feeling") { ExerciseFeeling(exerciseId, Modifier.padding(top = LionSpace.x6)) }
     item(key = "sessions_title") { SectionTitle(stringResource(R.string.exercise_sessions), Modifier.padding(top = LionSpace.x6)) }
     items(sessions, key = { it.id }) { ExerciseSessionCard(it, color = LionTheme.colors.CardBackground) { onOpenWorkout(it.id) } }
 }

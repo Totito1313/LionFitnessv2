@@ -11,5 +11,9 @@ enum class Study(val authors: String, val year: Int, val url: String) {
     /** Faltar una vez no frena la formación de un hábito. */
     Habits("Lally et al.", 2010, "https://doi.org/10.1002/ejsp.674"),
     /** Qué es una descarga y para qué, según entrenadores expertos. */
-    Deload("Bell et al.", 2023, "https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/")
+    Deload("Bell et al.", 2023, "https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/"),
+    /** Moverse suave al día siguiente baja algo las agujetas. */
+    ActiveRecovery("Dupuy et al.", 2018, "https://pmc.ncbi.nlm.nih.gov/articles/PMC5932411"),
+    /** Entrenar el lado sano frena la pérdida de fuerza del que está inmovilizado. */
+    OtherSide("Andrushko et al.", 2018, "https://pubmed.ncbi.nlm.nih.gov/29800529/")
 }

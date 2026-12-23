@@ -6,7 +6,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
@@ -14,6 +13,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.FileProvider
+import com.schwarckstudio.lionfitness.util.readBitmap
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -86,15 +86,5 @@ suspend fun Context.saveToGallery(image: ImageBitmap, name: String): Unit = with
     }
 }
 
-/** Una foto de la galería, no más grande de lo que hace falta y en memoria corriente: la imagen final se pinta sin la GPU. */
-suspend fun Context.readPhoto(uri: Uri, longest: Int = PhotoLongest): ImageBitmap? = withContext(Dispatchers.IO) {
-    runCatching {
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            val scale = longest / maxOf(info.size.width, info.size.height).toFloat()
-            if (scale < 1f) decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
-        }.asImageBitmap()
-    }.getOrNull()
-}
-
-private const val PhotoLongest = 2_160
+/** La foto que va detrás. La imagen final se pinta sin la GPU, y así se puede. */
+suspend fun Context.readPhoto(uri: Uri): ImageBitmap? = readBitmap(uri)?.asImageBitmap()

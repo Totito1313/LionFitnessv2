@@ -47,11 +47,19 @@ val Block.title: Int
         Block.BodyMuscle -> R.string.body_metric_muscle
         Block.BodyWater -> R.string.body_metric_water
         Block.BodyTape -> R.string.block_tape
+        Block.BodySides -> R.string.side_title
+        Block.BodyRatios -> R.string.ratios_title
+        Block.HomeHeavy -> R.string.block_heavy
+        Block.HomeSets -> R.string.block_sets
+        Block.ProgressZones -> R.string.block_zones
+        Block.MusclesShare -> R.string.block_share
+        Block.BodyPhotos -> R.string.photos_title
         Block.BodyPerimeters -> R.string.nav_body_metrics
         Block.MusclesMap -> R.string.block_map
         Block.MusclesWeek -> R.string.muscles_week_title
         Block.MusclesRanking -> R.string.block_ranking
         Block.MusclesBalance -> R.string.block_balance
+        Block.MusclesCompare -> R.string.compare_title
         Block.MusclesGoals -> R.string.muscles_goals_title
     }
 
@@ -85,11 +93,16 @@ val Block.icon: ImageVector
         Block.BodyMuscle -> UiIcons.Barbell
         Block.BodyWater -> UiIcons.Drop
         Block.BodyTape -> UiIcons.Ruler
+        Block.BodySides, Block.BodyRatios -> UiIcons.Scale
+        Block.HomeHeavy -> UiIcons.Weight
+        Block.HomeSets, Block.ProgressZones, Block.MusclesShare -> UiIcons.Target
+        Block.BodyPhotos -> UiIcons.Camera
         Block.BodyPerimeters -> UiIcons.Ruler
         Block.MusclesMap -> UiIcons.User
         Block.MusclesWeek -> UiIcons.Calendar
         Block.MusclesRanking -> UiIcons.Trophy
         Block.MusclesBalance -> UiIcons.Scale
+        Block.MusclesCompare -> UiIcons.Repeat
         Block.MusclesGoals -> UiIcons.Target
     }
 
@@ -98,6 +111,7 @@ val Block.waitsForData: Boolean
     get() = when (this) {
         Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeMuscles,
         Block.HomeRoutines, Block.HomeRecent, Block.HomeActivity, Block.ProgressHighlights, Block.ProgressMuscles,
-        Block.BodyGoal, Block.BodyChange -> true
+        Block.HomeHeavy, Block.HomeSets, Block.ProgressZones, Block.MusclesBalance, Block.MusclesCompare,
+        Block.BodyGoal, Block.BodyChange, Block.BodySides, Block.BodyRatios -> true
         else -> false
     }

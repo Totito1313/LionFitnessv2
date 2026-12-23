@@ -46,6 +46,7 @@ import com.schwarckstudio.lionfitness.domain.logic.badgesFrom
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.previousOf
 import com.schwarckstudio.lionfitness.ui.components.challenges.NewBadgeCard
+import com.schwarckstudio.lionfitness.ui.components.journal.WorkoutFeeling
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
@@ -55,6 +56,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
+import com.schwarckstudio.lionfitness.ui.components.workouts.HeavyCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportComparison
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportExerciseCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportRecords
@@ -93,7 +95,9 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             item { SummaryHero(report) }
             item { ReportStats(report, Modifier.padding(horizontal = LionSpace.x16)) }
+            item { WorkoutFeeling(report.id, Modifier.padding(horizontal = LionSpace.x16)) }
             items(badges, key = { it.kind }) { NewBadgeCard(it, Modifier.padding(horizontal = LionSpace.x16)) { navigator.navigate(Screen.Challenges) } }
+            if (report.volumeKg > 0) item { HeavyCard(report.volumeKg, Modifier.padding(horizontal = LionSpace.x16)) }
             if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous, Modifier.padding(horizontal = LionSpace.x16)) }
             if (report.records.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.report_records), Modifier.padding(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x8)) }

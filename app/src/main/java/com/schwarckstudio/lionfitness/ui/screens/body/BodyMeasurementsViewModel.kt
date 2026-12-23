@@ -7,10 +7,14 @@ import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.BodyRatio
 import com.schwarckstudio.lionfitness.domain.logic.Composition
+import com.schwarckstudio.lionfitness.domain.logic.Sides
 import com.schwarckstudio.lionfitness.domain.logic.WeightGoal
 import com.schwarckstudio.lionfitness.domain.logic.WeightPlan
 import com.schwarckstudio.lionfitness.domain.logic.compositionOf
+import com.schwarckstudio.lionfitness.domain.logic.ratiosOf
+import com.schwarckstudio.lionfitness.domain.logic.sidesOf
 import com.schwarckstudio.lionfitness.domain.logic.tapeFat
 import com.schwarckstudio.lionfitness.domain.logic.waistToHeight
 import com.schwarckstudio.lionfitness.domain.usecase.GetBodyUseCase
@@ -43,6 +47,9 @@ data class BodyUiState(
     fun last(metric: BodyMetric): BodyMeasurementEntity? = series[metric]?.last()
 
     val bmi: Double? get() = bmi(last(BodyMetric.WEIGHT)?.value, height)
+    val ratios: List<BodyRatio> get() = ratiosOf(series)
+    /** Los sitios medidos en cada lado. */
+    val sides: List<Sides> get() = BodyMetric.PERIMETERS.mapNotNull { series.sidesOf(it) }
     val waistToHeight: Double? get() = waistToHeight(last(BodyMetric.WAIST)?.value, height)
 }
 
@@ -68,7 +75,7 @@ class BodyMeasurementsViewModel @Inject constructor(
     }
 
     fun delete(measurement: BodyMeasurementEntity) {
-        viewModelScope.launch { bodyDao.delete(measurement.metric, measurement.day) }
+        viewModelScope.launch { bodyDao.delete(listOf(measurement.metric) + measurement.metric.sides, measurement.day) }
     }
 
     /** Null la quita. */

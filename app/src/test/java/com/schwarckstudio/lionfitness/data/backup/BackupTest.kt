@@ -8,12 +8,20 @@ import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.PhotoPose
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepositoryImpl
 import com.schwarckstudio.lionfitness.data.repository.UserRepository.Companion.GUEST_ID
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -27,12 +35,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 
 /** A backup has to bring everything back, and a restore that goes wrong must not cost anything. */
 @RunWith(RobolectricTestRunner::class)
@@ -75,6 +77,26 @@ class BackupTest {
         assertEquals("Pink", settings.accent.first())
         assertFalse(settings.frost.first())
         assertFalse("using the app without an account is a matter of each phone", settings.isGuest.first())
+    }
+
+    @Test
+    fun progressPhotosTravelInTheBackupAndLeaveWithTheirOwner() = runBlocking {
+        fill()
+        val folder = File(context.filesDir, "progress_photos").apply { mkdirs() }
+        val mine = File(folder, "one.jpg").apply { writeText("antes") }
+        db.journalDao().savePhoto(ProgressPhotoEntity("one", 20_000, PhotoPose.FRONT, fileName = "one.jpg"))
+        val copy = backup()
+        startOver()
+        mine.delete()
+        val other = File(folder.apply { mkdirs() }, "other.jpg").apply { writeText("de otro") }
+        db.journalDao().savePhoto(ProgressPhotoEntity("other", 20_001, PhotoPose.BACK, fileName = "other.jpg"))
+
+        backups.restore(backups.open(copy.inputStream()), GUEST_ID)
+        assertEquals("antes", mine.readText())
+        assertFalse("a photo that is in no list would stay hidden forever", other.exists())
+
+        backups.restore(backups.openPrevious(), GUEST_ID)
+        assertEquals("de otro", other.readText())
     }
 
     @Test

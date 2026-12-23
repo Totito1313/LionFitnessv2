@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.usecase.previousOf
+import com.schwarckstudio.lionfitness.ui.components.journal.WorkoutFeeling
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
@@ -32,6 +33,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
+import com.schwarckstudio.lionfitness.ui.components.workouts.HeavyCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportComparison
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportExerciseCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportStats
@@ -102,6 +104,8 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
         ) {
             item { ReportStats(report) }
             if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous) }
+            item { WorkoutFeeling(report.id) }
+            if (report.volumeKg > 0) item { HeavyCard(report.volumeKg) }
             if (!report.session.note.isNullOrBlank()) item {
                 LionCard(Modifier.fillMaxWidth()) { Text(report.session.note, style = LionType.body, color = LionTheme.colors.TextPrimary) }
             }

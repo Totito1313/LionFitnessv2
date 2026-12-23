@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.Balance
+import com.schwarckstudio.lionfitness.domain.logic.ExerciseNumbers
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseOption
 import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
 import com.schwarckstudio.lionfitness.domain.logic.RankBoard
@@ -14,7 +15,9 @@ import com.schwarckstudio.lionfitness.domain.logic.SetGoal
 import com.schwarckstudio.lionfitness.domain.logic.SetGoals
 import com.schwarckstudio.lionfitness.domain.logic.TrainedSets
 import com.schwarckstudio.lionfitness.domain.logic.balancesOf
+import com.schwarckstudio.lionfitness.domain.logic.bestPair
 import com.schwarckstudio.lionfitness.domain.logic.lastTrained
+import com.schwarckstudio.lionfitness.domain.logic.numbersOf
 import com.schwarckstudio.lionfitness.domain.logic.trainedIn
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.GetBodyUseCase
@@ -46,6 +49,8 @@ data class MusclesUiState(
     val today: Int? = null,
     val hasOlder: Boolean = false,
     val sets: List<TrainedSets> = emptyList(),
+    /** Las de la semana anterior a esa. */
+    val setsBefore: List<TrainedSets> = emptyList(),
     /** Los entrenos de cada día, por su nombre. */
     val workouts: List<List<String>> = List(7) { emptyList() },
     val goals: Map<Muscle, SetGoal> = SetGoals.read(null),
@@ -56,7 +61,9 @@ data class MusclesUiState(
     val board: RankBoard? = null,
     /** El último día que se entrenó cada músculo. */
     val trained: Map<Muscle, LocalDate> = emptyMap(),
-    val balances: List<Balance> = emptyList()
+    val balances: List<Balance> = emptyList(),
+    /** Los dos ejercicios que más sentido tiene comparar; null si aún no los hay. */
+    val pair: Pair<ExerciseNumbers, ExerciseNumbers>? = null
 ) {
     fun nameOf(exerciseId: String): String? = options.find { it.id == exerciseId }?.name?.replaceFirstChar { it.uppercase() }
 }
@@ -80,7 +87,8 @@ class MusclesViewModel @Inject constructor(
         val times = reports.flatMap { report -> report.exercises.map { it.exerciseId } }.groupingBy { it }.eachCount()
         weekOf(reports, today, back, goals).copy(
             options = exercises.map { ExerciseOption(it.id, it.name, times[it.id] ?: 0, it.work) },
-            board = Ranks.boardOf(reports, body.form, today, body::weightOn), trained = reports.lastTrained(), balances = balancesOf(reports, today)
+            board = Ranks.boardOf(reports, body.form, today, body::weightOn), trained = reports.lastTrained(), balances = balancesOf(reports, today),
+            pair = bestPair(reports)?.let { (a, b) -> numbersOf(a.exerciseId, reports, emptyList())!! to numbersOf(b.exerciseId, reports, emptyList())!! }
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MusclesUiState())
 
@@ -109,6 +117,7 @@ internal fun weekOf(reports: List<WorkoutReport>, today: LocalDate, back: Int, g
         today = if (back == 0) today.dayOfWeek.value - 1 else null,
         hasOlder = reports.any { it.startTime.toLocalDate() < monday },
         sets = sets,
+        setsBefore = reports.trainedIn(monday.minusWeeks(1)),
         workouts = List(7) { day -> reports.filter { it.startTime.toLocalDate() == monday.plusDays(day.toLong()) }.sortedBy { it.startTime }.map { it.name } },
         goals = goals,
         progress = SetGoals.progress(sets, goals)

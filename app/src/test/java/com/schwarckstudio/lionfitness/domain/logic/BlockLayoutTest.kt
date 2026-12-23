@@ -28,8 +28,17 @@ class BlockLayoutTest {
     fun `what is unknown, repeated or from another page is left out`() {
         assertEquals(
             listOf(PlacedBlock(Block.BodyBmi), PlacedBlock(Block.BodyWeight)),
-            BlockLayout.read(BlockPage.Body, "BodyBmi,Gone,BodyWeight:half,BodyBmi,ProgressRecords")
+            BlockLayout.read(BlockPage.Body, "2,BodyBmi,Gone,BodyWeight:half,BodyBmi,ProgressRecords," + (Block.entries - Block.BodyBmi - Block.BodyWeight).joinToString(",") { "-${it.name}" })
         )
+    }
+
+    @Test
+    fun `what a new version brings also reaches who had ordered the page`() {
+        val old = BlockLayout.read(BlockPage.Muscles, "MusclesGoals,MusclesWeek,MusclesMap").map { it.block }
+        assertEquals("behind the one it has in front from the factory", listOf(Block.MusclesGoals, Block.MusclesWeek, Block.MusclesShare, Block.MusclesCompare, Block.MusclesMap), old)
+        val without = BlockLayout.write(BlockPage.Muscles, BlockLayout.remove(BlockLayout.default(BlockPage.Muscles), Block.MusclesCompare))
+        assertEquals("what was taken away does not come back", false, BlockLayout.read(BlockPage.Muscles, without).any { it.block == Block.MusclesCompare })
+        assertEquals("nor to an empty page from before", emptyList<PlacedBlock>(), BlockLayout.read(BlockPage.Muscles, ""))
     }
 
     @Test
@@ -37,7 +46,8 @@ class BlockLayoutTest {
         val moved = BlockLayout.move(body, Block.BodyWeight, Block.BodyWater).map { it.block }
         assertEquals(
             listOf(
-                Block.BodyGoal, Block.BodyChange, Block.BodyWaist, Block.BodyBmi, Block.BodyMuscle, Block.BodyWater, Block.BodyWeight, Block.BodyTape, Block.BodyPerimeters
+                Block.BodyGoal, Block.BodyChange, Block.BodyWaist, Block.BodyBmi, Block.BodyMuscle, Block.BodyWater, Block.BodyWeight, Block.BodyTape, Block.BodyPerimeters,
+                Block.BodySides, Block.BodyRatios, Block.BodyPhotos
             ), moved
         )
         assertEquals(body, BlockLayout.move(body, Block.BodyWeight, Block.ProgressRecords))

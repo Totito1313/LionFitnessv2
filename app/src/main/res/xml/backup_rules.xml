@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- La copia de Google tiene un tope de 25 MB: si se pasa, no guarda nada. Fuera lo que se puede volver a bajar o ya va repetido. -->
+<!-- La copia de Google tiene un tope de 25 MB: si se pasa, no guarda nada. Fuera lo que se puede volver a bajar o ya va repetido, y las fotos de progreso, que son privadas. -->
 <full-backup-content>
     <exclude domain="file" path="exercises/" />
     <exclude domain="file" path="backups/" />
+    <exclude domain="file" path="progress_photos/" />
 </full-backup-content>

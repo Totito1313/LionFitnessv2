@@ -95,15 +95,18 @@ import com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen
 import com.schwarckstudio.lionfitness.ui.screens.body.BodyMeasurementsScreen
 import com.schwarckstudio.lionfitness.ui.screens.challenges.ChallengesScreen
 import com.schwarckstudio.lionfitness.ui.screens.community.CommunityScreen
+import com.schwarckstudio.lionfitness.ui.screens.compare.CompareScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.CreateCustomExerciseScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.ExerciseDetailScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.ExercisesScreen
 import com.schwarckstudio.lionfitness.ui.screens.home.HomeScreen
+import com.schwarckstudio.lionfitness.ui.screens.journal.JournalScreen
 import com.schwarckstudio.lionfitness.ui.screens.muscles.MusclesScreen
 import com.schwarckstudio.lionfitness.ui.screens.news.NewsScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.GetStartedScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.WelcomeScreen
+import com.schwarckstudio.lionfitness.ui.screens.photos.PhotosScreen
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramDetailScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineDetailScreen
@@ -165,6 +168,8 @@ private val Screen.aura: Aura
             BlockPage.Muscles, BlockPage.Body -> Aura.Body
         }
         Screen.AiExport, Screen.Challenges -> Aura.Statistics
+        Screen.Journal -> Aura.Workouts
+        is Screen.Compare, is Screen.Photos -> Aura.Body
         is Screen.Share -> when (topic) {
             ShareTopic.Workout -> Aura.Workouts
             ShareTopic.Exercise -> Aura.Exercises
@@ -434,6 +439,9 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         is Screen.Share -> ShareScreen(screen.topic, screen.id)
         Screen.AiExport -> AiScreen()
         Screen.Challenges -> ChallengesScreen()
+        Screen.Journal -> JournalScreen()
+        is Screen.Compare -> CompareScreen(screen.first, screen.second)
+        is Screen.Photos -> PhotosScreen(screen.muscle)
         is Screen.Admin -> AdminScreen(screen.page)
 
         Screen.Exercises -> ExercisesScreen()

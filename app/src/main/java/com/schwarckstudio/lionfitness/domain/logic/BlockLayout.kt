@@ -15,18 +15,21 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     HomeWeight(BlockPage.Home, canBeHalf = true),
     HomeStreak(BlockPage.Home, canBeHalf = true),
     HomeRecords(BlockPage.Home, canBeHalf = true),
+    HomeHeavy(BlockPage.Home, canBeHalf = true),
+    HomeChallenges(BlockPage.Home, canBeHalf = true),
+    HomeSets(BlockPage.Home),
     HomeRoutines(BlockPage.Home),
     HomeMuscles(BlockPage.Home),
     HomeRecent(BlockPage.Home),
     HomeActivity(BlockPage.Home),
     // El encabezado de Inicio ya cuenta la semana
     HomeWeek(BlockPage.Home, placed = false),
-    HomeChallenges(BlockPage.Home, canBeHalf = true, placed = false),
     ProgressStrength(BlockPage.Progress),
     ProgressHighlights(BlockPage.Progress),
     ProgressConsistency(BlockPage.Progress),
     ProgressChallenges(BlockPage.Progress),
     ProgressSummary(BlockPage.Progress),
+    ProgressZones(BlockPage.Progress),
     // Los músculos tienen su propia pantalla
     ProgressMuscles(BlockPage.Progress, placed = false),
     ProgressRecords(BlockPage.Progress),
@@ -41,11 +44,16 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     BodyWater(BlockPage.Body, canBeHalf = true),
     BodyTape(BlockPage.Body),
     BodyPerimeters(BlockPage.Body),
+    BodySides(BlockPage.Body),
+    BodyRatios(BlockPage.Body),
+    BodyPhotos(BlockPage.Body),
     MusclesMap(BlockPage.Muscles),
     // Junto al dibujo: tocar un día lo cambia
     MusclesWeek(BlockPage.Muscles),
+    MusclesShare(BlockPage.Muscles),
     MusclesRanking(BlockPage.Muscles),
     MusclesBalance(BlockPage.Muscles),
+    MusclesCompare(BlockPage.Muscles),
     MusclesGoals(BlockPage.Muscles)
 }
 
@@ -58,19 +66,45 @@ object BlockLayout {
 
     fun default(page: BlockPage): List<PlacedBlock> = Block.entries.filter { it.page == page && it.placed }.map { PlacedBlock(it) }
 
-    /** Lo guardado, sin lo que ya no exista ni lo repetido. Sin nada guardado, lo de fábrica; vacío, es que se quitó todo. */
+    /** Delante de lo guardado desde que se apunta también lo que se quitó. */
+    private const val MARK = "2"
+    private const val OUT = '-'
+
+    /** Los que llegaron cuando aún no se apuntaba lo quitado: si no están, es que no se conocen. */
+    private val ARRIVED = setOf(
+        Block.HomeHeavy, Block.HomeChallenges, Block.HomeSets, Block.ProgressZones, Block.BodySides, Block.BodyRatios, Block.BodyPhotos, Block.MusclesShare, Block.MusclesCompare
+    )
+
+    /**
+     * Lo guardado, sin lo que ya no exista ni lo repetido, y con lo que haya llegado después en su sitio de fábrica. Sin nada
+     * guardado, lo de fábrica; vacío, es que se quitó todo.
+     */
     fun read(page: BlockPage, saved: String?): List<PlacedBlock> {
         if (saved == null) return default(page)
-        return saved.split(',').mapNotNull { text ->
-            val block = Block.entries.firstOrNull { it.name == text.substringBefore(':').trim() && it.page == page } ?: return@mapNotNull null
+        if (saved.isBlank()) return emptyList()
+        val words = saved.split(',').map { it.trim() }
+        fun blockOf(name: String) = Block.entries.firstOrNull { it.name == name && it.page == page }
+        val mine = words.mapNotNull { text ->
+            val block = blockOf(text.substringBefore(':')) ?: return@mapNotNull null
             PlacedBlock(block, block.canBeHalf && if (text.endsWith(HALF)) true else if (text.endsWith(WHOLE)) false else block.half)
         }.distinctBy { it.block }
+        val out = words.filter { it.startsWith(OUT) }.mapNotNull { blockOf(it.drop(1)) }
+        val known = if (words.first() == MARK) mine.map { it.block } + out else mine.map { it.block } + (Block.entries - ARRIVED)
+        val order = default(page).map { it.block }
+        return (order - known.toSet()).fold(mine) { all, new ->
+            // Detrás del que tiene delante de fábrica; si no queda ninguno, el primero
+            val before = order.take(order.indexOf(new)).reversed()
+            val at = before.firstNotNullOfOrNull { one -> all.indexOfFirst { it.block == one }.takeIf { it >= 0 } } ?: -1
+            all.take(at + 1) + PlacedBlock(new) + all.drop(at + 1)
+        }
     }
 
     /** Lo de fábrica no se guarda: así llegan también los cambios de una versión nueva. */
-    fun write(page: BlockPage, blocks: List<PlacedBlock>): String? =
-        if (blocks == default(page)) null
-        else blocks.joinToString(",") { it.block.name + if (it.half == it.block.half) "" else if (it.half) HALF else WHOLE }
+    fun write(page: BlockPage, blocks: List<PlacedBlock>): String? {
+        if (blocks == default(page)) return null
+        val mine = blocks.map { it.block.name + if (it.half == it.block.half) "" else if (it.half) HALF else WHOLE }
+        return (listOf(MARK) + mine + missing(page, blocks).map { "$OUT${it.name}" }).joinToString(",")
+    }
 
     fun missing(page: BlockPage, blocks: List<PlacedBlock>): List<Block> =
         Block.entries.filter { it.page == page } - blocks.map { it.block }.toSet()

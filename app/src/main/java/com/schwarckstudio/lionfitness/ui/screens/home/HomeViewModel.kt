@@ -8,16 +8,21 @@ import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Challenge
 import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
 import com.schwarckstudio.lionfitness.domain.logic.FirstSteps
+import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
+import com.schwarckstudio.lionfitness.domain.logic.SetGoals
+import com.schwarckstudio.lionfitness.domain.logic.asSeenInWeek
 import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
 import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
 import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
+import com.schwarckstudio.lionfitness.domain.logic.trainedIn
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
@@ -85,6 +90,10 @@ data class HomeUiState(
     val records: List<LiftRecord> = emptyList(),
     val muscles: MuscleWeek? = null,
     val challenges: List<Challenge> = emptyList(),
+    /** Las series de esta semana de cada músculo con meta. */
+    val sets: List<GoalProgress> = emptyList(),
+    /** Los kilos de este mes. */
+    val monthKilos: Double = 0.0,
     val weights: List<BodyMeasurementEntity> = emptyList()
 )
 
@@ -102,7 +111,8 @@ class HomeViewModel @Inject constructor(
     getReports: GetWorkoutReportsUseCase,
     repository: RoutinesRepository,
     private val bodyDao: BodyDao,
-    userRepository: UserRepository
+    userRepository: UserRepository,
+    settings: SettingsRepository
 ) : ViewModel() {
 
     private val userName: Flow<String?> = userRepository.profile.map { it.displayName }.onStart { emit(null) }
@@ -130,7 +140,7 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    val uiState: StateFlow<HomeUiState> = combine(getReports(), plans, userName, bodyDao.getAll()) { reports, plans, name, body ->
+    val uiState: StateFlow<HomeUiState> = combine(getReports(), plans, userName, bodyDao.getAll(), settings.setGoals.map(SetGoals::read)) { reports, plans, name, body, goals ->
         val today = LocalDate.now()
         val setsByDay = reports.groupBy { it.startTime.toLocalDate() }.mapValues { (_, day) -> day.sumOf { it.workingSets } }
         val weights = body.filter { it.metric == BodyMetric.WEIGHT }
@@ -154,6 +164,8 @@ class HomeViewModel @Inject constructor(
             records = recordsOf(reports.filter { day(it) > today.minusDays(30) }),
             muscles = reports.filter { day(it) > today.minusDays(7) }.muscleWeek(),
             challenges = challengesOf(reports, YearMonth.from(today)),
+            sets = SetGoals.progress(reports.trainedIn(today.weekStart()), goals).asSeenInWeek(),
+            monthKilos = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.sumOf { it.volumeKg },
             weights = weights
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
@@ -163,7 +175,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun deleteWeight(measurement: BodyMeasurementEntity) {
-        viewModelScope.launch { bodyDao.delete(measurement.metric, measurement.day) }
+        viewModelScope.launch { bodyDao.delete(listOf(measurement.metric), measurement.day) }
     }
 }
 

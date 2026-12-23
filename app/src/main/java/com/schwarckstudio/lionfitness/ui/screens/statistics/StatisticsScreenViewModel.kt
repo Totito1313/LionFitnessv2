@@ -73,6 +73,8 @@ data class Stats(
     val muscles: List<Pair<MuscleGroup, Int>>,
     /** Series de cada músculo, contando media la de los que acompañan. */
     val muscleWork: BodyWork,
+    /** Lo mismo del periodo anterior; null si entonces no se entrenó. */
+    val workBefore: BodyWork?,
     val records: List<LiftRecord>
 )
 
@@ -152,6 +154,7 @@ fun statsOf(reports: List<WorkoutReport>, range: StatsRange, today: LocalDate): 
         previous = StatsMetric.entries.associateWith { it.of(previous) }.takeIf { previous.isNotEmpty() },
         muscles = inRange.flatMap { it.muscles.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() }.toList().sortedByDescending { it.second },
         muscleWork = inRange.map { it.muscleWork to 1 }.totalWork(),
+        workBefore = previous.takeIf { it.isNotEmpty() }?.map { it.muscleWork to 1 }?.totalWork(),
         records = recordsOf(inRange)
     )
 }

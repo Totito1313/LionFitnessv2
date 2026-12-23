@@ -69,7 +69,7 @@ private const val WaysShown = 2
  */
 @Composable
 fun MuscleSheet(
-    muscle: Muscle, onDismiss: () -> Unit, onOpenExercise: (String) -> Unit, onScale: (() -> Unit)? = null, viewModel: MuscleSheetViewModel = hiltViewModel()
+    muscle: Muscle, onDismiss: () -> Unit, onOpenExercise: (String) -> Unit, onPhotos: () -> Unit, onScale: (() -> Unit)? = null, viewModel: MuscleSheetViewModel = hiltViewModel()
 ) {
     LaunchedEffect(muscle) { viewModel.show(muscle) }
     val found by viewModel.uiState.collectAsStateWithLifecycle()
@@ -79,6 +79,7 @@ fun MuscleSheet(
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
             RankHead(state, onScale)
             Facts(state.profile)
+            BeforeAndNow(state, { viewModel.look(muscle, it) }, onPhotos)
             if (state.profile.lifts.isNotEmpty()) Lifts(state.profile.lifts, onOpenExercise)
             val parts = state.profile.parts
             if (parts.isNotEmpty()) Column {

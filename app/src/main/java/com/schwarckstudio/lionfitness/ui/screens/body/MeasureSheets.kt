@@ -33,6 +33,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.musclesBehind
+import com.schwarckstudio.lionfitness.domain.logic.sidesOf
 import com.schwarckstudio.lionfitness.ui.components.exercises.TapeCloseUp
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -42,6 +43,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
@@ -59,7 +62,9 @@ import com.schwarckstudio.lionfitness.util.text
 internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Map<BodyMetric, Double>) -> Unit, withTape: Boolean = false) {
     val texts = remember { mutableStateMapOf<BodyMetric, String>() }
     var showTape by rememberSaveable { mutableStateOf(withTape || BodyMetric.PERIMETERS.any { state.last(it) != null }) }
-    val written = texts.filterValues { it.isNotBlank() }
+    var bySide by rememberSaveable { mutableStateOf(state.sides.isNotEmpty()) }
+    // Lo que se dejó escrito en un campo que ya no se ve no se guarda
+    val written = texts.filter { (metric, text) -> text.isNotBlank() && (if (bySide) metric.sides.isEmpty() else metric.whole == null) }
     val values = written.mapNotNull { (metric, text) -> metric.parse(text)?.let { metric to it } }.toMap()
 
     LionSheet(onDismiss, title = stringResource(R.string.body_log_title), subtitle = stringResource(R.string.body_log_message)) {
@@ -73,10 +78,14 @@ internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Ma
                 }
             }
             // Con el dibujo al lado se sabe dónde va la cinta sin tener que salir a buscarlo
+            if (showTape) LionSwitchRow(stringResource(R.string.side_each), bySide, { bySide = it }, subtitle = stringResource(R.string.side_each_note))
             if (showTape) BodyMetric.PERIMETERS.forEach { metric ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
                     TapeCloseUp(metric, Modifier.size(LionSize.Loader * 2).clip(LionShapes.Cell).background(LionTheme.colors.Cell))
-                    MetricField(metric, texts[metric].orEmpty(), { texts[metric] = it }, state.last(metric)?.value, Modifier.weight(1f), metric.label())
+                    if (bySide && metric.sides.isNotEmpty()) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+                        Text(metric.label(), style = LionType.secondary, color = LionTheme.colors.TextPrimary)
+                        SideFields(metric, texts, { side, text -> texts[side] = text }) { state.last(it)?.value }
+                    } else MetricField(metric, texts[metric].orEmpty(), { texts[metric] = it }, state.last(metric)?.value, Modifier.weight(1f), metric.label())
                 }
             } else LionButton(
                 stringResource(R.string.body_add_tape), { showTape = true }, Modifier.fillMaxWidth(), style = LionButtonStyle.Outline, icon = UiIcons.Ruler
@@ -97,16 +106,31 @@ internal fun MetricSheet(
     metric: BodyMetric,
     entries: List<BodyMeasurementEntity>,
     onDismiss: () -> Unit,
-    onSave: (Double) -> Unit,
+    onSave: (Map<BodyMetric, Double>) -> Unit,
     onDelete: (BodyMeasurementEntity) -> Unit,
-    onMuscle: ((Muscle) -> Unit)? = null
+    onMuscle: ((Muscle) -> Unit)? = null,
+    series: Map<BodyMetric, List<BodyMeasurementEntity>> = emptyMap()
 ) {
     var text by rememberSaveable(metric) { mutableStateOf("") }
     val value = metric.parse(text)
+    val sides = series.sidesOf(metric)
+    var bySide by rememberSaveable(metric) { mutableStateOf(metric.sides.any { !series[it].isNullOrEmpty() }) }
+    val sideTexts = remember(metric) { mutableStateMapOf<BodyMetric, String>() }
     LionSheet(onDismiss, title = metric.label()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        if (metric.sides.isNotEmpty()) LionTabs(
+            listOf(stringResource(R.string.side_one), stringResource(R.string.side_both)), if (bySide) 1 else 0, { bySide = it == 1 }, Modifier.padding(bottom = LionSpace.x12)
+        )
+        if (bySide) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+            val written = sideTexts.filterValues { it.isNotBlank() }
+            val values = written.mapNotNull { (side, text) -> side.parse(text)?.let { side to it } }.toMap()
+            SideFields(metric, sideTexts, { side, text -> sideTexts[side] = text }) { series[it]?.lastOrNull()?.value }
+            LionButton(
+                stringResource(R.string.common_save), { onSave(values); sideTexts.clear() }, Modifier.fillMaxWidth(), size = LionButtonSize.Medium, enabled = values.isNotEmpty() && values.size == written.size
+            )
+            sides?.let { Text(it.text(), style = LionType.secondary, color = LionTheme.colors.TextSecondary) }
+        } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             MetricField(metric, text, { text = it }, entries.lastOrNull()?.value, Modifier.weight(1f))
-            LionButton(stringResource(R.string.common_save), { value?.let(onSave); text = "" }, size = LionButtonSize.Medium, enabled = value != null)
+            LionButton(stringResource(R.string.common_save), { value?.let { onSave(mapOf(metric to it)) }; text = "" }, size = LionButtonSize.Medium, enabled = value != null)
         }
         metric.howToMeasure?.let { how ->
             Row(Modifier.padding(top = LionSpace.x14), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
@@ -136,6 +160,14 @@ internal fun MetricSheet(
                 }
             }
         }
+    }
+}
+
+/** El izquierdo y el derecho, uno al lado del otro. */
+@Composable
+private fun SideFields(metric: BodyMetric, texts: Map<BodyMetric, String>, onChange: (BodyMetric, String) -> Unit, guide: (BodyMetric) -> Double?) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        metric.sides.forEach { side -> MetricField(side, texts[side].orEmpty(), { onChange(side, it) }, guide(side), Modifier.weight(1f), side.side?.label()) }
     }
 }
 

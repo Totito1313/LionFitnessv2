@@ -19,6 +19,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -35,6 +36,21 @@ fun HeavyNote(kilos: Double, modifier: Modifier = Modifier) {
             IconCircle(thing.icon)
             Column(Modifier.weight(1f)) {
                 Text(thing.countText(count), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
+                Text(thing.weightText(), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+            }
+        }
+    }
+}
+
+/** Lo mismo en su propia tarjeta. */
+@Composable
+fun HeavyCard(kilos: Double, modifier: Modifier = Modifier) {
+    val (thing, count) = HeavyThing.of(kilos) ?: return
+    LionCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+            IconCircle(thing.icon, color = LionTheme.colors.InfoText)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.heavy_lifted, thing.countText(count).replaceFirstChar { it.lowercase() }), style = LionType.title, color = LionTheme.colors.TextPrimary)
                 Text(thing.weightText(), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
             }
         }

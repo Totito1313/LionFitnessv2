@@ -109,6 +109,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
         LionRowGroup(null) {
             LionRow(stringResource(R.string.challenges_title), icon = UiIcons.Trophy, subtitle = stringResource(R.string.challenges_profile_note), onClick = { navigator.navigate(Screen.Challenges) })
             Hairline()
+            LionRow(stringResource(R.string.journal_title), icon = UiIcons.Note, subtitle = stringResource(R.string.journal_row_note), onClick = { navigator.navigate(Screen.Journal) })
+            Hairline()
             LionRow(
                 stringResource(R.string.profile_body), icon = UiIcons.Scale, subtitle = stringResource(R.string.profile_body_note),
                 onClick = { navigator.replaceAll(Screen.BodyMeasurements) }

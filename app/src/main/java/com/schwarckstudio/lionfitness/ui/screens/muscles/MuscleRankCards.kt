@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -24,6 +25,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Balance
 import com.schwarckstudio.lionfitness.domain.logic.BalancePair
 import com.schwarckstudio.lionfitness.domain.logic.MuscleRank
 import com.schwarckstudio.lionfitness.domain.logic.RankBoard
+import com.schwarckstudio.lionfitness.domain.logic.goalShare
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -31,6 +33,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitBar
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.muscles.RankMedal
@@ -136,5 +139,21 @@ private fun Side(name: String, sets: Float, modifier: Modifier, alignment: Align
     Column(modifier, horizontalAlignment = alignment) {
         Text(name, style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextPrimary)
         Text(setsText(sets), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+    }
+}
+
+/** Cuánto de su meta lleva cada zona: el borde es haberla cumplido. */
+@Composable
+internal fun ShareCard(state: MusclesUiState) {
+    val share = remember(state.sets, state.goals) { state.sets.goalShare(state.goals) }
+    val before = remember(state.setsBefore, state.goals) { state.setsBefore.goalShare(state.goals) }
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        LionRadar(
+            share.keys.map { it.label }, share.values.toList(), stringResource(R.string.share_zones_description, share.entries.joinToString(", ") { "${it.key.label} ${Math.round(it.value * 100)} %" }),
+            before = before.values.toList().takeIf { state.setsBefore.isNotEmpty() }
+        )
+        Text(
+            stringResource(if (state.setsBefore.isNotEmpty()) R.string.share_zones_note else R.string.share_zones_first), style = LionType.caption, color = LionTheme.colors.TextSecondary
+        )
     }
 }

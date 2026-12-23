@@ -43,6 +43,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.logic.strengthChange
+import com.schwarckstudio.lionfitness.domain.logic.zones
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.challenges.ChallengesCard
@@ -53,6 +54,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionBarChart
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
@@ -117,7 +119,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
         BlockPage.Progress, barsPadding(BottomBar.Island), Modifier.morphingContent(header),
         hasContent = {
             when (it) {
-                Block.ProgressMuscles -> stats.muscles.isNotEmpty()
+                Block.ProgressMuscles, Block.ProgressZones -> stats.muscles.isNotEmpty()
                 Block.ProgressHighlights -> state.highlights.isNotEmpty()
                 else -> true
             }
@@ -130,6 +132,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
             Block.ProgressConsistency -> Titled(block) { ConsistencyCard(state.habit, today) }
             Block.ProgressChallenges -> Titled(block) { ChallengesCard(state.challenges, today, badges = state.badges) { navigator.navigate(Screen.Challenges) } }
             Block.ProgressSummary -> Titled(block) { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }
+            Block.ProgressZones -> Titled(block) { ZonesCard(stats) { navigator.replace(Screen.Muscles) } }
             Block.ProgressMuscles -> Titled(block) { MusclesCard(stats.muscles, stats.muscleWork) { navigator.replace(Screen.Muscles) } }
             Block.ProgressRecords -> Titled(block) { RecordsCard(stats.records, openExercise) }
             else -> Unit
@@ -236,6 +239,19 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
     ) {
         Text(metric.label(), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
         Text(figureWithUnit(value.localText(0), metric.unit()), style = LionType.stat, color = LionTheme.colors.TextPrimary, maxLines = 1)
+    }
+}
+
+/** En qué se han ido las series del periodo, frente al anterior. */
+@Composable
+private fun ZonesCard(stats: Stats, onClick: () -> Unit) {
+    val now = remember(stats) { stats.muscleWork.zones() }
+    val before = remember(stats) { stats.workBefore?.zones() }
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10), onClick = onClick) {
+        LionRadar(
+            now.keys.map { it.label }, now.values.toList(), stringResource(R.string.zones_description, now.entries.sortedByDescending { it.value }.joinToString(", ") { it.key.label }), before = before?.values?.toList()
+        )
+        Text(stringResource(if (before != null) R.string.zones_note else R.string.zones_first), style = LionType.caption, color = LionTheme.colors.TextSecondary)
     }
 }
 

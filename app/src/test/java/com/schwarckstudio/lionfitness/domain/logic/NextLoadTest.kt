@@ -40,6 +40,12 @@ class NextLoadTest {
     }
 
     @Test
+    fun `short twice but getting better keeps the weight`() {
+        val load = nextLoad(listOf(day(14, 72.5, 7, 6, 5), day(7, 72.5, 8, 7, 6)), 8..10, 2.5, TODAY)!!
+        assertEquals(LoadReason.Reps to 72.5, load.reason to load.kilos)
+    }
+
+    @Test
     fun `after weeks away it comes back lighter`() {
         val next = nextLoad(listOf(day(30, 100.0, 5, 5, 5)), null, 2.5, TODAY)!!
         assertEquals(LoadReason.Back to 90.0, next.reason to next.kilos)

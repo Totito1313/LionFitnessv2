@@ -16,7 +16,9 @@ import androidx.compose.ui.text.style.TextAlign
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.domain.logic.Sides
 import com.schwarckstudio.lionfitness.domain.logic.reference
+import com.schwarckstudio.lionfitness.domain.logic.sidesOf
 import com.schwarckstudio.lionfitness.ui.components.exercises.TapedBody
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
@@ -33,7 +35,7 @@ import kotlin.math.abs
 internal fun PerimetersCard(series: Map<BodyMetric, List<BodyMeasurementEntity>>, onOpen: (BodyMetric) -> Unit) {
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         TapedBody(BodyMetric.PERIMETERS, BodyMetric.PERIMETERS.filter { !series[it].isNullOrEmpty() }.toSet(), Modifier.fillMaxWidth()) { metric, isLeft ->
-            Perimeter(metric, series[metric].orEmpty(), isLeft) { onOpen(metric) }
+            Perimeter(metric, series[metric].orEmpty(), series.sidesOf(metric), isLeft) { onOpen(metric) }
         }
         Text(
             stringResource(if (series.any { it.key in BodyMetric.PERIMETERS && it.value.isNotEmpty() }) R.string.perimeters_note else R.string.perimeters_note_empty), Modifier.fillMaxWidth(),
@@ -43,7 +45,7 @@ internal fun PerimetersCard(series: Map<BodyMetric, List<BodyMeasurementEntity>>
 }
 
 @Composable
-private fun Perimeter(metric: BodyMetric, entries: List<BodyMeasurementEntity>, isLeft: Boolean, onClick: () -> Unit) {
+private fun Perimeter(metric: BodyMetric, entries: List<BodyMeasurementEntity>, sides: Sides?, isLeft: Boolean, onClick: () -> Unit) {
     val last = entries.lastOrNull()
     val align = if (isLeft) TextAlign.Start else TextAlign.End
     Column(
@@ -55,6 +57,9 @@ private fun Perimeter(metric: BodyMetric, entries: List<BodyMeasurementEntity>, 
             stringResource(R.string.body_add), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.InfoText, textAlign = align
         )
         Text(figureWithUnit(last.value.localText(1), metric.unit), style = LionType.stat, color = LionTheme.colors.TextPrimary, textAlign = align, maxLines = 1)
+        if (sides != null) Text(
+            stringResource(R.string.side_short, sides.left.value.localText(1), sides.right.value.localText(1)), style = LionType.caption, color = LionTheme.colors.TextPrimary, textAlign = align
+        )
         entries.shortChange()?.let { Text(it, style = LionType.caption, color = LionTheme.colors.TextSecondary, textAlign = align) }
     }
 }

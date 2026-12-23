@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import kotlinx.serialization.Serializable
@@ -69,6 +70,15 @@ sealed interface Screen {
 
     /** Los retos del mes y las insignias. */
     @Serializable data object Challenges : Screen
+
+    /** Cómo le fue a la persona en cada entreno, sus notas y cómo le sienta cada ejercicio. */
+    @Serializable data object Journal : Screen
+
+    /** Las fotos de progreso, para compararlas. Con un músculo, las suyas. */
+    @Serializable data class Photos(val muscle: Muscle? = null) : Screen
+
+    /** Dos ejercicios frente a frente. Sin decir cuáles, los que más sentido tiene comparar. */
+    @Serializable data class Compare(val first: String? = null, val second: String? = null) : Screen
 
     /** Los datos de la persona, para contárselos a su IA. */
     @Serializable data object AiExport : Screen
