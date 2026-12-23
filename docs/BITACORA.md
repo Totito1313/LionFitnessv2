@@ -11,7 +11,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Trece vehículos dibujados** para comparar lo levantado, también en el resumen del entreno.
 - Corregido lo que salió al probar el APK: los desplegables de los botones partidos salen bajo su flecha, la sombra de las series al entrenar ya no se corta, y las tarjetas de Rutinas, Semanales y Programas responden enteras, no solo por el título.
 - **Tercera ronda del lienzo**, página «0. Esta ronda»: 27 pantallas con lo que se pidió, casi todas ya elegidas (LF-117, LF-218 a LF-221, LF-430).
-- Son 392 pruebas. Compartir se capturó en claro y oscuro, en inglés y en un teléfono de 360 × 640 con la letra al 130 %.
+- Son 392 pruebas. Compartir se capturó en claro y oscuro, y el lienzo, la hoja de piezas y escribir, también en un teléfono de 360 × 640 con la letra al 130 %.
 
 **Decisiones que conviene recordar**
 
@@ -23,6 +23,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 
 - Los gestos con dedos de verdad: arrastrar desde la hoja, pellizcar y girar, y la papelera. Hay pruebas, pero de toques simulados.
 - Elegir una foto y guardar en la galería, en un teléfono.
+- Compartir en inglés, salvo la hoja de piezas; elegir una pieza y comparar, en un teléfono pequeño; y TalkBack.
 
 **Por dónde seguir**
 
