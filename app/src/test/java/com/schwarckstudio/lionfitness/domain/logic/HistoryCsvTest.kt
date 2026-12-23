@@ -43,5 +43,5 @@ class HistoryCsvTest {
     }
 
     private fun exercise(name: String, set: WorkoutSetEntity) =
-        ExerciseReport(set.exerciseId, name, MuscleGroup.CHEST, emptyMap(), null, null, null, listOf(set))
+        ExerciseReport(set.exerciseId, name, MuscleGroup.CHEST, BodyWork(), null, null, null, listOf(set))
 }

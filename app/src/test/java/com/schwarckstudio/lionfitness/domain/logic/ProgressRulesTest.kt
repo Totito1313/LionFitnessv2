@@ -153,6 +153,6 @@ class ProgressRulesTest {
 
     private fun workout(date: LocalDate, vararg sets: WorkoutSetEntity) = WorkoutReport(
         WorkoutSessionEntity(routineId = null, name = "Empuje", startTime = date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), durationSeconds = 3600),
-        listOf(ExerciseReport("press", "Press", MuscleGroup.CHEST, emptyMap(), null, null, null, sets.toList()))
+        listOf(ExerciseReport("press", "Press", MuscleGroup.CHEST, BodyWork(), null, null, null, sets.toList()))
     )
 }

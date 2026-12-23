@@ -91,6 +91,24 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun version24KeepsItsExercisesAndCanLearnTheirParts() = runBlocking {
+        create(24) {
+            execSQL(
+                "INSERT INTO exercises (id, name, bodyPart, equipment, target, secondaryMuscles, instructions, category, difficulty, language, isCustom, user_notes) " +
+                    "VALUES ('mio', 'Press raro', 'chest', 'other', 'chest', '[]', '[]', 'custom', '', 'es', 1, 'Despacio')"
+            )
+        }
+
+        val db = open()
+        val exercise = db.exerciseDao().getExerciseById("mio").first()!!
+        assertEquals("Press raro" to "Despacio", exercise.name to exercise.userNotes)
+        assertNull(exercise.parts)
+        db.exerciseDao().upsertExercise(exercise.copy(parts = "CHEST_UPPER"))
+        assertEquals("CHEST_UPPER", db.exerciseDao().getExerciseById("mio").first()!!.parts)
+        db.close()
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }

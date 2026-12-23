@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 import javax.inject.Inject
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
-import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.domain.model.bestFirst
@@ -54,7 +54,7 @@ data class Stats(
     val previous: Map<StatsMetric, Double>?,
     val muscles: List<Pair<MuscleGroup, Int>>,
     /** Series de cada músculo, contando media la de los que acompañan. */
-    val muscleWork: Map<Muscle, Float>,
+    val muscleWork: BodyWork,
     val records: List<LiftRecord>
 )
 

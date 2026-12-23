@@ -262,7 +262,9 @@ data class BlockTokens(
     val chart: Float = 38f,
     /** El círculo de una acción rápida. */
     val action: Float = 54f,
-    val bodyMap: Float = 176f
+    val bodyMap: Float = 176f,
+    /** Lo más alto que se dibuja el cuerpo en la pantalla de músculos. */
+    val atlas: Float = 440f
 )
 
 @Immutable

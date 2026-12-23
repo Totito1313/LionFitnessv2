@@ -52,6 +52,12 @@ MUSCLES_OF = {
     "One-Arm_Kettlebell_Swings": ("glutes", "hamstrings lower_back shoulders"), "Battling_Ropes": ("shoulders", "forearms abdominals"),
     "Fan_Bike": ("quadriceps", "glutes hamstrings shoulders calves"), "Rowing_Stationary": ("quadriceps", "middle_back lats glutes hamstrings biceps"),
 }
+# En un remo el trapecio medio junta los omóplatos: el original no lo dice
+ROWS = {
+    "Bent_Over_Barbell_Row", "Reverse_Grip_Bent-Over_Rows", "T-Bar_Row_with_Handle", "Lying_T-Bar_Row", "One-Arm_Dumbbell_Row", "Dumbbell_Incline_Row",
+    "Bent_Over_Two-Dumbbell_Row", "Seated_Cable_Rows", "Smith_Machine_Bent_Over_Row", "Inverted_Row", "Suspended_Row", "One-Arm_Kettlebell_Row",
+    "Alternating_Renegade_Row", "Leverage_Iso_Row",
+}
 # El original exagera las pantorrillas en sentadillas, zancadas y puentes: contarían como media serie en cada una
 NO_CALVES = ("Squat", "Lunge", "Leg_Press", "Step_Up", "Bridge", "Swing", "Leg_Curl", "Glute_Ham")
 LEVEL_OF = {
@@ -83,6 +89,109 @@ TIMED = {"Plank", "Side_Bridge", "Battling_Ropes", "High_Knees", "Jumping_Jacks"
 NO_LOAD = {"body weight", "weighted", "band", "suspension", "stability ball", "wheel roller"}
 
 
+# ---------- partes de cada músculo ----------
+# Los nombres son los de MusclePart en la app. Con ~ delante, la parte solo acompaña y cuenta media serie.
+PARTS = {
+    "pectorals": "CHEST_UPPER CHEST_MIDDLE CHEST_LOWER SERRATUS", "traps": "TRAPS_UPPER TRAPS_MIDDLE TRAPS_LOWER",
+    "upper back": "RHOMBOIDS INFRASPINATUS TERES_MAJOR", "lats": "LATISSIMUS", "spine": "ERECTORS", "delts": "DELT_FRONT DELT_SIDE DELT_REAR",
+    "biceps": "BICEPS_LONG BICEPS_SHORT BRACHIALIS", "triceps": "TRICEPS_LATERAL TRICEPS_LONG TRICEPS_MEDIAL",
+    "forearms": "BRACHIORADIALIS WRIST_FLEXORS WRIST_EXTENSORS", "abs": "ABS_UPPER ABS_LOWER HIP_FLEXORS", "obliques": "EXTERNAL_OBLIQUE",
+    "glutes": "GLUTE_MAX", "quads": "RECTUS_FEMORIS VASTUS_LATERALIS VASTUS_MEDIALIS", "hamstrings": "BICEPS_FEMORIS SEMITENDINOSUS SEMIMEMBRANOSUS",
+    "adductors": "ADDUCTOR_GROUP", "abductors": "GLUTE_MED TENSOR_FASCIAE", "calves": "CALF_INNER CALF_OUTER SOLEUS",
+}
+# De un músculo que acompaña, lo que trabaja casi siempre. Lo que no esté aquí trabaja entero
+HELPING = {
+    "pectorals": "CHEST_MIDDLE CHEST_LOWER", "traps": "TRAPS_UPPER", "delts": "DELT_FRONT", "forearms": "WRIST_FLEXORS", "abs": "ABS_UPPER ABS_LOWER",
+    "quads": "VASTUS_LATERALIS VASTUS_MEDIALIS",
+}
+FLAT, INCLINE, DECLINE = "CHEST_MIDDLE CHEST_LOWER ~CHEST_UPPER", "CHEST_UPPER ~CHEST_MIDDLE", "CHEST_LOWER ~CHEST_MIDDLE"
+PRESSDOWN, OVERHEAD = "TRICEPS_LATERAL TRICEPS_MEDIAL ~TRICEPS_LONG", "TRICEPS_LONG ~TRICEPS_LATERAL ~TRICEPS_MEDIAL"
+# En lo que dobla cadera y rodilla a la vez el recto femoral apenas se estira: acompaña
+SQUAT = "VASTUS_LATERALIS VASTUS_MEDIALIS ~RECTUS_FEMORIS"
+PULLDOWN = "~TERES_MAJOR ~RHOMBOIDS ~DELT_REAR"
+ROW = "RHOMBOIDS TERES_MAJOR ~INFRASPINATUS ~DELT_REAR ~TRAPS_MIDDLE ~TRAPS_LOWER"
+PRESS, RAISE, FRONT = "DELT_FRONT ~DELT_SIDE", "DELT_SIDE ~DELT_FRONT", "DELT_FRONT ~DELT_SIDE ~CHEST_UPPER"
+REAR = "DELT_REAR ~RHOMBOIDS ~INFRASPINATUS ~TRAPS_MIDDLE ~TRAPS_LOWER"
+CURL, SHORT_CURL = "BICEPS_LONG BICEPS_SHORT ~BRACHIALIS ~BRACHIORADIALIS ~WRIST_FLEXORS", "BICEPS_SHORT ~BICEPS_LONG ~BRACHIALIS"
+HAMMER = "BRACHIALIS BICEPS_LONG ~BICEPS_SHORT ~BRACHIORADIALIS"
+CRUNCH, LEG_RAISE = "ABS_UPPER ~ABS_LOWER", "ABS_LOWER HIP_FLEXORS ~ABS_UPPER"
+CALF = "CALF_INNER CALF_OUTER ~SOLEUS"
+LIFT = "~TRAPS_UPPER ~TRAPS_MIDDLE"
+WHOLE_LEG = "~RECTUS_FEMORIS ~VASTUS_LATERALIS ~VASTUS_MEDIALIS"
+# Por id, sin «lf_»: solo los músculos en los que no vale lo de siempre
+PARTS_OF = {
+    **dict.fromkeys(["barbell_bench_press_medium_grip", "dumbbell_bench_press", "dumbbell_bench_press_with_neutral_grip", "leverage_chest_press",
+                     "smith_machine_bench_press", "dumbbell_flyes", "flat_bench_cable_flyes"], FLAT),
+    **dict.fromkeys(["barbell_incline_bench_press_medium_grip", "incline_dumbbell_press", "incline_dumbbell_flyes", "low_cable_crossover",
+                     "leverage_incline_chest_press", "smith_machine_incline_bench_press"], INCLINE),
+    **dict.fromkeys(["decline_barbell_bench_press", "decline_dumbbell_bench_press", "dips_chest_version"], DECLINE),
+    "cable_crossover": "CHEST_LOWER CHEST_MIDDLE", "butterfly": "CHEST_MIDDLE ~CHEST_UPPER ~CHEST_LOWER", "svend_press": "CHEST_MIDDLE ~CHEST_UPPER ~CHEST_LOWER",
+    "pushups": f"{FLAT} ~SERRATUS", "incline_push_up": f"{DECLINE} ~SERRATUS", "decline_push_up": f"{INCLINE} ~SERRATUS",
+    "straight_arm_dumbbell_pullover": "CHEST_LOWER CHEST_MIDDLE ~SERRATUS ~DELT_REAR ~TRICEPS_LONG",
+    **dict.fromkeys(["close_grip_barbell_bench_press", "push_ups_close_triceps_position", "triceps_pushdown", "triceps_pushdown_rope_attachment",
+                     "cable_one_arm_tricep_extension", "jm_press", "floor_press"], PRESSDOWN),
+    **dict.fromkeys(["dips_triceps_version", "bench_dips", "dip_machine"], f"{PRESSDOWN} ~CHEST_LOWER"),
+    **dict.fromkeys(["cable_rope_overhead_triceps_extension", "standing_dumbbell_triceps_extension"], OVERHEAD),
+    "ez_bar_skullcrusher": "TRICEPS_LONG TRICEPS_LATERAL ~TRICEPS_MEDIAL", "tricep_dumbbell_kickback": "TRICEPS_LATERAL TRICEPS_LONG ~TRICEPS_MEDIAL",
+    **dict.fromkeys(["barbell_deadlift", "sumo_deadlift", "deficit_deadlift", "rack_pulls", "power_clean", "power_snatch", "hang_clean", "snatch"], LIFT),
+    "clean_and_jerk": f"{PRESS} {LIFT}", "one_arm_kettlebell_snatch": f"{PRESS} {LIFT}",
+    **dict.fromkeys(["leg_extensions", "weighted_sissy_squat"], "RECTUS_FEMORIS VASTUS_LATERALIS VASTUS_MEDIALIS"),
+    **dict.fromkeys(["bent_over_barbell_row", "reverse_grip_bent_over_rows", "t_bar_row_with_handle", "lying_t_bar_row", "one_arm_dumbbell_row", "dumbbell_incline_row",
+                     "bent_over_two_dumbbell_row", "seated_cable_rows", "smith_machine_bent_over_row", "inverted_row", "suspended_row", "one_arm_kettlebell_row",
+                     "alternating_renegade_row"], ROW),
+    "leverage_iso_row": "~RHOMBOIDS ~TERES_MAJOR ~INFRASPINATUS ~TRAPS_MIDDLE ~TRAPS_LOWER",
+    "scapular_pull_up": "TRAPS_LOWER ~TRAPS_MIDDLE ~RHOMBOIDS", "barbell_shrug": "TRAPS_UPPER ~TRAPS_MIDDLE", "dumbbell_shrug": "TRAPS_UPPER ~TRAPS_MIDDLE",
+    **dict.fromkeys(["upright_barbell_row", "upright_cable_row", "side_lateral_raise", "cable_seated_lateral_raise"], RAISE),
+    **dict.fromkeys(["standing_military_press", "seated_barbell_military_press", "push_press", "dumbbell_shoulder_press", "arnold_dumbbell_press",
+                     "machine_shoulder_military_press", "smith_machine_overhead_shoulder_press", "handstand_push_ups", "kettlebell_thruster"], PRESS),
+    **dict.fromkeys(["front_dumbbell_raise", "front_plate_raise"], FRONT),
+    **dict.fromkeys(["face_pull", "reverse_flyes", "reverse_machine_flyes", "cable_rear_delt_fly", "band_pull_apart"], REAR),
+    "external_rotation_with_cable": "DELT_REAR ~INFRASPINATUS", "kettlebell_turkish_get_up_lunge_style": "DELT_FRONT ~DELT_SIDE ~DELT_REAR",
+    **dict.fromkeys(["barbell_curl", "ez_bar_curl", "dumbbell_bicep_curl", "dumbbell_alternate_bicep_curl", "standing_biceps_cable_curl"], CURL),
+    **dict.fromkeys(["preacher_curl", "machine_preacher_curls", "concentration_curls", "spider_curl"], SHORT_CURL),
+    **dict.fromkeys(["hammer_curls", "cable_hammer_curls_rope_attachment"], HAMMER),
+    "incline_dumbbell_curl": "BICEPS_LONG ~BICEPS_SHORT ~BRACHIALIS", "reverse_barbell_curl": "BRACHIALIS ~BICEPS_LONG ~BICEPS_SHORT ~BRACHIORADIALIS ~WRIST_EXTENSORS",
+    "zottman_curl": "BICEPS_LONG BICEPS_SHORT ~BRACHIALIS ~BRACHIORADIALIS ~WRIST_EXTENSORS",
+    "palms_up_barbell_wrist_curl_over_a_bench": "WRIST_FLEXORS", "palms_down_wrist_curl_over_a_bench": "WRIST_EXTENSORS",
+    "thigh_abductor": "GLUTE_MED TENSOR_FASCIAE", "monster_walk": "GLUTE_MED ~TENSOR_FASCIAE",
+    **dict.fromkeys(["standing_calf_raises", "calf_press_on_the_leg_press_machine", "standing_dumbbell_calf_raise", "donkey_calf_raises"], CALF),
+    "seated_calf_raise": "SOLEUS ~CALF_INNER ~CALF_OUTER",
+    **dict.fromkeys(["crunches", "cable_crunch", "ab_crunch_machine"], CRUNCH), **dict.fromkeys(["sit_up", "decline_crunch"], f"{CRUNCH} ~HIP_FLEXORS"),
+    "reverse_crunch": "ABS_LOWER ~ABS_UPPER", **dict.fromkeys(["hanging_leg_raise", "knee_hip_raise_on_parallel_bars", "flat_bench_lying_leg_raise"], LEG_RAISE),
+    **dict.fromkeys(["ab_roller", "plank", "dead_bug"], "ABS_UPPER ABS_LOWER"), "air_bike": "ABS_UPPER ABS_LOWER ~HIP_FLEXORS",
+    "side_bridge": "~DELT_SIDE", "battling_ropes": "~DELT_FRONT ~DELT_SIDE", "jumping_jacks": f"~DELT_SIDE {WHOLE_LEG}",
+    "high_knees": f"~HIP_FLEXORS ~ABS_LOWER {WHOLE_LEG}",
+    **dict.fromkeys(["burpees", "rope_jumping", "running_outdoor", "running_treadmill", "walking_treadmill", "bicycling_stationary", "elliptical_trainer",
+                     "rowing_stationary", "stairmaster", "fan_bike"], WHOLE_LEG),
+}
+# El cuello no tiene partes propias: se cuenta en el trapecio, como hace la app
+PART_MUSCLE = {"levator scapulae": "traps"}
+MUSCLE_OF_PART = {part: muscle for muscle, parts in PARTS.items() for part in parts.split()}
+
+
+def parts_of(exercise_id, target, helpers):
+    """Las partes que trabaja: lo escrito en PARTS_OF y, en los demás músculos, lo de siempre. Una parte nunca cuenta más que su músculo."""
+    key = exercise_id.removeprefix("lf_")
+    own = PARTS_OF.get(key, "").split()
+    if not own and target == "lats":
+        own = [part for part in PULLDOWN.split() if MUSCLE_OF_PART[part[1:]] in helpers]
+    if target == "quads" and not any(MUSCLE_OF_PART[part.lstrip("~")] == "quads" for part in own):
+        own += SQUAT.split()
+    own = [part for part in own if MUSCLE_OF_PART[part.lstrip("~")] == target or MUSCLE_OF_PART[part.lstrip("~")] in helpers]
+    parts = []
+    for muscle in ([target] if target in PARTS else []) + helpers:
+        named = [part for part in own if MUSCLE_OF_PART[part.lstrip("~")] == muscle]
+        if muscle == target:
+            whole = PARTS[muscle].split()
+            assert named or len(whole) == 1 or muscle == "hamstrings", f"{exercise_id}: falta decir qué partes de {muscle} trabaja"
+            named = named or whole
+            assert any(not part.startswith("~") for part in named), f"{exercise_id}: ninguna parte de {muscle} a fondo"
+        else:
+            named = ["~" + part.lstrip("~") for part in named or HELPING.get(muscle, PARTS[muscle]).split()]
+        parts += named
+    return " ".join(parts)
+
+
 def measure(key, equipment):
     if key in TIMED:
         return "TIME"
@@ -109,18 +218,25 @@ def main():
             main, helpers = MUSCLES_OF[key][0], [muscle.replace("_", " ") for muscle in MUSCLES_OF[key][1].split()]
         elif any(word in key for word in NO_CALVES):
             helpers = [muscle for muscle in helpers if muscle != "calves"]
+        if key in ROWS:
+            helpers = [*helpers, "traps"]
+        if key == "External_Rotation_with_Cable":  # lo hace el infraespinoso
+            helpers = [*helpers, "middle back"]
         if key in CARDIO:  # el principal es el corazón: todos los músculos acompañan
             helpers = [main, *helpers]
         body_part, target = ("cardio", "cardiovascular system") if key in CARDIO else MUSCLES[main]
         equipment = EQUIPMENT_OF.get(key) or ("smith machine" if key.startswith("Smith_") else EQUIPMENT[it["equipment"]])
+        exercise_id = "lf_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_")
+        secondary = [MUSCLES[m][1] for m in sorted(set(helpers), key=BY_IMPORTANCE.index)]
         catalog.append({
-            "id": "lf_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"),
+            "id": exercise_id,
             "es": name,
             "en": english[0] if english else it["name"],
             "bodyPart": body_part,
             "target": target,
             "equipment": equipment,
-            "secondary": [MUSCLES[m][1] for m in sorted(set(helpers), key=BY_IMPORTANCE.index)],
+            "secondary": secondary,
+            "parts": parts_of(exercise_id, target, [PART_MUSCLE.get(muscle, muscle) for muscle in secondary]),
             "difficulty": LEVEL_OF.get(key, it["level"]),
             "category": "cardio" if key in CARDIO else "strength",
             "measure": measure(key, equipment),

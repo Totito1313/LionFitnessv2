@@ -1,6 +1,9 @@
 package com.schwarckstudio.lionfitness.data
 
 import com.schwarckstudio.lionfitness.data.mapper.howMeasured
+import com.schwarckstudio.lionfitness.data.mapper.work
+import com.schwarckstudio.lionfitness.domain.logic.bodyWork
+import com.schwarckstudio.lionfitness.domain.logic.writeParts
 import com.schwarckstudio.lionfitness.data.model.Measure
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -51,6 +54,18 @@ class BundledCatalogTest {
         assertEquals(Measure.TIME, measures["lf_plank"])
         assertEquals(Measure.DISTANCE, measures["lf_running_outdoor"])
         assertEquals("nombres repetidos", all.size, all.map { it.name.lowercase() }.toSet().size)
+    }
+
+    @Test
+    fun `every part is known and never counts more than its muscle`() = runTest {
+        catalog.install("es")
+        dao.getExercises("es").first().forEach { exercise ->
+            val saved = exercise.parts.orEmpty()
+            assertEquals(exercise.id, saved, writeParts(exercise.work.parts).orEmpty())
+            // Con partes o sin ellas, un ejercicio trabaja los mismos músculos y lo mismo
+            assertEquals(exercise.id, bodyWork(exercise.target, exercise.bodyPart, exercise.secondaryMuscles).muscles, exercise.work.muscles)
+            assertTrue(exercise.id, exercise.work.loose.isEmpty())
+        }
     }
 
     @Test

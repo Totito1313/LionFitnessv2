@@ -6,7 +6,7 @@ import com.schwarckstudio.lionfitness.util.inLanguage
  * Un músculo concreto, más fino que [MuscleGroup]: "Piernas" no distingue una sentadilla de un curl femoral.
  * [names] son las formas en que lo escriben los catálogos, en inglés y en español.
  */
-enum class Muscle(val group: MuscleGroup, private val es: String, private val en: String, private vararg val names: String) {
+enum class Muscle(val group: MuscleGroup, private val es: String, private val en: String, private vararg val names: String) : BodyArea {
     CHEST(MuscleGroup.CHEST, "Pecho", "Chest", "chest", "upper chest", "pectorals", "pectorales", "pecs", "serratus anterior", "serrato anterior"),
     TRAPS(MuscleGroup.BACK, "Trapecio", "Traps", "traps", "trapezius", "trapecio", "trapecios", "levator scapulae", "elevador de la escápula"),
     UPPER_BACK(MuscleGroup.BACK, "Espalda alta", "Upper back", "upper back", "middle back", "rhomboids", "espalda alta", "espalda superior", "romboides"),
@@ -25,7 +25,7 @@ enum class Muscle(val group: MuscleGroup, private val es: String, private val en
     ABDUCTORS(MuscleGroup.LEGS, "Abductores", "Abductors", "abductors", "abductores"),
     CALVES(MuscleGroup.LEGS, "Pantorrillas", "Calves", "calves", "soleus", "lower legs", "ankles", "shins", "gemelos", "pantorrillas", "sóleo");
 
-    val label: String get() = inLanguage(es, en)
+    override val label: String get() = inLanguage(es, en)
 
     companion object {
         private val byName: Map<String, Muscle> = entries.flatMap { muscle -> muscle.names.map { it to muscle } }.toMap()

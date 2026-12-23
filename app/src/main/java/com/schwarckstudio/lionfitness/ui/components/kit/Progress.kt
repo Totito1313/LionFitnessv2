@@ -18,11 +18,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -43,6 +48,40 @@ fun LionProgressBar(
         Box(Modifier.fillMaxHeight().fillMaxWidth(animated).clip(LionShapes.Pill).background(color))
     }
 }
+
+/** Una cifra frente a la zona en la que se quiere que esté, de [from] a [to], que se ve sombreada. Lo que se pasa de ella va en [over]. */
+@Composable
+fun LionGoalBar(
+    value: Float,
+    from: Float,
+    to: Float,
+    modifier: Modifier = Modifier,
+    color: Color = LionTheme.colors.Chart,
+    over: Color = LionTheme.colors.WarningText,
+    height: Dp = 10.dp
+) {
+    val shown by animateFloatAsState(value, tween(LionTheme.tokens.motion.long, easing = LionEasing), label = "goal")
+    // La zona queda siempre en el mismo sitio, salvo que uno se pase de largo
+    val end = maxOf(to * 1.5f, value, 1f)
+    val track = LionTheme.colors.Track
+    val edge = LionTheme.colors.TextSecondary
+    val zone = edge.copy(alpha = 0.3f)
+    Canvas(modifier.fillMaxWidth().height(height + EdgeReach * 2)) {
+        fun x(at: Float) = size.width * (at / end).coerceIn(0f, 1f)
+        val reach = EdgeReach.toPx()
+        val bar = Rect(0f, reach, size.width, size.height - reach)
+        clipPath(Path().apply { addRoundRect(RoundRect(bar, CornerRadius(bar.height / 2))) }) {
+            drawRect(track, bar.topLeft, bar.size)
+            drawRect(zone, Offset(x(from), bar.top), Size(x(to) - x(from), bar.height))
+            drawRect(color, bar.topLeft, Size(x(minOf(shown, to)), bar.height))
+            if (shown > to) drawRect(over, Offset(x(to), bar.top), Size(x(shown) - x(to), bar.height))
+        }
+        listOf(from, to).filter { it > 0f }.forEach { drawLine(edge, Offset(x(it), 0f), Offset(x(it), size.height), 1.5.dp.toPx(), StrokeCap.Round) }
+    }
+}
+
+/** Cuánto sobresalen de la barra las marcas de la zona. */
+private val EdgeReach = 3.dp
 
 /** Un tramo por elemento, como en las historias: cada uno se llena con su propio avance. */
 @Composable

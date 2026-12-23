@@ -329,6 +329,7 @@ internal object KnobGroups {
         dp("Gráfica pequeña", "Small chart", 24f..80f, read = { chart }, write = { copy(chart = it) })
         dp("Acción rápida", "Quick action", 44f..72f, read = { action }, write = { copy(action = it) })
         dp("Mapa de músculos", "Muscle map", 120f..260f, 4f, { bodyMap }, { copy(bodyMap = it) })
+        dp("Cuerpo de la pantalla de músculos", "Body on the muscles screen", 300f..600f, 10f, { atlas }, { copy(atlas = it) })
     }
 
     val button = group("Botones, chips y pestañas", "Buttons, chips and tabs", Part({ it.button }, { t, v -> t.copy(button = v) })) {

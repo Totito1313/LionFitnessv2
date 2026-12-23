@@ -4,7 +4,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
-import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 
 /** Un entrenamiento terminado, con sus series ya agrupadas por ejercicio. Las cifras salen de las series. */
@@ -24,15 +24,15 @@ data class WorkoutReport(val session: WorkoutSessionEntity, val exercises: List<
         .entries.sortedByDescending { it.value }.associate { it.toPair() }
 
     /** Lo mismo músculo a músculo, contando también los que acompañan. */
-    val muscleWork: Map<Muscle, Float> get() = exercises.map { it.muscles to it.workingSets.size }.totalWork()
+    val muscleWork: BodyWork get() = exercises.map { it.work to it.workingSets.size }.totalWork()
 }
 
 data class ExerciseReport(
     val exerciseId: String,
     val name: String?,
     val muscle: MuscleGroup,
-    /** Lo que trabaja cada músculo en una serie: 1 el principal, menos los que acompañan. */
-    val muscles: Map<Muscle, Float>,
+    /** Lo que trabaja en una serie. */
+    val work: BodyWork,
     val target: String?,
     val gifUrl: String?,
     val localMediaPath: String?,

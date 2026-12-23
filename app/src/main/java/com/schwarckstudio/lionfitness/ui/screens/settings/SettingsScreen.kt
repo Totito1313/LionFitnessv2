@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
@@ -53,7 +54,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
 
 /** Lo que se elige de una lista en una hoja. */
-private enum class Choice { Accent, Backdrop, Edges, Language, TitleFont, BodyFont }
+private enum class Choice { Accent, Backdrop, Edges, Language, TitleFont, BodyFont, BodyForm }
 
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
@@ -81,6 +82,9 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         )
         Choice.BodyFont -> ChoiceSheet(
             stringResource(R.string.settings_font_body), BodyFont.entries, state.appearance.bodyFont, { it.label }, { choosing = null }, viewModel::setBodyFont
+        )
+        Choice.BodyForm -> ChoiceSheet(
+            stringResource(R.string.settings_body_form), listOf(null) + BodyForm.entries, state.bodyForm, { bodyFormText(it) }, { choosing = null }, viewModel::setBodyForm
         )
         null -> Unit
     }
@@ -114,6 +118,11 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             LionRow(stringResource(R.string.settings_font_title), value = state.appearance.titleFont.label, onClick = { choosing = Choice.TitleFont })
             Hairline()
             LionRow(stringResource(R.string.settings_font_body), value = state.appearance.bodyFont.label, onClick = { choosing = Choice.BodyFont })
+            Hairline()
+            LionRow(
+                stringResource(R.string.settings_body_form), subtitle = stringResource(R.string.settings_body_form_note), value = bodyFormText(state.bodyForm),
+                onClick = { choosing = Choice.BodyForm }
+            )
         }
 
         LionRowGroup(stringResource(R.string.settings_training)) {
@@ -209,7 +218,10 @@ private fun DownloadRow(download: Download?, onStart: () -> Unit) {
 }
 
 @Composable
-private fun <T> ChoiceSheet(title: String, options: List<T>, selected: T, label: (T) -> String, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
+private fun bodyFormText(form: BodyForm?): String = stringResource(form?.label ?: R.string.settings_body_form_profile)
+
+@Composable
+private fun <T> ChoiceSheet(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
     LionSheet(onDismiss, title = title) {
         options.forEachIndexed { index, option ->
             if (index > 0) Hairline()

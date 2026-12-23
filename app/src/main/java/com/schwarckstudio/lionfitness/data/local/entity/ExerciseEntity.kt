@@ -26,5 +26,7 @@ data class ExerciseEntity(
     val localMediaPath: String? = null,
     @androidx.room.ColumnInfo(name = "user_notes") val userNotes: String? = null,
     /** En qué se miden sus series. Null en el catálogo del servidor: se deduce con [Measure.of]. */
-    val measure: Measure? = null
+    val measure: Measure? = null,
+    /** Qué partes de cada músculo trabaja, como lo escribe [com.schwarckstudio.lionfitness.domain.logic.writeParts]. Null si no se sabe. */
+    val parts: String? = null
 )

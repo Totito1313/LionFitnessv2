@@ -128,6 +128,7 @@ class BackupTest {
         val old = edit(backup(), info = """{"createdAt":1,"database":23,"app":"1.0"}""") { data ->
             SQLiteDatabase.openDatabase(data.path, null, SQLiteDatabase.OPEN_READWRITE).use {
                 it.execSQL("ALTER TABLE exercises DROP COLUMN measure")
+                it.execSQL("ALTER TABLE exercises DROP COLUMN parts")
                 it.version = 23
             }
         }

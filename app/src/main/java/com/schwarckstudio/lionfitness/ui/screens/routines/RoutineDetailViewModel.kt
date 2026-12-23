@@ -3,10 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.routines
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.dto.export.ExportType
-import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
-import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
-import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.data.mapper.toDomain
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
@@ -20,16 +17,15 @@ import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
 import javax.inject.Inject
 import com.schwarckstudio.lionfitness.util.inLanguage
-import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
-import com.schwarckstudio.lionfitness.data.model.Muscle
 
 data class RoutineDetailUiState(
     val routine: RoutineEntity? = null,
     val exercises: List<RoutineDetailExerciseUiModel> = emptyList(),
     val usedIn: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity> = emptyList(),
     val muscleFocus: Map<String, Float> = emptyMap(),
-    val muscleWork: Map<Muscle, Float> = emptyMap(),
+    val muscleWork: BodyWork = BodyWork(),
     val totalSets: Int = 0,
     val estimatedCalories: Int = 0,
     val isLoading: Boolean = true,
@@ -123,9 +119,7 @@ class RoutineDetailViewModel @Inject constructor(
                                 exercises = exercisesUiList,
                                 usedIn = usedInList,
                                 muscleFocus = muscleFocus,
-                                muscleWork = exercisesUiList.map { item ->
-                                    musclesWorked(item.exercise.target, item.exercise.bodyPart, item.exercise.secondaryMuscles) to item.sets.size
-                                }.totalWork(),
+                                muscleWork = exercisesUiList.map { it.exercise.work to it.sets.size }.totalWork(),
                                 totalSets = totalSets,
                                 estimatedCalories = estimatedCalories,
                                 isLoading = false,

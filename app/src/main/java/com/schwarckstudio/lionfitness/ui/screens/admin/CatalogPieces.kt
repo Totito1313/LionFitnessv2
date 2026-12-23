@@ -29,10 +29,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.data.model.MusclePart
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.TableSort
 import com.schwarckstudio.lionfitness.domain.logic.toggled
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyAtlas
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
+import com.schwarckstudio.lionfitness.ui.components.exercises.MiniBody
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.AccordionItem
 import com.schwarckstudio.lionfitness.ui.components.kit.DockAction
@@ -66,6 +70,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDonut
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionGoalBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
 import com.schwarckstudio.lionfitness.ui.components.kit.LionMeter
@@ -601,8 +606,31 @@ private val dataPieces = listOf(
     },
     CatalogPiece("LionPageDots", "Por qué página se va.", "Which page you are on.") { DotsSample() },
     CatalogPiece("BodyMap", "Los músculos y cuánto se entrenaron.", "The muscles and how much they were trained.") {
-        BodyMap(Muscle.entries.withIndex().associate { (index, muscle) -> muscle to (index % 5) / 4f }, Modifier.height(LionSpace.x40 * 6).align(Alignment.CenterHorizontally))
+        BodyMap(sampleWork, Modifier.height(LionSpace.x40 * 6).align(Alignment.CenterHorizontally))
+    },
+    CatalogPiece("BodyAtlas", "El cuerpo que se toca: se acerca a lo elegido y apaga lo demás.", "The body you can touch: it moves closer to what you pick and dims the rest.") { AtlasSample() },
+    CatalogPiece("MiniBody", "El mismo, para un día: media figura de frente y media de espaldas.", "The same, for a day: half a figure from the front and half from the back.") {
+        Line { listOf(0, 1, 2).forEach { shift -> MiniBody({ ((it.ordinal + shift) % 5) / 4f }, Modifier.height(LionSpace.x40 * 2)) } }
+    },
+    CatalogPiece("LionGoalBar", "Una cifra frente a la zona en la que se quiere que esté.", "A figure against the zone you want it in.") {
+        LionGoalBar(6.5f, 10f, 20f)
+        LionGoalBar(14f, 10f, 20f)
+        LionGoalBar(23f, 10f, 20f)
     }
+)
+
+@Composable
+private fun AtlasSample() {
+    var chosen by remember { mutableStateOf<MusclePart?>(null) }
+    BodyAtlas(
+        MusclePart.entries.associateWith { sampleWork.parts[it] ?: 0f }, setOfNotNull(chosen), { chosen = if (chosen == it) null else it }, chosen?.label ?: AdminTexts.sample,
+        Modifier.fillMaxWidth()
+    )
+}
+
+/** Un entreno de mentira: solo para ver el dibujo. */
+private val sampleWork = BodyWork(
+    Muscle.entries.associateWith { 1f }, MusclePart.entries.withIndex().associate { (index, part) -> part to (index % 5) / 4f }
 )
 
 private val listPieces = listOf(

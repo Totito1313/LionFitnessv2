@@ -98,6 +98,7 @@ import com.schwarckstudio.lionfitness.ui.screens.exercises.CreateCustomExerciseS
 import com.schwarckstudio.lionfitness.ui.screens.exercises.ExerciseDetailScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.ExercisesScreen
 import com.schwarckstudio.lionfitness.ui.screens.home.HomeScreen
+import com.schwarckstudio.lionfitness.ui.screens.muscles.MusclesScreen
 import com.schwarckstudio.lionfitness.ui.screens.news.NewsScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.GetStartedScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingScreen
@@ -147,7 +148,7 @@ private val Screen.canOpenWorkout: Boolean
 /** El color del resplandor de fondo: el de la sección a la que se siente que pertenece cada pantalla. */
 private val Screen.aura: Aura
     get() = when (this) {
-        Screen.Statistics -> Aura.Statistics
+        Screen.Statistics, Screen.Muscles -> Aura.Statistics
         Screen.Workouts, is Screen.WorkoutDetail, is Screen.WorkoutSummary,
         Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> Aura.Workouts
         Screen.Routines, is Screen.RoutineDetail, is Screen.WeeklyRoutineDetail, is Screen.ProgramDetail,
@@ -410,6 +411,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.Statistics -> StatisticsScreen()
         Screen.Workouts -> WorkoutsScreen()
         Screen.VisualComposition -> CompositionScreen()
+        Screen.Muscles -> MusclesScreen()
 
         Screen.Profile -> ProfileScreen()
         Screen.Community -> CommunityScreen()

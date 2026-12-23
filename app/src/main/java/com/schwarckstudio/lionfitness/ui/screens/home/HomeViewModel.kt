@@ -6,7 +6,6 @@ import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
-import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
@@ -15,6 +14,7 @@ import com.schwarckstudio.lionfitness.domain.logic.FirstSteps
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
 import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
 import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
@@ -85,7 +85,7 @@ data class HomeUiState(
 )
 
 /** Lo trabajado en los últimos siete días: series por grupo, de más a menos, y músculo a músculo. */
-data class MuscleWeek(val groups: List<Pair<MuscleGroup, Int>>, val work: Map<Muscle, Float>)
+data class MuscleWeek(val groups: List<Pair<MuscleGroup, Int>>, val work: BodyWork)
 
 private const val VOLUME_WEEKS = 6
 private const val STREAK_WEEKS = 8

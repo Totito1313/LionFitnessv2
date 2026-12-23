@@ -60,8 +60,11 @@ abstract class Tour(private val dark: Boolean) {
             compose.activity.setContent {
                 val look by androidx.compose.runtime.remember { compose.activity.settingsRepository.appearance }.collectAsState(Appearance())
                 val tokens by androidx.compose.runtime.remember { compose.activity.settingsRepository.design }.collectAsState(DesignTokens())
-                LionFitnessTheme(darkTheme = dark, appearance = look, tokens = tokens) {
-                    Surface(Modifier.fillMaxSize(), color = LionTheme.colors.Background) { LionFitnessNavHost(nav) }
+                val form by androidx.compose.runtime.remember { compose.activity.settingsRepository.bodyForm }.collectAsState(null)
+                androidx.compose.runtime.CompositionLocalProvider(com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm provides BodyForm.of(form, null)) {
+                    LionFitnessTheme(darkTheme = dark, appearance = look, tokens = tokens) {
+                        Surface(Modifier.fillMaxSize(), color = LionTheme.colors.Background) { LionFitnessNavHost(nav) }
+                    }
                 }
             }
         }
@@ -121,6 +124,11 @@ abstract class Tour(private val dark: Boolean) {
     fun press(text: String, at: Float = 0.5f) { compose.onAllNodes(hasContentDescription(text).or(hasText(text)))[0].performTouchInput { down(Offset(width * at, height / 2f)) } }
     fun lift(text: String) { compose.onAllNodes(hasContentDescription(text).or(hasText(text)))[0].performTouchInput { up() } }
     fun drop() { compose.onAllNodes(isRoot())[0].performTouchInput { up() } }
+    /** Toca un punto de un dibujo, a [x] de su ancho y [y] de su alto. */
+    fun poke(text: String, x: Float, y: Float) {
+        compose.onAllNodes(hasContentDescription(text, substring = true))[0].performTouchInput { click(Offset(width * x, height * y)) }
+        settle(16)
+    }
     /** Escribe en el campo número [at] de la pantalla. */
     fun type(hint: String, text: String, at: Int = 0) {
         val nodes = compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction())

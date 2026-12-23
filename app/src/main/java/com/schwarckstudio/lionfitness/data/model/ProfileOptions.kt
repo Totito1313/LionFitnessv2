@@ -22,6 +22,17 @@ enum class Gender(val value: String, @StringRes val label: Int) {
     }
 }
 
+/** El cuerpo que se dibuja en el mapa muscular. */
+enum class BodyForm(@StringRes val label: Int) {
+    Male(R.string.gender_male), Female(R.string.gender_female);
+
+    companion object {
+        /** El que se eligió en Ajustes y, si no se eligió, el del perfil. Sin ninguno de los dos, el de hombre. */
+        fun of(chosen: String?, gender: String?): BodyForm =
+            entries.find { it.name == chosen } ?: if (Gender.from(gender) == Gender.FEMALE) Female else Male
+    }
+}
+
 val AGE_RANGE = 10..110
 
 /** En centímetros. */

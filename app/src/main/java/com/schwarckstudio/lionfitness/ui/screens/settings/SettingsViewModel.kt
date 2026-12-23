@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.settings
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.repository.AuthRepository
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
@@ -42,6 +43,8 @@ data class SettingsUiState(
     val effortAsRir: Boolean = false,
     val isGuest: Boolean = false,
     val profile: UserEntity? = null,
+    /** El cuerpo que se eligió dibujar; null es el del perfil. */
+    val bodyForm: BodyForm? = null,
     val download: Download? = null
 )
 
@@ -76,6 +79,7 @@ class SettingsViewModel @Inject constructor(
     }.combine(combine(settings.soundEffects, settings.previousFromSameRoutine, settings.effortAsRir, ::Triple)) { state, (sounds, previous, rir) ->
         state.copy(sounds = sounds, previousFromSameRoutine = previous, effortAsRir = rir)
     }.combine(settings.appearance) { state, appearance -> state.copy(appearance = appearance) }
+        .combine(settings.bodyForm) { state, form -> state.copy(bodyForm = BodyForm.entries.find { it.name == form }) }
 
     val uiState: StateFlow<SettingsUiState> = combine(
         state, userRepository.profile, authRepository.currentUser.map { it == null }, download
@@ -93,6 +97,7 @@ class SettingsViewModel @Inject constructor(
     fun setAccentReach(reach: AccentReach) = change { setAccentReach(reach.name) }
     fun setBackdrop(backdrop: Backdrop) = change { setBackdrop(backdrop.name) }
     fun setBackdropMoves(on: Boolean) = change { setBackdropMoves(on) }
+    fun setBodyForm(form: BodyForm?) = change { setBodyForm(form?.name) }
     fun setFrost(on: Boolean) = change { setFrost(on) }
     fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }
     fun setHaptics(on: Boolean) = change { setHapticFeedback(on) }

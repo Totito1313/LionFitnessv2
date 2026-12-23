@@ -40,7 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistoryStats
@@ -126,12 +126,12 @@ private fun ExerciseHeader(exercise: Exercise) {
 
 private fun LazyListScope.technique(exercise: Exercise) {
     val steps = exercise.instructions.filter { it.isNotBlank() }
-    val muscles = musclesWorked(exercise.target, exercise.bodyPart, exercise.secondaryMuscles)
+    val work = exercise.work
     val notes = listOfNotNull(exercise.description, exercise.userNotes).filter { it.isNotBlank() }
     if (notes.isNotEmpty()) item(key = "notes") {
         notes.forEach { Text(it, style = LionType.body, color = LionTheme.colors.TextSecondary) }
     }
-    if (muscles.isNotEmpty()) item(key = "muscles") { MusclesCard(muscles) }
+    if (!work.isEmpty) item(key = "muscles") { MusclesCard(work) }
     if (steps.isNotEmpty()) item(key = "steps") {
         Column(Modifier.padding(top = LionSpace.x4), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             SectionTitle(stringResource(R.string.exercise_how_to))
@@ -212,11 +212,11 @@ private fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure) {
 
 /** Dónde se nota el ejercicio: el dibujo y, al lado, los nombres. */
 @Composable
-private fun MusclesCard(muscles: Map<Muscle, Float>) {
-    val (main, helpers) = muscles.entries.partition { it.value >= 1f }
+private fun MusclesCard(work: BodyWork) {
+    val (main, helpers) = work.muscles.entries.partition { it.value >= 1f }
     LionCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BodyMap(muscles, Modifier.height(196.dp).glow(LionTheme.colors.Chart))
+            BodyMap(work, Modifier.height(196.dp).glow(LionTheme.colors.Chart))
             Column(Modifier.weight(1f).padding(start = LionSpace.x16), verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
                 MuscleNames(R.string.exercise_mainly_works, main.map { it.key }, LionType.title)
                 MuscleNames(R.string.exercise_also_works, helpers.map { it.key }, LionType.body)

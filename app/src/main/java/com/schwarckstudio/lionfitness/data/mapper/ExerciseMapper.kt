@@ -4,8 +4,13 @@ import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.data.local.BUNDLED_PREFIX
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 
 val ExerciseEntity.howMeasured: Measure get() = Measure.of(measure, bodyPart, equipment)
+
+/** Lo que trabaja en una serie. */
+val ExerciseEntity.work: BodyWork get() = bodyWork(target, bodyPart, secondaryMuscles, parts)
 
 fun ExerciseEntity.toDomain(): Exercise {
     return Exercise(
@@ -30,7 +35,8 @@ fun ExerciseEntity.toDomain(): Exercise {
         language = language,
         isCustom = isCustom,
         userNotes = userNotes,
-        measure = howMeasured
+        measure = howMeasured,
+        parts = parts
     )
 }
 
@@ -51,6 +57,7 @@ fun Exercise.toEntity(): ExerciseEntity {
         isCustom = isCustom,
         userNotes = userNotes,
         localMediaPath = localMediaPath,
-        measure = measure
+        measure = measure,
+        parts = parts
     )
 }

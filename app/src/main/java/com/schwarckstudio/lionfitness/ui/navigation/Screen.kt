@@ -16,6 +16,7 @@ sealed interface Screen {
     @Serializable data object Workouts : Screen
     @Serializable data object BodyMeasurements : Screen
     @Serializable data object VisualComposition : Screen
+    @Serializable data object Muscles : Screen
     
     // Onboarding
     @Serializable data object GetStarted : Screen

@@ -247,6 +247,14 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 24 a la 25: qué partes de cada músculo trabaja cada ejercicio. Las de los que vienen con la app llegan al abrirla */
+    val MIGRATION_24_25 =
+            object : Migration(24, 25) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN parts TEXT")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -262,6 +270,7 @@ object DatabaseMigrations {
                     MIGRATION_20_21,
                     MIGRATION_21_22,
                     MIGRATION_22_23,
-                    MIGRATION_23_24
+                    MIGRATION_23_24,
+                    MIGRATION_24_25
             )
 }

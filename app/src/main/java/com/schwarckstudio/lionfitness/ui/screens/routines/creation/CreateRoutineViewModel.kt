@@ -29,9 +29,9 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 import com.schwarckstudio.lionfitness.util.inLanguage
-import com.schwarckstudio.lionfitness.domain.logic.musclesWorked
+import com.schwarckstudio.lionfitness.data.mapper.work
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
-import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.mapper.howMeasured
 import com.schwarckstudio.lionfitness.data.model.Measure
 
@@ -56,8 +56,7 @@ data class CreateRoutineState(
     val muscleFocus: Map<String, Float>
         get() = groupMuscles(exercises.groupBy { it.muscleGroup.lowercase() }.mapValues { (_, list) -> list.sumOf { it.sets.size }.toFloat() })
 
-    val muscleWork: Map<Muscle, Float>
-        get() = exercises.map { musclesWorked(it.muscleGroup, secondary = it.secondaryMuscles) to it.sets.size }.totalWork()
+    val muscleWork: BodyWork get() = exercises.map { it.work to it.sets.size }.totalWork()
 
     private companion object {
 private const val SET_SECONDS = 60
@@ -133,7 +132,7 @@ class CreateRoutineViewModel @Inject constructor(
                 name = exercise.name,
                 difficulty = exercise.difficulty,
                 muscleGroup = exercise.target,
-                secondaryMuscles = exercise.secondaryMuscles,
+                work = exercise.work,
                 measure = exercise.howMeasured,
                 // Las rutinas antiguas solo guardaban cuántas series y un texto de repeticiones
                 sets = planned.ifEmpty { List(detail.sets.coerceAtLeast(1)) { PlannedSet(it + 1, repsMin = detail.reps.toIntOrNull()) } },
@@ -161,7 +160,7 @@ class CreateRoutineViewModel @Inject constructor(
                 name = it.name,
                 difficulty = it.difficulty,
                 muscleGroup = it.target,
-                secondaryMuscles = it.secondaryMuscles,
+                work = it.work,
                 measure = it.measure,
                 gifUrl = it.gifUrl,
                 localMediaPath = it.localMediaPath

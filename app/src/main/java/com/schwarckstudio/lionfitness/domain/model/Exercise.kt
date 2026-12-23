@@ -1,6 +1,8 @@
 package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 
 data class Exercise(
     val id: String,
@@ -18,5 +20,10 @@ data class Exercise(
     val isCustom: Boolean = false,
     val userNotes: String? = null,
     val localMediaPath: String? = null,
-    val measure: Measure = Measure.WEIGHT
-)
+    val measure: Measure = Measure.WEIGHT,
+    /** Qué partes de cada músculo trabaja; null si no se sabe. */
+    val parts: String? = null
+) {
+    /** Lo que trabaja en una serie. */
+    val work: BodyWork get() = bodyWork(target, bodyPart, secondaryMuscles, parts)
+}

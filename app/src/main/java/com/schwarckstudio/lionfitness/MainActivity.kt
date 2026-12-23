@@ -18,6 +18,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.service.ActiveWorkoutService
+import com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm
+import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
 import com.schwarckstudio.lionfitness.ui.navigation.rememberLionNavigator
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
@@ -29,9 +31,11 @@ import com.schwarckstudio.lionfitness.ui.theme.design
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.jan.supabase.auth.handleDeeplinks
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Main Activity for LionFitness App
@@ -86,6 +90,10 @@ class MainActivity : ComponentActivity() {
             }
             val tokens by remember { settingsRepository.design }.collectAsState(initial = DesignTokens())
 
+            val bodyForm by viewModel.bodyForm.collectAsState()
+            // Leer los trazos tarda un momento: se hace antes de que haga falta
+            androidx.compose.runtime.LaunchedEffect(bodyForm) { withContext(Dispatchers.Default) { loadBody(bodyForm) } }
+
             val darkTheme = when (themeMode) {
                 "light" -> false
                 "dark" -> true
@@ -94,7 +102,8 @@ class MainActivity : ComponentActivity() {
 
             androidx.compose.runtime.CompositionLocalProvider(
                 com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled,
-                com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir
+                com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir,
+                LocalBodyForm provides bodyForm
             ) {
                 LionFitnessTheme(
                     darkTheme = darkTheme,

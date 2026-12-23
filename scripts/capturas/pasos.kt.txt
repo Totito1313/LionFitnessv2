@@ -87,6 +87,8 @@
 "K6_progreso_vacio" to { go(Screen.Statistics); settle(16) },
 "K7_cuerpo_vacio" to { go(Screen.BodyMeasurements); settle(16) },
 "K8_papelera_vacia" to { go(Screen.TrashBin); settle(16) },
+"KA_musculos_vacio" to { go(Screen.Muscles); settle(16) },
+"KB_musculos_vacio_abajo" to { drag(900f) },
 "K9_entreno_libre" to { go(Screen.Workouts); settle(); tap("Entrenar"); settle(20) },
 //--
 "L1_editar_perfil" to { go(Screen.Profile); settle(16); tap("Editar perfil"); settle() },
@@ -263,3 +265,17 @@
 //--
 "WX_pagina_avisos" to { go(Screen.Admin("Notices")); settle(16) },
 "WY_pagina_fechas" to { go(Screen.Admin("Data")); settle(16) },
+//--
+"Q1_musculos" to { go(Screen.Muscles); settle(16) },
+"Q2_musculo_elegido" to { poke("Músculos trabajados", 0.21f, 0.235f) },
+"Q3_partes_del_musculo" to { poke("Músculos trabajados", 0.35f, 0.5f) },
+"Q4_semana" to { tap("Ver el cuerpo entero"); settle(8); drag(900f) },
+"Q5_semana_anterior" to { tap("Semana anterior"); settle(12) },
+"Q6_sumando" to { tap("Ir sumando"); settle(8); pause = 1 },
+"Q7_metas" to { go(Screen.Home); settle(); go(Screen.Muscles); settle(16); drag(1500f) },
+"Q8_meta_abierta" to { tap("Pecho"); settle(12); drag(700f) },
+"Q9_cambiar_meta" to { tap("Cambiar meta"); settle(16) },
+"QA_espalda" to { go(Screen.Home); settle(); go(Screen.Muscles); settle(16); tap("Grupos"); poke("Músculos trabajados", 0.76f, 0.3f) },
+"QB_mujer" to { go(Screen.Settings); settle(); drag(500f); tap("Figura del cuerpo"); settle(8); tap("Mujer"); settle(8); go(Screen.Muscles); settle(16); tap("Partes"); settle(12) },
+"QC_mujer_gluteos" to { poke("Músculos trabajados", 0.7f, 0.51f) },
+"QD_mujer_inicio" to { go(Screen.Statistics); settle(16); drag(700f) },

@@ -35,10 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
@@ -105,7 +105,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
     ) { block, _ ->
         when (block) {
             Block.ProgressSummary -> SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it })
-            Block.ProgressMuscles -> Titled(block) { MusclesCard(stats.muscles, stats.muscleWork) }
+            Block.ProgressMuscles -> Titled(block) { MusclesCard(stats.muscles, stats.muscleWork) { navigator.navigate(Screen.Muscles) } }
             Block.ProgressRecords -> Titled(block) { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
             else -> Unit
         }
@@ -206,9 +206,9 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
 }
 
 @Composable
-private fun MusclesCard(muscles: List<Pair<MuscleGroup, Int>>, work: Map<Muscle, Float>) {
+private fun MusclesCard(muscles: List<Pair<MuscleGroup, Int>>, work: BodyWork, onClick: () -> Unit) {
     val max = muscles.first().second
-    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12), onClick = onClick) {
         BodyMap(work, Modifier.align(Alignment.CenterHorizontally).height(240.dp).glow(LionTheme.colors.Chart))
         muscles.forEach { (muscle, sets) ->
             Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {

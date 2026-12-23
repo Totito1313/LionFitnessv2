@@ -42,6 +42,7 @@ private data class BundledExercise(
     val target: String,
     val equipment: String,
     val secondary: List<String>,
+    val parts: String,
     val difficulty: String,
     val category: String,
     val measure: Measure,
@@ -63,7 +64,8 @@ private data class BundledExercise(
             description = null,
             difficulty = difficulty,
             language = language,
-            measure = measure
+            measure = measure,
+            parts = parts.ifEmpty { null }
         )
     }
 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
@@ -42,7 +43,7 @@ fun MuscleFocusCard(
     muscleFocus: Map<String, Float>,
     modifier: Modifier = Modifier,
     title: String = stringResource(R.string.routine_muscle_focus_title),
-    work: Map<Muscle, Float> = muscleFocus.map { (name, value) -> Muscle.allIn(name).associateWith { value } to 1 }.totalWork()
+    work: BodyWork = muscleFocus.map { (name, value) -> BodyWork.ofMuscles(Muscle.allIn(name).associateWith { value }) to 1 }.totalWork()
 ) {
     val total = muscleFocus.values.sum()
     val bars = muscleFocus.entries.filter { it.value > 0.01f }.sortedByDescending { it.value }.take(MAX_BARS)
@@ -51,7 +52,7 @@ fun MuscleFocusCard(
 
     LionCard(modifier.fillMaxWidth()) {
         Text(title, style = LionType.title, color = LionTheme.colors.TextPrimary)
-        if (work.isNotEmpty()) BodyMap(work, Modifier.align(Alignment.CenterHorizontally).padding(top = LionSpace.x10).height(216.dp).glow(LionTheme.colors.Chart))
+        if (!work.isEmpty) BodyMap(work, Modifier.align(Alignment.CenterHorizontally).padding(top = LionSpace.x10).height(216.dp).glow(LionTheme.colors.Chart))
         Spacer(Modifier.height(LionSpace.x14))
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             bars.forEach { (muscle, value) ->
