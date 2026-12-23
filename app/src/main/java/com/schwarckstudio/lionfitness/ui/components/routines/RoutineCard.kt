@@ -111,7 +111,7 @@ fun ExerciseLines(routine: RoutineLook, modifier: Modifier = Modifier) {
     }
     val shown = if (routine.exercises.size > SHOWN + 1) SHOWN else routine.exercises.size
     Column(modifier) {
-        routine.exercises.take(shown).forEach { ExerciseLine(it, routine.kind.color) }
+        routine.exercises.take(shown).forEach { ExerciseLine(it, routine.color) }
         val more = routine.exercises.size - shown
         if (more > 0) Text(
             stringResource(R.string.plans_more_exercises, more), Modifier.padding(start = LionSpace.x40 + LionSpace.x4, top = LionSpace.x4),

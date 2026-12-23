@@ -268,6 +268,14 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 26 a la 27: el color que se le pone a una rutina */
+    val MIGRATION_26_27 =
+            object : Migration(26, 27) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE routines ADD COLUMN color TEXT")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -285,6 +293,7 @@ object DatabaseMigrations {
                     MIGRATION_22_23,
                     MIGRATION_23_24,
                     MIGRATION_24_25,
-                    MIGRATION_25_26
+                    MIGRATION_25_26,
+                    MIGRATION_26_27
             )
 }

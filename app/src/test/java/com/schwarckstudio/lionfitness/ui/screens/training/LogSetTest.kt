@@ -99,7 +99,8 @@ class LogSetTest {
             manager,
             FinishWorkoutUseCase(workouts, manager, routines, CompleteRoutineInPlanUseCase(routines)),
             StartRoutineUseCase(routines, manager),
-            settings
+            settings,
+            routines
         )
     }
 

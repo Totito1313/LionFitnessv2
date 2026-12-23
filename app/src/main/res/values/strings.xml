@@ -2013,4 +2013,20 @@
     <string name="share_green">Verde</string>
     <string name="share_pink">Rosa</string>
     <string name="share_more_ways">Más maneras de compartir</string>
+    <string name="color_red">Rojo</string>
+    <string name="color_ochre">Ocre</string>
+    <string name="color_olive">Oliva</string>
+    <string name="color_cyan">Cian</string>
+    <string name="color_indigo">Índigo</string>
+    <string name="color_graphite">Grafito</string>
+    <string name="routine_color">Color de la rutina</string>
+    <string name="routine_color_auto">Automático</string>
+    <string name="routine_color_push">Porque sobre todo empujas</string>
+    <string name="routine_color_pull">Porque sobre todo tiras</string>
+    <string name="routine_color_legs">Porque sobre todo es pierna</string>
+    <string name="routine_color_core">Porque sobre todo es abdomen</string>
+    <string name="routine_color_full">Porque trabaja el cuerpo entero</string>
+    <string name="routine_color_none">El de las que no van de un músculo</string>
+    <string name="routine_color_preview">Así se verá</string>
+    <string name="routine_color_note">Lo llevará en la lista, los planes, al entrenar y al compartir.</string>
 </resources>

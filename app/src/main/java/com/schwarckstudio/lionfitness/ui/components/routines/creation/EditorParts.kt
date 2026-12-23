@@ -107,7 +107,10 @@ fun PlanIdentity(
     iconKey: String?,
     onIconSelected: (String) -> Unit,
     fallbackIcon: ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** El dibujo de lo que se arma, en lugar de su ícono. */
+    mark: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     val change = stringResource(R.string.editor_change_icon)
@@ -120,7 +123,7 @@ fun PlanIdentity(
                 .background(LionTheme.colors.Cell)
                 .semantics { contentDescription = change },
             contentAlignment = Alignment.Center
-        ) { PlanIcon(iconKey, fallbackIcon) }
+        ) { mark?.invoke() ?: PlanIcon(iconKey, fallbackIcon) }
         LionTextField(
             value = name,
             onValueChange = onNameChange,
@@ -128,6 +131,7 @@ fun PlanIdentity(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             modifier = Modifier.weight(1f)
         )
+        trailing?.invoke()
     }
     if (picking) {
         LionSheet(onDismissRequest = { picking = false }, title = stringResource(R.string.editor_icon_title), scrolls = false) {

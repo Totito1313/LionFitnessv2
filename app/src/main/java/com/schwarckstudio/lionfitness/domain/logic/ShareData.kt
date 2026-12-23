@@ -96,7 +96,9 @@ data class ShareData(
     val setsByDay: Map<LocalDate, Int>,
     val streakWeeks: Int,
     val weight: Double?,
-    val weightChange: Double?
+    val weightChange: Double?,
+    /** El color propio de la rutina que se hizo, si es un entreno y lo tiene. */
+    val ownColor: String? = null
 ) {
     val month: YearMonth get() = YearMonth.from(to)
 }
@@ -168,7 +170,8 @@ fun shareDataOf(topic: ShareTopic, id: String?, reports: List<WorkoutReport>, bo
         setsByDay = dated.filter { YearMonth.from(it.first) == month }.groupBy({ it.first }, { it.second.workingSets }).mapValues { it.value.sum() },
         streakWeeks = weekStreak(dated.map { it.first }.toSet(), today),
         weight = body.weightOn(to),
-        weightChange = weights.weightOn(to)?.let { now -> weights.lastOrNull { it.day <= from.toEpochDay() }?.let { now - it.value } }
+        weightChange = weights.weightOn(to)?.let { now -> weights.lastOrNull { it.day <= from.toEpochDay() }?.let { now - it.value } },
+        ownColor = if (topic == ShareTopic.Workout) inside.single().ownColor else null
     )
 }
 

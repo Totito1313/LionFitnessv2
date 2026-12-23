@@ -38,7 +38,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         JournalEntryEntity::class,
         ProgressPhotoEntity::class
     ],
-    version = 26,
+    version = 27,
     exportSchema = true
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)

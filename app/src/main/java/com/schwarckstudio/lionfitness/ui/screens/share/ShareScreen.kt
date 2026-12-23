@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.share
 
+import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Color
 import android.net.Uri
@@ -160,7 +161,7 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
     val look = state.look
     val editor = remember { StoryEditor(actions) }
     editor.show(look, data)
-    val own = remember(data.work) { kindOf(listOf(data.work to 1)) }.color
+    val own = routineColor(data.ownColor, remember(data.work) { kindOf(listOf(data.work to 1)) })
     val capture = remember { ShareCapture() }
     var drawer by rememberSaveable { mutableStateOf<StoryTab?>(null) }
     var writing by remember { mutableStateOf<Writing?>(null) }

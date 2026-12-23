@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.training
 
+import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -139,6 +140,7 @@ fun ActiveTrainingScreen(
     val couldNotStart by viewModel.couldNotStart.collectAsStateWithLifecycle()
     val otherInProgress by viewModel.otherInProgress.collectAsStateWithLifecycle()
     val keepScreenOn by viewModel.keepScreenOn.collectAsStateWithLifecycle()
+    val ownColor by viewModel.ownColor.collectAsStateWithLifecycle()
     val openSummary by rememberUpdatedState(onNavigateToSummary)
     val navigator = LocalNavigator.current
 
@@ -169,7 +171,7 @@ fun ActiveTrainingScreen(
     }
 
     when {
-        state.isActive || state.isFinished -> TrainingContent(state, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onClose ->
+        state.isActive || state.isFinished -> TrainingContent(state, ownColor, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onClose ->
             val bar by viewModel.barWeight.collectAsStateWithLifecycle()
             val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
             PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose)
@@ -214,6 +216,7 @@ private fun CenteredMessage(content: @Composable () -> Unit) {
 @Composable
 private fun TrainingContent(
     state: ActiveWorkoutState,
+    ownColor: String?,
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
     onFinished: () -> Unit,
@@ -272,7 +275,7 @@ private fun TrainingContent(
     val typing = WindowInsets.isImeVisible
     val isResting = state.isRestTimerRunning && !peeking
     val isDone = exercises.isNotEmpty() && state.pendingSets == 0 && selectedSetId == null && !peeking
-    val kind = state.kind
+    val color = routineColor(ownColor, state.kind)
     val stage = when {
         exercises.isEmpty() -> TrainingStage.Empty
         isResting -> TrainingStage.Rest
@@ -284,7 +287,7 @@ private fun TrainingContent(
     var panelHeight by remember { mutableIntStateOf(0) }
     val below = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + LionSpace.x10
     TrainingPoster(
-        current, kind, covered = if (stage == TrainingStage.Set) with(LocalDensity.current) { panelHeight.toDp() } + below else 0.dp,
+        current, color, covered = if (stage == TrainingStage.Set) with(LocalDensity.current) { panelHeight.toDp() } + below else 0.dp,
         filled = when (stage) {
             TrainingStage.Rest -> { { if (state.restTimeTotal > 0) 1f - state.restTimeRemaining / state.restTimeTotal.toFloat() else 1f } }
             TrainingStage.Done -> { { 1f } }
@@ -354,7 +357,7 @@ private fun TrainingContent(
                             stringResource(R.string.train_add_exercise), addExercise, Modifier.fillMaxWidth().height(LionTheme.tokens.button.complete.dp), icon = UiIcons.Plus, tone = LionTheme.colors.Cta
                         )
                         TrainingStage.Rest -> RestPanel(
-                            state, kind.color,
+                            state, color,
                             onEffort = { exerciseId, index, rpe ->
                                 state.exercises.find { it.exerciseId == exerciseId }?.sets?.getOrNull(index)?.let { onEvent(ActiveTrainingEvent.UpdateSetValues(exerciseId, index, it.input.copy(rpe = rpe))) }
                             },
@@ -372,7 +375,7 @@ private fun TrainingContent(
     }
 
     if (sheet == TrainingSheet.Exercises) ExercisesSheet(
-        exercises, current?.exerciseId, kind.color, onOpen = { sheet = null; open(it); if (state.isRestTimerRunning) peeking = true }, onAdd = { sheet = null; addExercise() }, onDismiss = { sheet = null }
+        exercises, current?.exerciseId, color, onOpen = { sheet = null; open(it); if (state.isRestTimerRunning) peeking = true }, onAdd = { sheet = null; addExercise() }, onDismiss = { sheet = null }
     )
     TrainingSheets(sheet, state, onEvent, onNavigateBack, platesSheet) { sheet = null }
 }

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
+import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -51,9 +52,16 @@ val RoutineKind.color: Color
         }
     }
 
+/** El que le puso la persona a una rutina, [own], o el de lo que más trabaja. */
+@Composable
+@ReadOnlyComposable
+fun routineColor(own: String?, kind: RoutineKind): Color = own?.let(::parseHexColor) ?: kind.color
+
+/** El color de una rutina, el mismo en toda la app. */
+val RoutineLook.color: Color @Composable @ReadOnlyComposable get() = routineColor(ownColor, kind)
+
 /** El mismo, aclarado lo justo para teñir un músculo sobre una tarjeta. */
-val RoutineKind.tint: Color
-    @Composable @ReadOnlyComposable get() = color.readableOn(LionTheme.colors.CardBackground, 3.4f)
+val RoutineLook.tint: Color @Composable @ReadOnlyComposable get() = color.readableOn(LionTheme.colors.CardBackground, 3.4f)
 
 /** Los colores del cuerpo sobre un color vivo: la silueta lo oscurece y lo que se trabaja va en blanco. */
 @Composable
@@ -108,11 +116,11 @@ fun RoutineMedal(routine: RoutineLook, modifier: Modifier = Modifier, size: Dp =
     val figure = routine.iconKey?.let(LionIcons::getDrawableResId)
     Box(modifier) {
         when {
-            figure != null -> FigureCircle(figure, routine.kind.color, size, resting)
-            routine.kind == RoutineKind.Other -> Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else routine.kind.color), Alignment.Center) {
+            figure != null -> FigureCircle(figure, routine.color, size, resting)
+            routine.kind == RoutineKind.Other -> Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else routine.color), Alignment.Center) {
                 Icon(if (routine.exercises.isEmpty()) UiIcons.Barbell else UiIcons.Heart, null, tint = if (resting) LionTheme.colors.TextSecondary else LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.5f))
             }
-            else -> BodyMedal(routine.shape, routine.kind.color, size = size, resting = resting, kind = routine.kind)
+            else -> BodyMedal(routine.shape, routine.color, size = size, resting = resting, kind = routine.kind)
         }
         if (isDone) DoneBadge(Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp))
     }
@@ -155,7 +163,7 @@ private fun FigureCircle(drawable: Int, color: Color, size: Dp, resting: Boolean
 fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting: Boolean = false) {
     val shape = routine.shape
     val helper = LionTheme.tokens.poster.helper
-    MiniBody({ shape.strength(it, helper) }, modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }, if (resting) LionTheme.colors.TextPrimary.copy(alpha = 0.32f) else routine.kind.tint)
+    MiniBody({ shape.strength(it, helper) }, modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }, if (resting) LionTheme.colors.TextPrimary.copy(alpha = 0.32f) else routine.tint)
 }
 
 /**

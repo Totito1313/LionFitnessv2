@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.domain.usecase
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
@@ -17,16 +18,19 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 /** Todos los entrenamientos terminados, del más reciente al más antiguo. */
 class GetWorkoutReportsUseCase @Inject constructor(
     private val workoutRepository: WorkoutRepository,
-    private val exerciseRepository: ExerciseRepository
+    private val exerciseRepository: ExerciseRepository,
+    private val routines: RoutinesRepository
 ) {
     operator fun invoke(): Flow<List<WorkoutReport>> = combine(
         workoutRepository.getAllSessionsWithSets(),
-        exerciseRepository.getAllExercises()
-    ) { sessions, catalog ->
+        exerciseRepository.getAllExercises(),
+        routines.routineColors
+    ) { sessions, catalog, colors ->
         val exercises = catalog.associateBy { it.id }
         sessions.map { (session, sets) ->
             WorkoutReport(
                 session = session,
+                ownColor = colors[session.routineId],
                 exercises = sets.sortedBy { it.completedAt }.groupBy { it.exerciseId }.map { (id, done) ->
                     val exercise = exercises[id]
                     ExerciseReport(

@@ -118,7 +118,14 @@ data class LionColors(
     val RoutineLegs: Color,
     val RoutineCore: Color,
     val RoutineFull: Color,
-    val RoutineOther: Color
+    val RoutineOther: Color,
+    // Los demás que se le pueden poner a una
+    val RoutineRed: Color,
+    val RoutineOchre: Color,
+    val RoutineOlive: Color,
+    val RoutineCyan: Color,
+    val RoutineIndigo: Color,
+    val RoutineGraphite: Color
 )
 
 val LightLionColors = LionColors(
@@ -204,7 +211,13 @@ val LightLionColors = LionColors(
     RoutineLegs = Color(0xFFB65A09),
     RoutineCore = Color(0xFF0C816B),
     RoutineFull = Color(0xFFCC3A64),
-    RoutineOther = Color(0xFF5B6472)
+    RoutineOther = Color(0xFF5B6472),
+    RoutineRed = Color(0xFFC92A2A),
+    RoutineOchre = Color(0xFF8F6A00),
+    RoutineOlive = Color(0xFF5C7A12),
+    RoutineCyan = Color(0xFF0B7C94),
+    RoutineIndigo = Color(0xFF5A51D6),
+    RoutineGraphite = Color(0xFF4B5160)
 )
 
 val DarkLionColors = LightLionColors.copy(

@@ -148,7 +148,7 @@ fun WeeklyRoutineDetailScreen(weeklyRoutineId: String, viewModel: WeeklyRoutineD
 fun StartNext(next: Upcoming<RoutineLook>, week: PlanWeek, onStart: (routineId: String) -> Unit) {
     val others = week.days.filterNotNull().distinctBy { it.id }.filter { it.id != next.what.id }
     val text = stringResource(if (next.daysAhead > 0) R.string.week_start_early else R.string.detail_start_today, next.what.name)
-    val tone = next.what.kind.color
+    val tone = next.what.color
     if (others.isEmpty()) LionButton(text, { onStart(next.what.id) }, Modifier.fillMaxWidth(), icon = UiIcons.Play, tone = tone)
     else LionSplitButton(text, { onStart(next.what.id) }, stringResource(R.string.program_more), Modifier.fillMaxWidth(), UiIcons.Play, fill = true, tone = tone) { close ->
         others.forEach { other -> LionDropdownMenuItem(stringResource(R.string.detail_start_today, other.name), { close(); onStart(other.id) }, icon = UiIcons.Play) }

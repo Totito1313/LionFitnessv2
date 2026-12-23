@@ -9,7 +9,11 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 
 /** Un entrenamiento terminado, con sus series ya agrupadas por ejercicio. Las cifras salen de las series. */
-data class WorkoutReport(val session: WorkoutSessionEntity, val exercises: List<ExerciseReport>) {
+data class WorkoutReport(
+    val session: WorkoutSessionEntity, val exercises: List<ExerciseReport>,
+    /** El color propio de su rutina, si lo tiene. */
+    val ownColor: String? = null
+) {
     val id: String get() = session.id
     val name: String get() = session.name
     val startTime: Long get() = session.startTime

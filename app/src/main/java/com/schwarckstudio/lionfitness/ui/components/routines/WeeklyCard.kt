@@ -136,7 +136,7 @@ private fun WeekLines(week: PlanWeek, modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val name = weekDayName(day)
                 Text(weekDayLetter(day), Modifier.width(18.dp).semantics { contentDescription = name }, LionTheme.colors.TextSecondary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
-                Box(Modifier.size(9.dp).background(routine.kind.color, CircleShape))
+                Box(Modifier.size(9.dp).background(routine.color, CircleShape))
                 Text(
                     buildAnnotatedString {
                         withStyle(SpanStyle(LionTheme.colors.TextPrimary, fontWeight = FontWeight.Bold)) { append(routine.name) }

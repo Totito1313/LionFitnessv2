@@ -99,6 +99,11 @@ class RoutineDetailViewModel @Inject constructor(
         }
     }
 
+    /** Null le devuelve el de lo que más trabaja. */
+    fun setColor(routineId: String, color: String?) {
+        viewModelScope.launch { repository.setRoutineColor(routineId, color) }
+    }
+
     fun toggleFavorite(routineId: String) {
         viewModelScope.launch { repository.toggleRoutineFavorite(routineId) }
     }

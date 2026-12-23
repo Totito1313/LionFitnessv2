@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.creation
 
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.ui.components.routines.PlannedExercise
 import com.schwarckstudio.lionfitness.ui.components.routines.PlannedSet
 import com.schwarckstudio.lionfitness.data.model.Measure
@@ -20,4 +21,12 @@ data class RoutineExercise(
     val supersetId: String? = null
 ) {
     fun toPlanned() = PlannedExercise(name, muscleGroup, gifUrl, localMediaPath, measure, sets, work)
+
+    /** Las series como se guardan. */
+    fun toEntities(routineId: String): List<RoutineSetEntity> = sets.map { set ->
+        RoutineSetEntity(
+            routineId = routineId, exerciseId = exerciseId, setNumber = set.number, type = set.type, repsType = set.repsType, repsMin = set.repsMin ?: 0, repsMax = set.repsMax,
+            targetWeight = set.weight, targetRpe = set.rpe, restTimeSeconds = set.restSeconds, timeDuration = set.durationSeconds, distance = set.distance
+        )
+    }
 }

@@ -17,7 +17,8 @@ data class RoutineExportDto(
     val exercises: List<RoutineExerciseExportDto>,
     val estimatedDurationMs: Long,
     val notes: String,
-    val iconKey: String? = null // Icon key for routine customization
+    val iconKey: String? = null, // Icon key for routine customization
+    val color: String? = null
 ) : ExportDto()
 
 @Serializable

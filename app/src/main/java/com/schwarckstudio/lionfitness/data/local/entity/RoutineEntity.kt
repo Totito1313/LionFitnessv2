@@ -37,6 +37,8 @@ data class RoutineEntity(
     val userDuration: Long,
     val suggestedDuration: Long,
     val iconKey: String? = null, // Icon key for routine customization (e.g., "ICON_909")
+    /** El color que le puso la persona, «2468F2»; null si es el de lo que más trabaja. */
+    val color: String? = null,
     // Favorites & Soft-Delete
     @androidx.room.ColumnInfo(defaultValue = "0")
     val isFavorite: Boolean = false,

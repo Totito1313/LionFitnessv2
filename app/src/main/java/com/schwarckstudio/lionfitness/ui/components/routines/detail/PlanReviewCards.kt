@@ -144,7 +144,7 @@ private fun BalanceCard(balance: Balance) {
 @Composable
 private fun FixRow(fix: PlanFix, routine: RoutineLook, onAdd: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Row).padding(vertical = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
-        ExerciseMark(fix.exercise.name, fix.exercise.work, routine.kind.color)
+        ExerciseMark(fix.exercise.name, fix.exercise.work, routine.color)
         Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
             Text(stringResource(R.string.review_fix, fix.exercise.name, routine.name), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
             Text(

@@ -97,7 +97,8 @@ class ImportViewModel @Inject constructor(
             activeDuration = 0L,
             userDuration = 0L,
             suggestedDuration = dto.estimatedDurationMs,
-            iconKey = dto.iconKey
+            iconKey = dto.iconKey,
+            color = dto.color
         )
         exerciseRepository.addMissing(dto.exercises.map { MissingExercise(it.exerciseId, it.exerciseName, it.measure) }, settings.language.first())
         routinesRepository.saveRoutine(

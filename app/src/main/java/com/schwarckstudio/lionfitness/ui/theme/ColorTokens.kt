@@ -122,7 +122,13 @@ enum class ColorToken(
     RoutineLegs(Routines, "Pierna", "Legs", { RoutineLegs }, { copy(RoutineLegs = it) }),
     RoutineCore(Routines, "Abdomen", "Core", { RoutineCore }, { copy(RoutineCore = it) }),
     RoutineFull(Routines, "Cuerpo entero", "Full body", { RoutineFull }, { copy(RoutineFull = it) }),
-    RoutineOther(Routines, "Lo demás", "Everything else", { RoutineOther }, { copy(RoutineOther = it) });
+    RoutineOther(Routines, "Lo demás", "Everything else", { RoutineOther }, { copy(RoutineOther = it) }),
+    RoutineRed(Routines, "Rojo", "Red", { RoutineRed }, { copy(RoutineRed = it) }),
+    RoutineOchre(Routines, "Ocre", "Ochre", { RoutineOchre }, { copy(RoutineOchre = it) }),
+    RoutineOlive(Routines, "Oliva", "Olive", { RoutineOlive }, { copy(RoutineOlive = it) }),
+    RoutineCyan(Routines, "Cian", "Cyan", { RoutineCyan }, { copy(RoutineCyan = it) }),
+    RoutineIndigo(Routines, "Índigo", "Indigo", { RoutineIndigo }, { copy(RoutineIndigo = it) }),
+    RoutineGraphite(Routines, "Grafito", "Graphite", { RoutineGraphite }, { copy(RoutineGraphite = it) });
 
     val label: String get() = inLanguage(es, en)
 }

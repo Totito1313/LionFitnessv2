@@ -51,7 +51,8 @@ object ExportMapper {
             },
             estimatedDurationMs = routine.routine.suggestedDuration,
             notes = "", // We typically don't share user private notes
-            iconKey = routine.routine.iconKey
+            iconKey = routine.routine.iconKey,
+            color = routine.routine.color
         )
     }
 

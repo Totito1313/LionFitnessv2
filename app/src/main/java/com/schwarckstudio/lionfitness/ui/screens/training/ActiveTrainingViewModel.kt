@@ -1,5 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.screens.training
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.model.SetType
@@ -27,11 +31,16 @@ class ActiveTrainingViewModel @Inject constructor(
     private val activeWorkoutManager: ActiveWorkoutManager,
     private val finishWorkoutUseCase: FinishWorkoutUseCase,
     private val startRoutineUseCase: StartRoutineUseCase,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    routines: RoutinesRepository
 ) : ViewModel() {
 
     // The manager's own flow: a copy of it would replay the previous workout when reopening the screen
     val state: StateFlow<ActiveWorkoutState> = activeWorkoutManager.state
+
+    /** El color que la persona le puso a la rutina en curso. */
+    val ownColor: StateFlow<String?> = combine(state.map { it.routineId }.distinctUntilChanged(), routines.routineColors) { id, colors -> colors[id] }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val keepScreenOn: StateFlow<Boolean> = settingsRepository.keepScreenOn
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)

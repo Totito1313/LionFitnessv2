@@ -48,6 +48,8 @@ data class RoutineLook(
     val name: String,
     /** La figura que eligió la persona; sin ella se dibuja lo que trabaja. */
     val iconKey: String? = null,
+    /** El color que le puso la persona; sin él, el de [kind]. */
+    val ownColor: String? = null,
     val minutes: Int = 0,
     val isFavorite: Boolean = false,
     val isImported: Boolean = false,

@@ -136,6 +136,26 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun version26KeepsItsRoutinesAndLetsThemHaveAColour() = runBlocking {
+        create(26) {
+            execSQL(
+                "INSERT INTO routines (id, name, isAiCreated, isSynced, isImported, executionCount, userNotes, muscleGroups, equipmentUsed, difficulty, recordsInRoutine, weightVolume, setVolume, achievedRecords, " +
+                    "caloriesBurned, userBpm, avgRir, activeDuration, userDuration, suggestedDuration, iconKey, isFavorite, isDeleted) " +
+                    "VALUES ('r', 'Empuje', 0, 0, 0, 3, 'Con calma', '[]', '[]', 'INTERMEDIATE', '[]', 0, 12, '[]', 0, 0, 0, 0, 0, 3300000, 'ICON_909', 1, 0)"
+            )
+        }
+
+        val db = open()
+        val routine = db.routineDao().getRoutineById("r").first()!!.routine
+        assertEquals(listOf("Empuje", "Con calma", "ICON_909", true, null), listOf(routine.name, routine.userNotes, routine.iconKey, routine.isFavorite, routine.color))
+        db.routineDao().setRoutineColor("r", "0C816B")
+        assertEquals("0C816B", db.routineDao().getRoutineColors().first().single().color)
+        db.routineDao().setRoutineColor("r", null)
+        assertEquals(emptyList<Any>(), db.routineDao().getRoutineColors().first())
+        db.close()
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }

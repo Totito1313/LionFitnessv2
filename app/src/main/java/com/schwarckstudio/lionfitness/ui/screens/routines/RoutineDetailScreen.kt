@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineColorSheet
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -97,7 +98,9 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
 
     val routine = state.routine
     val look = state.look
-    val color = (look?.kind ?: RoutineKind.Other).color
+    val color = look?.color ?: RoutineKind.Other.color
+    var coloring by rememberSaveable { mutableStateOf(false) }
+    if (coloring && look != null) RoutineColorSheet(look, { viewModel.setColor(routineId, it) }) { coloring = false }
     DetailScaffold(
         title = routine?.name ?: stringResource(R.string.detail_routine),
         isLoading = state.isLoading,
@@ -108,7 +111,8 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
             onDuplicate = { navigator.navigate(Screen.CreateRoutine(routineId, isEditMode = false)) },
             onShare = { viewModel.shareRoutine(routineId) },
             onToggleFavorite = { viewModel.toggleFavorite(routineId) },
-            onDelete = { viewModel.softDeleteRoutine(routineId) { navigator.back() } }
+            onDelete = { viewModel.softDeleteRoutine(routineId) { navigator.back() } },
+            onColor = { coloring = true }
         ),
         usedIn = state.usedIn.map { it.name },
         shareState = shareState,

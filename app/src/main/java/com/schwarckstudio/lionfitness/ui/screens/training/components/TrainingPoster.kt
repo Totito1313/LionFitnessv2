@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -82,9 +83,9 @@ private val TitleReach = 250.dp
  * desde los pies: el descanso. [covered] es lo que tapa el panel desde abajo.
  */
 @Composable
-fun TrainingPoster(exercise: ActiveWorkoutExercise?, kind: RoutineKind, filled: (() -> Float)?, modifier: Modifier = Modifier, covered: Dp = 0.dp) {
+fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() -> Float)?, modifier: Modifier = Modifier, covered: Dp = 0.dp) {
     val motion = LionTheme.tokens.motion
-    val color by animateColorAsState(kind.color, tween(motion.long), label = "poster")
+    val color by animateColorAsState(tone, tween(motion.long), label = "poster")
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val height = LionTheme.tokens.poster.trainingBody.dp
     // Al saltar el descanso, el cuerpo se va por donde iba y no de golpe lleno

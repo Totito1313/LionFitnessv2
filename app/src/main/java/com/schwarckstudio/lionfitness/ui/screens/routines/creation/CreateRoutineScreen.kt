@@ -1,5 +1,11 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineColorSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,6 +71,8 @@ fun CreateRoutineScreen(
         haptics.tick()
     }
     val addExercise = { navigator.navigate(Screen.ExerciseSelection()) }
+    var coloring by rememberSaveable { mutableStateOf(false) }
+    if (coloring) RoutineColorSheet(state.look, viewModel::onColorSelected) { coloring = false }
 
     EditorScaffold(
         title = stringResource(if (isEditMode) R.string.editor_routine_edit else R.string.create_routine_title),
@@ -91,7 +99,9 @@ fun CreateRoutineScreen(
                     placeholder = stringResource(R.string.editor_routine_name_hint),
                     iconKey = state.iconKey,
                     onIconSelected = viewModel::onIconSelected,
-                    fallbackIcon = UiIcons.Barbell
+                    fallbackIcon = UiIcons.Barbell,
+                    mark = { RoutineMedal(state.look) },
+                    trailing = { LionIconButton(UiIcons.Drop, stringResource(R.string.routine_color), { coloring = true }) }
                 )
             }
             if (state.exercises.isEmpty()) {

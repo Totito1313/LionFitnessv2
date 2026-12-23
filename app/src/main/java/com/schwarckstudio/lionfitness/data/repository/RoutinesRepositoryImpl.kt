@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.repository
 
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
 import com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
@@ -407,6 +408,10 @@ class RoutinesRepositoryImpl @Inject constructor(
     override suspend fun toggleRoutineFavorite(id: String) {
         routineDao.toggleRoutineFavorite(id)
     }
+
+    override suspend fun setRoutineColor(id: String, color: String?) = routineDao.setRoutineColor(id, color)
+
+    override val routineColors: Flow<Map<String, String>> = routineDao.getRoutineColors().map { all -> all.associate { it.id to it.color } }.distinctUntilChanged()
 
     override suspend fun toggleWeeklyRoutineFavorite(id: String) {
         routineDao.toggleWeeklyRoutineFavorite(id)

@@ -60,7 +60,7 @@ fun WeekPanes(week: PlanWeek, isActive: Boolean, onOpen: (routineId: String) -> 
             Box(
                 Modifier.weight(if (routine != null) 1f else RestWidth).fillMaxHeight()
                     .then(if (routine != null) Modifier.pressable({ onOpen(routine.id) }) else Modifier)
-                    .clip(LionShapes.Card).background(routine?.kind?.color ?: LionTheme.colors.Cell).semantics(mergeDescendants = true) { contentDescription = label }
+                    .clip(LionShapes.Card).background(routine?.color ?: LionTheme.colors.Cell).semantics(mergeDescendants = true) { contentDescription = label }
             ) {
                 if (routine != null && routine.kind != RoutineKind.Other) BodyPoster(routine.shape, height * 1.02f, kind = routine.kind, focusY = 1f, headroom = LionSpace.x28)
                 else if (routine != null) Icon(UiIcons.Heart, null, tint = LionTheme.colors.OnDark, modifier = Modifier.align(Alignment.Center).size(LionIcon.Large))

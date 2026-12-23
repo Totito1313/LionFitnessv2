@@ -60,6 +60,13 @@ interface RoutineDao {
     fun getAllRoutineExerciseCrossRefs(): Flow<List<RoutineExerciseCrossRef>>
 
 
+    @Query("UPDATE routines SET color = :color, isSynced = 0 WHERE id = :id")
+    suspend fun setRoutineColor(id: String, color: String?)
+
+    /** También las de la papelera: lo entrenado con ellas sigue siendo de su color. */
+    @Query("SELECT id, color FROM routines WHERE color IS NOT NULL")
+    fun getRoutineColors(): Flow<List<RoutineColor>>
+
     // --- Weekly Routines ---
     @Transaction
     @Query("SELECT * FROM weekly_routines WHERE isDeleted = 0")
@@ -309,3 +316,6 @@ interface RoutineDao {
     @Query("UPDATE programs SET isFavorite = NOT isFavorite WHERE id = :id")
     suspend fun toggleProgramFavorite(id: String)
 }
+
+/** El color propio de una rutina. */
+data class RoutineColor(val id: String, val color: String)

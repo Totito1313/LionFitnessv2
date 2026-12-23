@@ -1947,4 +1947,20 @@
     <string name="share_green">Green</string>
     <string name="share_pink">Pink</string>
     <string name="share_more_ways">More ways to share</string>
+    <string name="color_red">Red</string>
+    <string name="color_ochre">Ochre</string>
+    <string name="color_olive">Olive</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_graphite">Graphite</string>
+    <string name="routine_color">Routine colour</string>
+    <string name="routine_color_auto">Automatic</string>
+    <string name="routine_color_push">Because it’s mostly pushing</string>
+    <string name="routine_color_pull">Because it’s mostly pulling</string>
+    <string name="routine_color_legs">Because it’s mostly legs</string>
+    <string name="routine_color_core">Because it’s mostly core</string>
+    <string name="routine_color_full">Because it trains the whole body</string>
+    <string name="routine_color_none">The one for routines that aren’t about a muscle</string>
+    <string name="routine_color_preview">How it’ll look</string>
+    <string name="routine_color_note">You’ll see it in the list, your plans, while training and when sharing.</string>
 </resources>

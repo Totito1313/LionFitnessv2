@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.summary
 
+import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +130,7 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
     val navigator = LocalNavigator.current
     val kind = remember(report) { kindOf(report.exercises.map { it.work to it.workingSets.size }) }
     val shape = remember(report) { report.exercises.map { it.work }.strongest() }
-    val color = kind.color
+    val color = routineColor(report.ownColor, kind)
     val pages = SummaryPage.entries.filter { page ->
         when (page) {
             SummaryPage.Total -> true

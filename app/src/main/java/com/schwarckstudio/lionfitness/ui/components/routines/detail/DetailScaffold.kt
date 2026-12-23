@@ -85,6 +85,8 @@ class DetailActions(
     val onStop: ((reason: String?) -> Unit)? = null,
     /** Dejarlo para seguir luego por donde iba. Null si no se puede. */
     val onPause: (() -> Unit)? = null,
+    /** Elegir su color. Null en lo que no lo tiene. */
+    val onColor: (() -> Unit)? = null,
     /** Qué más pasa al dejarlo, si pasa algo más. */
     val stopNote: String? = null
 )
@@ -124,6 +126,7 @@ fun DetailScaffold(
         actions = if (isLoading || error != null) emptyList() else listOf(TopBarAction(stringResource(R.string.common_edit), UiIcons.Edit, actions.onEdit), TopBarAction(stringResource(R.string.common_share), UiIcons.Share, actions.onShare)),
         menuItems = listOfNotNull(
             TopBarMenuItem(stringResource(R.string.detail_duplicate), actions.onDuplicate, UiIcons.Copy),
+            actions.onColor?.let { TopBarMenuItem(stringResource(R.string.routine_color), it, UiIcons.Drop) },
             TopBarMenuItem(
                 stringResource(if (isFavorite) R.string.detail_remove_favorite else R.string.detail_add_favorite),
                 actions.onToggleFavorite,

@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
+import com.schwarckstudio.lionfitness.domain.model.PlannedLine
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
@@ -38,9 +40,15 @@ import com.schwarckstudio.lionfitness.data.model.Measure
 data class CreateRoutineState(
     val name: String = "",
     val iconKey: String? = null,
+    /** El que le puso la persona; null si es el de lo que más trabaja. */
+    val color: String? = null,
     val exercises: List<RoutineExercise> = emptyList(),
     val isSaving: Boolean = false
 ) {
+    /** Cómo se verá en las listas. */
+    val look: RoutineLook
+        get() = RoutineLook("", name, iconKey, color, exercises = exercises.map { PlannedLine(it.exerciseId, it.name, it.work, it.measure, it.toEntities("")) })
+
     val totalSets: Int get() = exercises.sumOf { it.sets.size }
 
     /** Cada serie, lo que dure (un minuto si no se sabe) y tres de descanso. Tras correr no se descansa para otra serie. */
@@ -144,6 +152,7 @@ class CreateRoutineViewModel @Inject constructor(
         _state.value = CreateRoutineState(
             name = if (isEdit) routine.name else "${routine.name} (${inLanguage("copia", "copy")})",
             iconKey = routine.iconKey,
+            color = routine.color,
             exercises = exercises
         )
     }
@@ -151,6 +160,8 @@ class CreateRoutineViewModel @Inject constructor(
     fun onNameChange(name: String) = _state.update { it.copy(name = name) }
 
     fun onIconSelected(iconKey: String) = _state.update { it.copy(iconKey = iconKey) }
+
+    fun onColorSelected(color: String?) = _state.update { it.copy(color = color) }
 
     fun addExercises(new: List<Exercise>) = _state.update { state ->
         val added = new.map {
@@ -231,6 +242,7 @@ class CreateRoutineViewModel @Inject constructor(
                 caloriesBurned = calories(state),
                 suggestedDuration = state.minutes * 60_000L,
                 iconKey = state.iconKey,
+                color = state.color,
                 isSynced = false
             )
             val supersets = Supersets.tidy(state.exercises.map { it.supersetId })
@@ -246,24 +258,7 @@ class CreateRoutineViewModel @Inject constructor(
                         supersetGroupId = supersets[order]
                     )
                 },
-                state.exercises.flatMap { exercise ->
-                    exercise.sets.map { set ->
-                        RoutineSetEntity(
-                            routineId = id,
-                            exerciseId = exercise.exerciseId,
-                            setNumber = set.number,
-                            type = set.type,
-                            repsType = set.repsType,
-                            repsMin = set.repsMin ?: 0,
-                            repsMax = set.repsMax,
-                            targetWeight = set.weight,
-                            targetRpe = set.rpe,
-                            restTimeSeconds = set.restSeconds,
-                            timeDuration = set.durationSeconds,
-                            distance = set.distance
-                        )
-                    }
-                }
+                state.exercises.flatMap { it.toEntities(id) }
             )
             NavigationResultManager.setRoutineResult(id)
             onSaved()
