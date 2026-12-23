@@ -46,6 +46,13 @@ data class ActiveWorkoutSet(
     val repsToLog: Int
         get() = reps ?: targetReps?.substringBefore('-')?.trim()?.toIntOrNull() ?: previousReps ?: 0
 
+    /** «8-12» o «8», como intervalo; null si la rutina no pide ninguna. */
+    val askedReps: IntRange?
+        get() {
+            val ends = targetReps?.split('-')?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.isNotEmpty() } ?: return null
+            return ends.first()..maxOf(ends.first(), ends.last())
+        }
+
     val secondsToLog: Int get() = seconds ?: targetSeconds ?: previousSeconds ?: 0
     val metersToLog: Double get() = meters ?: targetMeters ?: previousMeters ?: 0.0
 

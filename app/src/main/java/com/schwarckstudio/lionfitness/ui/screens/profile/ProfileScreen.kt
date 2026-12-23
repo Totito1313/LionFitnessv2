@@ -34,6 +34,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.model.Gender
 import com.schwarckstudio.lionfitness.data.model.Goal
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -67,7 +68,10 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     var editing by rememberSaveable { mutableStateOf(false) }
     ConfigureTopBar(
         stringResource(R.string.profile_title), onBackClick = { navigator.back() },
-        actions = listOf(TopBarAction(stringResource(R.string.profile_edit), UiIcons.Edit) { editing = true })
+        actions = listOfNotNull(
+            if (state.workouts > 0) TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { navigator.navigate(Screen.Share(ShareTopic.Gym)) } else null,
+            TopBarAction(stringResource(R.string.profile_edit), UiIcons.Edit) { editing = true }
+        )
     )
     val profile = state.profile ?: return
     if (editing) EditSheet(profile, { editing = false }) { name, fields -> viewModel.save(name, fields); editing = false }
@@ -103,6 +107,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             LionRow(stringResource(R.string.profile_gender), icon = UiIcons.User, value = Gender.from(profile.gender)?.let { stringResource(it.label) } ?: add, onClick = edit)
         }
         LionRowGroup(null) {
+            LionRow(stringResource(R.string.challenges_title), icon = UiIcons.Trophy, subtitle = stringResource(R.string.challenges_profile_note), onClick = { navigator.navigate(Screen.Challenges) })
+            Hairline()
             LionRow(
                 stringResource(R.string.profile_body), icon = UiIcons.Scale, subtitle = stringResource(R.string.profile_body_note),
                 onClick = { navigator.replaceAll(Screen.BodyMeasurements) }

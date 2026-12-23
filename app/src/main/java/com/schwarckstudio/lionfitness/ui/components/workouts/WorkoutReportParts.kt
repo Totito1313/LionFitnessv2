@@ -1,7 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.workouts
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,7 +44,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.setText
 import com.schwarckstudio.lionfitness.util.text
@@ -189,25 +186,3 @@ private fun ExerciseReport.totalText(locale: Locale): String {
 
 /** "Pecho, Hombros y 1 más" no cabe en una fila: con los dos principales basta. */
 fun WorkoutReport.mainMuscles(): String = muscles.keys.take(2).joinToString(", ") { it.label }
-
-/** Abre el menú de compartir del teléfono con el entrenamiento en texto. */
-fun Context.shareWorkout(report: WorkoutReport, locale: Locale) {
-    val lines = buildList {
-        add("${report.name} · LionFitness")
-        add(
-            listOf(
-                durationText(report.seconds),
-                "${report.volumeKg.toLocalText(locale, 0, grouping = true)} kg",
-                resources.getQuantityString(R.plurals.train_sets_count, report.workingSets, report.workingSets)
-            ).joinToString(" · ")
-        )
-        report.exercises.forEach { exercise ->
-            val best = exercise.best ?: return@forEach
-            val name = exercise.name ?: getString(R.string.report_unknown_exercise)
-            val lift = best.mark.text(locale)
-            add("• $name: $lift" + if (exercise.record != null) " (${getString(R.string.report_record)})" else "")
-        }
-    }
-    val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, lines.joinToString("\n"))
-    startActivity(Intent.createChooser(intent, null))
-}

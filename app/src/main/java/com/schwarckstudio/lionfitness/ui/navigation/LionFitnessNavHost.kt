@@ -60,6 +60,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheetHost
@@ -92,6 +93,7 @@ import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen
 import com.schwarckstudio.lionfitness.ui.screens.body.BodyMeasurementsScreen
+import com.schwarckstudio.lionfitness.ui.screens.challenges.ChallengesScreen
 import com.schwarckstudio.lionfitness.ui.screens.community.CommunityScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.CreateCustomExerciseScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.ExerciseDetailScreen
@@ -115,6 +117,8 @@ import com.schwarckstudio.lionfitness.ui.screens.settings.IslandScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.SettingsScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.TrashBinScreen
+import com.schwarckstudio.lionfitness.ui.screens.share.AiScreen
+import com.schwarckstudio.lionfitness.ui.screens.share.ShareScreen
 import com.schwarckstudio.lionfitness.ui.screens.sharing.ImportSheet
 import com.schwarckstudio.lionfitness.ui.screens.statistics.StatisticsScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingScreen
@@ -159,6 +163,13 @@ private val Screen.aura: Aura
             BlockPage.Home -> Aura.Home
             BlockPage.Progress -> Aura.Statistics
             BlockPage.Muscles, BlockPage.Body -> Aura.Body
+        }
+        Screen.AiExport, Screen.Challenges -> Aura.Statistics
+        is Screen.Share -> when (topic) {
+            ShareTopic.Workout -> Aura.Workouts
+            ShareTopic.Exercise -> Aura.Exercises
+            ShareTopic.Month, ShareTopic.Progress, ShareTopic.Gym -> Aura.Statistics
+            ShareTopic.Muscles, ShareTopic.Ranks -> Aura.Body
         }
         else -> Aura.Home
     }
@@ -420,6 +431,9 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.TrashBin -> TrashBinScreen()
         Screen.Island -> IslandScreen()
         is Screen.Customize -> CustomizeScreen(screen.page)
+        is Screen.Share -> ShareScreen(screen.topic, screen.id)
+        Screen.AiExport -> AiScreen()
+        Screen.Challenges -> ChallengesScreen()
         is Screen.Admin -> AdminScreen(screen.page)
 
         Screen.Exercises -> ExercisesScreen()

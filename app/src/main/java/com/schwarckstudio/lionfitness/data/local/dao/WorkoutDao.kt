@@ -40,6 +40,15 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout_sets WHERE exerciseId = :exerciseId AND type != 'WARMUP'")
     suspend fun getWorkingSets(exerciseId: String): List<WorkoutSetEntity>
 
+    /** Los [count] últimos entrenamientos con ese ejercicio, del más reciente al más antiguo. */
+    @Transaction
+    @Query("""
+        SELECT * FROM workout_sessions
+        WHERE endTime IS NOT NULL AND id IN (SELECT sessionId FROM workout_sets WHERE exerciseId = :exerciseId)
+        ORDER BY startTime DESC LIMIT :count
+    """)
+    suspend fun getLastSessionsForExercise(exerciseId: String, count: Int): List<WorkoutSessionWithSets>
+
     /** El último entrenamiento con ese ejercicio; con [routineId], solo entre los de esa rutina. */
     @Transaction
     @Query("""

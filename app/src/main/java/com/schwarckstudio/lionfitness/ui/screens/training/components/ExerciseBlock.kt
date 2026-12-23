@@ -46,6 +46,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.workouts.NextLoadCard
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -65,6 +66,8 @@ class ExerciseActions(
     val onAddSet: () -> Unit,
     val onEffort: (index: Int) -> Unit,
     val onHistory: () -> Unit,
+    val onUseLoad: () -> Unit,
+    val onForgetLoad: () -> Unit,
     val onPlates: () -> Unit,
     val onNote: () -> Unit,
     val onReplace: () -> Unit,
@@ -172,6 +175,10 @@ private fun ExpandedExercise(exercise: ActiveWorkoutExercise, selectedSetId: Str
                 Text(exercise.note, style = LionType.secondary, color = colors.TextSecondary)
             }
         }
+    }
+    if (exercise.nextLoad != null && exercise.completedSets == 0) {
+        Spacer(Modifier.height(LionSpace.x10))
+        NextLoadCard(exercise.nextLoad, onUse = actions.onUseLoad, onDismiss = actions.onForgetLoad)
     }
     Spacer(Modifier.height(LionSpace.x10))
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {

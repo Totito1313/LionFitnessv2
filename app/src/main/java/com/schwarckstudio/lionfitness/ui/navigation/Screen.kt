@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import kotlinx.serialization.Serializable
 
 /**
@@ -62,6 +63,15 @@ sealed interface Screen {
 
     /** Qué lleva la isla de navegación y en qué orden. */
     @Serializable data object Island : Screen
+
+    /** La tarjeta de un tema, para retocarla y compartirla. [id] dice cuál, como en `shareDataOf`. */
+    @Serializable data class Share(val topic: ShareTopic, val id: String? = null) : Screen
+
+    /** Los retos del mes y las insignias. */
+    @Serializable data object Challenges : Screen
+
+    /** Los datos de la persona, para contárselos a su IA. */
+    @Serializable data object AiExport : Screen
 
     /** Qué bloques lleva Inicio, Progreso o Cuerpo. */
     @Serializable data class Customize(val page: BlockPage) : Screen

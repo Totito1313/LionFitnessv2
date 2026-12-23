@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.PainArea
 
 /**
  * Lo que la persona apunta de cómo le fue: de un entrenamiento, de un ejercicio dentro de él, de un músculo o de un día
@@ -24,7 +25,7 @@ data class JournalEntryEntity(
     val energy: Int? = null,
     /** Del 0, ninguna, al 4, tuve que parar. */
     val pain: Int? = null,
-    val painArea: Muscle? = null,
+    val painArea: PainArea? = null,
     /** Cómo se ve, del 1 al 5. */
     val look: Int? = null,
     val note: String? = null

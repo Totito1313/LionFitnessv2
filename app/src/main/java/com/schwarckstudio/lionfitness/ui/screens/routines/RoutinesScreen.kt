@@ -13,7 +13,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.newPlanScreen
+import com.schwarckstudio.lionfitness.ui.screens.share.AiPlanSheet
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -73,12 +77,15 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
             modifier = Modifier.padding(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x4)
         )
     }
+    var bringing by rememberSaveable { mutableStateOf(false) }
+    if (bringing) AiPlanSheet { bringing = false }
     ConfigureTopBar(
         title = stringResource(R.string.routines_title),
         pinned = tabs,
         actions = listOf(TopBarAction(stringResource(R.string.plans_scan), SamsungIcons.Scan, scanSharedPlan())),
         menuItems = listOf(
-            TopBarMenuItem(stringResource(R.string.plans_new), { navigator.navigate(newPlanScreen(pager.targetPage)) }, UiIcons.Plus)
+            TopBarMenuItem(stringResource(R.string.plans_new), { navigator.navigate(newPlanScreen(pager.targetPage)) }, UiIcons.Plus),
+            TopBarMenuItem(stringResource(R.string.ai_bring), { bringing = true }, UiIcons.Sparkle)
         )
     )
 

@@ -1,35 +1,36 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
-import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
-import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
-import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
+import android.os.SystemClock
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
-import android.os.SystemClock
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
+import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.Records
+import com.schwarckstudio.lionfitness.domain.model.SetInput
+import com.schwarckstudio.lionfitness.domain.model.mark
+import com.schwarckstudio.lionfitness.domain.usecase.GetNextLoadUseCase
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.util.UUID
-import javax.inject.Inject
-import javax.inject.Singleton
-import com.schwarckstudio.lionfitness.domain.model.Mark
-import com.schwarckstudio.lionfitness.domain.model.Records
-import com.schwarckstudio.lionfitness.domain.model.SetInput
-import com.schwarckstudio.lionfitness.domain.model.mark
 
 @Singleton
 class ActiveWorkoutManager @Inject constructor(
@@ -40,6 +41,7 @@ class ActiveWorkoutManager @Inject constructor(
     private val draftStore: WorkoutDraftStore
 ) {
 
+    private val getNextLoad = GetNextLoadUseCase(workoutRepository, exerciseRepository, settingsRepository)
     private val _state = MutableStateFlow(ActiveWorkoutState())
     val state: StateFlow<ActiveWorkoutState> = _state.asStateFlow()
     
@@ -147,8 +149,19 @@ class ActiveWorkoutManager @Inject constructor(
                     previousSeconds = last?.timeDuration, previousMeters = last?.distance
                 )
             }
-        )
+        ).withNextLoad()
     }
+
+    private suspend fun ActiveWorkoutExercise.withNextLoad(): ActiveWorkoutExercise =
+        copy(nextLoad = getNextLoad(exerciseId, sets.firstOrNull { it.type != SetType.WARMUP }?.askedReps))
+
+    /** Pone el peso propuesto en las series que faltan; las de calentamiento se quedan como están. */
+    fun useNextLoad(exerciseId: String) = updateExercise(exerciseId) { exercise ->
+        val next = exercise.nextLoad ?: return@updateExercise exercise
+        exercise.copy(nextLoad = null, sets = exercise.sets.map { if (it.isCompleted || it.type == SetType.WARMUP) it else it.copy(weight = next.kilos, reps = next.reps) })
+    }
+
+    fun forgetNextLoad(exerciseId: String) = updateExercise(exerciseId) { it.copy(nextLoad = null) }
 
     /**
      * Start a workout by copying exercises from a previous session.
@@ -215,7 +228,7 @@ class ActiveWorkoutManager @Inject constructor(
                     parts = exercise.parts,
                     measure = exercise.measure,
                     sets = sets
-                )
+                ).withNextLoad()
             }
             
             if (exercises.isEmpty()) return@launch

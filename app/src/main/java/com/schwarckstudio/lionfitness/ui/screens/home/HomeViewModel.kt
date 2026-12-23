@@ -9,12 +9,14 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.Challenge
 import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
 import com.schwarckstudio.lionfitness.domain.logic.FirstSteps
+import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
 import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
 import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
-import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
@@ -30,6 +32,7 @@ import com.schwarckstudio.lionfitness.util.weekDayIndex
 import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -81,6 +84,7 @@ data class HomeUiState(
     /** Los del último mes. */
     val records: List<LiftRecord> = emptyList(),
     val muscles: MuscleWeek? = null,
+    val challenges: List<Challenge> = emptyList(),
     val weights: List<BodyMeasurementEntity> = emptyList()
 )
 
@@ -149,6 +153,7 @@ class HomeViewModel @Inject constructor(
             weeksTrained = reports.sumByWeek(today, STREAK_WEEKS, day) { 1.0 }.map { it > 0 },
             records = recordsOf(reports.filter { day(it) > today.minusDays(30) }),
             muscles = reports.filter { day(it) > today.minusDays(7) }.muscleWeek(),
+            challenges = challengesOf(reports, YearMonth.from(today)),
             weights = weights
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())

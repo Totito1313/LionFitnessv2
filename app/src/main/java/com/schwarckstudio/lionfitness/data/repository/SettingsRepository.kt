@@ -13,11 +13,14 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.CoachRules
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -64,6 +67,8 @@ interface SettingsRepository {
     val island: Flow<String?>
     /** Los bloques de una pantalla, como los escribe `BlockLayout` (null, los de fábrica). */
     fun blocks(page: BlockPage): Flow<String?>
+    /** Cómo se quieren las tarjetas de un tema, como lo escribe `ShareLook` (null, las de fábrica). */
+    fun shareLook(topic: ShareTopic): Flow<String?>
     /** Cuándo se guardó la última copia de seguridad. */
     val lastBackup: Flow<Long?>
 
@@ -95,6 +100,7 @@ interface SettingsRepository {
     suspend fun setDesignJson(json: String?)
     suspend fun setIsland(items: String?)
     suspend fun setBlocks(page: BlockPage, blocks: String?)
+    suspend fun setShareLook(topic: ShareTopic, look: String?)
     suspend fun setLastBackup(date: Long)
 
     /** El cuerpo del mapa muscular, si se eligió uno; null es el del perfil. */
@@ -108,6 +114,10 @@ interface SettingsRepository {
     /** Lo que se quiere pesar, en kg; null si no se puso meta. */
     val weightGoal: Flow<Double?>
     suspend fun setWeightGoal(kilos: Double?)
+
+    /** Qué aconseja la app y con qué criterios: `CoachRules`. */
+    val coachRules: Flow<CoachRules>
+    suspend fun setCoachRules(rules: CoachRules)
 
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
     suspend fun snapshot(): SettingsSnapshot
@@ -158,10 +168,12 @@ class SettingsRepositoryImpl @Inject constructor(
         val BODY_FORM = stringPreferencesKey("body_form")
         val SET_GOALS = stringPreferencesKey("set_goals")
         val WEIGHT_GOAL = doublePreferencesKey("weight_goal")
+        val COACH_RULES = stringPreferencesKey("coach_rules")
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
         fun blocks(page: BlockPage) = stringPreferencesKey("blocks_${page.name}")
+        fun shareLook(topic: ShareTopic) = stringPreferencesKey("share_${topic.name}")
         val LAST_BACKUP = longPreferencesKey("last_backup")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
@@ -294,6 +306,12 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { if (blocks == null) it.remove(Keys.blocks(page)) else it[Keys.blocks(page)] = blocks }
     }
 
+    override fun shareLook(topic: ShareTopic): Flow<String?> = dataStore.data.map { it[Keys.shareLook(topic)] }
+
+    override suspend fun setShareLook(topic: ShareTopic, look: String?) {
+        dataStore.edit { if (look == null) it.remove(Keys.shareLook(topic)) else it[Keys.shareLook(topic)] = look }
+    }
+
     override suspend fun setEdgeStyle(name: String) {
         dataStore.edit { it[Keys.EDGE_STYLE] = name }
     }
@@ -339,6 +357,13 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setWeightGoal(kilos: Double?) {
         dataStore.edit { if (kilos == null) it.remove(Keys.WEIGHT_GOAL) else it[Keys.WEIGHT_GOAL] = kilos }
+    }
+
+    override val coachRules: Flow<CoachRules> = dataStore.data.map { CoachRules.read(it[Keys.COACH_RULES]) }.distinctUntilChanged()
+
+    override suspend fun setCoachRules(rules: CoachRules) {
+        val text = CoachRules.write(rules)
+        dataStore.edit { if (text == null) it.remove(Keys.COACH_RULES) else it[Keys.COACH_RULES] = text }
     }
 
     override suspend fun setFrost(enabled: Boolean) {

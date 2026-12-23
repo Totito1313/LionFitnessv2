@@ -6,10 +6,14 @@ import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.logic.Badge
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.Challenge
 import com.schwarckstudio.lionfitness.domain.logic.Highlight
 import com.schwarckstudio.lionfitness.domain.logic.Highlights
 import com.schwarckstudio.lionfitness.domain.logic.Lift
+import com.schwarckstudio.lionfitness.domain.logic.badgesOf
+import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.liftsOf
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.logic.workoutsPerWeek
@@ -24,6 +28,7 @@ import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +48,8 @@ enum class StatsRange(val buckets: Int, val monthly: Boolean) {
         return (buckets - 1 downTo 0).map { if (monthly) current.minusMonths(it.toLong()) else current.minusWeeks(it.toLong()) }
     }
 }
+
+private const val BADGES_SHOWN = 4
 
 enum class StatsMetric { Workouts, Volume, Time, Sets;
 
@@ -80,7 +87,10 @@ data class StatisticsUiState(
     /** Los ejercicios con peso que se hicieron en el periodo. */
     val lifts: List<Lift> = emptyList(),
     val highlights: List<Highlight> = emptyList(),
-    val habit: Habit = Habit()
+    val habit: Habit = Habit(),
+    /** Los retos de este mes y las insignias que más cerca están de subir. */
+    val challenges: List<Challenge> = emptyList(),
+    val badges: List<Badge> = emptyList()
 )
 
 @HiltViewModel
@@ -117,7 +127,9 @@ internal fun progressOf(reports: List<WorkoutReport>, weights: List<BodyMeasurem
         habit = Habit(
             reports.groupBy { it.startTime.toLocalDate() }.mapValues { (_, day) -> day.sumOf { it.workingSets } }, weekStreak(days.toSet(), today),
             workoutsPerWeek(days, today)
-        )
+        ),
+        challenges = challengesOf(reports, YearMonth.from(today)),
+        badges = badgesOf(reports).sortedWith(compareBy<Badge> { it.next == null }.thenByDescending { it.progress }).take(BADGES_SHOWN)
     )
 }
 

@@ -16,11 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.usecase.previousOf
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
@@ -35,7 +35,6 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusC
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportComparison
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportExerciseCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportStats
-import com.schwarckstudio.lionfitness.ui.components.workouts.shareWorkout
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -51,7 +50,6 @@ import com.schwarckstudio.lionfitness.util.toLocalDate
 fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
-    val context = LocalContext.current
     val locale = appLocale
     val report = state.reports.find { it.id == workoutId }
     val previous = remember(state.reports, workoutId) { report?.let(state.reports::previousOf) }
@@ -67,7 +65,7 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
                 { navigator.navigate(Screen.CreateRoutine(preloadedExerciseIds = report.exercises.map { it.exerciseId })) },
                 UiIcons.Plus
             ),
-            TopBarMenuItem(stringResource(R.string.common_share), { context.shareWorkout(report, locale) }, UiIcons.Share),
+            TopBarMenuItem(stringResource(R.string.common_share), { navigator.navigate(Screen.Share(ShareTopic.Workout, workoutId)) }, UiIcons.Share),
             TopBarMenuItem(stringResource(R.string.common_delete), { confirmDelete = true }, UiIcons.Trash, LionTheme.colors.NegativeText)
         )
     )

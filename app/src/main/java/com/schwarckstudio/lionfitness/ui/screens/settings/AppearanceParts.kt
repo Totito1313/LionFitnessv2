@@ -93,7 +93,7 @@ internal fun AccentPicker(look: Appearance, onSelect: (Accent) -> Unit, onOwn: (
 
 /** Un acento. Sin [color] es el de «el que quieras»: un aro con todos los tonos y un «+». */
 @Composable
-private fun AccentDot(label: String, color: Color?, chosen: Boolean, onClick: () -> Unit, modifier: Modifier) {
+internal fun AccentDot(label: String, color: Color?, chosen: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val size by animateDpAsState(if (chosen) 34.dp else 26.dp, LionTheme.tokens.motion.let { spring(it.popDamping, it.popStiffness) }, label = "accent")
     Box(
         modifier.height(LionSize.Large).pressable(onClick, role = Role.RadioButton).semantics { contentDescription = label; selected = chosen },

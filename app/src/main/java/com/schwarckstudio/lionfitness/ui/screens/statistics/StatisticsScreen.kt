@@ -41,9 +41,11 @@ import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Lift
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.logic.strengthChange
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
+import com.schwarckstudio.lionfitness.ui.components.challenges.ChallengesCard
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -60,13 +62,17 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.components.workouts.HeavyNote
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.share.ShareMenu
+import com.schwarckstudio.lionfitness.ui.screens.share.ShareSubject
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -101,8 +107,10 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
     var selected by remember(state.range) { mutableStateOf<Int?>(null) }
     val today = remember(state) { LocalDate.now() }
     val header = rememberFigureHeaderState(extraHeight = 46.dp)
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareMenu(listOf(ShareSubject(ShareTopic.Progress, state.range.starts(today).first().toString())), { sharing = false })
     ConfigureTopBar(
-        stringResource(R.string.nav_statistics_short),
+        stringResource(R.string.nav_statistics_short), actions = listOf(TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { sharing = true }),
         header = TopBarHeader(header, progressFigure(state.lifts, stats, state.range, viewModel::setRange))
     )
     BlockGrid(
@@ -120,6 +128,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
             Block.ProgressStrength -> Titled(block) { StrengthCard(state.lifts, openExercise) }
             Block.ProgressHighlights -> Titled(block) { HighlightsCard(state.highlights, openExercise) { navigator.replace(Screen.Muscles) } }
             Block.ProgressConsistency -> Titled(block) { ConsistencyCard(state.habit, today) }
+            Block.ProgressChallenges -> Titled(block) { ChallengesCard(state.challenges, today, badges = state.badges) { navigator.navigate(Screen.Challenges) } }
             Block.ProgressSummary -> Titled(block) { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }
             Block.ProgressMuscles -> Titled(block) { MusclesCard(stats.muscles, stats.muscleWork) { navigator.replace(Screen.Muscles) } }
             Block.ProgressRecords -> Titled(block) { RecordsCard(stats.records, openExercise) }

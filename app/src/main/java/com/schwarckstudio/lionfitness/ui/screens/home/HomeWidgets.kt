@@ -23,11 +23,14 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.domain.logic.Block
+import com.schwarckstudio.lionfitness.domain.logic.Challenge
 import com.schwarckstudio.lionfitness.domain.logic.changePercent
 import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.ui.components.blocks.FigureTile
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
+import com.schwarckstudio.lionfitness.ui.components.challenges.countText
+import com.schwarckstudio.lionfitness.ui.components.challenges.label
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -162,6 +165,22 @@ internal fun RecordsTile(records: List<LiftRecord>, onClick: () -> Unit) {
         iconColor = if (last != null) LionTheme.colors.GoldText else LionTheme.colors.TextSecondary, noteLines = 1, onClick = onClick
     ) {
         if (last != null) Text(last.mark.text(), style = LionType.stat, color = LionTheme.colors.GoldText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Cuántos retos del mes van, y el que está más cerca. */
+@Composable
+internal fun ChallengesTile(challenges: List<Challenge>, onClick: () -> Unit) {
+    val nearest = challenges.filterNot { it.isDone }.maxByOrNull { it.progress }
+    FigureTile(
+        stringResource(Block.HomeChallenges.title), Block.HomeChallenges.icon, challenges.count { it.isDone }.toString(), stringResource(R.string.home_challenges_unit, challenges.size),
+        nearest?.kind?.label ?: stringResource(R.string.home_challenges_all),
+        iconColor = LionTheme.colors.GoldText, noteLines = 1, onClick = onClick
+    ) {
+        if (nearest != null) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+            Text(nearest.countText(), style = LionType.secondary, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            LionProgressBar(nearest.progress, color = LionTheme.colors.Chart)
+        }
     }
 }
 

@@ -20,6 +20,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.RankBoard
 import com.schwarckstudio.lionfitness.domain.logic.Ranks
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.logic.TrainedSets
 import com.schwarckstudio.lionfitness.domain.logic.longestRest
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
@@ -35,12 +36,16 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.share.ShareMenu
+import com.schwarckstudio.lionfitness.ui.screens.share.ShareSubject
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.localText
 import java.time.LocalDate
 import kotlinx.coroutines.delay
@@ -95,7 +100,10 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
     if (hasScale) RankScaleSheet(state.board, state::nameOf, { hasScale = false }, scaleOf)
 
     val header = rememberFigureHeaderState(extraHeight = 46.dp)
-    ConfigureTopBar(title, header = TopBarHeader(header, bodyFigure(view, state) { view = it }))
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareMenu(listOf(ShareSubject(ShareTopic.Muscles, state.monday.toString()), ShareSubject(ShareTopic.Ranks)), { sharing = false })
+    val share = TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { sharing = true }
+    ConfigureTopBar(title, actions = listOf(share), header = TopBarHeader(header, bodyFigure(view, state) { view = it }))
     BlockGrid(
         BlockPage.Muscles, barsPadding(BottomBar.IslandAndRow), Modifier.morphingContent(header),
         hasContent = { block -> block != Block.MusclesBalance || state.balances.any { it.first + it.second > 0f } }

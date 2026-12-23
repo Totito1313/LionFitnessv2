@@ -138,6 +138,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
             Block.HomeWeight -> WeightTile(state.weights, half) { isWeighing = true }
             Block.HomeStreak -> StreakTile(state.streakWeeks, state.weeksTrained) { navigator.replace(Screen.Workouts) }
             Block.HomeRecords -> RecordsTile(state.records, openProgress)
+            Block.HomeChallenges -> ChallengesTile(state.challenges) { navigator.navigate(Screen.Challenges) }
             Block.HomeMuscles -> Titled(block, {
                 Text(stringResource(R.string.home_last_days), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
             }) { state.muscles?.let { MusclesCard(it) { navigator.replaceAll(Screen.Muscles) } } }

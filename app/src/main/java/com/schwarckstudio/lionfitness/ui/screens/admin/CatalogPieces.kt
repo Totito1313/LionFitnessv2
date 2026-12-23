@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.schwarckstudio.lionfitness.data.model.BodyZone
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.model.MusclePart
@@ -82,6 +83,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionPhrase
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPickerField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPopover
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadioGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRangeSlider
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
@@ -604,6 +606,9 @@ private val dataPieces = listOf(
     CatalogPiece("LionLineChart", "Cómo cambia algo con el tiempo.", "How something changes over time.") {
         var chosen by remember { mutableStateOf<Int?>(null) }
         LionLineChart(listOf(60.0, 62.5, 62.5, 67.5, 70.0, 72.5), "1", "6", chosen, { chosen = it }, AdminTexts.sample, { "$it" })
+    },
+    CatalogPiece("LionRadar", "Varias cifras de lo mismo alrededor de un centro; de puntos, otra para comparar.", "Several figures of a kind around a centre; dotted, another to compare.") {
+        LionRadar(BodyZone.entries.map { it.label }, listOf(0.9f, 1f, 0.55f, 0.7f, 0.35f, 0.8f), AdminTexts.sample, before = listOf(0.7f, 0.75f, 0.6f, 0.5f, 0.4f, 0.5f))
     },
     CatalogPiece("LionSparkline · LionMiniBars", "Las mismas, en pequeño, para una casilla.", "The same, small, for a tile.") {
         Line {

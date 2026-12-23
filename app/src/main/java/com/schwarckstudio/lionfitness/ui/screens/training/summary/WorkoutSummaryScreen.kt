@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -42,10 +41,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.logic.badgesFrom
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.usecase.previousOf
-import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
+import com.schwarckstudio.lionfitness.ui.components.challenges.NewBadgeCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
@@ -57,14 +59,14 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.ReportComparison
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportExerciseCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportRecords
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportStats
-import com.schwarckstudio.lionfitness.ui.components.workouts.shareWorkout
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 
 /** Lo que se acaba de lograr, justo al terminar: primero la cifra, después los récords y el detalle. */
@@ -73,8 +75,8 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val report = state.reports.find { it.id == workoutId }
     val previous = remember(state.reports, workoutId) { report?.let(state.reports::previousOf) }
-    val context = LocalContext.current
-    val locale = appLocale
+    val badges = remember(state.reports, workoutId) { badgesFrom(state.reports, workoutId) }
+    val navigator = LocalNavigator.current
     val haptics = rememberLionHaptics()
     var celebrated by rememberSaveable { mutableStateOf(false) }
     BackHandler(onBack = onNavigateHome)
@@ -91,6 +93,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             item { SummaryHero(report) }
             item { ReportStats(report, Modifier.padding(horizontal = LionSpace.x16)) }
+            items(badges, key = { it.kind }) { NewBadgeCard(it, Modifier.padding(horizontal = LionSpace.x16)) { navigator.navigate(Screen.Challenges) } }
             if (previous != null && previous.volumeKg + report.volumeKg > 0) item { ReportComparison(report, previous, Modifier.padding(horizontal = LionSpace.x16)) }
             if (report.records.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.report_records), Modifier.padding(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x8)) }
@@ -104,7 +107,7 @@ fun WorkoutSummaryScreen(workoutId: String, onNavigateHome: () -> Unit, viewMode
         BottomAction(Modifier.align(Alignment.BottomCenter)) {
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                 LionIconButton(
-                    UiIcons.Share, stringResource(R.string.common_share), { context.shareWorkout(report, locale) }
+                    UiIcons.Share, stringResource(R.string.common_share), { navigator.navigate(Screen.Share(ShareTopic.Workout, workoutId)) }
                 )
                 LionButton(stringResource(R.string.summary_done), onNavigateHome, Modifier.weight(1f))
             }

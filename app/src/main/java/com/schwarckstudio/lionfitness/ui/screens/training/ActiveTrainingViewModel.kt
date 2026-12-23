@@ -107,6 +107,8 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.CancelRestTimer -> activeWorkoutManager.cancelRestTimer()
             is ActiveTrainingEvent.AddRestTime -> activeWorkoutManager.addRestTime(event.seconds)
             is ActiveTrainingEvent.UpdateSetValues -> activeWorkoutManager.updateSetValues(event.exerciseId, event.setIndex, event.input)
+            is ActiveTrainingEvent.UseNextLoad -> activeWorkoutManager.useNextLoad(event.exerciseId)
+            is ActiveTrainingEvent.ForgetNextLoad -> activeWorkoutManager.forgetNextLoad(event.exerciseId)
             is ActiveTrainingEvent.CompleteSet -> activeWorkoutManager.completeSet(event.exerciseId, event.setIndex, event.mark, event.rpe)
             is ActiveTrainingEvent.AddNewExercise -> activeWorkoutManager.addExercise(event.exerciseId)
             is ActiveTrainingEvent.RemoveExercise -> activeWorkoutManager.removeExercise(event.exerciseId)
@@ -140,6 +142,8 @@ class ActiveTrainingViewModel @Inject constructor(
 
 sealed class ActiveTrainingEvent {
     data object PauseWorkout : ActiveTrainingEvent()
+    data class UseNextLoad(val exerciseId: String) : ActiveTrainingEvent()
+    data class ForgetNextLoad(val exerciseId: String) : ActiveTrainingEvent()
     data object ResumeWorkout : ActiveTrainingEvent()
     data object FinishWorkout : ActiveTrainingEvent()
     data object CancelWorkout : ActiveTrainingEvent()

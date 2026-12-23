@@ -1,0 +1,100 @@
+package com.schwarckstudio.lionfitness.ui.components.workouts
+
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
+import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.localText
+
+/** Esos kilos, comparados con algo que se puede imaginar. Nada si no llegan ni a lo más ligero. */
+@Composable
+fun HeavyNote(kilos: Double, modifier: Modifier = Modifier) {
+    val (thing, count) = HeavyThing.of(kilos) ?: return
+    Column(modifier.fillMaxWidth().padding(top = LionSpace.x14), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+        Hairline()
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+            IconCircle(thing.icon)
+            Column(Modifier.weight(1f)) {
+                Text(thing.countText(count), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
+                Text(thing.weightText(), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+            }
+        }
+    }
+}
+
+/** «Como 5 autobuses». */
+@Composable
+fun HeavyThing.countText(count: Int): String = pluralStringResource(this.count, count, count)
+
+/** «Un autobús vacío pesa unos 12.000 kg». */
+@Composable
+fun HeavyThing.weightText(): String = stringResource(note, kilos.localText(0))
+
+val HeavyThing.icon: ImageVector
+    get() = when (this) {
+        HeavyThing.Bicycle -> UiIcons.Bicycle
+        HeavyThing.Fridge -> UiIcons.Fridge
+        HeavyThing.Lion -> UiIcons.Lion
+        HeavyThing.Piano -> UiIcons.Piano
+        HeavyThing.Car -> UiIcons.Car
+        HeavyThing.Helicopter -> UiIcons.Helicopter
+        HeavyThing.Elephant -> UiIcons.Elephant
+        HeavyThing.Bus -> UiIcons.Bus
+        HeavyThing.Whale -> UiIcons.Whale
+        HeavyThing.Truck -> UiIcons.Truck
+        HeavyThing.Plane -> UiIcons.Plane
+        HeavyThing.Tower -> UiIcons.Tower
+    }
+
+@get:PluralsRes
+private val HeavyThing.count: Int
+    get() = when (this) {
+        HeavyThing.Bicycle -> R.plurals.heavy_bicycles
+        HeavyThing.Fridge -> R.plurals.heavy_fridges
+        HeavyThing.Lion -> R.plurals.heavy_lions
+        HeavyThing.Piano -> R.plurals.heavy_pianos
+        HeavyThing.Car -> R.plurals.heavy_cars
+        HeavyThing.Helicopter -> R.plurals.heavy_helicopters
+        HeavyThing.Elephant -> R.plurals.heavy_elephants
+        HeavyThing.Bus -> R.plurals.heavy_buses
+        HeavyThing.Whale -> R.plurals.heavy_whales
+        HeavyThing.Truck -> R.plurals.heavy_trucks
+        HeavyThing.Plane -> R.plurals.heavy_planes
+        HeavyThing.Tower -> R.plurals.heavy_towers
+    }
+
+@get:StringRes
+private val HeavyThing.note: Int
+    get() = when (this) {
+        HeavyThing.Bicycle -> R.string.heavy_bicycle_note
+        HeavyThing.Fridge -> R.string.heavy_fridge_note
+        HeavyThing.Lion -> R.string.heavy_lion_note
+        HeavyThing.Piano -> R.string.heavy_piano_note
+        HeavyThing.Car -> R.string.heavy_car_note
+        HeavyThing.Helicopter -> R.string.heavy_helicopter_note
+        HeavyThing.Elephant -> R.string.heavy_elephant_note
+        HeavyThing.Bus -> R.string.heavy_bus_note
+        HeavyThing.Whale -> R.string.heavy_whale_note
+        HeavyThing.Truck -> R.string.heavy_truck_note
+        HeavyThing.Plane -> R.string.heavy_plane_note
+        HeavyThing.Tower -> R.string.heavy_tower_note
+    }

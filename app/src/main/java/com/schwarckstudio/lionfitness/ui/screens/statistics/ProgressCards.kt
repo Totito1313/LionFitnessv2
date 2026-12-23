@@ -1,14 +1,11 @@
 package com.schwarckstudio.lionfitness.ui.screens.statistics
 
-import androidx.annotation.PluralsRes
-import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -33,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.domain.logic.Highlight
 import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.LiftState
@@ -218,38 +214,3 @@ internal fun ConsistencyCard(habit: Habit, today: LocalDate) {
         }
     }
 }
-
-/** Esos kilos, comparados con algo que se puede imaginar. Nada si no llegan ni a lo más ligero. */
-@Composable
-internal fun HeavyNote(kilos: Double, modifier: Modifier = Modifier) {
-    val (thing, count) = HeavyThing.of(kilos) ?: return
-    Column(modifier.fillMaxWidth()) {
-        Spacer(Modifier.height(LionSpace.x14))
-        Hairline()
-        Spacer(Modifier.height(LionSpace.x12))
-        Text(pluralStringResource(thing.count, count, count), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
-        Text(stringResource(thing.note, thing.kilos.localText(0)), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-    }
-}
-
-@get:PluralsRes
-private val HeavyThing.count: Int
-    get() = when (this) {
-        HeavyThing.Lion -> R.plurals.heavy_lions
-        HeavyThing.Car -> R.plurals.heavy_cars
-        HeavyThing.Elephant -> R.plurals.heavy_elephants
-        HeavyThing.Whale -> R.plurals.heavy_whales
-        HeavyThing.Plane -> R.plurals.heavy_planes
-        HeavyThing.Tower -> R.plurals.heavy_towers
-    }
-
-@get:StringRes
-private val HeavyThing.note: Int
-    get() = when (this) {
-        HeavyThing.Lion -> R.string.heavy_lion_note
-        HeavyThing.Car -> R.string.heavy_car_note
-        HeavyThing.Elephant -> R.string.heavy_elephant_note
-        HeavyThing.Whale -> R.string.heavy_whale_note
-        HeavyThing.Plane -> R.string.heavy_plane_note
-        HeavyThing.Tower -> R.string.heavy_tower_note
-    }

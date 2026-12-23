@@ -144,6 +144,15 @@ abstract class Tour(private val dark: Boolean) {
     }
     /** Un momento de una animación: [ms] después de lo último. */
     fun frame(ms: Long) { pause = 0; shadowOf(Looper.getMainLooper()).idle(); compose.mainClock.advanceTimeBy(ms); shadowOf(Looper.getMainLooper()).idle() }
+    /** Pulsa Compartir y guarda la imagen que saldría del teléfono, al lado de la captura. */
+    fun export(name: String) {
+        val folder = File(compose.activity.cacheDir, "share").apply { deleteRecursively() }
+        tap("Compartir", last = true)
+        // La imagen se hace al pintar, y aquí solo se pinta cuando se pide
+        repeat(8) { render(); settle(3) }
+        val image = checkNotNull(folder.listFiles()?.singleOrNull()) { "no se hizo la imagen" }
+        image.copyTo(File(out, "${name}_imagen.png"), overwrite = true)
+    }
     private fun windows() = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().map { (it.root as ViewRootForTest).view.rootView }.distinct()
 
     /** Las barras del sistema de un teléfono: sin ellas, lo que flota arriba y abajo queda pegado al borde. */
@@ -155,7 +164,8 @@ abstract class Tour(private val dark: Boolean) {
             .build()
         compose.activity.window.decorView.dispatchApplyWindowInsets(insets)
     }
-    private fun shot(name: String) {
+    private fun shot(name: String) = File(out, "$name.png").outputStream().use { render().compress(Bitmap.CompressFormat.PNG, 90, it) }
+    private fun render(): Bitmap {
         val views = windows()
         val w = views[0].width; val h = views[0].height
         var bmp: Bitmap? = null
@@ -183,7 +193,7 @@ abstract class Tour(private val dark: Boolean) {
             }
             renderer.destroy(); reader.close()
         }
-        File(out, "$name.png").outputStream().use { bmp!!.compress(Bitmap.CompressFormat.PNG, 90, it) }
+        return bmp!!
     }
 }
 //PASOS

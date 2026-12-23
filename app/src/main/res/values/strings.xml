@@ -637,6 +637,13 @@
     <string name="exercise_no_steps_title">Sin instrucciones</string>
     <string name="exercise_no_steps_message">Este ejercicio no tiene pasos escritos.</string>
     <string name="exercise_sessions">Cada vez que lo hiciste</string>
+    <string name="load_next_time">La próxima vez</string>
+    <string name="load_try">Prueba %1$s kg × %2$d</string>
+    <string name="load_use">Usar en las series</string>
+    <string name="load_dismiss">Quitar la propuesta</string>
+    <string name="load_why_up">La última vez hiciste %1$s con %2$s kg: ya toca subir.</string>
+    <string name="load_why_reps">La última vez hiciste %1$s con %2$s kg. Mismo peso, y que ninguna serie baje de %3$d.</string>
+    <string name="load_why_down">Dos veces seguidas por debajo de lo que tocaba (%1$s con %2$s kg): baja un poco y vuelve a subir.</string>
     <string name="exercise_one_rm_estimate">Repetición máxima estimada</string>
     <string name="exercise_progress_description">%1$s: de %2$s a %3$s %4$s</string>
     <string name="create_exercise_save">Guardar ejercicio</string>
@@ -697,6 +704,113 @@
     <string name="composition_fat">Grasa</string>
     <string name="composition_note">La masa magra es todo lo que no es grasa: músculo, hueso, agua y órganos. Se calcula con tu peso y tu porcentaje de grasa medidos con pocos días de diferencia.</string>
     <string name="share_qr_description">Código QR del plan</string>
+    <string name="share_title_progress">Mi progreso</string>
+    <string name="share_title_muscles">Mis músculos</string>
+    <string name="share_title_ranks">Mi ranking</string>
+    <string name="share_title_gym">Mi gimnasio</string>
+    <string name="share_since">Desde %1$s</string>
+    <string name="share_topic_month">Resumen del mes</string>
+    <string name="share_figure_rank">Rango general</string>
+    <string name="share_figure_max">1RM estimado</string>
+    <string name="share_figure_workouts">Entrenos</string>
+    <string name="share_figure_volume">Levantados</string>
+    <string name="share_figure_time">Entrenando</string>
+    <string name="share_figure_sets">Series</string>
+    <string name="share_figure_records">Récords</string>
+    <string name="share_radar">Series por zona</string>
+    <string name="share_radar_ranks">Fuerza por zona</string>
+    <string name="share_estimated">1RM estimado con cada entreno</string>
+    <string name="share_empty_title">Aún no hay nada que compartir</string>
+    <string name="share_menu_hint">Se abre una tarjeta que puedes cambiar a tu gusto antes de mandarla.</string>
+    <string name="share_note_progress">Tu fuerza y tu volumen del periodo que estás viendo</string>
+    <string name="share_note_month">Calendario, volumen y récords de un mes</string>
+    <string name="share_note_muscles">Los que trabajaste en la semana que estás viendo</string>
+    <string name="share_note_ranks">Tus músculos por rango, de Hierro a León</string>
+    <string name="share_note_gym">Un panel armado por ti, con lo de cualquier sección</string>
+    <string name="ai_title">Compartir con tu IA</string>
+    <string name="ai_menu_note">Tus datos en un archivo, con una guía para que los entienda</string>
+    <string name="ai_intro_title">Para la IA que tú uses</string>
+    <string name="ai_intro">Lleva lo que elijas y una guía para que ChatGPT, Claude, Gemini o la que sea lo entienda. No lleva tu nombre, tu correo ni tus fotos. Lo leerá solo la app a la que se lo mandes.</string>
+    <string name="ai_parts">Qué le cuentas</string>
+    <string name="ai_span">Desde cuándo</string>
+    <string name="ai_span_month">1 mes</string>
+    <string name="ai_span_quarter">3 meses</string>
+    <string name="ai_span_year">1 año</string>
+    <string name="ai_span_all">Todo</string>
+    <string name="ai_request">Qué le pides</string>
+    <string name="ai_request_hint">Escribe tu pregunta, o déjalo vacío y se lo dices tú allí</string>
+    <string name="ai_ask_review">Revisa mi progreso</string>
+    <string name="ai_ask_review_text">Revisa mi progreso: qué va bien, qué se ha parado y las tres cosas que más me convendría cambiar.</string>
+    <string name="ai_ask_routine">Hazme una rutina</string>
+    <string name="ai_ask_routine_text">Hazme una rutina para las próximas semanas con ejercicios de mi catálogo, según mi fuerza, mis metas y lo que tengo descuidado. Dime por qué eliges cada uno.</string>
+    <string name="ai_ask_stalled">Por qué me estanqué</string>
+    <string name="ai_ask_stalled_text">Mira los ejercicios en los que no subo, busca por qué puede ser y dime qué probarías primero.</string>
+    <string name="ai_ask_muscles">Qué músculo descuido</string>
+    <string name="ai_ask_muscles_text">Compara las series que hago por músculo con mis metas y dime cuáles tengo descuidados y cómo encajarlos en mi semana.</string>
+    <string name="ai_back_section">Cuando te responda</string>
+    <string name="ai_bring">Traer de mi IA</string>
+    <string name="ai_bring_note">Pega su respuesta y guarda la rutina que te propuso</string>
+    <string name="ai_saved">Archivo guardado</string>
+    <string name="ai_copied">Copiado: pégalo en el chat de tu IA</string>
+    <string name="ai_failed">No se pudo preparar el archivo</string>
+    <string name="ai_nothing">Elige al menos una cosa que contarle</string>
+    <string name="ai_size">Archivo de %1$s</string>
+    <string name="ai_copy">Copiar el texto</string>
+    <string name="ai_save">Guardar el archivo</string>
+    <string name="ai_plan_hint">Copia la respuesta entera en el chat y pégala aquí.</string>
+    <string name="ai_plan_field">Pega aquí la respuesta</string>
+    <string name="ai_plan_paste">Pegar</string>
+    <string name="ai_plan_unreadable">No encuentro ninguna rutina ahí. Pídele que termine con el bloque JSON de la guía.</string>
+    <string name="ai_plan_saved">Guardado en tus rutinas</string>
+    <string name="ai_plan_other">Pegar otra</string>
+    <string name="challenges_title">Retos e insignias</string>
+    <string name="challenges_month">Retos del mes</string>
+    <string name="challenges_badges">Insignias</string>
+    <string name="challenges_past">Meses anteriores</string>
+    <string name="challenges_of">%1$d de %2$d</string>
+    <string name="challenges_note">Cada reto sale de lo que hiciste los tres meses anteriores, con un poco más. No cambia hasta el mes que viene.</string>
+    <string name="challenges_last_day">hoy es el último día</string>
+    <string name="challenges_profile_note">Los de este mes y lo que has ganado</string>
+    <string name="home_challenges_unit">de %1$d</string>
+    <string name="home_challenges_all">Todos cumplidos</string>
+    <string name="badge_level">Nivel %1$d</string>
+    <string name="badge_none">Sin ganar</string>
+    <string name="badge_new">Insignia nueva</string>
+    <string name="badge_level_of">%1$s · nivel %2$d</string>
+    <string name="badge_so_far">Llevas %1$s</string>
+    <string name="badge_next">Faltan %1$d</string>
+    <string name="share_empty_message">Guarda un entrenamiento y aquí tendrás tu tarjeta.</string>
+    <string name="share_failed">No se pudo preparar la imagen</string>
+    <string name="share_saved">Guardada en la galería, en LionFitness</string>
+    <string name="share_copied">Imagen copiada</string>
+    <string name="share_as_text">Compartir como texto</string>
+    <string name="share_reset">Volver al diseño de fábrica</string>
+    <string name="share_copy">Copiar la imagen</string>
+    <string name="share_save">Guardar en la galería</string>
+    <string name="share_tab_content">Contenido</string>
+    <string name="share_tab_style">Diseño</string>
+    <string name="share_tab_back">Fondo</string>
+    <string name="share_tab_size">Formato</string>
+    <string name="share_remove">Quitar %1$s</string>
+    <string name="share_add">Añadir %1$s</string>
+    <string name="share_compare">Comparar el volumen con</string>
+    <string name="share_automatic">Lo que mejor lo diga</string>
+    <string name="share_named">Con mi nombre</string>
+    <string name="share_layout">Disposición</string>
+    <string name="share_scale">Tamaño del contenido</string>
+    <string name="share_accent_app">El de la app</string>
+    <string name="share_back_hint">Qué va detrás</string>
+    <string name="share_photo_pick">Elegir una foto</string>
+    <string name="share_photo_change">Cambiar la foto</string>
+    <string name="share_ink_light">Letra clara</string>
+    <string name="share_ink_dark">Letra oscura</string>
+    <string name="share_clear_note">Sale transparente: cópiala y pégala encima de tu foto o tu video.</string>
+    <string name="share_size_hint">Dónde la vas a poner</string>
+    <string name="share_size_story">9:16, con aire arriba y abajo para los botones de la historia.</string>
+    <string name="share_size_reel">9:16, con el tercio de abajo libre: ahí van el texto y los botones del reel.</string>
+    <string name="share_size_post">4:5, lo más alto que cabe en el muro.</string>
+    <string name="share_size_square">1:1, sirve en cualquier parte.</string>
+    <string name="share_size_sticker">Solo mide lo que ocupa y no lleva fondo, para pegarla encima de otra cosa.</string>
     <string name="text_more">Ver más</string>
     <string name="text_less">Ver menos</string>
     <string name="auth_title">Hola de nuevo</string>
@@ -1096,15 +1210,55 @@
     <string name="insight_strength_down">tu fuerza bajó un %1$s %%</string>
     <string name="insight_strength_same">tu fuerza sigue igual</string>
     <string name="stats_per_week">Por semana</string>
+    <plurals name="share_more">
+        <item quantity="one">y %d más</item>
+        <item quantity="many">y %d más</item>
+        <item quantity="other">y %d más</item>
+    </plurals>
+    <plurals name="share_streak">
+        <item quantity="one">semana seguida entrenando</item>
+        <item quantity="many">semanas seguidas entrenando</item>
+        <item quantity="other">semanas seguidas entrenando</item>
+    </plurals>
+    <plurals name="heavy_bicycles">
+        <item quantity="one">Como %d bicicleta</item>
+        <item quantity="many">Como %d bicicletas</item>
+        <item quantity="other">Como %d bicicletas</item>
+    </plurals>
+    <plurals name="heavy_fridges">
+        <item quantity="one">Como %d nevera</item>
+        <item quantity="many">Como %d neveras</item>
+        <item quantity="other">Como %d neveras</item>
+    </plurals>
+    <plurals name="heavy_pianos">
+        <item quantity="one">Como %d piano de cola</item>
+        <item quantity="many">Como %d pianos de cola</item>
+        <item quantity="other">Como %d pianos de cola</item>
+    </plurals>
+    <plurals name="heavy_helicopters">
+        <item quantity="one">Como %d helicóptero</item>
+        <item quantity="many">Como %d helicópteros</item>
+        <item quantity="other">Como %d helicópteros</item>
+    </plurals>
+    <plurals name="heavy_buses">
+        <item quantity="one">Como %d autobús</item>
+        <item quantity="many">Como %d autobuses</item>
+        <item quantity="other">Como %d autobuses</item>
+    </plurals>
+    <plurals name="heavy_trucks">
+        <item quantity="one">Como %d camión cargado</item>
+        <item quantity="many">Como %d camiones cargados</item>
+        <item quantity="other">Como %d camiones cargados</item>
+    </plurals>
     <plurals name="heavy_lions">
         <item quantity="one">Como levantar %d león</item>
         <item quantity="many">Como levantar %d leones</item>
         <item quantity="other">Como levantar %d leones</item>
     </plurals>
     <plurals name="heavy_cars">
-        <item quantity="one">Como levantar %d coche</item>
-        <item quantity="many">Como levantar %d coches</item>
-        <item quantity="other">Como levantar %d coches</item>
+        <item quantity="one">Como levantar %d carro</item>
+        <item quantity="many">Como levantar %d carros</item>
+        <item quantity="other">Como levantar %d carros</item>
     </plurals>
     <plurals name="heavy_elephants">
         <item quantity="one">Como levantar %d elefante</item>
@@ -1126,8 +1280,14 @@
         <item quantity="many">Como levantar %d veces la torre Eiffel</item>
         <item quantity="other">Como levantar %d veces la torre Eiffel</item>
     </plurals>
+    <string name="heavy_bicycle_note">Una bicicleta pesa unos %1$s kg</string>
+    <string name="heavy_fridge_note">Una nevera pesa unos %1$s kg</string>
+    <string name="heavy_piano_note">Un piano de cola pesa unos %1$s kg</string>
+    <string name="heavy_helicopter_note">Un helicóptero Black Hawk vacío pesa unos %1$s kg</string>
+    <string name="heavy_bus_note">Un autobús urbano vacío pesa unos %1$s kg</string>
+    <string name="heavy_truck_note">Un camión de carretera cargado pesa hasta %1$s kg</string>
     <string name="heavy_lion_note">Un león pesa unos %1$s kg</string>
-    <string name="heavy_car_note">Un coche pesa unos %1$s kg</string>
+    <string name="heavy_car_note">Un carro pesa unos %1$s kg</string>
     <string name="heavy_elephant_note">Un elefante africano pesa unos %1$s kg</string>
     <string name="heavy_whale_note">Una ballena jorobada pesa unos %1$s kg</string>
     <string name="heavy_plane_note">Un Boeing 747 vacío pesa unos %1$s kg</string>
@@ -1273,4 +1433,28 @@
     <string name="tape_save">Anotar</string>
     <string name="tape_saved">Anotada</string>
     <string name="tape_note">Es una estimación con tu altura y tus medidas (%1$s). Puede desviarse 3 o 4 puntos: sirve para ver si sube o baja.</string>
+    <plurals name="ai_workouts">
+        <item quantity="one">%1$d entreno</item>
+        <item quantity="other">%1$d entrenos</item>
+    </plurals>
+    <plurals name="ai_plan_save">
+        <item quantity="one">Guardar la rutina</item>
+        <item quantity="other">Guardar las %1$d rutinas</item>
+    </plurals>
+    <plurals name="ai_plan_unknown">
+        <item quantity="one">Un ejercicio no está en tu catálogo y no se guardará</item>
+        <item quantity="other">%1$d ejercicios no están en tu catálogo y no se guardarán</item>
+    </plurals>
+    <plurals name="load_why_back">
+        <item quantity="one">Hace %1$d día que no lo haces: vuelve con algo menos de %2$s kg y sube cuando vaya bien.</item>
+        <item quantity="other">Hace %1$d días que no lo haces: vuelve con algo menos de %2$s kg y sube cuando vaya bien.</item>
+    </plurals>
+    <plurals name="challenges_done">
+        <item quantity="one">%1$d de %2$d cumplido</item>
+        <item quantity="other">%1$d de %2$d cumplidos</item>
+    </plurals>
+    <plurals name="challenges_left">
+        <item quantity="one">queda %1$d día</item>
+        <item quantity="other">quedan %1$d días</item>
+    </plurals>
 </resources>

@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.NextLoad
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 import kotlinx.serialization.Serializable
 
@@ -22,7 +23,9 @@ data class ActiveWorkoutExercise(
     val sets: List<ActiveWorkoutSet> = emptyList(),
     val note: String? = null,
     /** Los ejercicios seguidos con el mismo grupo se hacen en superserie: una serie de cada uno y luego el descanso. */
-    val supersetId: String? = null
+    val supersetId: String? = null,
+    /** Qué peso probar hoy, hasta que se usa o se descarta. */
+    val nextLoad: NextLoad? = null
 ) {
     val work: BodyWork get() = bodyWork(target, parts = parts)
     val completedSets: Int get() = sets.count { it.isCompleted }

@@ -11,7 +11,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity
 import com.schwarckstudio.lionfitness.data.mapper.howMeasured
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.PainArea
 import com.schwarckstudio.lionfitness.data.model.PhotoPose
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -129,9 +129,9 @@ class MigrationTest {
         assertEquals(listOf(null, null, false), listOf(exercise.compound, exercise.sameAs, exercise.isFavorite))
         assertEquals(BodyMeasurementEntity(BodyMetric.WEIGHT, 20_000, 79.3), db.bodyDao().getAll().first().single())
 
-        db.journalDao().saveEntries(listOf(JournalEntryEntity("n", day = 20_001, updatedAt = 1, feeling = 4, painArea = Muscle.GLUTES, pain = 1)))
+        db.journalDao().saveEntries(listOf(JournalEntryEntity("n", day = 20_001, updatedAt = 1, feeling = 4, painArea = PainArea.Knee, pain = 1)))
         db.journalDao().savePhoto(ProgressPhotoEntity("f", day = 20_001, pose = PhotoPose.FRONT, fileName = "f"))
-        assertEquals(Muscle.GLUTES, db.journalDao().getEntries().first().single().painArea)
+        assertEquals(PainArea.Knee, db.journalDao().getEntries().first().single().painArea)
         assertEquals(PhotoPose.FRONT, db.journalDao().getPhotos().first().single().pose)
         db.close()
     }

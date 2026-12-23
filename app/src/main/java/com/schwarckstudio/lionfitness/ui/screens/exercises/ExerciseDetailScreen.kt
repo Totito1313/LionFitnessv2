@@ -41,6 +41,8 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.NextLoad
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistoryStats
@@ -60,6 +62,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.workouts.NextLoadCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
@@ -88,7 +91,8 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
     val favorite = exercise?.let {
         TopBarAction(stringResource(if (it.isFavorite) R.string.exercise_unfavorite else R.string.exercise_favorite), if (it.isFavorite) UiIcons.HeartFilled else UiIcons.Heart, viewModel::toggleFavorite)
     }
-    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(favorite))
+    val share = if (state.sessions.isNullOrEmpty()) null else TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { navigator.navigate(Screen.Share(ShareTopic.Exercise, exerciseId)) }
+    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite))
     if (exercise == null) return
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
@@ -97,7 +101,7 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
         item(key = "tabs") {
             LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = LionSpace.x4))
         }
-        if (tab == 0) technique(exercise) else log(state.sessions, exercise.measure) { navigator.navigate(Screen.WorkoutDetail(it)) }
+        if (tab == 0) technique(exercise) else log(state.sessions, exercise.measure, state.nextLoad) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
 }
 
@@ -160,7 +164,7 @@ private fun LazyListScope.technique(exercise: Exercise) {
     }
 }
 
-private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure, onOpenWorkout: (String) -> Unit) {
+private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure, next: NextLoad?, onOpenWorkout: (String) -> Unit) {
     if (sessions == null) return
     if (sessions.isEmpty()) {
         item(key = "empty") {
@@ -169,6 +173,12 @@ private fun LazyListScope.log(sessions: List<ExerciseSession>?, measure: Measure
             }
         }
         return
+    }
+    if (next != null) item(key = "next") {
+        Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+            SectionTitle(stringResource(R.string.load_next_time))
+            NextLoadCard(next, color = LionTheme.colors.CardBackground)
+        }
     }
     item(key = "stats") { ExerciseHistoryStats(sessions, measure, LionTheme.colors.CardBackground) }
     val measured = sessions.filter { it.figure(measure) > 0 }.sortedBy { it.date }

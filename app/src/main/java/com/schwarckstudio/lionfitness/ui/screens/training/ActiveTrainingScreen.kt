@@ -304,6 +304,8 @@ private fun TrainingContent(
                                 onAddSet = { onEvent(ActiveTrainingEvent.AddSet(id)) },
                                 onEffort = { index -> sheet = TrainingSheet.Effort(id, index) },
                                 onHistory = { sheet = TrainingSheet.History(exercise) },
+                                onUseLoad = { onEvent(ActiveTrainingEvent.UseNextLoad(id)) },
+                                onForgetLoad = { onEvent(ActiveTrainingEvent.ForgetNextLoad(id)) },
                                 onPlates = {
                                     val set = exercise.sets.find { it.id == selectedSetId } ?: exercise.sets.getOrNull(exercise.nextSetIndex ?: 0)
                                     sheet = TrainingSheet.Plates(set?.weightToLog ?: 0.0)

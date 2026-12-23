@@ -28,6 +28,7 @@ val Block.title: Int
         Block.HomeRecords -> R.string.stats_records
         Block.HomeMuscles -> R.string.block_muscles
         Block.HomeWeek -> R.string.block_week
+        Block.HomeChallenges, Block.ProgressChallenges -> R.string.challenges_month
         Block.HomeRoutines -> R.string.home_your_routines
         Block.HomeRecent -> R.string.home_recent
         Block.HomeActivity -> R.string.home_activity
@@ -65,6 +66,7 @@ val Block.icon: ImageVector
         Block.HomeRecords -> UiIcons.Trophy
         Block.HomeMuscles -> UiIcons.Target
         Block.HomeWeek -> UiIcons.Calendar
+        Block.HomeChallenges, Block.ProgressChallenges -> UiIcons.Trophy
         Block.HomeRoutines -> UiIcons.Layers
         Block.HomeRecent -> UiIcons.History
         Block.HomeActivity -> UiIcons.Trend

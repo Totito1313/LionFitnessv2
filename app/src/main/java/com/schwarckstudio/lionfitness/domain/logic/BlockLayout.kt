@@ -21,9 +21,11 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     HomeActivity(BlockPage.Home),
     // El encabezado de Inicio ya cuenta la semana
     HomeWeek(BlockPage.Home, placed = false),
+    HomeChallenges(BlockPage.Home, canBeHalf = true, placed = false),
     ProgressStrength(BlockPage.Progress),
     ProgressHighlights(BlockPage.Progress),
     ProgressConsistency(BlockPage.Progress),
+    ProgressChallenges(BlockPage.Progress),
     ProgressSummary(BlockPage.Progress),
     // Los músculos tienen su propia pantalla
     ProgressMuscles(BlockPage.Progress, placed = false),

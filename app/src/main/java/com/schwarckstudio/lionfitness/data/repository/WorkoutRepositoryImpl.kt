@@ -34,6 +34,8 @@ class WorkoutRepositoryImpl @Inject constructor(
 
     override suspend fun getWorkingSets(exerciseId: String) = workoutDao.getWorkingSets(exerciseId)
 
+    override suspend fun getLastSessionsForExercise(exerciseId: String, count: Int) = workoutDao.getLastSessionsForExercise(exerciseId, count)
+
     override suspend fun getLastSessionForExercise(exerciseId: String, routineId: String?): WorkoutSessionWithSets? {
         return workoutDao.getLastSessionForExercise(exerciseId, routineId)
     }
