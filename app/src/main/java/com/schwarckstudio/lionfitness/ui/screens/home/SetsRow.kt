@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.MuscleCloseUp
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGoalBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.muscles.goalText
 import com.schwarckstudio.lionfitness.ui.components.workouts.countText
@@ -48,7 +50,8 @@ internal fun SetsRow(sets: List<GoalProgress>, modifier: Modifier = Modifier, on
     val reached = sets.count { it.state != GoalState.Short }
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         Text(stringResource(R.string.home_sets_reached, reached, sets.size), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-        LazyRow(modifier, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        val row = rememberLazyListState()
+        LazyRow(modifier.fadingEdges(row, vertical = false), row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             items(sets, key = { it.muscle }) { MuscleSets(it, onOpen) }
         }
     }

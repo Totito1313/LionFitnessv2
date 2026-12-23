@@ -105,7 +105,7 @@ private fun PastMonth(month: YearMonth, challenges: List<Challenge>) {
 @Composable
 private fun BadgeSheet(badge: Badge, onDismiss: () -> Unit) {
     val colors = LionTheme.colors
-    LionSheet(onDismiss, title = badge.kind.label, subtitle = badge.kind.how) {
+    LionSheet(onDismiss, title = badge.kind.label, subtitle = badge.kind.how, scrolls = false) {
         Column(Modifier.fillMaxWidth().fadingVerticalScroll(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             BadgeMedal(badge, size = LionSize.Tile * 1.8f)
             Text(stringResource(R.string.badge_so_far, badge.kind.amount(badge.value)), style = LionType.title, color = colors.TextPrimary)

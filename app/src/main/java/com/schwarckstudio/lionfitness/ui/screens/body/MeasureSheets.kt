@@ -67,7 +67,7 @@ internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Ma
     val written = texts.filter { (metric, text) -> text.isNotBlank() && (if (bySide) metric.sides.isEmpty() else metric.whole == null) }
     val values = written.mapNotNull { (metric, text) -> metric.parse(text)?.let { metric to it } }.toMap()
 
-    LionSheet(onDismiss, title = stringResource(R.string.body_log_title), subtitle = stringResource(R.string.body_log_message)) {
+    LionSheet(onDismiss, title = stringResource(R.string.body_log_title), subtitle = stringResource(R.string.body_log_message), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             (listOf(BodyMetric.WEIGHT) + BodyMetric.COMPOSITION).chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
@@ -116,7 +116,7 @@ internal fun MetricSheet(
     val sides = series.sidesOf(metric)
     var bySide by rememberSaveable(metric) { mutableStateOf(metric.sides.any { !series[it].isNullOrEmpty() }) }
     val sideTexts = remember(metric) { mutableStateMapOf<BodyMetric, String>() }
-    LionSheet(onDismiss, title = metric.label()) {
+    LionSheet(onDismiss, title = metric.label(), scrolls = false) {
         if (metric.sides.isNotEmpty()) LionTabs(
             listOf(stringResource(R.string.side_one), stringResource(R.string.side_both)), if (bySide) 1 else 0, { bySide = it == 1 }, Modifier.padding(bottom = LionSpace.x12)
         )

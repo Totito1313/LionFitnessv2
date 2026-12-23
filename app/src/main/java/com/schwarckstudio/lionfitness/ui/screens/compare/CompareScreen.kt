@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -52,6 +53,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
@@ -241,9 +243,10 @@ private fun Versus(label: String, first: String, second: String, better: Int, st
 private fun PickSheet(options: List<Pair<ExerciseReport, Int>>, except: String?, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     var search by remember { mutableStateOf("") }
     val shown = options.filter { it.first.exerciseId != except && it.first.name.orEmpty().contains(search.trim(), ignoreCase = true) }
-    LionSheet(onDismiss, title = stringResource(R.string.compare_pick), subtitle = stringResource(R.string.compare_pick_note)) {
+    LionSheet(onDismiss, title = stringResource(R.string.compare_pick), subtitle = stringResource(R.string.compare_pick_note), scrolls = false) {
         LionTextField(search, { search = it }, Modifier.fillMaxWidth(), placeholder = stringResource(R.string.compare_search), icon = UiIcons.Search)
-        LazyColumn(Modifier.weight(1f, fill = false).padding(top = LionSpace.x8)) {
+        val list = rememberLazyListState()
+        LazyColumn(Modifier.weight(1f, fill = false).padding(top = LionSpace.x8).fadingEdges(list), list) {
             items(shown, key = { it.first.exerciseId }) { (exercise, times) ->
                 LionRow(
                     exercise.displayName().replaceFirstChar { it.uppercase() }, subtitle = pluralStringResource(R.plurals.compare_done, times, times), onClick = { onPick(exercise.exerciseId) },

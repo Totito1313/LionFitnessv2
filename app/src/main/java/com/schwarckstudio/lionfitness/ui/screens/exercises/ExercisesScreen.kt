@@ -54,6 +54,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -164,7 +165,7 @@ private fun SearchHeader(
         val peek = with(LocalDensity.current) { 72.dp.roundToPx() }
         // El filtro elegido se ve entero, con el anterior asomando
         LaunchedEffect(selected, filters) { filters.indexOf(selected).takeIf { it >= 0 }?.let { row.animateScrollToItem(it, -peek) } }
-        LazyRow(state = row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        LazyRow(Modifier.fadingEdges(row, vertical = false), row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             items(filters) { LionChip(it.label(), it == selected, { onFilter(it) }) }
         }
     }

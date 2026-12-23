@@ -107,7 +107,7 @@ private fun Part(color: Color, label: String, kilos: Double, percent: Double, ch
 /** Las dos partes del peso en el tiempo. */
 @Composable
 internal fun CompositionSheet(points: List<Composition>, onFat: () -> Unit, onDismiss: () -> Unit) {
-    LionSheet(onDismiss, title = stringResource(R.string.composition_sheet)) {
+    LionSheet(onDismiss, title = stringResource(R.string.composition_sheet), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x20)) {
             PartHistory(stringResource(R.string.composition_lean), points, LionTheme.colors.Chart) { it.lean }
             PartHistory(stringResource(R.string.composition_fat), points, LionTheme.colors.ChartSecond) { it.fat }

@@ -20,7 +20,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 fun ShareMenu(own: List<ShareSubject>, onDismiss: () -> Unit) {
     val navigator = LocalNavigator.current
     val always = listOf(ShareTopic.Month, ShareTopic.Gym, ShareTopic.Ranks).filter { topic -> own.none { it.topic == topic } }.map { ShareSubject(it) }
-    LionSheet(onDismiss, title = stringResource(R.string.common_share), subtitle = stringResource(R.string.share_menu_hint)) {
+    LionSheet(onDismiss, title = stringResource(R.string.common_share), subtitle = stringResource(R.string.share_menu_hint), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll()) {
             (own + always).forEachIndexed { index, subject ->
                 if (index > 0) Hairline()

@@ -130,7 +130,7 @@ fun PlanIdentity(
         )
     }
     if (picking) {
-        LionSheet(onDismissRequest = { picking = false }, title = stringResource(R.string.editor_icon_title)) {
+        LionSheet(onDismissRequest = { picking = false }, title = stringResource(R.string.editor_icon_title), scrolls = false) {
             val grid = rememberLazyGridState()
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(54.dp),
@@ -190,7 +190,7 @@ fun <T : PlanOption> OptionSheet(
     onCreate: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    LionSheet(onDismissRequest = onDismiss, title = title, subtitle = subtitle) {
+    LionSheet(onDismissRequest = onDismiss, title = title, subtitle = subtitle, scrolls = false) {
         if (options.isEmpty()) {
             Text(emptyText, style = LionType.body, color = LionTheme.colors.TextSecondary, modifier = Modifier.padding(horizontal = LionSpace.x4, vertical = LionSpace.x12))
         } else {

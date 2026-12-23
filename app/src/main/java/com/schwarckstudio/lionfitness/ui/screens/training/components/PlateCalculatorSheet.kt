@@ -85,7 +85,8 @@ fun PlateCalculatorSheet(
     LionSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.plates_title),
-        subtitle = stringResource(R.string.plates_subtitle)
+        subtitle = stringResource(R.string.plates_subtitle),
+        scrolls = false
     ) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll()) {
             PlateCalculator(initialWeight, bar, available, onBarChange, onAvailableChange)

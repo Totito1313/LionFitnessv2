@@ -46,7 +46,7 @@ fun AiPlanSheet(viewModel: AiPlanViewModel = hiltViewModel(), onDismiss: () -> U
         viewModel.read("")
         onDismiss()
     }
-    LionSheet(::close, title = stringResource(R.string.ai_bring), subtitle = stringResource(R.string.ai_plan_hint)) {
+    LionSheet(::close, title = stringResource(R.string.ai_bring), subtitle = stringResource(R.string.ai_plan_hint), scrolls = false) {
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             if (plan == null) {
                 LionTextField(

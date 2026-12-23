@@ -136,7 +136,7 @@ internal fun AccentSheet(look: Appearance, onPick: (Color) -> Unit, onDismiss: (
 /** Los fondos se eligen viéndolos, con el acento puesto y en marcha. */
 @Composable
 internal fun BackdropSheet(appearance: Appearance, onSelect: (Backdrop) -> Unit, onMoves: (Boolean) -> Unit, onTrains: (Boolean) -> Unit, onDismiss: () -> Unit) {
-    LionSheet(onDismiss, title = stringResource(R.string.settings_backdrop)) {
+    LionSheet(onDismiss, title = stringResource(R.string.settings_backdrop), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll()) { BackdropPicker(appearance.backdrop, onSelect) }
         Spacer(Modifier.height(LionSpace.x8))
         BackdropSwitches(appearance, onMoves, onTrains)

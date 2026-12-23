@@ -42,7 +42,7 @@ fun HistorySheet(
     ) { it.create(exerciseId) }
 ) {
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
-    LionSheet(onDismissRequest = onDismiss, title = stringResource(R.string.history_title), subtitle = exerciseName) {
+    LionSheet(onDismissRequest = onDismiss, title = stringResource(R.string.history_title), subtitle = exerciseName, scrolls = false) {
         sessions?.let { HistoryContent(it, measure) } ?: Spacer(Modifier.fillMaxWidth().height(220.dp))
     }
 }

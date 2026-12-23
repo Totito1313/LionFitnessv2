@@ -40,6 +40,17 @@ class ProjectRulesTest {
         assertNoMatches(ui, Regex("""\b(padding|spacedBy|PaddingValues|Spacer)\([^)]*(?<![\w.])([2-9]|[1-9]\d+)(\.\d+)?\.dp"""))
 
     @Test
+    fun `whatever scrolls fades at its edges`() {
+        assertNoMatches(ui, Regex("""\bLazyRow\((?!.*fadingEdges)|\.horizontalScroll\((?!state\)$)"""))
+        // Una hoja se desplaza sola; la que lo apaga tiene que traer su propio desplazamiento, con su sombra
+        val bare = ui.filter { "LionSheet(" in it.readText() }.filter { file ->
+            val code = file.readLines().filterNot { it.startsWith("import ") }
+            code.count { "scrolls = false" in it } > code.count { "fadingVerticalScroll()" in it || "fadingEdges(" in it }
+        }
+        assertEquals("Hojas sin sombra al desplazar", emptyList<String>(), bare.map { it.name })
+    }
+
+    @Test
     fun `the database is never wiped and every version can be reached`() {
         assertNoMatches(sources, Regex("""fallbackToDestructiveMigration\(\)"""))
         val steps = DatabaseMigrations.ALL_MIGRATIONS.map { it.startVersion to it.endVersion }

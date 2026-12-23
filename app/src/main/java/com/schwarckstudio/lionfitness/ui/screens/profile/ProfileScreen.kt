@@ -132,7 +132,7 @@ private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (Strin
             )
         )
     }
-    LionSheet(onDismiss, title = stringResource(R.string.profile_edit)) {
+    LionSheet(onDismiss, title = stringResource(R.string.profile_edit), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
             LionTextField(
                 name, { name = it.take(60) }, label = stringResource(R.string.create_exercise_name),

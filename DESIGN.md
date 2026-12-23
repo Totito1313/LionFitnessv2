@@ -125,7 +125,7 @@ Frases con mayúscula solo al principio.
 | `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 28 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
-| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen y se quedan, como mucho, en tres cuartos de la pantalla: **ninguna la ocupa entera**. Borrar se confirma en una, con los dos botones lado a lado si caben |
+| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen y se quedan, como mucho, en tres cuartos de la pantalla: **ninguna la ocupa entera**. Lo que no quepa se desplaza solo, con su sombra; con `scrolls = false` lo hace el contenido (una lista larga, un botón fijo abajo). Borrar se confirma en una, con los dos botones lado a lado si caben |
 | `LionDialog` | Corta lo que se estaba haciendo y hay que contestar. Para lo demás, una hoja |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías. La de línea puede llevar una meta, punteada y con su rótulo |
 | `LionDonut`, `LionMeter`, `LionPageDots` | De qué se compone un total, cuánto va de algo con tope y por qué página se va |

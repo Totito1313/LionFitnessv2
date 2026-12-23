@@ -62,7 +62,8 @@ private val sheetPadding: PaddingValues
  * La hoja que sube desde abajo. Flota: va separada de los lados y del borde inferior, con las
  * cuatro esquinas redondas. La de Material queda transparente y la tarjeta se dibuja dentro, así
  * que el arrastre para cerrar y el teclado siguen funcionando. Se abre siempre entera. Se cierre como se
- * cierre, baja: basta con dejar de llamarla.
+ * cierre, baja: basta con dejar de llamarla. Lo que no quepa se desplaza, con su sombra en el borde; con [scrolls]
+ * apagado lo hace el contenido, que es lo que piden una lista larga o un botón que se queda fijo abajo.
  */
 @Composable
 fun LionSheet(
@@ -71,6 +72,7 @@ fun LionSheet(
     title: String? = null,
     subtitle: String? = null,
     contentPadding: PaddingValues = sheetPadding,
+    scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     HostedSheet(onDismissRequest) {
@@ -84,6 +86,7 @@ fun LionSheet(
             subtitle = subtitle,
             onClose = onDismissRequest,
             contentPadding = contentPadding,
+            scrolls = scrolls,
             content = content
         )
     }
@@ -114,6 +117,7 @@ fun LionSheetCard(
     subtitle: String? = null,
     onClose: (() -> Unit)? = null,
     contentPadding: PaddingValues = sheetPadding,
+    scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val depth = LocalFrostDepth.current
@@ -153,7 +157,7 @@ fun LionSheetCard(
                     }
                 }
             }
-            Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
+            Column(Modifier.fillMaxWidth().then(if (scrolls) Modifier.weight(1f, fill = false).fadingVerticalScroll() else Modifier).padding(contentPadding), content = content)
         }
     }
 }

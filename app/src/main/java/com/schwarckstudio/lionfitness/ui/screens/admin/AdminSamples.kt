@@ -141,7 +141,7 @@ internal fun SheetSample() {
     var sheet by rememberSaveable { mutableStateOf(false) }
     var confirm by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
-    if (sheet) LionSheet({ sheet = false }, title = AdminTexts.preview, subtitle = AdminTexts.sampleText) {
+    if (sheet) LionSheet({ sheet = false }, title = AdminTexts.preview, subtitle = AdminTexts.sampleText, scrolls = false) {
         Column(Modifier.fadingVerticalScroll()) {
             repeat(12) { if (it > 0) Hairline(); LionRow("${AdminTexts.option} ${it + 1}", icon = UiIcons.all[it], onClick = { sheet = false }) }
         }

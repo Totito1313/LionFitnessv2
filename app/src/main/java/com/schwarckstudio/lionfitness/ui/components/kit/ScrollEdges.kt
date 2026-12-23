@@ -44,7 +44,7 @@ fun Modifier.fadingEdges(scroll: ScrollState, vertical: Boolean = true): Modifie
 }
 
 @Composable
-fun Modifier.fadingEdges(list: LazyListState): Modifier = edges(vertical = true) { length ->
+fun Modifier.fadingEdges(list: LazyListState, vertical: Boolean = true): Modifier = edges(vertical) { length ->
     val info = list.layoutInfo
     val last = info.visibleItemsInfo.lastOrNull()
     val start = if (list.firstVisibleItemIndex > 0) 1f else list.firstVisibleItemScrollOffset / length

@@ -58,7 +58,8 @@ fun FeelingSheet(state: FeelingUiState, first: Int?, onSave: (FeelingDraft) -> U
     val day = state.day.text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() }
     LionSheet(
         onDismiss, title = stringResource(if (ofExercise) R.string.feeling_exercise_title else if (state.report != null) R.string.feeling_title else R.string.feeling_day_title),
-        subtitle = state.exerciseName?.replaceFirstChar { it.uppercase() } ?: state.report?.let { "${it.name} · $day" } ?: day
+        subtitle = state.exerciseName?.replaceFirstChar { it.uppercase() } ?: state.report?.let { "${it.name} · $day" } ?: day,
+        scrolls = false
     ) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x20)) {
             MoodPicker(draft.feeling, { draft = draft.copy(feeling = if (draft.feeling == it) null else it) })

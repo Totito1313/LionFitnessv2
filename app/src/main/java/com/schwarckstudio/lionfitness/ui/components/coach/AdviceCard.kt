@@ -105,7 +105,7 @@ private fun OpenPain.said(): String {
 /** Todo junto, para leerlo con calma: descansar activo, no perder músculo, volver de un parón o de una lesión y mantener el hábito. */
 @Composable
 fun RestGuideSheet(onDismiss: () -> Unit) {
-    LionSheet(onDismiss, title = stringResource(R.string.guide_title), subtitle = stringResource(R.string.guide_note)) {
+    LionSheet(onDismiss, title = stringResource(R.string.guide_title), subtitle = stringResource(R.string.guide_note), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
             Chapter(UiIcons.Bicycle, stringResource(R.string.guide_active), stringResource(R.string.guide_active_text), Study.ActiveRecovery)
             Chapter(UiIcons.Barbell, stringResource(R.string.guide_muscle), stringResource(R.string.guide_muscle_text), Study.Maintenance)

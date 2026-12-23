@@ -120,7 +120,7 @@ private fun ColorSheet(token: ColorToken, color: Color, own: Boolean, onChange: 
         text = next.toColor().toHex()
         onChange(text)
     }
-    LionSheet(onDismiss, title = token.label, subtitle = token.group.label) {
+    LionSheet(onDismiss, title = token.label, subtitle = token.group.label, scrolls = false) {
         Column(Modifier.fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             LionColorPicker(hsv, ::move, opacity = true)
             Swatch(hsv.toColor(), Modifier.fillMaxWidth().height(LionSize.Large))

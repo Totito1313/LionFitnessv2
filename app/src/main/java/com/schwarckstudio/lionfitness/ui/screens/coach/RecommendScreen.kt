@@ -157,7 +157,7 @@ private fun WishCard(wish: CoachWish, onWish: (CoachWish.() -> CoachWish) -> Uni
 
 @Composable
 private fun GearSheet(gear: Set<Gear>, onGear: (Set<Gear>) -> Unit, onDismiss: () -> Unit) {
-    LionSheet(onDismiss, title = stringResource(R.string.recommend_gear), subtitle = stringResource(R.string.recommend_gear_note)) {
+    LionSheet(onDismiss, title = stringResource(R.string.recommend_gear), subtitle = stringResource(R.string.recommend_gear_note), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll()) {
             Gear.entries.forEachIndexed { index, one ->
                 if (index > 0) Hairline()
@@ -213,7 +213,7 @@ private fun DraftExercise.amount(): String = listOfNotNull(
 /** Cambiar cuánto se hace, ponerlo por otro o quitarlo. */
 @Composable
 private fun ExerciseSheet(exercise: DraftExercise, others: List<DraftExercise>, onChange: (DraftExercise) -> Unit, onRemove: () -> Unit, onDismiss: () -> Unit) {
-    LionSheet(onDismiss, title = exercise.exercise.name.replaceFirstChar { it.uppercase() }, subtitle = exercise.amount()) {
+    LionSheet(onDismiss, title = exercise.exercise.name.replaceFirstChar { it.uppercase() }, subtitle = exercise.amount(), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             Asked(stringResource(R.string.report_sets)) { LionStepper(exercise.sets, { onChange(exercise.copy(sets = it)) }, 1..DraftExercise.MOST_SETS, stringResource(R.string.report_sets)) }
             exercise.reps?.let { reps ->

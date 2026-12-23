@@ -75,7 +75,7 @@ fun MuscleSheet(
     val found by viewModel.uiState.collectAsStateWithLifecycle()
     // Sube ya con todo dentro: así no cambia de alto al abrirse
     val state = found?.takeIf { it.profile.muscle == muscle } ?: return
-    LionSheet(onDismiss, title = muscle.label) {
+    LionSheet(onDismiss, title = muscle.label, scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
             RankHead(state, onScale)
             Facts(state.profile)

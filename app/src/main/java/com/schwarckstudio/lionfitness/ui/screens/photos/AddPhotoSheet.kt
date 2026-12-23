@@ -77,7 +77,7 @@ internal fun AddPhotoSheet(muscle: Muscle?, pose: PhotoPose?, viewModel: PhotosV
     // Una foto de hace meses va en su día, no en el de hoy
     LaunchedEffect(photo) { photo?.takeIf { it != shot }?.let { context.photoDay(it) }?.let { day = it.toEpochDay() } }
 
-    LionSheet(onDismiss, title = stringResource(R.string.photos_add), subtitle = stringResource(R.string.photos_add_note)) {
+    LionSheet(onDismiss, title = stringResource(R.string.photos_add), subtitle = stringResource(R.string.photos_add_note), scrolls = false) {
         val chosen = photo
         if (chosen == null) {
             Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {

@@ -55,7 +55,7 @@ fun RankScaleSheet(board: RankBoard?, nameOf: (String) -> String?, onDismiss: ()
     val exercises = Ranks.exercisesFor(muscle)
     val exercise = ranked?.lift?.exercise?.exerciseId ?: exercises.first()
     val standard = Ranks.standards.getValue(exercise)
-    LionSheet(onDismiss, title = stringResource(R.string.scale_title)) {
+    LionSheet(onDismiss, title = stringResource(R.string.scale_title), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             Text(stringResource(R.string.scale_message), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
             Row(Modifier.fillMaxWidth().fadingHorizontalScroll(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {

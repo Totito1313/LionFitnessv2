@@ -160,7 +160,7 @@ private fun PhotoSheet(
     if (removing) return LionConfirmSheet(
         stringResource(R.string.photos_remove_title), stringResource(R.string.photos_remove_message), stringResource(R.string.common_delete), onRemove, { removing = false }, icon = UiIcons.Trash, destructive = true
     )
-    LionSheet(onDismiss, title = photo.dayText(), subtitle = listOfNotNull(photo.muscle?.label, photo.pose.label, weight?.let { "${it.localText(1)} kg" }).joinToString(" · ")) {
+    LionSheet(onDismiss, title = photo.dayText(), subtitle = listOfNotNull(photo.muscle?.label, photo.pose.label, weight?.let { "${it.localText(1)} kg" }).joinToString(" · "), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             ProgressPhoto(photo, file, Modifier.fillMaxWidth().aspectRatio(PhotoRatio), label = null)
             photo.note?.let { Text(it, style = LionType.body, color = LionTheme.colors.TextPrimary) }
