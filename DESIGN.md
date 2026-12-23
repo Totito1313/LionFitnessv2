@@ -75,8 +75,13 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
 - **Fondo** (`lionBackdrop`): sale del acento, girado un poco en cada sección (`Aura`), y de dos tonos vecinos. Hay uno para toda la app,
   detrás de las pantallas: al cambiar de sección cambia de tono, sin apagarse. Cuatro ocupan solo la parte de arriba (Aura, Marea,
   Pincelada y Brisa) y cinco, la pantalla entera (Aurora, Nebulosa, Malla, Relieve y Ondas): estos siguen al dedo y se corren al
-  desplazar. `Limpio` lo quita. Se mueve lento, y se queda quieto mientras se entrena o si el teléfono tiene las animaciones apagadas.
+  desplazar. `Limpio` lo quita. Se mueve lento, y se queda quieto si el teléfono tiene las animaciones apagadas.
   Los de pantalla completa tapan como mucho un 30 % en oscuro y un 20 % en claro (`screenBackdropPeak`), porque encima se lee.
+- **El fondo acompaña el entreno** (`TrainingBackdrop.kt`), sea cual sea el elegido, y se apaga en Ajustes › Apariencia › Fondo. Sube con
+  cada serie; al completarla, una ola sale de donde se tocó; mientras se descansa, un nivel de agua baja hasta vaciarse; un récord lo
+  baña en dorado y la última serie, en el acento. **Entre una cosa y otra está quieto** y no pide fotogramas; descansando, unos diez por
+  segundo: la pantalla pasa una hora encendida. Al entrenar su color nunca es más fuerte que de costumbre, y lo que va escrito
+  directamente sobre él en la cabecera es negro o blanco, no gris. Lo que ocurre lo dice `WorkoutMoments`, que es una regla con prueba.
 - **Resplandor** (`Modifier.glow`): un color suave detrás de lo que manda en una tarjeta, como el mapa muscular. Uno por
   tarjeta, y ninguno con el fondo `Limpio`.
 - **Frost** (`FrostLevel`): **un solo material**, el de las tarjetas (`frostFill`): su color al 78 %. Lo llevan las tarjetas, los controles
@@ -123,6 +128,7 @@ Frases con mayúscula solo al principio.
 | `LionDialog` | Corta lo que se estaba haciendo y hay que contestar. Para lo demás, una hoja |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
 | `LionDonut`, `LionMeter`, `LionPageDots` | De qué se compone un total, cuánto va de algo con tope y por qué página se va |
+| `LionGoalBar` | Cuánto se lleva frente a un tramo con principio y fin: gris el tramo, dos marcas en sus bordes y, si se pasa, en color de aviso |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
@@ -197,9 +203,27 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 
 ## Mapa muscular (`ui/components/exercises`)
 
-`BodyShapes` es el dibujo (propio, vectorial, 200 × 430); `BodyMap` lo enseña de frente y de espaldas con más color
-cuanto más trabajo, y `MuscleCloseUp` recorta una zona para las miniaturas. Lo usan el catálogo, el detalle de
-ejercicio, las rutinas, los informes y Progreso. Los músculos que acompañan cuentan media serie.
+El dibujo es propio, con las fibras de cada parte, en hombre (musculoso) y en mujer. Sale de `scripts/build_body.py`, que escribe
+`BodyStrokes.kt`: **no se edita a mano**. Qué figura se ve lo dice `LocalBodyForm`: la de Ajustes › Apariencia o, si no se eligió, la del
+perfil.
+
+Hay tres niveles, y cada uno parte al anterior: grupos (`BodyZone`), músculos (`Muscle`) y partes (`MusclePart`, como el pecho superior).
+Una serie cuenta entera para lo que trabaja a fondo, media para lo que acompaña, y nunca dos veces en el mismo grupo. De un ejercicio
+sin partes, como uno propio, se sabe el músculo pero no la parte: el dibujo tiñe el músculo entero y ninguna cifra se inventa.
+
+| Pieza | Para qué |
+|---|---|
+| `BodyAtlas` | El cuerpo grande de la pantalla Músculos: se toca y se acerca a lo elegido, con un filo, y apaga lo demás |
+| `BodyMap` | De frente y de espaldas, en tarjetas: Inicio, Progreso, rutinas e informes |
+| `MiniBody` | Uno pequeño, mitad de frente y mitad de espaldas: un día de la semana |
+| `MuscleCloseUp` | Recorta una zona para las miniaturas de los ejercicios |
+
+El tono va en cuatro pasos, no en continuo: así se compara a simple vista y la leyenda dice la verdad.
+
+**Músculos** (`ui/screens/muscles`) se abre desde la tarjeta del cuerpo de Inicio y de Progreso. De arriba abajo: el dibujo con la ficha
+de lo elegido; la semana en calor, un cuerpo por día, que se puede ir sumando; y las series hasta la meta, con lo que va más atrás
+abierto y tres ejercicios para llegar. Una semana que ya pasó no propone nada. Las metas de fábrica son una sugerencia (`SetGoals`) y
+se cambian ahí mismo.
 
 ## Entrenar
 

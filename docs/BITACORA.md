@@ -3,6 +3,31 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 22 de diciembre de 2026, en el computador (cuarta tanda)
+
+**Hecho**
+
+- LF-917 y LF-406: de las cinco propuestas del cuerpo se eligió «Atlas», con la semana en calor y las metas con sugerencia debajo. Es una
+  pantalla nueva, Músculos, que se abre desde Inicio y Progreso. El mismo dibujo sustituye al anterior en toda la app, en hombre
+  (musculoso, a petición) y en mujer.
+- Los 192 ejercicios dicen qué partes trabajan. La base de datos pasa a la versión 25, con su migración: solo añade una columna.
+- LF-918: el fondo acompaña el entreno. En Administración › Fondo hay una muestra con botones para verlo sin entrenar.
+- Son 219 pruebas.
+
+**Decisiones que conviene recordar**
+
+- Las metas de fábrica (series por semana de cada músculo) son una sugerencia general, no un dato de la persona: se dice y se cambian.
+- La clasificación por partes se hizo a mano, con criterio de anatomía. Si un ejercicio parece mal puesto, se corrige en
+  `scripts/build_exercise_catalog.py`, no en el JSON.
+- El fondo pide fotogramas solo cuando pasa algo; descansando, unos diez por segundo. Se probó que se queda quieto.
+- La figura de mujer sale de la de hombre original cambiando proporciones: retocar un músculo en `build_body.py` cambia las dos.
+
+**Sin comprobar**
+
+- Nada en un teléfono: tocar el cuerpo con el dedo, el acercamiento, la fluidez del fondo al entrenar y lo que gasta.
+
+**Por dónde seguir:** las correcciones de las pantallas (LF-904), por número.
+
 ## 22 de diciembre de 2026, en el computador (tercera tanda)
 
 **Hecho**

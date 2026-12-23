@@ -13,15 +13,14 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | El cuerpo nuevo | LF-917 | Hay cinco propuestas en hombre y mujer; en cuanto se elija una, se lleva a la app |
-| 2 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905) e Inicio es nuevo (LF-210); falta el flujo de las demás |
-| 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 4 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
-| 5 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
-| 6 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 7 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
-| 8 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 9 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905) e Inicio es nuevo (LF-210); falta el flujo de las demás |
+| 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
+| 3 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
+| 4 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
+| 5 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 6 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
+| 7 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
+| 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
 
@@ -84,7 +83,7 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-403 | Equilibrio empuje/tirón y cuádriceps/isquios | ⬜ | Docs | |
 | LF-404 | Imagen del entrenamiento para compartir | ⬜ | Docs, V1 | |
 | LF-405 | Fotos de progreso, solo en el teléfono | ⬜ | Docs | |
-| LF-406 | Mapa muscular femenino | ⬜ | Docs, Pedido | Va con LF-917: ya está dibujado en las propuestas |
+| LF-406 | Mapa muscular femenino | ✅ | Docs, Pedido | Según el perfil; se puede elegir en Ajustes › Apariencia |
 | LF-407 | Calendario de volumen y rachas | ✅ | App, Docs | |
 
 ## 5xx · Tus datos
@@ -151,7 +150,7 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-914 | Apertura y cierre de hojas y menús | 🟡 | Pedido | Falta verlo en un teléfono |
 | LF-915 | Descartar manteniendo pulsado, con vibración, y confeti nuevo | 🟡 | Pedido | Falta sentir la vibración |
 | LF-916 | Catálogo completo de componentes en Administración | ✅ | Pedido | 57 piezas en ocho grupos, con buscador |
-| LF-917 | El cuerpo y sus músculos con más detalle, en hombre y en mujer según el perfil | ⬜ | Pedido | Hay cinco propuestas dibujadas; falta elegir una. Separar cada músculo en partes pide clasificar los 192 ejercicios |
-| LF-918 | Un fondo que cambie con el entrenamiento: series, descanso y récords | ⬜ | Pedido | Los datos ya están en vivo en `ActiveWorkoutManager`. Falta decidir si se hace: hoy el fondo se queda quieto al entrenar |
+| LF-917 | El cuerpo y sus músculos con más detalle, en hombre y en mujer según el perfil | ✅ | Pedido | Pantalla Músculos: dibujo con fibras en tres niveles, la semana en calor y las series hasta la meta con ejercicios sugeridos. Los 192 ejercicios están clasificados por partes; los propios, solo por músculo |
+| LF-918 | Un fondo que cambie con el entrenamiento: series, descanso y récords | 🟡 | Pedido | Con cualquier fondo, y se puede apagar. Falta ver la fluidez y la batería en un teléfono |
 | LF-919 | Avisos propios (`LionToast`) en vez de los del sistema en toda la app | ⬜ | Repaso | Hoy solo en Administración |
 | LF-920 | Un solo Frost: menús, avisos y botones de la barra con el material de las tarjetas | ✅ | Pedido | Un solo mando, el tinte. La isla y las hojas conservan el suyo |
