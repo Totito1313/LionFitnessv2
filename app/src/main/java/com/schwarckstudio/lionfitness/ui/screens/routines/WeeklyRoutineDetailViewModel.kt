@@ -5,20 +5,23 @@ import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.dto.export.ExportType
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity
-import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
+import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.*
-import com.schwarckstudio.lionfitness.util.weekDayIndex
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import com.schwarckstudio.lionfitness.domain.logic.InUse
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
-import javax.inject.Inject
-import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
+import com.schwarckstudio.lionfitness.util.inLanguage
+import com.schwarckstudio.lionfitness.util.weekDayIndex
 import com.schwarckstudio.lionfitness.util.weekDayName
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class DayWithRoutines(
     val dayName: String,
@@ -49,6 +52,8 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
     val uiState: StateFlow<WeeklyRoutineDetailUiState> = _uiState.asStateFlow()
     
     val shareState: StateFlow<ShareState?> = sharing.state
+
+    val inUse: StateFlow<InUse> = routinesRepository.inUse.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), InUse())
 
     fun shareWeeklyRoutine(weeklyRoutineId: String) = sharing.share(viewModelScope, weeklyRoutineId, ExportType.WEEKLY_ROUTINE)
 
@@ -181,11 +186,9 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
         }
     }
 
-    /** Si lo lleva un programa en marcha no se puede dejar suelto: [onManaged] recibe el nombre del programa. */
-    fun stop(weeklyRoutineId: String, reason: String?, onManaged: (program: String) -> Unit) {
+    /** Si lo lleva un programa, el programa se queda en pausa. */
+    fun stop(weeklyRoutineId: String, reason: String?) {
         viewModelScope.launch {
-            val program = routinesRepository.getProgramsUsingWeeklyRoutine(weeklyRoutineId).find { it.isActive }
-            if (program != null) return@launch onManaged(program.name)
             routinesRepository.setWeeklyRoutineInactive(weeklyRoutineId, reason)
             loadWeeklyRoutine(weeklyRoutineId)
         }

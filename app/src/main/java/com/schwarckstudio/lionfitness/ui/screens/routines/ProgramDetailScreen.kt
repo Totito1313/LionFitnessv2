@@ -21,11 +21,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
+import com.schwarckstudio.lionfitness.domain.logic.InUse
 import com.schwarckstudio.lionfitness.ui.components.common.ExpandableText
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
-import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailActions
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailHeroSection
@@ -38,12 +40,16 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.PhaseCard
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRun
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRuns
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.QuietMessage
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.StartProgramSheet
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.toLocalDate
 
 
 @Composable
@@ -55,28 +61,23 @@ fun ProgramDetailScreen(
     val state by viewModel.uiState.collectAsState()
     val shareState by viewModel.shareState.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var confirmStart by rememberSaveable { mutableStateOf(false) }
+    var starting by rememberSaveable { mutableStateOf(false) }
+    val following by viewModel.inUse.collectAsState()
+    val paused by viewModel.paused.collectAsState()
 
     LaunchedEffect(programId) { viewModel.loadProgram(programId) }
 
     val program = state.program
     val inUse = program?.isActive == true
-    // La primera semana es la 1, no la 0
-    val week = if (program != null && inUse && program.startDate > 0) {
-        ((System.currentTimeMillis() - program.startDate) / WEEK_MILLIS + 1).toInt().coerceIn(1, state.totalWeeks.coerceAtLeast(1))
-    } else 0
-    val currentPhase = if (week > 0) state.phases.find { week in it.weeks } else null
+    // 0 mientras no empiece
+    val week = if (inUse && following.programId == programId) following.week else 0
+    val pausedWeek = paused[programId].takeIf { !inUse }
+    val currentPhase = state.phases.find { (pausedWeek ?: week) in it.weeks }
 
-    if (confirmStart) {
-        LionConfirmSheet(
-            title = stringResource(R.string.program_activate_title),
-            message = stringResource(R.string.program_activate_message),
-            confirmText = stringResource(R.string.program_start_button),
-            onConfirm = { confirmStart = false; viewModel.activateProgram(programId) },
-            onDismissRequest = { confirmStart = false },
-            icon = UiIcons.Play
-        )
-    }
+    if (starting) StartProgramSheet(
+        weeks = state.totalWeeks, inUse = if (inUse) InUse() else following,
+        onStart = { starting = false; viewModel.start(programId, it) }, onDismiss = { starting = false }
+    )
 
     DetailScaffold(
         kindName = stringResource(R.string.detail_program),
@@ -89,21 +90,29 @@ fun ProgramDetailScreen(
             onShare = { viewModel.shareProgram(programId) },
             onToggleFavorite = { viewModel.toggleFavorite(programId) },
             onDelete = { viewModel.softDeleteProgram(programId) { navigator.back() } },
-            onStop = if (inUse) { reason -> viewModel.stopProgram(programId, reason, week) } else null
+            onStop = if (inUse || pausedWeek != null) { reason -> viewModel.stop(programId, reason) } else null,
+            onPause = if (inUse) { { viewModel.pause(programId) } } else null
         ),
         usedIn = emptyList(),
         shareState = shareState,
         onShareDismiss = viewModel::clearShareState,
         onBack = { navigator.back() },
         bottomButton = {
-            val thisWeek = (currentPhase ?: state.phases.firstOrNull())?.weeklyRoutines?.firstOrNull()
-            LionButton(
-                text = stringResource(if (inUse) R.string.detail_open_week else R.string.program_start_button),
-                onClick = { if (inUse) thisWeek?.let { navigator.navigate(Screen.WeeklyRoutineDetail(it.id)) } else confirmStart = true },
-                icon = if (inUse) UiIcons.Calendar else UiIcons.Play,
-                enabled = thisWeek != null,
-                modifier = Modifier.fillMaxWidth()
-            )
+            val thisWeek = state.plans[week]
+            when {
+                pausedWeek != null -> LionSplitButton(
+                    text = stringResource(R.string.program_resume, pausedWeek), onClick = { viewModel.resume(programId) },
+                    menuDescription = stringResource(R.string.program_more), icon = UiIcons.Play, fill = true, modifier = Modifier.fillMaxWidth()
+                ) { close -> LionDropdownMenuItem(stringResource(R.string.program_again), { close(); starting = true }, icon = UiIcons.Repeat) }
+                inUse && thisWeek != null -> LionButton(
+                    text = stringResource(R.string.detail_open_week), onClick = { navigator.navigate(Screen.WeeklyRoutineDetail(thisWeek)) },
+                    icon = UiIcons.Calendar, modifier = Modifier.fillMaxWidth()
+                )
+                !inUse -> LionButton(
+                    text = stringResource(R.string.program_start_button), onClick = { starting = true },
+                    icon = UiIcons.Play, enabled = state.plans.isNotEmpty(), modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     ) {
         if (program == null) return@DetailScaffold
@@ -114,23 +123,26 @@ fun ProgramDetailScreen(
             kind = HeroKind.Program,
             tags = buildList {
                 if (inUse) add(DetailTag.IN_USE)
+                if (pausedWeek != null) add(DetailTag.PAUSED)
                 if (program.isFavorite) add(DetailTag.FAVORITE)
                 if (program.isAiCreated) add(DetailTag.AI_CREATED)
                 if (program.isImported) add(DetailTag.IMPORTED)
             },
             imageUrl = program.imageUrl
         )
-        if (inUse) {
+        val shownWeek = pausedWeek ?: week
+        if (inUse || pausedWeek != null) {
             LionCard(Modifier.fillMaxWidth()) {
                 Row {
                     Text(
-                        stringResource(R.string.detail_week_of, week, state.totalWeeks),
+                        if (shownWeek > 0) stringResource(R.string.detail_week_of, shownWeek, state.totalWeeks)
+                        else stringResource(R.string.program_waiting, program.startDate.toLocalDate().text("EEEEdMMMM", appLocale)),
                         style = LionType.title, color = LionTheme.colors.TextPrimary, modifier = Modifier.weight(1f)
                     )
                     currentPhase?.let { Text(it.name, style = LionType.secondary, color = LionTheme.colors.TextSecondary) }
                 }
                 Spacer(Modifier.height(LionSpace.x12))
-                LionProgressBar(week / state.totalWeeks.coerceAtLeast(1).toFloat(), Modifier.fillMaxWidth(), LionTheme.colors.AccentPurple, height = 8.dp)
+                LionProgressBar(shownWeek / state.totalWeeks.coerceAtLeast(1).toFloat(), Modifier.fillMaxWidth(), LionTheme.colors.AccentPurple, height = 8.dp)
             }
         }
         DetailStats(

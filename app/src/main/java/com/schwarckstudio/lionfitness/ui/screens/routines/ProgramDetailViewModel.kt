@@ -4,20 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.dto.export.ExportType
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity
 import com.schwarckstudio.lionfitness.data.local.relation.ProgramWithWeeklyRoutines
-import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
+import com.schwarckstudio.lionfitness.domain.logic.InUse
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-import kotlinx.serialization.json.Json
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
 import com.schwarckstudio.lionfitness.util.inLanguage
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 
 data class ProgramPhaseUi(
     val number: Int,
@@ -37,6 +41,8 @@ data class ProgramDetailUiState(
     val phases: List<ProgramPhaseUi> = emptyList(),
     val executions: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity> = emptyList(),
     val totalWeeks: Int = 0,
+    /** El plan de cada semana, desde la 1. */
+    val plans: Map<Int, String> = emptyMap(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -51,6 +57,11 @@ class ProgramDetailViewModel @Inject constructor(
     val uiState: StateFlow<ProgramDetailUiState> = _uiState.asStateFlow()
     
     val shareState: StateFlow<ShareState?> = sharing.state
+
+    val inUse: StateFlow<InUse> = routinesRepository.inUse.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), InUse())
+
+    /** Los programas en pausa y la semana en la que se quedaron. */
+    val paused: StateFlow<Map<String, Int>> = routinesRepository.pausedPrograms.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     fun shareProgram(programId: String) = sharing.share(viewModelScope, programId, ExportType.PROGRAM)
 
@@ -158,6 +169,7 @@ class ProgramDetailViewModel @Inject constructor(
                                 phases = phases,
                                 executions = executions,
                                 totalWeeks = totalWeeks,
+                                plans = crossRefs.associate { ref -> ref.weekNumber to ref.weeklyRoutineId },
                                 isLoading = false,
                                 error = null
                             )
@@ -184,17 +196,15 @@ class ProgramDetailViewModel @Inject constructor(
         }
     }
 
-    fun activateProgram(programId: String) {
-        viewModelScope.launch {
-            routinesRepository.activateProgram(programId)
-            loadProgram(programId) // La lista de veces que se siguió no se observa sola
-        }
-    }
+    fun start(programId: String, day: LocalDate) = change(programId) { activateProgram(programId, day) }
+    fun resume(programId: String) = change(programId) { resumeProgram(programId) }
+    fun pause(programId: String) = change(programId) { pauseProgram(programId) }
+    fun stop(programId: String, reason: String?) = change(programId) { stopProgram(programId, reason) }
 
-    fun stopProgram(programId: String, reason: String?, week: Int) {
+    private fun change(programId: String, action: suspend RoutinesRepository.() -> Unit) {
         viewModelScope.launch {
-            routinesRepository.stopProgram(programId, reason, endWeek = week)
-            loadProgram(programId)
+            routinesRepository.action()
+            loadProgram(programId) // La lista de veces que se siguió no se observa sola
         }
     }
 

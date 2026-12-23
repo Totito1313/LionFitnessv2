@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -32,12 +30,15 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStat
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailTag
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.HeroKind
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRun
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRuns
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.leftBehind
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import java.time.LocalDate
 
@@ -59,12 +60,15 @@ fun WeeklyRoutineDetailScreen(
     val trainingDays = state.daysWithRoutines.count { it.routines.isNotEmpty() }
     val todaysRoutine = state.daysWithRoutines.find { it.dayIndex == today }?.routines?.firstOrNull()
 
-    val context = LocalContext.current
-    val managed = stringResource(R.string.detail_stop_managed)
+    val following by viewModel.inUse.collectAsState()
+    // El programa que ha puesto este plan esta semana, si es que lo hay
+    val leader = following.takeIf { it.planId == weeklyRoutineId && it.week > 0 }
+    // Un programa que aún no ha empezado no se ve afectado
+    val left = following.let { if (it.week == 0) it.copy(programName = null) else it }.leftBehind()
     if (confirmStart) {
         LionConfirmSheet(
             title = stringResource(R.string.detail_use_weekly_title),
-            message = stringResource(R.string.detail_use_weekly_message),
+            message = listOfNotNull(stringResource(R.string.detail_use_weekly_message), left).joinToString(" "),
             confirmText = stringResource(R.string.detail_use_weekly),
             onConfirm = { confirmStart = false; viewModel.start(weeklyRoutineId) },
             onDismissRequest = { confirmStart = false },
@@ -83,9 +87,8 @@ fun WeeklyRoutineDetailScreen(
             onShare = { viewModel.shareWeeklyRoutine(weeklyRoutineId) },
             onToggleFavorite = { viewModel.toggleFavorite(weeklyRoutineId) },
             onDelete = { viewModel.softDeleteWeeklyRoutine(weeklyRoutineId) { navigator.back() } },
-            onStop = if (weekly?.isActive == true) { reason ->
-                viewModel.stop(weeklyRoutineId, reason) { program -> Toast.makeText(context, managed.format(program), Toast.LENGTH_LONG).show() }
-            } else null
+            onStop = if (weekly?.isActive == true) { reason -> viewModel.stop(weeklyRoutineId, reason) } else null,
+            stopNote = left.takeIf { leader != null }
         ),
         usedIn = state.usedIn.map { it.name },
         shareState = shareState,
@@ -121,6 +124,11 @@ fun WeeklyRoutineDetailScreen(
             },
             imageUrl = weekly.imageUrl
         )
+        if (leader != null) LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
+            IconRow(UiIcons.Layers, leader.programName.orEmpty(), stringResource(R.string.plans_led_by, leader.week, leader.weeks), LionTheme.colors.PositiveText) {
+                leader.programId?.let { navigator.navigate(Screen.ProgramDetail(it)) }
+            }
+        }
         DetailStats(
             DetailStat(stringResource(R.string.weekly_routine_days_label), "$trainingDays", "/ 7", UiIcons.Calendar),
             DetailStat(stringResource(R.string.detail_time_per_week), "${state.totalTime / 60000}", "min", UiIcons.Clock)

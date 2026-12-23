@@ -508,7 +508,6 @@
     <string name="detail_stop_title">Stop this plan?</string>
     <string name="detail_stop_message">What you already trained stays in your history.</string>
     <string name="detail_stop_hint">Why are you stopping? (optional)</string>
-    <string name="detail_stop_managed">This plan is part of %s. Stop the program to leave it.</string>
     <string name="detail_use_weekly">Use this plan</string>
     <string name="detail_use_weekly_title">Use this plan?</string>
     <string name="detail_use_weekly_message">Home will show what\'s next each day. If you were following another plan, this one replaces it.</string>
@@ -1144,8 +1143,6 @@
     <string name="share_account_title">Sharing needs an account</string>
     <string name="share_account_message">The plan is uploaded so the other phone can read it. Everything you have here stays.</string>
     <string name="import_error">We couldn\'t open what was shared with you. Check your connection and try again.</string>
-    <string name="program_activate_title">Start program?</string>
-    <string name="program_activate_message">Starting this program pauses any other active program.</string>
     <string name="routine_muscle_focus_title">Muscle focus</string>
     <string name="notif_channel">Workout in progress</string>
     <string name="notif_training">Training</string>
@@ -1770,4 +1767,17 @@
         <item quantity="one">Over four weeks, %1$d more set on the other side would even them out.</item>
         <item quantity="other">Over four weeks, %1$d more sets on the other side would even them out.</item>
     </plurals>
+    <string name="program_start_title">When do you start?</string>
+    <string name="program_start_on">On %s</string>
+    <string name="program_start_until">It ends on %s</string>
+    <string name="program_waiting">Starts on %s</string>
+    <string name="program_resume">Resume at week %d</string>
+    <string name="program_again">Start over</string>
+    <string name="program_more">Other ways to start</string>
+    <string name="program_pause">Pause</string>
+    <string name="plans_program_pauses">%1$s is paused at week %2$d; you can pick it up from there.</string>
+    <string name="plans_program_waits">%s, which hadn\'t started yet, is paused.</string>
+    <string name="plans_plan_leaves">%s is no longer in use.</string>
+    <string name="plans_led_by">Leads this plan. Week %1$d of %2$d</string>
+    <string name="detail_run_paused">Paused</string>
 </resources>

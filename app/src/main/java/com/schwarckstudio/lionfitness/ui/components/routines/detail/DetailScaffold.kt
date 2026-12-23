@@ -58,7 +58,11 @@ class DetailActions(
     val onToggleFavorite: () -> Unit,
     val onDelete: () -> Unit,
     /** Dejar de seguir el plan, con el motivo si se escribe. Null si no está en uso. */
-    val onStop: ((reason: String?) -> Unit)? = null
+    val onStop: ((reason: String?) -> Unit)? = null,
+    /** Dejarlo para seguir luego por donde iba. Null si no se puede. */
+    val onPause: (() -> Unit)? = null,
+    /** Qué más pasa al dejarlo, si pasa algo más. */
+    val stopNote: String? = null
 )
 
 /** Aire entre las piezas de un detalle. */
@@ -94,7 +98,8 @@ fun DetailScaffold(
                 if (isFavorite) UiIcons.HeartFilled else UiIcons.Heart
             ),
             TopBarMenuItem(stringResource(R.string.common_share), actions.onShare, UiIcons.Share),
-            actions.onStop?.let { TopBarMenuItem(stringResource(R.string.detail_stop), { stopping = true }, UiIcons.Pause) },
+            actions.onPause?.let { TopBarMenuItem(stringResource(R.string.program_pause), it, UiIcons.Pause) },
+            actions.onStop?.let { TopBarMenuItem(stringResource(R.string.detail_stop), { stopping = true }, UiIcons.Close) },
             TopBarMenuItem(stringResource(R.string.common_delete), { confirmDelete = true }, UiIcons.Trash, LionTheme.colors.NegativeText)
         )
     )
@@ -112,7 +117,7 @@ fun DetailScaffold(
         )
     }
 
-    if (stopping) StopSheet({ stopping = false }, { stopping = false; actions.onStop?.invoke(it) })
+    if (stopping) StopSheet(actions.stopNote, { stopping = false }, { stopping = false; actions.onStop?.invoke(it) })
 
     Box(Modifier.fillMaxSize()) {
         when {
@@ -146,9 +151,9 @@ fun DetailScaffold(
 }
 
 @Composable
-private fun StopSheet(onDismiss: () -> Unit, onStop: (String?) -> Unit) {
+private fun StopSheet(note: String?, onDismiss: () -> Unit, onStop: (String?) -> Unit) {
     var reason by rememberSaveable { mutableStateOf("") }
-    LionSheet(onDismiss, title = stringResource(R.string.detail_stop_title), subtitle = stringResource(R.string.detail_stop_message)) {
+    LionSheet(onDismiss, title = stringResource(R.string.detail_stop_title), subtitle = note ?: stringResource(R.string.detail_stop_message)) {
         LionTextField(
             reason, { reason = it.take(200) }, placeholder = stringResource(R.string.detail_stop_hint),
             singleLine = false, minLines = 2

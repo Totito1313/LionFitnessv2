@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.model.BodyForm
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
@@ -35,6 +36,7 @@ class MainViewModel @Inject constructor(
     private val authRepository: com.schwarckstudio.lionfitness.data.repository.AuthRepository,
     private val workoutManager: com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager,
     private val catalog: com.schwarckstudio.lionfitness.data.local.BundledCatalog,
+    private val routines: RoutinesRepository,
     userRepository: UserRepository
 ) : ViewModel() {
 
@@ -85,6 +87,11 @@ class MainViewModel @Inject constructor(
             workoutManager.restore()
             _openWorkout.value = workoutManager.state.value.isActive
         }
+    }
+
+    /** Con la app a la vista: puede haber cambiado de semana desde la última vez, y con ella el plan. */
+    fun syncPlans() {
+        viewModelScope.launch { routines.syncPlans() }
     }
 
     fun workoutOpened() {

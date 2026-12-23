@@ -55,7 +55,10 @@ fun RoutineCard(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit, 
                 pluralStringResource(R.plurals.detail_exercises, routine.exercises, routine.exercises),
                 routine.minutes.takeIf { it > 0 }?.let { "$it min" }
             ).joinToString("  ·  "),
-            detail = routine.muscles.take(3).joinToString(", ")
+            detail = listOfNotNull(
+                stringResource(if (routine.isToday) R.string.home_today else R.string.plans_in_use).takeIf { routine.isActive },
+                routine.muscles.take(3).joinToString(", ").ifBlank { null }
+            ).joinToString("  ·  ")
         ) {
             if (routine.exercises > 0) {
                 LionIconButton(
@@ -76,7 +79,9 @@ fun WeeklyCard(weekly: WeeklyItem, today: Int, onClick: () -> Unit, modifier: Mo
             item = weekly,
             fallbackIcon = UiIcons.Calendar,
             subtitle = "${pluralStringResource(R.plurals.plans_days, days, days)}  ·  ${weekly.difficulty.label}",
-            detail = if (weekly.isActive) weekly.days[today]?.let { stringResource(R.string.plans_today, it) } ?: stringResource(R.string.detail_rest_today) else ""
+            detail = if (weekly.isActive) listOfNotNull(
+                weekly.days[today]?.let { stringResource(R.string.plans_today, it) } ?: stringResource(R.string.detail_rest_today), weekly.program
+            ).joinToString("  ·  ") else ""
         ) { if (weekly.isActive) InUseTag() }
         Spacer(Modifier.height(LionSpace.x12))
         PlanDays(weekly.days, if (weekly.isActive) today else -1)
@@ -121,9 +126,12 @@ fun ProgramCard(program: ProgramItem, onClick: () -> Unit, modifier: Modifier = 
             item = program,
             fallbackIcon = UiIcons.Layers,
             subtitle = "${pluralStringResource(R.plurals.detail_weeks, program.weeks, program.weeks)}  ·  ${program.difficulty.label}",
-            detail = if (program.currentWeek > 0) stringResource(R.string.detail_week_of, program.currentWeek, program.weeks)
-            else program.phases.joinToString(" → ") { it.first }
-        ) { if (program.isActive) InUseTag() }
+            detail = (program.pausedWeek ?: program.currentWeek.takeIf { it > 0 })?.let { stringResource(R.string.detail_week_of, it, program.weeks) }
+                ?: program.phases.joinToString(" → ") { it.first }
+        ) {
+            if (program.isActive) InUseTag()
+            else if (program.pausedWeek != null) LionTag(stringResource(R.string.detail_run_paused), color = LionTheme.colors.WarningText)
+        }
         if (program.phases.isNotEmpty()) {
             Spacer(Modifier.height(LionSpace.x14))
             // Cada fase ocupa lo que dura; se llena según las semanas ya hechas
@@ -131,7 +139,7 @@ fun ProgramCard(program: ProgramItem, onClick: () -> Unit, modifier: Modifier = 
                 var before = 0
                 program.phases.forEach { (_, weeks) ->
                     LionProgressBar(
-                        progress = ((program.currentWeek - before) / weeks.toFloat()).coerceIn(0f, 1f),
+                        progress = (((program.pausedWeek ?: program.currentWeek) - before) / weeks.toFloat()).coerceIn(0f, 1f),
                         modifier = Modifier.weight(weeks.toFloat()),
                         color = LionTheme.colors.AccentPurple,
                         height = 7.dp

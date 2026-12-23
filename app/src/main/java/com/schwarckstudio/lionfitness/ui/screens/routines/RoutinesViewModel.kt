@@ -13,6 +13,7 @@ import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.util.weekDayIndex
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -37,10 +38,12 @@ data class RoutineItem(
     override val isImported: Boolean,
     val exercises: Int,
     val minutes: Int,
-    val muscles: List<String>
-) : PlanItem {
-    override val isActive get() = false
-}
+    val muscles: List<String>,
+    /** Está en el plan que se sigue. */
+    override val isActive: Boolean = false,
+    /** Y hoy es su día. */
+    val isToday: Boolean = false
+) : PlanItem
 
 data class WeeklyItem(
     override val id: String,
@@ -51,7 +54,9 @@ data class WeeklyItem(
     override val isActive: Boolean,
     val difficulty: Difficulty,
     /** Nombre de la rutina de cada día, de lunes a domingo; null es descanso. */
-    val days: List<String?>
+    val days: List<String?>,
+    /** El programa que lo ha puesto esta semana; null si se sigue por su cuenta. */
+    val program: String? = null
 ) : PlanItem
 
 data class ProgramItem(
@@ -63,8 +68,10 @@ data class ProgramItem(
     override val isActive: Boolean,
     val difficulty: Difficulty,
     val weeks: Int,
-    /** 0 si no se está siguiendo. */
+    /** 0 si no se está siguiendo o si aún no ha empezado. */
     val currentWeek: Int,
+    /** La semana en la que se quedó en pausa; null si no lo está. */
+    val pausedWeek: Int?,
     /** Cada fase con las semanas que dura, en orden. */
     val phases: List<Pair<String, Int>>
 ) : PlanItem
@@ -81,9 +88,9 @@ data class RoutinesUiState(
 @HiltViewModel
 class RoutinesViewModel @Inject constructor(repository: RoutinesRepository, settings: SettingsRepository) : ViewModel() {
 
-    private val programs = combine(repository.getAllPrograms(), repository.getAllProgramWeeklyRoutineCrossRefs()) { programs, refs ->
+    private val programs = combine(repository.getAllPrograms(), repository.getAllProgramWeeklyRoutineCrossRefs(), repository.pausedPrograms, repository.inUse) { programs, refs, paused, inUse ->
         val byProgram = refs.groupBy { it.programId }
-        programs.map { it.program.toItem(byProgram[it.program.id].orEmpty()) }
+        inUse to programs.map { it.program.toItem(byProgram[it.program.id].orEmpty(), if (it.program.id == inUse.programId) inUse.week else 0, paused[it.program.id]) }
     }
 
     val uiState: StateFlow<RoutinesUiState> = combine(
@@ -92,12 +99,16 @@ class RoutinesViewModel @Inject constructor(repository: RoutinesRepository, sett
         repository.getAllWeeklyRoutineCrossRefs(),
         programs,
         settings.coachRules
-    ) { routines, weekly, days, programs, rules ->
+    ) { routines, weekly, days, (inUse, programs), rules ->
         val byWeekly = days.groupBy { it.weeklyRoutineId }
+        val today = LocalDate.now().dayOfWeek.value - 1
+        val inPlan = byWeekly[inUse.planId].orEmpty().groupBy({ it.routineId }, { weekDayIndex(it.dayOfWeek) })
         RoutinesUiState(
             isLoading = false,
-            routines = routines.map { it.toItem() },
-            weekly = weekly.map { it.toItem(byWeekly[it.weeklyRoutine.id].orEmpty()) },
+            routines = routines.map { it.toItem().copy(isActive = it.routine.id in inPlan, isToday = today in inPlan[it.routine.id].orEmpty()) },
+            weekly = weekly.map { plan ->
+                plan.toItem(byWeekly[plan.weeklyRoutine.id].orEmpty()).copy(program = inUse.programName.takeIf { inUse.week > 0 && inUse.planId == plan.weeklyRoutine.id })
+            },
             programs = programs,
             makesRoutines = rules.enabled && rules.routines
         )
@@ -131,7 +142,7 @@ fun WeeklyRoutineWithRoutines.toItem(refs: List<WeeklyRoutineRoutineCrossRef>): 
     )
 }
 
-fun ProgramEntity.toItem(refs: List<ProgramWeeklyRoutineCrossRef>, now: Long = System.currentTimeMillis()): ProgramItem {
+fun ProgramEntity.toItem(refs: List<ProgramWeeklyRoutineCrossRef>, week: Int = 0, pausedWeek: Int? = null): ProgramItem {
     val weeks = refs.maxOfOrNull { it.weekNumber } ?: 0
     return ProgramItem(
         id = id,
@@ -142,11 +153,10 @@ fun ProgramEntity.toItem(refs: List<ProgramWeeklyRoutineCrossRef>, now: Long = S
         isActive = isActive,
         difficulty = difficulty,
         weeks = weeks,
-        currentWeek = if (isActive && startDate > 0) ((now - startDate) / WEEK_MILLIS + 1).toInt().coerceIn(1, weeks.coerceAtLeast(1)) else 0,
+        currentWeek = week,
+        pausedWeek = pausedWeek,
         phases = refs.groupBy { it.phaseNumber }.toSortedMap().map { (number, list) ->
             list.first().phaseName.ifBlank { number.toString() } to list.map { it.weekNumber }.distinct().size
         }
     )
 }
-
-const val WEEK_MILLIS = 7L * 24 * 60 * 60 * 1000

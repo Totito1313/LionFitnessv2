@@ -43,7 +43,8 @@ enum class DetailTag(private val es: String, private val en: String, val icon: I
     AI_CREATED("IA", "AI", UiIcons.Sparkle),
     IMPORTED("Importada", "Imported", UiIcons.Share),
     FAVORITE("Favorita", "Favorite", UiIcons.HeartFilled),
-    IN_USE("En uso", "In use", UiIcons.Check);
+    IN_USE("En uso", "In use", UiIcons.Check),
+    PAUSED("En pausa", "Paused", UiIcons.Pause);
 
     val label: String get() = inLanguage(es, en)
 }

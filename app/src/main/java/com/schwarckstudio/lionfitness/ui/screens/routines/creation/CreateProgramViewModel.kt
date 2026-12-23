@@ -223,6 +223,8 @@ class CreateProgramViewModel @Inject constructor(
                     )
                 }
             }
+            // Si se está siguiendo, puede haber cambiado el plan de esta semana
+            routinesRepository.syncPlans()
             onSaved()
         }
     }

@@ -112,6 +112,12 @@ interface RoutineDao {
     @Query("SELECT * FROM weekly_routine_executions WHERE weeklyRoutineId = :weeklyRoutineId AND status = 'ACTIVE' LIMIT 1")
     suspend fun getActiveWeeklyRoutineExecution(weeklyRoutineId: String): WeeklyRoutineExecutionEntity?
 
+    @Query("SELECT * FROM weekly_routine_executions WHERE status = 'ACTIVE'")
+    suspend fun getOpenWeeklyRoutineExecutions(): List<WeeklyRoutineExecutionEntity>
+
+    @Query("SELECT id FROM weekly_routines WHERE isActive = 1 AND isDeleted = 0 LIMIT 1")
+    suspend fun getActiveWeeklyRoutineId(): String?
+
     @Query("SELECT * FROM weekly_routine_executions WHERE weeklyRoutineId = :weeklyRoutineId ORDER BY startDate DESC")
     suspend fun getWeeklyRoutineExecutions(weeklyRoutineId: String): List<WeeklyRoutineExecutionEntity>
 
@@ -166,6 +172,21 @@ interface RoutineDao {
     @Query("SELECT * FROM program_executions WHERE programId = :programId AND status = 'ACTIVE' LIMIT 1")
     suspend fun getActiveProgramExecution(programId: String): ProgramExecutionEntity?
 
+    @Query("SELECT * FROM programs WHERE isActive = 1 AND isDeleted = 0 LIMIT 1")
+    suspend fun getActiveProgram(): ProgramEntity?
+
+    @Query("SELECT * FROM program_executions WHERE status = 'PAUSED'")
+    fun getPausedProgramExecutions(): Flow<List<ProgramExecutionEntity>>
+
+    @Query("SELECT * FROM program_executions WHERE programId = :programId AND status = 'PAUSED' ORDER BY endDate DESC LIMIT 1")
+    suspend fun getPausedProgramExecution(programId: String): ProgramExecutionEntity?
+
+    @Query("UPDATE program_executions SET currentWeek = :week WHERE programId = :programId AND status = 'ACTIVE'")
+    suspend fun setProgramWeek(programId: String, week: Int)
+
+    @Query("SELECT id FROM weekly_routines WHERE isDeleted = 1")
+    suspend fun getDeletedWeeklyRoutineIds(): List<String>
+
     @Query("SELECT * FROM program_executions WHERE programId = :programId ORDER BY startDate DESC")
     suspend fun getProgramExecutions(programId: String): List<ProgramExecutionEntity>
     
@@ -189,11 +210,15 @@ interface RoutineDao {
     suspend fun getProgramGhostData(programId: String): String?
 
     // --- Dependency Checks ---
-    @Query("SELECT * FROM weekly_routines WHERE id IN (SELECT weeklyRoutineId FROM weekly_routine_routine_cross_ref WHERE routineId = :routineId)")
+    @Query("SELECT * FROM weekly_routines WHERE isDeleted = 0 AND id IN (SELECT weeklyRoutineId FROM weekly_routine_routine_cross_ref WHERE routineId = :routineId)")
     suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity>
 
-    @Query("SELECT * FROM programs WHERE id IN (SELECT programId FROM program_weekly_routine_cross_ref WHERE weeklyRoutineId = :weeklyRoutineId)")
+    @Query("SELECT * FROM programs WHERE isDeleted = 0 AND id IN (SELECT programId FROM program_weekly_routine_cross_ref WHERE weeklyRoutineId = :weeklyRoutineId)")
     suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity>
+
+    /** Varias escrituras de una misma acción: o todas o ninguna. */
+    @Transaction
+    suspend fun together(block: suspend () -> Unit) = block()
 
     /** Guarda una rutina entera o nada: si algo falla a medias, se queda como estaba. */
     @Transaction
@@ -231,18 +256,6 @@ interface RoutineDao {
     // --- Program Progress Updates ---
     @Query("UPDATE program_executions SET currentWeek = :week, currentDayOfWeek = :day, totalRoutinesCompleted = totalRoutinesCompleted + 1 WHERE executionId = :executionId")
     suspend fun updateProgramProgress(executionId: String, week: Int, day: String?)
-
-    // --- Find Active Execution for Routine ---
-    @Query("""
-        SELECT we.executionId as weeklyExecutionId, pe.executionId as programExecutionId
-        FROM weekly_routine_executions we
-        INNER JOIN weekly_routine_routine_cross_ref wrc ON we.weeklyRoutineId = wrc.weeklyRoutineId
-        LEFT JOIN program_weekly_routine_cross_ref pwc ON pwc.weeklyRoutineId = we.weeklyRoutineId
-        LEFT JOIN program_executions pe ON pe.programId = pwc.programId AND pe.status = 'ACTIVE'
-        WHERE wrc.routineId = :routineId AND we.status = 'ACTIVE'
-        LIMIT 1
-    """)
-    suspend fun findActiveExecutionForRoutine(routineId: String): ActiveExecutionInfo?
 
     // --- Soft-Delete ---
     @Query("UPDATE routines SET isDeleted = 1, deletedAt = :timestamp WHERE id = :id")

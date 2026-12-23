@@ -59,17 +59,7 @@ class FinishWorkoutUseCase @Inject constructor(
         workoutRepository.saveWorkout(sessionEntity, setEntities)
 
         // 4. Update plan progress if routine belongs to an active plan
-        if (state.routineId != null) {
-            val activeExecution = routinesRepository.findActiveExecutionForRoutine(state.routineId)
-            if (activeExecution != null) {
-                completeRoutineInPlanUseCase(
-                    workoutSessionId = state.sessionId,
-                    routineId = state.routineId,
-                    weeklyExecutionId = activeExecution.weeklyExecutionId,
-                    programExecutionId = activeExecution.programExecutionId
-                )
-            }
-        }
+        if (state.routineId != null) completeRoutineInPlanUseCase(state.sessionId, state.routineId)
 
         // 5. Reset Manager
         activeWorkoutManager.finishWorkout()

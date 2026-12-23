@@ -8,7 +8,9 @@ import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCros
 import com.schwarckstudio.lionfitness.data.local.relation.ProgramWithWeeklyRoutines
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
+import com.schwarckstudio.lionfitness.domain.logic.InUse
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 interface RoutinesRepository {
     fun getAllIndividualRoutines(): Flow<List<RoutineWithExercises>>
@@ -40,6 +42,16 @@ interface RoutinesRepository {
     suspend fun insertWeeklyRoutineRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef)
     suspend fun insertProgramWeeklyRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef)
     
+    /** Lo que se sigue ahora: programa, semana y plan. */
+    val inUse: Flow<InUse>
+
+    /** Los programas en pausa y la semana en la que se quedaron. */
+    val pausedPrograms: Flow<Map<String, Int>>
+
+    /** Pone cada cosa donde toca hoy: cambia de plan al cambiar de semana y termina el programa que ya pasó. */
+    suspend fun syncPlans()
+
+    /** Si lo que se sigue es un programa que esta semana lleva otro plan, el programa se queda en pausa. */
     suspend fun setWeeklyRoutineActive(id: String)
     suspend fun setWeeklyRoutineInactive(id: String, reason: String? = null)
     suspend fun getWeeklyRoutineExecutionHistory(weeklyRoutineId: String): List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity>
@@ -58,8 +70,16 @@ interface RoutinesRepository {
     suspend fun hasPrograms(): Boolean
 
     // Program Activation
-    suspend fun activateProgram(programId: String)
-    suspend fun stopProgram(programId: String, reason: String? = null, endWeek: Int? = null, endDay: Int? = null)
+    /** Empieza el programa por su primera semana el día [start]; sin él, hoy. El que hubiera en marcha se queda en pausa. */
+    suspend fun activateProgram(programId: String, start: LocalDate? = null)
+
+    /** Sigue un programa en pausa por la semana en la que se quedó. */
+    suspend fun resumeProgram(programId: String)
+    suspend fun pauseProgram(programId: String)
+    suspend fun stopProgram(programId: String, reason: String? = null)
+
+    /** Apunta en el plan que se sigue un entreno de una de sus rutinas; si era lo último del programa, lo termina. */
+    suspend fun recordInPlan(routineId: String, sessionId: String)
     suspend fun getProgramExecutionHistory(programId: String): List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity>
 
     // Dependency Checks
@@ -70,9 +90,6 @@ interface RoutinesRepository {
     fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>
 
     // Progress Tracking
-    suspend fun findActiveExecutionForRoutine(routineId: String): com.schwarckstudio.lionfitness.data.local.dao.ActiveExecutionInfo?
-    suspend fun insertDailyCompletion(completion: com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity)
-    suspend fun updateProgramProgress(executionId: String, week: Int, day: String?)
     suspend fun getActiveWeeklyRoutineExecution(weeklyRoutineId: String): com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity?
     suspend fun getActiveProgramExecution(programId: String): com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity?
     fun getCompletionsForExecution(executionId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity>>

@@ -168,6 +168,9 @@ registro. Aquí no se borra nada sin decir en qué quedó.
 | 2026-12-23 | Comunidad de un gimnasio o creada por un usuario: retos del mes, publicaciones con las tarjetas de Compartir, insignias y rachas | Entrenar acompañado | A futuro: LF-605, [más abajo](#a-futuro-comunidad) |
 | 2026-12-23 | Comparar perfiles, al estilo de Symmetry | Ver los niveles de dos personas lado a lado | A futuro: LF-608, [más abajo](#a-futuro-comunidad) |
 | 2026-12-23 | Entrenar a la vez con otra persona: cada quien con su entrenamiento, y la rutina armada entre los dos | Entrenar en pareja | A futuro: LF-609, [más abajo](#a-futuro-comunidad) |
+| 2026-12-23 | Que nada parezca una plantilla: píldoras y tarjetas que se abren, el cuerpo como dibujo propio, íconos de CeroFiao y widgets por celdas | Que dé ganas de volver a la app | Dibujado, falta elegir: LF-116, LF-216, LF-426 a LF-429 y LF-922 |
+| 2026-12-23 | Decir si una semana está bien compuesta: músculos que llegan a su meta, qué añadir y con qué tener cuidado | Arreglar el plan antes de hacerlo | Dibujado dentro de LF-216 |
+| 2026-12-23 | Calendario de los programas, arrastrándolos para ponerles fecha | Encadenar varios sin acordarse | Dibujado dentro de LF-216 |
 | 2026-12-22 | Un vídeo corto para reel, además de la imagen | Compartir con movimiento | Sin decidir |
 
 ### Descanso y vuelta

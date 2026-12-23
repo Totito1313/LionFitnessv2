@@ -3,6 +3,37 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 23 de diciembre de 2026, en el computador (séptima tanda)
+
+**Hecho**
+
+- **La cadena de lo que se sigue** (LF-215). Antes, al empezar un programa se usaba el plan de su primera semana y ahí se quedaba: no cambiaba de
+  semana, no terminaba, y si el plan era de un programa la app no dejaba soltarlo. Ahora el programa pone el plan de cada semana y termina solo, al
+  pasar su última semana o al hacer su último entreno. Se elige empezar hoy o el lunes, se pone en pausa y se retoma por la semana en la que se quedó.
+- **Hojas y filas con su sombra** (LF-921): diecisiete hojas no se desplazaban si no cabían, y tres filas horizontales se cortaban en seco.
+- **Rediseño dibujado**, sin programar: Entrenos, Rutinas, Semanales, Programas, Entrenar, Inicio, widgets, Progreso, Compartir, Crear, Perfil, Ajustes e
+  íconos. Está en el lienzo «LionFitness: fuera la plantilla de IA»; de cada pantalla importante hay tres versiones para elegir.
+- Son 348 pruebas.
+
+**Decisiones que conviene recordar**
+
+- Las semanas de un programa van de lunes a domingo. Empezando de viernes en adelante, esos días van con la semana siguiente.
+- Usar otro plan no se impide nunca: el programa se queda en pausa y espera. Lo mismo al dejar el plan que lleva o al mandarlo a la papelera.
+- Lo que está en uso se pone al día al abrir la app (`syncPlans`), al guardar un programa y al recuperar un plan; no hay ningún proceso de fondo.
+- El slider (`LionTabs`) es para pestañas y para ver lo mismo de otra manera. El resto del catálogo, donde su función lo pida.
+- El texto que importa va siempre en una tarjeta: detrás hay fondos que se mueven y cambian de tono.
+
+**Sin comprobar**
+
+- Nada en un teléfono.
+- El cambio de semana con la app abierta a medianoche: se pone al día la próxima vez que se abre.
+- Los programas que ya estaban en marcha cuentan desde el día en que se empezaron: pueden aparecer en otra semana, o terminados.
+
+**Por dónde seguir**
+
+1. Con lo que se elija en el lienzo, programar pantalla por pantalla, empezando por Entrenar o por Rutinas.
+2. Los íconos (LF-922) y los widgets por celdas (LF-426) son la base de casi todo lo demás: conviene hacerlos primero.
+
 ## 23 de diciembre de 2026, en el computador (sexta tanda)
 
 **Hecho**

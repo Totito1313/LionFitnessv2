@@ -181,8 +181,6 @@
     
     <!-- ========== ERRORES ========== -->
     
-    <string name="program_activate_title">¿Iniciar programa?</string>
-    <string name="program_activate_message">Al iniciar este programa, se pausará cualquier otro programa activo.</string>
     
     <!-- Weekly Routine Activation/Stop -->
 
@@ -528,7 +526,6 @@
     <string name="detail_stop_title">¿Dejar este plan?</string>
     <string name="detail_stop_message">Lo que ya entrenaste se queda en tu historial.</string>
     <string name="detail_stop_hint">¿Por qué lo dejas? (opcional)</string>
-    <string name="detail_stop_managed">Este plan es parte de %s. Detén el programa para dejarlo.</string>
     <string name="detail_use_weekly">Usar este plan</string>
     <string name="detail_use_weekly_title">¿Usar este plan?</string>
     <string name="detail_use_weekly_message">En Inicio verás qué toca cada día. Si seguías otro plan, este lo reemplaza.</string>
@@ -1820,4 +1817,17 @@
         <item quantity="one">En cuatro semanas, con %1$d serie más del otro lado quedarían parejos.</item>
         <item quantity="other">En cuatro semanas, con %1$d series más del otro lado quedarían parejos.</item>
     </plurals>
+    <string name="program_start_title">¿Cuándo empiezas?</string>
+    <string name="program_start_on">El %s</string>
+    <string name="program_start_until">Termina el %s</string>
+    <string name="program_waiting">Empieza el %s</string>
+    <string name="program_resume">Seguir por la semana %d</string>
+    <string name="program_again">Empezar de nuevo</string>
+    <string name="program_more">Otras maneras de empezar</string>
+    <string name="program_pause">Poner en pausa</string>
+    <string name="plans_program_pauses">%1$s se queda en pausa en la semana %2$d; podrás seguir por ahí.</string>
+    <string name="plans_program_waits">%s, que aún no había empezado, se queda en pausa.</string>
+    <string name="plans_plan_leaves">%s deja de estar en uso.</string>
+    <string name="plans_led_by">Lleva este plan. Semana %1$d de %2$d</string>
+    <string name="detail_run_paused">En pausa</string>
 </resources>

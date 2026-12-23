@@ -218,6 +218,7 @@ data class PlanRun(
 private fun ExecutionStatus.look(): Pair<Int, Color> = when (this) {
     ExecutionStatus.ACTIVE -> R.string.detail_run_active to LionTheme.colors.InfoText
     ExecutionStatus.COMPLETED -> R.string.detail_run_completed to LionTheme.colors.PositiveText
+    ExecutionStatus.PAUSED -> R.string.detail_run_paused to LionTheme.colors.WarningText
     ExecutionStatus.CANCELLED -> R.string.detail_run_cancelled to LionTheme.colors.NegativeText
 }
 

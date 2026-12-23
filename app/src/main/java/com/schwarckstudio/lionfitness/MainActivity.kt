@@ -125,6 +125,11 @@ class MainActivity : ComponentActivity() {
         }
     }
     
+    override fun onStart() {
+        super.onStart()
+        viewModel.syncPlans()
+    }
+
     /** Se tocó la notificación del entrenamiento. */
     private fun openWorkoutIfAsked(intent: android.content.Intent?) {
         if (intent?.action == ACTION_OPEN_WORKOUT) viewModel.openWorkout()

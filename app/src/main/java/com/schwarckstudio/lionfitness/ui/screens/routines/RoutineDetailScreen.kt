@@ -39,6 +39,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.dayText
@@ -92,6 +93,7 @@ fun RoutineDetailScreen(
             difficulty = routine.difficulty,
             kind = HeroKind.Routine,
             tags = buildList {
+                if (state.usedIn.any { it.isActive }) add(DetailTag.IN_USE)
                 if (routine.isFavorite) add(DetailTag.FAVORITE)
                 if (routine.isAiCreated) add(DetailTag.AI_CREATED)
                 if (routine.isImported) add(DetailTag.IMPORTED)
@@ -127,7 +129,10 @@ fun RoutineDetailScreen(
                 SectionTitle(stringResource(R.string.detail_used_in), Modifier.padding(top = LionSpace.x8))
                 LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
                     state.usedIn.forEach { weekly ->
-                        IconRow(UiIcons.Calendar, weekly.name, stringResource(R.string.detail_weekly)) {
+                        IconRow(
+                            UiIcons.Calendar, weekly.name, stringResource(if (weekly.isActive) R.string.plans_in_use else R.string.detail_weekly),
+                            if (weekly.isActive) LionTheme.colors.PositiveText else LionTheme.colors.TextPrimary
+                        ) {
                             navigator.navigate(Screen.WeeklyRoutineDetail(weekly.id))
                         }
                     }

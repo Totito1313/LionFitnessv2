@@ -9,8 +9,29 @@ import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
+import com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity
+import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity
+import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
+import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
+import com.schwarckstudio.lionfitness.domain.logic.InUse
+import com.schwarckstudio.lionfitness.domain.logic.ProgramStage
+import com.schwarckstudio.lionfitness.domain.logic.isWeekDone
+import com.schwarckstudio.lionfitness.domain.logic.programStage
+import com.schwarckstudio.lionfitness.domain.logic.startToBeIn
+import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
+import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.weekDayIndex
+import com.schwarckstudio.lionfitness.util.weekStart
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.UUID
 import javax.inject.Inject
 
 class RoutinesRepositoryImpl @Inject constructor(
@@ -89,42 +110,159 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.insertProgramWeeklyRoutineCrossRef(crossRef)
     }
 
-    override suspend fun setWeeklyRoutineActive(id: String) {
-        // Enforce single active routine logic
-        routineDao.deactivateAllWeeklyRoutines()
-        
-        // Close any active execution for other routines? 
-        // Ideally we should have closed them when they were deactivated.
-        // But since we just batch deactivate, we might have widowed active executions.
-        // For simplicity, we assume previous stop action closed them properly, 
-        // or we just mark this new one as active.
-        
-        routineDao.activateWeeklyRoutine(id)
-        
-        // Create new execution record
-        val executionId = java.util.UUID.randomUUID().toString()
-        val execution = com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity(
-            executionId = executionId,
-            weeklyRoutineId = id,
-            startDate = System.currentTimeMillis(),
-            status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.ACTIVE
-        )
-        routineDao.insertWeeklyRoutineExecution(execution)
+    // --- La cadena: el programa manda en el plan de la semana, y el plan en la rutina de cada día ---
+
+    /** El momento, para poder moverlo en las pruebas. */
+    internal var clock: () -> LocalDateTime = LocalDateTime::now
+    private val now: Long get() = clock().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private val today: LocalDate get() = clock().toLocalDate()
+
+    override val inUse: Flow<InUse> = combine(
+        routineDao.getAllPrograms(), routineDao.getAllProgramWeeklyRoutineCrossRefs(), routineDao.getAllWeeklyRoutines()
+    ) { programs, refs, weekly ->
+        val plan = weekly.find { it.weeklyRoutine.isActive }?.weeklyRoutine
+        val program = programs.find { it.program.isActive }?.program
+        val alive = weekly.map { it.weeklyRoutine.id }.toSet()
+        val weeks = refs.filter { it.programId == program?.id }.byWeek(alive::contains)
+        val stage = program?.let { programStage(it.startDate.toLocalDate(), weeks, today) }
+        InUse(program?.id, program?.name, (stage as? ProgramStage.InWeek)?.week ?: 0, weeks.keys.maxOrNull() ?: 0, plan?.id, plan?.name)
     }
 
-    override suspend fun setWeeklyRoutineInactive(id: String, reason: String?) {
-        routineDao.deactivateWeeklyRoutine(id)
-        
-        // Close active execution
-        val activeExecution = routineDao.getActiveWeeklyRoutineExecution(id)
-        activeExecution?.let {
-            val updated = it.copy(
-                endDate = System.currentTimeMillis(),
-                status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.CANCELLED, // Or COMPLETED if logic differs
-                cancellationReason = reason
-            )
-            routineDao.updateWeeklyRoutineExecution(updated)
+    override val pausedPrograms: Flow<Map<String, Int>> =
+        routineDao.getPausedProgramExecutions().map { runs -> runs.associate { it.programId to (it.endWeek ?: 1) } }
+
+    private fun List<ProgramWeeklyRoutineCrossRef>.byWeek(isAlive: (String) -> Boolean): Map<Int, String?> =
+        groupBy { it.weekNumber }.mapValues { (_, week) -> week.map { it.weeklyRoutineId }.firstOrNull(isAlive) }
+
+    private suspend fun weeksOf(programId: String): Map<Int, String?> {
+        val deleted = routineDao.getDeletedWeeklyRoutineIds().toSet()
+        return routineDao.getProgramWeeklyRoutineCrossRefs(programId).first().byWeek { it !in deleted }
+    }
+
+    private suspend fun stageOf(program: ProgramEntity) = programStage(program.startDate.toLocalDate(), weeksOf(program.id), today)
+
+    /** Deja en uso solo [planId], o ninguno. Lo que se seguía queda en el historial como [left]. */
+    private suspend fun switchPlan(planId: String?, left: ExecutionStatus, reason: String? = null) {
+        routineDao.getOpenWeeklyRoutineExecutions().filter { it.weeklyRoutineId != planId }.forEach {
+            routineDao.updateWeeklyRoutineExecution(it.copy(endDate = now, status = left, cancellationReason = reason))
         }
+        routineDao.deactivateAllWeeklyRoutines()
+        if (planId == null) return
+        routineDao.activateWeeklyRoutine(planId)
+        if (routineDao.getActiveWeeklyRoutineExecution(planId) == null) {
+            routineDao.insertWeeklyRoutineExecution(WeeklyRoutineExecutionEntity(UUID.randomUUID().toString(), planId, now, status = ExecutionStatus.ACTIVE))
+        }
+    }
+
+    /** Cierra lo que se llevaba del programa, sin tocar el plan de la semana. */
+    private suspend fun leaveProgram(program: ProgramEntity, status: ExecutionStatus, reason: String? = null) {
+        val week = when (val stage = stageOf(program)) {
+            is ProgramStage.InWeek -> stage.week
+            ProgramStage.Waiting -> 1
+            ProgramStage.Over -> weeksOf(program.id).keys.maxOrNull()
+        }
+        routineDao.deactivateProgram(program.id)
+        routineDao.getActiveProgramExecution(program.id)?.let {
+            routineDao.updateProgramExecution(it.copy(endDate = now, status = status, cancellationReason = reason, endWeek = week))
+        }
+    }
+
+    override suspend fun syncPlans() = routineDao.together {
+        val program = routineDao.getActiveProgram() ?: return@together
+        when (val stage = stageOf(program)) {
+            // Hasta que empiece se sigue con lo que se llevaba
+            ProgramStage.Waiting -> Unit
+            is ProgramStage.InWeek -> {
+                if (routineDao.getActiveWeeklyRoutineId() != stage.planId) switchPlan(stage.planId, ExecutionStatus.COMPLETED)
+                routineDao.setProgramWeek(program.id, stage.week)
+            }
+            ProgramStage.Over -> finish(program)
+        }
+    }
+
+    private suspend fun finish(program: ProgramEntity) {
+        leaveProgram(program, ExecutionStatus.COMPLETED)
+        if (routineDao.getActiveWeeklyRoutineId() in weeksOf(program.id).values) switchPlan(null, ExecutionStatus.COMPLETED)
+    }
+
+    override suspend fun setWeeklyRoutineActive(id: String) = routineDao.together {
+        val program = routineDao.getActiveProgram()
+        val stage = program?.let { stageOf(it) }
+        // Un programa que aún no ha empezado no se entera: llegará su lunes
+        if (program != null && stage != ProgramStage.Waiting) {
+            // Si es el que ya lleva el programa, no hay nada que cambiar; con otro, el programa espera
+            if (id == routineDao.getActiveWeeklyRoutineId() && (stage as? ProgramStage.InWeek)?.planId == id) return@together
+            leaveProgram(program, ExecutionStatus.PAUSED)
+        }
+        switchPlan(id, ExecutionStatus.CANCELLED)
+    }
+
+    override suspend fun setWeeklyRoutineInactive(id: String, reason: String?) = routineDao.together { stopPlan(id, reason) }
+
+    private suspend fun stopPlan(id: String, reason: String?) {
+        if (routineDao.getActiveWeeklyRoutineId() != id) return
+        val program = routineDao.getActiveProgram()
+        if (program != null && (stageOf(program) as? ProgramStage.InWeek)?.planId == id) leaveProgram(program, ExecutionStatus.PAUSED, reason)
+        switchPlan(null, ExecutionStatus.CANCELLED, reason)
+    }
+
+    /** Pone el programa en marcha en lugar del que hubiera, que se queda en pausa. */
+    private suspend fun putInUse(program: ProgramEntity, start: LocalDate, run: ProgramExecutionEntity) {
+        routineDao.getActiveProgram()?.takeIf { it.id != program.id }?.let { leaveProgram(it, ExecutionStatus.PAUSED) }
+        routineDao.deactivateAllPrograms()
+        routineDao.activateProgram(program.id, start.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
+        routineDao.insertProgramExecution(run)
+    }
+
+    override suspend fun activateProgram(programId: String, start: LocalDate?) = routineDao.together {
+        val program = routineDao.getProgramById(programId).first()?.program ?: return@together
+        // Empezar de nuevo cierra lo que se llevaba o estaba en pausa
+        if (program.isActive) leaveProgram(program, ExecutionStatus.CANCELLED)
+        routineDao.getPausedProgramExecution(programId)?.let { routineDao.updateProgramExecution(it.copy(status = ExecutionStatus.CANCELLED)) }
+        putInUse(program, start ?: today, ProgramExecutionEntity(UUID.randomUUID().toString(), programId, now, status = ExecutionStatus.ACTIVE))
+        syncPlans()
+    }
+
+    override suspend fun resumeProgram(programId: String) = routineDao.together {
+        val program = routineDao.getProgramById(programId).first()?.program ?: return@together
+        val run = routineDao.getPausedProgramExecution(programId) ?: return@together
+        putInUse(program, startToBeIn(run.endWeek ?: 1, today), run.copy(status = ExecutionStatus.ACTIVE, endDate = null, endWeek = null, cancellationReason = null))
+        syncPlans()
+    }
+
+    override suspend fun pauseProgram(programId: String) = stop(programId, ExecutionStatus.PAUSED, null)
+
+    override suspend fun stopProgram(programId: String, reason: String?) = stop(programId, ExecutionStatus.CANCELLED, reason)
+
+    private suspend fun stop(programId: String, status: ExecutionStatus, reason: String?) = routineDao.together {
+        val program = routineDao.getActiveProgram()?.takeIf { it.id == programId }
+        if (program != null) {
+            val plan = (stageOf(program) as? ProgramStage.InWeek)?.planId
+            leaveProgram(program, status, reason)
+            // Su plan era del programa: se va con él. Si aún no había empezado, el que se lleve no es suyo
+            if (plan != null && routineDao.getActiveWeeklyRoutineId() == plan) switchPlan(null, ExecutionStatus.CANCELLED, reason)
+        } else if (status == ExecutionStatus.CANCELLED) {
+            routineDao.getPausedProgramExecution(programId)?.let { routineDao.updateProgramExecution(it.copy(status = status, cancellationReason = reason)) }
+        }
+    }
+
+    override suspend fun recordInPlan(routineId: String, sessionId: String) = routineDao.together {
+        val planId = routineDao.getActiveWeeklyRoutineId() ?: return@together
+        val run = routineDao.getActiveWeeklyRoutineExecution(planId) ?: return@together
+        val refs = routineDao.getWeeklyRoutineCrossRefs(planId).first()
+        if (refs.none { it.routineId == routineId }) return@together
+        val day = WEEK_DAY_CODES[today.dayOfWeek.value - 1]
+        val before = routineDao.getCompletionsForDay(run.executionId, day).count { it.completedAt.toLocalDate() == today }
+        routineDao.insertDailyCompletion(DailyRoutineCompletionEntity(UUID.randomUUID().toString(), run.executionId, day, routineId, sessionId, now, before))
+        val program = routineDao.getActiveProgram() ?: return@together
+        val stage = stageOf(program) as? ProgramStage.InWeek ?: return@together
+        if (stage.planId != planId) return@together
+        routineDao.getActiveProgramExecution(program.id)?.let { routineDao.updateProgramProgress(it.executionId, stage.week, day) }
+        // Hecho lo último de la última semana, el programa está terminado: no hay que esperar al domingo
+        if (stage.week < (weeksOf(program.id).keys.maxOrNull() ?: 0)) return@together
+        val plan = (0..6).map { index -> refs.filter { weekDayIndex(it.dayOfWeek) == index }.minByOrNull { it.orderInDay }?.routineId }
+        val done = routineDao.getCompletionsForExecution(run.executionId).first().map { DoneWorkout(it.routineId, it.completedAt.toLocalDate()) }
+        if (isWeekDone(plan, done, today.weekStart())) finish(program)
     }
 
     override suspend fun getWeeklyRoutineExecutionHistory(weeklyRoutineId: String): List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity> {
@@ -152,49 +290,6 @@ class RoutinesRepositoryImpl @Inject constructor(
         return routineDao.getAllPrograms().firstOrNull()?.isNotEmpty() == true
     }
 
-    override suspend fun activateProgram(programId: String) {
-        // 1. Deactivate all programs
-        routineDao.deactivateAllPrograms()
-        // 2. Activate specific program
-        routineDao.activateProgram(programId, startDate = System.currentTimeMillis())
-        
-        // 3. Create execution record
-        val executionId = java.util.UUID.randomUUID().toString()
-        val execution = com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity(
-            executionId = executionId,
-            programId = programId,
-            startDate = System.currentTimeMillis(),
-            status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.ACTIVE,
-            currentWeek = 1
-        )
-        routineDao.insertProgramExecution(execution)
-        
-        // 4. Activate first weekly routine of the program
-        // We need to fetch the cross refs to find week 1
-        val crossRefs = routineDao.getProgramWeeklyRoutineCrossRefs(programId).firstOrNull()
-        crossRefs?.find { it.weekNumber == 1 }?.let { ref ->
-            setWeeklyRoutineActive(ref.weeklyRoutineId)
-        }
-    }
-
-    override suspend fun stopProgram(programId: String, reason: String?, endWeek: Int?, endDay: Int?) {
-        // 1. Deactivate program
-        routineDao.deactivateProgram(programId)
-        
-        // 2. Update execution record
-        val activeExecution = routineDao.getActiveProgramExecution(programId)
-        activeExecution?.let {
-            val updated = it.copy(
-                endDate = System.currentTimeMillis(),
-                status = com.schwarckstudio.lionfitness.data.model.ExecutionStatus.CANCELLED,
-                cancellationReason = reason,
-                endWeek = endWeek,
-                endDay = endDay
-            )
-            routineDao.updateProgramExecution(updated)
-        }
-    }
-    
     override suspend fun getProgramExecutionHistory(programId: String): List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity> {
         return routineDao.getProgramExecutions(programId)
     }
@@ -225,18 +320,6 @@ class RoutinesRepositoryImpl @Inject constructor(
     }
 
     // --- Progress Tracking ---
-    override suspend fun findActiveExecutionForRoutine(routineId: String): com.schwarckstudio.lionfitness.data.local.dao.ActiveExecutionInfo? {
-        return routineDao.findActiveExecutionForRoutine(routineId)
-    }
-
-    override suspend fun insertDailyCompletion(completion: com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity) {
-        routineDao.insertDailyCompletion(completion)
-    }
-
-    override suspend fun updateProgramProgress(executionId: String, week: Int, day: String?) {
-        routineDao.updateProgramProgress(executionId, week, day)
-    }
-
     override suspend fun getActiveWeeklyRoutineExecution(weeklyRoutineId: String): com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity? {
         return routineDao.getActiveWeeklyRoutineExecution(weeklyRoutineId)
     }
@@ -254,11 +337,14 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.softDeleteRoutine(id)
     }
 
-    override suspend fun softDeleteWeeklyRoutine(id: String) {
+    /** En la papelera no se sigue nada: lo que estuviera en uso se deja antes, y al recuperarlo el programa sigue en pausa. */
+    override suspend fun softDeleteWeeklyRoutine(id: String) = routineDao.together {
+        stopPlan(id, null)
         routineDao.softDeleteWeeklyRoutine(id)
     }
 
-    override suspend fun softDeleteProgram(id: String) {
+    override suspend fun softDeleteProgram(id: String) = routineDao.together {
+        pauseProgram(id)
         routineDao.softDeleteProgram(id)
     }
 
@@ -266,8 +352,9 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.restoreRoutine(id)
     }
 
-    override suspend fun restoreWeeklyRoutine(id: String) {
+    override suspend fun restoreWeeklyRoutine(id: String) = routineDao.together {
         routineDao.restoreWeeklyRoutine(id)
+        syncPlans() // Puede ser el que le faltaba a esta semana del programa
     }
 
     override suspend fun restoreProgram(id: String) {
