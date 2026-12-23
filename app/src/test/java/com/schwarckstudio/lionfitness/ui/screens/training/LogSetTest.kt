@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -38,6 +39,7 @@ import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.manager.WearableManager
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
+import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.domain.usecase.CompleteRoutineInPlanUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
@@ -236,7 +238,7 @@ class LogSetTest {
     }
 
     private fun startWorkout(
-        targetWeight: Double? = null, targetReps: String? = null, measure: Measure = Measure.WEIGHT, sets: Int = 1, onSummary: (String) -> Unit = {}
+        targetWeight: Double? = null, targetReps: String? = null, measure: Measure = Measure.WEIGHT, sets: Int = 1, others: List<ActiveWorkoutExercise> = emptyList(), onSummary: (String) -> Unit = {}
     ) {
         manager.startWorkout(
             "Pecho",
@@ -257,7 +259,7 @@ class LogSetTest {
                         )
                     }
                 )
-            )
+            ) + others
         )
         waitFor { manager.state.value.isActive }
         compose.setContent {
@@ -294,6 +296,29 @@ class LogSetTest {
         assertEquals(listOf(8f, null), manager.state.value.exercises.single().sets.map { it.rpe })
         viewModel.onEvent(ActiveTrainingEvent.CancelRestTimer)
         assertEquals(8f, finishAndReadSets().single().rpe)
+    }
+
+    @Test
+    fun withEverythingDoneAnotherExerciseCanStillBeOpened() {
+        val squat = ActiveWorkoutExercise("squat", "Sentadilla", sets = listOf(ActiveWorkoutSet(exerciseId = "squat", setNumber = 1, type = SetType.NORMAL, weight = 80.0, reps = 5)))
+        startWorkout(targetWeight = 60.0, targetReps = "10", others = listOf(squat))
+        listOf(benchPress.id, "squat").forEach { viewModel.onEvent(ActiveTrainingEvent.CompleteSet(it, 0, Mark(60.0, 10), null)) }
+        waitFor { manager.state.value.pendingSets == 0 }
+        compose.waitForIdle()
+        viewModel.onEvent(ActiveTrainingEvent.CancelRestTimer)
+        waitFor { !manager.state.value.isRestTimerRunning }
+        seeSets()
+
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val isSquatOpen = compose.onAllNodes(hasText("Sentadilla")).fetchSemanticsNodes().isNotEmpty()
+        val (open, other) = if (isSquatOpen) 2 to benchPress.name else 1 to "Sentadilla"
+        compose.onNode(hasText(context.getString(R.string.train_exercise_of, open, 2))).performClick()
+        compose.waitForIdle()
+        compose.onNode(hasText(other) and hasClickAction()).performClick()
+        compose.waitForIdle()
+
+        compose.onNode(hasText(context.getString(R.string.train_exercise_of, 3 - open, 2))).assertExists()
+        compose.onNode(hasText(context.getString(R.string.train_done_title))).assertDoesNotExist()
     }
 
     /** One key at a time, like a real keyboard. */

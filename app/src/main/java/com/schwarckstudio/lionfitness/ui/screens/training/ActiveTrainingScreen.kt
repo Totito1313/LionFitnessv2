@@ -229,7 +229,8 @@ private fun TrainingContent(
 
     fun open(exercise: ActiveWorkoutExercise) {
         openId = exercise.exerciseId
-        selectedSetId = null
+        // Con todo hecho no hay serie que toque: sin elegir una, saldría el final en lugar del ejercicio
+        selectedSetId = exercise.sets.lastOrNull()?.id.takeIf { state.pendingSets == 0 }
     }
 
     // Mientras se elige el sustituto de un ejercicio en el catálogo, cuál es
@@ -320,7 +321,8 @@ private fun TrainingContent(
             )
         }
         // Arriba cambia lo que se lee; el panel de abajo se queda quieto y solo cambia por dentro
-        AnimatedContent(stage to current?.exerciseId, Modifier.fillMaxWidth().weight(1f), transitionSpec = { fade using null }, label = "words") { (stage, id) ->
+        // El ejercicio solo cuenta al hacer una serie: si cambia en pleno descanso, el reloj no parpadea
+        AnimatedContent(stage to current?.exerciseId.takeIf { stage == TrainingStage.Set }, Modifier.fillMaxWidth().weight(1f), transitionSpec = { fade using null }, label = "words") { (stage, id) ->
             val exercise = exercises.find { it.exerciseId == id }
             when (stage) {
                 TrainingStage.Empty -> PosterWords(stringResource(R.string.train_empty_title), stringResource(R.string.train_empty_message))

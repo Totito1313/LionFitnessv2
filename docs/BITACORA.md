@@ -13,7 +13,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **La semana se revisa** (`PlanReview`): qué músculos llegan a la meta, qué añadir y en qué día, y avisos con su fuente. Lo propuesto se añade con un toque y se deshace.
 - **Entrenar**: ruedas para el peso y las repeticiones, el descanso a pantalla completa con el cuerpo llenándose y el final por páginas.
 - Las 150 figuras que ya servían para elegir el ícono de una rutina ahora también dibujan los ejercicios: 187 de los 333 incluidos y 619 del servidor.
-- Son 376 pruebas. La app entera se capturó en claro y en oscuro (746 imágenes), y lo nuevo también en inglés y en un teléfono de 360 × 640 con la letra al 130 %.
+- Son 377 pruebas. La app entera se capturó en claro y en oscuro (746 imágenes), y lo nuevo también en inglés y en un teléfono de 360 × 640 con la letra al 130 %.
 
 **Decisiones que conviene recordar**
 
