@@ -1,35 +1,36 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
-import kotlinx.serialization.json.Json
-import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.domain.model.SetInput
-import com.schwarckstudio.lionfitness.domain.model.Mark
 import android.app.Application
 import android.content.Context
 import android.os.Looper
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.ServerCatalog
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepositoryImpl
 import com.schwarckstudio.lionfitness.data.repository.WorkoutRepositoryImpl
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.domain.usecase.CompleteRoutineInPlanUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,7 +68,7 @@ class ActiveWorkoutRulesTest {
     /** Uno nuevo es lo que hay después de que Android cierre la app. */
     private fun newManager(): ActiveWorkoutManager {
         val offline = createSupabaseClient("http://localhost", "test") { install(Postgrest) }
-        return ActiveWorkoutManager(workouts, ExerciseRepository(db.exerciseDao(), offline, context), NoWatch, SettingsRepositoryImpl(context), drafts)
+        return ActiveWorkoutManager(workouts, ExerciseRepository(db.exerciseDao(), ServerCatalog(context), offline, context), NoWatch, SettingsRepositoryImpl(context), drafts)
     }
 
     @After

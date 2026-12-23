@@ -4,12 +4,15 @@ import com.schwarckstudio.lionfitness.data.mapper.howMeasured
 import com.schwarckstudio.lionfitness.data.mapper.work
 import com.schwarckstudio.lionfitness.domain.logic.Ranks
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
+import com.schwarckstudio.lionfitness.domain.logic.readParts
 import com.schwarckstudio.lionfitness.domain.logic.writeParts
+import com.schwarckstudio.lionfitness.data.local.STRETCHING
 import com.schwarckstudio.lionfitness.data.model.Measure
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.BundledCatalog
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.ServerCatalog
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.util.equipmentLabel
@@ -31,7 +34,8 @@ class BundledCatalogTest {
 
     private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), LionDatabase::class.java).allowMainThreadQueries().build()
     private val dao = db.exerciseDao()
-    private val catalog = BundledCatalog(dao, ApplicationProvider.getApplicationContext())
+    private val server = ServerCatalog(ApplicationProvider.getApplicationContext())
+    private val catalog = BundledCatalog(dao, server, ApplicationProvider.getApplicationContext())
 
     @After
     fun close() = db.close()
@@ -41,7 +45,7 @@ class BundledCatalogTest {
         catalog.install("es")
         val all = dao.getExercises("es").first()
 
-        assertTrue("solo hay ${all.size}", all.size > 150)
+        assertTrue("solo hay ${all.size}", all.size > 300)
         all.forEach {
             assertTrue(it.id, it.name.isNotBlank() && it.instructions.isNotEmpty())
             assertTrue("${it.id}: ${it.target}", MuscleGroup.parse(it.target) != MuscleGroup.OTHER)
@@ -104,6 +108,42 @@ class BundledCatalogTest {
         assertTrue(list.indexOf("mio") < list.indexOf("0043"))
         assertEquals(bundled, list - setOf("0043", "mio"))
         assertEquals(1, dao.getExerciseCount("es"))
+    }
+
+    @Test
+    fun `a downloaded exercise learns what it really works and one that repeats ours is not listed twice`() = runTest {
+        // Se bajaron con una versión anterior, antes de saber qué trabajan
+        val downloaded = listOf("0043", "0025", "0652", "0001").map { exercise(it, "Nombre traducido $it", "es").copy(target = "glutes") }
+        dao.refreshCatalog(downloaded)
+        catalog.install("es")
+
+        val squat = dao.getExerciseById("0043").first()!!
+        assertEquals("quads", squat.target)
+        assertEquals("lf_barbell_squat", squat.sameAs)
+        assertEquals(true, squat.compound)
+        val listed = dao.getExercises("es").first().map { it.id }
+        assertTrue("0043" !in listed && "lf_barbell_squat" in listed && "0001" in listed)
+
+        // Si la persona lo tenía de favorito, se sigue viendo
+        dao.setFavorite("0043", true)
+        catalog.install("es")
+        assertTrue("0043" in dao.getExercises("es").first().map { it.id })
+    }
+
+    @Test
+    fun `what the server catalogue says is known to the app`() = runTest {
+        catalog.install("es")
+        val ours = dao.getExercises("es").first().map { it.id }.toSet()
+        val ids = (1..5000).map { it.toString().padStart(4, '0') }
+        val corrected = ids.map { server.correct(exercise(it, "", "es")) }.filter { it.name.isNotEmpty() }
+        assertTrue("solo ${corrected.size}", corrected.size > 1300)
+        val known = corrected.map { it.id }.toSet() + ours
+        corrected.forEach {
+            assertTrue("${it.id}: ${it.target}", MuscleGroup.parse(it.target) != MuscleGroup.OTHER || it.category == STRETCHING)
+            assertEquals(it.id, it.parts.orEmpty(), writeParts(readParts(it.parts)).orEmpty())
+            it.sameAs?.let { same -> assertTrue("${it.id}: $same", same in known) }
+            if (it.category == STRETCHING) assertTrue(it.id, it.work.parts.isEmpty() && it.work.muscles.isEmpty())
+        }
     }
 
     private fun exercise(id: String, name: String, language: String) = ExerciseEntity(

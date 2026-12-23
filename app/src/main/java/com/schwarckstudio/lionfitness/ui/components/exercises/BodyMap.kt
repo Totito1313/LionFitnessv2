@@ -82,6 +82,17 @@ fun MuscleCloseUp(muscles: Set<Muscle>, modifier: Modifier = Modifier) {
     Canvas(modifier) { clipRect { drawBody(side, side.windowOn(parts), colors, fibers = false) { if (it in parts) 1f else 0f } } }
 }
 
+/** Lo que trabaja un ejercicio, de cerca: la zona de lo que va a fondo y, más suave, lo que acompaña cerca de ella. */
+@Composable
+fun WorkCloseUp(work: BodyWork, modifier: Modifier = Modifier) {
+    val main = work.parts.filterValues { it >= 1f }.keys.toList()
+    val form = LocalBodyForm.current
+    val side = listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(main) }
+    val colors = bodyColors()
+    val heat = work.heat()
+    Canvas(modifier) { clipRect { drawBody(side, side.windowOn(main), colors, fibers = false) { heat[it] ?: 0f } } }
+}
+
 /** Un cuadrado centrado en el cuerpo, con los músculos dentro y algo de aire para reconocer dónde están. */
 private fun BodyShapes.windowOn(parts: List<MusclePart>): Rect {
     val shown = boundsOf(parts) ?: return Rect(Offset(BodyShapes.WIDTH / 2, BodyShapes.WIDTH * 0.7f), BodyShapes.WIDTH / 2)

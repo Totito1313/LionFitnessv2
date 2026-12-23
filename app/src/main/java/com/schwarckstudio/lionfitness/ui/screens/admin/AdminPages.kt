@@ -101,7 +101,7 @@ internal enum class AdminPage(
     Confirm(
         AdminSection.Bars, { UiIcons.Check }, "Deslizar y mantener pulsado", "Slide and hold",
         "El riel que termina un entrenamiento y el botón que lo descarta", "The rail that finishes a workout and the button that discards it",
-        listOf(KnobGroups.slide, KnobGroups.hold)
+        listOf(KnobGroups.slide, KnobGroups.hold, KnobGroups.swipe)
     ),
     Lab(
         AdminSection.Testing, { UiIcons.Flame }, "Laboratorio", "Lab",

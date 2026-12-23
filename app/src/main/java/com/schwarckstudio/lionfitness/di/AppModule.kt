@@ -4,12 +4,13 @@ import android.content.Context
 import androidx.room.Room
 import com.schwarckstudio.lionfitness.data.local.DatabaseMigrations
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
-import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
-import com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
-import com.schwarckstudio.lionfitness.data.local.dao.UserDao
-import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
+import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
+import com.schwarckstudio.lionfitness.data.local.dao.JournalDao
+import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
+import com.schwarckstudio.lionfitness.data.local.dao.UserDao
+import com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -60,4 +61,7 @@ object AppModule {
     @Provides
     @Singleton
     fun provideBodyDao(db: LionDatabase): BodyDao = db.bodyDao()
+
+    @Provides
+    fun provideJournalDao(db: LionDatabase): JournalDao = db.journalDao()
 }

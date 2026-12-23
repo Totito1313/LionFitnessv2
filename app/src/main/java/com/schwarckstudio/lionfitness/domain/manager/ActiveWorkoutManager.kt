@@ -212,6 +212,7 @@ class ActiveWorkoutManager @Inject constructor(
                     exerciseImageUrl = exercise.gifUrl,
                     localMediaPath = exercise.localMediaPath,
                     target = exercise.target,
+                    parts = exercise.parts,
                     measure = exercise.measure,
                     sets = sets
                 )
@@ -249,6 +250,7 @@ class ActiveWorkoutManager @Inject constructor(
                     exerciseImageUrl = exercise.gifUrl,
                     localMediaPath = exercise.localMediaPath,
                     target = exercise.target,
+                    parts = exercise.parts,
                     measure = exercise.measure,
                     sets = List(if (lastSetCount > 0) lastSetCount else exercise.measure.usualSets) { index ->
                         ActiveWorkoutSet(
@@ -289,6 +291,7 @@ class ActiveWorkoutManager @Inject constructor(
                     exerciseImageUrl = exercise.gifUrl,
                     localMediaPath = exercise.localMediaPath,
                     target = exercise.target,
+                    parts = exercise.parts,
                     measure = exercise.measure,
                     // El peso no se hereda: era el del otro ejercicio
                     sets = pending.mapIndexed { index, set ->

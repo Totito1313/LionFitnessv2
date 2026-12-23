@@ -1,36 +1,37 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
-import kotlinx.coroutines.flow.filterNotNull
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.domain.usecase.GetExercisesUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.SyncExercisesUseCase
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
+import com.schwarckstudio.lionfitness.util.equipmentLabel
+import com.schwarckstudio.lionfitness.util.forSearch
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
-import com.schwarckstudio.lionfitness.util.forSearch
-import com.schwarckstudio.lionfitness.util.equipmentLabel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.onStart
 
 /** Qué ejercicios se ven. */
 sealed interface ExerciseFilter {
@@ -38,6 +39,8 @@ sealed interface ExerciseFilter {
 
     /** Los últimos que se entrenaron, del más reciente al más antiguo. */
     data object Recent : ExerciseFilter
+
+    data object Favorites : ExerciseFilter
 
     /** Los creados por la persona. */
     data object Mine : ExerciseFilter
@@ -58,6 +61,7 @@ data class ExercisesUiState(
 
 data class ExerciseItem(val exercise: Exercise, val muscle: MuscleGroup) {
     val id: String get() = exercise.id
+    val work: BodyWork = exercise.work
 
     /** También se encuentra por músculo y por equipo: "pecho mancuernas". */
     val searchText: String = listOf(exercise.name, muscle.label, Muscle.parse(exercise.target)?.label.orEmpty(), equipmentLabel(exercise.equipment)).joinToString(" ").forSearch()
@@ -108,12 +112,14 @@ class ExercisesViewModel @Inject constructor(
             exercises = (if (filter == ExerciseFilter.Recent) recent.mapNotNull(catalog.associateBy { it.id }::get) else catalog).filter { item ->
                 val fits = when (filter) {
                     ExerciseFilter.All, ExerciseFilter.Recent -> true
+                    ExerciseFilter.Favorites -> item.exercise.isFavorite
                     ExerciseFilter.Mine -> item.exercise.isCustom
                     is ExerciseFilter.Group -> item.muscle == filter.group
                 }
                 fits && words.all { it in item.searchText }
             }.let { list -> if (alike.isEmpty()) list else list.sortedByDescending { Muscle.parse(it.exercise.target) in alike } },
-            filters = listOfNotNull(ExerciseFilter.All, ExerciseFilter.Recent.takeIf { recent.isNotEmpty() }, ExerciseFilter.Mine) +
+            filters = listOfNotNull(ExerciseFilter.All, ExerciseFilter.Recent.takeIf { recent.isNotEmpty() },
+                ExerciseFilter.Favorites.takeIf { catalog.any { it.exercise.isFavorite } || filter == ExerciseFilter.Favorites }, ExerciseFilter.Mine) +
                 MuscleGroup.entries.filter { it in muscles }.map { ExerciseFilter.Group(it) },
             shownFor = Triple(query, filter, alike)
         )

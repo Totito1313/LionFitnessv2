@@ -27,6 +27,9 @@ enum class Muscle(val group: MuscleGroup, private val es: String, private val en
 
     override val label: String get() = inLanguage(es, en)
 
+    /** Como lo nombra el catálogo. */
+    val id: String get() = names.first()
+
     companion object {
         private val byName: Map<String, Muscle> = entries.flatMap { muscle -> muscle.names.map { it to muscle } }.toMap()
 

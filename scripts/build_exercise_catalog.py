@@ -78,15 +78,23 @@ EQUIPMENT_OF = {
     "Leg_Press": "sled machine", "Calf_Press_On_The_Leg_Press_Machine": "sled machine", "Running_Treadmill": "treadmill",
     "Walking_Treadmill": "treadmill", "Bicycling_Stationary": "stationary bike", "Fan_Bike": "stationary bike",
     "Elliptical_Trainer": "elliptical machine", "Rowing_Stationary": "rowing machine", "Stairmaster": "stepmill machine",
+    "Suspended_Push-Up": "suspension", "Inverted_Row_with_Straps": "suspension", "Suspended_Split_Squat": "suspension", "Suspended_Fallout": "suspension",
+    "Ring_Dips": "suspension", "Muscle_Up": "body weight", "Gironda_Sternum_Chins": "body weight", "Side_To_Side_Chins": "body weight", "Mixed_Grip_Chin": "body weight",
+    "Rope_Climb": "rope", "Weighted_Bench_Dip": "weighted", "Farmers_Walk": "dumbbell", "Wrist_Roller": "plate", "Plate_Pinch": "plate", "Front_Box_Jump": "body weight",
+    "Sled_Push": "sled machine", "Tire_Flip": "tire", "Seated_Band_Hamstring_Curl": "band", "Skating": "body weight", "Recumbent_Bike": "stationary bike",
+    "Leverage_Shrug": "leverage machine", "Weighted_Ball_Hyperextension": "weighted", "Weighted_Crunches": "weighted", "Barbell_Ab_Rollout": "barbell",
+    "Hip_Extension_with_Bands": "band", "Band_Good_Morning": "band", "External_Rotation_with_Band": "band", "Freehand_Jump_Squat": "body weight",
+    "Dumbbell_Seated_One-Leg_Calf_Raise": "dumbbell", "One-Arm_Medicine_Ball_Slam": "medicine ball", "Physioball_Hip_Bridge": "stability ball",
 }
 CARDIO = {
     "Battling_Ropes", "Burpees", "High_Knees", "Jumping_Jacks", "Rope_Jumping", "Running_Outdoor", "Running_Treadmill", "Walking_Treadmill",
-    "Bicycling_Stationary", "Elliptical_Trainer", "Rowing_Stationary", "Stairmaster", "Fan_Bike",
+    "Bicycling_Stationary", "Elliptical_Trainer", "Rowing_Stationary", "Stairmaster", "Fan_Bike", "Mountain_Climbers", "Shadow_Boxing", "Walking_Outdoor", "Sprints",
+    "Recumbent_Bike", "Skating",
 }
 
 # Qué se apunta en cada serie, si no son kilos y repeticiones. Los nombres son los de Measure en la app
-TIMED = {"Plank", "Side_Bridge", "Battling_Ropes", "High_Knees", "Jumping_Jacks", "Rope_Jumping", "Stairmaster"}
-NO_LOAD = {"body weight", "weighted", "band", "suspension", "stability ball", "wheel roller"}
+TIMED = {"Plank", "Side_Bridge", "Battling_Ropes", "High_Knees", "Jumping_Jacks", "Rope_Jumping", "Stairmaster", "Mountain_Climbers", "Shadow_Boxing", "Plate_Pinch"}
+NO_LOAD = {"body weight", "weighted", "band", "suspension", "stability ball", "wheel roller", "rope"}
 
 
 # ---------- partes de cada músculo ----------
@@ -118,6 +126,22 @@ CRUNCH, LEG_RAISE = "ABS_UPPER ~ABS_LOWER", "ABS_LOWER HIP_FLEXORS ~ABS_UPPER"
 CALF = "CALF_INNER CALF_OUTER ~SOLEUS"
 LIFT = "~TRAPS_UPPER ~TRAPS_MIDDLE"
 WHOLE_LEG = "~RECTUS_FEMORIS ~VASTUS_LATERALIS ~VASTUS_MEDIALIS"
+# Los que se pueden nombrar en el catálogo
+ALIASES = {
+    "FLAT": FLAT, "INCLINE": INCLINE, "DECLINE": DECLINE, "PRESSDOWN": PRESSDOWN, "OVERHEAD": OVERHEAD, "SQUAT": SQUAT, "PULLDOWN": PULLDOWN, "ROW": ROW,
+    "PRESS": PRESS, "RAISE": RAISE, "FRONT": FRONT, "REAR": REAR, "CURL": CURL, "SHORT": SHORT_CURL, "HAMMER": HAMMER, "CRUNCH": CRUNCH, "LEG_RAISE": LEG_RAISE, "CALF": CALF,
+}
+
+
+def expand(parts):
+    """Cambia cada alias por sus partes; si una sale dos veces, manda la que trabaja a fondo."""
+    found = {}
+    for part in " ".join(ALIASES.get(word, word) for word in parts.split()).split():
+        name = part.lstrip("~")
+        found[name] = found.get(name, True) and part.startswith("~")
+    return " ".join(("~" if helps else "") + name for name, helps in found.items())
+
+
 # Por id, sin «lf_»: solo los músculos en los que no vale lo de siempre
 PARTS_OF = {
     **dict.fromkeys(["barbell_bench_press_medium_grip", "dumbbell_bench_press", "dumbbell_bench_press_with_neutral_grip", "leverage_chest_press",
@@ -192,6 +216,19 @@ def parts_of(exercise_id, target, helpers):
     return " ".join(parts)
 
 
+# Los GIF del servidor que enseñan nuestros ejercicios: id del catálogo → id del GIF
+def gifs():
+    lines = (ROOT / "scripts/catalogo_gif.txt").read_text(encoding="utf-8").splitlines()
+    return dict(line.split()[:2] for line in lines if line and line[0] != "#")
+
+
+# El original los da por compuestos, pero solo mueven una articulación
+COMPOUND_OF = {key: False for key in (
+    "Incline_Dumbbell_Flyes", "Decline_Dumbbell_Flyes", "Straight-Arm_Dumbbell_Pullover", "Weighted_Ball_Hyperextension", "Drag_Curl",
+    "Hip_Extension_with_Bands"
+)}
+
+
 def measure(key, equipment):
     if key in TIMED:
         return "TIME"
@@ -202,19 +239,22 @@ def measure(key, equipment):
 
 def main():
     if len(sys.argv) > 1:
-        source = json.loads(Path(sys.argv[1]).read_text())
+        source = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     else:
         with urllib.request.urlopen(SOURCE, timeout=60) as response:
             source = json.load(response)
     originals = {it["id"]: it for it in source}
+    gif_of = gifs()
     catalog = []
-    for line in (ROOT / "scripts/catalogo_ejercicios.txt").read_text().splitlines():
+    for line in (ROOT / "scripts/catalogo_ejercicios.txt").read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
-        key, name, steps, *english = line.split("|")
+        key, name, steps, english, works, own_parts = [*line.split("|"), "", "", ""][:6]
         it = originals[key]
         main, helpers = it["primaryMuscles"][0], it["secondaryMuscles"]
-        if key in MUSCLES_OF:
+        if works:
+            main, helpers = works.split(":")[0].replace("_", " "), [muscle.replace("_", " ") for muscle in works.split(":")[1].split()]
+        elif key in MUSCLES_OF:
             main, helpers = MUSCLES_OF[key][0], [muscle.replace("_", " ") for muscle in MUSCLES_OF[key][1].split()]
         elif any(word in key for word in NO_CALVES):
             helpers = [muscle for muscle in helpers if muscle != "calves"]
@@ -227,11 +267,13 @@ def main():
         body_part, target = ("cardio", "cardiovascular system") if key in CARDIO else MUSCLES[main]
         equipment = EQUIPMENT_OF.get(key) or ("smith machine" if key.startswith("Smith_") else EQUIPMENT[it["equipment"]])
         exercise_id = "lf_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_")
+        if own_parts:
+            PARTS_OF[exercise_id.removeprefix("lf_")] = expand(own_parts)
         secondary = [MUSCLES[m][1] for m in sorted(set(helpers), key=BY_IMPORTANCE.index)]
         catalog.append({
             "id": exercise_id,
             "es": name,
-            "en": english[0] if english else it["name"],
+            "en": english or it["name"],
             "bodyPart": body_part,
             "target": target,
             "equipment": equipment,
@@ -240,13 +282,15 @@ def main():
             "difficulty": LEVEL_OF.get(key, it["level"]),
             "category": "cardio" if key in CARDIO else "strength",
             "measure": measure(key, equipment),
+            "compound": COMPOUND_OF.get(key, it["mechanic"] == "compound"),
+            "gif": gif_of.get(key),
             "stepsEs": [step.strip() for step in steps.split(" / ")],
             "stepsEn": [step.strip() for step in it["instructions"] if step.strip()],
         })
     assert len({it["id"] for it in catalog}) == len(catalog), "ids repetidos"
     out = ROOT / "app/src/main/assets/exercises.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("[\n" + ",\n".join(json.dumps(it, ensure_ascii=False, separators=(",", ":")) for it in catalog) + "\n]\n")
+    out.write_text("[\n" + ",\n".join(json.dumps(it, ensure_ascii=False, separators=(",", ":")) for it in catalog) + "\n]\n", encoding="utf-8", newline="\n")
     print(f"{len(catalog)} ejercicios, {out.stat().st_size // 1024} KB")
 
 

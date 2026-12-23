@@ -35,6 +35,7 @@ data class DesignTokens(
     val field: FieldTokens = FieldTokens(),
     val picker: PickerTokens = PickerTokens(),
     val sheet: SheetTokens = SheetTokens(),
+    val swipe: SwipeTokens = SwipeTokens(),
     val menu: MenuTokens = MenuTokens(),
     val slide: SlideTokens = SlideTokens(),
     val hold: HoldTokens = HoldTokens(),
@@ -264,7 +265,22 @@ data class BlockTokens(
     val action: Float = 54f,
     val bodyMap: Float = 176f,
     /** Lo más alto que se dibuja el cuerpo en la pantalla de músculos. */
-    val atlas: Float = 440f
+    val atlas: Float = 440f,
+    /** El cuerpo con la cinta puesta, en las medidas. */
+    val tape: Float = 420f,
+    /** Un trozo del cuerpo de cerca, dentro de una hoja. */
+    val closeUp: Float = 112f
+)
+
+/** Pasar de pestaña deslizando lo que hay debajo. */
+@Immutable
+@Serializable
+data class SwipeTokens(
+    /** Cuánto hay que arrastrar, o a qué velocidad soltar, para que cambie. */
+    val distance: Float = 64f,
+    val velocity: Float = 420f,
+    /** Qué parte del movimiento del dedo se ve. */
+    val follow: Float = 0.35f
 )
 
 @Immutable
@@ -320,7 +336,8 @@ data class SheetTokens(
     val radius: Float = 28f,
     val margin: Float = 12f,
     val padding: Float = 16f,
-    val maxHeight: Float = 0.9f,
+    /** Lo más alta que llega a ser: siempre se ve por detrás la pantalla de la que sale. */
+    val maxHeight: Float = 0.76f,
     val handleWidth: Float = 36f,
     val handleHeight: Float = 4f,
     val shadow: Float = 16f,

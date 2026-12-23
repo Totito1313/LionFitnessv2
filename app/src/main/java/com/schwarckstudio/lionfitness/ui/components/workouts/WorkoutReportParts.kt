@@ -127,7 +127,7 @@ fun ReportExerciseCard(exercise: ExerciseReport, modifier: Modifier = Modifier, 
             Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.target, size = LionSize.Thumb)
+            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.target, size = LionSize.Thumb, work = exercise.work)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(
                     exercise.displayName(), style = LionType.title, color = LionTheme.colors.TextPrimary,

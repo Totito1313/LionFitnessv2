@@ -15,13 +15,13 @@ interface ExerciseDao {
     @Upsert
     suspend fun upsertExercise(exercise: ExerciseEntity)
 
-    /** Pone al día el catálogo sin perder lo que la persona añadió a cada ejercicio: su nota y su imagen descargada. */
+    /** Pone al día el catálogo sin perder lo que la persona añadió a cada ejercicio: su nota, su imagen descargada y si es favorito. */
     @Transaction
     suspend fun refreshCatalog(exercises: List<ExerciseEntity>) {
         exercises.chunked(500).forEach { chunk ->
             val known = getExercisesByIds(chunk.map { it.id }).associateBy { it.id }
             val changed = chunk
-                .map { new -> known[new.id]?.let { new.copy(userNotes = it.userNotes, localMediaPath = it.localMediaPath) } ?: new }
+                .map { new -> known[new.id]?.let { new.copy(userNotes = it.userNotes, localMediaPath = it.localMediaPath, isFavorite = it.isFavorite) } ?: new }
                 .filter { it != known[it.id] }
             if (changed.isNotEmpty()) upsertExercises(changed)
         }
@@ -32,14 +32,20 @@ interface ExerciseDao {
 
     /**
      * El catálogo en un idioma y, en cualquiera, los ejercicios creados por la persona. Primero estos y los que
-     * vienen con la app ("lf_"), revisados a mano; después los del servidor, con nombres traducidos por máquina.
+     * vienen con la app ("lf_"), revisados a mano; después los del servidor. Los repetidos no salen, salvo los favoritos.
      */
     @Query("""
         SELECT * FROM exercises
-        WHERE isCustom = 1 OR language = :language
+        WHERE (isCustom = 1 OR language = :language) AND (sameAs IS NULL OR isFavorite = 1)
         ORDER BY (isCustom = 0 AND substr(id, 1, 3) != 'lf_'), name ASC
     """)
     fun getExercises(language: String): Flow<List<ExerciseEntity>>
+
+    @Query("SELECT * FROM exercises WHERE isCustom = 0 AND substr(id, 1, 3) != 'lf_'")
+    suspend fun getServerExercises(): List<ExerciseEntity>
+
+    @Query("UPDATE exercises SET isFavorite = :favorite WHERE id = :id")
+    suspend fun setFavorite(id: String, favorite: Boolean)
 
     @Query("SELECT * FROM exercises")
     fun getAllExercises(): Flow<List<ExerciseEntity>>

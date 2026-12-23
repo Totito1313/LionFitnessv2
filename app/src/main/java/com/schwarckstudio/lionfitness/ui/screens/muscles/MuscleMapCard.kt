@@ -63,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.components.kit.swipeTabs
 import com.schwarckstudio.lionfitness.ui.components.muscles.ShareRow
 import com.schwarckstudio.lionfitness.ui.components.muscles.color
 import com.schwarckstudio.lionfitness.ui.components.muscles.goalText
@@ -112,16 +113,16 @@ internal fun MapCard(
         BodyView.Rank -> rankPainting(state.board)
         BodyView.Rest -> restPainting(state.trained)
     }
+    fun lookAt(index: Int) {
+        val next = BodyLevel.entries[index]
+        // Al alejarse se sigue mirando lo mismo; al acercarse hay que elegir cuál de sus trozos
+        look(next, chosen?.pieces?.takeIf { next < level || it.size == 1 }?.first()?.let(next::of))
+    }
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         if (view == BodyView.Week) LionTabs(
-            listOf(R.string.muscles_level_zones, R.string.muscles_level_muscles, R.string.muscles_level_parts).map { stringResource(it) }, level.ordinal,
-            onSelect = { index ->
-                val next = BodyLevel.entries[index]
-                // Al alejarse se sigue mirando lo mismo; al acercarse hay que elegir cuál de sus trozos
-                look(next, chosen?.pieces?.takeIf { next < level || it.size == 1 }?.first()?.let(next::of))
-            }
+            listOf(R.string.muscles_level_zones, R.string.muscles_level_muscles, R.string.muscles_level_parts).map { stringResource(it) }, level.ordinal, ::lookAt
         )
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().swipeTabs(BodyLevel.entries.size, level.ordinal, enabled = view == BodyView.Week, onSelect = ::lookAt)) {
             BodyAtlas(
                 painting.heat, remember(chosen) { chosen?.pieces.orEmpty().toSet() },
                 onTap = { part ->

@@ -255,6 +255,19 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 25 a la 26: qué ejercicios son compuestos, repetidos o favoritos, de dónde sale cada medida, y las tablas del diario y de las fotos */
+    val MIGRATION_25_26 =
+            object : Migration(25, 26) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN compound INTEGER")
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN sameAs TEXT")
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE body_measurements ADD COLUMN source TEXT")
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `journal_entries` (`id` TEXT NOT NULL, `day` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `sessionId` TEXT, `exerciseId` TEXT, `muscle` TEXT, `feeling` INTEGER, `energy` INTEGER, `pain` INTEGER, `painArea` TEXT, `look` INTEGER, `note` TEXT, PRIMARY KEY(`id`))")
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `progress_photos` (`id` TEXT NOT NULL, `day` INTEGER NOT NULL, `pose` TEXT NOT NULL, `muscle` TEXT, `fileName` TEXT NOT NULL, `note` TEXT, PRIMARY KEY(`id`))")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -271,6 +284,7 @@ object DatabaseMigrations {
                     MIGRATION_21_22,
                     MIGRATION_22_23,
                     MIGRATION_23_24,
-                    MIGRATION_24_25
+                    MIGRATION_24_25,
+                    MIGRATION_25_26
             )
 }

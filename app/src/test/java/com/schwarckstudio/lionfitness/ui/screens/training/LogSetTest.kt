@@ -23,6 +23,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.ServerCatalog
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
@@ -86,7 +87,7 @@ class LogSetTest {
         val offlineClient = createSupabaseClient("http://localhost", "test") { install(Postgrest) }
         manager = ActiveWorkoutManager(
             workouts,
-            ExerciseRepository(db.exerciseDao(), offlineClient, context),
+            ExerciseRepository(db.exerciseDao(), ServerCatalog(context), offlineClient, context),
             NoWatch,
             settings,
             WorkoutDraftStore(context)

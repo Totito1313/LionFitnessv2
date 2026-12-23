@@ -17,17 +17,19 @@ const val BUNDLED_PREFIX = "lf_"
 
 /**
  * Los ejercicios que vienen con la app: se puede entrenar desde el primer minuto, sin cuenta ni conexión.
- * El archivo lo genera `scripts/build_exercise_catalog.py`. Mientras haya catálogo del servidor,
- * estos no se listan (ver [ExerciseDao.getExercises]).
+ * El archivo lo genera `scripts/build_exercise_catalog.py`. Los del servidor van detrás (ver [ExerciseDao.getExercises]).
  */
 @Singleton
 class BundledCatalog @Inject constructor(
     private val exerciseDao: ExerciseDao,
+    private val serverCatalog: ServerCatalog,
     @ApplicationContext private val context: Context
 ) {
     /** Los deja en la base de datos en [language]. Lo que la persona les añadió (sus notas) se respeta. */
     suspend fun install(language: String) = withContext(Dispatchers.IO) {
         exerciseDao.refreshCatalog(read().map { it.toEntity(language) })
+        // Los que ya se habían bajado del servidor también aprenden lo que trabajan de verdad
+        exerciseDao.refreshCatalog(exerciseDao.getServerExercises().map(serverCatalog::correct))
     }
 
     private fun read(): List<BundledExercise> = context.assets.open("exercises.json").bufferedReader().use { Json.decodeFromString(it.readText()) }
@@ -46,6 +48,9 @@ private data class BundledExercise(
     val difficulty: String,
     val category: String,
     val measure: Measure,
+    val compound: Boolean,
+    /** El GIF del servidor que lo enseña. Null si no hay ninguno igual. */
+    val gif: String? = null,
     val stepsEs: List<String>,
     val stepsEn: List<String>
 ) {
@@ -57,7 +62,7 @@ private data class BundledExercise(
             bodyPart = bodyPart,
             equipment = equipment,
             target = target,
-            gifUrl = null,
+            gifUrl = gif?.let(::gifOnServer),
             secondaryMuscles = secondary,
             instructions = if (inSpanish) stepsEs else stepsEn,
             category = category,
@@ -65,7 +70,8 @@ private data class BundledExercise(
             difficulty = difficulty,
             language = language,
             measure = measure,
-            parts = parts.ifEmpty { null }
+            parts = parts.ifEmpty { null },
+            compound = compound
         )
     }
 }

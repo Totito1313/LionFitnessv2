@@ -272,7 +272,7 @@ private fun RecordsCard(records: List<LiftRecord>, onOpenExercise: (String) -> U
                     .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, record.exercise.target, size = LionSize.Large)
+                ExerciseThumb(record.exercise.gifUrl, record.exercise.localMediaPath, record.exercise.target, size = LionSize.Large, work = record.exercise.work)
                 Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                     Text(
                         record.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,

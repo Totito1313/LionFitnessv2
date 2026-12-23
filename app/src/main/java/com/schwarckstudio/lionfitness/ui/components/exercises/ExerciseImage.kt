@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
-import java.io.File
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,10 +23,12 @@ import coil3.gif.AnimatedImageDecoder
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.schwarckstudio.lionfitness.ui.theme.LionTheme
-import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import java.io.File
 
 @Composable
 fun ExerciseImage(
@@ -38,13 +39,14 @@ fun ExerciseImage(
     playGif: Boolean = false,
     contentScale: ContentScale = ContentScale.Crop,
     target: String? = null,
+    work: BodyWork? = null,
     onError: () -> Unit = {}
 ) {
     val context = LocalContext.current
     // La foto propia manda sobre la del catálogo
     val model: Any? = localMediaPath?.takeIf { it.isNotBlank() }?.let(::File) ?: gifUrl?.takeIf { it.isNotBlank() }
     if (model == null) {
-        ExercisePlaceholder(target, modifier)
+        ExercisePlaceholder(target, modifier, work)
         return
     }
     // El cargador normal enseña solo el primer cuadro, que en una lista es lo que se quiere
@@ -61,16 +63,18 @@ fun ExerciseImage(
         val state by painter.state.collectAsState()
         LaunchedEffect(state) { if (state is AsyncImagePainter.State.Error) onError() }
         // Mientras carga, o si no hay red, se ve el músculo y no un hueco blanco
-        if (state is AsyncImagePainter.State.Success) SubcomposeAsyncImageContent() else ExercisePlaceholder(target, Modifier.fillMaxSize())
+        if (state is AsyncImagePainter.State.Success) SubcomposeAsyncImageContent() else ExercisePlaceholder(target, Modifier.fillMaxSize(), work)
     }
 }
 
-/** Un ejercicio sin imagen: el músculo que trabaja, de cerca. Si no se sabe cuál es, un icono. */
+/** Un ejercicio sin imagen: lo que trabaja, de cerca. Si no se sabe qué es, un icono. */
 @Composable
-fun ExercisePlaceholder(target: String?, modifier: Modifier = Modifier) {
+fun ExercisePlaceholder(target: String?, modifier: Modifier = Modifier, work: BodyWork? = null) {
     val muscles = remember(target) { Muscle.allIn(target) }
     Box(modifier.background(LionTheme.colors.CardBackground).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
-        if (muscles.isNotEmpty()) {
+        if (work != null && work.parts.any { it.value == 1f }) {
+            WorkCloseUp(work, Modifier.fillMaxSize())
+        } else if (muscles.isNotEmpty()) {
             MuscleCloseUp(muscles, Modifier.fillMaxSize())
         } else {
             Icon(

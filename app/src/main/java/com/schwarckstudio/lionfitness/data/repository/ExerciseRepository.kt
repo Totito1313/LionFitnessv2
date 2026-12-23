@@ -1,24 +1,24 @@
 package com.schwarckstudio.lionfitness.data.repository
 
 import com.schwarckstudio.lionfitness.BuildConfig
+import com.schwarckstudio.lionfitness.data.local.ServerCatalog
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.mapper.toDomain
 import com.schwarckstudio.lionfitness.data.mapper.toEntity
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.remote.dto.ExerciseDto
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
-
 import io.github.jan.supabase.storage.storage
 import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import com.schwarckstudio.lionfitness.data.model.Measure
 
 /** Un ejercicio que llega dentro de una rutina compartida y puede no estar en este teléfono. */
 data class MissingExercise(val id: String, val name: String, val measure: Measure? = null)
@@ -26,6 +26,7 @@ data class MissingExercise(val id: String, val name: String, val measure: Measur
 @Singleton
 class ExerciseRepository @Inject constructor(
     private val exerciseDao: ExerciseDao,
+    private val serverCatalog: ServerCatalog,
     private val supabase: SupabaseClient,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
 ) {
@@ -42,6 +43,8 @@ class ExerciseRepository @Inject constructor(
     fun getExerciseById(id: String): Flow<Exercise?> {
         return exerciseDao.getExerciseById(id).map { it?.toDomain() }
     }
+
+    suspend fun setFavorite(id: String, favorite: Boolean) = exerciseDao.setFavorite(id, favorite)
 
     suspend fun upsertExercise(exercise: Exercise) {
         // We use the toEntity mapper here
@@ -193,7 +196,7 @@ class ExerciseRepository @Inject constructor(
                             language = language
                         )
                     }
-                    exerciseDao.refreshCatalog(exercisesEntity)
+                    exerciseDao.refreshCatalog(exercisesEntity.map(serverCatalog::correct))
                 }
 
                 // If we fetched fewer items than requested, we reached the end

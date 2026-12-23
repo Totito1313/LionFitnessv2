@@ -1,16 +1,18 @@
 package com.schwarckstudio.lionfitness.data.mapper
 
-import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
-import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.data.local.BUNDLED_PREFIX
+import com.schwarckstudio.lionfitness.data.local.STRETCHING
+import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
+import com.schwarckstudio.lionfitness.data.local.gifOnServer
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
+import com.schwarckstudio.lionfitness.domain.model.Exercise
 
 val ExerciseEntity.howMeasured: Measure get() = Measure.of(measure, bodyPart, equipment)
 
 /** Lo que trabaja en una serie. */
-val ExerciseEntity.work: BodyWork get() = bodyWork(target, bodyPart, secondaryMuscles, parts)
+val ExerciseEntity.work: BodyWork get() = if (category == STRETCHING) BodyWork() else bodyWork(target, bodyPart, secondaryMuscles, parts)
 
 fun ExerciseEntity.toDomain(): Exercise {
     return Exercise(
@@ -19,11 +21,11 @@ fun ExerciseEntity.toDomain(): Exercise {
         bodyPart = bodyPart,
         equipment = equipment,
         target = target,
-        // Los del servidor tienen su GIF en Supabase; los que vienen con la app, no: llevan el mapa muscular
+        // Los del servidor tienen su GIF con su mismo id; los que vienen con la app dicen cuál es el suyo, si lo hay
         gifUrl = if (localMediaPath != null) {
             localMediaPath
         } else if (!isCustom && !id.startsWith(BUNDLED_PREFIX)) {
-            "https://piwqnjuzludqpsmevxjc.supabase.co/storage/v1/object/public/gifts/$id.gif"
+            gifOnServer(id)
         } else {
             gifUrl
         },
@@ -36,7 +38,10 @@ fun ExerciseEntity.toDomain(): Exercise {
         isCustom = isCustom,
         userNotes = userNotes,
         measure = howMeasured,
-        parts = parts
+        parts = parts,
+        compound = compound,
+        isFavorite = isFavorite,
+        sameAs = sameAs
     )
 }
 
@@ -58,6 +63,9 @@ fun Exercise.toEntity(): ExerciseEntity {
         userNotes = userNotes,
         localMediaPath = localMediaPath,
         measure = measure,
-        parts = parts
+        parts = parts,
+        compound = compound,
+        isFavorite = isFavorite,
+        sameAs = sameAs
     )
 }

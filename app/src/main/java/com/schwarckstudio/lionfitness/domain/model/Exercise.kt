@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.model
 
+import com.schwarckstudio.lionfitness.data.local.STRETCHING
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
@@ -22,8 +23,15 @@ data class Exercise(
     val localMediaPath: String? = null,
     val measure: Measure = Measure.WEIGHT,
     /** Qué partes de cada músculo trabaja; null si no se sabe. */
-    val parts: String? = null
+    val parts: String? = null,
+    /** Si mueve más de una articulación; null si no se sabe. */
+    val compound: Boolean? = null,
+    val isFavorite: Boolean = false,
+    /** El que ya enseña esto mismo, si está repetido. */
+    val sameAs: String? = null
 ) {
+    val isStretch: Boolean get() = category == STRETCHING
+
     /** Lo que trabaja en una serie. */
-    val work: BodyWork get() = bodyWork(target, bodyPart, secondaryMuscles, parts)
+    val work: BodyWork get() = if (isStretch) BodyWork() else bodyWork(target, bodyPart, secondaryMuscles, parts)
 }

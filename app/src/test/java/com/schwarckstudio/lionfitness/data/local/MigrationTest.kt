@@ -1,22 +1,26 @@
 package com.schwarckstudio.lionfitness.data.local
 
-import com.schwarckstudio.lionfitness.data.mapper.howMeasured
-import com.schwarckstudio.lionfitness.data.model.Measure
-import org.junit.Assert.assertNull
-import org.json.JSONObject
-import org.json.JSONArray
-import java.io.File
 import android.app.Application
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity
+import com.schwarckstudio.lionfitness.data.mapper.howMeasured
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.PhotoPose
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -106,6 +110,29 @@ class MigrationTest {
         assertNull(exercise.parts)
         db.exerciseDao().upsertExercise(exercise.copy(parts = "CHEST_UPPER"))
         assertEquals("CHEST_UPPER", db.exerciseDao().getExerciseById("mio").first()!!.parts)
+        db.close()
+    }
+
+    @Test
+    fun version25KeepsEverythingAndCanStartItsJournal() = runBlocking {
+        create(25) {
+            execSQL(
+                "INSERT INTO exercises (id, name, bodyPart, equipment, target, secondaryMuscles, instructions, category, difficulty, language, isCustom, user_notes) " +
+                    "VALUES ('mio', 'Press raro', 'chest', 'other', 'chest', '[]', '[]', 'custom', '', 'es', 1, 'Despacio')"
+            )
+            execSQL("INSERT INTO body_measurements (metric, day, value) VALUES ('WEIGHT', 20000, 79.3)")
+        }
+
+        val db = open()
+        val exercise = db.exerciseDao().getExerciseById("mio").first()!!
+        assertEquals("Press raro" to "Despacio", exercise.name to exercise.userNotes)
+        assertEquals(listOf(null, null, false), listOf(exercise.compound, exercise.sameAs, exercise.isFavorite))
+        assertEquals(BodyMeasurementEntity(BodyMetric.WEIGHT, 20_000, 79.3), db.bodyDao().getAll().first().single())
+
+        db.journalDao().saveEntries(listOf(JournalEntryEntity("n", day = 20_001, updatedAt = 1, feeling = 4, painArea = Muscle.GLUTES, pain = 1)))
+        db.journalDao().savePhoto(ProgressPhotoEntity("f", day = 20_001, pose = PhotoPose.FRONT, fileName = "f"))
+        assertEquals(Muscle.GLUTES, db.journalDao().getEntries().first().single().painArea)
+        assertEquals(PhotoPose.FRONT, db.journalDao().getPhotos().first().single().pose)
         db.close()
     }
 

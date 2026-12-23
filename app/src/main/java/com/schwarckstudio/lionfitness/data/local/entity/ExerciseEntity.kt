@@ -28,5 +28,10 @@ data class ExerciseEntity(
     /** En qué se miden sus series. Null en el catálogo del servidor: se deduce con [Measure.of]. */
     val measure: Measure? = null,
     /** Qué partes de cada músculo trabaja, como lo escribe [com.schwarckstudio.lionfitness.domain.logic.writeParts]. Null si no se sabe. */
-    val parts: String? = null
+    val parts: String? = null,
+    /** Si mueve más de una articulación. Null si no se sabe. */
+    val compound: Boolean? = null,
+    /** El ejercicio que ya enseña esto mismo: no se lista dos veces, pero sigue ahí para lo que se entrenó con él. */
+    val sameAs: String? = null,
+    @androidx.room.ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false
 )

@@ -58,6 +58,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -82,10 +83,13 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     var tab by rememberSaveable(exerciseId) { mutableIntStateOf(0) }
-    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() })
-
     // El ViewModel puede tener aún el ejercicio anterior
-    val exercise = state.exercise?.takeIf { it.id == exerciseId } ?: return
+    val exercise = state.exercise?.takeIf { it.id == exerciseId }
+    val favorite = exercise?.let {
+        TopBarAction(stringResource(if (it.isFavorite) R.string.exercise_unfavorite else R.string.exercise_favorite), if (it.isFavorite) UiIcons.HeartFilled else UiIcons.Heart, viewModel::toggleFavorite)
+    }
+    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(favorite))
+    if (exercise == null) return
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
@@ -118,6 +122,10 @@ private fun ExerciseHeader(exercise: Exercise) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             LionTag(exercise.muscleGroup().label, color = LionTheme.colors.InfoText)
             if (exercise.equipment.isNotBlank()) LionTag(equipmentLabel(exercise.equipment), color = LionTheme.colors.TextPrimary)
+            when {
+                exercise.isStretch -> LionTag(stringResource(R.string.exercise_stretch), color = LionTheme.colors.TealText)
+                exercise.compound != null -> LionTag(stringResource(if (exercise.compound) R.string.exercise_compound else R.string.exercise_isolation), color = LionTheme.colors.TextPrimary)
+            }
             levelLabel(exercise.difficulty)?.let { LionTag(it, color = LionTheme.colors.TextPrimary) }
             if (exercise.isCustom) LionTag(stringResource(R.string.exercise_created_by_you), color = LionTheme.colors.PurpleText)
         }

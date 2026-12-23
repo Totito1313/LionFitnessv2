@@ -330,6 +330,8 @@ internal object KnobGroups {
         dp("Acción rápida", "Quick action", 44f..72f, read = { action }, write = { copy(action = it) })
         dp("Mapa de músculos", "Muscle map", 120f..260f, 4f, { bodyMap }, { copy(bodyMap = it) })
         dp("Cuerpo de la pantalla de músculos", "Body on the muscles screen", 300f..600f, 10f, { atlas }, { copy(atlas = it) })
+        dp("Cuerpo con la cinta", "Body with the tape", 300f..560f, 10f, { tape }, { copy(tape = it) })
+        dp("Un músculo de cerca", "A muscle up close", 80f..160f, 4f, { closeUp }, { copy(closeUp = it) })
     }
 
     val button = group("Botones, chips y pestañas", "Buttons, chips and tabs", Part({ it.button }, { t, v -> t.copy(button = v) })) {
@@ -394,6 +396,12 @@ internal object KnobGroups {
         percent("Tamaño del que parte", "Starting size", 0.5f..1f, read = { scale }, write = { copy(scale = it) })
         percent("Alto del que parte", "Starting height", 0f..1f, 0.05f, { reveal }, { copy(reveal = it) })
         millis("Cierre", "Closing", 0f..600f, read = { exit }, write = { copy(exit = it) })
+    }
+
+    val swipe = group("Deslizar entre pestañas", "Swiping between tabs", Part({ it.swipe }, { t, v -> t.copy(swipe = v) })) {
+        dp("Recorrido para cambiar", "Distance to change", 24f..160f, 4f, { distance }, { copy(distance = it) })
+        dp("Velocidad para cambiar", "Speed to change", 100f..1200f, 20f, { velocity }, { copy(velocity = it) })
+        percent("Lo que sigue al dedo", "How much it follows the finger", 0f..1f, read = { follow }, write = { copy(follow = it) })
     }
 
     val slide = group("Riel", "Rail", Part({ it.slide }, { t, v -> t.copy(slide = v) })) {

@@ -117,6 +117,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.TableColumn
 import com.schwarckstudio.lionfitness.ui.components.kit.TimelineEntry
 import com.schwarckstudio.lionfitness.ui.components.kit.ToggleOption
+import com.schwarckstudio.lionfitness.ui.components.kit.swipeTabs
 import com.schwarckstudio.lionfitness.ui.components.muscles.RankMedal
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickActionButton
@@ -311,6 +312,14 @@ private val choicePieces = listOf(
         var coloured by remember { mutableIntStateOf(1) }
         LionTabs(List(3) { option(it + 1) }, plain, { plain = it })
         LionTabs(List(2) { option(it + 1) }, coloured, { coloured = it }, gradient = LionGradients.Aqua)
+    },
+    CatalogPiece("swipeTabs", "Deslizar lo de abajo cambia de pestaña.", "Swiping what is below changes the tab.") {
+        var at by remember { mutableIntStateOf(0) }
+        LionTabs(List(3) { option(it + 1) }, at, { at = it })
+        LionCard(Modifier.fillMaxWidth().swipeTabs(3, at) { at = it }) {
+            Text(option(at + 1), style = LionType.title, color = LionTheme.colors.TextPrimary)
+            Text(inLanguage("Desliza aquí de lado", "Swipe sideways here"), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        }
     },
     CatalogPiece("LionChip", "Filtros que se ponen y se quitan.", "Filters you put on and take off.") {
         var chosen by remember { mutableStateOf(setOf(0)) }

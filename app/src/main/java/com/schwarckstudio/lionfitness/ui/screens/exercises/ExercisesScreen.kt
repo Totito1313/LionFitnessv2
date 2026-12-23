@@ -173,6 +173,7 @@ private fun SearchHeader(
 @Composable
 private fun ExerciseFilter.label(): String = when (this) {
     ExerciseFilter.All -> stringResource(R.string.exercises_all_filter)
+    ExerciseFilter.Favorites -> stringResource(R.string.exercises_favorites)
     ExerciseFilter.Mine -> stringResource(R.string.exercises_mine)
     ExerciseFilter.Recent -> stringResource(R.string.exercises_recent)
     is ExerciseFilter.Group -> group.label
@@ -188,7 +189,7 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
         contentPadding = PaddingValues(LionSpace.x12), onClick = onClick
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = LionSize.Tile)
+            ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = LionSize.Tile, work = item.work)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 Text(
                     item.exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.title, color = LionTheme.colors.TextPrimary,
@@ -228,6 +229,9 @@ private fun NoExercises(state: ExercisesUiState, filter: ExerciseFilter, modifie
             state.catalogSize == 0 -> LionEmpty(
                 UiIcons.Barbell, stringResource(R.string.exercises_offline_title), stringResource(R.string.exercises_offline_message), hero = true
             ) { LionButton(stringResource(R.string.exercises_retry), onRetry, icon = UiIcons.Repeat) }
+            filter == ExerciseFilter.Favorites -> LionEmpty(
+                UiIcons.Heart, stringResource(R.string.exercises_favorites_empty_title), stringResource(R.string.exercises_favorites_empty_message)
+            )
             else -> LionEmpty(
                 if (filter == ExerciseFilter.Mine) UiIcons.User else UiIcons.Search,
                 stringResource(if (filter == ExerciseFilter.Mine) R.string.exercises_mine_empty_title else R.string.exercises_no_results_title),

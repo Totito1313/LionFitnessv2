@@ -51,6 +51,7 @@ import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -114,7 +115,8 @@ data class PlannedExercise(
     val gifUrl: String? = null,
     val localMediaPath: String? = null,
     val measure: Measure = Measure.WEIGHT,
-    val sets: List<PlannedSet> = emptyList()
+    val sets: List<PlannedSet> = emptyList(),
+    val work: BodyWork? = null
 )
 
 /** Lo que se puede cambiar de un ejercicio al crear o editar una rutina. */
@@ -147,7 +149,7 @@ fun RoutineExerciseCard(
             modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.muscleGroup, size = LionSize.Thumb)
+            ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.muscleGroup, size = LionSize.Thumb, work = exercise.work)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
                 Text(
                     text = exercise.name,

@@ -1,17 +1,18 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
-import com.schwarckstudio.lionfitness.data.mapper.ExportMapper
-import com.schwarckstudio.lionfitness.data.model.Measure
 import android.app.Application
 import android.content.Context
 import android.os.Looper
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.local.ServerCatalog
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
-import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
+import com.schwarckstudio.lionfitness.data.mapper.ExportMapper
+import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -44,7 +45,7 @@ class EditPlansTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, LionDatabase::class.java).allowMainThreadQueries().build()
         routines = RoutinesRepositoryImpl(db.routineDao())
-        exercises = ExerciseRepository(db.exerciseDao(), createSupabaseClient("http://localhost", "test") { install(Postgrest) }, context)
+        exercises = ExerciseRepository(db.exerciseDao(), ServerCatalog(context), createSupabaseClient("http://localhost", "test") { install(Postgrest) }, context)
         runBlocking { db.exerciseDao().upsertExercises(listOf(exercise("press", "pectorals"), exercise("row", "upper back"))) }
     }
 

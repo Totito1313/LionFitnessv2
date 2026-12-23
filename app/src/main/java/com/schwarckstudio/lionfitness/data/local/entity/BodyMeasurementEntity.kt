@@ -9,5 +9,7 @@ data class BodyMeasurementEntity(
     val metric: BodyMetric,
     /** Días desde 1970 (`LocalDate.toEpochDay`): una medida es de un día, no de una hora. */
     val day: Long,
-    val value: Double
+    val value: Double,
+    /** De dónde salió, si no lo escribió la persona: un reloj o una báscula, por Health Connect. */
+    val source: String? = null
 )

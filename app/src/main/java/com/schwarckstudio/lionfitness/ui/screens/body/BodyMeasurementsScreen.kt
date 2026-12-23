@@ -1,15 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.screens.body
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,10 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,13 +30,11 @@ import com.schwarckstudio.lionfitness.ui.components.blocks.FigureTile
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
-import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
-import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.muscles.MuscleSheet
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -54,8 +45,6 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import com.schwarckstudio.lionfitness.ui.theme.LionIcon
-import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -137,12 +126,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                 stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note)
             )
             Block.BodyPerimeters -> Titled(block) {
-                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x4)) {
-                    BodyMetric.PERIMETERS.forEachIndexed { index, metric ->
-                        if (index > 0) Hairline()
-                        PerimeterRow(metric, state.series[metric].orEmpty()) { opened = metric }
-                    }
-                }
+                PerimetersCard(state.series) { opened = it }
             }
             else -> Unit
         }
@@ -221,27 +205,6 @@ private fun MetricTile(metric: BodyMetric, state: BodyUiState, onOpen: (BodyMetr
         entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add),
         onClick = { onOpen(metric) }
     )
-}
-
-@Composable
-private fun PerimeterRow(metric: BodyMetric, entries: List<BodyMeasurementEntity>, onClick: () -> Unit) {
-    val last = entries.lastOrNull()
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = LionSize.Row).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f).padding(vertical = LionSpace.x8)) {
-            Text(metric.label(), style = LionType.body.copy(fontWeight = FontWeight.Medium), color = LionTheme.colors.TextPrimary)
-            if (last != null) {
-                Text(
-                    entries.changeText(metric, appLocale) ?: last.date.text("dMMM", appLocale), style = LionType.secondary, color = LionTheme.colors.TextSecondary
-                )
-            }
-        }
-        if (last != null) Text(figureWithUnit(last.value.localText(1), metric.unit), style = LionType.stat, color = LionTheme.colors.TextPrimary)
-        else Text(stringResource(R.string.body_add), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.InfoText)
-        Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(start = LionSpace.x8).size(LionIcon.Small))
-    }
 }
 
 /** "−1,2 kg desde el 3 nov": sin color, porque subir o bajar es bueno o malo según lo que busque cada persona. */

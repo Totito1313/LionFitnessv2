@@ -19,5 +19,5 @@ data class RoutineExercise(
     val localMediaPath: String? = null,
     val supersetId: String? = null
 ) {
-    fun toPlanned() = PlannedExercise(name, muscleGroup, gifUrl, localMediaPath, measure, sets)
+    fun toPlanned() = PlannedExercise(name, muscleGroup, gifUrl, localMediaPath, measure, sets, work)
 }

@@ -28,7 +28,8 @@ fun RoutineDetailExerciseCard(uiModel: RoutineDetailExerciseUiModel, onClick: ()
             gifUrl = uiModel.exercise.gifUrl,
             localMediaPath = uiModel.exercise.localMediaPath,
             measure = uiModel.exercise.measure,
-            sets = uiModel.sets.sortedBy { it.setNumber }.mapIndexed { index, set -> set.toPlannedSet(index + 1) }
+            sets = uiModel.sets.sortedBy { it.setNumber }.mapIndexed { index, set -> set.toPlannedSet(index + 1) },
+            work = uiModel.exercise.work
         ),
         modifier = modifier,
         onClick = onClick

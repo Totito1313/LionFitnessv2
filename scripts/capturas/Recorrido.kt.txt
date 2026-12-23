@@ -203,7 +203,7 @@ object Seed {
         runCatching { Class.forName("com.google.mlkit.common.sdkinternal.MlKitContext").getMethod("initializeIfNeeded", Context::class.java).invoke(null, context) }
         val db = Room.databaseBuilder(context, LionDatabase::class.java, "lion_fitness.db").allowMainThreadQueries().build()
         val now = System.currentTimeMillis()
-        com.schwarckstudio.lionfitness.data.local.BundledCatalog(db.exerciseDao(), context).install("es")
+        com.schwarckstudio.lionfitness.data.local.BundledCatalog(db.exerciseDao(), com.schwarckstudio.lionfitness.data.local.ServerCatalog(context), context).install("es")
         if (empty) {
             db.userDao().insertUser(UserEntity(id = "guest", email = "", displayName = null, photoUrl = null, isOnboarded = true))
             db.close()
