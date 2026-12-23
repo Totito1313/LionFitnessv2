@@ -1,9 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,8 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,6 +46,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
@@ -77,10 +79,10 @@ private val TitleReach = 250.dp
 
 /**
  * El fondo de entrenar: el color de la rutina y el cuerpo con lo que se está trabajando. Con [filled], el cuerpo entero llenándose
- * desde los pies: el descanso. [shown] cambia con el ejercicio, para que un cuerpo deje paso al otro.
+ * desde los pies: el descanso. [covered] es lo que tapa el panel desde abajo.
  */
 @Composable
-fun TrainingPoster(exercise: ActiveWorkoutExercise?, kind: RoutineKind, filled: (() -> Float)?, modifier: Modifier = Modifier) {
+fun TrainingPoster(exercise: ActiveWorkoutExercise?, kind: RoutineKind, filled: (() -> Float)?, modifier: Modifier = Modifier, covered: Dp = 0.dp) {
     val motion = LionTheme.tokens.motion
     val color by animateColorAsState(kind.color, tween(motion.long), label = "poster")
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -101,8 +103,19 @@ fun TrainingPoster(exercise: ActiveWorkoutExercise?, kind: RoutineKind, filled: 
         }
         // Encima van el nombre y el reloj: que un músculo en blanco no los deje sin leer
         Box(Modifier.fillMaxWidth().height(top + TitleReach).background(Brush.verticalGradient(0f to color.copy(alpha = 0.85f), 0.6f to color.copy(alpha = 0.5f), 1f to color.copy(alpha = 0f))))
+        // Y abajo, las fichas de las series: el cuerpo se apaga desde ellas hasta el borde de la pantalla, por detrás del panel, sin ningún corte
+        val veil by animateFloatAsState(if (covered > 0.dp && filled == null) VeilAlpha else 0f, tween(motion.medium), label = "veil")
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(covered + ChipsReach).drawBehind {
+                drawRect(Brush.verticalGradient(listOf(color.copy(alpha = 0f), color.copy(alpha = veil)), endY = ChipsReach.toPx() * 0.6f))
+            }
+        )
     }
 }
+
+/** Lo que ocupan las fichas de las series por encima del panel, con sitio para que el velo entre poco a poco. */
+private val ChipsReach = 120.dp
+private const val VeilAlpha = 0.72f
 
 /** Un cuerpo del que no se sabe qué se trabaja: vale para llenarlo. */
 private val AnyBody = BodyWork.ofMuscles(mapOf(Muscle.CHEST to 1f))
@@ -149,11 +162,9 @@ fun ExerciseTitle(exercise: ActiveWorkoutExercise, position: Int, total: Int, on
 
 /** Las series del ejercicio en fichas: las hechas, la que toca y las que faltan. Tocar una la trae al panel. Al final, añadir otra. */
 @Composable
-fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseActions, color: Color, modifier: Modifier = Modifier) {
-    // El cuerpo se apaga justo detrás: sobre un músculo en blanco, una ficha blanca no se vería
-    val veil = Brush.verticalGradient(0f to color.copy(alpha = 0f), 0.5f to color.copy(alpha = 0.72f), 1f to color.copy(alpha = 0.72f))
+fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseActions, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().background(veil).padding(start = LionSpace.x14, end = LionSpace.x14, top = LionSpace.x24, bottom = LionSpace.x10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
+        modifier.fillMaxWidth().padding(horizontal = LionSpace.x14, vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
         Row(Modifier.weight(1f).fadingHorizontalScroll(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             exercise.sets.forEachIndexed { index, set -> SetChip(set, exercise.measure, index == current) { actions.onSelectSet(set) } }
@@ -188,16 +199,16 @@ private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean,
     }
 }
 
-/** El panel de abajo, que flota sobre el cartel. Con letra muy grande o el teclado abierto, se desplaza por dentro. */
+/** El panel de abajo, que flota sobre el cartel. Con letra muy grande o el teclado abierto, se desplaza por dentro; con [scrolls] a falso, de eso se ocupa lo que lleve. */
 @Composable
-fun TrainingPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val tokens = LionTheme.tokens
     val shape = RoundedCornerShape(tokens.poster.radius.dp)
     val color = LionTheme.colors.CardBackground
     CompositionLocalProvider(LocalCardDepth provides 1, LocalEdgeColor provides color) {
         Column(
             modifier.fillMaxWidth().shadow(tokens.sheet.shadow.dp, shape, clip = false).clip(shape).background(color)
-                .fadingVerticalScroll().padding(LionSpace.x16),
+                .then(if (scrolls) Modifier.fadingVerticalScroll() else Modifier).padding(LionSpace.x16),
             content = content
         )
     }

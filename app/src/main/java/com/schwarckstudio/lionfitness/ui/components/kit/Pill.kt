@@ -8,6 +8,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -22,10 +23,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -50,9 +54,9 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 fun LionPill(open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, header: @Composable RowScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val motion = LionTheme.tokens.motion
     val state = stringResource(if (open) R.string.kit_open else R.string.kit_closed)
-    LionCard(modifier.fillMaxWidth(), shape = LionShapes.RowPill, contentPadding = PaddingValues(LionSpace.x12)) {
+    LionCard(modifier.fillMaxWidth().touchable(onToggle), shape = LionShapes.RowPill, contentPadding = PaddingValues(LionSpace.x12)) {
         Row(
-            Modifier.fillMaxWidth().pressable(onToggle, scaleDown = motion.pressWide, onClickLabel = stringResource(if (open) R.string.plan_collapse else R.string.plan_expand))
+            Modifier.fillMaxWidth().pressable(onToggle, scaleDown = motion.pressWide, onLongClick = onToggle, onClickLabel = stringResource(if (open) R.string.plan_collapse else R.string.plan_expand))
                 .semantics(mergeDescendants = true) { stateDescription = state }.heightIn(min = LionSize.Thumb).padding(end = LionSpace.x6),
             verticalAlignment = Alignment.CenterVertically, content = header
         )
@@ -61,6 +65,20 @@ fun LionPill(open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier,
             enter = expandVertically(spring(motion.slideDamping, motion.slideStiffness)) + fadeIn(tween(motion.short)),
             exit = shrinkVertically(tween(motion.short, easing = LionEasing)) + fadeOut(tween(motion.quick))
         ) { Column(Modifier.fillMaxWidth().padding(top = LionSpace.x12), content = content) }
+    }
+}
+
+/**
+ * Toda la tarjeta responde al dedo, no solo su encabezado: un toque o mantenerla. Lo que lleve botón propio se queda con el suyo, y
+ * el lector de pantalla sigue teniendo un solo botón, el encabezado.
+ */
+@Composable
+private fun Modifier.touchable(onTouch: () -> Unit): Modifier {
+    val touch by rememberUpdatedState(onTouch)
+    val haptics = rememberLionHaptics()
+    return pointerInput(Unit) {
+        val act = { _: Offset -> haptics.tick(); touch() }
+        detectTapGestures(onLongPress = act, onTap = act)
     }
 }
 

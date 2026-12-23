@@ -165,7 +165,10 @@ fun LionSplitButton(
             listOf(GroupPiece(onClick, text, icon), GroupPiece({ open = true }, icon = UiIcons.ChevronDown, description = menuDescription, expanded = open)),
             style = style, size = size, fill = fill, enabled = enabled, tone = tone
         )
-        LionDropDownMenu(open, { open = false }) { menu { open = false } }
+        // El menú nace de la flecha, no del botón entero: ocupa su sitio, al final
+        Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
+            Box(Modifier.width(size.height).fillMaxHeight()) { LionDropDownMenu(open, { open = false }) { menu { open = false } } }
+        }
     }
 }
 
