@@ -56,7 +56,8 @@ fun reviewPlan(week: List<TrainedSets>, goals: Map<Muscle, SetGoal>, options: Li
 private fun fixesFor(week: List<TrainedSets>, muscles: List<GoalProgress>, options: List<ExerciseOption>): List<PlanFix> {
     val days = week.map { it.day }.distinct()
     val used = mutableSetOf<String>()
-    return muscles.filter { it.state == GoalState.Short }.mapNotNull { progress ->
+    // Lo que más series le faltan, primero: cuatro de pecho importan más que dos de aductores
+    return muscles.filter { it.state == GoalState.Short }.sortedByDescending { it.away }.mapNotNull { progress ->
         val day = dayFor(progress.muscle, week, days)
         val there = week.filter { it.day == day }.map { it.exerciseId }
         val fits = options.filter { it.id !in there && it.id !in used }

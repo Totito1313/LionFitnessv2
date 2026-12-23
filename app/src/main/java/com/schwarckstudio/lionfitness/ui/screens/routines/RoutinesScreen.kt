@@ -32,7 +32,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.model.ProgramItem
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.domain.model.WeeklyItem
 import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -103,8 +105,8 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
             if (state.isLoading) return@HorizontalPager
             when (page) {
                 0 -> RoutineList(state, tabs)
-                1 -> WeeklyList(state.weekly, tabs)
-                else -> ProgramList(state.programs, tabs, viewModel)
+                1 -> WeeklyList(state.plans.weekly, tabs)
+                else -> ProgramList(state.plans.programs, tabs, viewModel)
             }
         }
     }
@@ -113,7 +115,7 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
 @Composable
 private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader) {
     val navigator = LocalNavigator.current
-    val next = state.next
+    val (routines, _, _, inUse, next) = state.plans
     val opened = rememberOpened(next?.what?.id)
     val card: @Composable (RoutineLook, Modifier, Int?) -> Unit = { routine, modifier, day ->
         RoutineCard(
@@ -124,7 +126,7 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader) {
             ), modifier, day
         )
     }
-    val others = state.routines.filter { it.look.id != next?.what?.id }
+    val others = routines.filter { it.look.id != next?.what?.id }
     val sections = others.groupBy {
         when {
             it.isInPlan -> R.string.plans_in_plan
@@ -134,11 +136,11 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader) {
         }
     }
     PlanList(
-        isEmpty = state.routines.isEmpty(), empty = EmptyPlans.Routines, pinned = tabs, onCreate = { navigator.navigate(newPlanScreen(0)) },
+        isEmpty = routines.isEmpty(), empty = EmptyPlans.Routines, pinned = tabs, onCreate = { navigator.navigate(newPlanScreen(0)) },
         onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { state.makesRoutines }
     ) { entrance ->
         if (next != null) {
-            item(key = "next") { ListLabel(upNextText(next.daysAhead), entrance(), state.planName) }
+            item(key = "next") { ListLabel(upNextText(next.daysAhead), entrance(), inUse.programName?.takeIf { inUse.week > 0 } ?: inUse.planName) }
             item(key = next.what.id) { card(next.what, entrance(), next.daysAhead) }
         }
         listOf(R.string.plans_in_plan, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported).forEach { section ->

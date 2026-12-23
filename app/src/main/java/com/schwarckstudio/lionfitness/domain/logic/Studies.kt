@@ -22,6 +22,8 @@ enum class Study(val authors: String, val year: Int, val url: String) {
     Effort("Zourdos et al.", 2016, "https://doi.org/10.1519/JSC.0000000000001049"),
     /** Más series por semana, más músculo: 34 grupos de 15 estudios. */
     Volume("Schoenfeld et al.", 2017, "https://pubmed.ncbi.nlm.nih.gov/27433992/"),
+    /** Con las mismas series, cada músculo dos veces por semana rindió más que una. Trabajos posteriores no ven diferencia: nunca se vende como seguro. */
+    Frequency("Schoenfeld et al.", 2016, "https://pubmed.ncbi.nlm.nih.gov/27102172/"),
     /** Cada serie de más suma menos que la anterior. Es un borrador: aún no lo había revisado una revista. */
     Diminishing("Pelland et al.", 2024, "https://sportrxiv.org/index.php/server/preprint/view/460"),
     /** Llegar al fallo no hace crecer más que quedarse cerca. */

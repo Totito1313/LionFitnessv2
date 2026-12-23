@@ -1,5 +1,11 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.Composable
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.os.Build
@@ -130,17 +136,34 @@ internal class TrainingTones(val rest: Color, val wave: Color, val end: Color, v
 /** Lo máximo que tapa lo que dura poco: puede ser más vivo que el fondo, porque enseguida se va. */
 private fun wavePeak(dark: Boolean) = if (dark) 0.5f else 0.36f
 
+/** El estado del fondo de la app, para quien tapa el fondo con el suyo y quiere que lo que pasa se siga viendo. */
+val LocalBackdrop = staticCompositionLocalOf<BackdropState?> { null }
+
+/** Las olas de lo que acaba de pasar (una serie, un récord), en [color], sobre una pantalla con su propio fondo. */
+@Composable
+fun Modifier.trainingWaves(color: Color): Modifier {
+    val state = LocalBackdrop.current ?: return this
+    val gold = LionTheme.colors.Gold
+    val gain = LionTheme.tokens.backdrop.training
+    val tones = remember(color, gold) { TrainingTones(color.copy(alpha = 0f), color, color, gold) }
+    return drawBehind {
+        state.frame.intValue
+        if (state.training.moment != null) drawTraining(state.training, tones, dark = false, gain, hasWater = false)
+    }
+}
+
 /** Encima del fondo, sea cual sea: el nivel del descanso, la ola y el resplandor. [gain] es cuánto se nota, según los tokens. */
-internal fun DrawScope.drawTraining(training: TrainingMotion, tones: TrainingTones, dark: Boolean, gain: Float) {
+internal fun DrawScope.drawTraining(training: TrainingMotion, tones: TrainingTones, dark: Boolean, gain: Float, hasWater: Boolean = true) {
     if (!training.isVisible || gain <= 0f || size.width <= 1f) return
     val shader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) BackdropShaders.training else null
-    if (shader != null) drawTrainingShader(shader, training, tones, dark, gain) else drawTrainingFlat(training, tones, dark, gain)
+    val water = if (hasWater) training.water else 0f
+    if (shader != null) drawTrainingShader(shader, training, tones, dark, gain, water) else drawTrainingFlat(training, tones, dark, gain, water)
 }
 
 private fun DrawScope.waveCenter(training: TrainingMotion) = training.from ?: Offset(size.width / 2, size.height)
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun DrawScope.drawTrainingShader(shader: RuntimeShader, training: TrainingMotion, tones: TrainingTones, dark: Boolean, gain: Float) {
+private fun DrawScope.drawTrainingShader(shader: RuntimeShader, training: TrainingMotion, tones: TrainingTones, dark: Boolean, gain: Float, water: Float) {
     val tone = tones.of(training.moment)
     val center = waveCenter(training) / size.width
     shader.setFloatUniform("uSize", size.width, size.height)
@@ -149,7 +172,7 @@ private fun DrawScope.drawTrainingShader(shader: RuntimeShader, training: Traini
     shader.setFloatUniform("uTone", tone.red, tone.green, tone.blue)
     shader.setFloatUniform("uPeak", (screenBackdropPeak(dark) * gain).coerceAtMost(0.6f), (wavePeak(dark) * gain).coerceAtMost(0.8f))
     shader.setFloatUniform("uSwell", training.swell)
-    shader.setFloatUniform("uLevel", training.level, training.water)
+    shader.setFloatUniform("uLevel", training.level, water)
     shader.setFloatUniform("uFront", center.x, center.y, training.waveAt, training.strength)
     shader.setFloatUniform("uGlow", training.glow)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.shader = shader }
@@ -157,12 +180,12 @@ private fun DrawScope.drawTrainingShader(shader: RuntimeShader, training: Traini
 }
 
 /** Lo mismo sin AGSL (antes de Android 13): el agua sin oleaje y la ola con un degradado. */
-private fun DrawScope.drawTrainingFlat(training: TrainingMotion, tones: TrainingTones, dark: Boolean, gain: Float) {
+private fun DrawScope.drawTrainingFlat(training: TrainingMotion, tones: TrainingTones, dark: Boolean, gain: Float, water: Float) {
     val peak = (screenBackdropPeak(dark) * gain).coerceAtMost(0.6f)
-    if (training.water > 0f) {
+    if (water > 0f) {
         val top = size.height * (1f - training.level)
         drawRect(
-            Brush.verticalGradient(listOf(tones.rest.copy(alpha = peak * training.water * 0.7f), tones.rest.copy(alpha = peak * training.water * 0.35f)), top, top + size.width * 0.8f),
+            Brush.verticalGradient(listOf(tones.rest.copy(alpha = peak * water * 0.7f), tones.rest.copy(alpha = peak * water * 0.35f)), top, top + size.width * 0.8f),
             Offset(0f, top), Size(size.width, size.height - top)
         )
     }

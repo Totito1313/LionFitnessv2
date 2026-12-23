@@ -1,155 +1,175 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.Upcoming
+import com.schwarckstudio.lionfitness.domain.model.PlanWeek
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.common.ExpandableText
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DayRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionToast
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
+import com.schwarckstudio.lionfitness.ui.components.routines.InUseTag
+import com.schwarckstudio.lionfitness.ui.components.routines.LeadRow
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailActions
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailHeroSection
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailScaffold
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStat
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailTag
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.HeroKind
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanReviewCards
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRun
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PlanRuns
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.WeekPanes
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.WeekRows
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.leftBehind
+import com.schwarckstudio.lionfitness.ui.components.routines.planSubtitle
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import java.time.LocalDate
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.text
 
+/** Un plan semanal: la semana de un vistazo, si está bien compuesta y cuántas veces se ha hecho. */
 @Composable
-fun WeeklyRoutineDetailScreen(
-    weeklyRoutineId: String,
-    viewModel: WeeklyRoutineDetailViewModel = hiltViewModel()
-) {
+fun WeeklyRoutineDetailScreen(weeklyRoutineId: String, viewModel: WeeklyRoutineDetailViewModel = hiltViewModel()) {
     val navigator = LocalNavigator.current
-    val state by viewModel.uiState.collectAsState()
-    val shareState by viewModel.shareState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val shareState by viewModel.shareState.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var confirmStart by rememberSaveable { mutableStateOf(false) }
-    val today = remember { LocalDate.now().dayOfWeek.value - 1 } // lunes = 0
-
     LaunchedEffect(weeklyRoutineId) { viewModel.loadWeeklyRoutine(weeklyRoutineId) }
 
-    val weekly = state.weeklyRoutine
-    val trainingDays = state.daysWithRoutines.count { it.routines.isNotEmpty() }
-    val todaysRoutine = state.daysWithRoutines.find { it.dayIndex == today }?.routines?.firstOrNull()
-
-    val following by viewModel.inUse.collectAsState()
-    // El programa que ha puesto este plan esta semana, si es que lo hay
-    val leader = following.takeIf { it.planId == weeklyRoutineId && it.week > 0 }
+    val plan = state.plan
+    val item = state.item
     // Un programa que aún no ha empezado no se ve afectado
-    val left = following.let { if (it.week == 0) it.copy(programName = null) else it }.leftBehind()
-    if (confirmStart) {
-        LionConfirmSheet(
-            title = stringResource(R.string.detail_use_weekly_title),
-            message = listOfNotNull(stringResource(R.string.detail_use_weekly_message), left).joinToString(" "),
-            confirmText = stringResource(R.string.detail_use_weekly),
-            onConfirm = { confirmStart = false; viewModel.start(weeklyRoutineId) },
-            onDismissRequest = { confirmStart = false },
-            icon = UiIcons.Calendar
-        )
-    }
+    val left = state.inUse.let { if (it.week == 0) it.copy(programName = null) else it }.leftBehind()
+    if (confirmStart) LionConfirmSheet(
+        title = stringResource(R.string.detail_use_weekly_title),
+        message = listOfNotNull(stringResource(R.string.detail_use_weekly_message), left).joinToString(" "),
+        confirmText = stringResource(R.string.detail_use_weekly),
+        onConfirm = { confirmStart = false; viewModel.start(weeklyRoutineId) },
+        onDismissRequest = { confirmStart = false },
+        icon = UiIcons.Calendar
+    )
 
+    val openRoutine = { id: String -> navigator.navigate(Screen.RoutineDetail(id)) }
     DetailScaffold(
-        kindName = stringResource(R.string.detail_weekly),
-        isLoading = state.isLoading || weekly == null,
+        title = plan?.name ?: stringResource(R.string.detail_weekly),
+        isLoading = state.isLoading,
         error = state.error,
-        isFavorite = weekly?.isFavorite == true,
+        isFavorite = plan?.isFavorite == true,
         actions = DetailActions(
             onEdit = { navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId, isEditMode = true)) },
             onDuplicate = { navigator.navigate(Screen.CreateWeeklyRoutine(weeklyRoutineId, isEditMode = false)) },
             onShare = { viewModel.shareWeeklyRoutine(weeklyRoutineId) },
             onToggleFavorite = { viewModel.toggleFavorite(weeklyRoutineId) },
             onDelete = { viewModel.softDeleteWeeklyRoutine(weeklyRoutineId) { navigator.back() } },
-            onStop = if (weekly?.isActive == true) { reason -> viewModel.stop(weeklyRoutineId, reason) } else null,
-            stopNote = left.takeIf { leader != null }
+            onStop = if (item?.isActive == true) { reason -> viewModel.stop(weeklyRoutineId, reason) } else null,
+            stopNote = left.takeIf { item?.lead != null }
         ),
-        usedIn = state.usedIn.map { it.name },
+        usedIn = state.usedIn,
         shareState = shareState,
         onShareDismiss = viewModel::clearShareState,
         onBack = { navigator.back() },
         bottomButton = {
-            if (weekly?.isActive != true) LionButton(
-                text = stringResource(R.string.detail_use_weekly),
-                onClick = { confirmStart = true },
-                enabled = trainingDays > 0,
-                modifier = Modifier.fillMaxWidth()
-            ) else LionButton(
-                text = if (todaysRoutine != null) stringResource(R.string.detail_start_today, todaysRoutine.name)
-                else stringResource(R.string.detail_rest_today),
-                onClick = { todaysRoutine?.let { navigator.navigate(Screen.ActiveWorkout(it.id)) } },
-                icon = if (todaysRoutine != null) UiIcons.Play else null,
-                enabled = todaysRoutine != null,
-                modifier = Modifier.fillMaxWidth()
-            )
+            val next = item?.next
+            if (item?.isActive != true) LionButton(stringResource(R.string.detail_use_weekly), { confirmStart = true }, Modifier.fillMaxWidth(), enabled = (item?.week?.trainingDays ?: 0) > 0)
+            else if (next != null) StartNext(next, item.week) { navigator.navigate(Screen.ActiveWorkout(it)) }
         }
     ) {
-        if (weekly == null) return@DetailScaffold
-        DetailHeroSection(
-            title = weekly.name,
-            subtitle = pluralStringResource(R.plurals.detail_training_days, trainingDays, trainingDays),
-            difficulty = weekly.difficulty,
-            kind = HeroKind.Weekly,
-            tags = buildList {
-                if (weekly.isActive) add(DetailTag.IN_USE)
-                if (weekly.isFavorite) add(DetailTag.FAVORITE)
-                if (weekly.isAiCreated) add(DetailTag.AI_CREATED)
-                if (weekly.isImported) add(DetailTag.IMPORTED)
-            },
-            imageUrl = weekly.imageUrl
-        )
-        if (leader != null) LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
-            IconRow(UiIcons.Layers, leader.programName.orEmpty(), stringResource(R.string.plans_led_by, leader.week, leader.weeks), LionTheme.colors.PositiveText) {
-                leader.programId?.let { navigator.navigate(Screen.ProgramDetail(it)) }
+        if (plan == null || item == null) return@DetailScaffold
+        LionCard(Modifier.fillMaxWidth(), shape = LionShapes.RowPill, contentPadding = PaddingValues(LionSpace.x10)) {
+            WeekPanes(item.week, item.isActive, openRoutine)
+            Row(Modifier.fillMaxWidth().padding(start = LionSpace.x8, end = LionSpace.x8, top = LionSpace.x12, bottom = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
+                Text("${planSubtitle(item.week)} · ${plan.difficulty.label}", Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.SemiBold))
+                if (item.isActive) InUseTag()
             }
+            if (!plan.description.isNullOrBlank()) ExpandableText(plan.description, Modifier.padding(horizontal = LionSpace.x8, vertical = LionSpace.x4), style = LionType.secondary)
+            item.lead?.let { lead -> LeadRow(lead, Modifier.padding(top = LionSpace.x8)) { navigator.navigate(Screen.ProgramDetail(lead.id)) } }
         }
-        DetailStats(
-            DetailStat(stringResource(R.string.weekly_routine_days_label), "$trainingDays", "/ 7", UiIcons.Calendar),
-            DetailStat(stringResource(R.string.detail_time_per_week), "${state.totalTime / 60000}", "min", UiIcons.Clock)
-        )
-        if (!weekly.description.isNullOrBlank()) ExpandableText(weekly.description, Modifier.padding(horizontal = LionSpace.x4))
-        LionTabs(
-            options = listOf(stringResource(R.string.weekly_routine_calendar_tab), stringResource(R.string.routine_history_tab)),
-            selectedIndex = tab,
-            onSelect = { tab = it }
-        )
-        if (tab == 0) {
-            LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
-                state.daysWithRoutines.forEach { day ->
-                    DayRow(day.dayName, day.routines.map { it.name }, isToday = day.dayIndex == today, onClick = {
-                        day.routines.firstOrNull()?.let { navigator.navigate(Screen.RoutineDetail(it.id)) }
-                    })
+        LionTabs(listOf(stringResource(R.string.week_tab_days), stringResource(R.string.week_tab_balance), stringResource(R.string.week_tab_times)), tab, { tab = it })
+        when (tab) {
+            0 -> LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x14, vertical = LionSpace.x8)) { WeekRows(item.week, item.isActive, openRoutine) }
+            1 -> {
+                val toasts = LocalToasts.current
+                val undo = stringResource(R.string.review_undo)
+                val added = stringResource(R.string.review_added)
+                PlanReviewCards(state.review, { item.week.days[it] }) { fix ->
+                    val text = added.format(fix.exercise.name, item.week.days[fix.day]?.name.orEmpty())
+                    viewModel.add(fix) { onUndo -> toasts.show(LionToast(text, LionTone.Success, action = undo, onAction = onUndo)) }
                 }
             }
-            MuscleFocusCard(state.muscleFocus)
-        } else {
-            PlanRuns(state.executions.map { PlanRun(it.executionId, it.status, it.startDate, it.endDate, it.cancellationReason) })
+            else -> Times(state, item.week.trainingDays)
         }
     }
+}
+
+/** Empezar lo que toca, con su color; en el menú, cualquier otra de la semana: el plan sugiere, no obliga. */
+@Composable
+fun StartNext(next: Upcoming<RoutineLook>, week: PlanWeek, onStart: (routineId: String) -> Unit) {
+    val others = week.days.filterNotNull().distinctBy { it.id }.filter { it.id != next.what.id }
+    val text = stringResource(if (next.daysAhead > 0) R.string.week_start_early else R.string.detail_start_today, next.what.name)
+    val tone = next.what.kind.color
+    if (others.isEmpty()) LionButton(text, { onStart(next.what.id) }, Modifier.fillMaxWidth(), icon = UiIcons.Play, tone = tone)
+    else LionSplitButton(text, { onStart(next.what.id) }, stringResource(R.string.program_more), Modifier.fillMaxWidth(), UiIcons.Play, fill = true, tone = tone) { close ->
+        others.forEach { other -> LionDropdownMenuItem(stringResource(R.string.detail_start_today, other.name), { close(); onStart(other.id) }, icon = UiIcons.Play) }
+    }
+}
+
+/** Las semanas en las que se siguió, con una marca por entreno, y las veces que se puso en uso. */
+@Composable
+private fun Times(state: WeeklyDetailUiState, planned: Int) {
+    if (state.weeks.isNotEmpty() && planned > 0) LionCard(Modifier.fillMaxWidth()) {
+        val full = state.weeks.count { it.done >= planned }
+        Text(pluralStringResource(R.plurals.week_full, full, full), style = LionType.title, color = LionTheme.colors.TextPrimary)
+        Text(stringResource(R.string.week_full_note, state.weeks.size), Modifier.padding(bottom = LionSpace.x14), LionTheme.colors.TextSecondary, style = LionType.secondary)
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            state.weeks.forEach { week ->
+                val day = week.monday.text("dMMM", appLocale)
+                val label = stringResource(R.string.week_done_of, day, week.done, planned)
+                Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+                    for (mark in planned downTo 1) Box(
+                        Modifier.fillMaxWidth().height(LionSpace.x12).clip(LionShapes.Pill).background(if (mark <= week.done) LionTheme.colors.PositiveText else LionTheme.colors.Track)
+                    )
+                    Text(day, Modifier.fillMaxWidth(), LionTheme.colors.TextSecondary, style = LionType.caption, textAlign = TextAlign.Center, maxLines = 1)
+                }
+            }
+        }
+    }
+    PlanRuns(state.runs.map { PlanRun(it.executionId, it.status, it.startDate, it.endDate, it.cancellationReason) })
 }

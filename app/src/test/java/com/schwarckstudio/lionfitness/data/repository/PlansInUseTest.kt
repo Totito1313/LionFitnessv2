@@ -194,8 +194,8 @@ class PlansInUseTest {
 
     private suspend fun inUse() = repository.inUse.first()
     private fun using(program: String, week: Int, weeks: Int, plan: String) = InUse(program, program, week, weeks, plan, plan)
-    private suspend fun runsOfPlan(id: String) = repository.getWeeklyRoutineExecutionHistory(id).map { it.status }
-    private suspend fun runsOfProgram(id: String) = repository.getProgramExecutionHistory(id).map { it.status }
+    private suspend fun runsOfPlan(id: String) = repository.weeklyRuns(id).first().map { it.status }
+    private suspend fun runsOfProgram(id: String) = repository.programRuns(id).first().map { it.status }
 
     private suspend fun program(id: String, vararg plans: String) {
         repository.insertProgram(

@@ -1,4 +1,4 @@
-package com.schwarckstudio.lionfitness.ui.screens.routines
+package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
@@ -10,7 +10,6 @@ import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
 import com.schwarckstudio.lionfitness.domain.logic.firstProgramWeek
 import com.schwarckstudio.lionfitness.domain.logic.nextWorkout
 import com.schwarckstudio.lionfitness.domain.logic.programEnd
-import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.util.weekDayIndex
 import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
@@ -25,6 +24,17 @@ data class PlanWeek(val days: List<RoutineLook?> = List(7) { null }, val done: L
 
 /** El programa que ha puesto un plan esta semana. */
 data class PlanLead(val id: String, val name: String, val week: Int, val weeks: Int)
+
+/** Todo lo que se puede seguir, y lo que se sigue. */
+data class Plans(
+    val routines: List<RoutineRow> = emptyList(),
+    val weekly: List<WeeklyItem> = emptyList(),
+    val programs: List<ProgramItem> = emptyList(),
+    val inUse: InUse = InUse(),
+    /** Lo siguiente que toca de lo que se sigue. */
+    val next: Upcoming<RoutineLook>? = null,
+    val done: List<DoneWorkout> = emptyList()
+)
 
 data class RoutineRow(
     val look: RoutineLook,
@@ -48,7 +58,8 @@ data class WeeklyItem(
 /** Una semana de un programa, desde la 1. */
 data class ProgramWeek(val number: Int, val planId: String?, val planName: String?, val week: PlanWeek)
 
-data class PhaseSpan(val name: String, val focus: String?, val weeks: Int)
+/** [focus] es lo guardado, sin traducir. */
+data class PhaseSpan(val name: String, val focus: String, val weeks: Int)
 
 data class ProgramItem(
     val id: String,
@@ -100,9 +111,9 @@ internal fun programWeeks(
     }
 }
 
-internal fun phasesOf(refs: List<ProgramWeeklyRoutineCrossRef>, focusLabel: (String) -> String?): List<PhaseSpan> =
+internal fun phasesOf(refs: List<ProgramWeeklyRoutineCrossRef>): List<PhaseSpan> =
     refs.groupBy { it.phaseNumber }.toSortedMap().map { (number, list) ->
-        PhaseSpan(list.first().phaseName.ifBlank { number.toString() }, focusLabel(list.first().phaseFocus), list.map { it.weekNumber }.distinct().size)
+        PhaseSpan(list.first().phaseName.ifBlank { number.toString() }, list.first().phaseFocus, list.map { it.weekNumber }.distinct().size)
     }
 
 /** Lo siguiente que toca de lo que se sigue. Con un programa, la semana que viene puede llevar otro plan, o no haber ninguna. */

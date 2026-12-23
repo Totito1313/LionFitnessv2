@@ -51,7 +51,7 @@ fun NextLoadCard(next: NextLoad, modifier: Modifier = Modifier, color: Color = L
 }
 
 @Composable
-private fun NextLoad.why(): String {
+internal fun NextLoad.why(): String {
     val done = lastReps.map { it.toString() }.let { if (it.size > 1) it.dropLast(1).joinToString(", ") + inLanguage(" y ", " and ") + it.last() else it.first() }
     val kilos = lastKilos.localText(2)
     return when (reason) {

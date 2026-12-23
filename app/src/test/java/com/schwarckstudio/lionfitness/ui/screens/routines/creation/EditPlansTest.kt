@@ -182,7 +182,7 @@ class EditPlansTest {
         val edited = runBlocking { db.routineDao().getWeeklyRoutineById(weeklyId).first()!!.weeklyRoutine }
         assertEquals("Semana A", edited.name)
         assertTrue("it was in use and still is", edited.isActive)
-        assertEquals(1, runBlocking { db.routineDao().getWeeklyRoutineExecutions(weeklyId) }.size)
+        assertEquals(1, runBlocking { db.routineDao().getWeeklyRoutineExecutions(weeklyId).first() }.size)
         assertEquals(1, runBlocking { db.routineDao().getProgramWeeklyRoutineCrossRefs(programId).first() }.size)
     }
 

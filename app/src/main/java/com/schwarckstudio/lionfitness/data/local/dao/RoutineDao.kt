@@ -121,7 +121,7 @@ interface RoutineDao {
     suspend fun getActiveWeeklyRoutineId(): String?
 
     @Query("SELECT * FROM weekly_routine_executions WHERE weeklyRoutineId = :weeklyRoutineId ORDER BY startDate DESC")
-    suspend fun getWeeklyRoutineExecutions(weeklyRoutineId: String): List<WeeklyRoutineExecutionEntity>
+    fun getWeeklyRoutineExecutions(weeklyRoutineId: String): Flow<List<WeeklyRoutineExecutionEntity>>
 
     // --- Programs ---
     @Transaction
@@ -193,7 +193,7 @@ interface RoutineDao {
     suspend fun getDeletedWeeklyRoutineIds(): List<String>
 
     @Query("SELECT * FROM program_executions WHERE programId = :programId ORDER BY startDate DESC")
-    suspend fun getProgramExecutions(programId: String): List<ProgramExecutionEntity>
+    fun getProgramExecutions(programId: String): Flow<List<ProgramExecutionEntity>>
     
     // --- Ghost Data ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -213,13 +213,6 @@ interface RoutineDao {
     
     @Query("SELECT ghostDataJson FROM program_ghost_data WHERE programId = :programId")
     suspend fun getProgramGhostData(programId: String): String?
-
-    // --- Dependency Checks ---
-    @Query("SELECT * FROM weekly_routines WHERE isDeleted = 0 AND id IN (SELECT weeklyRoutineId FROM weekly_routine_routine_cross_ref WHERE routineId = :routineId)")
-    suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity>
-
-    @Query("SELECT * FROM programs WHERE isDeleted = 0 AND id IN (SELECT programId FROM program_weekly_routine_cross_ref WHERE weeklyRoutineId = :weeklyRoutineId)")
-    suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity>
 
     /** Varias escrituras de una misma acción: o todas o ninguna. */
     @Transaction

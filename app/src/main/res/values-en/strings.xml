@@ -1806,4 +1806,61 @@
         <item quantity="one">%d workout left</item>
         <item quantity="other">%d workouts left</item>
     </plurals>
+    <string name="detail_imported">Imported</string>
+    <string name="detail_ai_made">Made with AI</string>
+    <string name="detail_superset">As a superset, no rest in between</string>
+    <string name="detail_next_load">%1$s: try %2$s kg × %3$d</string>
+    <string name="detail_last_times">Every time you did it</string>
+    <string name="detail_show_all">See all</string>
+    <string name="detail_show_less">See less</string>
+    <plurals name="detail_sets_of">
+        <item quantity="one">set\nof %s</item>
+        <item quantity="other">sets\nof %s</item>
+    </plurals>
+    <plurals name="detail_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <string name="plans_pending">Pending</string>
+    <string name="week_tab_days">Days</string>
+    <string name="week_tab_balance">Balance</string>
+    <string name="week_tab_times">Times</string>
+    <string name="week_start_early">Do %s today</string>
+    <string name="week_full_note">Out of the last %d you followed it</string>
+    <string name="week_done_of">Week of %1$s: %2$d of %3$d</string>
+    <string name="review_empty">Add exercises to its routines and you will see here whether the week is well built.</string>
+    <string name="review_good">Well built</string>
+    <string name="review_good_note">Every muscle you follow reaches your goal</string>
+    <string name="review_almost">Almost there</string>
+    <string name="review_short">It needs more volume</string>
+    <string name="review_note">%1$d muscles reach your goal and %2$d fall short</string>
+    <string name="review_all">See all %d</string>
+    <string name="review_of">of %d</string>
+    <string name="review_balance">%1$s and %2$s sets</string>
+    <string name="review_fix_note">Up to you: it goes at the end of the routine</string>
+    <string name="review_fix">%1$s in %2$s</string>
+    <string name="review_fix_gain">%1$s, from %2$s to %3$s sets</string>
+    <string name="review_add">Add</string>
+    <string name="review_added">%1$s, added to %2$s</string>
+    <string name="review_undo">Undo</string>
+    <string name="review_one_day">%s: all on one day</string>
+    <string name="review_one_day_text">That is %1$d sets on %2$s. Splitting them over two days works the same or better, and you get to the last ones fresher.</string>
+    <string name="review_no_rest">%s: two days in a row</string>
+    <string name="review_no_rest_text">You train it hard on %1$s and again on %2$s. With a day in between it gets there more rested.</string>
+    <string name="review_too_much">%s: more than you want</string>
+    <string name="review_too_much_text">%1$s sets a week, and your goal goes up to %2$d. Each extra one adds less than the one before.</string>
+    <string name="program_week_free">This week has no plan: train whatever you like.</string>
+    <string name="program_about">What it is about</string>
+    <string name="program_week_plan">With %s</string>
+    <string name="program_last_week">This is the last week. Once you finish it, the program is marked as done by itself.</string>
+    <string name="program_next_same">On Monday you move on to week %d. You do not have to do anything.</string>
+    <string name="program_next_changes">On Monday you move on to week %1$d and the plan changes to %2$s. You do not have to do anything.</string>
+    <plurals name="week_full">
+        <item quantity="one">%d full week</item>
+        <item quantity="other">%d full weeks</item>
+    </plurals>
+    <plurals name="review_fix_title">
+        <item quantity="one">Fix it with one change</item>
+        <item quantity="other">Fix it with %d changes</item>
+    </plurals>
 </resources>

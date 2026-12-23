@@ -30,7 +30,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
-import com.schwarckstudio.lionfitness.domain.logic.muscles
+import com.schwarckstudio.lionfitness.domain.logic.face
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -74,8 +74,13 @@ private fun BodyWork.main(): Set<MusclePart> = MusclePart.entries.filter { shade
 /** A fondo, entero; lo que acompaña, a medias. */
 private fun BodyWork.strength(part: MusclePart, helper: Float): Float = shade(part).let { if (it >= 1f) 1f else if (it > 0f) helper else 0f }
 
+/** Lo que se mira: lo que le da nombre a la rutina. En una de abdomen con dominadas, el abdomen. */
 @Composable
-private fun rememberSide(work: BodyWork, focus: Set<MusclePart> = work.main()): BodyShapes {
+private fun rememberFocus(work: BodyWork, kind: RoutineKind): Set<MusclePart> =
+    remember(work, kind) { work.main().let { main -> main.filter { it.muscle in kind.face }.toSet().ifEmpty { main } } }
+
+@Composable
+private fun rememberSide(work: BodyWork, focus: Set<MusclePart>): BodyShapes {
     val form = LocalBodyForm.current
     return remember(work, form, focus) { focus.let { main -> listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(main) } } }
 }
@@ -86,8 +91,7 @@ private fun rememberSide(work: BodyWork, focus: Set<MusclePart> = work.main()): 
  */
 @Composable
 fun BodyMedal(work: BodyWork, color: Color, modifier: Modifier = Modifier, size: Dp = LionSize.Thumb, resting: Boolean = false, kind: RoutineKind = RoutineKind.Full) {
-    // Se mira lo que le da nombre: en una rutina de abdomen con dominadas, el abdomen
-    val focus = remember(work, kind) { work.main().let { main -> main.filter { it.muscle in kind.muscles }.toSet().ifEmpty { main } } }
+    val focus = rememberFocus(work, kind)
     val side = rememberSide(work, focus)
     val window = remember(side, focus) { side.windowOn(focus) }
     val ink = if (resting) restingColors() else posterColors()
@@ -161,10 +165,10 @@ fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting
  */
 @Composable
 fun BodyPoster(
-    work: BodyWork, height: Dp, modifier: Modifier = Modifier, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null
+    work: BodyWork, height: Dp, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null
 ) {
-    val side = rememberSide(work)
-    val main = remember(work) { work.main() }
+    val main = rememberFocus(work, kind)
+    val side = rememberSide(work, main)
     val ink = posterColors()
     val helper = LionTheme.tokens.poster.helper
     val white = LionTheme.colors.OnDark
@@ -205,7 +209,7 @@ private fun DrawScope.pieces(side: BodyShapes, colors: BodyColors, heat: (Muscle
 @Composable
 fun RoutinePosterBody(routine: RoutineLook, modifier: Modifier = Modifier) {
     val work = routine.shape
-    val side = rememberSide(work)
+    val side = rememberSide(work, rememberFocus(work, routine.kind))
     val ink = posterColors()
     val helper = LionTheme.tokens.poster.helper
     Canvas(modifier.aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {

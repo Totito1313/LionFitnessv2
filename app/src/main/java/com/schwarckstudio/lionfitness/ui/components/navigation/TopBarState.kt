@@ -34,8 +34,18 @@ data class TopBarContent(
     val actions: List<TopBarAction>,
     val menuItems: List<TopBarMenuItem>,
     val header: TopBarHeader? = null,
-    val pinned: PinnedHeader? = null
+    val pinned: PinnedHeader? = null,
+    val poster: PosterBar? = null
 )
+
+/**
+ * Un cartel de color que empieza detrás de la barra. Mientras se ve ([isOver]), la barra no lleva fondo ni título, que ya está en el
+ * cartel, y sus botones van en blanco.
+ */
+@Stable
+class PosterBar {
+    var isOver by mutableStateOf(true)
+}
 
 /** Un encabezado bajo la barra que, al desplazar el contenido, ocupa su sitio. */
 class TopBarHeader(val state: MorphingHeaderState, val figure: HeaderFigure)
@@ -89,13 +99,14 @@ fun ConfigureTopBar(
     actions: List<TopBarAction> = emptyList(),
     menuItems: List<TopBarMenuItem> = emptyList(),
     header: TopBarHeader? = null,
-    pinned: PinnedHeader? = null
+    pinned: PinnedHeader? = null,
+    poster: PosterBar? = null
 ) {
     val state = LocalTopBarState.current
     val screen = LocalScreen.current
     val isCurrent = LocalNavigator.current.currentScreen == screen
     val onBack = onBackClick.takeUnless { isRootSection() }
     SideEffect {
-        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBack, closes, actions, menuItems, header, pinned)
+        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBack, closes, actions, menuItems, header, pinned, poster)
     }
 }

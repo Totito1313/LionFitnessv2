@@ -20,8 +20,13 @@ private val sides = listOf(
     RoutineKind.Push to BalancePair.PushPull.first
 )
 
-/** Los músculos que hacen que una rutina sea de ese tipo; de cuerpo entero son todos. */
-val RoutineKind.muscles: Set<Muscle> get() = sides.find { it.first == this }?.second ?: Muscle.entries.toSet()
+/** Los músculos que le dan la cara a una rutina, para saber por qué lado dibujarla: un día de tirón se reconoce por la espalda y no por los bíceps. */
+val RoutineKind.face: Set<Muscle>
+    get() = when (this) {
+        RoutineKind.Pull -> Muscle.entries.filter { it.group == MuscleGroup.BACK }.toSet()
+        RoutineKind.Push -> setOf(Muscle.CHEST, Muscle.DELTS)
+        else -> sides.find { it.first == this }?.second ?: Muscle.entries.toSet()
+    }
 
 /** Desde qué parte de las series, sin contar el abdomen, tienen las piernas y el torso su sitio propio en la rutina. */
 private const val BOTH_HALVES = 0.3f

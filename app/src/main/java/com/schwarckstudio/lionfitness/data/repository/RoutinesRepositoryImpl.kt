@@ -275,9 +275,9 @@ class RoutinesRepositoryImpl @Inject constructor(
         if (isWeekDone(plan, done, today.weekStart())) finish(program)
     }
 
-    override suspend fun getWeeklyRoutineExecutionHistory(weeklyRoutineId: String): List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity> {
-        return routineDao.getWeeklyRoutineExecutions(weeklyRoutineId)
-    }
+    override fun weeklyRuns(weeklyRoutineId: String) = routineDao.getWeeklyRoutineExecutions(weeklyRoutineId)
+
+    override fun programRuns(programId: String) = routineDao.getProgramExecutions(programId)
 
     override suspend fun deleteRoutine(id: String) {
         routineDao.deleteRoutineById(id)
@@ -300,9 +300,6 @@ class RoutinesRepositoryImpl @Inject constructor(
         return routineDao.getAllPrograms().firstOrNull()?.isNotEmpty() == true
     }
 
-    override suspend fun getProgramExecutionHistory(programId: String): List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity> {
-        return routineDao.getProgramExecutions(programId)
-    }
     
     override suspend fun clearWeeklyRoutineCrossRefs(weeklyRoutineId: String) {
         routineDao.deleteWeeklyRoutineCrossRefs(weeklyRoutineId)
@@ -310,14 +307,6 @@ class RoutinesRepositoryImpl @Inject constructor(
 
     override suspend fun deleteProgramWeeklyRoutineCrossRefs(programId: String) {
         routineDao.deleteProgramWeeklyRoutineCrossRefs(programId)
-    }
-
-    override suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity> {
-        return routineDao.getWeeklyRoutinesUsingRoutine(routineId)
-    }
-
-    override suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity> {
-        return routineDao.getProgramsUsingWeeklyRoutine(weeklyRoutineId)
     }
 
     override suspend fun deleteProgram(id: String) {

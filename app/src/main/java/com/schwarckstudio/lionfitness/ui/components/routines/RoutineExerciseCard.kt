@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
@@ -108,6 +109,18 @@ data class PlannedSet(
         else -> repsMin.toString()
     }
 }
+
+/** Lo que se planificó en una serie, para enseñarlo o editarlo. */
+internal fun RoutineSetEntity.toPlannedSet(number: Int) = PlannedSet(
+    number = number,
+    type = type,
+    weight = targetWeight?.takeIf { it > 0 },
+    repsMin = repsMin.takeIf { it > 0 },
+    repsMax = repsMax,
+    rpe = targetRpe,
+    durationSeconds = timeDuration,
+    distance = distance
+)
 
 data class PlannedExercise(
     val name: String,
@@ -191,7 +204,7 @@ fun RoutineExerciseCard(
 }
 
 @Composable
-private fun ReadOnlySets(sets: List<PlannedSet>) {
+internal fun ReadOnlySets(sets: List<PlannedSet>) {
     sets.forEach { set ->
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp), verticalAlignment = Alignment.CenterVertically) {
             SetNumber(set, Modifier.width(52.dp))

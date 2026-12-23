@@ -67,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheetHost
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToastHost
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
@@ -248,7 +249,8 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     LaunchedEffect(backdrop) { mainViewModel.workout.collect { (pulse, moment) -> backdrop.follow(pulse, moment) } }
     val aura by animateColorAsState(currentScreen.aura.color(accent), tween(motion.long), label = "aura")
     CompositionLocalProvider(
-        LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState
+        LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState,
+        LocalBackdrop provides backdrop
     ) {
         Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar

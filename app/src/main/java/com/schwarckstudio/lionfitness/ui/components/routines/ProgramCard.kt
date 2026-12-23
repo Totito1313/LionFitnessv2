@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.Upcoming
+import com.schwarckstudio.lionfitness.domain.model.PhaseSpan
+import com.schwarckstudio.lionfitness.domain.model.ProgramItem
+import com.schwarckstudio.lionfitness.domain.model.ProgramWeek
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
 import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMiniBody
@@ -55,9 +58,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.colors
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
-import com.schwarckstudio.lionfitness.ui.screens.routines.PhaseSpan
-import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramItem
-import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramWeek
+import com.schwarckstudio.lionfitness.ui.screens.routines.phaseFocusText
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -180,7 +181,7 @@ private fun PhaseSpans(phases: List<PhaseSpan>, now: Int, isPaused: Boolean) {
                         .background(if (isNow && isPaused) LionTheme.colors.WarningText else if (isNow || now == 0) LionTheme.colors.TextPrimary else LionTheme.colors.Track)
                 )
                 Text(phase.name, Modifier.padding(top = LionSpace.x6), LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (phase.focus != null) Text(phase.focus, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                phaseFocusText(phase.focus)?.let { Text(it, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
             before += phase.weeks
         }

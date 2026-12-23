@@ -1857,4 +1857,65 @@
         <item quantity="many">Quedan %d entrenos</item>
         <item quantity="other">Quedan %d entrenos</item>
     </plurals>
+    <string name="detail_imported">Importada</string>
+    <string name="detail_ai_made">Hecha con IA</string>
+    <string name="detail_superset">En superserie, sin descanso entre ellos</string>
+    <string name="detail_next_load">%1$s: prueba %2$s kg × %3$d</string>
+    <string name="detail_last_times">Cada vez que la hiciste</string>
+    <string name="detail_show_all">Ver todas</string>
+    <string name="detail_show_less">Ver menos</string>
+    <plurals name="detail_sets_of">
+        <item quantity="one">serie\nde %s</item>
+        <item quantity="many">series\nde %s</item>
+        <item quantity="other">series\nde %s</item>
+    </plurals>
+    <plurals name="detail_times">
+        <item quantity="one">%d vez</item>
+        <item quantity="many">%d veces</item>
+        <item quantity="other">%d veces</item>
+    </plurals>
+    <string name="plans_pending">Pendiente</string>
+    <string name="week_tab_days">Días</string>
+    <string name="week_tab_balance">Equilibrio</string>
+    <string name="week_tab_times">Veces</string>
+    <string name="week_start_early">Adelantar %s</string>
+    <string name="week_full_note">De las últimas %d en las que lo seguiste</string>
+    <string name="week_done_of">Semana del %1$s: %2$d de %3$d</string>
+    <string name="review_empty">Añade ejercicios a sus rutinas y aquí verás si la semana está bien compuesta.</string>
+    <string name="review_good">Bien compuesta</string>
+    <string name="review_good_note">Todos los músculos que sigues llegan a tu meta</string>
+    <string name="review_almost">Casi lo tienes</string>
+    <string name="review_short">Le falta volumen</string>
+    <string name="review_note">%1$d músculos llegan a tu meta y %2$d se quedan cortos</string>
+    <string name="review_all">Ver los %d</string>
+    <string name="review_of">de %d</string>
+    <string name="review_balance">%1$s y %2$s series</string>
+    <string name="review_fix_note">Tú decides: se añade al final de la rutina</string>
+    <string name="review_fix">%1$s en %2$s</string>
+    <string name="review_fix_gain">%1$s, de %2$s a %3$s series</string>
+    <string name="review_add">Añadir</string>
+    <string name="review_added">%1$s, añadido a %2$s</string>
+    <string name="review_undo">Deshacer</string>
+    <string name="review_one_day">%s: todo en un día</string>
+    <string name="review_one_day_text">Son %1$d series el %2$s. Repartirlas en dos días rinde igual o mejor, y llegas con más fuerza a las últimas.</string>
+    <string name="review_no_rest">%s: dos días seguidos</string>
+    <string name="review_no_rest_text">Lo trabajas a fondo el %1$s y otra vez el %2$s. Con un día en medio llega más descansado.</string>
+    <string name="review_too_much">%s: más de lo que buscas</string>
+    <string name="review_too_much_text">%1$s series por semana, y tu meta llega a %2$d. Cada una de más suma menos que la anterior.</string>
+    <string name="program_week_free">Esta semana no lleva plan: entrena lo que quieras.</string>
+    <string name="program_about">De qué va</string>
+    <string name="program_week_plan">Con %s</string>
+    <string name="program_last_week">Es la última semana. Al terminarla, el programa se da por hecho solo.</string>
+    <string name="program_next_same">El lunes pasas a la semana %d. No tienes que hacer nada.</string>
+    <string name="program_next_changes">El lunes pasas a la semana %1$d y el plan cambia a %2$s. No tienes que hacer nada.</string>
+    <plurals name="week_full">
+        <item quantity="one">%d semana completa</item>
+        <item quantity="many">%d semanas completas</item>
+        <item quantity="other">%d semanas completas</item>
+    </plurals>
+    <plurals name="review_fix_title">
+        <item quantity="one">Arréglala con un cambio</item>
+        <item quantity="many">Arréglala con %d cambios</item>
+        <item quantity="other">Arréglala con %d cambios</item>
+    </plurals>
 </resources>

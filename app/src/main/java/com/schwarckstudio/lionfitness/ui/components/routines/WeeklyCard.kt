@@ -34,7 +34,10 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.Upcoming
+import com.schwarckstudio.lionfitness.domain.model.PlanLead
+import com.schwarckstudio.lionfitness.domain.model.PlanWeek
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.domain.model.WeeklyItem
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
 import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
 import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMiniBody
@@ -49,9 +52,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.OpenArrow
 import com.schwarckstudio.lionfitness.ui.components.kit.colors
-import com.schwarckstudio.lionfitness.ui.screens.routines.PlanLead
-import com.schwarckstudio.lionfitness.ui.screens.routines.PlanWeek
-import com.schwarckstudio.lionfitness.ui.screens.routines.WeeklyItem
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace

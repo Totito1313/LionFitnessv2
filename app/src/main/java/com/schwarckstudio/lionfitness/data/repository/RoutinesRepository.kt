@@ -57,7 +57,9 @@ interface RoutinesRepository {
     /** Si lo que se sigue es un programa que esta semana lleva otro plan, el programa se queda en pausa. */
     suspend fun setWeeklyRoutineActive(id: String)
     suspend fun setWeeklyRoutineInactive(id: String, reason: String? = null)
-    suspend fun getWeeklyRoutineExecutionHistory(weeklyRoutineId: String): List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity>
+
+    /** Las veces que se siguió un plan, de la más reciente a la más antigua. */
+    fun weeklyRuns(weeklyRoutineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity>>
     
     suspend fun deleteRoutine(id: String)
     suspend fun deleteWeeklyRoutine(id: String)
@@ -83,11 +85,9 @@ interface RoutinesRepository {
 
     /** Apunta en el plan que se sigue un entreno de una de sus rutinas; si era lo último del programa, lo termina. */
     suspend fun recordInPlan(routineId: String, sessionId: String)
-    suspend fun getProgramExecutionHistory(programId: String): List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity>
 
-    // Dependency Checks
-    suspend fun getWeeklyRoutinesUsingRoutine(routineId: String): List<WeeklyRoutineEntity>
-    suspend fun getProgramsUsingWeeklyRoutine(weeklyRoutineId: String): List<ProgramEntity>
+    /** Las veces que se siguió un programa, de la más reciente a la más antigua. */
+    fun programRuns(programId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity>>
 
     // Active Training Support
     fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>

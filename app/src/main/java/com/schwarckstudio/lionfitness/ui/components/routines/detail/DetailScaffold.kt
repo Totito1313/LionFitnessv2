@@ -4,34 +4,55 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
@@ -39,8 +60,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalCardDepth
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.PosterBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -68,10 +92,16 @@ class DetailActions(
 /** Aire entre las piezas de un detalle. */
 val DetailSpacing = 12.dp
 
-/** La estructura que comparten los detalles de rutina, plan semanal y programa. */
+/** El cartel con el que empieza un detalle: su color, el cuerpo de lo que trabaja (o la foto que le puso la persona) y lo que lleva escrito. */
+class DetailPoster(val color: Color, val body: BodyWork? = null, val kind: RoutineKind = RoutineKind.Full, val imageUrl: String? = null, val content: @Composable ColumnScope.() -> Unit)
+
+/**
+ * La estructura que comparten los detalles de rutina, plan semanal y programa. Con [poster], empieza con un cartel que llega hasta
+ * arriba y lo demás va en un panel que lo tapa al subir; sin él, son tarjetas sobre el fondo de la app.
+ */
 @Composable
 fun DetailScaffold(
-    kindName: String,
+    title: String,
     isLoading: Boolean,
     error: String?,
     isFavorite: Boolean,
@@ -82,26 +112,28 @@ fun DetailScaffold(
     onShareDismiss: () -> Unit,
     onBack: () -> Unit,
     bottomButton: @Composable () -> Unit,
+    poster: DetailPoster? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var stopping by rememberSaveable { mutableStateOf(false) }
+    val bar = remember { PosterBar() }
     ConfigureTopBar(
-        title = kindName,
+        title = title,
         onBackClick = onBack,
+        actions = if (isLoading || error != null) emptyList() else listOf(TopBarAction(stringResource(R.string.common_edit), UiIcons.Edit, actions.onEdit), TopBarAction(stringResource(R.string.common_share), UiIcons.Share, actions.onShare)),
         menuItems = listOfNotNull(
-            TopBarMenuItem(stringResource(R.string.common_edit), actions.onEdit, UiIcons.Edit),
             TopBarMenuItem(stringResource(R.string.detail_duplicate), actions.onDuplicate, UiIcons.Copy),
             TopBarMenuItem(
                 stringResource(if (isFavorite) R.string.detail_remove_favorite else R.string.detail_add_favorite),
                 actions.onToggleFavorite,
                 if (isFavorite) UiIcons.HeartFilled else UiIcons.Heart
             ),
-            TopBarMenuItem(stringResource(R.string.common_share), actions.onShare, UiIcons.Share),
             actions.onPause?.let { TopBarMenuItem(stringResource(R.string.program_pause), it, UiIcons.Pause) },
             actions.onStop?.let { TopBarMenuItem(stringResource(R.string.detail_stop), { stopping = true }, UiIcons.Close) },
             TopBarMenuItem(stringResource(R.string.common_delete), { confirmDelete = true }, UiIcons.Trash, LionTheme.colors.NegativeText)
-        )
+        ),
+        poster = bar.takeIf { poster != null && !isLoading && error == null }
     )
     ShareResult(shareState, onShareDismiss)
     if (confirmDelete) {
@@ -131,22 +163,72 @@ fun DetailScaffold(
 
             isLoading -> LionSpinner(Modifier.align(Alignment.Center), size = LionSize.Loader)
 
+            poster != null -> PosterPage(poster, bar, bottomButton, content)
+
             else -> {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .statusBarsPadding()
-                        .padding(horizontal = LionSpace.x16),
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = LionSpace.x16),
                     verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                 ) {
-                    Spacer(Modifier.height(LionTheme.tokens.topBar.height.dp)) // La barra superior flota encima
+                    Spacer(Modifier.height((LionTheme.tokens.topBar.height + LionTheme.tokens.topBar.gap).dp - DetailSpacing)) // La barra superior flota encima
                     content()
                     Spacer(Modifier.navigationBarsPadding().height(LionSpace.action))
                 }
-                BottomAction(Modifier.align(Alignment.BottomCenter), bottomButton)
+                BottomAction(Modifier.align(Alignment.BottomCenter), button = bottomButton)
             }
         }
+    }
+}
+
+/** El cartel detrás y, subiendo por encima, el panel con el resto. */
+@Composable
+private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButton: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = rememberScrollState()
+    val tokens = LionTheme.tokens
+    val panel = LionTheme.colors.CardBackground
+    val corners = tokens.poster.radius.dp.let { RoundedCornerShape(topStart = it, topEnd = it) }
+    val barBottom = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + tokens.topBar.height.dp
+    val posterHeight = remember { mutableIntStateOf(0) }
+    val barPx = with(LocalDensity.current) { barBottom.roundToPx() }
+    LaunchedEffect(barPx) { snapshotFlow { scroll.value < posterHeight.intValue - barPx || posterHeight.intValue == 0 }.collect { bar.isOver = it } }
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(panel)) {
+        val screen = constraints.maxHeight
+        Layout(
+            content = {
+                Box(Modifier.background(poster.color)) {
+                    if (poster.imageUrl != null) {
+                        AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = 0.35f), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
+                    } else if (poster.body?.isEmpty == false) BodyPoster(poster.body, tokens.poster.body.dp, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = barBottom + LionSpace.x8)
+                }
+                Column(Modifier.padding(start = LionSpace.x20, end = LionSpace.x20, top = barBottom + LionSpace.x12, bottom = LionSpace.x28), content = poster.content)
+                // Aquí dentro ya se está sobre una superficie, como en una tarjeta
+                CompositionLocalProvider(LocalCardDepth provides 1) {
+                    Column(
+                        Modifier.clip(corners).background(panel).padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
+                        verticalArrangement = Arrangement.spacedBy(DetailSpacing)
+                    ) {
+                        content()
+                        Spacer(Modifier.navigationBarsPadding().height(LionSpace.action))
+                    }
+                }
+            },
+            modifier = Modifier.verticalScroll(scroll)
+        ) { (back, front, sheet), constraints ->
+            val width = constraints.maxWidth
+            val words = front.measure(Constraints(minWidth = width, maxWidth = width))
+            // El color sigue por debajo de las esquinas del panel
+            val color = back.measure(Constraints.fixed(width, words.height + tokens.poster.radius.dp.roundToPx()))
+            val rest = sheet.measure(Constraints(minWidth = width, maxWidth = width, minHeight = (screen - words.height).coerceAtLeast(0)))
+            posterHeight.intValue = words.height
+            layout(width, words.height + rest.height) {
+                color.place(0, 0)
+                words.place(0, 0)
+                rest.place(0, words.height)
+            }
+        }
+        BottomAction(Modifier.align(Alignment.BottomCenter), panel, bottomButton)
     }
 }
 
@@ -165,8 +247,7 @@ private fun StopSheet(note: String?, onDismiss: () -> Unit, onStop: (String?) ->
 
 /** El botón principal, fijo abajo; el contenido se desvanece detrás. */
 @Composable
-fun BottomAction(modifier: Modifier = Modifier, button: @Composable () -> Unit) {
-    val background = LionTheme.colors.Background
+fun BottomAction(modifier: Modifier = Modifier, background: Color = LionTheme.colors.Background, button: @Composable () -> Unit) {
     Box(
         modifier
             .fillMaxWidth()

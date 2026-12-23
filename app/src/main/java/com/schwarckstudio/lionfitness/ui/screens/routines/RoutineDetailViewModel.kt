@@ -4,160 +4,102 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.dto.export.ExportType
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
-import com.schwarckstudio.lionfitness.domain.model.Exercise
-import com.schwarckstudio.lionfitness.data.mapper.toDomain
-import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.logic.LoadReason
+import com.schwarckstudio.lionfitness.domain.logic.NextLoad
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
-import javax.inject.Inject
+import com.schwarckstudio.lionfitness.domain.usecase.GetNextLoadUseCase
+import com.schwarckstudio.lionfitness.domain.usecase.GetRoutineLooksUseCase
 import com.schwarckstudio.lionfitness.util.inLanguage
-import com.schwarckstudio.lionfitness.domain.logic.BodyWork
-import com.schwarckstudio.lionfitness.domain.logic.totalWork
+import com.schwarckstudio.lionfitness.util.weekDayIndex
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** Un plan semanal que lleva la rutina, y qué días. */
+data class UsedIn(val id: String, val name: String, val isActive: Boolean, val days: List<Int>)
 
 data class RoutineDetailUiState(
     val routine: RoutineEntity? = null,
-    val exercises: List<RoutineDetailExerciseUiModel> = emptyList(),
-    val usedIn: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity> = emptyList(),
-    val muscleFocus: Map<String, Float> = emptyMap(),
-    val muscleWork: BodyWork = BodyWork(),
-    val totalSets: Int = 0,
-    val estimatedCalories: Int = 0,
+    val look: RoutineLook? = null,
+    /** El que se sigue, primero. */
+    val usedIn: List<UsedIn> = emptyList(),
+    /** Qué peso probar la próxima vez, y en qué ejercicio. */
+    val nextLoad: Pair<String, NextLoad>? = null,
+    /** Las veces que se hizo, de la más reciente a la más antigua. */
+    val history: List<WorkoutSessionEntity> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
 
-data class RoutineDetailExerciseUiModel(
-    val exercise: com.schwarckstudio.lionfitness.domain.model.Exercise,
-    val sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>,
-    val supersetId: String? = null
-)
-
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class RoutineDetailViewModel @Inject constructor(
-    private val routinesRepository: RoutinesRepository,
-    workoutRepository: WorkoutRepository,
-    private val sharing: PlanSharing
+    private val repository: RoutinesRepository, private val workouts: WorkoutRepository, private val getLooks: GetRoutineLooksUseCase,
+    private val getNextLoad: GetNextLoadUseCase, private val sharing: PlanSharing
 ) : ViewModel() {
-    
-    private val _uiState = MutableStateFlow(RoutineDetailUiState())
-    val uiState: StateFlow<RoutineDetailUiState> = _uiState.asStateFlow()
-    
+
+    private val shownId = MutableStateFlow<String?>(null)
+
+    /** Al borrarla se sale de aquí: hasta entonces se queda como estaba. */
+    private var leaving = false
+
+    val uiState: StateFlow<RoutineDetailUiState> = shownId.filterNotNull().flatMapLatest { id ->
+        combine(
+            repository.getRoutineWithExercises(id), getLooks(), repository.getAllWeeklyRoutines(), repository.getAllWeeklyRoutineCrossRefs(), workouts.getAllSessions()
+        ) { routine, looks, weekly, refs, sessions ->
+            val look = looks.byId[id]
+            if (routine == null || look == null) return@combine RoutineDetailUiState(isLoading = false, error = inLanguage("Quizá la borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash."))
+            val daysIn = refs.filter { it.routineId == id }.groupBy({ it.weeklyRoutineId }, { weekDayIndex(it.dayOfWeek) })
+            RoutineDetailUiState(
+                routine.routine, look,
+                usedIn = weekly.map { it.weeklyRoutine }.filter { it.id in daysIn }.map { UsedIn(it.id, it.name, it.isActive, daysIn.getValue(it.id).filterNotNull().sorted()) }.sortedByDescending { it.isActive },
+                nextLoad = nextLoadOf(look),
+                history = sessions.filter { it.routineId == id && it.endTime != null }.sortedByDescending { it.startTime },
+                isLoading = false
+            )
+        }
+    }.filter { !leaving }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RoutineDetailUiState())
+
+    /** El primer ejercicio al que ya le toca subir; si no hay, el primero del que se sabe algo. */
+    private suspend fun nextLoadOf(routine: RoutineLook): Pair<String, NextLoad>? {
+        val loads = routine.exercises.mapNotNull { line ->
+            val asked = line.main?.let { set -> set.repsMin.takeIf { it > 0 }?.let { it..maxOf(it, set.repsMax ?: it) } }
+            getNextLoad(line.exerciseId, asked)?.let { line.name to it }
+        }
+        return loads.firstOrNull { it.second.reason == LoadReason.Up } ?: loads.firstOrNull()
+    }
+
     val shareState: StateFlow<ShareState?> = sharing.state
+
+    fun loadRoutine(routineId: String) {
+        shownId.value = routineId
+    }
 
     fun shareRoutine(routineId: String) = sharing.share(viewModelScope, routineId, ExportType.ROUTINE)
 
     fun clearShareState() = sharing.dismiss()
 
-    private val shownRoutineId = MutableStateFlow<String?>(null)
-
-    /** Las veces que se entrenó esta rutina, de la más reciente a la más antigua. */
-    val history: StateFlow<List<WorkoutSessionEntity>> =
-        combine(shownRoutineId, workoutRepository.getAllSessions()) { id, sessions ->
-            sessions.filter { it.routineId == id && it.endTime != null }.sortedByDescending { it.startTime }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    private var loading: Job? = null
-
-    fun loadRoutine(routineId: String) {
-        shownRoutineId.value = routineId
-        loading?.cancel()
-        loading = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = it.routine?.id != routineId, error = null) }
-            
-            try {
-                // Load routine with exercises
-                val routineFlow = routinesRepository.getRoutineWithExercises(routineId)
-                val exercisesFlow = routinesRepository.getRoutineExercisesDetails(routineId)
-                val setsFlow = routinesRepository.getRoutineSets(routineId)
-
-                // Fetch usage (not a flow usually, but suspend function)
-                val usedInList = routinesRepository.getWeeklyRoutinesUsingRoutine(routineId)
-
-                combine(routineFlow, exercisesFlow, setsFlow) { routineWithExercises, exercisesDetails, routineSets ->
-                    if (routineWithExercises != null) {
-                        val exercises = routineWithExercises.exercises
-                        // Map to UI Model containing full sets list
-                        // Create Map for Robust Lookup (Fix missing GIF)
-                        val exercisesMap = exercises.associateBy { it.id }
-
-                        val exercisesUiList = exercisesDetails.map { detail ->
-                            val exerciseSets = routineSets.filter { it.exerciseId == detail.exercise.id }.sortedBy { it.setNumber }
-                            val entityExercise = exercisesMap[detail.exercise.id] ?: detail.exercise
-                            val robustExercise = entityExercise.toDomain()
-
-                            RoutineDetailExerciseUiModel(
-                                exercise = robustExercise,
-                                sets = exerciseSets,
-                                supersetId = detail.supersetGroupId
-                            )
-                        }
-
-                        // Lo que trabaja cada músculo se mide en series, no en ejercicios
-                        val muscleFocus = groupMuscles(
-                            exercisesUiList.groupBy { it.exercise.target.lowercase() }
-                                .mapValues { (_, items) -> items.sumOf { it.sets.size }.toFloat() }
-                        )
-
-                        // Calculate total sets
-                        val totalSets = exercisesUiList.sumOf { it.sets.size }
-                        
-                        // Estimate calories (5 cal/min for strength, 8 for cardio)
-                        val durationMinutes = (routineWithExercises.routine.suggestedDuration / 60000).toInt()
-                        val hasCardio = exercises.any { it.category.lowercase().contains("cardio") }
-                        val caloriesPerMin = if (hasCardio) 8 else 5
-                        val estimatedCalories = durationMinutes * caloriesPerMin
-                        
-                        _uiState.update {
-                            it.copy(
-                                routine = routineWithExercises.routine,
-                                exercises = exercisesUiList,
-                                usedIn = usedInList,
-                                muscleFocus = muscleFocus,
-                                muscleWork = exercisesUiList.map { it.exercise.work to it.sets.size }.totalWork(),
-                                totalSets = totalSets,
-                                estimatedCalories = estimatedCalories,
-                                isLoading = false,
-                                error = null
-                            )
-                        }
-                    } else {
-                        _uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                error = inLanguage("Quizá la borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash.")
-                            )
-                        }
-                    }
-                }.collect()
-            } catch (e: CancellationException) {
-                throw e // Se pasó a ver otro: no es un error
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = inLanguage("No se pudo abrir. Vuelve a intentarlo.", "It could not be opened. Try again.")
-                    )
-                }
-            }
-        }
-    }
-
     fun softDeleteRoutine(routineId: String, onDeleted: () -> Unit) {
+        leaving = true
         viewModelScope.launch {
-            routinesRepository.softDeleteRoutine(routineId)
+            repository.softDeleteRoutine(routineId)
             onDeleted()
         }
     }
 
     fun toggleFavorite(routineId: String) {
-        viewModelScope.launch {
-            routinesRepository.toggleRoutineFavorite(routineId)
-        }
+        viewModelScope.launch { repository.toggleRoutineFavorite(routineId) }
     }
 }

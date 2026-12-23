@@ -1,9 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.detail
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,18 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
-import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
-import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
@@ -96,88 +89,9 @@ fun DetailRow(
 fun IconRow(icon: ImageVector, title: String, subtitle: String?, color: Color = LionTheme.colors.TextPrimary, onClick: (() -> Unit)? = null) =
     DetailRow(title, subtitle, onClick = onClick) { IconCircle(icon, color = color, size = LionSize.Large) }
 
-/** Un día de la semana: qué toca, o descanso. Hoy se reconoce por el círculo lleno. */
+/** Lo que se escribió de una fase: sus notas, su nutrición y sus suplementos. */
 @Composable
-fun DayRow(dayName: String, routineNames: List<String>, isToday: Boolean, onClick: (() -> Unit)?) {
-    val rest = routineNames.isEmpty()
-    DetailRow(
-        title = if (rest) stringResource(R.string.weekly_routine_rest_day) else routineNames.joinToString(" + "),
-        subtitle = if (isToday) "$dayName · ${stringResource(R.string.detail_today)}" else dayName,
-        subtitleColor = if (isToday) LionTheme.colors.AccentText else LionTheme.colors.TextSecondary,
-        onClick = onClick.takeIf { !rest }
-    ) {
-        Box(
-            Modifier.size(LionSize.Large).background(
-                when {
-                    isToday -> LionTheme.colors.Primary
-                    rest -> Color.Transparent
-                    else -> LionTheme.colors.Cell
-                }, CircleShape
-            ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = dayName.take(3),
-                style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold),
-                color = when {
-                    isToday -> LionTheme.colors.OnPrimary
-                    rest -> LionTheme.colors.TextTertiary
-                    else -> LionTheme.colors.TextPrimary
-                }
-            )
-        }
-    }
-}
-
-/** Una fase de un programa, con sus semanas y, al abrirla, sus notas, su nutrición y sus suplementos. */
-@Composable
-fun PhaseCard(phase: ProgramPhaseUi, isCurrent: Boolean, onOpenWeekly: (id: String) -> Unit) {
-    var expanded by rememberSaveable(phase.number) { mutableStateOf(false) }
-    val hasMore = phase.description.isNotBlank() || phase.calories != null || !phase.dietType.isNullOrBlank() || phase.supplements.isNotEmpty()
-    LionCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(LionSize.Large).background(if (isCurrent) LionTheme.colors.AccentPurple else LionTheme.colors.Cell, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    phase.number.toString(),
-                    style = LionType.stat,
-                    color = if (isCurrent) LionTheme.colors.OnDark else LionTheme.colors.TextPrimary
-                )
-            }
-            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
-                Text(phase.name, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text("${phase.weekRange}  ·  ${phase.focus}", style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-            }
-            if (hasMore) {
-                LionIconButton(
-                    icon = UiIcons.ChevronDown,
-                    contentDescription = stringResource(if (expanded) R.string.plan_collapse else R.string.plan_expand),
-                    onClick = { expanded = !expanded },
-                    size = LionSize.Small,
-                    expanded = expanded
-                )
-            }
-        }
-        AnimatedVisibility(expanded && hasMore) { PhaseExtras(phase, Modifier.padding(top = LionSpace.x14)) }
-        if (phase.weeklyRoutines.isNotEmpty()) {
-            Spacer(Modifier.height(LionSpace.x12))
-            Hairline()
-            phase.weeklyRoutines.groupBy { it.id }.forEach { (id, weeks) ->
-                IconRow(
-                    icon = UiIcons.Calendar,
-                    title = weeks.first().name,
-                    subtitle = pluralStringResource(R.plurals.detail_weeks, weeks.size, weeks.size) + "  ·  " + weeks.first().difficulty.label,
-                    onClick = { onOpenWeekly(id) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PhaseExtras(phase: ProgramPhaseUi, modifier: Modifier = Modifier) {
+fun PhaseExtras(phase: ProgramPhaseUi, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         if (phase.description.isNotBlank()) Text(phase.description, style = LionType.body, color = LionTheme.colors.TextPrimary)
         if (phase.calories != null || !phase.dietType.isNullOrBlank()) {

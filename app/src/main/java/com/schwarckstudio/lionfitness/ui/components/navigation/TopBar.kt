@@ -1,5 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.animation.animateColorAsState
+import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -152,7 +159,12 @@ fun TopBar(
                 tint = lerp(bar.material.tint, maxOf(bar.material.tint, bar.coveredTint), covered),
                 blur = lerp(bar.material.blur, maxOf(bar.material.blur, bar.coveredBlur), covered)
             )
-            BarBackdrop(hazeState, solid + minOf(bar.gap, bar.material.fade).dp, material)
+            val overPoster = shown.poster?.isOver == true
+            LightStatusIcons(overPoster)
+            // Sobre un cartel la barra no tiene fondo, y el título ya está escrito en él
+            val plain by animateFloatAsState(if (overPoster) 0f else 1f, tween(bar.transition), label = "plainBar")
+            if (plain > 0f) Box(Modifier.graphicsLayer { alpha = plain }) { BarBackdrop(hazeState, solid + minOf(bar.gap, bar.material.fade).dp, material) }
+            CompositionLocalProvider(LocalOverPoster provides overPoster) {
             if (bar.hairline) Hairline(Modifier.offset(y = solid))
             val buttons = rememberHandedLeave(header?.state)
             Row(Modifier.fillMaxWidth().padding(top = statusBar).height(barHeight).padding(horizontal = bar.side.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -163,7 +175,7 @@ fun TopBar(
                     val moved = of.header?.state
                     BarTitle(
                         of.title, of.subtitle.takeIf { bar.subtitle }, { moved?.offset ?: 0f }, { order -> Modifier.piece(order, blur = true) },
-                        Modifier.leaving { leaveShare(moved, bar) }.padding(start = LionSpace.x8 + if (of.onBack != null) (bar.buttonSize + 10f).dp else 0.dp)
+                        Modifier.graphicsLayer { alpha = plain }.leaving { leaveShare(moved, bar) }.padding(start = LionSpace.x8 + if (of.onBack != null) (bar.buttonSize + 10f).dp else 0.dp)
                     )
                 }
                 BarActions(hazeState, shown, Modifier.leaving(buttons))
@@ -172,6 +184,7 @@ fun TopBar(
                 hazeState, when { shown.onBack == null -> null; shown.closes -> UiIcons.Close; else -> UiIcons.Back },
                 { shown.onBack?.invoke() }, Modifier.leaving(buttons).padding(top = statusBar + (barHeight - bar.buttonSize.dp) / 2)
             )
+            }
             LionSwap(shown, from = from, key = { it.header?.state }, label = "header") { of ->
                 val target = of.header
                 if (target != null) Box(Modifier.fillMaxWidth().graphicsLayer { translationX = sideways(of.screen) * size.width }) {
@@ -323,10 +336,31 @@ private fun MoreMenu(items: List<TopBarMenuItem>) {
 @Composable
 private fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val bar = LionTheme.tokens.topBar
+    val tint by animateColorAsState(if (LocalOverPoster.current) LionTheme.colors.OnDark else LionTheme.colors.TextPrimary, tween(bar.transition), label = "barIcon")
     Box(
         modifier.size(bar.buttonSize.dp).padding(LionSpace.x4).clip(CircleShape).pressable(onClick, indication = ripple()).semantics { contentDescription = label },
         contentAlignment = Alignment.Center
-    ) { Icon(icon, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(bar.buttonIcon.dp)) }
+    ) { Icon(icon, null, tint = tint, modifier = Modifier.size(bar.buttonIcon.dp)) }
+}
+
+/** Si la barra está sobre un cartel de color. */
+private val LocalOverPoster = compositionLocalOf { false }
+
+/** El velo blanco de lo que se toca sobre un cartel de color. */
+@Composable
+fun Modifier.posterGlass(shape: Shape = CircleShape): Modifier = clip(shape).background(LionTheme.colors.OnDark.copy(alpha = LionTheme.tokens.poster.button))
+
+/** Con [on], los íconos de la barra del sistema van en blanco también en claro: detrás hay un color vivo. */
+@Composable
+fun LightStatusIcons(on: Boolean) {
+    val view = LocalView.current
+    val dark = LionTheme.isDark
+    if (view.isInEditMode) return
+    DisposableEffect(on, dark) {
+        val bars = WindowCompat.getInsetsController((view.context as Activity).window, view)
+        bars.isAppearanceLightStatusBars = !dark && !on
+        onDispose { bars.isAppearanceLightStatusBars = !dark }
+    }
 }
 
 /** El fondo de un botón de la barra: el material de las tarjetas, con una sombra pareja alrededor porque flota. */
@@ -334,6 +368,7 @@ private fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit, modif
 private fun Modifier.barGlass(hazeState: HazeState?): Modifier {
     val colors = LionTheme.colors
     val bar = LionTheme.tokens.topBar
+    if (LocalOverPoster.current) return posterGlass()
     return softShadow(CircleShape, blur = bar.buttonShadowBlur.dp, offsetY = 0.dp, alpha = bar.buttonShadow)
         .then(if (bar.buttonGlass) Modifier.frostFloating(CircleShape, hazeState, colors.Neutral) else Modifier.clip(CircleShape).background(colors.Neutral))
         .then(if (bar.buttonBorder > 0f) Modifier.border(1.dp, colors.TextPrimary.copy(alpha = bar.buttonBorder), CircleShape) else Modifier)
