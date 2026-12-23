@@ -23,7 +23,7 @@ Una función nueva tiene que ayudar a una de esas tres cosas. Si no, espera.
 
 ## Cómo va
 
-A 22 de diciembre de 2026, contando las funciones del registro:
+A 23 de diciembre de 2026, contando las funciones del registro:
 
 | Área | ✅ | 🟡 | ⬜ | 🧊 | En una frase |
 |---|---|---|---|---|---|
@@ -132,4 +132,105 @@ registro. Aquí no se borra nada sin decir en qué quedó.
 
 | Fecha | Idea | Qué resuelve | En qué quedó |
 |---|---|---|---|
-| | | | |
+| 2026-12-22 | Compartir el progreso en una imagen que se edita, para historia, reel, publicación o pegatina | Enseñar lo logrado y que se conozca la app | Se hace: LF-404 |
+| 2026-12-22 | Comparar el volumen con cosas de todos los días y verlo todo en un radar | Entender un número grande de un vistazo | Se hace: LF-423 |
+| 2026-12-22 | «Compartir con tu IA»: todos los datos, o por partes, en un archivo JSON que explica qué hay en él y qué sabe hacer la app | Que cualquier IA pueda aconsejar con datos de verdad | Se hace: LF-420 |
+| 2026-12-22 | Cómo te sentiste, con números y notas, y una pantalla Diario que lo junta | Lo que se nota y no sale en los kilos | Se hace: LF-422 |
+| 2026-12-22 | Comparar un ejercicio con otro, y un músculo antes y después con fotos | Ver si se progresa | Se hace: LF-422 y LF-405 |
+| 2026-12-22 | Bloques sueltos en Cuerpo y en Composición | Que cada quien arme su pantalla | Se hace: LF-423 |
+| 2026-12-22 | Recomendaciones que salgan de artículos científicos, con su fuente a la vista y comparadas con los datos y la percepción de la persona | Saber qué cambiar y por qué | A futuro. La percepción ya se guarda con números para poder hacerlo |
+| 2026-12-23 | Rutinas recomendadas: series repartidas por músculo, con favoritos o con ejercicios sin probar, y una frase que dice por qué va cada uno | Saber qué toca hoy | Se hace: LF-213 |
+| 2026-12-23 | Herramientas: 1RM y porcentajes, carga por RPE, DOTS, Wilks, IPF GL, IMC, FFMI, grasa por el método de la Marina y ritmo | Cuentas que hoy se buscan fuera | Se hace: LF-421 |
+| 2026-12-23 | Pegatinas NFC: grabar un ejercicio desde su ficha, pegarla en la máquina y añadirlo en el entrenamiento libre al acercar el teléfono, con lo de la última vez como referencia | Registrar sin buscar | A futuro: LF-308. Si la máquina ya trae su etiqueta, se enlaza con el ejercicio la primera vez. Hay que probarlo con etiquetas de verdad |
+| 2026-12-23 | Reloj: la app y la composición corporal que mide un Galaxy Watch | Registrar sin sacar el teléfono y medirse sin báscula | A futuro: LF-701 y LF-504, [más abajo](#a-futuro-reloj-y-salud) |
+| 2026-12-23 | Entrenador con IA, privado, con la IA que cada persona elija | Un plan que se ajusta con sus datos | A futuro: LF-506, [más abajo](#a-futuro-entrenador-con-ia) |
+| 2026-12-23 | Servidor propio y MCP: quien tenga dónde alojarlo pone su dirección y conecta sus datos con Claude, Gemini u otras | Ser dueño de los datos y usarlos donde se quiera | A futuro: LF-507, [más abajo](#a-futuro-servidor-propio-y-mcp) |
+| 2026-12-23 | Módulos que se activan y desactivan en Ajustes, con conjuntos ya preparados | Que cada quien use solo lo que quiere | A futuro, con todo armado: LF-924, [más abajo](#a-futuro-módulos) |
+| 2026-12-23 | Entrada y salida del gimnasio: cuándo se llega, cuándo se sale, qué días se fue | Constancia real y el diario del día | A futuro: LF-424. Va en estadísticas y en el Diario |
+| 2026-12-23 | Versión para gimnasios: suscripción por usuario que paga el gimnasio, con su propio servidor | Que la app se sostenga | A futuro: LF-607, [más abajo](#a-futuro-gimnasios) |
+| 2026-12-23 | Series de la semana por músculo en Inicio | Ver de un vistazo qué falta esta semana | Se hace: LF-423 |
+| 2026-12-23 | Qué conviene esta semana y este mes, en tarjetas repartidas por la app, con su fuente | Saber qué cambiar y por qué | Se hace: LF-214, junto a las rutinas recomendadas |
+| 2026-12-23 | Una página en Administración para apagar las recomendaciones, cambiar sus criterios y ver por qué eligen cada cosa | Poder ajustar el algoritmo sin tocar código | Se hace: LF-214 |
+| 2026-12-23 | Consejos de descanso y de vuelta: tras una molestia, una lesión o un parón, y cómo no perder el hábito | No dejarlo cuando algo se tuerce | Se hace: LF-425, con el Diario y la racha, [más abajo](#descanso-y-vuelta) |
+| 2026-12-23 | Comunidad de un gimnasio o creada por un usuario: retos del mes, publicaciones con las tarjetas de Compartir, insignias y rachas | Entrenar acompañado | A futuro: LF-605, [más abajo](#a-futuro-comunidad) |
+| 2026-12-23 | Comparar perfiles, al estilo de Symmetry | Ver los niveles de dos personas lado a lado | A futuro: LF-608, [más abajo](#a-futuro-comunidad) |
+| 2026-12-23 | Entrenar a la vez con otra persona: cada quien con su entrenamiento, y la rutina armada entre los dos | Entrenar en pareja | A futuro: LF-609, [más abajo](#a-futuro-comunidad) |
+| 2026-12-22 | Un vídeo corto para reel, además de la imagen | Compartir con movimiento | Sin decidir |
+
+### Descanso y vuelta
+
+Sale de lo que la persona apunta en el Diario (molestias, cómo se sintió) y de los días sin entrenar.
+
+- **Cuándo aparece:** molestia apuntada, molestia que se repite, o más de una semana sin entrenar.
+- **Qué dice:** cómo descansar sin parar del todo, cuánto se tarda de verdad en perder músculo y fuerza, y con cuánto peso volver.
+- **Reglas:** cada consejo lleva su fuente. No diagnostica ni sustituye a un médico, y con un dolor fuerte o que sigue lo primero que dice es ir a
+  uno. Un parón no se cuenta como un fallo.
+
+### A futuro: comunidad
+
+Necesita un servidor, así que va después de la cuenta y la sincronización (LF-601, LF-602).
+
+- **Dos clases:** la de un gimnasio, privada, y la que crea un usuario.
+- **Dónde vive:** en el alojamiento de quien la crea (LF-507) o en un servicio propio de LionFitness. Lo segundo depende de cómo le vaya a la app.
+- **Qué lleva:** retos del mes, publicaciones con las tarjetas de Compartir (LF-404), insignias, rachas y el perfil de cada quien.
+- **Entre amigos:** retos recomendados para entrenar juntos, comparar niveles por músculo, y compartir o armar rutinas a medias.
+- **Entrenar a la vez:** cada quien lleva su entrenamiento libre y ve el del otro. Puede ser gratis: solo sincroniza una sesión. Lo demás se
+  decidirá con la suscripción (LF-606).
+- **Reglas:** nada se comparte hasta que la persona lo activa, y elige qué. El peso, las fotos, las molestias y el Diario van apagados de fábrica.
+  Solo se compara con quien aceptó. Hace falta poder bloquear y denunciar desde el primer día.
+- **Ya preparado:** las tarjetas y los retos se calculan de datos, no de una pantalla, para poder publicarlos después sin rehacerlos.
+
+### A futuro: reloj y salud
+
+- **De dónde saldría la composición corporal.** Dos caminos: Health Connect, que sirve para cualquier marca, y los SDK de salud de Samsung, que
+  dan más detalle pero solo en sus equipos. Lo primero es Health Connect (LF-504). Hay que comprobar qué escribe ahí Samsung Health y qué
+  permisos o acuerdos pide Samsung para lo suyo.
+- **Ya preparado:** cada medida guarda de dónde salió (`body_measurements.source`; vacío es que la escribió la persona).
+- **Regla pensada:** lo que escribe la persona manda sobre lo que llega solo, y siempre se dice de dónde viene un dato.
+
+### A futuro: entrenador con IA
+
+En Ajustes, apagado de fábrica. La app funciona igual sin él.
+
+- **Con qué IA:** una clave de API, OpenRouter, un modelo en la red de casa o en un servidor propio. Usar directamente el plan de Claude, ChatGPT
+  o Gemini suele ir aparte de la API: hay que comprobar qué permite cada uno antes de ofrecerlo.
+- **Qué saldría del teléfono**, elegido por la persona y visible antes de enviarlo: planes (rutinas, ejercicios, series, repeticiones,
+  calentamientos, programas, horario semanal, ajustes de progresión y qué se puede cargar en su gimnasio); entrenamientos del periodo elegido o
+  todos (peso, repeticiones, tiempo, valoraciones, RIR); peso, medidas, composición y rangos; y unidades, idioma y escala de esfuerzo.
+- **Cuestionario inicial:** objetivo, experiencia, limitaciones, lesiones, molestias, preferencias, y qué máquinas hay y cuáles gustan.
+- **Es el mismo paquete de datos que «Compartir con tu IA»** (LF-420), así que ese se hace primero.
+- **Reglas:** la clave se guarda cifrada en el teléfono y no sale en las copias; la IA propone y la persona acepta: nada cambia solo.
+
+### A futuro: módulos
+
+Cada función se puede apagar. Apagar un módulo lo quita de la vista, **no borra sus datos**: al encenderlo, todo sigue ahí. Desde ya, lo nuevo se
+escribe separado del resto para que esto sea quitar una pieza y no rehacer pantallas.
+
+| Módulo | Qué lleva |
+|---|---|
+| Esfuerzo | Valorar cada serie (RPE, RIR) |
+| Discos y calentamiento | La calculadora de discos y las series de calentamiento |
+| Fuerza | 1RM estimado, niveles y herramientas |
+| Rangos | La clasificación por músculo y compararse con otros |
+| Motivación | Rachas, retos, insignias y resúmenes |
+| Recomendaciones | Qué conviene esta semana, las rutinas recomendadas y los consejos de descanso |
+| Comunidad | Publicaciones, retos entre amigos y comparar perfiles |
+| Diario | Cómo te sentiste, molestias, notas, y la entrada y salida del gimnasio |
+| Cuerpo y salud | Peso, medidas, composición, fotos y Health Connect |
+| Reloj | La app del reloj y sus datos |
+| Entrenador con IA | El asistente y lo que se le comparte |
+| Gimnasio | Lo que ofrezca el gimnasio de la persona |
+
+### A futuro: gimnasios
+
+El gimnasio paga por usuario y por su servidor. A cambio, sus usuarios tienen las pegatinas NFC en las máquinas, rutinas recomendadas, la IA y lo
+que el gimnasio patrocine; el gimnasio ve la asistencia y lo que sus usuarios compartan.
+
+- **Regla:** cada persona elige qué ve su gimnasio. Peso, fotos, molestias y diario no se comparten salvo que ella lo active.
+- **Regla:** quien deja el gimnasio se lleva todos sus datos, porque están en su teléfono.
+- Antes hace falta tener listo el servidor propio (LF-507), la entrada y salida (LF-424) y las pegatinas (LF-308).
+
+### A futuro: servidor propio y MCP
+
+Para quien tenga dónde alojarlo: Cloudflare, Vercel, su página o su base de datos. La app le mandaría sus datos a la dirección que ponga, y un
+servidor MCP los ofrecería a Claude, Gemini u otras. El alojamiento, las claves y lo que cuesten son de cada persona. Es opcional y solo añade.
