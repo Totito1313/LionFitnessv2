@@ -8,6 +8,7 @@ import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Fills
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Gradients
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Plates
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Ranks
+import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Routines
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Status
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Surfaces
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Text
@@ -22,7 +23,8 @@ enum class ColorGroup(private val es: String, private val en: String) {
     Data("Gráficas y calendario", "Charts and calendar"),
     Gradients("Degradados", "Gradients"),
     Plates("Discos", "Plates"),
-    Ranks("Rangos", "Ranks");
+    Ranks("Rangos", "Ranks"),
+    Routines("Rutinas", "Routines");
 
     val label: String get() = inLanguage(es, en)
 }
@@ -113,7 +115,14 @@ enum class ColorToken(
     RankSilver(Ranks, "Plata", "Silver", { RankSilver }, { copy(RankSilver = it) }),
     RankGold(Ranks, "Oro", "Gold", { RankGold }, { copy(RankGold = it) }),
     RankDiamond(Ranks, "Diamante", "Diamond", { RankDiamond }, { copy(RankDiamond = it) }),
-    RankLion(Ranks, "León", "Lion", { RankLion }, { copy(RankLion = it) });
+    RankLion(Ranks, "León", "Lion", { RankLion }, { copy(RankLion = it) }),
+
+    RoutinePush(Routines, "Empuje", "Push", { RoutinePush }, { copy(RoutinePush = it) }),
+    RoutinePull(Routines, "Tirón", "Pull", { RoutinePull }, { copy(RoutinePull = it) }),
+    RoutineLegs(Routines, "Pierna", "Legs", { RoutineLegs }, { copy(RoutineLegs = it) }),
+    RoutineCore(Routines, "Abdomen", "Core", { RoutineCore }, { copy(RoutineCore = it) }),
+    RoutineFull(Routines, "Cuerpo entero", "Full body", { RoutineFull }, { copy(RoutineFull = it) }),
+    RoutineOther(Routines, "Lo demás", "Everything else", { RoutineOther }, { copy(RoutineOther = it) });
 
     val label: String get() = inLanguage(es, en)
 }

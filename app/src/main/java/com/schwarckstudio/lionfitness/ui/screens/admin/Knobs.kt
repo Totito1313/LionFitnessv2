@@ -297,6 +297,17 @@ internal object KnobGroups {
         dp("Esquinas de la celda", "Cell corners", 0f..40f, read = { cellRadius }, write = { copy(cellRadius = it) })
         dp("Aire por dentro", "Inner space", 4f..24f, read = { cellPadding }, write = { copy(cellPadding = it) })
         dp("Esquinas de la miniatura", "Thumbnail corners", 0f..32f, read = { tileRadius }, write = { copy(tileRadius = it) })
+        dp("Esquinas de la píldora", "Pill corners", 12f..40f, read = { pillRadius }, write = { copy(pillRadius = it) })
+    }
+
+    val poster = group("Cartel", "Poster", Part({ it.poster }, { t, v -> t.copy(poster = v) })) {
+        dp("Esquinas del panel", "Panel corners", 0f..56f, read = { radius }, write = { copy(radius = it) })
+        percent("Silueta", "Silhouette", 0f..0.8f, read = { silhouette }, write = { copy(silhouette = it) })
+        percent("Músculos sin trabajar", "Muscles at rest", 0f..0.6f, read = { muscle }, write = { copy(muscle = it) })
+        percent("Músculos que acompañan", "Helping muscles", 0.2f..1f, read = { helper }, write = { copy(helper = it) })
+        percent("Velo de los botones", "Button veil", 0.05f..0.5f, read = { button }, write = { copy(button = it) })
+        dp("Alto del cuerpo en el detalle", "Body height in details", 360f..900f, 20f, { body }, { copy(body = it) })
+        dp("Alto del cuerpo al entrenar", "Body height while training", 600f..1600f, 20f, { trainingBody }, { copy(trainingBody = it) })
     }
 
     val space = group("Espacio", "Spacing", Part({ it.space }, { t, v -> t.copy(space = v) })) {

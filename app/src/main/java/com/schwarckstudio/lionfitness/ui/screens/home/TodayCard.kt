@@ -27,9 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
-import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -92,10 +92,10 @@ fun TodayCard(
 }
 
 @Composable
-private fun RoutineItem.summary(): String = listOfNotNull(
-    pluralStringResource(R.plurals.detail_exercises, exercises, exercises),
+private fun RoutineLook.summary(): String = listOfNotNull(
+    pluralStringResource(R.plurals.detail_exercises, exercises.size, exercises.size),
     minutes.takeIf { it > 0 }?.let { "$it min" },
-    muscles.take(2).joinToString(", ").ifBlank { null }
+    mainMuscles.take(2).joinToString(", ") { (muscle) -> muscle.label }.ifBlank { null }
 ).joinToString("  ·  ")
 
 /** "Mañana: Pierna A", "El jueves: Pierna A". */

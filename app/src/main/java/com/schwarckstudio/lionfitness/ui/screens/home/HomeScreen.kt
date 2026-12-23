@@ -1,7 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,11 +31,13 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.FirstStep
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
+import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -53,12 +54,10 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
-import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIcon
 import com.schwarckstudio.lionfitness.ui.components.workouts.ActivityCalendar
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.body.MetricSheet
-import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekCard
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekStripHeight
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
@@ -207,12 +206,12 @@ private fun SeeAll(onClick: () -> Unit) =
 
 /** Una rutina para empezarla sin salir de Inicio. */
 @Composable
-private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -> Unit) {
+private fun RoutineTile(routine: RoutineLook, onClick: () -> Unit, onStart: () -> Unit) {
     LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(LionSize.Large), contentAlignment = Alignment.CenterStart) { PlanIcon(routine.iconKey, UiIcons.Barbell) }
+            RoutineMedal(routine)
             Spacer(Modifier.weight(1f))
-            if (routine.exercises > 0) {
+            if (routine.exercises.isNotEmpty()) {
                 LionIconButton(
                     UiIcons.Play, stringResource(R.string.detail_start_today, routine.name), onStart,
                     size = LionSize.Medium, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
@@ -225,7 +224,7 @@ private fun RoutineTile(routine: RoutineItem, onClick: () -> Unit, onStart: () -
         )
         Text(
             listOfNotNull(
-                pluralStringResource(R.plurals.detail_exercises, routine.exercises, routine.exercises),
+                pluralStringResource(R.plurals.detail_exercises, routine.exercises.size, routine.exercises.size),
                 routine.minutes.takeIf { it > 0 }?.let { "$it min" }
             ).joinToString(" · "),
             style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis

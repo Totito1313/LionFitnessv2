@@ -61,6 +61,9 @@ object LionShapes {
         @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.card.cellRadius.dp)
     val Tile: Shape
         @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.card.tileRadius.dp)
+    /** La de una lista. Es una píldora mientras mide dos veces su radio, y al abrirse conserva las esquinas. */
+    val RowPill: Shape
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.card.pillRadius.dp)
     val Button: Shape
         @Composable @ReadOnlyComposable get() = RoundedCornerShape(LionTheme.tokens.button.radius.dp)
     val Field: Shape

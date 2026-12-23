@@ -1,17 +1,19 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
-import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
-import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
-import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
-import com.schwarckstudio.lionfitness.data.model.Difficulty
-import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
-import com.schwarckstudio.lionfitness.util.weekDayIndex
+import com.schwarckstudio.lionfitness.domain.logic.InUse
+import com.schwarckstudio.lionfitness.domain.logic.Upcoming
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.domain.usecase.GetRoutineLooksUseCase
+import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
+import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
@@ -19,144 +21,80 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-
-/** Lo que tienen en común una rutina, un plan semanal y un programa dentro de su lista. */
-interface PlanItem {
-    val id: String
-    val name: String
-    val iconKey: String?
-    val isFavorite: Boolean
-    val isImported: Boolean
-    val isActive: Boolean
-}
-
-data class RoutineItem(
-    override val id: String,
-    override val name: String,
-    override val iconKey: String?,
-    override val isFavorite: Boolean,
-    override val isImported: Boolean,
-    val exercises: Int,
-    val minutes: Int,
-    val muscles: List<String>,
-    /** Está en el plan que se sigue. */
-    override val isActive: Boolean = false,
-    /** Y hoy es su día. */
-    val isToday: Boolean = false
-) : PlanItem
-
-data class WeeklyItem(
-    override val id: String,
-    override val name: String,
-    override val iconKey: String?,
-    override val isFavorite: Boolean,
-    override val isImported: Boolean,
-    override val isActive: Boolean,
-    val difficulty: Difficulty,
-    /** Nombre de la rutina de cada día, de lunes a domingo; null es descanso. */
-    val days: List<String?>,
-    /** El programa que lo ha puesto esta semana; null si se sigue por su cuenta. */
-    val program: String? = null
-) : PlanItem
-
-data class ProgramItem(
-    override val id: String,
-    override val name: String,
-    override val iconKey: String?,
-    override val isFavorite: Boolean,
-    override val isImported: Boolean,
-    override val isActive: Boolean,
-    val difficulty: Difficulty,
-    val weeks: Int,
-    /** 0 si no se está siguiendo o si aún no ha empezado. */
-    val currentWeek: Int,
-    /** La semana en la que se quedó en pausa; null si no lo está. */
-    val pausedWeek: Int?,
-    /** Cada fase con las semanas que dura, en orden. */
-    val phases: List<Pair<String, Int>>
-) : PlanItem
+import kotlinx.coroutines.launch
 
 data class RoutinesUiState(
     val isLoading: Boolean = true,
-    val routines: List<RoutineItem> = emptyList(),
+    val routines: List<RoutineRow> = emptyList(),
     val weekly: List<WeeklyItem> = emptyList(),
     val programs: List<ProgramItem> = emptyList(),
+    /** Lo siguiente que toca del plan que se sigue, y su nombre. */
+    val next: Upcoming<RoutineLook>? = null,
+    val planName: String? = null,
     /** Si la app hace rutinas recomendadas. */
     val makesRoutines: Boolean = false
 )
 
 @HiltViewModel
-class RoutinesViewModel @Inject constructor(repository: RoutinesRepository, settings: SettingsRepository) : ViewModel() {
+class RoutinesViewModel @Inject constructor(getLooks: GetRoutineLooksUseCase, private val repository: RoutinesRepository, settings: SettingsRepository) : ViewModel() {
 
-    private val programs = combine(repository.getAllPrograms(), repository.getAllProgramWeeklyRoutineCrossRefs(), repository.pausedPrograms, repository.inUse) { programs, refs, paused, inUse ->
-        val byProgram = refs.groupBy { it.programId }
-        inUse to programs.map { it.program.toItem(byProgram[it.program.id].orEmpty(), if (it.program.id == inUse.programId) inUse.week else 0, paused[it.program.id]) }
-    }
+    private class Programs(
+        val all: List<ProgramEntity>, val refs: Map<String, List<ProgramWeeklyRoutineCrossRef>>,
+        /** La semana en la que se pausó cada uno, y cuándo se completó la última vez. */
+        val paused: Map<String, Int>, val finished: Map<String, Long>, val inUse: InUse
+    )
+
+    private val programs = combine(
+        repository.getAllPrograms(), repository.getAllProgramWeeklyRoutineCrossRefs(), repository.pausedPrograms, repository.finishedPrograms, repository.inUse
+    ) { programs, refs, paused, finished, inUse -> Programs(programs.map { it.program }, refs.groupBy { it.programId }, paused, finished, inUse) }
 
     val uiState: StateFlow<RoutinesUiState> = combine(
-        repository.getAllIndividualRoutines(),
-        repository.getAllWeeklyRoutines(),
-        repository.getAllWeeklyRoutineCrossRefs(),
-        programs,
-        settings.coachRules
-    ) { routines, weekly, days, (inUse, programs), rules ->
-        val byWeekly = days.groupBy { it.weeklyRoutineId }
-        val today = LocalDate.now().dayOfWeek.value - 1
-        val inPlan = byWeekly[inUse.planId].orEmpty().groupBy({ it.routineId }, { weekDayIndex(it.dayOfWeek) })
+        getLooks(), repository.getAllWeeklyRoutines(), repository.getAllWeeklyRoutineCrossRefs(), programs, settings.coachRules
+    ) { looks, weekly, refs, programs, rules ->
+        val today = LocalDate.now()
+        val inUse = programs.inUse
+        val refsOf = refs.groupBy { it.weeklyRoutineId }
+        val names = weekly.associate { it.weeklyRoutine.id to it.weeklyRoutine.name }
+        val days = names.keys.associateWith { daysOf(refsOf[it].orEmpty(), looks.byId) }
+        fun weeksOf(program: ProgramEntity) =
+            programWeeks(programs.refs[program.id].orEmpty(), names, days, looks.done, program.startDate.toLocalDate().takeIf { program.isActive || program.id in programs.paused })
+        val leading = programs.all.find { it.id == inUse.programId }?.let(::weeksOf)
+        val next = inUse.planId?.let(days::get)?.let { upcoming(it, leading, inUse, looks.done, today) }
+        val inPlan = days[inUse.planId].orEmpty().mapNotNull { it?.id }.toSet()
         RoutinesUiState(
             isLoading = false,
-            routines = routines.map { it.toItem().copy(isActive = it.routine.id in inPlan, isToday = today in inPlan[it.routine.id].orEmpty()) },
-            weekly = weekly.map { plan ->
-                plan.toItem(byWeekly[plan.weeklyRoutine.id].orEmpty()).copy(program = inUse.programName.takeIf { inUse.week > 0 && inUse.planId == plan.weeklyRoutine.id })
+            routines = looks.byId.values.map { RoutineRow(it, it.id in inPlan) },
+            weekly = weekly.map { (plan) ->
+                val isActive = plan.id == inUse.planId
+                WeeklyItem(
+                    plan.id, plan.name, plan.isFavorite, plan.isImported, isActive,
+                    week = if (isActive) planWeek(days.getValue(plan.id), looks.done, today.weekStart()) else PlanWeek(days.getValue(plan.id)),
+                    lead = inUse.programId?.takeIf { isActive && inUse.week > 0 }?.let { PlanLead(it, inUse.programName.orEmpty(), inUse.week, inUse.weeks) },
+                    next = next.takeIf { isActive }
+                )
             },
-            programs = programs,
+            programs = programs.all.map { program ->
+                val weeks = weeksOf(program)
+                val start = program.startDate.toLocalDate()
+                val isInUse = program.id == inUse.programId
+                ProgramItem(
+                    program.id, program.name, program.isFavorite, program.isImported, program.isActive, weeks,
+                    phases = phasesOf(programs.refs[program.id].orEmpty()) { PhaseFocus.from(it)?.label ?: it.ifBlank { null } },
+                    currentWeek = if (isInUse) inUse.week else 0, pausedWeek = programs.paused[program.id],
+                    startsOn = start.takeIf { isInUse && inUse.week == 0 }, endsOn = endOf(start, weeks.size).takeIf { isInUse },
+                    finishedOn = programs.finished[program.id]?.toLocalDate(), next = next.takeIf { isInUse && inUse.week > 0 }
+                )
+            },
+            next = next,
+            planName = inUse.programName?.takeIf { inUse.week > 0 } ?: inUse.planName,
             makesRoutines = rules.enabled && rules.routines
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RoutinesUiState())
-}
 
-fun RoutineWithExercises.toItem() = RoutineItem(
-    id = routine.id,
-    name = routine.name,
-    iconKey = routine.iconKey,
-    isFavorite = routine.isFavorite,
-    isImported = routine.isImported,
-    exercises = exercises.size,
-    minutes = (routine.suggestedDuration / 60_000).toInt(),
-    muscles = exercises.groupingBy { MuscleGroup.labelOf(it.target) }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
-)
+    fun pause(programId: String) = launchOn { pauseProgram(programId) }
+    fun resume(programId: String) = launchOn { resumeProgram(programId) }
 
-fun WeeklyRoutineWithRoutines.toItem(refs: List<WeeklyRoutineRoutineCrossRef>): WeeklyItem {
-    val names = routines.associate { it.id to it.name }
-    return WeeklyItem(
-        id = weeklyRoutine.id,
-        name = weeklyRoutine.name,
-        iconKey = weeklyRoutine.iconKey,
-        isFavorite = weeklyRoutine.isFavorite,
-        isImported = weeklyRoutine.isImported,
-        isActive = weeklyRoutine.isActive,
-        difficulty = weeklyRoutine.difficulty,
-        days = (0..6).map { day ->
-            refs.filter { weekDayIndex(it.dayOfWeek) == day }.sortedBy { it.orderInDay }.firstNotNullOfOrNull { names[it.routineId] }
-        }
-    )
-}
-
-fun ProgramEntity.toItem(refs: List<ProgramWeeklyRoutineCrossRef>, week: Int = 0, pausedWeek: Int? = null): ProgramItem {
-    val weeks = refs.maxOfOrNull { it.weekNumber } ?: 0
-    return ProgramItem(
-        id = id,
-        name = name,
-        iconKey = iconKey,
-        isFavorite = isFavorite,
-        isImported = isImported,
-        isActive = isActive,
-        difficulty = difficulty,
-        weeks = weeks,
-        currentWeek = week,
-        pausedWeek = pausedWeek,
-        phases = refs.groupBy { it.phaseNumber }.toSortedMap().map { (number, list) ->
-            list.first().phaseName.ifBlank { number.toString() } to list.map { it.weekNumber }.distinct().size
-        }
-    )
+    private fun launchOn(action: suspend RoutinesRepository.() -> Unit) {
+        viewModelScope.launch { repository.action() }
+    }
 }

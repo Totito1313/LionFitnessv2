@@ -1,17 +1,20 @@
 package com.schwarckstudio.lionfitness.data.repository
 
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
+import com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity
+import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity
+import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
+import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
 import com.schwarckstudio.lionfitness.data.local.relation.ProgramWithWeeklyRoutines
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
-import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
-import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
-import com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity
-import com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity
-import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity
 import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
 import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
 import com.schwarckstudio.lionfitness.domain.logic.InUse
@@ -23,16 +26,20 @@ import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekDayIndex
 import com.schwarckstudio.lionfitness.util.weekStart
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+
+/** Con lo que entra un ejercicio propuesto: sirve para casi todos y se cambia al editar. */
+private const val NEW_REPS_MIN = 8
+private const val NEW_REPS_MAX = 12
 
 class RoutinesRepositoryImpl @Inject constructor(
     private val routineDao: RoutineDao
@@ -130,6 +137,9 @@ class RoutinesRepositoryImpl @Inject constructor(
 
     override val pausedPrograms: Flow<Map<String, Int>> =
         routineDao.getPausedProgramExecutions().map { runs -> runs.associate { it.programId to (it.endWeek ?: 1) } }
+
+    override val finishedPrograms: Flow<Map<String, Long>> =
+        routineDao.getFinishedProgramExecutions().map { runs -> runs.groupBy { it.programId }.mapValues { (_, all) -> all.maxOf { it.endDate ?: it.startDate } } }
 
     private fun List<ProgramWeeklyRoutineCrossRef>.byWeek(isAlive: (String) -> Boolean): Map<Int, String?> =
         groupBy { it.weekNumber }.mapValues { (_, week) -> week.map { it.weeklyRoutineId }.firstOrNull(isAlive) }
@@ -317,6 +327,25 @@ class RoutinesRepositoryImpl @Inject constructor(
 
     override fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>> {
         return routineDao.getRoutineSets(routineId)
+    }
+
+    override fun getAllRoutineSets() = routineDao.getAllRoutineSets()
+
+    override suspend fun addExercise(routineId: String, exerciseId: String, sets: Int): Boolean {
+        val lines = routineDao.getAllRoutineExerciseCrossRefs().first().filter { it.routineId == routineId }
+        if (lines.any { it.exerciseId == exerciseId }) return false
+        routineDao.addToRoutine(
+            RoutineExerciseCrossRef(routineId, exerciseId, (lines.maxOfOrNull { it.orderIndex } ?: -1) + 1, sets, "$NEW_REPS_MIN-$NEW_REPS_MAX"),
+            (1..sets).map {
+                RoutineSetEntity(routineId = routineId, exerciseId = exerciseId, setNumber = it, repsType = RepsTargetType.RANGE, repsMin = NEW_REPS_MIN, repsMax = NEW_REPS_MAX)
+            }
+        )
+        return true
+    }
+
+    override suspend fun removeExercise(routineId: String, exerciseId: String) = routineDao.together {
+        routineDao.deleteFromRoutine(routineId, exerciseId)
+        routineDao.deleteSetsOf(routineId, exerciseId)
     }
 
     // --- Progress Tracking ---

@@ -39,7 +39,7 @@ internal enum class AdminPage(
     Cards(
         AdminSection.Look, { UiIcons.Layers }, "Tarjetas y celdas", "Cards and cells",
         "Esquinas, borde, sombra, aire y opacidad", "Corners, border, shadow, spacing and opacity",
-        listOf(KnobGroups.card, KnobGroups.cell, KnobGroups.blocks)
+        listOf(KnobGroups.card, KnobGroups.cell, KnobGroups.poster, KnobGroups.blocks)
     ),
     Space(
         AdminSection.Look, { UiIcons.Ruler }, "Espacio y tamaños", "Spacing and sizes",

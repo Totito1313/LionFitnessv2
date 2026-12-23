@@ -1830,4 +1830,31 @@
     <string name="plans_plan_leaves">%s deja de estar en uso.</string>
     <string name="plans_led_by">Lleva este plan. Semana %1$d de %2$d</string>
     <string name="detail_run_paused">En pausa</string>
+    <string name="plans_done">Hecho</string>
+    <string name="plans_tomorrow">Mañana</string>
+    <string name="plans_yesterday">Ayer</string>
+    <string name="plans_on_day">El %s</string>
+    <string name="plans_next_today">Te toca hoy</string>
+    <string name="plans_next_tomorrow">Te toca mañana</string>
+    <string name="plans_next_on">Te toca el %s</string>
+    <string name="plans_in_plan">También en tu plan</string>
+    <string name="plans_start">Empezar</string>
+    <string name="plans_start_early">Adelantarla a hoy</string>
+    <string name="plans_repeat_last">Repetir la última vez</string>
+    <string name="plans_see_routine">Ver la rutina</string>
+    <string name="plans_see_week">Ver la semana</string>
+    <string name="plans_see_program">Ver el programa</string>
+    <string name="plans_more_exercises">Y %d más</string>
+    <string name="plans_free_day">Libre</string>
+    <string name="program_left_until">%1$s, hasta el %2$s</string>
+    <string name="program_paused_at">Paraste en la semana %d</string>
+    <string name="program_not_started">Sin empezar</string>
+    <string name="program_finished_on">Lo acabaste el %s</string>
+    <string name="program_weeks_short">sem</string>
+    <string name="program_week_done">Semana %1$d: %2$d de %3$d entrenos</string>
+    <plurals name="program_left">
+        <item quantity="one">Queda %d entreno</item>
+        <item quantity="many">Quedan %d entrenos</item>
+        <item quantity="other">Quedan %d entrenos</item>
+    </plurals>
 </resources>

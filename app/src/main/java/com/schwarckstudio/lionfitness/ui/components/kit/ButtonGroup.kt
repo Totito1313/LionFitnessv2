@@ -44,11 +44,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.logic.toggled
 import com.schwarckstudio.lionfitness.ui.components.navigation.glass
-import dev.chrisbanes.haze.HazeState
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import dev.chrisbanes.haze.HazeState
 
 /** Una pieza de un [LionButtonGroup]. Sin [text], [description] es lo único que la nombra. [count] va al lado, en pequeño. */
 @Immutable
@@ -78,9 +78,10 @@ fun LionButtonGroup(
     style: LionButtonStyle = LionButtonStyle.Secondary,
     size: LionButtonSize = LionButtonSize.Medium,
     fill: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    tone: Color? = null
 ) {
-    val colors = style.colors()
+    val colors = style.colors(tone)
     val shape = LionShapes.Button
     val tokens = LionTheme.tokens.actions
     val onlyIcons = pieces.none { it.text != null }
@@ -154,13 +155,15 @@ fun LionSplitButton(
     size: LionButtonSize = LionButtonSize.Large,
     fill: Boolean = false,
     enabled: Boolean = true,
+    /** Otro color en lugar del acento: el de la rutina que se va a hacer. */
+    tone: Color? = null,
     menu: @Composable ColumnScope.(close: () -> Unit) -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         LionButtonGroup(
             listOf(GroupPiece(onClick, text, icon), GroupPiece({ open = true }, icon = UiIcons.ChevronDown, description = menuDescription, expanded = open)),
-            style = style, size = size, fill = fill, enabled = enabled
+            style = style, size = size, fill = fill, enabled = enabled, tone = tone
         )
         LionDropDownMenu(open, { open = false }) { menu { open = false } }
     }

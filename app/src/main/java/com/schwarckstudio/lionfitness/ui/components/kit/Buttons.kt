@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 
 enum class LionButtonStyle {
     /** La acción principal, en el color de acento. */
@@ -95,8 +96,9 @@ enum class LionButtonSize(internal val padding: Dp, internal val icon: Dp) {
 internal data class ButtonColors(val rest: Color, val pressed: Color, val content: Color)
 
 @Composable
-internal fun LionButtonStyle.colors(): ButtonColors {
+internal fun LionButtonStyle.colors(tone: Color? = null): ButtonColors {
     val colors = LionTheme.colors
+    if (tone != null) return ButtonColors(tone, tone, contentColorOn(tone))
     return when (this) {
         LionButtonStyle.Primary -> ButtonColors(colors.Primary, colors.Primary, colors.OnPrimary)
         // El relleno en reposo lo pone el Frost
@@ -121,9 +123,11 @@ fun LionButton(
     image: Painter? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
-    haptic: (LionHaptics.() -> Unit)? = { tap() }
+    haptic: (LionHaptics.() -> Unit)? = { tap() },
+    /** Otro color en lugar del acento: el de la rutina que se va a hacer. */
+    tone: Color? = null
 ) {
-    val colors = style.colors()
+    val colors = style.colors(tone)
     val shape = LionShapes.Button
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()

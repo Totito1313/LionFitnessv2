@@ -1,16 +1,16 @@
 package com.schwarckstudio.lionfitness.data.repository
 
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
-import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.local.relation.ProgramWithWeeklyRoutines
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
 import com.schwarckstudio.lionfitness.domain.logic.InUse
-import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 
 interface RoutinesRepository {
     fun getAllIndividualRoutines(): Flow<List<RoutineWithExercises>>
@@ -47,6 +47,9 @@ interface RoutinesRepository {
 
     /** Los programas en pausa y la semana en la que se quedaron. */
     val pausedPrograms: Flow<Map<String, Int>>
+
+    /** Cuándo se completó por última vez cada programa. */
+    val finishedPrograms: Flow<Map<String, Long>>
 
     /** Pone cada cosa donde toca hoy: cambia de plan al cambiar de semana y termina el programa que ya pasó. */
     suspend fun syncPlans()
@@ -88,6 +91,13 @@ interface RoutinesRepository {
 
     // Active Training Support
     fun getRoutineSets(routineId: String): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>
+    fun getAllRoutineSets(): Flow<List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>>
+
+    /** Pone [sets] series de un ejercicio al final de una rutina. Si ya lo lleva, no toca nada y devuelve `false`. */
+    suspend fun addExercise(routineId: String, exerciseId: String, sets: Int): Boolean
+
+    /** Lo quita con sus series: deshacer lo anterior. */
+    suspend fun removeExercise(routineId: String, exerciseId: String)
 
     // Progress Tracking
     suspend fun getActiveWeeklyRoutineExecution(weeklyRoutineId: String): com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineExecutionEntity?

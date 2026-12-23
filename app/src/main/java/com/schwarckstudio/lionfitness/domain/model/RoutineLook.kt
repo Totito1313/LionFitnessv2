@@ -1,0 +1,71 @@
+package com.schwarckstudio.lionfitness.domain.model
+
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
+import com.schwarckstudio.lionfitness.domain.logic.TrainedSets
+import com.schwarckstudio.lionfitness.domain.logic.kindOf
+import com.schwarckstudio.lionfitness.domain.logic.muscles
+import com.schwarckstudio.lionfitness.domain.logic.strongest
+import com.schwarckstudio.lionfitness.domain.logic.totalWork
+import java.time.LocalDate
+import kotlinx.coroutines.flow.firstOrNull
+
+/** Un ejercicio de una rutina, con las series que pide. */
+data class PlannedLine(
+    val exerciseId: String,
+    val name: String,
+    val work: BodyWork,
+    val measure: Measure,
+    val sets: List<RoutineSetEntity>,
+    val supersetId: String? = null
+) {
+    /** Las de calentamiento no cuentan para lo que se trabaja. */
+    val workingSets: List<RoutineSetEntity> get() = sets.filter { it.type != SetType.WARMUP }
+
+    /** La que lo resume en una línea. */
+    val main: RoutineSetEntity? get() = sets.firstOrNull { it.type == SetType.NORMAL } ?: workingSets.firstOrNull() ?: sets.firstOrNull()
+}
+
+/** Cómo fue la última vez de una rutina. */
+data class LastTime(
+    val sessionId: String,
+    val day: LocalDate,
+    val kilos: Double,
+    val meters: Double,
+    val seconds: Long,
+    val sets: Int,
+    /** Los kilos de más, o de menos, que la vez anterior; null si no hay con qué comparar. */
+    val change: Double?
+)
+
+/** Una rutina como se enseña en cualquier parte: de qué va, qué lleva y cómo fue la última vez. */
+data class RoutineLook(
+    val id: String,
+    val name: String,
+    /** La figura que eligió la persona; sin ella se dibuja lo que trabaja. */
+    val iconKey: String? = null,
+    val minutes: Int = 0,
+    val isFavorite: Boolean = false,
+    val isImported: Boolean = false,
+    val exercises: List<PlannedLine> = emptyList(),
+    val last: LastTime? = null
+) {
+    private val counted: List<Pair<BodyWork, Int>> get() = exercises.map { it.work to it.workingSets.size }
+    val work: BodyWork by lazy { counted.totalWork() }
+    /** Lo mismo, para dibujarlo: qué va a fondo y qué acompaña. */
+    val shape: BodyWork by lazy { exercises.map { it.work }.strongest() }
+    val kind: RoutineKind by lazy { kindOf(counted) }
+    val sets: Int get() = exercises.sumOf { it.sets.size }
+
+    /** Los músculos que trabaja a fondo y con cuántas series, de más a menos. */
+    val mainMuscles: List<Pair<Muscle, Int>>
+        get() = exercises.flatMap { line -> line.work.muscles.filterValues { it >= 1f }.keys.map { it to line.workingSets.size } }
+            .groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }.filterValues { it > 0 }.toList().sortedByDescending { it.second }
+
+    /** Sus series, puestas en el día [day] de la semana. */
+    fun on(day: Int): List<TrainedSets> = exercises.filter { it.workingSets.isNotEmpty() }.map { TrainedSets(it.exerciseId, it.name, day, it.workingSets.size, it.work) }
+}

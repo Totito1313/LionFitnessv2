@@ -1780,4 +1780,30 @@
     <string name="plans_plan_leaves">%s is no longer in use.</string>
     <string name="plans_led_by">Leads this plan. Week %1$d of %2$d</string>
     <string name="detail_run_paused">Paused</string>
+    <string name="plans_done">Done</string>
+    <string name="plans_tomorrow">Tomorrow</string>
+    <string name="plans_yesterday">Yesterday</string>
+    <string name="plans_on_day">On %s</string>
+    <string name="plans_next_today">Up today</string>
+    <string name="plans_next_tomorrow">Up tomorrow</string>
+    <string name="plans_next_on">Up on %s</string>
+    <string name="plans_in_plan">Also in your plan</string>
+    <string name="plans_start">Start</string>
+    <string name="plans_start_early">Do it today</string>
+    <string name="plans_repeat_last">Repeat the last one</string>
+    <string name="plans_see_routine">See the routine</string>
+    <string name="plans_see_week">See the week</string>
+    <string name="plans_see_program">See the program</string>
+    <string name="plans_more_exercises">And %d more</string>
+    <string name="plans_free_day">Rest</string>
+    <string name="program_left_until">%1$s, until %2$s</string>
+    <string name="program_paused_at">You stopped at week %d</string>
+    <string name="program_not_started">Not started</string>
+    <string name="program_finished_on">You finished it on %s</string>
+    <string name="program_weeks_short">wk</string>
+    <string name="program_week_done">Week %1$d: %2$d of %3$d workouts</string>
+    <plurals name="program_left">
+        <item quantity="one">%d workout left</item>
+        <item quantity="other">%d workouts left</item>
+    </plurals>
 </resources>

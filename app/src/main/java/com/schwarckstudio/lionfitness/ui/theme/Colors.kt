@@ -110,7 +110,15 @@ data class LionColors(
     val RankSilver: Color,
     val RankGold: Color,
     val RankDiamond: Color,
-    val RankLion: Color
+    val RankLion: Color,
+
+    // De qué va una rutina. Son para rellenos con OnDark encima; en una tarjeta el dibujo los aclara lo justo
+    val RoutinePush: Color,
+    val RoutinePull: Color,
+    val RoutineLegs: Color,
+    val RoutineCore: Color,
+    val RoutineFull: Color,
+    val RoutineOther: Color
 )
 
 val LightLionColors = LionColors(
@@ -189,7 +197,14 @@ val LightLionColors = LionColors(
     RankSilver = Color(0xFF75828F),
     RankGold = Color(0xFFB98500),
     RankDiamond = Color(0xFF1C74C9),
-    RankLion = Color(0xFFD4480F)
+    RankLion = Color(0xFFD4480F),
+
+    RoutinePush = Color(0xFF2468F2),
+    RoutinePull = Color(0xFF9B45DB),
+    RoutineLegs = Color(0xFFB65A09),
+    RoutineCore = Color(0xFF0C816B),
+    RoutineFull = Color(0xFFCC3A64),
+    RoutineOther = Color(0xFF5B6472)
 )
 
 val DarkLionColors = LightLionColors.copy(
@@ -258,7 +273,7 @@ fun LionColors.withAccent(accent: Color): LionColors = copy(
 
 /**
  * El acento también en lo que lleva color propio: datos, calendario, degradados e insignias, en tonos vecinos para que se
- * sigan distinguiendo. No toca lo que significa algo por su color (bien, mal, aviso, récord, serie hecha, borrar, discos, rangos),
+ * sigan distinguiendo. No toca lo que significa algo por su color (bien, mal, aviso, récord, serie hecha, borrar, discos, rangos, rutinas),
  * y si el acento se confunde con «mal», las insignias se quedan con el suyo.
  */
 fun LionColors.withAccentEverywhere(): LionColors {

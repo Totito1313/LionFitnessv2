@@ -69,6 +69,12 @@ fun Iterable<Pair<BodyWork, Int>>.totalWork(): BodyWork {
     return BodyWork(total { it.muscles }, total { it.parts }, total { it.loose })
 }
 
+/** Lo que se trabaja en cualquiera de ellos: a fondo (1) si alguno lo hace a fondo. Es lo que se dibuja, sin mirar cuántas series. */
+fun Iterable<BodyWork>.strongest(): BodyWork {
+    fun <T> most(of: (BodyWork) -> Map<T, Float>): Map<T, Float> = flatMap { of(it).entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.max() }
+    return BodyWork(most { it.muscles }, most { it.parts }, most { it.loose })
+}
+
 /** Con cuánto detalle se mira el cuerpo. */
 enum class BodyLevel {
     Zones, Muscles, Parts;

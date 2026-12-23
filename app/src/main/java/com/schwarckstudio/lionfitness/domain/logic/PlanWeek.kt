@@ -20,3 +20,26 @@ fun completedPlanDays(plan: List<String?>, done: List<DoneWorkout>, monday: Loca
         isDone || plan[day]?.let { routine -> pending.find { it.routineId == routine }?.let(pending::remove) } == true
     }
 }
+
+/** Lo siguiente que toca: [daysAhead] es 0 si es hoy. */
+data class Upcoming<T>(val daysAhead: Int, val what: T)
+
+/**
+ * Lo siguiente que toca desde hoy ([today], lunes = 0), mirando también la semana que viene. [following] es la de la semana que viene,
+ * que con un programa puede ser otra; vacía si después no hay nada. Lo que ya se hizo no vuelve a tocar.
+ */
+fun <T : Any> nextWorkout(week: List<T?>, done: List<Boolean>, following: List<T?>, today: Int): Upcoming<T>? {
+    val now = (today..6).firstOrNull { week.getOrNull(it) != null && done.getOrNull(it) != true }
+    if (now != null) return Upcoming(now - today, week[now]!!)
+    val then = following.indexOfFirst { it != null }.takeIf { it >= 0 } ?: return null
+    return Upcoming(7 - today + then, following[then]!!)
+}
+
+/** Una semana en la que se siguió un plan: cuántos de sus días se hicieron. */
+data class WeekDone(val monday: LocalDate, val done: Int)
+
+/** Las últimas [weeks] semanas en las que se siguió el plan, de la más antigua a la actual. [runs] son las veces que se siguió, de qué día a qué día. */
+fun weeksDone(plan: List<String?>, done: List<DoneWorkout>, runs: List<ClosedRange<LocalDate>>, today: LocalDate, weeks: Int): List<WeekDone> =
+    (weeks - 1L downTo 0L).map { today.minusDays(today.dayOfWeek.value - 1L).minusWeeks(it) }
+        .filter { monday -> runs.any { it.start <= monday.plusDays(6) && it.endInclusive >= monday } }
+        .map { monday -> WeekDone(monday, completedPlanDays(plan, done, monday).count { it }) }

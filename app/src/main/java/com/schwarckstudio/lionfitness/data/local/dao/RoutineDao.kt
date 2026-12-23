@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.data.local.dao
 
 import androidx.room.*
 import com.schwarckstudio.lionfitness.data.local.entity.*
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.local.relation.*
 import kotlinx.coroutines.flow.Flow
 
@@ -178,6 +180,9 @@ interface RoutineDao {
     @Query("SELECT * FROM program_executions WHERE status = 'PAUSED'")
     fun getPausedProgramExecutions(): Flow<List<ProgramExecutionEntity>>
 
+    @Query("SELECT * FROM program_executions WHERE status = 'COMPLETED'")
+    fun getFinishedProgramExecutions(): Flow<List<ProgramExecutionEntity>>
+
     @Query("SELECT * FROM program_executions WHERE programId = :programId AND status = 'PAUSED' ORDER BY endDate DESC LIMIT 1")
     suspend fun getPausedProgramExecution(programId: String): ProgramExecutionEntity?
 
@@ -239,6 +244,22 @@ interface RoutineDao {
 
     @Query("SELECT * FROM routine_sets WHERE routineId = :routineId ORDER BY exerciseId ASC, setNumber ASC")
     fun getRoutineSets(routineId: String): Flow<List<RoutineSetEntity>>
+
+    @Query("SELECT * FROM routine_sets")
+    fun getAllRoutineSets(): Flow<List<RoutineSetEntity>>
+
+    /** Añade un ejercicio al final de una rutina, con sus series. */
+    @Transaction
+    suspend fun addToRoutine(line: RoutineExerciseCrossRef, sets: List<RoutineSetEntity>) {
+        insertRoutineExerciseCrossRef(line)
+        sets.forEach { insertRoutineSet(it) }
+    }
+
+    @Query("DELETE FROM routine_exercise_cross_ref WHERE routineId = :routineId AND exerciseId = :exerciseId")
+    suspend fun deleteFromRoutine(routineId: String, exerciseId: String)
+
+    @Query("DELETE FROM routine_sets WHERE routineId = :routineId AND exerciseId = :exerciseId")
+    suspend fun deleteSetsOf(routineId: String, exerciseId: String)
 
     // --- Daily Routine Completions (Progress Tracking) ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)

@@ -61,8 +61,8 @@ fun BodyMap(work: BodyWork, modifier: Modifier = Modifier) {
 
 /** El cuerpo en muy pequeño: media figura de frente y media de espaldas. Lo que cuenta lo dice quien lo usa. */
 @Composable
-fun MiniBody(heat: (MusclePart) -> Float, modifier: Modifier = Modifier) {
-    val colors = bodyColors()
+fun MiniBody(heat: (MusclePart) -> Float, modifier: Modifier = Modifier, worked: Color = LionTheme.colors.Chart) {
+    val colors = bodyColors(worked)
     val form = LocalBodyForm.current
     val whole = BodyShapes.front(form).whole
     Canvas(modifier.aspectRatio(whole.width / whole.height).clearAndSetSemantics { }) {
@@ -94,7 +94,7 @@ fun WorkCloseUp(work: BodyWork, modifier: Modifier = Modifier) {
 }
 
 /** Un cuadrado centrado en el cuerpo, con los músculos dentro y algo de aire para reconocer dónde están. */
-private fun BodyShapes.windowOn(parts: List<MusclePart>): Rect {
+internal fun BodyShapes.windowOn(parts: Collection<MusclePart>): Rect {
     val shown = boundsOf(parts) ?: return Rect(Offset(BodyShapes.WIDTH / 2, BodyShapes.WIDTH * 0.7f), BodyShapes.WIDTH / 2)
     val widest = pieces.filter { it.part in parts }.maxOf { it.bounds.width }
     return Rect(Offset(BodyShapes.WIDTH / 2, shown.center.y), (maxOf(shown.height, widest) * 1.2f).coerceIn(190f, BodyShapes.WIDTH) / 2)
@@ -110,12 +110,12 @@ internal fun BodyWork.heat(): Map<MusclePart, Float> {
 internal class BodyColors(val skin: Color, val muscle: Color, val worked: Color, val fiber: Color)
 
 @Composable
-internal fun bodyColors(): BodyColors {
+internal fun bodyColors(worked: Color = LionTheme.colors.Chart): BodyColors {
     val colors = LionTheme.colors
     return BodyColors(
         skin = colors.TextPrimary.copy(alpha = 0.08f),
         muscle = colors.TextPrimary.copy(alpha = 0.13f),
-        worked = colors.Chart,
+        worked = worked,
         fiber = colors.Background.copy(alpha = if (LionTheme.isDark) 0.5f else 0.62f)
     )
 }

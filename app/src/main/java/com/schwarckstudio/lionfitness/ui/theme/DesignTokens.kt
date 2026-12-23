@@ -29,6 +29,7 @@ data class DesignTokens(
     val icon: IconTokens = IconTokens(),
     val size: SizeTokens = SizeTokens(),
     val card: CardTokens = CardTokens(),
+    val poster: PosterTokens = PosterTokens(),
     val blocks: BlockTokens = BlockTokens(),
     val button: ButtonTokens = ButtonTokens(),
     val toggle: ToggleTokens = ToggleTokens(),
@@ -207,6 +208,8 @@ data class CardTokens(
     val radius: Float = 28f,
     val cellRadius: Float = 28f,
     val tileRadius: Float = 18.7f,
+    /** La píldora de una lista, también cuando se abre. */
+    val pillRadius: Float = 36f,
     val padding: Float = 16f,
     val cellPadding: Float = 12f,
     /** Entre tarjetas vecinas. */
@@ -214,6 +217,23 @@ data class CardTokens(
     val border: Float = 0f,
     val borderOpacity: Float = 0.08f,
     val shadow: CardShadow = CardShadow.None
+)
+
+/** El cartel del color de una rutina: el cuerpo en grande, con lo que se trabaja en blanco, y el panel que lo tapa por abajo. */
+@Immutable
+@Serializable
+data class PosterTokens(
+    val radius: Float = 40f,
+    /** Cuánto oscurecen el color la silueta y, encima, los músculos que no se trabajan. */
+    val silhouette: Float = 0.34f,
+    val muscle: Float = 0.2f,
+    /** Lo que solo acompaña, frente a lo que se trabaja a fondo. */
+    val helper: Float = 0.55f,
+    /** El velo blanco de los botones que van encima. */
+    val button: Float = 0.2f,
+    /** Lo que mide de alto el cuerpo: en el detalle y al entrenar. */
+    val body: Float = 620f,
+    val trainingBody: Float = 1180f
 )
 
 /** El aire de toda la app. Se lee por [LionSpace]. */

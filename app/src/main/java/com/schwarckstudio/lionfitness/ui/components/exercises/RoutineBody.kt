@@ -1,0 +1,214 @@
+package com.schwarckstudio.lionfitness.ui.components.exercises
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.MusclePart
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
+import com.schwarckstudio.lionfitness.domain.logic.muscles
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.ui.theme.LionIcons
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.readableOn
+
+/** El color de una rutina, para rellenos con [LionColors.OnDark] encima. */
+val RoutineKind.color: Color
+    @Composable @ReadOnlyComposable get() = with(LionTheme.colors) {
+        when (this@color) {
+            RoutineKind.Push -> RoutinePush
+            RoutineKind.Pull -> RoutinePull
+            RoutineKind.Legs -> RoutineLegs
+            RoutineKind.Core -> RoutineCore
+            RoutineKind.Full -> RoutineFull
+            RoutineKind.Other -> RoutineOther
+        }
+    }
+
+/** El mismo, aclarado lo justo para teñir un músculo sobre una tarjeta. */
+val RoutineKind.tint: Color
+    @Composable @ReadOnlyComposable get() = color.readableOn(LionTheme.colors.CardBackground, 3.4f)
+
+/** Los colores del cuerpo sobre un color vivo: la silueta lo oscurece y lo que se trabaja va en blanco. */
+@Composable
+@ReadOnlyComposable
+private fun posterColors(): BodyColors {
+    val poster = LionTheme.tokens.poster
+    val colors = LionTheme.colors
+    return BodyColors(colors.Ink.copy(alpha = poster.silhouette), colors.Ink.copy(alpha = poster.muscle), colors.OnDark, Color.Transparent)
+}
+
+/** Lo que falta por hacer: el mismo dibujo, sin color. */
+@Composable
+@ReadOnlyComposable
+private fun restingColors(): BodyColors = LionTheme.colors.TextPrimary.let { BodyColors(it.copy(alpha = 0.1f), it.copy(alpha = 0.06f), it.copy(alpha = 0.5f), Color.Transparent) }
+
+private fun BodyWork.main(): Set<MusclePart> = MusclePart.entries.filter { shade(it) >= 1f }.toSet()
+
+/** A fondo, entero; lo que acompaña, a medias. */
+private fun BodyWork.strength(part: MusclePart, helper: Float): Float = shade(part).let { if (it >= 1f) 1f else if (it > 0f) helper else 0f }
+
+@Composable
+private fun rememberSide(work: BodyWork, focus: Set<MusclePart> = work.main()): BodyShapes {
+    val form = LocalBodyForm.current
+    return remember(work, form, focus) { focus.let { main -> listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(main) } } }
+}
+
+/**
+ * Lo que trabaja una rutina o un ejercicio, de cerca y en un círculo de su [color]. Con [resting], aún no se ha hecho: va sin color.
+ * Lo que dice lo cuenta el texto que lleva al lado.
+ */
+@Composable
+fun BodyMedal(work: BodyWork, color: Color, modifier: Modifier = Modifier, size: Dp = LionSize.Thumb, resting: Boolean = false, kind: RoutineKind = RoutineKind.Full) {
+    // Se mira lo que le da nombre: en una rutina de abdomen con dominadas, el abdomen
+    val focus = remember(work, kind) { work.main().let { main -> main.filter { it.muscle in kind.muscles }.toSet().ifEmpty { main } } }
+    val side = rememberSide(work, focus)
+    val window = remember(side, focus) { side.windowOn(focus) }
+    val ink = if (resting) restingColors() else posterColors()
+    val helper = LionTheme.tokens.poster.helper
+    // Con capa propia no se vuelven a trazar los músculos al desplazar una lista
+    Canvas(modifier.size(size).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(CircleShape).background(if (resting) LionTheme.colors.Cell else color)) {
+        drawBody(side, window, ink, fibers = false) { work.strength(it, helper) }
+    }
+}
+
+/** El círculo de una rutina: la figura que eligió la persona o, si no eligió, lo que trabaja. [isDone] le pone la marca de hecha. */
+@Composable
+fun RoutineMedal(routine: RoutineLook, modifier: Modifier = Modifier, size: Dp = LionSize.Thumb, resting: Boolean = false, isDone: Boolean = false) {
+    val figure = routine.iconKey?.let(LionIcons::getDrawableResId)
+    Box(modifier) {
+        when {
+            figure != null -> FigureCircle(figure, routine.kind.color, size, resting)
+            routine.kind == RoutineKind.Other -> Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else routine.kind.color), Alignment.Center) {
+                Icon(if (routine.exercises.isEmpty()) UiIcons.Barbell else UiIcons.Heart, null, tint = if (resting) LionTheme.colors.TextSecondary else LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.5f))
+            }
+            else -> BodyMedal(routine.shape, routine.kind.color, size = size, resting = resting, kind = routine.kind)
+        }
+        if (isDone) DoneBadge(Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp))
+    }
+}
+
+/** La marca verde de lo que ya se hizo, en la esquina de un círculo. */
+@Composable
+fun DoneBadge(modifier: Modifier = Modifier, size: Dp = 18.dp, ring: Color = LionTheme.colors.CardBackground) {
+    Box(modifier.size(size).clip(CircleShape).background(ring), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(size - 4.dp).clip(CircleShape).background(LionTheme.colors.SuccessFill), contentAlignment = Alignment.Center) {
+            Icon(UiIcons.Check, stringResource(R.string.plans_done), tint = LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.55f))
+        }
+    }
+}
+
+/** El círculo de un ejercicio: alguien haciéndolo o, si ninguna figura lo enseña bien, el músculo que trabaja. */
+@Composable
+fun ExerciseMark(name: String, work: BodyWork, color: Color, modifier: Modifier = Modifier, size: Dp = LionSize.Large, resting: Boolean = false) {
+    val figure = remember(name) { exerciseFigure(name) }
+    Box(modifier) {
+        when {
+            figure != null -> FigureCircle(figure.drawable, color, size, resting)
+            work.isEmpty -> Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else color), Alignment.Center) {
+                Icon(UiIcons.Heart, null, tint = if (resting) LionTheme.colors.TextPrimary else LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.5f))
+            }
+            else -> BodyMedal(work, color, size = size, resting = resting)
+        }
+    }
+}
+
+@Composable
+private fun FigureCircle(drawable: Int, color: Color, size: Dp, resting: Boolean) {
+    Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else color), contentAlignment = Alignment.Center) {
+        Icon(painterResource(drawable), null, tint = if (resting) LionTheme.colors.TextPrimary else LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.64f))
+    }
+}
+
+/** El cuerpo en muy pequeño con lo de una rutina teñido de su color. Dale altura en [modifier]. */
+@Composable
+fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting: Boolean = false) {
+    val shape = routine.shape
+    val helper = LionTheme.tokens.poster.helper
+    MiniBody({ shape.strength(it, helper) }, modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }, if (resting) LionTheme.colors.TextPrimary.copy(alpha = 0.32f) else routine.kind.tint)
+}
+
+/**
+ * El cuerpo a tamaño de cartel sobre un color vivo, por el lado que mejor enseña [work]. Mide [height] de la cabeza a los pies: lo que
+ * no quepa queda fuera. Lo que se trabaja cae a [focusY] de la altura de la pieza sin que la cabeza baje de [headroom], y el eje del
+ * cuerpo a [centerX] de su ancho. Con [filled] se llena de blanco desde los pies, de 0 a 1.
+ */
+@Composable
+fun BodyPoster(
+    work: BodyWork, height: Dp, modifier: Modifier = Modifier, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null
+) {
+    val side = rememberSide(work)
+    val main = remember(work) { work.main() }
+    val ink = posterColors()
+    val helper = LionTheme.tokens.poster.helper
+    val white = LionTheme.colors.OnDark
+    Canvas(modifier.fillMaxSize()) {
+        val scale = height.toPx() / BodyShapes.HEIGHT
+        val focus = side.boundsOf(main)?.center?.y ?: (BodyShapes.HEIGHT * 0.3f)
+        val top = (size.height * focusY - focus * scale).coerceAtMost(headroom.toPx())
+        val at = Offset(size.width * centerX - BodyShapes.WIDTH / 2 * scale, top)
+        clipRect {
+            val level = filled?.invoke()?.coerceIn(0f, 1f)
+            onBody(at, scale) { pieces(side, ink, if (level != null) { _ -> 0f } else { part -> work.strength(part, helper) }) }
+            if (level != null && level > 0f) {
+                val feet = top + BodyShapes.HEIGHT * scale
+                // Se llena lo que se ve, no lo que queda bajo el panel
+                val bottom = minOf(feet, size.height)
+                clipRect(top = bottom - (bottom - top) * level) {
+                    onBody(at, scale) { pieces(side, BodyColors(white.copy(alpha = 0.5f), white.copy(alpha = 0.75f), white, Color.Transparent)) { 1f } }
+                }
+            }
+        }
+    }
+}
+
+private fun DrawScope.onBody(at: Offset, scale: Float, draw: DrawScope.() -> Unit) = withTransform({
+    translate(at.x, at.y)
+    scale(scale, scale, pivot = Offset.Zero)
+}) { draw() }
+
+private fun DrawScope.pieces(side: BodyShapes, colors: BodyColors, heat: (MusclePart) -> Float) {
+    drawPath(side.silhouette, colors.skin)
+    side.pieces.forEach { piece ->
+        val level = piece.part?.let(heat) ?: 0f
+        if (level > 0f) drawPath(piece.outline, colors.worked, alpha = level) else drawPath(piece.outline, colors.muscle)
+    }
+}
+
+/** El cuerpo entero de una rutina en blanco, para una rejilla sobre un cartel. Dale altura en [modifier]. */
+@Composable
+fun RoutinePosterBody(routine: RoutineLook, modifier: Modifier = Modifier) {
+    val work = routine.shape
+    val side = rememberSide(work)
+    val ink = posterColors()
+    val helper = LionTheme.tokens.poster.helper
+    Canvas(modifier.aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        drawBody(side, side.whole, ink, fibers = false) { work.strength(it, helper) }
+    }
+}

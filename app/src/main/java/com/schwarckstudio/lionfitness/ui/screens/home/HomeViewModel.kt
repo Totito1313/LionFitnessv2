@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
-import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
@@ -23,11 +22,11 @@ import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
 import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.logic.trainedIn
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.usecase.GetRoutineLooksUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
-import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineItem
-import com.schwarckstudio.lionfitness.ui.screens.routines.toItem
 import com.schwarckstudio.lionfitness.ui.screens.statistics.LiftRecord
 import com.schwarckstudio.lionfitness.ui.screens.statistics.recordsOf
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
@@ -53,11 +52,11 @@ data class TodayPlan(
     /** El programa, si el plan es parte de uno; si no, el plan semanal. */
     val planName: String,
     /** La rutina de cada día, de lunes a domingo; null es descanso. */
-    val days: List<RoutineItem?>,
+    val days: List<RoutineLook?>,
     val completed: List<Boolean>,
     val today: Int
 ) {
-    val routine: RoutineItem? get() = days[today]
+    val routine: RoutineLook? get() = days[today]
     val isDone: Boolean get() = completed[today]
 
     /** El primer día de esta semana que se quedó sin hacer. */
@@ -67,7 +66,7 @@ data class TodayPlan(
     val daysToNext: Int? get() = (1..7).firstOrNull { days[(today + it) % 7] != null && (today + it > 6 || !completed[today + it]) }
     /** Los días del plan que faltan por hacer, también los que se pasaron. */
     val left: Int get() = days.indices.count { days[it] != null && !completed[it] }
-    fun routineIn(daysAhead: Int): RoutineItem? = days[(today + daysAhead) % 7]
+    fun routineIn(daysAhead: Int): RoutineLook? = days[(today + daysAhead) % 7]
 }
 
 data class HomeUiState(
@@ -75,7 +74,7 @@ data class HomeUiState(
     val userName: String? = null,
     val plan: TodayPlan? = null,
     /** Favoritas primero y después las que se hicieron más recientemente. */
-    val routines: List<RoutineItem> = emptyList(),
+    val routines: List<RoutineLook> = emptyList(),
     val week: WeekSummary? = null,
     val recent: List<WorkoutReport> = emptyList(),
     val setsByDay: Map<LocalDate, Int> = emptyMap(),
@@ -103,12 +102,13 @@ data class MuscleWeek(val groups: List<Pair<MuscleGroup, Int>>, val work: BodyWo
 private const val VOLUME_WEEKS = 6
 private const val STREAK_WEEKS = 8
 
-private class Plans(val plan: PlanDays?, val routines: List<RoutineItem>, val weeklyPlans: Int)
-private class PlanDays(val name: String, val days: List<RoutineItem?>)
+private class Plans(val plan: PlanDays?, val routines: List<RoutineLook>, val weeklyPlans: Int)
+private class PlanDays(val name: String, val days: List<RoutineLook?>)
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     getReports: GetWorkoutReportsUseCase,
+    getLooks: GetRoutineLooksUseCase,
     repository: RoutinesRepository,
     private val bodyDao: BodyDao,
     userRepository: UserRepository,
@@ -118,13 +118,13 @@ class HomeViewModel @Inject constructor(
     private val userName: Flow<String?> = userRepository.profile.map { it.displayName }.onStart { emit(null) }
 
     private val plans: Flow<Plans> = combine(
-        repository.getAllIndividualRoutines(),
+        getLooks(),
         repository.getAllWeeklyRoutines(),
         repository.getAllWeeklyRoutineCrossRefs(),
         repository.getAllPrograms(),
         repository.getAllProgramWeeklyRoutineCrossRefs()
-    ) { routines, weekly, days, programs, programWeeks ->
-        val items = routines.associate { it.routine.id to it.toItem() }
+    ) { looks, weekly, days, programs, programWeeks ->
+        val items = looks.byId
         val active = weekly.find { it.weeklyRoutine.isActive }?.weeklyRoutine
         val program = programs.find { it.program.isActive && programWeeks.any { week -> week.programId == it.program.id && week.weeklyRoutineId == active?.id } }
         val refs = days.filter { it.weeklyRoutineId == active?.id }
@@ -134,8 +134,7 @@ class HomeViewModel @Inject constructor(
                     refs.filter { ref -> weekDayIndex(ref.dayOfWeek) == day }.sortedBy { ref -> ref.orderInDay }.firstNotNullOfOrNull { ref -> items[ref.routineId] }
                 })
             },
-            routines = routines.sortedWith(compareByDescending<RoutineWithExercises> { it.routine.isFavorite }
-                .thenByDescending { it.routine.lastPerformed ?: 0L }).mapNotNull { items[it.routine.id] },
+            routines = items.values.sortedWith(compareByDescending<RoutineLook> { it.isFavorite }.thenByDescending { it.last?.day?.toEpochDay() ?: 0L }),
             weeklyPlans = weekly.size
         )
     }

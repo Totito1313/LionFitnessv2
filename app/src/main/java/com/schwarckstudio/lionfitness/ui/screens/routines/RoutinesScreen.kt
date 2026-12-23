@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,12 +32,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
-import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -45,17 +48,21 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
+import com.schwarckstudio.lionfitness.ui.components.routines.ProgramActions
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineActions
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
+import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyActions
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyCard
+import com.schwarckstudio.lionfitness.ui.components.routines.upNextText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.newPlanScreen
 import com.schwarckstudio.lionfitness.ui.screens.share.AiPlanSheet
+import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Routines
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import java.time.LocalDate
 import kotlinx.coroutines.flow.drop
 
 private const val SHARE_LINK = "lionfitness://share/"
@@ -65,7 +72,6 @@ private const val SHARE_LINK = "lionfitness://share/"
 fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: RoutinesViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
-    val today = remember { LocalDate.now().dayOfWeek.value - 1 }
     val pager = rememberPagerState(initialPage = selectedTab) { 3 }
     LaunchedEffect(selectedTab) { if (pager.currentPage != selectedTab) pager.animateScrollToPage(selectedTab) }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect(onTabSelected) }
@@ -96,23 +102,106 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
             if (state.isLoading) return@HorizontalPager
             when (page) {
-                0 -> PlanList(state.routines, EmptyPlans.Routines, tabs, { navigator.navigate(newPlanScreen(0)) }, onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { state.makesRoutines }) { routine, entrance ->
-                    RoutineCard(
-                        routine,
-                        onClick = { navigator.navigate(Screen.RoutineDetail(routine.id)) },
-                        onStart = { navigator.navigate(Screen.ActiveWorkout(routine.id)) },
-                        modifier = entrance
-                    )
-                }
-                1 -> PlanList(state.weekly, EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { weekly, entrance ->
-                    WeeklyCard(weekly, today, onClick = { navigator.navigate(Screen.WeeklyRoutineDetail(weekly.id)) }, modifier = entrance)
-                }
-                else -> PlanList(state.programs, EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { program, entrance ->
-                    ProgramCard(program, onClick = { navigator.navigate(Screen.ProgramDetail(program.id)) }, modifier = entrance)
-                }
+                0 -> RoutineList(state, tabs)
+                1 -> WeeklyList(state.weekly, tabs)
+                else -> ProgramList(state.programs, tabs, viewModel)
             }
         }
     }
+}
+
+@Composable
+private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader) {
+    val navigator = LocalNavigator.current
+    val next = state.next
+    val opened = rememberOpened(next?.what?.id)
+    val card: @Composable (RoutineLook, Modifier, Int?) -> Unit = { routine, modifier, day ->
+        RoutineCard(
+            routine, opened.isOpen(routine.id), { opened.toggle(routine.id) },
+            RoutineActions(
+                onOpen = { navigator.navigate(Screen.RoutineDetail(routine.id)) }, onStart = { navigator.navigate(Screen.ActiveWorkout(routine.id)) },
+                onEdit = { navigator.navigate(Screen.CreateRoutine(routine.id, isEditMode = true)) }, onRepeat = { navigator.navigate(Screen.RepeatWorkout(it)) }
+            ), modifier, day
+        )
+    }
+    val others = state.routines.filter { it.look.id != next?.what?.id }
+    val sections = others.groupBy {
+        when {
+            it.isInPlan -> R.string.plans_in_plan
+            it.look.isFavorite -> R.string.plans_favorites
+            it.look.isImported -> R.string.plans_imported
+            else -> R.string.plans_mine
+        }
+    }
+    PlanList(
+        isEmpty = state.routines.isEmpty(), empty = EmptyPlans.Routines, pinned = tabs, onCreate = { navigator.navigate(newPlanScreen(0)) },
+        onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { state.makesRoutines }
+    ) { entrance ->
+        if (next != null) {
+            item(key = "next") { ListLabel(upNextText(next.daysAhead), entrance(), state.planName) }
+            item(key = next.what.id) { card(next.what, entrance(), next.daysAhead) }
+        }
+        listOf(R.string.plans_in_plan, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported).forEach { section ->
+            val rows = sections[section] ?: return@forEach
+            // Con una sola parte no hace falta título
+            if (next != null || sections.size > 1) item(key = section) { ListLabel(stringResource(section), entrance().padding(top = LionSpace.x10), rows.size.toString()) }
+            items(rows, key = { it.look.id }) { card(it.look, entrance(), null) }
+        }
+    }
+}
+
+@Composable
+private fun WeeklyList(weekly: List<WeeklyItem>, tabs: PinnedHeader) {
+    val navigator = LocalNavigator.current
+    val opened = rememberOpened(weekly.find { it.isActive }?.id)
+    PlanList(weekly.isEmpty(), EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { entrance ->
+        items(weekly.sortedByDescending { it.isActive }, key = { it.id }) { plan ->
+            WeeklyCard(
+                plan, opened.isOpen(plan.id), { opened.toggle(plan.id) },
+                WeeklyActions(
+                    onOpen = { navigator.navigate(Screen.WeeklyRoutineDetail(plan.id)) }, onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
+                    onEdit = { navigator.navigate(Screen.CreateWeeklyRoutine(plan.id, isEditMode = true)) }, onOpenProgram = { navigator.navigate(Screen.ProgramDetail(it)) }
+                ), entrance()
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProgramList(programs: List<ProgramItem>, tabs: PinnedHeader, viewModel: RoutinesViewModel) {
+    val navigator = LocalNavigator.current
+    val opened = rememberOpened(programs.find { it.isActive }?.id)
+    PlanList(programs.isEmpty(), EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { entrance ->
+        // El que se sigue, los que esperan, los que no se han empezado y, al final, los que ya se acabaron
+        items(programs.sortedBy { if (it.isActive) 0 else if (it.pausedWeek != null) 1 else if (it.finishedOn == null) 2 else 3 }, key = { it.id }) { program ->
+            ProgramCard(
+                program, opened.isOpen(program.id), { opened.toggle(program.id) },
+                ProgramActions(
+                    onOpen = { navigator.navigate(Screen.ProgramDetail(program.id)) }, onEdit = { navigator.navigate(Screen.CreateProgram(program.id, isEditMode = true)) },
+                    onOpenRoutine = { navigator.navigate(Screen.RoutineDetail(it)) }, onPause = { viewModel.pause(program.id) }, onResume = { viewModel.resume(program.id) }
+                ), entrance()
+            )
+        }
+    }
+}
+
+/** Cuál está abierta en una lista: una a la vez. Hasta que se toca algo, la que más importa. */
+private class Opened(private val first: String?, private val chosen: MutableState<String?>) {
+    private val current: String? get() = chosen.value ?: first
+    fun isOpen(id: String): Boolean = current == id
+    fun toggle(id: String) {
+        chosen.value = if (isOpen(id)) NONE else id
+    }
+
+    private companion object {
+        const val NONE = ""
+    }
+}
+
+@Composable
+private fun rememberOpened(first: String?): Opened {
+    val chosen = rememberSaveable { mutableStateOf<String?>(null) }
+    return remember(first) { Opened(first, chosen) }
 }
 
 private enum class EmptyPlans(val icon: ImageVector, val title: Int, val message: Int, val action: Int) {
@@ -121,11 +210,13 @@ private enum class EmptyPlans(val icon: ImageVector, val title: Int, val message
     Programs(UiIcons.Layers, R.string.plans_empty_programs_title, R.string.plans_empty_programs_message, R.string.quick_new_program)
 }
 
-/** Una lista por secciones: en uso, favoritos, propios e importados. Con una sola sección no hacen falta títulos. */
+/** Una lista de píldoras, o qué hacer si aún no hay ninguna. [content] recibe cómo entra cada una, en cascada. */
 @Composable
-private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, onRecommend: (() -> Unit)? = null, card: @Composable (T, Modifier) -> Unit) {
+private fun PlanList(
+    isEmpty: Boolean, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, onRecommend: (() -> Unit)? = null, content: LazyListScope.(entrance: @Composable () -> Modifier) -> Unit
+) {
     val padding = barsPadding(BottomBar.IslandAndRow, pinned = pinned)
-    if (plans.isEmpty()) {
+    if (isEmpty) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             LionEmpty(empty.icon, stringResource(empty.title), stringResource(empty.message), hero = true) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
@@ -136,23 +227,10 @@ private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: P
         }
         return
     }
-    val sections = plans.groupBy {
-        when {
-            it.isActive -> R.string.plans_in_use
-            it.isFavorite -> R.string.plans_favorites
-            it.isImported -> R.string.plans_imported
-            else -> R.string.plans_mine
-        }
-    }
-    val order = listOf(R.string.plans_in_use, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported)
     val cascade = rememberStagger()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-        if (onRecommend != null) item(key = "recommend") { RecommendRow(Modifier.staggerIn(cascade), onRecommend) }
-        order.forEach { section ->
-            val items = sections[section] ?: return@forEach
-            if (sections.size > 1) item(key = section) { SectionTitle(stringResource(section), Modifier.staggerIn(cascade).padding(top = LionSpace.x6)) }
-            items(items, key = { it.id }) { card(it, Modifier.staggerIn(cascade)) }
-        }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        content { Modifier.staggerIn(cascade) }
+        if (onRecommend != null) item(key = "recommend") { RecommendRow(Modifier.staggerIn(cascade).padding(top = LionSpace.x10), onRecommend) }
     }
 }
 
