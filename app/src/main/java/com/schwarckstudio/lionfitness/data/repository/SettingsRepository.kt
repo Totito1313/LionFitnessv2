@@ -105,6 +105,10 @@ interface SettingsRepository {
     val setGoals: Flow<String?>
     suspend fun setSetGoals(goals: String?)
 
+    /** Lo que se quiere pesar, en kg; null si no se puso meta. */
+    val weightGoal: Flow<Double?>
+    suspend fun setWeightGoal(kilos: Double?)
+
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
     suspend fun snapshot(): SettingsSnapshot
     suspend fun restore(snapshot: SettingsSnapshot)
@@ -153,6 +157,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val BACKDROP_TRAINS = booleanPreferencesKey("backdrop_trains")
         val BODY_FORM = stringPreferencesKey("body_form")
         val SET_GOALS = stringPreferencesKey("set_goals")
+        val WEIGHT_GOAL = doublePreferencesKey("weight_goal")
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
@@ -272,6 +277,7 @@ class SettingsRepositoryImpl @Inject constructor(
     override val backdropTrains: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_TRAINS] ?: true }
     override val bodyForm: Flow<String?> = dataStore.data.map { it[Keys.BODY_FORM] }
     override val setGoals: Flow<String?> = dataStore.data.map { it[Keys.SET_GOALS] }
+    override val weightGoal: Flow<Double?> = dataStore.data.map { it[Keys.WEIGHT_GOAL] }
     override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
     override val edgeStyle: Flow<String?> = dataStore.data.map { it[Keys.EDGE_STYLE] }
     override val designJson: Flow<String?> = dataStore.data.map { it[Keys.DESIGN] }
@@ -329,6 +335,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setSetGoals(goals: String?) {
         dataStore.edit { if (goals == null) it.remove(Keys.SET_GOALS) else it[Keys.SET_GOALS] = goals }
+    }
+
+    override suspend fun setWeightGoal(kilos: Double?) {
+        dataStore.edit { if (kilos == null) it.remove(Keys.WEIGHT_GOAL) else it[Keys.WEIGHT_GOAL] = kilos }
     }
 
     override suspend fun setFrost(enabled: Boolean) {

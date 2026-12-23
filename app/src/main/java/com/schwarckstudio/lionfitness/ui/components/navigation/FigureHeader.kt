@@ -43,11 +43,14 @@ class HeaderFigure(
     val unit: String? = null,
     val detail: String? = null,
     val detailColor: Color = Color.Unspecified,
-    val extra: HeaderExtra? = null
+    val extra: HeaderExtra? = null,
+    /** Un dibujo delante de la cifra, tan alto como ella: se achica con ella. */
+    val badge: (@Composable () -> Unit)? = null
 )
 
 private val ExtraGap = 14.dp
 private val BottomGap = 8.dp
+private val BadgeGap = 12.dp
 
 /** Anton trae mucho aire arriba y abajo: la cifra ocupa esto de su tamaño, no lo que dice su letra. */
 private const val FigureLine = 1.107f
@@ -90,6 +93,7 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
                 color = if (header.detailColor == Color.Unspecified) colors.TextSecondary else header.detailColor,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
+            header.badge?.let { badge -> Box(Modifier.layoutId("badge").then(piece(1))) { badge() } }
             header.extra?.let { extra -> Box(Modifier.layoutId("extra").then(piece(3))) { extra.content { state.collapsed } } }
         }
     ) { measurables, constraints ->
@@ -100,16 +104,20 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
         val bar = state.barPx
         fun child(id: String) = measurables.firstOrNull { it.layoutId == id }
         val line = Constraints(maxWidth = width)
-        val label = child("label")!!.measure(line)
-        // Con una cifra muy larga y la letra grande, antes se achica que se corta
-        val figure = child("figure")!!.measure(Constraints())
-        val fit = (width / figure.width.coerceAtLeast(1).toFloat()).coerceAtMost(1f)
-        val detail = child("detail")!!.measure(line)
-        val figureHeight = figureLine.toPx()
-        val figureAir = (figure.height - figureHeight) / 2f
-
         val extra = header.extra
         val narrow = (extra?.collapsedWidth ?: 0.dp).roundToPx()
+        // Encogido, el nombre se queda con lo que deje lo de su derecha
+        val beside = if (extra != null) ((width - narrow - ExtraGap.toPx()) / tokens.labelScale).coerceIn(0f, width.toFloat()) else width.toFloat()
+        val label = child("label")!!.measure(Constraints(maxWidth = lerp(width.toFloat(), beside, p).roundToInt()))
+        // Con una cifra muy larga y la letra grande, antes se achica que se corta
+        val figure = child("figure")!!.measure(Constraints())
+        val figureHeight = figureLine.toPx()
+        val badge = child("badge")?.measure(Constraints.fixed(figureHeight.roundToInt(), figureHeight.roundToInt()))
+        val badgeRoom = if (badge != null) badge.width + BadgeGap.toPx() else 0f
+        val fit = (width / (figure.width + badgeRoom).coerceAtLeast(1f)).coerceAtMost(1f)
+        val detail = child("detail")!!.measure(line)
+        val figureAir = (figure.height - figureHeight) / 2f
+
         val extraWidth = if (extra == null || extra.scales) width else lerp(width.toFloat(), narrow.toFloat(), p).roundToInt()
         val extraHeight = extra?.height?.roundToPx() ?: 0
         val extraPlaceable = child("extra")?.measure(Constraints.fixed(extraWidth, extraHeight))
@@ -129,11 +137,14 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
             label.placeWithLayer(side, labelY.roundToInt()) {
                 scaleX = labelScale; scaleY = labelScale; transformOrigin = corner
             }
-            figure.placeWithLayer(side, (figureY - figureAir * figureScale).roundToInt()) {
+            badge?.placeWithLayer(side, figureY.roundToInt()) {
+                scaleX = figureScale; scaleY = figureScale; transformOrigin = corner
+            }
+            figure.placeWithLayer(side + (badgeRoom * figureScale).roundToInt(), (figureY - figureAir * figureScale).roundToInt()) {
                 scaleX = figureScale; scaleY = figureScale; transformOrigin = corner
             }
             // Sin nada a la derecha, el detalle se queda con ese sitio; si no cabe, se apaga
-            val free = width - maxOf(figure.width * smallFigure, label.width * smallLabel) - 16.dp.toPx()
+            val free = width - maxOf((figure.width + badgeRoom) * smallFigure, label.width * smallLabel) - 16.dp.toPx()
             val stays = extraPlaceable == null && detail.width <= free
             val detailY = figureY + figureHeight * figureScale
             detail.placeWithLayer(

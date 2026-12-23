@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.domain.model
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
@@ -36,7 +37,8 @@ data class ExerciseReport(
     val target: String?,
     val gifUrl: String?,
     val localMediaPath: String?,
-    val sets: List<WorkoutSetEntity>
+    val sets: List<WorkoutSetEntity>,
+    val measure: Measure = Measure.WEIGHT
 ) {
     /** Las de calentamiento no cuentan para el volumen ni para los récords. */
     val workingSets: List<WorkoutSetEntity> get() = sets.filter { it.type != SetType.WARMUP }

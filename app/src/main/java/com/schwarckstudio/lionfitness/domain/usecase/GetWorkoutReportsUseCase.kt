@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.usecase
 
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
@@ -36,7 +37,8 @@ class GetWorkoutReportsUseCase @Inject constructor(
                         target = exercise?.target,
                         gifUrl = exercise?.gifUrl,
                         localMediaPath = exercise?.localMediaPath,
-                        sets = done.sortedBy { it.setNumber }
+                        sets = done.sortedBy { it.setNumber },
+                        measure = exercise?.measure ?: Measure.WEIGHT
                     )
                 }
             )

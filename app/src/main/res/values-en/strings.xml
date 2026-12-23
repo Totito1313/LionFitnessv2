@@ -541,7 +541,7 @@
     <string name="home_missed">Make up %s</string>
     <string name="home_missed_named">Make up %1$s: %2$s</string>
     <string name="stats_empty_title">Nothing to measure yet</string>
-    <string name="stats_empty_message">Finish your first workout to see how much you train, which muscles you work and your records.</string>
+    <string name="stats_empty_message">Finish your first workout and you will see here whether you are getting stronger, how much you train and your records.</string>
     <string name="stats_month">5 weeks</string>
     <string name="stats_quarter">3 months</string>
     <string name="stats_year">12 months</string>
@@ -653,8 +653,6 @@
     <string name="community_soon_action">See my routines</string>
     <string name="news_soon_title">No news for now</string>
     <string name="news_soon_message">LionFitness updates will show up here.</string>
-    <string name="composition_empty_title">See what your weight is made of</string>
-    <string name="composition_empty_message">Log your weight and body fat percentage to tell fat apart from the rest.</string>
     <string name="composition_lean">Lean mass</string>
     <string name="composition_fat">Fat</string>
     <string name="composition_note">Lean mass is everything that isn\'t fat: muscle, bone, water and organs. It\'s worked out from a weight and a body fat percentage logged a few days apart.</string>
@@ -846,7 +844,7 @@
     <!-- Los bloques de Inicio, Progreso y Cuerpo -->
     <string name="blocks_customize_home">Customize Home</string>
     <string name="blocks_customize_progress">Customize Progress</string>
-    <string name="blocks_customize_body">Customize Body</string>
+    <string name="blocks_customize_body">Customize Composition</string>
     <string name="blocks_hint">Drag a block to move it, and tap it to see its options. You can do it on the screen too: press and hold a block, then move it.</string>
     <string name="blocks_shown">On the screen</string>
     <string name="blocks_hidden">To add</string>
@@ -864,7 +862,7 @@
     <string name="blocks_reset_message">Every block comes back, in the original order and width. Your data does not change.</string>
     <string name="block_today">Today</string>
     <string name="block_week">Your week</string>
-    <string name="block_summary">Summary</string>
+    <string name="block_summary">How much you trained</string>
     <string name="block_with_data">Shows up when there is something to show</string>
 
     <!-- Tipos de barra de navegación -->
@@ -1005,4 +1003,214 @@
     <string name="settings_body_form">Body figure</string>
     <string name="settings_body_form_note">The one on the muscle map</string>
     <string name="settings_body_form_profile">From my profile</string>
+    <string name="block_strength">Your strength</string>
+    <string name="block_highlights">What has happened</string>
+    <string name="block_consistency">Consistency</string>
+    <string name="stats_strength">Strength</string>
+    <plurals name="stats_strength_of">
+        <item quantity="one">In %d exercise with weight</item>
+        <item quantity="other">On average across %d exercises with weight</item>
+    </plurals>
+    <string name="lift_rising">Up %1$s%%</string>
+    <string name="lift_falling">Down %1$s%%</string>
+    <string name="lift_steady">Holding steady</string>
+    <string name="lift_new">Nothing to compare yet</string>
+    <plurals name="lift_stalled">
+        <item quantity="one">No progress in %d week</item>
+        <item quantity="other">No progress in %d weeks</item>
+    </plurals>
+    <string name="stats_lifts_all">See all %1$d</string>
+    <string name="stats_lifts_less">See fewer</string>
+    <string name="stats_lifts_note">The weight you could lift once, estimated from your sets. The change is against how you were doing before.</string>
+    <string name="stats_lifts_empty">Do an exercise with weight in this period and you will see here whether it goes up.</string>
+    <string name="insight_rising">%1$s is climbing the most: %2$s%%</string>
+    <plurals name="insight_stalled">
+        <item quantity="one">%1$s has not gone up in %2$d week</item>
+        <item quantity="other">%1$s has not gone up in %2$d weeks</item>
+    </plurals>
+    <plurals name="insight_resting">
+        <item quantity="one">%1$s: %2$d day without training</item>
+        <item quantity="other">%1$s: %2$d days without training</item>
+    </plurals>
+    <plurals name="insight_away">
+        <item quantity="one">%d day since your last workout</item>
+        <item quantity="other">%d days since your last workout</item>
+    </plurals>
+    <plurals name="insight_records">
+        <item quantity="one">%1$d record, in %2$s</item>
+        <item quantity="other">%1$d exercises with a record. The latest, %2$s</item>
+    </plurals>
+    <string name="insight_crossed">%1$s and %2$s</string>
+    <string name="insight_weight_down">You lost %1$s kg</string>
+    <string name="insight_weight_up">You gained %1$s kg</string>
+    <string name="insight_weight_same">You weigh the same</string>
+    <string name="insight_strength_up">your strength went up %1$s%%</string>
+    <string name="insight_strength_down">your strength went down %1$s%%</string>
+    <string name="insight_strength_same">your strength held steady</string>
+    <string name="stats_per_week">Per week</string>
+    <plurals name="heavy_lions">
+        <item quantity="one">Like lifting %d lion</item>
+        <item quantity="other">Like lifting %d lions</item>
+    </plurals>
+    <plurals name="heavy_cars">
+        <item quantity="one">Like lifting %d car</item>
+        <item quantity="other">Like lifting %d cars</item>
+    </plurals>
+    <plurals name="heavy_elephants">
+        <item quantity="one">Like lifting %d elephant</item>
+        <item quantity="other">Like lifting %d elephants</item>
+    </plurals>
+    <plurals name="heavy_whales">
+        <item quantity="one">Like lifting %d whale</item>
+        <item quantity="other">Like lifting %d whales</item>
+    </plurals>
+    <plurals name="heavy_planes">
+        <item quantity="one">Like lifting %d plane</item>
+        <item quantity="other">Like lifting %d planes</item>
+    </plurals>
+    <plurals name="heavy_towers">
+        <item quantity="one">Like lifting the Eiffel Tower %d time</item>
+        <item quantity="other">Like lifting the Eiffel Tower %d times</item>
+    </plurals>
+    <string name="heavy_lion_note">A lion weighs about %1$s kg</string>
+    <string name="heavy_car_note">A car weighs about %1$s kg</string>
+    <string name="heavy_elephant_note">An African elephant weighs about %1$s kg</string>
+    <string name="heavy_whale_note">A humpback whale weighs about %1$s kg</string>
+    <string name="heavy_plane_note">An empty Boeing 747 weighs about %1$s kg</string>
+    <string name="heavy_tower_note">The Eiffel Tower weighs about %1$s kg</string>
+    <string name="blocks_customize_muscles">Customize Body</string>
+    <string name="block_weight_goal">Your goal</string>
+    <string name="block_change">What has changed</string>
+    <string name="block_waist">Waist to height</string>
+    <string name="block_tape">Body fat with a tape</string>
+    <string name="block_map">Your body</string>
+    <string name="block_ranking">Muscle ranking</string>
+    <string name="block_balance">Balance</string>
+    <plurals name="muscles_sets_unit">
+        <item quantity="one">set</item>
+        <item quantity="other">sets</item>
+    </plurals>
+    <plurals name="days_unit">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="body_view_week">Week</string>
+    <string name="body_view_rank">Rank</string>
+    <string name="body_view_rest">Rest</string>
+    <plurals name="body_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <string name="body_week_detail">In %1$s and %2$s</string>
+    <string name="body_tap_muscle">Tap a muscle to open its details.</string>
+    <string name="body_map_rank">Rank of each muscle: %s</string>
+    <string name="body_map_rest">How long since each muscle was trained: %s</string>
+    <string name="muscles_open_sheet">See its details</string>
+    <string name="rank_overall">Overall rank</string>
+    <string name="rank_average">The average of %1$d muscles</string>
+    <string name="rank_average_near">Close to %1$s. The average of %2$d muscles</string>
+    <string name="rank_needs_weight">Log your weight to see it</string>
+    <plurals name="rank_needs_muscles">
+        <item quantity="one">%d more ranked muscle to go</item>
+        <item quantity="other">%d more ranked muscles to go</item>
+    </plurals>
+    <string name="rank_to_next">%1$s kg to %2$s</string>
+    <string name="rank_top">The highest there is</string>
+    <string name="rank_risen">Up this month</string>
+    <string name="rank_how">How it works</string>
+    <string name="rank_waiting">No rank yet</string>
+    <string name="rank_waiting_note">Tap one to see which exercise ranks it.</string>
+    <string name="rank_empty">Do an exercise with weight and you will get your first rank.</string>
+    <string name="rank_empty_weight">Your rank compares what you lift with what you weigh. Log your weight and it will show up.</string>
+    <string name="rank_log_weight">Log my weight</string>
+    <string name="rest_title">Not trained</string>
+    <string name="rest_longest">%1$s: idle the longest</string>
+    <string name="rest_all_today">Everything you train has moved today</string>
+    <string name="rest_none">Here you will see what has been idle the longest</string>
+    <string name="rest_recent">Up to %1$d days</string>
+    <string name="rest_some">%1$d to %2$d</string>
+    <string name="rest_idle">%1$d or more</string>
+    <string name="rest_never">Never</string>
+    <plurals name="rest_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <string name="balance_push">Push</string>
+    <string name="balance_pull">Pull</string>
+    <string name="balance_even">Balanced</string>
+    <plurals name="balance_short">
+        <item quantity="one">Balanced with %1$d more set of %2$s</item>
+        <item quantity="other">Balanced with %1$d more sets of %2$s</item>
+    </plurals>
+    <string name="balance_unknown">Not enough sets yet to tell</string>
+    <string name="balance_note">Sets from the last %1$d weeks count.</string>
+    <string name="muscle_this_week">This week</string>
+    <string name="muscle_last_day">Last day</string>
+    <string name="muscle_goal">Goal %1$s</string>
+    <string name="muscle_goal_range">Goal: %1$d–%2$d</string>
+    <string name="muscle_never">Not trained</string>
+    <string name="muscle_unmeasured">Not measured</string>
+    <string name="muscle_best">Your best exercises</string>
+    <string name="muscle_best_note">On the right, what you could lift once. In pull-ups and dips your own weight counts too.</string>
+    <string name="muscle_gives_rank">%1$s. Sets the rank</string>
+    <string name="muscle_kilos">%1$s kg</string>
+    <string name="muscle_parts">By part, this week</string>
+    <string name="muscle_or">or</string>
+    <string name="muscle_rank_none">No exercise measures it well on its own.</string>
+    <string name="muscle_rank_weight">Log your weight in Composition and it will show up.</string>
+    <string name="muscle_rank_with">You get it with %1$s.</string>
+    <string name="scale_title">How ranks work</string>
+    <string name="scale_message">Your estimated max divided by what you weigh. The scale is made by LionFitness, not by a federation: there is one for men and one for women.</string>
+    <string name="scale_with">%1$s, at your %2$s kg.</string>
+    <string name="scale_body">What you weigh counts too: you lift all of yourself.</string>
+    <string name="scale_first">From your first set</string>
+    <string name="scale_times">%1$s times your weight</string>
+    <string name="scale_here">You are here</string>
+    <string name="scale_others">These rank it too: %1$s.</string>
+    <string name="scale_note">The last %1$d months count. Sets of more than %2$d reps count as %2$d. On a machine the rank is for yours only: each one weighs differently.</string>
+    <string name="goal_none_title">What weight do you want to reach?</string>
+    <string name="goal_none_message">Set a goal to see your pace and when you would get there.</string>
+    <string name="goal_set">Set a goal</string>
+    <string name="goal_change">Change the goal</string>
+    <string name="goal_remove">Remove the goal</string>
+    <string name="goal_sheet_note">The weight you want to reach. You can change it any time.</string>
+    <string name="goal_too_low">For your height, that weight is below what is considered healthy for an adult.</string>
+    <string name="goal_left">%1$s kg to go to reach %2$s</string>
+    <string name="goal_reached">You are at your goal of %1$s kg</string>
+    <string name="goal_unknown">Weigh yourself at least twice, a week apart, and you will see your pace.</string>
+    <string name="goal_arrival">At this pace, around %1$s</string>
+    <string name="goal_still">Your weight is steady</string>
+    <string name="goal_pace_down">Losing %1$s kg a week: %2$s</string>
+    <string name="goal_pace_up">Gaining %1$s kg a week: %2$s</string>
+    <string name="goal_verdict_good">a good pace</string>
+    <string name="goal_verdict_slow">on the slow side</string>
+    <string name="goal_verdict_fast">that is fast</string>
+    <string name="goal_verdict_away">moving away from your goal</string>
+    <string name="goal_slow">Slow</string>
+    <string name="goal_fast">Fast</string>
+    <string name="goal_zone">%1$s to %2$s kg</string>
+    <string name="goal_fast_down">Losing this fast makes it easier to lose muscle too.</string>
+    <string name="goal_fast_up">Gaining this fast, more of it tends to be fat.</string>
+    <string name="goal_line">Goal %1$s kg</string>
+    <string name="change_none">What your weight is made of</string>
+    <string name="change_between">%1$s to %2$s</string>
+    <string name="change_same">Your weight and body fat have barely changed</string>
+    <string name="change_recomposed">You weigh about the same, with less fat and more lean mass</string>
+    <string name="change_lost_fat">The %1$s kg you lost were fat</string>
+    <string name="change_lost_both">Of the %1$s kg you lost, %2$s were fat</string>
+    <string name="change_lost_lean">You lost %1$s kg, and it was not fat</string>
+    <string name="change_gained_lean">The %1$s kg you gained were not fat</string>
+    <string name="change_gained_both">Of the %1$s kg you gained, %2$s were fat</string>
+    <string name="change_gained_fat">The %1$s kg you gained were fat</string>
+    <string name="composition_sheet">Lean mass and fat</string>
+    <string name="composition_fat_history">See my body fat entries</string>
+    <string name="waist_missing">Measure your waist</string>
+    <string name="waist_below">Below %1$s, as recommended</string>
+    <string name="waist_above">Below %1$s is recommended</string>
+    <string name="tape_measure">Take measurements</string>
+    <string name="tape_missing">Still to measure: %1$s</string>
+    <string name="tape_apart">Your measurements are from very different dates or do not add up. Take them again on the same day.</string>
+    <string name="tape_save">Save</string>
+    <string name="tape_saved">Saved</string>
+    <string name="tape_note">An estimate from your height and measurements (%1$s). It can be off by 3 or 4 points: use it to see whether it goes up or down.</string>
 </resources>

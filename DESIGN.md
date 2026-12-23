@@ -52,6 +52,7 @@ listas, hojas y menús, movimiento— y todas funcionan. Se busca por nombre o p
 | Texto | `TextPrimary`, `TextSecondary`, `TextTertiary` |
 | Texto con significado | `PositiveText`, `NegativeText`, `WarningText`, `InfoText`, `PurpleText`, `GoldText` |
 | Gráficas | `Chart`, `ChartSecond` cuando se comparan dos |
+| Rango de un músculo | `RankIron`, `RankBronze`, `RankSilver`, `RankGold`, `RankDiamond`, `RankLion`. No cambian con el acento, y siempre van con su nombre o su medalla |
 | Relleno de "hecho" y de borrar sin vuelta | `SuccessFill`, `DangerFill` |
 
 **El acento lo elige cada persona** en Ajustes › Apariencia: uno de los ocho (`Accent`; cian si no toca nada) o el que quiera,
@@ -126,9 +127,11 @@ Frases con mayúscula solo al principio.
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 28 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
 | `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar se confirma en una, con los dos botones lado a lado si caben |
 | `LionDialog` | Corta lo que se estaba haciendo y hay que contestar. Para lo demás, una hoja |
-| `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
+| `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías. La de línea puede llevar una meta, punteada y con su rótulo |
 | `LionDonut`, `LionMeter`, `LionPageDots` | De qué se compone un total, cuánto va de algo con tope y por qué página se va |
 | `LionGoalBar` | Cuánto se lleva frente a un tramo con principio y fin: gris el tramo, dos marcas en sus bordes y, si se pasa, en color de aviso |
+| `LionSplitBar` | Un total partido en dos: masa magra y grasa, empuje y tirón. Con `middle` marca la mitad, para cuando lo que importa es que vayan parejas |
+| `RankMedal` (`ui/components/muscles`) | El rango: un galón más por cada uno y, en León, la melena |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
@@ -146,7 +149,7 @@ una y otra; un cuadro pequeño (`LionShapes.Tile`), 18,7. No tienen borde ni som
 
 ## Bloques (`ui/components/blocks`)
 
-Inicio, Progreso y Cuerpo están hechos de bloques (`Block`) que cada persona ordena, quita o pone a media fila.
+Inicio, Progreso, Cuerpo y Composición están hechos de bloques (`Block`) que cada persona ordena, quita o pone a media fila.
 
 - **Mantener pulsado** un bloque lo levanta y se arrastra con los demás apartándose. Soltarlo sin moverlo abre sus opciones: media fila
   o entera, y quitarlo. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
@@ -158,6 +161,14 @@ Inicio, Progreso y Cuerpo están hechos de bloques (`Block`) que cada persona or
 toca hoy, las acciones rápidas, cuatro cifras, las rutinas, los músculos de los últimos siete días y los últimos entrenos. A quien
 empieza le sale «Primeros pasos»: cuatro cosas que hacer, con la siguiente en el color de acento. Se va sola al completarla o tras cinco
 entrenos, y se puede quitar antes. Sin datos no hay cifras en cero: hay qué hacer para que aparezcan.
+
+**Progreso** contesta si se está mejorando. Primero la fuerza: cada ejercicio con su máximo estimado, su tendencia y una palabra (sube,
+sigue igual, parado). Después, lo que ha pasado en frases; la constancia, con racha y calendario; el resumen del periodo, con el volumen
+comparado con algo real; y los récords.
+
+**Composición** contesta de qué está hecho el peso y si va hacia donde se quiere. El peso con su meta en la gráfica; la meta, con el ritmo por
+semana frente al recomendado; qué parte del cambio fue grasa; cintura entre altura, IMC, músculo y agua; la grasa con cinta, que se dice
+estimada y no se guarda sola; y los perímetros. Desde un contorno se abre la ficha del músculo que hay detrás.
 
 ## Movimiento (`kit/Motion.kt`)
 
@@ -187,12 +198,12 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 - **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
   barra sobre su propio fondo, así la lista pasa desenfocada por detrás.
 - **Encabezado que se transforma** (`FigureHeader`): la cifra ocupa el alto de la pantalla y, al desplazar, se encoge hasta quedar en la
-  barra. Lo llevan Inicio, Progreso, Entrenos y Cuerpo. Si se suelta a medias, termina solo hacia el lado más cercano. El título y los
+  barra. Lo llevan Inicio, Progreso, Entrenos, Cuerpo y Composición. Puede llevar un dibujo a la izquierda de la cifra, que se encoge con ella. Si se suelta a medias, termina solo hacia el lado más cercano. El título y los
   botones se van a medida que llega. Lo dibuja la barra, no la pantalla: al pasar de una sección a otra, una cifra se convierte en la
   otra.
 - **Barra de navegación**: isla de vidrio que se encoge al bajar. En Ajustes › Isla de navegación se elige qué secciones lleva, en qué orden y
   si enseña sus nombres; lo que se saca queda en el menú. Los nombres se ocultan solos si no caben. Al entrar en una sección con dos
-  caras (Entrenos y Rutinas, Cuerpo y Composición) hay tres maneras de alternar, a elegir en Administración › Isla de navegación:
+  caras (Entrenos y Rutinas, Músculos y Composición) hay tres maneras de alternar, a elegir en Administración › Isla de navegación:
   - **Encima**: la píldora de las dos caras y el botón de la acción, en una fila sobre la isla.
   - **Píldora dentro de píldora** (de fábrica, ancha): la sección se abre dentro de la propia isla y las caras nacen de su ícono. Ancha o delgada; la acción va en un círculo encima.
   - **Mitosis**: la sección se separa de la isla como una célula que se divide, y vuelve a unirse al salir.
@@ -213,17 +224,30 @@ sin partes, como uno propio, se sabe el músculo pero no la parte: el dibujo ti�
 
 | Pieza | Para qué |
 |---|---|
-| `BodyAtlas` | El cuerpo grande de la pantalla Músculos: se toca y se acerca a lo elegido, con un filo, y apaga lo demás |
+| `BodyAtlas` | El cuerpo grande de la pantalla Cuerpo: se toca y se acerca a lo elegido, con un filo, y apaga lo demás. Con `tint` cada parte lleva su color, y al cambiar de lectura se funden |
 | `BodyMap` | De frente y de espaldas, en tarjetas: Inicio, Progreso, rutinas e informes |
 | `MiniBody` | Uno pequeño, mitad de frente y mitad de espaldas: un día de la semana |
 | `MuscleCloseUp` | Recorta una zona para las miniaturas de los ejercicios |
 
 El tono va en cuatro pasos, no en continuo: así se compara a simple vista y la leyenda dice la verdad.
 
-**Músculos** (`ui/screens/muscles`) se abre desde la tarjeta del cuerpo de Inicio y de Progreso. De arriba abajo: el dibujo con la ficha
-de lo elegido; la semana en calor, un cuerpo por día, que se puede ir sumando; y las series hasta la meta, con lo que va más atrás
-abierto y tres ejercicios para llegar. Una semana que ya pasó no propone nada. Las metas de fábrica son una sugerencia (`SetGoals`) y
-se cambian ahí mismo.
+**Cuerpo** (`ui/screens/muscles`) es la primera cara de su sección; la otra es Composición. Un mismo dibujo con tres lecturas, que se
+eligen en el encabezado:
+
+- **Semana**: las series, con el detalle de lo elegido por grupos, músculos o partes.
+- **Rango**: el de cada músculo, con su color. Tocarlo abre su ficha.
+- **Descanso**: los días que lleva sin entrenarse. No es un porcentaje de recuperación, que no se puede saber.
+
+Debajo: la semana en calor, un cuerpo por día, que se puede ir sumando; el ranking, con lo que va delante y detrás; el equilibrio entre
+empuje y tirón y entre cuádriceps e isquios; y las series hasta la meta, con tres ejercicios para llegar. Una semana que ya pasó no propone
+nada. Las metas de fábrica son una sugerencia (`SetGoals`) y se cambian ahí mismo.
+
+**El rango** (`Ranks`) es el máximo estimado del mejor ejercicio de los últimos seis meses entre lo que se pesa, en seis escalones: Hierro,
+Bronce, Plata, Oro, Diamante y León. Es una escala propia: «Cómo se mide» la enseña entera con los kilos de cada quien. Sin dato se dice
+«Sin rango todavía» y qué ejercicio lo da.
+
+**La ficha de un músculo** (`MuscleSheet`) es la misma se abra desde donde se abra: rango y cuánto falta para el siguiente, series de la
+semana, último día, su contorno si se mide y sus mejores ejercicios.
 
 ## Entrenar
 

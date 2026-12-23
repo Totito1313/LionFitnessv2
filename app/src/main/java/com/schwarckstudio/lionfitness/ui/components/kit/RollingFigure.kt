@@ -62,7 +62,8 @@ fun RollingFigure(
     unitSize: TextUnit = LionType.secondary.fontSize,
     enterKey: String? = null
 ) {
-    if (!LocalMotionEnabled.current) {
+    // Una palabra no gira, y letra a letra se le abrirían los huecos
+    if (!LocalMotionEnabled.current || value.none { it.isDigit() }) {
         Text(figureWithUnit(value, unit, unitSize = unitSize), modifier, color, maxLines = 1, softWrap = false, style = style)
         return
     }

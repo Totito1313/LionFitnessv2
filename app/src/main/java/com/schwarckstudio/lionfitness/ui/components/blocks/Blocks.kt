@@ -13,6 +13,7 @@ val BlockPage.customizeTitle: Int
         BlockPage.Home -> R.string.blocks_customize_home
         BlockPage.Progress -> R.string.blocks_customize_progress
         BlockPage.Body -> R.string.blocks_customize_body
+        BlockPage.Muscles -> R.string.blocks_customize_muscles
     }
 
 @get:StringRes
@@ -30,15 +31,27 @@ val Block.title: Int
         Block.HomeRoutines -> R.string.home_your_routines
         Block.HomeRecent -> R.string.home_recent
         Block.HomeActivity -> R.string.home_activity
+        Block.ProgressStrength -> R.string.block_strength
+        Block.ProgressHighlights -> R.string.block_highlights
+        Block.ProgressConsistency -> R.string.block_consistency
         Block.ProgressSummary -> R.string.block_summary
         Block.ProgressMuscles -> R.string.stats_muscles
         Block.ProgressRecords -> R.string.stats_records
         Block.BodyWeight -> R.string.body_weight
+        Block.BodyGoal -> R.string.block_weight_goal
+        Block.BodyChange -> R.string.block_change
         Block.BodyFat -> R.string.body_metric_fat
+        Block.BodyWaist -> R.string.block_waist
+        Block.BodyBmi -> R.string.body_bmi_label
         Block.BodyMuscle -> R.string.body_metric_muscle
         Block.BodyWater -> R.string.body_metric_water
-        Block.BodyBmi -> R.string.body_bmi_label
+        Block.BodyTape -> R.string.block_tape
         Block.BodyPerimeters -> R.string.nav_body_metrics
+        Block.MusclesMap -> R.string.block_map
+        Block.MusclesWeek -> R.string.muscles_week_title
+        Block.MusclesRanking -> R.string.block_ranking
+        Block.MusclesBalance -> R.string.block_balance
+        Block.MusclesGoals -> R.string.muscles_goals_title
     }
 
 val Block.icon: ImageVector
@@ -55,21 +68,34 @@ val Block.icon: ImageVector
         Block.HomeRoutines -> UiIcons.Layers
         Block.HomeRecent -> UiIcons.History
         Block.HomeActivity -> UiIcons.Trend
+        Block.ProgressStrength -> UiIcons.Barbell
+        Block.ProgressHighlights -> UiIcons.Sparkle
+        Block.ProgressConsistency -> UiIcons.Flame
         Block.ProgressSummary -> UiIcons.Trend
         Block.ProgressMuscles -> UiIcons.Target
         Block.ProgressRecords -> UiIcons.Trophy
         Block.BodyWeight -> UiIcons.Scale
+        Block.BodyGoal -> UiIcons.Target
+        Block.BodyChange -> UiIcons.Trend
         Block.BodyFat -> UiIcons.Flame
+        Block.BodyWaist -> UiIcons.Ruler
+        Block.BodyBmi -> UiIcons.Ruler
         Block.BodyMuscle -> UiIcons.Barbell
         Block.BodyWater -> UiIcons.Drop
-        Block.BodyBmi -> UiIcons.Ruler
+        Block.BodyTape -> UiIcons.Ruler
         Block.BodyPerimeters -> UiIcons.Ruler
+        Block.MusclesMap -> UiIcons.User
+        Block.MusclesWeek -> UiIcons.Calendar
+        Block.MusclesRanking -> UiIcons.Trophy
+        Block.MusclesBalance -> UiIcons.Scale
+        Block.MusclesGoals -> UiIcons.Target
     }
 
 /** Sin nada que mostrar no salen en su pantalla: hay que decirlo donde se ponen y se quitan. */
 val Block.waitsForData: Boolean
     get() = when (this) {
         Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeMuscles,
-        Block.HomeRoutines, Block.HomeRecent, Block.HomeActivity, Block.ProgressMuscles -> true
+        Block.HomeRoutines, Block.HomeRecent, Block.HomeActivity, Block.ProgressHighlights, Block.ProgressMuscles,
+        Block.BodyGoal, Block.BodyChange -> true
         else -> false
     }

@@ -115,7 +115,8 @@ private const val OUTLINE_WIDTH = 1.2f
 /** Dibuja el trozo [window] del cuerpo a lo ancho de donde se llame. [alpha] apaga lo que no se está mirando y [outlined] lo rodea. */
 internal fun DrawScope.drawBody(
     side: BodyShapes, window: Rect, colors: BodyColors, fibers: Boolean,
-    outlined: Set<MusclePart> = emptySet(), outline: Color = Color.Unspecified, alpha: (MusclePart?) -> Float = { 1f }, heat: (MusclePart) -> Float
+    outlined: Set<MusclePart> = emptySet(), outline: Color = Color.Unspecified, alpha: (MusclePart?) -> Float = { 1f },
+    tint: (MusclePart) -> Color = { colors.worked }, heat: (MusclePart) -> Float
 ) {
     val scale = minOf(size.width / window.width, size.height / window.height)
     withTransform({
@@ -128,7 +129,7 @@ internal fun DrawScope.drawBody(
             val shown = alpha(piece.part)
             drawPath(piece.outline, colors.muscle, alpha = shown)
             val level = piece.part?.let(heat) ?: 0f
-            if (level > 0f) drawPath(piece.outline, colors.worked, alpha = level * shown)
+            if (level > 0f) drawPath(piece.outline, piece.part?.let(tint) ?: colors.worked, alpha = level * shown)
             if (fibers) piece.fibers?.let { drawPath(it, colors.fiber, alpha = shown, style = Stroke(FIBER_WIDTH, cap = StrokeCap.Round)) }
             if (piece.part in outlined) drawPath(piece.outline, outline, style = Stroke(OUTLINE_WIDTH))
         }

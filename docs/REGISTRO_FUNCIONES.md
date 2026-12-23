@@ -1,6 +1,7 @@
 # Registro de funciones
 
 Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se actualiza al cerrar cada sesión.
+Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAESTRO.md`](MAESTRO.md).
 
 **Estados:** ✅ hecho · 🟡 hecho a medias o sin comprobar del todo · ⬜ por hacer · 🧊 aplazado a propósito
 
@@ -13,14 +14,15 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905) e Inicio es nuevo (LF-210); falta el flujo de las demás |
-| 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 3 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
-| 4 | Equilibrio muscular e imagen para compartir | LF-403, LF-404 | Aprovechan los datos y el mapa que ya hay |
-| 5 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 6 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
-| 7 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Compilar y probar Progreso, Cuerpo y Composición | LF-403, LF-408 a LF-415 | Están programadas enteras, sin haberse compilado |
+| 2 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905) e Inicio es nuevo (LF-210); falta el flujo de las demás |
+| 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
+| 4 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
+| 5 | Imagen para compartir, del entreno y del mes | LF-404 | Aprovecha los datos y el mapa que ya hay |
+| 6 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 7 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
+| 8 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
+| 9 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
 
@@ -79,12 +81,24 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 |---|---|---|---|---|
 | LF-400 | Volumen, tiempo, constancia, 1RM estimado y mejores series | ✅ | App, Docs | Todo se calcula de lo guardado |
 | LF-401 | Mapa muscular de frente y de espaldas | ✅ | Docs | Los músculos que acompañan cuentan media serie |
-| LF-402 | Medidas del cuerpo con historial y composición | ✅ | App | |
-| LF-403 | Equilibrio empuje/tirón y cuádriceps/isquios | ⬜ | Docs | |
-| LF-404 | Imagen del entrenamiento para compartir | ⬜ | Docs, V1 | |
+| LF-402 | Medidas del cuerpo con historial y composición | ✅ | App | Las dos pantallas pasan a ser una, Composición |
+| LF-403 | Equilibrio empuje/tirón y cuádriceps/isquios | 🟡 | Docs | Programado; falta compilarlo y probarlo. Las series de cuatro semanas; con menos de ocho no opina |
+| LF-404 | Imagen para compartir, de un entrenamiento y del mes | ⬜ | Docs, V1 | |
 | LF-405 | Fotos de progreso, solo en el teléfono | ⬜ | Docs | |
 | LF-406 | Mapa muscular femenino | ✅ | Docs, Pedido | Según el perfil; se puede elegir en Ajustes › Apariencia |
 | LF-407 | Calendario de volumen y rachas | ✅ | App, Docs | |
+| LF-408 | Tu fuerza: el máximo estimado de cada ejercicio y si sube, sigue igual o está parado | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Solo ejercicios con peso |
+| LF-409 | Lo que ha pasado en frases, constancia y el volumen comparado con algo real | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
+| LF-410 | El mapa del cuerpo con tres lecturas: semana, rango y descanso | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
+| LF-411 | Rango por músculo, de Hierro a León, con su ranking y la escala a la vista | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Escala propia (`Ranks`): conviene revisarla con datos reales |
+| LF-412 | Ficha de cada músculo: rango, mejores ejercicios, series y su medida | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Se abre desde Cuerpo y desde los perímetros |
+| LF-413 | Meta de peso, con el ritmo por semana y cuándo se llegaría | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
+| LF-414 | Qué parte del cambio de peso fue grasa, y cintura entre altura | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
+| LF-415 | Grasa estimada con cinta métrica | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Fórmula de la Marina de Estados Unidos |
+| LF-416 | Retos personales con insignias | ⬜ | Pedido | |
+| LF-417 | Brazo, muslo y pantorrilla, izquierdo y derecho | ⬜ | Pedido | Hoy se guarda una sola medida de cada uno |
+| LF-418 | Progreso por repeticiones de los ejercicios con el peso del cuerpo | ⬜ | Repaso | |
+| LF-419 | Compararse con competidores en sentadilla, banca y peso muerto | ⬜ | Pedido | Con los datos públicos de OpenPowerlifting |
 
 ## 5xx · Tus datos
 

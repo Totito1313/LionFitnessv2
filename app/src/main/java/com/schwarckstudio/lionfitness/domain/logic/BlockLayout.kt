@@ -1,7 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 /** Las pantallas hechas de bloques que se ordenan. El nombre se guarda: no se cambia. */
-enum class BlockPage { Home, Progress, Body }
+enum class BlockPage { Home, Progress, Body, Muscles }
 
 /**
  * Todos los bloques, en el orden de fábrica de su pantalla. El nombre se guarda: no se cambia.
@@ -21,15 +21,30 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     HomeActivity(BlockPage.Home),
     // El encabezado de Inicio ya cuenta la semana
     HomeWeek(BlockPage.Home, placed = false),
+    ProgressStrength(BlockPage.Progress),
+    ProgressHighlights(BlockPage.Progress),
+    ProgressConsistency(BlockPage.Progress),
     ProgressSummary(BlockPage.Progress),
-    ProgressMuscles(BlockPage.Progress),
+    // Los músculos tienen su propia pantalla
+    ProgressMuscles(BlockPage.Progress, placed = false),
     ProgressRecords(BlockPage.Progress),
     BodyWeight(BlockPage.Body),
-    BodyFat(BlockPage.Body, canBeHalf = true),
+    BodyGoal(BlockPage.Body),
+    BodyChange(BlockPage.Body),
+    // La grasa ya sale en lo que ha cambiado
+    BodyFat(BlockPage.Body, canBeHalf = true, placed = false),
+    BodyWaist(BlockPage.Body, canBeHalf = true),
+    BodyBmi(BlockPage.Body, canBeHalf = true),
     BodyMuscle(BlockPage.Body, canBeHalf = true),
     BodyWater(BlockPage.Body, canBeHalf = true),
-    BodyBmi(BlockPage.Body, canBeHalf = true),
-    BodyPerimeters(BlockPage.Body)
+    BodyTape(BlockPage.Body),
+    BodyPerimeters(BlockPage.Body),
+    MusclesMap(BlockPage.Muscles),
+    // Junto al dibujo: tocar un día lo cambia
+    MusclesWeek(BlockPage.Muscles),
+    MusclesRanking(BlockPage.Muscles),
+    MusclesBalance(BlockPage.Muscles),
+    MusclesGoals(BlockPage.Muscles)
 }
 
 data class PlacedBlock(val block: Block, val half: Boolean = block.half)

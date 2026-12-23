@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.changePercent
+import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.ui.components.blocks.FigureTile
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
@@ -40,7 +41,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
-import com.schwarckstudio.lionfitness.ui.screens.body.reference
 import com.schwarckstudio.lionfitness.ui.screens.statistics.LiftRecord
 import com.schwarckstudio.lionfitness.ui.screens.statistics.MAIN_MUSCLES
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace

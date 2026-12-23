@@ -48,7 +48,7 @@ import kotlin.math.roundToInt
 /** Una de las dos caras de una sección: su pantalla, su nombre y su dibujo. [hasTabs], si dentro tiene pestañas que también se deslizan. */
 class Face(val screen: Screen, @param:StringRes val label: Int, val hasTabs: Boolean = false, val icon: @Composable (Color) -> Unit)
 
-/** Las dos caras de una sección (Entrenos y Rutinas, Medidas y Composición); vacía si solo tiene una. La primera lleva el dibujo de la sección. */
+/** Las dos caras de una sección (Entrenos y Rutinas, Músculos y Composición); vacía si solo tiene una. La primera lleva el dibujo de la sección. */
 val Destination.faces: List<Face>
     get() = when (this) {
         Destination.Training -> TrainingFaces
@@ -61,8 +61,11 @@ private val TrainingFaces = listOf(
     Face(Screen.Routines, R.string.nav_routines, hasTabs = true) { DrawSvgPath(SvgPaths.ROUTINE_LIST, it, viewportWidth = 24f, viewportHeight = 24f) }
 )
 private val BodyFaces = listOf(
-    Face(Screen.BodyMeasurements, R.string.nav_body_metrics) { DestinationIcon(Destination.Body, it) },
-    Face(Screen.VisualComposition, R.string.nav_body_composition) { DrawSvgPath(SvgPaths.BODY_FIGURE, it, viewportWidth = 24f, viewportHeight = 24f) }
+    Face(Screen.Muscles, R.string.muscles_title) { DestinationIcon(Destination.Body, it) },
+    Face(Screen.BodyMeasurements, R.string.nav_body_composition) {
+        DrawSvgPath(SvgPaths.MEASURE_FILL, it, style = "fill_even_odd")
+        DrawSvgPath(SvgPaths.MEASURE_STROKE, it, style = "stroke")
+    }
 )
 
 /** Lo que mide el par de caras, en píxeles: [base] con los íconos solos; con los nombres, lo que pida el de la elegida. */

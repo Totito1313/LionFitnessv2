@@ -3,6 +3,42 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 22 de diciembre de 2026, en el computador (quinta tanda): **código sin compilar**
+
+Se pidió programar sin compilar, sin pruebas y sin capturas hasta nuevo aviso. Lo de esta tanda está escrito y repasado a mano; **no se ha
+compilado ni una vez**. Lo primero de la próxima sesión es compilar y correr la suite.
+
+**Hecho**
+
+- De veinte ideas para Progreso, Cuerpo y Composición se programaron quince (LF-403 y LF-408 a LF-415). Las otras cinco están en
+  [`MAESTRO.md`](MAESTRO.md), que es nuevo: propósito, valor, ideas y un buzón para lo que se vaya agregando.
+- **Progreso** abre con la fuerza: máximo estimado de cada ejercicio y si sube, sigue igual o está parado. Después, lo que ha pasado en
+  frases, la constancia y el volumen comparado con algo real.
+- **Cuerpo** (la pantalla Músculos) tiene bloques que se mueven y tres lecturas del mismo dibujo: semana, rango y descanso. Tocar un
+  músculo abre su ficha. Debajo, el ranking y el equilibrio.
+- **Composición** junta las dos pantallas que había: meta de peso con su ritmo, qué parte del cambio fue grasa, cintura entre altura y
+  grasa con cinta. `CompositionScreen` y `Screen.VisualComposition` desaparecen.
+- Las reglas son funciones puras con prueba: `Strength`, `Ranks`, `MuscleRest`, `Balance`, `WeightGoal`, `BodyComposition`, `HeavyThings`,
+  `Highlights` y `MuscleProfile`. No cambia ninguna tabla: la meta de peso va en los ajustes.
+- Piezas nuevas: `LionSplitBar`, `RankMedal`, la meta en `LionLineChart`, un dibujo junto a la cifra del encabezado y los colores de rango.
+
+**Decisiones que conviene recordar**
+
+- El rango es una escala propia, máximo estimado entre peso corporal, y la app la enseña entera. Cuenta lo de los últimos seis meses y no
+  sale sin peso corporal ni con menos de tres músculos para la media.
+- «Descanso» son días sin entrenar, no un porcentaje de recuperación: eso no se puede medir con lo que la app sabe.
+- La grasa con cinta es una estimación: no se guarda sola, la apunta quien se mide.
+- La meta de peso avisa si queda por debajo de un IMC de 18,5, y no lo impide.
+- «Tu fuerza» lleva solo ejercicios con peso; los de peso corporal son LF-418.
+
+**Sin comprobar: todo**
+
+- Compilación, pruebas, capturas en claro y en oscuro, textos largos en inglés, TalkBack y el teléfono.
+- Quien ya había ordenado los bloques de Progreso o de Composición no verá los nuevos hasta agregarlos en «Personalizar».
+- Los pasos nuevos de `scripts/capturas/pasos.kt.txt` se escribieron sin ejecutarlos: puede haber que ajustar cuánto se desplaza cada uno.
+
+**Por dónde seguir:** `./gradlew :app:testDebugUnitTest :app:assembleDebug`, arreglar lo que salga, capturas de C, I, N, O, P, Q y R, y APK.
+
 ## 22 de diciembre de 2026, en el computador (cuarta tanda)
 
 **Hecho**

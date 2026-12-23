@@ -7,6 +7,7 @@ import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Data
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Fills
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Gradients
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Plates
+import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Ranks
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Status
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Surfaces
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Text
@@ -20,7 +21,8 @@ enum class ColorGroup(private val es: String, private val en: String) {
     Status("Estados", "States"),
     Data("Gráficas y calendario", "Charts and calendar"),
     Gradients("Degradados", "Gradients"),
-    Plates("Discos", "Plates");
+    Plates("Discos", "Plates"),
+    Ranks("Rangos", "Ranks");
 
     val label: String get() = inLanguage(es, en)
 }
@@ -104,7 +106,15 @@ enum class ColorToken(
     Plate10(Plates, "10 kg", "10 kg", { Plate10 }, { copy(Plate10 = it) }),
     Plate5(Plates, "5 kg", "5 kg", { Plate5 }, { copy(Plate5 = it) }),
     Plate2(Plates, "2,5 kg", "2.5 kg", { Plate2 }, { copy(Plate2 = it) }),
-    PlateSmall(Plates, "1,25 kg y menos", "1.25 kg and under", { PlateSmall }, { copy(PlateSmall = it) });
+    PlateSmall(Plates, "1,25 kg y menos", "1.25 kg and under", { PlateSmall }, { copy(PlateSmall = it) }),
+
+    RankIron(Ranks, "Hierro", "Iron", { RankIron }, { copy(RankIron = it) }),
+    RankBronze(Ranks, "Bronce", "Bronze", { RankBronze }, { copy(RankBronze = it) }),
+    RankSilver(Ranks, "Plata", "Silver", { RankSilver }, { copy(RankSilver = it) }),
+    RankGold(Ranks, "Oro", "Gold", { RankGold }, { copy(RankGold = it) }),
+    RankDiamond(Ranks, "Diamante", "Diamond", { RankDiamond }, { copy(RankDiamond = it) }),
+    RankLion(Ranks, "León", "Lion", { RankLion }, { copy(RankLion = it) });
+
     val label: String get() = inLanguage(es, en)
 }
 

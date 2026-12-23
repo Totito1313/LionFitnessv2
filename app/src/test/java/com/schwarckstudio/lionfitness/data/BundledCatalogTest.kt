@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.data
 
 import com.schwarckstudio.lionfitness.data.mapper.howMeasured
 import com.schwarckstudio.lionfitness.data.mapper.work
+import com.schwarckstudio.lionfitness.domain.logic.Ranks
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 import com.schwarckstudio.lionfitness.domain.logic.writeParts
 import com.schwarckstudio.lionfitness.data.model.Measure
@@ -54,6 +55,13 @@ class BundledCatalogTest {
         assertEquals(Measure.TIME, measures["lf_plank"])
         assertEquals(Measure.DISTANCE, measures["lf_running_outdoor"])
         assertEquals("nombres repetidos", all.size, all.map { it.name.lowercase() }.toSet().size)
+    }
+
+    @Test
+    fun `every exercise that gives a rank is in the catalogue and works that muscle`() = runTest {
+        catalog.install("es")
+        val all = dao.getExercises("es").first().associateBy { it.id }
+        Ranks.standards.forEach { (id, standard) -> assertTrue("$id: ${standard.muscle}", standard.muscle in all.getValue(id).work.muscles) }
     }
 
     @Test

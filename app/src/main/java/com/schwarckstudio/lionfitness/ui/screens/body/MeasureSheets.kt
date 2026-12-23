@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.ui.screens.body
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,10 +27,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.musclesBehind
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
@@ -43,11 +48,11 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 
-/** Registrar lo de hoy: nada es obligatorio, y lo último medido se ve de guía en cada campo. */
+/** Registrar lo de hoy: nada es obligatorio, y lo último medido se ve de guía en cada campo. Con [withTape] salen ya los de la cinta. */
 @Composable
-internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Map<BodyMetric, Double>) -> Unit) {
+internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Map<BodyMetric, Double>) -> Unit, withTape: Boolean = false) {
     val texts = remember { mutableStateMapOf<BodyMetric, String>() }
-    var showTape by rememberSaveable { mutableStateOf(BodyMetric.PERIMETERS.any { state.last(it) != null }) }
+    var showTape by rememberSaveable { mutableStateOf(withTape || BodyMetric.PERIMETERS.any { state.last(it) != null }) }
     val written = texts.filterValues { it.isNotBlank() }
     val values = written.mapNotNull { (metric, text) -> metric.parse(text)?.let { metric to it } }.toMap()
 
@@ -74,14 +79,16 @@ internal fun MeasureSheet(state: BodyUiState, onDismiss: () -> Unit, onSave: (Ma
     }
 }
 
-/** La historia de una sola medida, con el campo para añadir la de hoy. */
+/** La historia de una sola medida, con el campo para añadir la de hoy y la ficha de los músculos que hay detrás. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MetricSheet(
     metric: BodyMetric,
     entries: List<BodyMeasurementEntity>,
     onDismiss: () -> Unit,
     onSave: (Double) -> Unit,
-    onDelete: (BodyMeasurementEntity) -> Unit
+    onDelete: (BodyMeasurementEntity) -> Unit,
+    onMuscle: ((Muscle) -> Unit)? = null
 ) {
     var text by rememberSaveable(metric) { mutableStateOf("") }
     val value = metric.parse(text)
@@ -89,6 +96,12 @@ internal fun MetricSheet(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             MetricField(metric, text, { text = it }, entries.lastOrNull()?.value, Modifier.weight(1f))
             LionButton(stringResource(R.string.common_save), { value?.let(onSave); text = "" }, size = LionButtonSize.Medium, enabled = value != null)
+        }
+        val muscles = metric.musclesBehind
+        if (onMuscle != null && muscles.isNotEmpty()) FlowRow(
+            Modifier.padding(top = LionSpace.x12), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
+        ) {
+            muscles.forEach { muscle -> LionChip(muscle.label, selected = false, onClick = { onMuscle(muscle) }, icon = UiIcons.Trophy) }
         }
         if (entries.isEmpty()) return@LionSheet
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll().padding(top = LionSpace.x18)) {
@@ -110,7 +123,7 @@ internal fun MetricSheet(
 }
 
 @Composable
-private fun MetricField(metric: BodyMetric, text: String, onChange: (String) -> Unit, guide: Double?, modifier: Modifier, label: String? = null) {
+internal fun MetricField(metric: BodyMetric, text: String, onChange: (String) -> Unit, guide: Double?, modifier: Modifier, label: String? = null) {
     LionTextField(
         value = text,
         onValueChange = { new -> onChange(new.filter { it.isDigit() || it == ',' || it == '.' }.take(6)) },

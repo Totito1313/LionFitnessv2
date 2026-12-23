@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -95,7 +96,8 @@ fun LionBarChart(
 /**
  * Una línea con su relleno suave. El eje no arranca en cero: aquí importa el cambio (el peso, un
  * récord), y por eso se escriben el máximo y el mínimo. [days] separa los puntos según el tiempo que
- * pasó entre ellos; sin él van a la misma distancia. Con el dedo se recorre punto a punto.
+ * pasó entre ellos; sin él van a la misma distancia. Con el dedo se recorre punto a punto. [goal] es a dónde se quiere
+ * llegar: una línea de puntos que siempre cabe en el dibujo, con [goalLabel] encima.
  */
 @Composable
 fun LionLineChart(
@@ -109,11 +111,14 @@ fun LionLineChart(
     modifier: Modifier = Modifier,
     days: List<Long>? = null,
     color: Color = LionTheme.colors.Chart,
-    height: Dp = 160.dp
+    height: Dp = 160.dp,
+    goal: Double? = null,
+    goalLabel: String = ""
 ) {
     val hairline = LionTheme.colors.Hairline
     val surface = LionTheme.colors.CardBackground
     val cursor = LionTheme.colors.TextTertiary
+    val goalColor = LionTheme.colors.PositiveText
     val measurer = rememberTextMeasurer()
     val label = LionType.label.copy(color = LionTheme.colors.TextTertiary)
     val positions = remember(values.size, days) {
@@ -129,8 +134,8 @@ fun LionLineChart(
             val top = 20.dp.toPx()
             val bottom = size.height - 20.dp.toPx()
             val side = 6.dp.toPx()
-            val max = values.max()
-            val min = values.min()
+            val max = maxOf(values.max(), goal ?: values.max())
+            val min = minOf(values.min(), goal ?: values.min())
             val range = (max - min).takeIf { it > 0 } ?: 1.0
             fun point(index: Int) = Offset(
                 x = side + (size.width - side * 2) * positions[index],
@@ -140,6 +145,13 @@ fun LionLineChart(
             if (max != min) {
                 drawText(measurer, format(max), Offset(0f, 1.dp.toPx()), label)
                 drawText(measurer, format(min), Offset(0f, bottom + 4.dp.toPx()), label)
+            }
+            if (goal != null && max != min) {
+                val y = (bottom - (bottom - top) * ((goal - min) / range)).toFloat()
+                val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 6.dp.toPx()))
+                drawLine(goalColor, Offset(1.dp.toPx(), y), Offset(size.width, y), 2.dp.toPx(), StrokeCap.Round, dots)
+                val name = measurer.measure(goalLabel, label.copy(color = goalColor), maxLines = 1)
+                drawText(name, topLeft = Offset(size.width - name.size.width, (y - name.size.height - 2.dp.toPx()).coerceAtLeast(0f)))
             }
             if (values.size > 1) {
                 val line = smoothPath(values.indices.map(::point))
@@ -232,21 +244,26 @@ fun LionMiniBars(values: List<Double>, description: String, modifier: Modifier =
     }
 }
 
-/** La línea de [LionLineChart] sin eje ni dedo: hacia dónde va una cifra. Con [days], separada según el tiempo que pasó. */
+/**
+ * La línea de [LionLineChart] sin eje ni dedo: hacia dónde va una cifra. Con [days], separada según el tiempo que pasó.
+ * [least] es el cambio que llena la altura como mínimo: sin él, medio kilo parecería una montaña.
+ */
 @Composable
-fun LionSparkline(values: List<Double>, description: String, modifier: Modifier = Modifier, days: List<Long>? = null, color: Color = LionTheme.colors.Chart) {
+fun LionSparkline(
+    values: List<Double>, description: String, modifier: Modifier = Modifier, days: List<Long>? = null, color: Color = LionTheme.colors.Chart, least: Double = 0.0
+) {
     val surface = LionTheme.colors.CardBackground
     Canvas(modifier.semantics { contentDescription = description }) {
         if (values.size < 2) return@Canvas
         val side = 6.dp.toPx()
-        val min = values.min()
-        val range = (values.max() - min).takeIf { it > 0 }
+        val range = maxOf(values.max() - values.min(), least)
+        val min = (values.max() + values.min() - range) / 2
         val span = days?.let { it.last() - it.first() }?.takeIf { it > 0 }
         val points = values.mapIndexed { index, value ->
             val along = if (span != null) (days[index] - days.first()) / span.toFloat() else index / (values.size - 1f)
             Offset(
                 (size.width - side) * along,
-                if (range == null) size.height / 2 else size.height - side - (size.height - side * 2) * ((value - min) / range).toFloat()
+                if (range <= 0) size.height / 2 else size.height - side - (size.height - side * 2) * ((value - min) / range).toFloat()
             )
         }
         val line = smoothPath(points)

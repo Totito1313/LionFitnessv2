@@ -19,13 +19,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.estimatedOneRepMax
 import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
-import com.schwarckstudio.lionfitness.ui.screens.training.components.estimatedOneRepMax
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType

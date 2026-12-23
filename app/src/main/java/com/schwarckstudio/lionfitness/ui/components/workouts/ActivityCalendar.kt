@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,10 +50,12 @@ private val GAP = 4.dp
 
 /**
  * Un cuadro por día, una columna por semana: cuanto más oscuro, más series se hicieron. [setsByDay]
- * son las series de trabajo de cada día entrenado. Tocar un día dice cuántas fueron.
+ * son las series de trabajo de cada día entrenado. Tocar un día dice cuántas fueron. [header] va encima, en la misma tarjeta.
  */
 @Composable
-fun ActivityCalendar(setsByDay: Map<LocalDate, Int>, today: LocalDate, modifier: Modifier = Modifier) {
+fun ActivityCalendar(
+    setsByDay: Map<LocalDate, Int>, today: LocalDate, modifier: Modifier = Modifier, header: @Composable ColumnScope.() -> Unit = {}
+) {
     val colors = LionTheme.colors
     val levels = listOf(colors.Track, colors.HeatLevel1, colors.HeatLevel2, colors.HeatLevel3, colors.HeatLevel4)
     val locale = appLocale
@@ -61,6 +64,7 @@ fun ActivityCalendar(setsByDay: Map<LocalDate, Int>, today: LocalDate, modifier:
     var selected by remember { mutableStateOf<LocalDate?>(null) }
 
     LionCard(modifier.fillMaxWidth()) {
+        header()
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val weeks = ((maxWidth + GAP) / (CELL + GAP)).toInt()
             val first = today.weekStart().minusWeeks(weeks - 1L)

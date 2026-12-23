@@ -15,7 +15,7 @@ val Destination.screen: Screen
         Destination.Home -> Screen.Home
         Destination.Progress -> Screen.Statistics
         Destination.Training -> Screen.Workouts
-        Destination.Body -> Screen.BodyMeasurements
+        Destination.Body -> Screen.Muscles
         Destination.Profile -> Screen.Profile
         Destination.Community -> Screen.Community
         Destination.Exercises -> Screen.Exercises
@@ -27,7 +27,7 @@ val Destination.screen: Screen
 val Screen.destination: Destination?
     get() = when (this) {
         Screen.Routines -> Destination.Training
-        Screen.VisualComposition -> Destination.Body
+        Screen.BodyMeasurements -> Destination.Body
         else -> Destination.entries.firstOrNull { it.screen == this }
     }
 
@@ -54,10 +54,7 @@ fun DestinationIcon(destination: Destination, color: Color) {
         Destination.Home -> DrawSvgPath(SvgPaths.HOME_VECTOR, color, style = "fill_stroke", viewportWidth = 13f, viewportHeight = 15f)
         Destination.Progress -> DrawSvgPath(SvgPaths.STATS_VECTOR, color, style = "stroke")
         Destination.Training -> DrawSvgPath(SvgPaths.WORKOUT_VECTOR, color, style = "fill_even_odd")
-        Destination.Body -> {
-            DrawSvgPath(SvgPaths.MEASURE_FILL, color, style = "fill_even_odd")
-            DrawSvgPath(SvgPaths.MEASURE_STROKE, color, style = "stroke")
-        }
+        Destination.Body -> DrawSvgPath(SvgPaths.BODY_FIGURE, color, whole, viewportWidth = 24f, viewportHeight = 24f)
         Destination.Profile -> DrawSvgPath(SvgPaths.PROFILE_VECTOR, color, whole, viewportWidth = 24f, viewportHeight = 24f)
         Destination.Community -> DrawSvgPath(SvgPaths.COMMUNITY_VECTOR, color, whole, viewportWidth = 24f, viewportHeight = 24f)
         Destination.Exercises -> SvgPaths.ENERGY_SCORE_PARTS.forEach { DrawSvgPath(it, color, whole) }

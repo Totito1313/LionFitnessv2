@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -47,6 +46,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.muscles.setsText
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -78,10 +78,7 @@ internal fun WeekCard(
     }
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.muscles_week_title), Modifier.semantics { heading() }, style = LionType.section, color = LionTheme.colors.TextPrimary)
-                Text(weekText(state), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-            }
+            Text(weekText(state), Modifier.weight(1f), style = LionType.title, color = LionTheme.colors.TextPrimary)
             LionIconButton(UiIcons.Back, stringResource(R.string.muscles_older_week), onOlder, size = LionSize.Large, enabled = state.hasOlder)
             LionIconButton(UiIcons.ChevronRight, stringResource(R.string.muscles_newer_week), onNewer, size = LionSize.Large, enabled = state.today == null)
         }
@@ -171,8 +168,10 @@ private fun doneText(shown: List<TrainedSets>, byExercise: Boolean, weekIsEmpty:
     )
 }
 
+/** «Esta semana, 21 dic – 27 dic». Con [short], la de hoy va sin sus días. */
 @Composable
-private fun weekText(state: MusclesUiState): String {
+internal fun weekText(state: MusclesUiState, short: Boolean = false): String {
+    if (short && state.today != null) return stringResource(R.string.muscle_this_week)
     val range = stringResource(R.string.muscles_week_range, state.monday.text("dMMM", appLocale), state.monday.plusDays(6).text("dMMM", appLocale))
     return if (state.today != null) stringResource(R.string.muscles_this_week, range) else range
 }

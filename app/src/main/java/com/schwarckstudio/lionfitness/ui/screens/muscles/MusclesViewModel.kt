@@ -5,13 +5,19 @@ import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.Balance
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseOption
 import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
+import com.schwarckstudio.lionfitness.domain.logic.RankBoard
+import com.schwarckstudio.lionfitness.domain.logic.Ranks
 import com.schwarckstudio.lionfitness.domain.logic.SetGoal
 import com.schwarckstudio.lionfitness.domain.logic.SetGoals
 import com.schwarckstudio.lionfitness.domain.logic.TrainedSets
+import com.schwarckstudio.lionfitness.domain.logic.balancesOf
+import com.schwarckstudio.lionfitness.domain.logic.lastTrained
 import com.schwarckstudio.lionfitness.domain.logic.trainedIn
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.usecase.GetBodyUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
@@ -45,13 +51,21 @@ data class MusclesUiState(
     val goals: Map<Muscle, SetGoal> = SetGoals.read(null),
     val progress: List<GoalProgress> = emptyList(),
     /** Los ejercicios que se pueden proponer para llegar a una meta. */
-    val options: List<ExerciseOption> = emptyList()
-)
+    val options: List<ExerciseOption> = emptyList(),
+    /** Los rangos; null si no se sabe cuánto pesa. */
+    val board: RankBoard? = null,
+    /** El último día que se entrenó cada músculo. */
+    val trained: Map<Muscle, LocalDate> = emptyMap(),
+    val balances: List<Balance> = emptyList()
+) {
+    fun nameOf(exerciseId: String): String? = options.find { it.id == exerciseId }?.name?.replaceFirstChar { it.uppercase() }
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MusclesViewModel @Inject constructor(
     getWorkoutReports: GetWorkoutReportsUseCase,
+    getBody: GetBodyUseCase,
     exerciseRepository: ExerciseRepository,
     private val settings: SettingsRepository
 ) : ViewModel() {
@@ -60,10 +74,14 @@ class MusclesViewModel @Inject constructor(
     private val catalog = settings.language.flatMapLatest(exerciseRepository::getExercises)
 
     val uiState: StateFlow<MusclesUiState> = combine(
-        getWorkoutReports(), catalog, settings.setGoals.map(SetGoals::read), weeksBack
-    ) { reports, exercises, goals, back ->
+        getWorkoutReports(), getBody(), catalog, settings.setGoals.map(SetGoals::read), weeksBack
+    ) { reports, body, exercises, goals, back ->
+        val today = LocalDate.now()
         val times = reports.flatMap { report -> report.exercises.map { it.exerciseId } }.groupingBy { it }.eachCount()
-        weekOf(reports, LocalDate.now(), back, goals).copy(options = exercises.map { ExerciseOption(it.id, it.name, times[it.id] ?: 0, it.work) })
+        weekOf(reports, today, back, goals).copy(
+            options = exercises.map { ExerciseOption(it.id, it.name, times[it.id] ?: 0, it.work) },
+            board = Ranks.boardOf(reports, body.form, today, body::weightOn), trained = reports.lastTrained(), balances = balancesOf(reports, today)
+        )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MusclesUiState())
 
     fun olderWeek() = weeksBack.update { if (uiState.value.hasOlder) it + 1 else it }
@@ -81,7 +99,7 @@ class MusclesViewModel @Inject constructor(
     }
 }
 
-/** La semana de hace [back] semanas, sin las propuestas de ejercicios. */
+/** La semana de hace [back] semanas; lo que no depende de ella se añade después. */
 internal fun weekOf(reports: List<WorkoutReport>, today: LocalDate, back: Int, goals: Map<Muscle, SetGoal>): MusclesUiState {
     val monday = today.weekStart().minusWeeks(back.toLong())
     val sets = reports.trainedIn(monday)

@@ -31,13 +31,14 @@ import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.Rank
 import com.schwarckstudio.lionfitness.domain.logic.TableSort
 import com.schwarckstudio.lionfitness.domain.logic.toggled
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyAtlas
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
-import com.schwarckstudio.lionfitness.ui.components.exercises.MiniBody
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
+import com.schwarckstudio.lionfitness.ui.components.exercises.MiniBody
 import com.schwarckstudio.lionfitness.ui.components.kit.AccordionItem
 import com.schwarckstudio.lionfitness.ui.components.kit.DockAction
 import com.schwarckstudio.lionfitness.ui.components.kit.DonutPart
@@ -92,6 +93,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSkeletonRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlider
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionStepper
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwap
@@ -115,6 +117,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.TableColumn
 import com.schwarckstudio.lionfitness.ui.components.kit.TimelineEntry
 import com.schwarckstudio.lionfitness.ui.components.kit.ToggleOption
+import com.schwarckstudio.lionfitness.ui.components.muscles.RankMedal
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickActionButton
 import com.schwarckstudio.lionfitness.ui.screens.body.label
@@ -616,6 +619,13 @@ private val dataPieces = listOf(
         LionGoalBar(6.5f, 10f, 20f)
         LionGoalBar(14f, 10f, 20f)
         LionGoalBar(23f, 10f, 20f)
+    },
+    CatalogPiece("LionSplitBar", "Un total partido en dos. La marca señala la mitad cuando importa que vayan parejas.", "A total split in two. The mark shows the middle when both sides should match.") {
+        LionSplitBar(0.8f)
+        LionSplitBar(0.42f, middle = true)
+    },
+    CatalogPiece("RankMedal", "El rango de un músculo: un galón más por cada uno y, en León, la melena.", "A muscle's rank: one more stripe for each and, for Lion, the mane.") {
+        Line { Rank.entries.forEach { RankMedal(it) } }
     }
 )
 

@@ -61,7 +61,7 @@ class AppearanceTest {
             val same = listOf(
                 ColorToken.PositiveText, ColorToken.NegativeText, ColorToken.WarningText, ColorToken.GoldText, ColorToken.Gold, ColorToken.AccentRed,
                 ColorToken.SuccessFill, ColorToken.DangerFill, ColorToken.Error, ColorToken.Cta, ColorToken.Background, ColorToken.TextPrimary
-            ) + ColorToken.entries.filter { it.group == ColorGroup.Plates }
+            ) + ColorToken.entries.filter { it.group == ColorGroup.Plates || it.group == ColorGroup.Ranks }
             for (token in same) assertEquals("$where ${token.name}", token.read(free), token.read(forced))
         }
     }

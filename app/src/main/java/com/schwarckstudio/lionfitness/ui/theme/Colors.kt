@@ -102,7 +102,15 @@ data class LionColors(
     val Plate10: Color,
     val Plate5: Color,
     val Plate2: Color,
-    val PlateSmall: Color
+    val PlateSmall: Color,
+
+    // Los rangos de los músculos, de menos a más. Son para rellenos y trazos: lo que se lee va al lado, en su color
+    val RankIron: Color,
+    val RankBronze: Color,
+    val RankSilver: Color,
+    val RankGold: Color,
+    val RankDiamond: Color,
+    val RankLion: Color
 )
 
 val LightLionColors = LionColors(
@@ -174,7 +182,14 @@ val LightLionColors = LionColors(
     Plate10 = Color(0xFF2E9E4F),
     Plate5 = Color(0xFFF4F4F5),
     Plate2 = Color(0xFF3A3A3F),
-    PlateSmall = Color(0xFF9A9AA2)
+    PlateSmall = Color(0xFF9A9AA2),
+
+    RankIron = Color(0xFF6B6E76),
+    RankBronze = Color(0xFF9A5B2E),
+    RankSilver = Color(0xFF75828F),
+    RankGold = Color(0xFFB98500),
+    RankDiamond = Color(0xFF1C74C9),
+    RankLion = Color(0xFFD4480F)
 )
 
 val DarkLionColors = LightLionColors.copy(
@@ -224,7 +239,14 @@ val DarkLionColors = LightLionColors.copy(
     HeatLevel1 = Color(0xFF0E4429),
     HeatLevel2 = Color(0xFF006D32),
     HeatLevel3 = Color(0xFF26A641),
-    HeatLevel4 = Color(0xFF39D353)
+    HeatLevel4 = Color(0xFF39D353),
+
+    RankIron = Color(0xFF8B8F98),
+    RankBronze = Color(0xFFC98452),
+    RankSilver = Color(0xFFC2CCD8),
+    RankGold = Color(0xFFFFC83D),
+    RankDiamond = Color(0xFF6FB7FF),
+    RankLion = Color(0xFFFF7A45)
 )
 
 /** La paleta con el acento elegido en Ajustes. */
@@ -236,7 +258,7 @@ fun LionColors.withAccent(accent: Color): LionColors = copy(
 
 /**
  * El acento también en lo que lleva color propio: datos, calendario, degradados e insignias, en tonos vecinos para que se
- * sigan distinguiendo. No toca lo que significa algo por su color (bien, mal, aviso, récord, serie hecha, borrar, discos),
+ * sigan distinguiendo. No toca lo que significa algo por su color (bien, mal, aviso, récord, serie hecha, borrar, discos, rangos),
  * y si el acento se confunde con «mal», las insignias se quedan con el suyo.
  */
 fun LionColors.withAccentEverywhere(): LionColors {

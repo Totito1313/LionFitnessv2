@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -39,6 +40,8 @@ import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.Lift
+import com.schwarckstudio.lionfitness.domain.logic.strengthChange
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
@@ -72,11 +75,13 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.dayText
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.text
+import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Cómo va el entrenamiento con el tiempo: cuánto, qué músculos y qué récords. */
+/** Si se va mejorando: la fuerza primero, y después la constancia, cuánto se entrena y los récords. */
 @Composable
 fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -94,45 +99,48 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
 
     var metric by rememberSaveable { mutableStateOf(StatsMetric.Volume) }
     var selected by remember(state.range) { mutableStateOf<Int?>(null) }
+    val today = remember(state) { LocalDate.now() }
     val header = rememberFigureHeaderState(extraHeight = 46.dp)
     ConfigureTopBar(
         stringResource(R.string.nav_statistics_short),
-        header = TopBarHeader(header, statsFigure(stats, state.range, metric, selected?.let(stats.buckets::getOrNull), viewModel::setRange))
+        header = TopBarHeader(header, progressFigure(state.lifts, stats, state.range, viewModel::setRange))
     )
     BlockGrid(
         BlockPage.Progress, barsPadding(BottomBar.Island), Modifier.morphingContent(header),
-        hasContent = { it != Block.ProgressMuscles || stats.muscles.isNotEmpty() }
+        hasContent = {
+            when (it) {
+                Block.ProgressMuscles -> stats.muscles.isNotEmpty()
+                Block.ProgressHighlights -> state.highlights.isNotEmpty()
+                else -> true
+            }
+        }
     ) { block, _ ->
+        val openExercise: (String) -> Unit = { navigator.navigate(Screen.ExerciseDetail(it)) }
         when (block) {
-            Block.ProgressSummary -> SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it })
-            Block.ProgressMuscles -> Titled(block) { MusclesCard(stats.muscles, stats.muscleWork) { navigator.navigate(Screen.Muscles) } }
-            Block.ProgressRecords -> Titled(block) { RecordsCard(stats.records) { navigator.navigate(Screen.ExerciseDetail(it)) } }
+            Block.ProgressStrength -> Titled(block) { StrengthCard(state.lifts, openExercise) }
+            Block.ProgressHighlights -> Titled(block) { HighlightsCard(state.highlights, openExercise) { navigator.replace(Screen.Muscles) } }
+            Block.ProgressConsistency -> Titled(block) { ConsistencyCard(state.habit, today) }
+            Block.ProgressSummary -> Titled(block) { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }
+            Block.ProgressMuscles -> Titled(block) { MusclesCard(stats.muscles, stats.muscleWork) { navigator.replace(Screen.Muscles) } }
+            Block.ProgressRecords -> Titled(block) { RecordsCard(stats.records, openExercise) }
             else -> Unit
         }
     }
 }
 
-/** La cifra del encabezado: el total del periodo o, si se señala una barra, la de esa semana o mes. */
+/** La cifra del encabezado: cuánto cambió la fuerza o, si aún no hay con qué compararla, cuánto se ha entrenado. */
 @Composable
-private fun statsFigure(stats: Stats, range: StatsRange, metric: StatsMetric, bucket: StatsBucket?, onRangeChange: (StatsRange) -> Unit): HeaderFigure {
-    val total = stats.totals.getValue(metric)
-    val previous = stats.previous?.getValue(metric)
+private fun progressFigure(lifts: List<Lift>, stats: Stats, range: StatsRange, onRangeChange: (StatsRange) -> Unit): HeaderFigure {
+    val change = lifts.strengthChange()
+    val compared = lifts.count { it.change != null }
+    val volume = StatsMetric.Volume
     return HeaderFigure(
         key = "progress",
-        label = when {
-            bucket == null -> metric.label()
-            range.monthly -> bucket.start.text("MMMMy", appLocale).replaceFirstChar { it.uppercase() }
-            else -> stringResource(R.string.stats_week_of, bucket.start.text("dMMM", appLocale))
-        },
-        value = (bucket?.values?.get(metric) ?: total).localText(0),
-        unit = metric.unit(),
-        detail = when {
-            bucket != null -> metric.label()
-            previous != null -> changeText(total, previous, metric)
-            else -> stringResource(R.string.stats_nothing_before)
-        },
-        // Más es verde y menos va neutro: entrenar menos un mes no es un error
-        detailColor = if (bucket == null && previous != null && total - previous >= 0.5) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary,
+        label = if (change != null) stringResource(R.string.stats_strength) else volume.label(),
+        value = change?.signedText() ?: stats.totals.getValue(volume).localText(0),
+        unit = if (change != null) "%" else volume.unit(),
+        detail = if (change != null) pluralStringResource(R.plurals.stats_strength_of, compared, compared) else changeText(stats, volume),
+        detailColor = if (change == null && stats.grew(volume)) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary,
         extra = HeaderExtra(height = 46.dp, collapsedWidth = 236.dp) {
             LionTabs(
                 options = listOf(stringResource(R.string.stats_month), stringResource(R.string.stats_quarter), stringResource(R.string.stats_year)),
@@ -143,8 +151,13 @@ private fun statsFigure(stats: Stats, range: StatsRange, metric: StatsMetric, bu
     )
 }
 
+/** Más es verde y menos va neutro: entrenar menos un mes no es un error. */
+private fun Stats.grew(metric: StatsMetric): Boolean = previous != null && totals.getValue(metric) - previous.getValue(metric) >= 0.5
+
 @Composable
-private fun changeText(current: Double, previous: Double, metric: StatsMetric): String {
+private fun changeText(stats: Stats, metric: StatsMetric): String {
+    val current = stats.totals.getValue(metric)
+    val previous = stats.previous?.getValue(metric) ?: return stringResource(R.string.stats_nothing_before)
     val delta = current - previous
     if (abs(delta) < 0.5) return stringResource(R.string.stats_same_as_before)
     val sign = if (delta > 0) "+" else "−"
@@ -152,7 +165,7 @@ private fun changeText(current: Double, previous: Double, metric: StatsMetric): 
     return "$sign$amount ${stringResource(R.string.stats_vs_before)}"
 }
 
-/** Una gráfica y cuatro cifras: tocar una cifra la pone en la gráfica y en el encabezado. */
+/** Una gráfica y cuatro cifras: tocar una cifra la pone en la gráfica, y señalar una barra deja las cuatro en esa semana o mes. */
 @Composable
 private fun SummaryCard(
     stats: Stats,
@@ -163,7 +176,18 @@ private fun SummaryCard(
     onSelect: (Int?) -> Unit
 ) {
     val locale = appLocale
+    val bucket = selected?.let(stats.buckets::getOrNull)
+    val shown = bucket?.values ?: stats.totals
     LionCard(Modifier.fillMaxWidth()) {
+        Text(
+            when {
+                bucket == null -> changeText(stats, metric)
+                range.monthly -> bucket.start.text("MMMMy", locale).replaceFirstChar { it.uppercase() }
+                else -> stringResource(R.string.stats_week_of, bucket.start.text("dMMM", locale))
+            },
+            Modifier.padding(bottom = LionSpace.x12), style = LionType.secondary,
+            color = if (bucket == null && stats.grew(metric)) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary
+        )
         val average = stats.totals.getValue(metric) / stats.buckets.size
         LionBarChart(
             values = stats.buckets.map { it.values.getValue(metric) },
@@ -185,10 +209,11 @@ private fun SummaryCard(
             if (index > 0) Spacer(Modifier.height(LionSpace.x8))
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 pair.forEach { item ->
-                    MetricOption(item, stats.totals.getValue(item), item == metric, { onMetricChange(item) }, Modifier.weight(1f))
+                    MetricOption(item, shown.getValue(item), item == metric, { onMetricChange(item) }, Modifier.weight(1f))
                 }
             }
         }
+        HeavyNote(shown.getValue(StatsMetric.Volume))
     }
 }
 

@@ -4,20 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
-import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
+import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
-import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.Composition
+import com.schwarckstudio.lionfitness.domain.logic.WeightGoal
+import com.schwarckstudio.lionfitness.domain.logic.WeightPlan
+import com.schwarckstudio.lionfitness.domain.logic.compositionOf
+import com.schwarckstudio.lionfitness.domain.logic.tapeFat
+import com.schwarckstudio.lionfitness.domain.logic.waistToHeight
+import com.schwarckstudio.lionfitness.domain.usecase.GetBodyUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
 
 data class BodyUiState(
     val isLoading: Boolean = true,
@@ -25,23 +29,38 @@ data class BodyUiState(
     val series: Map<BodyMetric, List<BodyMeasurementEntity>> = emptyMap(),
     /** Del perfil; en cm y kg. */
     val height: Double? = null,
-    val profileWeight: Double? = null
+    val profileWeight: Double? = null,
+    val form: BodyForm = BodyForm.Male,
+    /** El peso al que se quiere llegar; null si no se ha puesto. */
+    val goal: Double? = null,
+    /** Cómo se va hacia él; null sin meta o sin ningún peso. */
+    val plan: WeightPlan? = null,
+    /** Un punto por cada medida de grasa que tenga un peso cercano. */
+    val points: List<Composition> = emptyList(),
+    /** La grasa que sale de la cinta; null si falta alguna medida. */
+    val tapeFat: Double? = null
 ) {
     fun last(metric: BodyMetric): BodyMeasurementEntity? = series[metric]?.last()
 
     val bmi: Double? get() = bmi(last(BodyMetric.WEIGHT)?.value, height)
+    val waistToHeight: Double? get() = waistToHeight(last(BodyMetric.WAIST)?.value, height)
 }
 
 @HiltViewModel
 class BodyMeasurementsViewModel @Inject constructor(
     private val bodyDao: BodyDao,
-    userRepository: UserRepository
+    getBody: GetBodyUseCase,
+    private val settings: SettingsRepository
 ) : ViewModel() {
 
-    private val profile: Flow<UserEntity?> = userRepository.profile.map<UserEntity, UserEntity?> { it }.onStart { emit(null) }
-
-    val uiState: StateFlow<BodyUiState> = combine(bodyDao.getAll(), profile) { measurements, user ->
-        BodyUiState(false, measurements.groupBy { it.metric }, user?.height, user?.weight)
+    val uiState: StateFlow<BodyUiState> = combine(getBody(), settings.weightGoal) { body, goal ->
+        val weights = body.series[BodyMetric.WEIGHT].orEmpty()
+        BodyUiState(
+            false, body.series, body.height, body.profileWeight, body.form, goal,
+            plan = goal?.let { WeightGoal.planOf(it, weights, LocalDate.now()) },
+            points = compositionOf(weights, body.series[BodyMetric.FAT].orEmpty()),
+            tapeFat = tapeFat(body.form, body.height, body.series)
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BodyUiState())
 
     fun save(values: Map<BodyMetric, Double>, day: LocalDate = LocalDate.now()) {
@@ -51,18 +70,20 @@ class BodyMeasurementsViewModel @Inject constructor(
     fun delete(measurement: BodyMeasurementEntity) {
         viewModelScope.launch { bodyDao.delete(measurement.metric, measurement.day) }
     }
+
+    /** Null la quita. */
+    fun setGoal(kilos: Double?) {
+        viewModelScope.launch { settings.setWeightGoal(kilos) }
+    }
 }
+
+/** Por debajo de este IMC, la Organización Mundial de la Salud habla de bajo peso en adultos. */
+const val LEAST_BMI = 18.5
 
 fun bmi(weightKg: Double?, heightCm: Double?): Double? {
     if (weightKg == null || heightCm == null || heightCm < 50) return null
     val meters = heightCm / 100
     return weightKg / (meters * meters)
-}
-
-/** Contra qué se compara la última medida: la más antigua de los 30 días anteriores a ella. */
-fun List<BodyMeasurementEntity>.reference(): BodyMeasurementEntity? {
-    val last = lastOrNull() ?: return null
-    return firstOrNull { it.day >= last.day - 30 && it.day < last.day }
 }
 
 /** Lo que se escribió en un campo: admite coma o punto. Null si no es una medida posible. */

@@ -1,15 +1,16 @@
 package com.schwarckstudio.lionfitness.util
 
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
-import android.text.format.DateFormat
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 
 /** El idioma de la app, que puede no ser el del teléfono. */
 val appLocale: Locale
@@ -25,6 +26,14 @@ fun Double.toLocalText(locale: Locale, decimals: Int = 2, grouping: Boolean = fa
 @Composable
 @ReadOnlyComposable
 fun Double.localText(decimals: Int = 2): String = toLocalText(appLocale, decimals, grouping = true)
+
+/** Lo que cambió algo: "+5,8" o "−1,2", y "0" si no llega a verse. */
+@Composable
+@ReadOnlyComposable
+fun Double.signedText(decimals: Int = 1): String {
+    val text = abs(this).localText(decimals)
+    return if (text == "0") text else (if (this > 0) "+" else "−") + text
+}
 
 /** Reloj: 65 -> "1:05", 3725 -> "1:02:05". */
 fun clockText(seconds: Long): String {

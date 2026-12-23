@@ -26,7 +26,7 @@ class LionNavigatorTest {
 
     @Test
     fun `every section left alone goes back to home`() {
-        val sections = Destination.entries.map { it.screen } + Screen.Routines + Screen.VisualComposition
+        val sections = Destination.entries.map { it.screen } + Screen.Routines + Screen.BodyMeasurements
         (sections - Screen.Home).forEach {
             val navigator = LionNavigator(it)
             assertTrue("$it", navigator.back())

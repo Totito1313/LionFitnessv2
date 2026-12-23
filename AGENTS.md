@@ -8,6 +8,7 @@ El método de este archivo viene de CeroFiao, adaptado a este proyecto.
 1. Lee [`docs/REGISTRO_FUNCIONES.md`](docs/REGISTRO_FUNCIONES.md): qué hay, qué falta y **en qué orden**. Es el plan vigente.
 2. Lee la última entrada de [`docs/BITACORA.md`](docs/BITACORA.md): dónde quedó la sesión anterior y qué no se comprobó.
 3. Si vas a cambiar una pantalla, lee [`DESIGN.md`](DESIGN.md).
+4. Si vas a proponer algo, mira antes [`docs/MAESTRO.md`](docs/MAESTRO.md): propósito, ideas ya habladas y las descartadas.
 
 El resto de documentos está en [`docs/MASTER_INDEX.md`](docs/MASTER_INDEX.md). La memoria de un agente no pasa a otro:
 lo que no quede escrito aquí se pierde.
@@ -74,7 +75,7 @@ desinstalar y se pierden los datos de la prueba.
 ### Al cerrar una sesión
 
 - [ ] Suite completa y `assembleDebug` en verde.
-- [ ] `REGISTRO_FUNCIONES.md` con los estados al día y lo nuevo que se pidió.
+- [ ] `REGISTRO_FUNCIONES.md` con los estados al día y lo nuevo que se pidió. Las ideas sin decidir, en el buzón de `MAESTRO.md`.
 - [ ] Entrada en `BITACORA.md`: qué se hizo, qué no se comprobó y por dónde seguir.
 - [ ] `DESIGN.md` si cambió una pieza o una regla visual.
 - [ ] Commit y push.
@@ -102,7 +103,8 @@ En cada push, GitHub Actions corre lo mismo y deja el APK en la pestaña *Action
 | `data/local` | Room, migraciones y catálogo incluido |
 | `ui/theme` | Tokens: colores, letra, medidas y movimiento |
 | `ui/components/kit` | Piezas de interfaz compartidas |
-| `ui/components/blocks` | Los bloques de Inicio, Progreso y Cuerpo |
+| `ui/components/blocks` | Los bloques de Inicio, Progreso, Cuerpo y Composición |
+| `ui/components/muscles` | La ficha de un músculo, su medalla y la escala de los rangos |
 | `ui/components/navigation` | Barra superior, encabezados que se transforman, barra de navegación |
 | `ui/screens` | Una carpeta por área; `admin` es Administración |
 

@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +52,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.muscles.goalText
+import com.schwarckstudio.lionfitness.ui.components.muscles.setsText
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -76,10 +77,7 @@ internal fun GoalsCard(state: MusclesUiState, onGoal: (Muscle, SetGoal?) -> Unit
     editing?.let { muscle -> GoalSheet(muscle, state.goals.getValue(muscle), { onGoal(muscle, it); editing = null }) { editing = null } }
 
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-        Column {
-            Text(stringResource(R.string.muscles_goals_title), Modifier.semantics { heading() }, style = LionType.section, color = LionTheme.colors.TextPrimary)
-            Text(stringResource(R.string.muscles_goals_note), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-        }
+        Text(stringResource(R.string.muscles_goals_note), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         LionTabs(
             listOf(R.string.muscles_tab_short, R.string.muscles_tab_within, R.string.muscles_tab_over).mapIndexed { index, text -> stringResource(text, groups[index].size) },
             tab, { picked = it }

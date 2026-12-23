@@ -62,7 +62,7 @@ fun LionGoalBar(
 ) {
     val shown by animateFloatAsState(value, tween(LionTheme.tokens.motion.long, easing = LionEasing), label = "goal")
     // La zona queda siempre en el mismo sitio, salvo que uno se pase de largo
-    val end = maxOf(to * 1.5f, value, 1f)
+    val end = maxOf(to * 1.5f, value, 0.01f)
     val track = LionTheme.colors.Track
     val edge = LionTheme.colors.TextSecondary
     val zone = edge.copy(alpha = 0.3f)
@@ -82,6 +82,34 @@ fun LionGoalBar(
 
 /** Cuánto sobresalen de la barra las marcas de la zona. */
 private val EdgeReach = 3.dp
+
+/** Un total partido en dos: [share] es la parte de la primera. [middle] marca la mitad, para cuando lo que importa es que vayan parejas. */
+@Composable
+fun LionSplitBar(
+    share: Float,
+    modifier: Modifier = Modifier,
+    first: Color = LionTheme.colors.Chart,
+    second: Color = LionTheme.colors.ChartSecond,
+    height: Dp = 12.dp,
+    middle: Boolean = false
+) {
+    val shown by animateFloatAsState(share.coerceIn(0f, 1f), tween(LionTheme.tokens.motion.long, easing = LionEasing), label = "split")
+    val mark = LionTheme.colors.TextPrimary
+    Canvas(modifier.fillMaxWidth().height(if (middle) height + EdgeReach * 2 else height)) {
+        val reach = if (middle) EdgeReach.toPx() else 0f
+        val bar = Rect(0f, reach, size.width, size.height - reach)
+        val at = size.width * shown
+        // Con todo a un lado no hay corte que marcar
+        val gap = if (shown > 0f && shown < 1f) SplitGap.toPx() / 2 else 0f
+        clipPath(Path().apply { addRoundRect(RoundRect(bar, CornerRadius(bar.height / 2))) }) {
+            drawRect(first, bar.topLeft, Size((at - gap).coerceAtLeast(0f), bar.height))
+            drawRect(second, Offset(at + gap, bar.top), Size((size.width - at - gap).coerceAtLeast(0f), bar.height))
+        }
+        if (middle) drawLine(mark, Offset(center.x, 0f), Offset(center.x, size.height), 2.dp.toPx(), StrokeCap.Round)
+    }
+}
+
+private val SplitGap = 3.dp
 
 /** Un tramo por elemento, como en las historias: cada uno se llena con su propio avance. */
 @Composable

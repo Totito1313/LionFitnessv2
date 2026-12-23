@@ -140,7 +140,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
             Block.HomeRecords -> RecordsTile(state.records, openProgress)
             Block.HomeMuscles -> Titled(block, {
                 Text(stringResource(R.string.home_last_days), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-            }) { state.muscles?.let { MusclesCard(it) { navigator.navigate(Screen.Muscles) } } }
+            }) { state.muscles?.let { MusclesCard(it) { navigator.replaceAll(Screen.Muscles) } } }
             Block.HomeWeek -> state.week?.let {
                 WeekCard(it, onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { day -> day != null })
             }

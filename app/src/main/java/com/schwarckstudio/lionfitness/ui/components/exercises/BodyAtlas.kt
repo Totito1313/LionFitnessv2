@@ -20,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp as mixColors
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -59,19 +61,23 @@ private const val Dimmed = 0.42f
 
 /**
  * El cuerpo de frente y de espaldas, con las fibras de cada músculo y teñido con [heat], de 0 a 1. Se acerca a lo que haya en
- * [focus] y apaga lo demás. [onTap] dice qué parte se tocó, o null si se tocó fuera.
+ * [focus] y apaga lo demás. [onTap] dice qué parte se tocó, o null si se tocó fuera. Con [tint] cada parte lleva su propio color.
  */
 @Composable
-fun BodyAtlas(heat: Map<MusclePart, Float>, focus: Set<MusclePart>, onTap: (MusclePart?) -> Unit, description: String, modifier: Modifier = Modifier) {
+fun BodyAtlas(
+    heat: Map<MusclePart, Float>, focus: Set<MusclePart>, onTap: (MusclePart?) -> Unit, description: String, modifier: Modifier = Modifier,
+    tint: Map<MusclePart, Color> = emptyMap()
+) {
     val form = LocalBodyForm.current
     val bodies = remember(form) { BothBodies(BodyShapes.front(form), BodyShapes.back(form)) }
     val colors = bodyColors()
     val outline = LionTheme.colors.TextPrimary
     val motion = LionTheme.tokens.motion
     val window by animateRectAsState(remember(bodies, focus) { bodies.windowOn(focus) }, tween(motion.long, easing = LionEasing), label = "atlas")
-    val warmth = rememberBlend(MusclePart.entries.map { heat[it] ?: 0f }, tween(motion.medium))
+    val warmth = rememberBlend(MusclePart.entries.map { heat[it] ?: 0f }, tween(motion.medium)) { from, to, at -> lerp(from, to, at) }
+    val tone = rememberBlend(MusclePart.entries.map { tint[it] ?: colors.worked }, tween(motion.medium)) { from, to, at -> mixColors(from, to, at) }
     // La última posición es la de lo que solo se dibuja
-    val light = rememberBlend((MusclePart.entries + null).map { if (focus.isEmpty() || it in focus) 1f else Dimmed }, tween(motion.medium))
+    val light = rememberBlend((MusclePart.entries + null).map { if (focus.isEmpty() || it in focus) 1f else Dimmed }, tween(motion.medium)) { from, to, at -> lerp(from, to, at) }
     val tap by rememberUpdatedState(onTap)
     Canvas(
         modifier.heightIn(max = LionTheme.tokens.blocks.atlas.dp).aspectRatio(bodies.whole.width / bodies.whole.height).clip(LionShapes.Cell)
@@ -86,21 +92,21 @@ fun BodyAtlas(heat: Map<MusclePart, Float>, focus: Set<MusclePart>, onTap: (Musc
         bodies.sides.forEach { (at, side) ->
             drawBody(
                 side, window.translate(-at, 0f), colors, fibers = true, outlined = focus, outline = outline,
-                alpha = { light.at(it?.ordinal ?: MusclePart.entries.size) }
+                alpha = { light.at(it?.ordinal ?: MusclePart.entries.size) }, tint = { tone.at(it.ordinal) }
             ) { warmth.at(it.ordinal) }
         }
     }
 }
 
 /** Muchos valores que cambian a la vez, con una sola animación. */
-private class Blend(start: List<Float>) {
+private class Blend<T>(start: List<T>, private val mix: (from: T, to: T, at: Float) -> T) {
     private var from by mutableStateOf(start)
     private var to by mutableStateOf(start)
     private val progress = Animatable(1f)
 
-    fun at(index: Int): Float = lerp(from[index], to[index], progress.value)
+    fun at(index: Int): T = mix(from[index], to[index], progress.value)
 
-    suspend fun go(target: List<Float>, spec: AnimationSpec<Float>) {
+    suspend fun go(target: List<T>, spec: AnimationSpec<Float>) {
         if (target == to) return
         from = to.indices.map(::at)
         to = target
@@ -110,8 +116,8 @@ private class Blend(start: List<Float>) {
 }
 
 @Composable
-private fun rememberBlend(target: List<Float>, spec: AnimationSpec<Float>): Blend {
-    val blend = remember { Blend(target) }
+private fun <T> rememberBlend(target: List<T>, spec: AnimationSpec<Float>, mix: (from: T, to: T, at: Float) -> T): Blend<T> {
+    val blend = remember { Blend(target, mix) }
     LaunchedEffect(target) { blend.go(target, spec) }
     return blend
 }

@@ -29,9 +29,6 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 /** Un día en que se hizo el ejercicio. */
 data class ExerciseSession(val id: String, val name: String, val date: Long, val sets: List<WorkoutSetEntity>)
 
-/** Repetición máxima estimada (Epley). Con una sola repetición es el propio peso. */
-fun estimatedOneRepMax(weight: Double, reps: Int): Double = if (reps <= 1) weight else weight * (1 + reps / 30.0)
-
 /** Las series de cada día de un ejercicio, para decidir el peso de hoy. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

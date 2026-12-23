@@ -27,12 +27,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.WAIST_LIMIT
+import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.FigureTile
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
+import com.schwarckstudio.lionfitness.ui.components.blocks.title
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
@@ -40,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.muscles.MuscleSheet
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
@@ -47,6 +52,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -61,29 +68,50 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
 
-/** El peso, la composición y las medidas del cuerpo, con su historia. */
+/** De qué está hecho el peso y hacia dónde va: la meta, la grasa y las medidas del cuerpo, con su historia. */
 @Composable
 fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) -> Unit, viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.current
     var opened by rememberSaveable { mutableStateOf<BodyMetric?>(null) }
+    var muscle by rememberSaveable { mutableStateOf<Muscle?>(null) }
+    var hasGoalSheet by rememberSaveable { mutableStateOf(false) }
+    var hasPartsSheet by rememberSaveable { mutableStateOf(false) }
+    var withTape by rememberSaveable { mutableStateOf(false) }
     val weights = state.series[BodyMetric.WEIGHT].orEmpty()
     // Con un solo peso no hay historia que contar: va en una tarjeta, como los demás
     val hasHistory = weights.size > 1
     var selected by remember(weights) { mutableStateOf<Int?>(null) }
     val header = rememberFigureHeaderState()
     ConfigureTopBar(
-        stringResource(R.string.body_title),
+        stringResource(R.string.nav_body_composition),
         header = if (hasHistory) TopBarHeader(header, metricFigure(BodyMetric.WEIGHT, weights, selected)) else null
     )
     if (state.isLoading) return
 
-    if (isMeasuring) MeasureSheet(state, { onMeasuringChange(false) }, { viewModel.save(it); onMeasuringChange(false) })
-    opened?.let { metric ->
-        MetricSheet(metric, state.series[metric].orEmpty(), { opened = null }, { viewModel.save(mapOf(metric to it)) }, viewModel::delete)
+    fun closeMeasuring() {
+        withTape = false
+        onMeasuringChange(false)
     }
+    if (isMeasuring) MeasureSheet(state, ::closeMeasuring, { viewModel.save(it); closeMeasuring() }, withTape)
+    opened?.let { metric ->
+        MetricSheet(
+            metric, state.series[metric].orEmpty(), { opened = null }, { viewModel.save(mapOf(metric to it)) }, viewModel::delete, onMuscle = { opened = null; muscle = it }
+        )
+    }
+    muscle?.let { one -> MuscleSheet(one, { muscle = null }, { muscle = null; navigator.navigate(Screen.ExerciseDetail(it)) }) }
+    if (hasGoalSheet) WeightGoalSheet(state.goal, weights.lastOrNull()?.value, state.height, { viewModel.setGoal(it); hasGoalSheet = false }) { hasGoalSheet = false }
+    if (hasPartsSheet) CompositionSheet(state.points, { hasPartsSheet = false; opened = BodyMetric.FAT }) { hasPartsSheet = false }
 
     BlockGrid(
-        BlockPage.Body, barsPadding(BottomBar.IslandAndRow), if (hasHistory) Modifier.morphingContent(header) else Modifier
+        BlockPage.Body, barsPadding(BottomBar.IslandAndRow), if (hasHistory) Modifier.morphingContent(header) else Modifier,
+        hasContent = {
+            when (it) {
+                Block.BodyGoal -> weights.isNotEmpty()
+                Block.BodyChange -> state.points.isNotEmpty()
+                else -> true
+            }
+        }
     ) { block, _ ->
         when (block) {
             Block.BodyWeight -> if (weights.isEmpty()) {
@@ -93,7 +121,13 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                     }
                 }
             } else LionCard(Modifier.fillMaxWidth(), onClick = { opened = BodyMetric.WEIGHT }) {
-                if (hasHistory) MetricChart(BodyMetric.WEIGHT, weights, selected) { selected = it } else MetricHistory(BodyMetric.WEIGHT, weights)
+                if (hasHistory) MetricChart(BodyMetric.WEIGHT, weights, selected, state.goal) { selected = it } else MetricHistory(BodyMetric.WEIGHT, weights)
+            }
+            Block.BodyGoal -> Titled(block) { WeightGoalCard(state.plan) { hasGoalSheet = true } }
+            Block.BodyChange -> Titled(block) { ChangeCard(state.points) { hasPartsSheet = true } }
+            Block.BodyWaist -> WaistTile(state) { opened = BodyMetric.WAIST }
+            Block.BodyTape -> Titled(block) {
+                TapeCard(state, { withTape = true; onMeasuringChange(true) }) { viewModel.save(mapOf(BodyMetric.FAT to it)) }
             }
             Block.BodyFat -> MetricTile(BodyMetric.FAT, state) { opened = it }
             Block.BodyMuscle -> MetricTile(BodyMetric.MUSCLE, state) { opened = it }
@@ -144,7 +178,7 @@ internal fun MetricHistory(metric: BodyMetric, entries: List<BodyMeasurementEnti
 }
 
 @Composable
-private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>, selected: Int?, onSelect: (Int?) -> Unit) {
+private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>, selected: Int?, goal: Double? = null, onSelect: (Int?) -> Unit) {
     val locale = appLocale
     LionLineChart(
         values = entries.map { it.value },
@@ -154,7 +188,26 @@ private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>
         selected = selected,
         onSelect = onSelect,
         description = "${metric.label()}. ${entries.changeText(metric, locale).orEmpty()}",
-        format = { it.toLocalText(locale, 1) }
+        format = { it.toLocalText(locale, 1) },
+        goal = goal,
+        goalLabel = goal?.let { stringResource(R.string.goal_line, it.localText(1)) }.orEmpty()
+    )
+}
+
+/** La cintura frente a la altura. Se dice qué se recomienda, no si está bien o mal. */
+@Composable
+private fun WaistTile(state: BodyUiState, onOpen: () -> Unit) {
+    val ratio = state.waistToHeight
+    val isBelow = ratio != null && ratio < WAIST_LIMIT
+    FigureTile(
+        stringResource(Block.BodyWaist.title), Block.BodyWaist.icon, ratio?.localText(2), null,
+        when {
+            state.height == null -> stringResource(R.string.body_bmi_needs_height)
+            ratio == null -> stringResource(R.string.waist_missing)
+            isBelow -> stringResource(R.string.waist_below, WAIST_LIMIT.localText(1))
+            else -> stringResource(R.string.waist_above, WAIST_LIMIT.localText(1))
+        },
+        noteColor = if (isBelow) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary, onClick = onOpen
     )
 }
 

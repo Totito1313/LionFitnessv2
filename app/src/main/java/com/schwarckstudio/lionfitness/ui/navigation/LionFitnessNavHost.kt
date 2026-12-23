@@ -92,7 +92,6 @@ import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen
 import com.schwarckstudio.lionfitness.ui.screens.body.BodyMeasurementsScreen
-import com.schwarckstudio.lionfitness.ui.screens.body.CompositionScreen
 import com.schwarckstudio.lionfitness.ui.screens.community.CommunityScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.CreateCustomExerciseScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.ExerciseDetailScreen
@@ -148,18 +147,18 @@ private val Screen.canOpenWorkout: Boolean
 /** El color del resplandor de fondo: el de la sección a la que se siente que pertenece cada pantalla. */
 private val Screen.aura: Aura
     get() = when (this) {
-        Screen.Statistics, Screen.Muscles -> Aura.Statistics
+        Screen.Statistics -> Aura.Statistics
         Screen.Workouts, is Screen.WorkoutDetail, is Screen.WorkoutSummary,
         Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> Aura.Workouts
         Screen.Routines, is Screen.RoutineDetail, is Screen.WeeklyRoutineDetail, is Screen.ProgramDetail,
         is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
         Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
-        Screen.BodyMeasurements, Screen.VisualComposition -> Aura.Body
+        Screen.Muscles, Screen.BodyMeasurements -> Aura.Body
         Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
         is Screen.Customize -> when (page) {
             BlockPage.Home -> Aura.Home
             BlockPage.Progress -> Aura.Statistics
-            BlockPage.Body -> Aura.Body
+            BlockPage.Muscles, BlockPage.Body -> Aura.Body
         }
         else -> Aura.Home
     }
@@ -411,7 +410,6 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.Home -> HomeScreen()
         Screen.Statistics -> StatisticsScreen()
         Screen.Workouts -> WorkoutsScreen()
-        Screen.VisualComposition -> CompositionScreen()
         Screen.Muscles -> MusclesScreen()
 
         Screen.Profile -> ProfileScreen()
