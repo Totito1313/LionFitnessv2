@@ -35,7 +35,13 @@ data class PlanReview(
     val warnings: List<PlanWarning> = emptyList()
 ) {
     val short: Int get() = muscles.count { it.state == GoalState.Short }
+
+    /** Ningún músculo va a fondo dos días seguidos. */
+    val restsWell: Boolean get() = muscles.isNotEmpty() && warnings.none { it is PlanWarning.NoRest }
 }
+
+/** Los músculos que una semana deja por debajo de la meta, del que más lejos queda al que menos. */
+fun shortOf(week: List<TrainedSets>, goals: Map<Muscle, SetGoal>): List<Muscle> = SetGoals.progress(week, goals).filter { it.state == GoalState.Short }.sortedByDescending { it.away }.map { it.muscle }
 
 /** Con menos, que caigan el mismo día no importa. */
 private const val MANY_SETS = 12

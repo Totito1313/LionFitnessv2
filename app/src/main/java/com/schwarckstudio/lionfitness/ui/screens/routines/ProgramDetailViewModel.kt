@@ -7,9 +7,13 @@ import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramExecutionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
 import com.schwarckstudio.lionfitness.domain.logic.InUse
+import com.schwarckstudio.lionfitness.domain.logic.kilosOf
 import com.schwarckstudio.lionfitness.domain.model.ProgramItem
+import com.schwarckstudio.lionfitness.domain.model.WeeklyItem
 import com.schwarckstudio.lionfitness.domain.usecase.GetPlansUseCase
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.WeekKilos
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
 import com.schwarckstudio.lionfitness.util.inLanguage
@@ -49,6 +53,10 @@ data class ProgramDetailUiState(
     val phases: List<ProgramPhaseUi> = emptyList(),
     val runs: List<ProgramExecutionEntity> = emptyList(),
     val inUse: InUse = InUse(),
+    /** Lo que pide y lo que se movió cada semana. */
+    val kilos: List<WeekKilos> = emptyList(),
+    /** Los planes que se pueden poner en una de sus semanas. */
+    val weekly: List<WeeklyItem> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -66,7 +74,7 @@ class ProgramDetailViewModel @Inject constructor(
         combine(repository.getProgramWithWeeklyRoutines(id), repository.getProgramWeeklyRoutineCrossRefs(id), getPlans(), repository.programRuns(id)) { program, refs, plans, runs ->
             val item = plans.programs.find { it.id == id }
             if (program == null || item == null) ProgramDetailUiState(isLoading = false, error = inLanguage("Quizá lo borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash."))
-            else ProgramDetailUiState(program.program, item, refs.toPhases(), runs, plans.inUse, isLoading = false)
+            else ProgramDetailUiState(program.program, item, refs.toPhases(), runs, plans.inUse, item.kilos(plans.done), plans.weekly, isLoading = false)
         }
     }.filter { !leaving }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProgramDetailUiState())
 
@@ -83,6 +91,7 @@ class ProgramDetailViewModel @Inject constructor(
     fun start(programId: String, day: LocalDate) = launchOn { activateProgram(programId, day) }
     fun resume(programId: String) = launchOn { resumeProgram(programId) }
     fun pause(programId: String) = launchOn { pauseProgram(programId) }
+    fun changeWeek(programId: String, week: Int, planId: String) = launchOn { changeProgramWeek(programId, week, planId) }
     fun stop(programId: String, reason: String?) = launchOn { stopProgram(programId, reason) }
 
     fun softDeleteProgram(programId: String, onDeleted: () -> Unit) {
@@ -98,6 +107,11 @@ class ProgramDetailViewModel @Inject constructor(
     private fun launchOn(action: suspend RoutinesRepository.() -> Unit) {
         viewModelScope.launch { repository.action() }
     }
+}
+
+/** Las que aún no se han hecho van a cero; sin haber empezado, solo se sabe lo que pide. */
+private fun ProgramItem.kilos(done: List<DoneWorkout>): List<WeekKilos> = weeks.map { week ->
+    WeekKilos(week.number, datesOf(week.number)?.let { dates -> kilosOf(week.week.days.map { it?.id }, done, dates.start) } ?: 0.0, week.week.days.sumOf { it?.plannedKilos ?: 0.0 })
 }
 
 /** Lo guardado de un enfoque, en el idioma de la app; lo que no se reconozca se enseña tal cual. */

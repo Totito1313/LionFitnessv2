@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
+import com.schwarckstudio.lionfitness.domain.logic.shortOf
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
@@ -32,11 +34,15 @@ data class RoutinesUiState(
     val makesRoutines: Boolean = false,
     /** Lo que conviene hoy por lo que falta esta semana. */
     val suggestion: Suggestion? = null,
-    val ready: List<ReadyItem> = emptyList()
+    val ready: List<ReadyItem> = emptyList(),
+    /** De cada plan semanal, los músculos que deja por debajo de la meta. */
+    val short: Map<String, List<Muscle>> = emptyMap()
 )
 
 /** Lo que propone la app, que tarda más en calcularse que las listas de la persona. */
-private class Proposals(val makesRoutines: Boolean = false, val suggestion: Suggestion? = null, val ready: List<ReadyItem> = emptyList())
+private class Proposals(
+    val makesRoutines: Boolean = false, val suggestion: Suggestion? = null, val ready: List<ReadyItem> = emptyList(), val short: Map<String, List<Muscle>> = emptyMap()
+)
 
 @HiltViewModel
 class RoutinesViewModel @Inject constructor(
@@ -48,10 +54,13 @@ class RoutinesViewModel @Inject constructor(
 
     private val plans = getPlans()
     private val proposals = combine(getFacts(), settings.coachWish, seen, plans) { context, wish, seen, plans ->
-        Proposals(context.rules.enabled && context.rules.routines, suggestionFor(context.facts, wish, context.rules, seen), readyItems(context.facts, context.rules, plans.routines.map { it.look }))
+        Proposals(
+            context.rules.enabled && context.rules.routines, suggestionFor(context.facts, wish, context.rules, seen), readyItems(context.facts, context.rules, plans.routines.map { it.look }),
+            plans.weekly.associate { plan -> plan.id to shortOf(plan.week.sets(), context.facts.goals) }
+        )
     }.flowOn(Dispatchers.Default)
 
-    val uiState: StateFlow<RoutinesUiState> = combine(plans, proposals.onStart { emit(Proposals()) }) { plans, made -> RoutinesUiState(false, plans, made.makesRoutines, made.suggestion, made.ready) }
+    val uiState: StateFlow<RoutinesUiState> = combine(plans, proposals.onStart { emit(Proposals()) }) { plans, made -> RoutinesUiState(false, plans, made.makesRoutines, made.suggestion, made.ready, made.short) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RoutinesUiState())
 
     fun pause(programId: String) = launchOn { pauseProgram(programId) }

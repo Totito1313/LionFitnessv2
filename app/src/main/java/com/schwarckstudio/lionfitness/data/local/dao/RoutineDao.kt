@@ -161,6 +161,9 @@ interface RoutineDao {
     @Query("DELETE FROM program_weekly_routine_cross_ref WHERE programId = :programId")
     suspend fun deleteProgramWeeklyRoutineCrossRefs(programId: String)
 
+    @Query("DELETE FROM program_weekly_routine_cross_ref WHERE programId = :programId AND weekNumber = :week")
+    suspend fun deleteProgramWeek(programId: String, week: Int)
+
     @Query("UPDATE programs SET isActive = 0")
     suspend fun deactivateAllPrograms()
 

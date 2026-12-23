@@ -36,7 +36,6 @@ import com.schwarckstudio.lionfitness.domain.logic.ReadyRoutine
 import com.schwarckstudio.lionfitness.domain.model.ProgramItem
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.SUGGESTION
-import com.schwarckstudio.lionfitness.domain.model.WeeklyItem
 import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -57,6 +56,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramActions
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
+import com.schwarckstudio.lionfitness.ui.components.routines.ProgramsCalendar
 import com.schwarckstudio.lionfitness.ui.components.routines.ReadyCarousel
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineActions
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
@@ -66,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyActions
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyCard
 import com.schwarckstudio.lionfitness.ui.components.routines.upNextText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.ProgramAsk
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.newPlanScreen
 import com.schwarckstudio.lionfitness.ui.screens.share.AiPlanSheet
@@ -113,7 +114,7 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
             if (state.isLoading) return@HorizontalPager
             when (page) {
                 0 -> RoutineList(state, tabs, viewModel)
-                1 -> WeeklyList(state.plans.weekly, tabs)
+                1 -> WeeklyList(state, tabs)
                 else -> ProgramList(state.plans.programs, tabs, viewModel)
             }
         }
@@ -180,7 +181,8 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader, viewModel: R
 }
 
 @Composable
-private fun WeeklyList(weekly: List<WeeklyItem>, tabs: PinnedHeader) {
+private fun WeeklyList(state: RoutinesUiState, tabs: PinnedHeader) {
+    val weekly = state.plans.weekly
     val navigator = LocalNavigator.current
     val opened = rememberOpened(weekly.find { it.isActive }?.id)
     PlanList(weekly.isEmpty(), EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { entrance ->
@@ -190,7 +192,7 @@ private fun WeeklyList(weekly: List<WeeklyItem>, tabs: PinnedHeader) {
                 WeeklyActions(
                     onOpen = { navigator.navigate(Screen.WeeklyRoutineDetail(plan.id)) }, onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
                     onEdit = { navigator.navigate(Screen.CreateWeeklyRoutine(plan.id, isEditMode = true)) }, onOpenProgram = { navigator.navigate(Screen.ProgramDetail(it)) }
-                ), entrance()
+                ), entrance(), state.short[plan.id]
             )
         }
     }
@@ -201,13 +203,15 @@ private fun ProgramList(programs: List<ProgramItem>, tabs: PinnedHeader, viewMod
     val navigator = LocalNavigator.current
     val opened = rememberOpened(programs.find { it.isActive }?.id)
     PlanList(programs.isEmpty(), EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { entrance ->
+        if (programs.any { it.span != null }) item(key = "calendar") { ProgramsCalendar(programs, { navigator.navigate(Screen.ProgramDetail(it)) }, entrance()) }
         // El que se sigue, los que esperan, los que no se han empezado y, al final, los que ya se acabaron
         items(programs.sortedBy { if (it.isActive) 0 else if (it.pausedWeek != null) 1 else if (it.finishedOn == null) 2 else 3 }, key = { it.id }) { program ->
             ProgramCard(
                 program, opened.isOpen(program.id), { opened.toggle(program.id) },
                 ProgramActions(
                     onOpen = { navigator.navigate(Screen.ProgramDetail(program.id)) }, onEdit = { navigator.navigate(Screen.CreateProgram(program.id, isEditMode = true)) },
-                    onOpenRoutine = { navigator.navigate(Screen.RoutineDetail(it)) }, onPause = { viewModel.pause(program.id) }, onResume = { viewModel.resume(program.id) }
+                    onOpenRoutine = { navigator.navigate(Screen.RoutineDetail(it)) }, onPause = { viewModel.pause(program.id) }, onResume = { viewModel.resume(program.id) },
+                    onChangeWeek = { navigator.navigate(Screen.ProgramDetail(program.id, ProgramAsk.ChangeWeek)) }, onTimes = { navigator.navigate(Screen.ProgramDetail(program.id, ProgramAsk.Times)) }
                 ), entrance()
             )
         }

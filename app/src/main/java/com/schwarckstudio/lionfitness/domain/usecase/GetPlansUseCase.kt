@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.usecase
 
+import com.schwarckstudio.lionfitness.domain.logic.firstProgramWeek
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
@@ -68,7 +69,8 @@ class GetPlansUseCase @Inject constructor(private val getLooks: GetRoutineLooksU
                         program.id, program.name, program.isFavorite, program.isImported, program.isActive, weeks, phasesOf(of.refs[program.id].orEmpty()),
                         currentWeek = if (isInUse) inUse.week else 0, pausedWeek = of.paused[program.id],
                         startsOn = start.takeIf { isInUse && inUse.week == 0 }, endsOn = endOf(start, weeks.size).takeIf { isInUse },
-                        finishedOn = of.finished[program.id]?.toLocalDate(), next = next.takeIf { isInUse && inUse.week > 0 }
+                        finishedOn = of.finished[program.id]?.toLocalDate(), next = next.takeIf { isInUse && inUse.week > 0 },
+                        firstMonday = firstProgramWeek(start).takeIf { program.isActive || program.id in of.paused || program.id in of.finished }
                     )
                 },
                 inUse = inUse, next = next, done = looks.done

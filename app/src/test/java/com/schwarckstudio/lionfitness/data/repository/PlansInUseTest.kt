@@ -187,6 +187,21 @@ class PlansInUseTest {
         assertEquals(using("strength", 3, 3, "heavy"), inUse())
     }
 
+    @Test
+    fun oneWeekCanFollowAnotherPlanAndTheRestStayTheSame() = runBlocking {
+        db.routineDao().insertProgramWeeklyRoutineCrossRef(ProgramWeeklyRoutineCrossRef("strength", "ppl", 2, phaseNumber = 1, phaseName = "Base", phaseFocus = "Fuerza"))
+        repository.activateProgram("strength")
+        repository.changeProgramWeek("strength", 2, "loose")
+        assertEquals("this week goes on", using("strength", 1, 3, "ppl"), inUse())
+        on(monday.plusDays(7))
+        assertEquals(using("strength", 2, 3, "loose"), inUse())
+        val weeks = repository.getProgramWeeklyRoutineCrossRefs("strength").first().sortedBy { it.weekNumber }
+        assertEquals(listOf("ppl", "loose", "heavy"), weeks.map { it.weeklyRoutineId })
+        assertEquals("the phase keeps what was written", "Base" to "Fuerza", weeks[1].phaseName to weeks[1].phaseFocus)
+        repository.changeProgramWeek("strength", 2, "ppl")
+        assertEquals("changing the current one takes effect at once", using("strength", 2, 3, "ppl"), inUse())
+    }
+
     private suspend fun on(day: LocalDate) {
         now = day.atTime(9, 0)
         repository.syncPlans()

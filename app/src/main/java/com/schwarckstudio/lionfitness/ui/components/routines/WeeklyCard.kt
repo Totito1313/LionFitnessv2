@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -21,17 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.Upcoming
 import com.schwarckstudio.lionfitness.domain.model.PlanLead
@@ -66,14 +64,17 @@ import kotlinx.coroutines.flow.filterNotNull
 
 class WeeklyActions(val onOpen: () -> Unit, val onStart: (routineId: String) -> Unit, val onEdit: () -> Unit, val onOpenProgram: (id: String) -> Unit)
 
-/** Un plan semanal en su lista: plegado, qué rutina va cada día y con qué ejercicios; abierto, los cuerpos de la semana y lo siguiente que toca. */
+/** Un plan semanal en su lista: plegado, qué toca cada día y si llega a las metas; abierto, los cuerpos de la semana y lo siguiente que toca. [short] son los músculos que deja por debajo; null si aún no se sabe. */
 @Composable
-fun WeeklyCard(weekly: WeeklyItem, open: Boolean, onToggle: () -> Unit, actions: WeeklyActions, modifier: Modifier = Modifier) {
+fun WeeklyCard(weekly: WeeklyItem, open: Boolean, onToggle: () -> Unit, actions: WeeklyActions, modifier: Modifier = Modifier, short: List<Muscle>? = null) {
     Column(modifier) {
         LionPill(open, onToggle, header = {
             Column(Modifier.weight(1f).padding(start = LionSpace.x8)) {
                 PlanTitleRow(weekly.name, planSubtitle(weekly.week), open, weekly.isFavorite) { if (weekly.isActive) InUseTag() }
-                if (!open) WeekLines(weekly.week, Modifier.padding(top = LionSpace.x8, bottom = LionSpace.x4))
+                if (!open) {
+                    WeekMatrix(weekly.week, weekly.isActive, Modifier.padding(top = LionSpace.x10))
+                    if (short != null && weekly.week.trainingDays > 0) VerdictLine(short, Modifier.padding(top = LionSpace.x10, bottom = LionSpace.x2))
+                }
             }
         }) {
             WeekBodies(weekly.week, today = weekly.isActive)
@@ -127,26 +128,43 @@ fun InUseTag(text: String = stringResource(R.string.plans_in_use)) = LionTag(tex
 @Composable
 fun PausedTag() = LionTag(stringResource(R.string.detail_run_paused), color = LionTheme.colors.WarningText)
 
-/** «L ● Empuje A  Press de banca, press inclinado…», un renglón por día que se entrena. */
+/** La semana en una fila: cada día, el círculo de su rutina, con el color que tiene en toda la app, o un punto si es libre. */
 @Composable
-private fun WeekLines(week: PlanWeek, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+private fun WeekMatrix(week: PlanWeek, isActive: Boolean, modifier: Modifier = Modifier) {
+    val now = LocalDate.now().dayOfWeek.value - 1
+    Row(modifier.fillMaxWidth()) {
         week.days.forEachIndexed { day, routine ->
-            if (routine == null) return@forEachIndexed
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val name = weekDayName(day)
-                Text(weekDayLetter(day), Modifier.width(18.dp).semantics { contentDescription = name }, LionTheme.colors.TextSecondary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
-                Box(Modifier.size(9.dp).background(routine.color, CircleShape))
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(LionTheme.colors.TextPrimary, fontWeight = FontWeight.Bold)) { append(routine.name) }
-                        append("  " + routine.exercises.joinToString(", ") { it.name })
-                    },
-                    Modifier.weight(1f).padding(start = LionSpace.x10), LionTheme.colors.TextSecondary, style = LionType.control, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
+            val label = listOfNotNull(weekDayName(day), routine?.name ?: stringResource(R.string.plans_free_day), stringResource(R.string.plans_done).takeIf { week.done[day] }).joinToString(", ")
+            Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+                DayLetter(day, isActive && day == now, routine != null)
+                Box(Modifier.size(LionSize.Small), contentAlignment = Alignment.Center) {
+                    if (routine != null) RoutineMedal(routine, size = LionSize.Small, isDone = isActive && week.done[day])
+                    else Box(Modifier.size(LionSpace.x6).clip(CircleShape).background(LionTheme.colors.Hairline))
+                }
             }
         }
     }
+}
+
+@Composable
+private fun DayLetter(day: Int, isNow: Boolean, isTraining: Boolean = true) {
+    val colors = LionTheme.colors
+    Box(Modifier.size(24.dp).clip(CircleShape).background(if (isNow) colors.TextPrimary else colors.TextPrimary.copy(alpha = 0f)), contentAlignment = Alignment.Center) {
+        Text(weekDayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (isNow) colors.Background else if (isTraining) colors.TextPrimary else colors.TextSecondary)
+    }
+}
+
+/** «Llega a todas tus metas» o qué le falta, sin abrirlo. */
+@Composable
+private fun VerdictLine(short: List<Muscle>, modifier: Modifier = Modifier) {
+    val names = short.map { it.label.lowercase() }
+    val text = when (names.size) {
+        0 -> stringResource(R.string.plan_reaches_all)
+        1 -> stringResource(R.string.plan_lacks_one, names[0])
+        2 -> stringResource(R.string.plan_lacks_two, names[0], names[1])
+        else -> pluralStringResource(R.plurals.plan_lacks_more, names.size - 1, names[0], names.size - 1)
+    }
+    Text(text, modifier, if (short.isEmpty()) LionTheme.colors.PositiveText else LionTheme.colors.WarningText, style = LionType.control.copy(fontWeight = FontWeight.SemiBold))
 }
 
 /** Los siete días con el cuerpo de cada uno. Con [today], lo que falta va sin color y el día de hoy, marcado. */
@@ -158,9 +176,7 @@ fun WeekBodies(week: PlanWeek, today: Boolean, modifier: Modifier = Modifier, he
             val isNow = today && day == now
             val label = listOfNotNull(weekDayName(day), routine?.name ?: stringResource(R.string.plans_free_day), stringResource(R.string.plans_done).takeIf { week.done[day] }).joinToString(", ")
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(24.dp).clip(CircleShape).background(if (isNow) LionTheme.colors.TextPrimary else androidx.compose.ui.graphics.Color.Transparent), contentAlignment = Alignment.Center) {
-                    Text(weekDayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (isNow) LionTheme.colors.Background else LionTheme.colors.TextPrimary)
-                }
+                DayLetter(day, isNow)
                 Box(Modifier.padding(vertical = LionSpace.x6).height(height), contentAlignment = Alignment.Center) {
                     when {
                         routine == null -> Box(Modifier.size(14.dp, 3.dp).clip(LionShapes.Pill).background(LionTheme.colors.Hairline))

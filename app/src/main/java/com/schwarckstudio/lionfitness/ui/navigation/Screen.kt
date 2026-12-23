@@ -42,7 +42,7 @@ sealed interface Screen {
     data class WeeklyRoutineDetail(val weeklyRoutineId: String) : Screen
     
     @Serializable 
-    data class ProgramDetail(val programId: String) : Screen
+    data class ProgramDetail(val programId: String, val ask: ProgramAsk? = null) : Screen
     
     @Serializable 
     data class WorkoutDetail(val workoutId: String) : Screen
@@ -142,3 +142,6 @@ sealed interface Screen {
         // We can check types directly now: screen is Screen.Home
     }
 }
+
+/** Lo que se quiere hacer con un programa al abrirlo. */
+enum class ProgramAsk { ChangeWeek, Times }

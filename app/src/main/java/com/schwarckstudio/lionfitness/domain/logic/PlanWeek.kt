@@ -2,8 +2,8 @@ package com.schwarckstudio.lionfitness.domain.logic
 
 import java.time.LocalDate
 
-/** Un entrenamiento hecho: de qué rutina y qué día. */
-data class DoneWorkout(val routineId: String?, val date: LocalDate)
+/** Un entrenamiento hecho: de qué rutina, qué día y cuánto se movió. */
+data class DoneWorkout(val routineId: String?, val date: LocalDate, val kilos: Double = 0.0)
 
 /**
  * Qué días de un plan semanal ya se cumplieron. [plan] es la rutina de cada día, de lunes a domingo
@@ -35,11 +35,17 @@ fun <T : Any> nextWorkout(week: List<T?>, done: List<Boolean>, following: List<T
     return Upcoming(7 - today + then, following[then]!!)
 }
 
-/** Una semana en la que se siguió un plan: cuántos de sus días se hicieron. */
-data class WeekDone(val monday: LocalDate, val done: Int)
+/** Una semana en la que se siguió un plan: cuáles de sus días se hicieron, de lunes a domingo, y los kilos que se movieron con sus rutinas. */
+data class WeekDone(val monday: LocalDate, val days: List<Boolean>, val kilos: Double = 0.0) {
+    val done: Int get() = days.count { it }
+}
+
+/** Los kilos de la semana que empieza el [monday], contando solo las rutinas de [plan]. */
+fun kilosOf(plan: List<String?>, done: List<DoneWorkout>, monday: LocalDate): Double =
+    done.filter { it.routineId != null && it.routineId in plan && it.date >= monday && it.date < monday.plusWeeks(1) }.sumOf { it.kilos }
 
 /** Las últimas [weeks] semanas en las que se siguió el plan, de la más antigua a la actual. [runs] son las veces que se siguió, de qué día a qué día. */
 fun weeksDone(plan: List<String?>, done: List<DoneWorkout>, runs: List<ClosedRange<LocalDate>>, today: LocalDate, weeks: Int): List<WeekDone> =
     (weeks - 1L downTo 0L).map { today.minusDays(today.dayOfWeek.value - 1L).minusWeeks(it) }
         .filter { monday -> runs.any { it.start <= monday.plusDays(6) && it.endInclusive >= monday } }
-        .map { monday -> WeekDone(monday, completedPlanDays(plan, done, monday).count { it }) }
+        .map { monday -> WeekDone(monday, completedPlanDays(plan, done, monday), kilosOf(plan, done, monday)) }

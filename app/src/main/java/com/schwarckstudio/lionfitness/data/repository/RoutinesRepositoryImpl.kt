@@ -243,6 +243,14 @@ class RoutinesRepositoryImpl @Inject constructor(
 
     override suspend fun pauseProgram(programId: String) = stop(programId, ExecutionStatus.PAUSED, null)
 
+    override suspend fun changeProgramWeek(programId: String, week: Int, planId: String) = routineDao.together {
+        // De la fase a la que pertenece no cambia nada: solo qué plan se sigue
+        val old = routineDao.getProgramWeeklyRoutineCrossRefs(programId).first().firstOrNull { it.weekNumber == week } ?: return@together
+        routineDao.deleteProgramWeek(programId, week)
+        routineDao.insertProgramWeeklyRoutineCrossRef(old.copy(weeklyRoutineId = planId))
+        syncPlans()
+    }
+
     override suspend fun stopProgram(programId: String, reason: String?) = stop(programId, ExecutionStatus.CANCELLED, reason)
 
     private suspend fun stop(programId: String, status: ExecutionStatus, reason: String?) = routineDao.together {

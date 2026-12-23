@@ -81,6 +81,9 @@ interface RoutinesRepository {
     /** Sigue un programa en pausa por la semana en la que se quedó. */
     suspend fun resumeProgram(programId: String)
     suspend fun pauseProgram(programId: String)
+
+    /** Pone otro plan en una sola semana de un programa; el resto queda igual. Si es la de ahora, se pasa a él en el acto. */
+    suspend fun changeProgramWeek(programId: String, week: Int, planId: String)
     suspend fun stopProgram(programId: String, reason: String? = null)
 
     /** Apunta en el plan que se sigue un entreno de una de sus rutinas; si era lo último del programa, lo termina. */

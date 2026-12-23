@@ -75,7 +75,7 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
             val today = LocalDate.now()
             WeeklyDetailUiState(
                 plan.weeklyRoutine, item,
-                review = reviewPlan(item.week.days.flatMapIndexed { day, routine -> routine?.on(day).orEmpty() }, goals, options),
+                review = reviewPlan(item.week.sets(), goals, options),
                 weeks = weeksDone(item.week.days.map { it?.id }, plans.done, runs.map { it.startDate.toLocalDate()..(it.endDate?.toLocalDate() ?: today) }, today, WEEKS_SHOWN),
                 runs = runs, usedIn = plans.programs.filter { program -> program.weeks.any { it.planId == id } }.map { it.name },
                 inUse = plans.inUse, isLoading = false

@@ -31,7 +31,7 @@ class GetRoutineLooksUseCase @Inject constructor(private val repository: Routine
         val timesOf = reports.groupBy { it.session.routineId }
         RoutineLooks(
             byId = routines.associate { it.routine.id to it.toLook(linesOf[it.routine.id].orEmpty(), setsOf[it.routine.id].orEmpty(), timesOf[it.routine.id].orEmpty()) },
-            done = reports.map { DoneWorkout(it.session.routineId, it.startTime.toLocalDate()) }
+            done = reports.map { DoneWorkout(it.session.routineId, it.startTime.toLocalDate(), it.volumeKg) }
         )
     }.flowOn(Dispatchers.Default)
 }

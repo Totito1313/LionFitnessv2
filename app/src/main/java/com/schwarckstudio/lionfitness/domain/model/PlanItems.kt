@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.model
 
+import com.schwarckstudio.lionfitness.domain.logic.TrainedSets
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef
 import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
@@ -20,6 +21,9 @@ data class PlanWeek(val days: List<RoutineLook?> = List(7) { null }, val done: L
     val trainingDays: Int get() = days.count { it != null }
     val minutes: Int get() = days.sumOf { it?.minutes ?: 0 }
     val left: Int get() = days.indices.count { days[it] != null && !done[it] }
+
+    /** Las series que pide, cada una en su día. */
+    fun sets(): List<TrainedSets> = days.flatMapIndexed { day, routine -> routine?.on(day).orEmpty() }
 }
 
 /** El programa que ha puesto un plan esta semana. */
@@ -78,8 +82,21 @@ data class ProgramItem(
     val endsOn: LocalDate?,
     /** La última vez que se completó. */
     val finishedOn: LocalDate?,
-    val next: Upcoming<RoutineLook>? = null
+    val next: Upcoming<RoutineLook>? = null,
+    /** El lunes de su primera semana, si se ha puesto en marcha alguna vez. */
+    val firstMonday: LocalDate? = null
 ) {
+    /** Del primer día al último: el que tendrá, o en el que se paró o se acabó. Null si nunca se ha empezado. */
+    val span: ClosedRange<LocalDate>?
+        get() {
+            val start = firstMonday ?: return null
+            val end = endsOn ?: pausedWeek?.let { start.plusWeeks(it.toLong()).minusDays(1) } ?: finishedOn ?: return null
+            return if (end >= start) start..end else null
+        }
+
+    /** De qué día a qué día va una semana; null si no se ha empezado. */
+    fun datesOf(week: Int): ClosedRange<LocalDate>? = firstMonday?.plusWeeks(week - 1L)?.let { it..it.plusDays(6) }
+
     /** Las semanas que ya pasaron, para la barra. */
     val passedWeeks: Int get() = ((pausedWeek ?: currentWeek) - 1).coerceAtLeast(0)
 

@@ -32,8 +32,9 @@ class NextWorkoutTest {
     @Test
     fun `only the weeks the plan was followed are counted`() {
         val monday = LocalDate.of(2026, 12, 21)
-        val done = listOf("push" to 0L, "pull" to 1L, "push" to -7L, "legs" to -21L).map { (routine, days) -> DoneWorkout(routine, monday.plusDays(days)) }
+        val done = listOf("push" to 0L, "pull" to 1L, "push" to -7L, "legs" to -21L).map { (routine, days) -> DoneWorkout(routine, monday.plusDays(days), 1000.0) } + DoneWorkout("other", monday, 500.0)
         val weeks = weeksDone(plan, done, listOf(monday.minusDays(6)..monday.plusDays(2)), today = monday.plusDays(2), weeks = 6)
-        assertEquals(listOf(WeekDone(monday.minusWeeks(1), 1), WeekDone(monday, 2)), weeks)
+        fun days(vararg which: Int) = List(7) { it in which }
+        assertEquals("a routine from elsewhere adds no kilos", listOf(WeekDone(monday.minusWeeks(1), days(0), 1000.0), WeekDone(monday, days(0, 1), 2000.0)), weeks)
     }
 }

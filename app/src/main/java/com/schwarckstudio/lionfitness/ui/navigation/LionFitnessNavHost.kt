@@ -462,7 +462,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
 
         is Screen.RoutineDetail -> RoutineDetailScreen(screen.routineId)
         is Screen.WeeklyRoutineDetail -> WeeklyRoutineDetailScreen(screen.weeklyRoutineId)
-        is Screen.ProgramDetail -> ProgramDetailScreen(screen.programId)
+        is Screen.ProgramDetail -> ProgramDetailScreen(screen.programId, screen.ask)
         is Screen.CreateRoutine -> CreateRoutineScreen(screen.routineId, screen.isEditMode, screen.preloadedExerciseIds)
         is Screen.CreateWeeklyRoutine -> CreateWeeklyRoutineScreen(screen.weeklyRoutineId, screen.isEditMode)
         is Screen.CreateProgram -> CreateProgramScreen(screen.programId, screen.isEditMode, onBack = back)

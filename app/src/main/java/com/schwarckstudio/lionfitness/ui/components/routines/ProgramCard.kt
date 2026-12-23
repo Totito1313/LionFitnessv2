@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +48,9 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMiniBody
 import com.schwarckstudio.lionfitness.ui.components.exercises.RoutinePosterBody
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.figure
+import com.schwarckstudio.lionfitness.ui.components.kit.GroupPiece
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
@@ -72,7 +75,8 @@ import com.schwarckstudio.lionfitness.util.weekDayName
 import java.time.LocalDate
 
 class ProgramActions(
-    val onOpen: () -> Unit, val onEdit: () -> Unit, val onOpenRoutine: (id: String) -> Unit, val onPause: () -> Unit, val onResume: () -> Unit
+    val onOpen: () -> Unit, val onEdit: () -> Unit, val onOpenRoutine: (id: String) -> Unit, val onPause: () -> Unit, val onResume: () -> Unit,
+    val onChangeWeek: () -> Unit, val onTimes: () -> Unit
 )
 
 /** Un programa en su lista: plegado caben muchos; abierto, sus fases y la rejilla de semanas con lo hecho y lo que falta. */
@@ -97,7 +101,9 @@ fun ProgramCard(program: ProgramItem, open: Boolean, onToggle: () -> Unit, actio
         Spacer(Modifier.height(LionSpace.x8))
         ProgramGrid(program.weeks, now)
         if (program.next != null) NextRow(program.next, program.weeks.getOrNull(program.currentWeek - 1)?.planName, Modifier.padding(top = LionSpace.x12)) { actions.onOpenRoutine(program.next.what.id) }
-        Spacer(Modifier.height(LionSpace.x12))
+        Spacer(Modifier.height(LionSpace.x10))
+        ProgramControls(program, actions)
+        Spacer(Modifier.height(LionSpace.x10))
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             val pausedWeek = program.pausedWeek
             if (pausedWeek != null) LionSplitButton(
@@ -107,11 +113,24 @@ fun ProgramCard(program: ProgramItem, open: Boolean, onToggle: () -> Unit, actio
                 LionDropdownMenuItem(stringResource(R.string.common_edit), { close(); actions.onEdit() }, icon = UiIcons.Edit)
             }
             else LionButton(stringResource(R.string.plans_see_program), actions.onOpen, Modifier.weight(1f))
-            if (program.isActive) LionIconButton(UiIcons.Pause, stringResource(R.string.program_pause), actions.onPause)
-            else if (pausedWeek != null) LionIconButton(UiIcons.ChevronRight, stringResource(R.string.plans_see_program), actions.onOpen)
+            if (pausedWeek != null) LionIconButton(UiIcons.ChevronRight, stringResource(R.string.plans_see_program), actions.onOpen)
         }
     }
 }
+
+/** Lo que se puede hacer sin entrar. Con la letra grande no caben las tres en fila: quedan los íconos. */
+@Composable
+private fun ProgramControls(program: ProgramItem, actions: ProgramActions) = BoxWithConstraints {
+    val roomy = maxWidth > RoomForControls * LocalDensity.current.fontScale
+    val pieces = listOfNotNull(
+        GroupPiece(actions.onPause, stringResource(R.string.program_pause_short).takeIf { roomy }, UiIcons.Pause, description = stringResource(R.string.program_pause)).takeIf { program.isActive },
+        GroupPiece(actions.onChangeWeek, stringResource(R.string.program_change_short).takeIf { roomy }, UiIcons.Turn, description = stringResource(R.string.program_change)).takeIf { program.weeks.isNotEmpty() },
+        GroupPiece(actions.onTimes, stringResource(R.string.program_times_short).takeIf { roomy }, UiIcons.History, description = stringResource(R.string.program_times))
+    )
+    LionButtonGroup(pieces, fill = true)
+}
+
+private val RoomForControls = 300.dp
 
 @Composable
 private fun ProgramTag(program: ProgramItem) {
@@ -234,9 +253,9 @@ private fun WeekColumn(
         modifier.then(if (onWeek != null) Modifier.pressable({ onWeek(week.number) }) else Modifier).clearAndSetSemantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(Modifier.height(head).width(LionSize.Large).padding(bottom = LionSpace.x2).clip(LionShapes.Tile).background(if (isMarked) ink else Color.Transparent), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(head).width(LionSize.Large).padding(bottom = LionSpace.x2).clip(RoundedCornerShape(LionSpace.x14)).background(if (isMarked) ink else Color.Transparent), contentAlignment = Alignment.Center) {
             Text(
-                week.number.toString(), style = LionType.figure, textAlign = TextAlign.Center,
+                week.number.toString(), style = LionType.figure.let { it.copy(lineHeight = it.fontSize) }, textAlign = TextAlign.Center,
                 color = if (isMarked) (if (onPoster) LionTheme.colors.Ink else LionTheme.colors.Background) else if (onPoster || week.number <= now || now == 0) ink else LionTheme.colors.TextTertiary
             )
         }

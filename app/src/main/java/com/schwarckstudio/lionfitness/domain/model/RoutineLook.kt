@@ -69,6 +69,9 @@ data class RoutineLook(
     val kind: RoutineKind by lazy { kindOf(counted) }
     val sets: Int get() = exercises.sumOf { it.sets.size }
 
+    /** Los kilos que pide, con las repeticiones del medio de su margen. 0 si no lleva pesos puestos. */
+    val plannedKilos: Double get() = exercises.sumOf { line -> line.workingSets.sumOf { (it.targetWeight ?: 0.0) * (it.repsMin + maxOf(it.repsMin, it.repsMax ?: 0)) / 2.0 } }
+
     /** Los músculos que trabaja a fondo y con cuántas series, de más a menos. */
     val mainMuscles: List<Pair<Muscle, Int>>
         get() = exercises.flatMap { line -> line.work.muscles.filterValues { it >= 1f }.keys.map { it to line.workingSets.size } }
