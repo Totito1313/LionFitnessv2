@@ -816,7 +816,7 @@
     <string name="settings_edges">Scroll edge</string>
     <string name="settings_edges_note">How content looks as it passes the edge of a sheet, a list or a row of filters.</string>
     <string name="settings_backdrop_moves">Moving background</string>
-    <string name="settings_backdrop_moves_note">It stays still while you train</string>
+    <string name="settings_backdrop_moves_note">It breathes and responds to touch and scrolling</string>
     <string name="settings_frost">Frost effect</string>
     <string name="settings_frost_note">Sheets, menus, cards and buttons let what is behind show through</string>
     <string name="train_slide_finish">Slide to finish and save</string>
@@ -1000,6 +1000,8 @@
     <string name="muscles_goal_weekly">Sets: %1$s</string>
     <string name="muscles_goal_suggested">Use the suggested one, %1$s</string>
     <string name="muscles_goal_none">Don\'t follow this muscle</string>
+    <string name="settings_backdrop_trains">Follows the workout</string>
+    <string name="settings_backdrop_trains_note">Changes with sets, rest and records</string>
     <string name="settings_body_form">Body figure</string>
     <string name="settings_body_form_note">The one on the muscle map</string>
     <string name="settings_body_form_profile">From my profile</string>

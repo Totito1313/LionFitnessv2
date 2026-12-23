@@ -67,6 +67,7 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
 
     fun setBackdrop(style: Backdrop) = save { setBackdrop(style.name) }
     fun setBackdropMoves(on: Boolean) = save { setBackdropMoves(on) }
+    fun setBackdropTrains(on: Boolean) = save { setBackdropTrains(on) }
     fun setFrost(on: Boolean) = save { setFrost(on) }
     fun setEdges(style: EdgeStyle) = save { setEdgeStyle(style.name) }
     fun setTitleFont(font: TitleFont) = save { setTitleFont(font.label) }
@@ -89,6 +90,7 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
             setAccentReach(look.accentReach.name)
             setBackdrop(look.backdrop.name)
             setBackdropMoves(look.backdropMoves)
+            setBackdropTrains(look.backdropTrains)
             setFrost(look.frost)
             setEdgeStyle(look.edges.name)
             setTitleFont(look.titleFont.label)

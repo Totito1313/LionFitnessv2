@@ -103,7 +103,9 @@ data class Appearance(
     val bodyFont: BodyFont = BodyFont.Quicksand,
     /** Un color cualquiera en vez de uno de los ocho. */
     val ownAccent: Color? = null,
-    val accentReach: AccentReach = AccentReach.Selection
+    val accentReach: AccentReach = AccentReach.Selection,
+    /** El fondo acompaña al entrenamiento en curso. */
+    val backdropTrains: Boolean = true
 ) {
     val accentLabel: String get() = if (ownAccent == null) accent.label else inLanguage("Propio", "Your own")
 
@@ -120,8 +122,8 @@ val SettingsRepository.appearance: Flow<Appearance>
         Appearance(Accent.from(accent), Backdrop.from(backdrop), moves, frost)
     }.combine(combine(edgeStyle, titleFont, bodyFont, ::Triple)) { look, (edges, title, body) ->
         look.copy(edges = EdgeStyle.from(edges), titleFont = TitleFont.from(title), bodyFont = BodyFont.from(body))
-    }.combine(combine(ownAccent, accentReach, ::Pair)) { look, (own, reach) ->
-        look.copy(ownAccent = own?.let(::parseHexColor), accentReach = AccentReach.from(reach))
+    }.combine(combine(ownAccent, accentReach, backdropTrains, ::Triple)) { look, (own, reach, trains) ->
+        look.copy(ownAccent = own?.let(::parseHexColor), accentReach = AccentReach.from(reach), backdropTrains = trains)
     }
 
 val LocalAppearance = compositionLocalOf { Appearance() }

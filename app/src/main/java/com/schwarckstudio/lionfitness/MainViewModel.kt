@@ -6,18 +6,25 @@ import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
+import com.schwarckstudio.lionfitness.domain.logic.pulse
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.status.SessionStatus
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -51,6 +58,12 @@ class MainViewModel @Inject constructor(
     /** El cuerpo del mapa muscular. */
     val bodyForm = combine(settingsRepository.bodyForm, userRepository.profile) { chosen, profile -> BodyForm.of(chosen, profile.gender) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, BodyForm.Male)
+
+    /** Cómo va el entrenamiento y lo que acaba de pasar en él, para el fondo. */
+    val workout: Flow<Pair<WorkoutPulse, WorkoutMoment?>> = flow {
+        val moments = WorkoutMoments()
+        emitAll(workoutManager.state.map { it.pulse to moments.next(it) })
+    }.distinctUntilChanged { before, now -> now.second == null && before.first == now.first }
 
     private val _shareImportEvent = kotlinx.coroutines.flow.MutableSharedFlow<String>()
     val shareImportEvent = _shareImportEvent.asSharedFlow()

@@ -53,6 +53,8 @@ interface SettingsRepository {
     val accentReach: Flow<String?>
     val backdrop: Flow<String?>
     val backdropMoves: Flow<Boolean>
+    /** Si el fondo acompaña al entrenamiento: las series, el descanso y los récords. */
+    val backdropTrains: Flow<Boolean>
     val frost: Flow<Boolean>
     /** Cómo se ve el borde de lo que se desplaza (null, el de fábrica). */
     val edgeStyle: Flow<String?>
@@ -87,6 +89,7 @@ interface SettingsRepository {
     suspend fun setAccentReach(name: String)
     suspend fun setBackdrop(name: String)
     suspend fun setBackdropMoves(enabled: Boolean)
+    suspend fun setBackdropTrains(enabled: Boolean)
     suspend fun setFrost(enabled: Boolean)
     suspend fun setEdgeStyle(name: String)
     suspend fun setDesignJson(json: String?)
@@ -147,6 +150,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val BACKDROP = stringPreferencesKey("backdrop")
         val BACKDROP_MOVES = booleanPreferencesKey("backdrop_moves")
         val FROST = booleanPreferencesKey("frost")
+        val BACKDROP_TRAINS = booleanPreferencesKey("backdrop_trains")
         val BODY_FORM = stringPreferencesKey("body_form")
         val SET_GOALS = stringPreferencesKey("set_goals")
         val EDGE_STYLE = stringPreferencesKey("edge_style")
@@ -265,6 +269,7 @@ class SettingsRepositoryImpl @Inject constructor(
     override val accentReach: Flow<String?> = dataStore.data.map { it[Keys.ACCENT_REACH] }
     override val backdrop: Flow<String?> = dataStore.data.map { it[Keys.BACKDROP] }
     override val backdropMoves: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_MOVES] ?: true }
+    override val backdropTrains: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_TRAINS] ?: true }
     override val bodyForm: Flow<String?> = dataStore.data.map { it[Keys.BODY_FORM] }
     override val setGoals: Flow<String?> = dataStore.data.map { it[Keys.SET_GOALS] }
     override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
@@ -312,6 +317,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setBackdropMoves(enabled: Boolean) {
         dataStore.edit { it[Keys.BACKDROP_MOVES] = enabled }
+    }
+
+    override suspend fun setBackdropTrains(enabled: Boolean) {
+        dataStore.edit { it[Keys.BACKDROP_TRAINS] = enabled }
     }
 
     override suspend fun setBodyForm(name: String?) {

@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.components.kit
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
@@ -10,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -25,6 +26,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.lerp
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BackdropTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -35,7 +38,9 @@ import com.schwarckstudio.lionfitness.ui.theme.rotateHue
 import com.schwarckstudio.lionfitness.ui.theme.toHsv
 import kotlin.math.exp
 import kotlin.math.sin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Los grados que cada sección aparta su color del acento: se parecen entre sí sin repetirse. */
 enum class Aura(private val hueShift: Float) {
@@ -50,6 +55,15 @@ internal fun auraAlpha(dark: Boolean): Float = if (dark) 0.42f else 0.16f
 /** Entre fotogramas del fondo: se mueve lento y con unos 60 por segundo le basta, también en pantallas de 120 Hz. */
 private const val FrameGapMillis = 10L
 
+/** Descansando solo baja el nivel, muy despacio: con unos diez por segundo no se nota el paso y la batería lo agradece. */
+private const val RestGapMillis = 90L
+
+/** Lo más que avanza el reloj de una vez, en segundos: al volver a la app no da un salto. */
+private const val LongestStep = 0.12f
+
+/** Una serie se marca y al momento sale la ola: de ese toque es de donde sale. */
+private const val TouchCountsMillis = 1200L
+
 /** Cuántas ondas pueden correr a la vez, y cuántos segundos vive cada una. */
 private const val RippleCount = 4
 private const val RippleSeconds = 2f
@@ -61,12 +75,18 @@ private const val ScrollShare = 0.12f
 private typealias BackdropPainter = DrawScope.() -> Unit
 
 /**
- * Lo que mueve el fondo: su reloj, el dedo y lo desplazado. Hay uno para toda la app. Al dibujar solo se observa [phase]; el
- * resto cambia con él, así que mover el fondo no recompone nada.
+ * Lo que mueve el fondo: su reloj, el dedo, lo desplazado y el entrenamiento. Hay uno para toda la app. Al dibujar solo se observa
+ * [frame]; el resto cambia con él, así que mover el fondo no recompone nada.
  */
 @Stable
 class BackdropState {
-    internal val phase = mutableFloatStateOf(0f)
+    internal val frame = mutableIntStateOf(0)
+    internal var phase = 0f
+    internal val training = TrainingMotion()
+    internal val wake = Channel<Unit>(Channel.CONFLATED)
+    private var follows = false
+    private var lastTouch = Offset.Zero
+    private var lastTouchAt = 0L
     internal var width = 0f
     internal var touch = Offset.Zero
     internal var press = 0f
@@ -80,22 +100,43 @@ class BackdropState {
     internal fun onFinger(at: Offset?, down: Boolean) {
         finger = at
         if (at == null || !down) return
+        lastTouch = at
+        lastTouchAt = SystemClock.uptimeMillis()
+        if (!follows) return
         ripples[nextRipple * 3] = at.x
         ripples[nextRipple * 3 + 1] = at.y
         ripples[nextRipple * 3 + 2] = 0f
         nextRipple = (nextRipple + 1) % RippleCount
     }
 
-    /** Un paso del reloj. El dedo y el desplazamiento se persiguen, no se copian: nada da saltos al cambiar de pantalla. */
-    internal fun advance(seconds: Float, speed: Float, scrolled: Float) {
-        val at = finger
+    /** Cómo va el entrenamiento y, si acaba de pasar algo, qué. */
+    fun follow(pulse: WorkoutPulse, moment: WorkoutMoment?) {
+        training.follow(pulse, moment, lastTouch.takeIf { moment != WorkoutMoment.RestOver && SystemClock.uptimeMillis() - lastTouchAt < TouchCountsMillis })
+        wake.trySend(Unit)
+    }
+
+    /**
+     * Un paso del reloj. El dedo y el desplazamiento se persiguen, no se copian: nada da saltos al cambiar de pantalla. Sin [moves]
+     * el fondo está quieto, salvo cuando una ola del entrenamiento lo empuja.
+     */
+    internal fun advance(seconds: Float, speed: Float, scrolled: Float, moves: Boolean, trains: Boolean) {
+        follows = moves
+        training.advance(seconds, System.currentTimeMillis(), trains)
+        val push = if (training.moment == null) 0f else 2.4f * (1f - training.waveAt)
+        val at = finger.takeIf { moves }
         if (at != null) touch = if (press < 0.03f) at else lerp(touch, at, chase(seconds, 9f))
         press += ((if (at == null) 0f else 1f) - press) * chase(seconds, if (at == null) 2.2f else 6f)
-        val target = if (width > 0f) (scrolled / width).coerceAtMost(ScrollReach) else 0f
+        val target = if (!moves) scroll else if (width > 0f) (scrolled / width).coerceAtMost(ScrollReach) else 0f
         scroll += (target - scroll) * chase(seconds, 5f)
         for (i in 2 until ripples.size step 3) if (ripples[i] >= 0f) ripples[i] = (ripples[i] + seconds).let { if (it > RippleSeconds) -1f else it }
         // Un múltiplo de 2π, para no perder precisión con la app abierta mucho rato
-        phase.floatValue = (phase.floatValue + seconds * 0.85f * speed) % 628.3185f
+        phase = (phase + seconds * 0.85f * speed * ((if (moves) 1f else 0f) + push)) % 628.3185f
+        frame.intValue++
+    }
+
+    internal fun still() {
+        training.clear()
+        frame.intValue++
     }
 
     private fun chase(seconds: Float, rate: Float) = 1f - exp(-seconds * rate)
@@ -113,8 +154,23 @@ fun Modifier.lionBackdrop(
     val tokens = LionTheme.tokens.backdrop
     // El color se lee al dibujar: cambiar de sección no vuelve a crear el pincel en cada fotograma
     val color by rememberUpdatedState(aura)
+    val gold = LionTheme.colors.Gold
     val paint = remember(state, style, background, dark, tokens) { backdropPainter(style, { color }, background, dark, tokens, state) }
-    return drawBehind(paint)
+    if (style == Backdrop.Clean) return drawBehind(paint)
+    val training = remember(state, style, gold, dark, tokens) { trainingPainter(style, { color }, gold, dark, tokens, state) }
+    return drawBehind(paint).drawBehind(training)
+}
+
+/** Lo que el entrenamiento pone encima del fondo. Sin entrenar no dibuja nada. */
+private fun trainingPainter(style: Backdrop, accent: () -> Color, gold: Color, dark: Boolean, tokens: BackdropTokens, state: BackdropState): BackdropPainter {
+    var tones: Pair<Color, TrainingTones>? = null
+    return {
+        state.frame.intValue
+        val color = accent()
+        val used = tones?.takeIf { it.first == color }
+            ?: Pair(color, TrainingTones(highlightOf(color, style, tokens.tones), color, companionOf(color, style, tokens.tones), gold)).also { tones = it }
+        drawTraining(state.training, used.second, dark, tokens.training)
+    }
 }
 
 private fun backdropPainter(style: Backdrop, accent: () -> Color, background: Color, dark: Boolean, tokens: BackdropTokens, state: BackdropState): BackdropPainter {
@@ -125,11 +181,17 @@ private fun backdropPainter(style: Backdrop, accent: () -> Color, background: Co
     }
     return {
         drawRect(background)
+        state.frame.intValue
         val color = accent()
-        if (style.fullScreen) drawPools(color, companionOf(color, style, tokens.tones), highlightOf(color, style, tokens.tones), dark, tokens.intensity, state.phase.floatValue)
-        else drawAura(color, dark, tokens.intensity, state.phase.floatValue)
+        val gain = tokens.intensity * state.vigor(tokens)
+        if (style.fullScreen) drawPools(color, companionOf(color, style, tokens.tones), highlightOf(color, style, tokens.tones), dark, gain, state.phase)
+        else drawAura(color, dark, gain, state.phase)
     }
 }
+
+/** Por cuánto se multiplican la altura del fondo y la fuerza de su color con lo que va hecho del entrenamiento. */
+private fun BackdropState.lift(tokens: BackdropTokens): Float = (1f + training.lift * tokens.training).coerceIn(0.4f, 1.8f)
+private fun BackdropState.vigor(tokens: BackdropTokens): Float = (1f + training.vigor * tokens.training).coerceIn(0.3f, 1f)
 
 /** El fondo sigue al dedo sin quitarle nada a lo que hay encima: mira el toque antes que nadie y no lo consume. */
 fun Modifier.backdropTouch(state: BackdropState): Modifier = pointerInput(state) {
@@ -172,22 +234,34 @@ fun Modifier.glow(color: Color, x: Float = 0.5f, y: Float = 0.5f, reach: Float =
     }
 }
 
-/** El estado del fondo, en marcha si [allowed] y si así se eligió. [scrolled] es cuánto ha bajado la pantalla que se ve, en píxeles. */
+/**
+ * El estado del fondo, en marcha si [allowed] y si así se eligió. [scrolled] es cuánto ha bajado la pantalla que se ve, en píxeles. Con
+ * un entrenamiento abierto también lo mueve lo que pasa en él, pero solo entonces: el resto del tiempo no pide fotogramas.
+ */
 @Composable
 fun rememberBackdropState(allowed: Boolean = true, style: Backdrop = LocalAppearance.current.backdrop, scrolled: () -> Float = { 0f }): BackdropState {
-    val moves = allowed && style != Backdrop.Clean && LocalAppearance.current.backdropMoves && LocalMotionEnabled.current
+    val runs = style != Backdrop.Clean && LocalMotionEnabled.current
+    val moves = runs && allowed && LocalAppearance.current.backdropMoves
+    val trains = runs && LocalAppearance.current.backdropTrains
     val speed by rememberUpdatedState(LionTheme.tokens.backdrop.speed)
     val position by rememberUpdatedState(scrolled)
     val state = remember { BackdropState() }
-    LaunchedEffect(moves) {
-        if (!moves) return@LaunchedEffect
+    LaunchedEffect(runs, moves, trains) {
+        if (!runs) return@LaunchedEffect state.still()
         var last = -1L
         while (true) {
             withInfiniteAnimationFrameNanos { now ->
-                if (last >= 0) state.advance(((now - last) / 1e9f).coerceIn(0f, 0.08f), speed, position())
+                state.advance(if (last < 0) 0f else ((now - last) / 1e9f).coerceIn(0f, LongestStep), speed, position(), moves, trains)
                 last = now
             }
-            delay(FrameGapMillis)
+            when {
+                moves || state.training.isMoving -> delay(FrameGapMillis)
+                trains && state.training.isResting -> withTimeoutOrNull(RestGapMillis) { state.wake.receive() }
+                else -> {
+                    state.wake.receive()
+                    last = -1L
+                }
+            }
         }
     }
     return state
@@ -195,9 +269,10 @@ fun rememberBackdropState(allowed: Boolean = true, style: Backdrop = LocalAppear
 
 /** Compilarlos cuesta: hay uno de cada para toda la app, y quien dibuja le pasa antes todos sus valores. */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private object BackdropShaders {
+internal object BackdropShaders {
     val band: RuntimeShader? by lazy { compile(BackdropAgsl) }
     val screen: RuntimeShader? by lazy { compile(ScreenBackdropAgsl) }
+    val training: RuntimeShader? by lazy { compile(TrainingAgsl) }
 
     private fun compile(source: String) =
         runCatching { RuntimeShader(source) }.onFailure { Log.e("Backdrop", "No se pudo compilar el fondo", it) }.getOrNull()
@@ -211,7 +286,10 @@ private fun shaderPainter(
     var tones: Triple<Color, Color, Color>? = null
     return painter@{
         drawRect(background)
+        state.frame.intValue
         if (size.width <= 1f || size.height <= 1f) return@painter
+        val lift = state.lift(tokens)
+        val vigor = state.vigor(tokens)
         val color = accent()
         val (main, companion, highlight) = tones?.takeIf { it.first == color }
             ?: Triple(color, companionOf(color, style, tokens.tones), highlightOf(color, style, tokens.tones)).also { tones = it }
@@ -221,21 +299,22 @@ private fun shaderPainter(
         shader.setFloatUniform("uComp", companion.red, companion.green, companion.blue)
         shader.setFloatUniform("uHigh", highlight.red, highlight.green, highlight.blue)
         shader.setFloatUniform("uStyle", style.ordinal.toFloat())
-        shader.setFloatUniform("uPhase", state.phase.floatValue)
+        shader.setFloatUniform("uPhase", state.phase)
         if (style.fullScreen) {
             state.width = size.width
             val wide = size.width
-            shader.setFloatUniform("uPeak", (screenBackdropPeak(dark) * tokens.intensity).coerceIn(0f, 1f))
+            shader.setFloatUniform("uPeak", (screenBackdropPeak(dark) * tokens.intensity * vigor).coerceIn(0f, 1f))
             shader.setFloatUniform("uDp", density)
             shader.setFloatUniform("uScroll", state.scroll * ScrollShare * tokens.reaction)
             shader.setFloatUniform("uTouch", state.touch.x / wide, state.touch.y / wide, state.press * tokens.reaction)
             shader.setFloatUniform("uRipples", FloatArray(state.ripples.size) { i -> if (i % 3 == 2 || tokens.reaction == 0f) state.ripples[i] else state.ripples[i] / wide })
         } else {
             shader.setFloatUniform("uIsDark", if (dark) 1f else 0f)
-            shader.setFloatUniform("uGain", tokens.intensity)
+            shader.setFloatUniform("uGain", tokens.intensity * vigor)
+            shader.setFloatUniform("uReach", lift)
         }
         paint.shader = shader
-        val bottom = if (style.fullScreen) size.height else minOf(size.height, size.width * 1.18f)
+        val bottom = if (style.fullScreen) size.height else minOf(size.height, size.width * 1.18f * lift)
         drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, size.width, bottom, paint) }
     }
 }
@@ -283,6 +362,7 @@ private val BackdropAgsl = """
     uniform float uIsDark;
     uniform float uPhase;
     uniform float uGain;
+    uniform float uReach;
 
     float sq(float x) { return x * x; }
 
@@ -312,7 +392,7 @@ private val BackdropAgsl = """
     half4 main(float2 fragCoord) {
         float2 uv = fragCoord / max(uSize, float2(1.0));
         // En la pantalla ocupa una banda de arriba; en una muestra pequeña, todo el alto.
-        float bandH = min(uSize.y, uSize.x * 1.18);
+        float bandH = min(uSize.y, uSize.x * 1.18 * uReach);
         float by = fragCoord.y / max(bandH, 1.0);
         if (by >= 1.0) {
             return half4(clamp(uBg + dither(fragCoord), 0.0, 1.0), 1.0);

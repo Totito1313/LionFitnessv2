@@ -127,7 +127,7 @@ internal enum class AdminPage(
         val chosen = when (this) {
             Colors -> tokens.colors.changed(false).size + tokens.colors.changed(true).size
             Type -> listOf(look.titleFont != factory.titleFont, look.bodyFont != factory.bodyFont).count { it }
-            Backdrop -> listOf(look.backdrop != factory.backdrop, look.backdropMoves != factory.backdropMoves).count { it }
+            Backdrop -> listOf(look.backdrop != factory.backdrop, look.backdropMoves != factory.backdropMoves, look.backdropTrains != factory.backdropTrains).count { it }
             Frost -> if (look.frost != factory.frost) 1 else 0
             Edges -> if (look.edges != factory.edges) 1 else 0
             Setup -> return entries.filter { it != Setup }.sumOf { it.changes(tokens, look) } + settingsChanges(look)

@@ -304,7 +304,9 @@ data class BackdropTokens(
     /** Cuánto se apartan del acento los otros dos tonos; a 0, todo es el acento. */
     val tones: Float = 1f,
     /** Cuánto responden al dedo y al desplazamiento los de pantalla completa. */
-    val reaction: Float = 1f
+    val reaction: Float = 1f,
+    /** Cuánto se nota en él el entrenamiento: las series, el descanso y los récords. */
+    val training: Float = 1f
 )
 
 /** El selector de color: el cuadro de saturación y brillo, las barras y el círculo que se arrastra. */

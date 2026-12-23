@@ -74,7 +74,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     }
     when (choosing) {
         Choice.Accent -> AccentSheet(state.appearance, viewModel::setOwnAccent) { choosing = null }
-        Choice.Backdrop -> BackdropSheet(state.appearance, viewModel::setBackdrop, viewModel::setBackdropMoves, { choosing = null })
+        Choice.Backdrop -> BackdropSheet(state.appearance, viewModel::setBackdrop, viewModel::setBackdropMoves, viewModel::setBackdropTrains, { choosing = null })
         Choice.Language -> ChoiceSheet(stringResource(R.string.settings_language), LANGUAGES.keys.toList(), state.language, { LANGUAGES.getValue(it) }, { choosing = null }, viewModel::setLanguage)
         Choice.Edges -> EdgeSheet(state.appearance.edges, viewModel::setEdges) { choosing = null }
         Choice.TitleFont -> ChoiceSheet(

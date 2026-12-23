@@ -80,4 +80,13 @@ internal object AdminTexts {
         "Vuelven los colores, la letra, las medidas y lo elegido en Apariencia. Tus entrenamientos no se tocan.",
         "Colours, fonts, sizes and what you chose in Appearance go back. Your workouts are not touched."
     )
+
+    val workoutBackdrop get() = inLanguage("Mientras entrenas", "While you train")
+    val workoutBackdropNote get() = inLanguage(
+        "El fondo sube con cada serie, baja con el descanso y se pone dorado con un récord.", "The backdrop rises with each set, drops with the rest and turns gold with a record."
+    )
+    val workoutSet get() = inLanguage("Serie hecha", "Set done")
+    val workoutRecord get() = inLanguage("Récord", "Record")
+    val workoutRestOver get() = inLanguage("Fin del descanso", "Rest over")
+    fun workoutSets(done: Int, all: Int) = inLanguage("$done de $all series", "$done of $all sets")
 }

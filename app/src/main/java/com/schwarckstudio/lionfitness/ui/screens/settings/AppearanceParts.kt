@@ -135,15 +135,24 @@ internal fun AccentSheet(look: Appearance, onPick: (Color) -> Unit, onDismiss: (
 
 /** Los fondos se eligen viéndolos, con el acento puesto y en marcha. */
 @Composable
-internal fun BackdropSheet(appearance: Appearance, onSelect: (Backdrop) -> Unit, onMoves: (Boolean) -> Unit, onDismiss: () -> Unit) {
+internal fun BackdropSheet(appearance: Appearance, onSelect: (Backdrop) -> Unit, onMoves: (Boolean) -> Unit, onTrains: (Boolean) -> Unit, onDismiss: () -> Unit) {
     LionSheet(onDismiss, title = stringResource(R.string.settings_backdrop)) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll()) { BackdropPicker(appearance.backdrop, onSelect) }
         Spacer(Modifier.height(LionSpace.x8))
-        LionSwitchRow(
-            stringResource(R.string.settings_backdrop_moves), appearance.backdropMoves, onMoves,
-            subtitle = stringResource(R.string.settings_backdrop_moves_note), enabled = appearance.backdrop != Backdrop.Clean
-        )
+        BackdropSwitches(appearance, onMoves, onTrains)
     }
+}
+
+/** Si el fondo se mueve por la app y si acompaña al entrenamiento: una cosa no obliga a la otra. */
+@Composable
+internal fun BackdropSwitches(appearance: Appearance, onMoves: (Boolean) -> Unit, onTrains: (Boolean) -> Unit) {
+    val hasBackdrop = appearance.backdrop != Backdrop.Clean
+    LionSwitchRow(
+        stringResource(R.string.settings_backdrop_moves), appearance.backdropMoves, onMoves, subtitle = stringResource(R.string.settings_backdrop_moves_note), enabled = hasBackdrop
+    )
+    LionSwitchRow(
+        stringResource(R.string.settings_backdrop_trains), appearance.backdropTrains, onTrains, subtitle = stringResource(R.string.settings_backdrop_trains_note), enabled = hasBackdrop
+    )
 }
 
 /** Primero los que ocupan solo la parte de arriba y después los de pantalla completa. */

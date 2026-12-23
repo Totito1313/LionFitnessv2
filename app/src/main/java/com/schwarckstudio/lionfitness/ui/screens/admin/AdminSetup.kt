@@ -30,18 +30,19 @@ internal data class AdminSetup(
     val bodyFont: String = BodyFont.Quicksand.label,
     val island: String = IslandLayout.write(IslandLayout.default),
     val ownAccent: String? = null,
-    val accentReach: String = Appearance().accentReach.name
+    val accentReach: String = Appearance().accentReach.name,
+    val backdropTrains: Boolean = true
 ) {
     val appearance: Appearance
         get() = Appearance(
             Accent.from(accent), Backdrop.from(backdrop), backdropMoves, frost, EdgeStyle.from(edges), TitleFont.from(titleFont), BodyFont.from(bodyFont),
-            ownAccent?.let(::parseHexColor), AccentReach.from(accentReach)
+            ownAccent?.let(::parseHexColor), AccentReach.from(accentReach), backdropTrains
         )
 
     companion object {
         fun of(design: DesignTokens, look: Appearance, island: List<Destination>) = AdminSetup(
             design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label,
-            IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name
+            IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name, look.backdropTrains
         )
     }
 }
@@ -65,6 +66,7 @@ private fun lookLines(look: Appearance): List<Line> {
         inLanguage("Alcance del acento", "Accent reach") to from.accentReach.label,
         inLanguage("Fondo", "Backdrop") to from.backdrop.label,
         inLanguage("Fondo en movimiento", "Moving backdrop") to yesNo(from.backdropMoves),
+        inLanguage("El fondo acompaña el entreno", "Backdrop follows the workout") to yesNo(from.backdropTrains),
         "Frost" to yesNo(from.frost),
         inLanguage("Borde al desplazar", "Scroll edge") to from.edges.label,
         inLanguage("Letra de los títulos", "Title font") to from.titleFont.label,

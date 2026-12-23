@@ -836,7 +836,7 @@
     <string name="settings_edges">Borde al desplazar</string>
     <string name="settings_edges_note">Cómo se ve lo que pasa por el borde de una hoja, una lista o una fila de filtros.</string>
     <string name="settings_backdrop_moves">Fondo en movimiento</string>
-    <string name="settings_backdrop_moves_note">Se queda quieto mientras entrenas</string>
+    <string name="settings_backdrop_moves_note">Respira y responde al dedo y al desplazar</string>
     <string name="settings_frost">Efecto Frost</string>
     <string name="settings_frost_note">Hojas, menús, tarjetas y botones dejan ver lo que tienen detrás</string>
     <string name="train_slide_finish">Desliza para terminar y guardar</string>
@@ -1024,6 +1024,8 @@
     <string name="muscles_goal_weekly">Series: %1$s</string>
     <string name="muscles_goal_suggested">Usar la sugerida, %1$s</string>
     <string name="muscles_goal_none">No seguir este músculo</string>
+    <string name="settings_backdrop_trains">Acompaña el entreno</string>
+    <string name="settings_backdrop_trains_note">Cambia con las series, el descanso y los récords</string>
     <string name="settings_body_form">Figura del cuerpo</string>
     <string name="settings_body_form_note">La del mapa de músculos</string>
     <string name="settings_body_form_profile">La de mi perfil</string>

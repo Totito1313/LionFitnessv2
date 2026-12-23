@@ -97,6 +97,7 @@ class SettingsViewModel @Inject constructor(
     fun setAccentReach(reach: AccentReach) = change { setAccentReach(reach.name) }
     fun setBackdrop(backdrop: Backdrop) = change { setBackdrop(backdrop.name) }
     fun setBackdropMoves(on: Boolean) = change { setBackdropMoves(on) }
+    fun setBackdropTrains(on: Boolean) = change { setBackdropTrains(on) }
     fun setBodyForm(form: BodyForm?) = change { setBodyForm(form?.name) }
     fun setFrost(on: Boolean) = change { setFrost(on) }
     fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }

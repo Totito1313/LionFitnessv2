@@ -164,7 +164,7 @@ private val Screen.aura: Aura
         else -> Aura.Home
     }
 
-/** Entrenando la pantalla está encendida una hora: ahí el fondo se queda quieto. */
+/** Entrenando la pantalla está encendida una hora: ahí el fondo solo se mueve con lo que pasa en el entrenamiento. */
 private val Screen.backdropMoves: Boolean
     get() = this != Screen.ActiveTraining && this !is Screen.ActiveWorkout && this !is Screen.RepeatWorkout
 
@@ -226,6 +226,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     // Por dónde va cada sección de dos caras: la píldora sigue al dedo
     val facePagers = remember { mutableStateMapOf<Destination, PagerState>() }
     val backdrop = rememberBackdropState(allowed = currentScreen.backdropMoves) { scrolled[currentKey] ?: 0f }
+    LaunchedEffect(backdrop) { mainViewModel.workout.collect { (pulse, moment) -> backdrop.follow(pulse, moment) } }
     val aura by animateColorAsState(currentScreen.aura.color(accent), tween(motion.long), label = "aura")
     CompositionLocalProvider(
         LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
@@ -37,6 +38,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
@@ -66,11 +69,14 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SlideState
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberBackdropState
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.screens.body.label
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
+import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -247,3 +253,38 @@ internal fun EdgeOptions(selected: EdgeStyle, onSelect: (EdgeStyle) -> Unit) {
         }
     }
 }
+
+/** Lo que hace el fondo al entrenar, sin tener que entrenar: una pantalla en pequeño y lo que puede pasar en ella. */
+@Composable
+internal fun WorkoutBackdropSample(style: Backdrop) {
+    val state = rememberBackdropState(allowed = false, style = style)
+    var sets by remember { mutableIntStateOf(0) }
+    fun rest(seconds: Int) = WorkoutPulse(true, sets / SampleSets.toFloat(), System.currentTimeMillis() + seconds * 1000L, seconds * 1000L)
+    val still = { WorkoutPulse(true, sets / SampleSets.toFloat()) }
+    LaunchedEffect(state) { state.follow(still(), null) }
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+        Column {
+            Text(AdminTexts.workoutBackdrop, style = LionType.section, color = LionTheme.colors.TextPrimary)
+            Text(AdminTexts.workoutBackdropNote, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x14), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.width(132.dp).height(270.dp).clip(LionShapes.Tile).lionBackdrop(LionTheme.colors.Primary, style, state)
+                    .border(1.dp, LionTheme.colors.Hairline, LionShapes.Tile)
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+                Text(AdminTexts.workoutSets(sets, SampleSets), style = LionType.body, color = LionTheme.colors.TextPrimary)
+                LionButton(AdminTexts.workoutSet, {
+                    sets = if (sets == SampleSets) 1 else sets + 1
+                    state.follow(if (sets == SampleSets) still() else rest(SampleRest), if (sets == SampleSets) WorkoutMoment.AllDone else WorkoutMoment.SetDone)
+                }, Modifier.fillMaxWidth(), icon = UiIcons.Check)
+                LionButton(AdminTexts.workoutRecord, { state.follow(still(), WorkoutMoment.Record) }, Modifier.fillMaxWidth(), LionButtonStyle.Secondary, icon = UiIcons.Trophy)
+                LionButton(AdminTexts.workoutRestOver, { state.follow(still(), WorkoutMoment.RestOver) }, Modifier.fillMaxWidth(), LionButtonStyle.Secondary)
+            }
+        }
+    }
+}
+
+/** Las series y los segundos de descanso de la muestra: pocos, para verlo entero. */
+private const val SampleSets = 4
+private const val SampleRest = 15

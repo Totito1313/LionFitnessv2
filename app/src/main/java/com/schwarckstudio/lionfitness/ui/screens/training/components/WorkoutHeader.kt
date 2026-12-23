@@ -65,7 +65,8 @@ fun WorkoutHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { heading() }
                 )
-                val clockColor = if (state.isPaused) colors.WarningText else colors.TextSecondary
+                // Va sobre el fondo, que aquí cambia de color: en gris no siempre se leería
+                val clockColor = if (state.isPaused) colors.WarningText else colors.TextPrimary
                 Row(
                     modifier = Modifier
                         .clip(LionShapes.Pill)
@@ -98,10 +99,10 @@ fun WorkoutHeader(
                 Text(
                     text = stringResource(R.string.train_sets_done, state.completedSets, state.completedSets + state.pendingSets),
                     style = LionType.secondary,
-                    color = colors.TextSecondary,
+                    color = colors.TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
-                Text("${state.liveStats.totalVolumeKg.localText(0)} kg", style = LionType.secondary, color = colors.TextSecondary)
+                Text("${state.liveStats.totalVolumeKg.localText(0)} kg", style = LionType.secondary, color = colors.TextPrimary)
             }
         }
     }

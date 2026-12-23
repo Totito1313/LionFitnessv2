@@ -360,6 +360,7 @@ internal object KnobGroups {
         percent("Velocidad", "Speed", 0f..3f, 0.1f, read = { speed }, write = { copy(speed = it) })
         percent("Distancia entre sus tonos", "Distance between its tones", 0f..2f, 0.05f, read = { tones }, write = { copy(tones = it) })
         percent("Respuesta al dedo y al desplazar", "Response to touch and scroll", 0f..2f, 0.05f, read = { reaction }, write = { copy(reaction = it) })
+        percent("Cuánto se nota el entrenamiento", "How much the workout shows", 0f..1.6f, 0.05f, read = { training }, write = { copy(training = it) })
     }
 
     val picker = group("Selector de color", "Colour picker", Part({ it.picker }, { t, v -> t.copy(picker = v) })) {
