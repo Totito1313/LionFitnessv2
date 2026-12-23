@@ -3,6 +3,38 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 22 de diciembre de 2026, en el computador (tercera tanda)
+
+**Hecho**
+
+- La configuración que se eligió probando en el teléfono pasa a ser la de fábrica: píldora dentro de píldora ancha y sin nombres, fondo
+  Marea, bordes con desenfoque y campos con radio de 28.
+- LF-908: quitar de la isla la sección en la que se está ya no deja sin camino de vuelta.
+- LF-911: acento propio arrastrando un punto, y hasta dónde llega. LF-912: cinco fondos a pantalla completa y uno solo para toda la app.
+- LF-913: la barra de arriba cambia de pantalla por piezas. LF-914: hojas y menús, al abrir y al cerrar.
+- LF-915: descartar se mantiene pulsado y el rojo crece desde el dedo; confeti nuevo.
+- LF-916: catálogo de 57 entradas en Administración. 34 piezas son nuevas en el kit y, fuera de ahí, todavía no las usa ninguna pantalla.
+- LF-917: cinco propuestas del cuerpo, en hombre y mujer, fuera del repositorio. **Falta elegir.**
+- LF-920: un solo Frost. Había cuatro materiales distintos (tarjetas, desplegables, botones de la barra y el menú de los tres puntos, que
+  era liso); ahora todos llevan el de las tarjetas y se gradúan con un mando. Los que sobraban se quitaron: una configuración copiada antes
+  se sigue pudiendo pegar, y esos valores se ignoran.
+- Al entrar en una pantalla sin isla, su botón y su sombra se van enteros, sin recortarse.
+- Son 192 pruebas.
+
+**Decisiones que conviene recordar**
+
+- Del catálogo de CeroFiao no se trajo lo que no aporta aquí: migas de pan, teclas, código de un solo uso, cajón lateral, onda de
+  distorsión y elegir filas en una tabla.
+- Un aviso flotante queda debajo de una hoja abierta: la hoja es otra ventana.
+- El fondo no reacciona al entrenamiento; al revés, se queda quieto mientras se entrena. Que cambie con él es LF-918, sin decidir.
+- La insignia roja lleva letra negra: a ese tamaño, la blanca no llega al contraste mínimo.
+
+**Sin comprobar**
+
+- Nada con el dedo ni en un teléfono: gestos, vibraciones, fluidez de los fondos nuevos y del desenfoque, y batería.
+
+**Por dónde seguir:** la versión del cuerpo que se elija (LF-917) y las correcciones de las pantallas (LF-904), por número.
+
 ## 22 de diciembre de 2026, en el computador (segunda tanda)
 
 **Hecho**

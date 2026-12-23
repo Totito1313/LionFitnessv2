@@ -29,16 +29,18 @@ vivo. En el teléfono solo se guarda lo que se aparte de fábrica.
 | Íconos junto a un texto | `LionIcon.Tiny`, `Small`, `Medium`, `Row`, `Large` (14 a 24 dp) |
 | Círculos, miniaturas, botones redondos y filas | `LionSize.Dot`, `Small`, `Medium`, `Large`, `Thumb`, `Tile`, `Row`, `Loader` |
 | Tiempos y resortes | `tokens.motion`: `quick`, `short`, `medium`, `long`; `slide…` para lo que corre por una pista y `pop…` para lo que salta |
-| Cada pieza | `tokens.card`, `blocks`, `button`, `toggle`, `field`, `sheet`, `menu`, `slide`, `topBar`, `header`, `island`, `frost`, `edges` |
+| Cada pieza | `tokens.card`, `blocks`, `button`, `actions`, `toggle`, `check`, `field`, `sheet`, `menu`, `notice`, `data`, `slide`, `hold`, `confetti`, `topBar`, `header`, `swap`, `island`, `frost`, `edges` |
 
 Un token nuevo lleva su mando en `ui/screens/admin/Knobs.kt`: `AdminTest` falla si a uno le falta o le sobra. `ProjectRulesTest`
 vigila colores, letra, esquinas y separaciones. Siguen con número propio, porque son dibujo y no medida: los discos, las gráficas en
-Canvas, el calendario, las ilustraciones y la coreografía de deslizar para confirmar.
+Canvas, las ilustraciones y la coreografía de deslizar para confirmar.
 
 **Administración** se abre desde Ajustes › Acerca de, con cinco toques en el nombre de la app o manteniéndolo pulsado. Tiene una
-página por familia de piezas con su muestra, un catálogo con todos los componentes e íconos, un laboratorio para probar vibraciones y
-animaciones, y la configuración actual para copiarla, pegarla o volver a la de fábrica. Es para quien hace la app: lo que elige
-cualquiera está en Ajustes.
+página por familia de piezas con su muestra, un catálogo, un laboratorio para probar vibraciones y animaciones, y la configuración
+actual para copiarla, pegarla o volver a la de fábrica. Es para quien hace la app: lo que elige cualquiera está en Ajustes.
+
+El **catálogo** (`CatalogPieces.kt`) enseña todas las piezas del kit en ocho grupos —botones, elegir, campos, avisos, datos, tarjetas y
+listas, hojas y menús, movimiento— y todas funcionan. Se busca por nombre o por lo que hacen. **Una pieza nueva entra ahí con su muestra.**
 
 ## Color (`ui/theme/Colors.kt`)
 
@@ -77,12 +79,15 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
   Los de pantalla completa tapan como mucho un 30 % en oscuro y un 20 % en claro (`screenBackdropPeak`), porque encima se lee.
 - **Resplandor** (`Modifier.glow`): un color suave detrás de lo que manda en una tarjeta, como el mapa muscular. Uno por
   tarjeta, y ninguno con el fondo `Limpio`.
-- **Frost** (`FrostLevel`): hojas y menús (`frostPanel`) y controles sueltos (`frostControl`) dejan ver, desenfocado, lo
-  que tapan. Una sola receta para toda la app: tinte 0,6 y desenfoque de 20 dp, sin grano ni borde. Dentro de una tarjeta, un control es un velo.
+- **Frost** (`FrostLevel`): **un solo material**, el de las tarjetas (`frostFill`): su color al 78 %. Lo llevan las tarjetas, los controles
+  sueltos (`frostControl`) y todo lo que flota (`frostFloating`): menús, avisos y botones de la barra, que además desenfocan 20 dp lo que
+  tapan. Lo gradúa un solo mando, el tinte (0,6). Una hoja (`frostPanel`) deja ver algo más, 65 %. Dentro de una tarjeta, un control es un velo.
+  **Todo menú se hace con `FrostMenu`**: lleva un filo de medio punto, que lo separa cuando cae sobre una tarjeta, y sus textos de color se
+  ajustan solos para leerse sobre un degradado (`onMenu`).
   Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.
   Dentro de una hoja, las celdas son más densas y los textos se ajustan solos para leerse encima (`onFrostSheet`).
-- Las tarjetas también lo llevan, sin desenfoque: su color al 78 %, que deja asomar el fondo y se lee igual. Una tarjeta con color
-  propio y los campos de cifras al entrenar siguen lisos.
+- Una tarjeta y un control suelto no desenfocan: detrás solo tienen el fondo, que ya es difuso. Una tarjeta con color propio y los campos
+  de cifras al entrenar siguen lisos. La isla tiene su propio vidrio, con sus mandos.
 
 ## Letra (`LionType`)
 
@@ -100,12 +105,24 @@ Frases con mayúscula solo al principio.
 | `LionButton`, `LionIconButton`, `LionChip`, `LionTabs`, `LionSegments`, `LionTag` | Acciones y elección |
 | `LionSwitch` + `Modifier.switchRow` | Encender y apagar. La fila entera responde, no solo la perilla |
 | `LionSlider` | Elegir un valor de una escala; se pega a sus pasos y vibra en cada uno |
-| `LionSlideToConfirm` | Lo que no debe pasar por un toque sin querer: terminar o descartar un entrenamiento. Con `SlideState` enseña que se está guardando y, en verde, que quedó guardado |
+| `LionRangeSlider`, `LionStepper` | De cuánto a cuánto, con dos agarres que no se cruzan; y una cifra que se sube y se baja, corriendo si se deja el dedo |
+| `LionSplitButton`, `LionButtonGroup`, `LionToggleButton`, `LionToggleGroup`, `LionToolbar` | Un botón con otro al lado que abre las demás formas de hacerlo; varios pegados; los que se quedan pulsados; y las herramientas en su píldora |
+| `LionCheckbox`, `LionRadio` y sus filas y grupos | Varias a la vez, con una arriba que las marca todas; o una de pocas |
+| `LionSlideToConfirm` | Terminar un entrenamiento: no debe pasar por un toque sin querer. Con `SlideState` enseña que se está guardando y, en verde, que quedó guardado |
+| `LionHoldToConfirm` | Descartar o borrar sin vuelta. Se mantiene pulsado y el rojo crece **desde el dedo** hacia los dos lados, con una vibración cada vez más fuerte; al llenarse, un golpe seco. Si se suelta antes, se vacía. Con TalkBack es un toque normal |
 | `LionDropDownMenu`, `LionDropdownMenuItem` | Menús que se abren desde un botón. La opción elegida lleva su marca |
+| `LionActionMenu`, `LionActionButton`, `LionActionDock` | Lo que se puede hacer: cada acción con su ícono de color y una línea que la explica; el botón redondo que lo abre; y las acciones de una pantalla donde va la isla |
+| `LionAlert`, `LionToast`, `LionBadge`, `LionTooltip`, `LionPopover` | Un aviso que se queda, uno que flota y se va (`LocalToasts.current.show`), lo que está sin ver y una explicación junto a su botón. El color sale de `LionTone` y siempre lleva ícono |
+| `LionSkeleton`, `LionSpinner` | El hueco de lo que está cargando, con la forma de lo que va a salir; y una espera corta y sin forma |
+| `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando y datos en columnas que se ordenan por su título |
+| `LionCalendar`, `LionWheel`, `LionTimeWheel` | Un día del mes, y elegir girando |
+| `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 28 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
-| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar o descartar se confirma en una, con los dos botones lado a lado si caben |
+| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar se confirma en una, con los dos botones lado a lado si caben |
+| `LionDialog` | Corta lo que se estaba haciendo y hay que contestar. Para lo demás, una hoja |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías |
+| `LionDonut`, `LionMeter`, `LionPageDots` | De qué se compone un total, cuánto va de algo con tope y por qué página se va |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
@@ -138,21 +155,29 @@ entrenos, y se puede quitar antes. Sin datos no hay cifras en cero: hay qué hac
 
 ## Movimiento (`kit/Motion.kt`)
 
-Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
+Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti. **Todo se va más rápido de lo que llega.**
 
 - **Tocar**: lo que se presiona se encoge al 93 % y vuelve con un rebote; una tarjeta, al 95 %. El ícono hace un gesto según lo que significa.
 - **Entrar**: las filas de una lista caen en cascada (420 ms, 40 entre una y otra) al cargar y al cambiar un filtro. En
   Inicio suben las tarjetas, solo al abrir la app. Lo que aparece al desplazarse ya está en su sitio (`staggerIn`).
 - **Cifras** (`RollingFigure`): la de un encabezado y la del resumen giran como un rodillo; dan la vuelta entera solo la
   primera vez. Es para una cifra por pantalla, no para las de una tabla.
+- **Cambiar de contenido en el mismo sitio** (`LionSwap`): lo viejo se va en 150 ms y lo nuevo entra por partes, corrido 12 dp y algo
+  desenfocado al empezar. Lo que es igual antes y después no se mueve.
+- **Hojas y menús**: una hoja sube con un resorte y baja al cerrarse; el velo la acompaña. Un menú nace del punto de su botón, recortado,
+  sin estirar las letras (`menuReveal`), y nunca se sale de la pantalla (`placeMenu`). Mientras se cierran ya no oyen toques.
+- **Confeti** (`LionConfetti`): papeles, cintas y discos salen de las dos esquinas de abajo en dos golpes, frenan arriba y caen
+  meciéndose y dando vueltas, con el acento, los colores de los datos y el dorado. Una vez por pantalla: al dar la bienvenida y en el
+  resumen de un entrenamiento.
 
 ## Navegación
 
 - **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve. Mide 56 dp.
   Su fondo desenfoca del todo arriba y cada vez menos hacia abajo, sin línea: 5 dp, tinte 0,3 y grano 0,05 a lo largo de 200 dp. **Con
   algo pasando por debajo tapa más** (12 dp y 0,72) y se alarga un poco, para que nunca se lean dos textos a la vez; arriba del todo
-  vuelve a ser casi transparente. El título va a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres puntos
-  crece desde su botón y lo cubre; es liso, sin Frost, porque suele caer sobre un degradado.
+  vuelve a ser casi transparente. **Al cambiar de pantalla** se releva por piezas: el título, el subtítulo, cada botón y lo fijo entran y
+  salen por su cuenta, y lo que las dos pantallas comparten (volver, un botón igual) se queda quieto. El título va a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres puntos
+  crece desde su botón y lo cubre. Botones y menú llevan el material de las tarjetas.
 - **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
   barra sobre su propio fondo, así la lista pasa desenfocada por detrás.
 - **Encabezado que se transforma** (`FigureHeader`): la cifra ocupa el alto de la pantalla y, al desplazar, se encoge hasta quedar en la

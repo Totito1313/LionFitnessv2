@@ -13,7 +13,7 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Elegir la barra de navegación | LF-910 | Las tres están en la app: hay que probarlas en el teléfono y dejar una de fábrica |
+| 1 | El cuerpo nuevo | LF-917 | Hay cinco propuestas en hombre y mujer; en cuanto se elija una, se lleva a la app |
 | 2 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905) e Inicio es nuevo (LF-210); falta el flujo de las demás |
 | 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
 | 4 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
@@ -84,7 +84,7 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 | LF-403 | Equilibrio empuje/tirón y cuádriceps/isquios | ⬜ | Docs | |
 | LF-404 | Imagen del entrenamiento para compartir | ⬜ | Docs, V1 | |
 | LF-405 | Fotos de progreso, solo en el teléfono | ⬜ | Docs | |
-| LF-406 | Mapa muscular femenino | ⬜ | Docs | Otro dibujo, mismos músculos |
+| LF-406 | Mapa muscular femenino | ⬜ | Docs, Pedido | Va con LF-917: ya está dibujado en las propuestas |
 | LF-407 | Calendario de volumen y rachas | ✅ | App, Docs | |
 
 ## 5xx · Tus datos
@@ -136,12 +136,22 @@ Qué hace LionFitness, qué falta y en qué orden. **Es el plan vigente.** Se ac
 |---|---|---|---|---|
 | LF-900 | Controles de CeroFiao: interruptor, botones, desplegables, pestañas, chips, deslizador, deslizar para confirmar y hojas | ✅ | Pedido | Igualados en LF-905 |
 | LF-901 | Frost en hojas, menús y controles, con su ajuste para apagarlo | 🟡 | Pedido | Falta medir su fluidez en un teléfono |
-| LF-902 | Degradados de la marca y cinco fondos de pantalla | 🟡 | Pedido | Falta medir cuánta batería gasta el fondo en movimiento |
-| LF-903 | Color de acento a elegir entre ocho | ✅ | Pedido | |
+| LF-902 | Degradados de la marca y nueve fondos de pantalla, cinco de ellos a pantalla completa | 🟡 | Pedido | De fábrica, Marea. Falta medir cuánta batería gasta el fondo en movimiento |
+| LF-903 | Color de acento a elegir entre ocho o el que se quiera | ✅ | Pedido | Ampliado en LF-911 |
 | LF-904 | Corregir flujo, distribución y diseño de las pantallas | 🟡 | Pedido | Las 79 están capturadas en claro y oscuro; faltan las correcciones |
 | LF-905 | Que cada componente sea igual al de CeroFiao: tamaños, opacidades, variantes y movimiento | ✅ | Pedido | |
 | LF-906 | Barra de arriba, desenfoque progresivo y encabezados como en CeroFiao, cambiando entre sí | 🟡 | Pedido | Falta medir su fluidez en un teléfono |
 | LF-907 | Administración de todos los componentes, desde Acerca de | ✅ | Pedido | Colores, letra, piezas, barras y movimiento, en vivo; se copia y se pega |
 | LF-908 | Isla de navegación configurable: qué lleva, en qué orden y con o sin nombres | ✅ | Pedido | |
 | LF-909 | Todo con tokens propios: color, letra, formas, separaciones, tamaños, tiempos y resortes | ✅ | Pedido | Lo vigilan `ProjectRulesTest` y `AdminTest`. Los dibujos llevan sus medidas |
-| LF-910 | Tres maneras de alternar entre las caras de una sección: encima, píldora dentro de píldora y mitosis | 🟡 | Pedido | De fábrica, encima. Falta elegir una tras probarlas |
+| LF-910 | Tres maneras de alternar entre las caras de una sección: encima, píldora dentro de píldora y mitosis | ✅ | Pedido | Elegida: píldora dentro de píldora, ancha y sin nombres. Las otras dos siguen en Administración |
+| LF-911 | Acento propio arrastrando un punto, y hasta dónde llega: selección o forzado | ✅ | Pedido | |
+| LF-912 | Cinco fondos a pantalla completa que siguen al dedo y se tiñen del acento | 🟡 | Pedido | Falta verlos en un teléfono: fluidez y batería |
+| LF-913 | Barra de arriba: relevo por piezas entre pantallas, sin apagones | 🟡 | Pedido | Falta verlo en un teléfono |
+| LF-914 | Apertura y cierre de hojas y menús | 🟡 | Pedido | Falta verlo en un teléfono |
+| LF-915 | Descartar manteniendo pulsado, con vibración, y confeti nuevo | 🟡 | Pedido | Falta sentir la vibración |
+| LF-916 | Catálogo completo de componentes en Administración | ✅ | Pedido | 57 piezas en ocho grupos, con buscador |
+| LF-917 | El cuerpo y sus músculos con más detalle, en hombre y en mujer según el perfil | ⬜ | Pedido | Hay cinco propuestas dibujadas; falta elegir una. Separar cada músculo en partes pide clasificar los 192 ejercicios |
+| LF-918 | Un fondo que cambie con el entrenamiento: series, descanso y récords | ⬜ | Pedido | Los datos ya están en vivo en `ActiveWorkoutManager`. Falta decidir si se hace: hoy el fondo se queda quieto al entrenar |
+| LF-919 | Avisos propios (`LionToast`) en vez de los del sistema en toda la app | ⬜ | Repaso | Hoy solo en Administración |
+| LF-920 | Un solo Frost: menús, avisos y botones de la barra con el material de las tarjetas | ✅ | Pedido | Un solo mando, el tinte. La isla y las hojas conservan el suyo |
