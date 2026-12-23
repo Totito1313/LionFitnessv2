@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -132,6 +133,32 @@ class LogSetTest {
         val saved = finishAndReadSets().single()
         assertEquals(60.0, saved.weight, 0.0)
         assertEquals("a range falls back to its lower bound, never to 0", 8, saved.reps)
+    }
+
+    @Test
+    fun theWholeWorkoutLogsTheSameAsThePanel() {
+        startWorkout(targetWeight = 60.0, targetReps = "10")
+        compose.onNode(hasText(ApplicationProvider.getApplicationContext<Context>().getString(R.string.train_whole))).performClick()
+        compose.waitForIdle()
+
+        weightField().type("62,5")
+        repsField().type("7")
+        checkbox().performClick()
+
+        val saved = finishAndReadSets().single()
+        assertEquals(62.5, saved.weight, 0.0)
+        assertEquals(7, saved.reps)
+    }
+
+    @Test
+    fun aFoldedCardStillLogsTheSet() {
+        startWorkout(targetWeight = 60.0, targetReps = "10")
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        compose.onNodeWithContentDescription(context.getString(R.string.train_fold)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription(context.getString(R.string.train_complete_set)).performClick()
+
+        assertEquals(60.0, finishAndReadSets().single().weight, 0.0)
     }
 
     @Test
@@ -313,12 +340,11 @@ class LogSetTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val isSquatOpen = compose.onAllNodes(hasText("Sentadilla")).fetchSemanticsNodes().isNotEmpty()
         val (open, other) = if (isSquatOpen) 2 to benchPress.name else 1 to "Sentadilla"
-        compose.onNode(hasText(context.getString(R.string.train_exercise_of, open, 2))).performClick()
-        compose.waitForIdle()
-        compose.onNode(hasText(other) and hasClickAction()).performClick()
+        compose.onNode(hasText(context.getString(R.string.train_order_of, open, 2))).assertExists()
+        compose.onNode(hasContentDescription(other) and hasClickAction()).performClick()
         compose.waitForIdle()
 
-        compose.onNode(hasText(context.getString(R.string.train_exercise_of, 3 - open, 2))).assertExists()
+        compose.onNode(hasText(context.getString(R.string.train_order_of, 3 - open, 2))).assertExists()
         compose.onNode(hasText(context.getString(R.string.train_done_title))).assertDoesNotExist()
     }
 

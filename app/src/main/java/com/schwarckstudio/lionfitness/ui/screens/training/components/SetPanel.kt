@@ -1,7 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
 import android.os.SystemClock
-import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,8 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
@@ -60,18 +57,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.setText
 import com.schwarckstudio.lionfitness.util.text
-import com.schwarckstudio.lionfitness.util.toDecimalOrNull
-import com.schwarckstudio.lionfitness.util.toLocalText
-import com.schwarckstudio.lionfitness.util.toSecondsOrNull
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlinx.coroutines.delay
-
-private const val WEIGHT_STEP = 2.5
-private const val KM_STEP = 0.5
 
 /** Color de cada tipo de serie, para textos y puntos. */
 @Composable
@@ -121,25 +109,7 @@ fun SetPanel(
             )
         }
         Row(Modifier.padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-            val half = Modifier.weight(1f)
-            when (measure) {
-                Measure.WEIGHT -> {
-                    WeightInput(set, R.string.train_weight_label, ImeAction.Next, onValuesChange, half)
-                    RepsInput(set, nothingYet, ImeAction.Done, onValuesChange, half)
-                }
-                Measure.BODYWEIGHT -> {
-                    RepsInput(set, nothingYet, ImeAction.Next, onValuesChange, half)
-                    WeightInput(set, R.string.train_extra_weight_label, ImeAction.Done, onValuesChange, half)
-                }
-                Measure.TIME -> {
-                    TimeInput(set, stopwatch?.seconds, nothingYet, inMinutes = false, onValuesChange, half)
-                    WeightInput(set, R.string.train_extra_weight_label, ImeAction.Done, onValuesChange, half)
-                }
-                Measure.DISTANCE -> {
-                    DistanceInput(set, nothingYet, onValuesChange, half)
-                    TimeInput(set, null, nothingYet, inMinutes = true, onValuesChange, half)
-                }
-            }
+            setFigures(set, measure, onValuesChange, running = stopwatch?.seconds, error = nothingYet).forEach { WheelInput(it, Modifier.weight(1f)) }
         }
         extra()
         val complete = {
@@ -179,76 +149,6 @@ fun SetReferences(set: ActiveWorkoutSet, measure: Measure, onHistory: () -> Unit
         Icon(UiIcons.History, null, tint = LionTheme.colors.TextSecondary, modifier = Modifier.size(LionIcon.Small))
         Text(references.map { (label, text) -> stringResource(label) + " " + text }.joinToString("  ·  "), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
     }
-}
-
-@Composable
-private fun WeightInput(set: ActiveWorkoutSet, @StringRes label: Int, imeAction: ImeAction, onChange: (SetInput) -> Unit, modifier: Modifier) {
-    val locale = appLocale
-    val kilos = set.weightToLog
-    WheelInput(
-        label = stringResource(label), unit = stringResource(label).lowercase(),
-        text = kilos.takeIf { it > 0 || (set.weight != null && label == R.string.train_weight_label) }?.toLocalText(locale) ?: "",
-        // Al múltiplo de 2,5 que sigue: de 61 se pasa a 62,5, no a 63,5
-        less = kilos.takeIf { it > 0 }?.step(-1, WEIGHT_STEP)?.toLocalText(locale), more = kilos.step(1, WEIGHT_STEP).toLocalText(locale),
-        lessDescription = stringResource(R.string.train_weight_less), moreDescription = stringResource(R.string.train_weight_more),
-        keyboardType = KeyboardType.Decimal, imeAction = imeAction,
-        onType = { onChange(set.input.copy(weight = it.toDecimalOrNull())) },
-        onStep = { direction -> kilos.step(direction, WEIGHT_STEP).also { onChange(set.input.copy(weight = it)) }.toLocalText(locale) },
-        modifier = modifier
-    )
-}
-
-@Composable
-private fun RepsInput(set: ActiveWorkoutSet, error: Boolean, imeAction: ImeAction, onChange: (SetInput) -> Unit, modifier: Modifier) {
-    val reps = set.repsToLog
-    WheelInput(
-        label = stringResource(R.string.train_reps_label), unit = stringResource(R.string.train_reps_label).lowercase(), text = reps.takeIf { it > 0 }?.toString() ?: "",
-        less = (reps - 1).takeIf { it > 0 }?.toString(), more = (reps + 1).toString(),
-        lessDescription = stringResource(R.string.train_reps_less), moreDescription = stringResource(R.string.train_reps_more),
-        keyboardType = KeyboardType.Number, imeAction = imeAction, error = error,
-        onType = { onChange(set.input.copy(reps = it.toIntOrNull())) },
-        onStep = { direction -> (reps + direction).coerceAtLeast(1).also { onChange(set.input.copy(reps = it)) }.toString() },
-        modifier = modifier
-    )
-}
-
-/** El tiempo de la serie. Con el cronómetro en marcha enseña lo que lleva ([running]) y no se escribe. */
-@Composable
-private fun TimeInput(set: ActiveWorkoutSet, running: Int?, error: Boolean, inMinutes: Boolean, onChange: (SetInput) -> Unit, modifier: Modifier) {
-    val size = if (inMinutes) 60 else 5
-    val seconds = set.secondsToLog
-    fun stepped(direction: Int) = seconds.toDouble().step(direction, size.toDouble()).toInt().coerceAtLeast(size)
-    WheelInput(
-        label = stringResource(if (inMinutes) R.string.train_minutes_label else R.string.train_time_label), unit = "min",
-        text = (running ?: seconds.takeIf { it > 0 })?.let { clockText(it.toLong()) } ?: "",
-        less = if (running == null && seconds > size) clockText(stepped(-1).toLong()) else null, more = if (running == null) clockText(stepped(1).toLong()) else null,
-        lessDescription = stringResource(R.string.train_time_less), moreDescription = stringResource(R.string.train_time_more),
-        keyboardType = KeyboardType.Number, imeAction = ImeAction.Done, readOnly = running != null, error = error,
-        onType = { onChange(set.input.copy(seconds = it.toSecondsOrNull(inMinutes))) },
-        onStep = { direction -> stepped(direction).also { onChange(set.input.copy(seconds = it)) }.let { clockText(it.toLong()) } },
-        modifier = modifier
-    )
-}
-
-@Composable
-private fun DistanceInput(set: ActiveWorkoutSet, error: Boolean, onChange: (SetInput) -> Unit, modifier: Modifier) {
-    val locale = appLocale
-    val km = set.metersToLog / 1000
-    WheelInput(
-        label = stringResource(R.string.train_distance_label), unit = stringResource(R.string.train_distance_label).lowercase(), text = km.takeIf { it > 0 }?.toLocalText(locale) ?: "",
-        less = km.takeIf { it > KM_STEP }?.step(-1, KM_STEP)?.toLocalText(locale), more = km.step(1, KM_STEP).toLocalText(locale),
-        lessDescription = stringResource(R.string.train_distance_less), moreDescription = stringResource(R.string.train_distance_more),
-        keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, error = error,
-        onType = { onChange(set.input.copy(meters = it.toDecimalOrNull()?.let { km -> km * 1000 })) },
-        onStep = { direction -> km.step(direction, KM_STEP).also { onChange(set.input.copy(meters = it * 1000)) }.toLocalText(locale) },
-        modifier = modifier
-    )
-}
-
-/** Al múltiplo de [size] que sigue en esa dirección, sin bajar de cero. */
-private fun Double.step(direction: Int, size: Double): Double {
-    val steps = this / size
-    return ((if (direction > 0) floor(steps + 1) else ceil(steps - 1)) * size).coerceAtLeast(0.0)
 }
 
 /** Cuenta lo que se aguanta en una serie. Mide con el reloj del teléfono: sigue bien aunque se apague la pantalla. */

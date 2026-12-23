@@ -124,7 +124,7 @@ fun RestPanel(state: ActiveWorkoutState, color: Color, onEffort: (exerciseId: St
 
 /** «0 1 2 3 4+»: las que quedaban. Tocar la elegida la quita. */
 @Composable
-private fun RepsLeft(chosen: Int?, onChoose: (Int?) -> Unit) {
+fun RepsLeft(chosen: Int?, onChoose: (Int?) -> Unit) {
     Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         REPS_LEFT.forEach { left ->
             val isChosen = left == chosen

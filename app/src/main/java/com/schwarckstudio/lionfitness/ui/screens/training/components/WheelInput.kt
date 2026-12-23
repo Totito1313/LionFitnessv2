@@ -30,8 +30,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
@@ -48,14 +46,10 @@ private val Notch = 34.dp
 
 /**
  * Una cifra como en una rueda: encima, la anterior; debajo, la siguiente. Se tocan, se arrastra o se escribe, que con las manos
- * cansadas cada uno acierta con lo suyo. [less] y [more] son lo que saldría, o null si por ahí no hay nada. [onStep] devuelve lo que quedó.
+ * cansadas cada uno acierta con lo suyo.
  */
 @Composable
-internal fun WheelInput(
-    label: String, unit: String, text: String, less: String?, more: String?, lessDescription: String, moreDescription: String,
-    keyboardType: KeyboardType, imeAction: ImeAction, onType: (String) -> Unit, onStep: (direction: Int) -> String, modifier: Modifier = Modifier,
-    error: Boolean = false, readOnly: Boolean = false
-) {
+internal fun WheelInput(figure: SetFigure, modifier: Modifier = Modifier) = with(figure) {
     val colors = LionTheme.colors
     val haptics = rememberLionHaptics()
     val draft = remember { NumberDraft(text) }
@@ -85,7 +79,7 @@ internal fun WheelInput(
     ) {
         Neighbour(less, lessDescription) { step(-1) }
         NumberField(
-            text, draft, label, { if (it.length > 5) long else big }, onType, Modifier.fillMaxWidth(), keyboardType, imeAction, readOnly, { focused = it }
+            text, draft, label, { if (it.length > 5) long else big }, onType, Modifier.fillMaxWidth(), keyboard, ime, readOnly, { focused = it }
         ) { isEmpty, style, inner ->
             Row(
                 Modifier.fillMaxWidth().height(LionSize.Row).clip(LionShapes.Card).background(fill).padding(horizontal = LionSpace.x10),

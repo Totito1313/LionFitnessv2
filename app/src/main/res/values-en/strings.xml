@@ -2042,4 +2042,33 @@
     </plurals>
     <string name="program_pause_short">Pause</string>
     <string name="program_times_short">Times</string>
+    <string name="train_order_of">%1$d of %2$d</string>
+    <string name="train_order_next">Next, %1$s</string>
+    <string name="train_order_last">This is the last one</string>
+    <string name="train_whole">The whole workout</string>
+    <string name="train_fold">Fold the card</string>
+    <string name="train_unfold">Open the card</string>
+    <string name="train_no_figures">Not logged</string>
+    <string name="train_whats_next">Up next</string>
+    <string name="train_hold_to_move">Hold one to move it</string>
+    <string name="train_already_done">Already done</string>
+    <string name="train_in_superset">In a superset</string>
+    <string name="train_this_next">This one’s next</string>
+    <string name="train_back_to_set">Back to the set</string>
+    <string name="train_kilos">kilos</string>
+    <string name="train_where">Exercise %1$d of %2$d, set %3$d of %4$d</string>
+    <string name="train_tap_clock">Tap the clock to go on</string>
+    <string name="train_complete_mark">Complete %1$s</string>
+    <string name="train_start_rest">Rest</string>
+    <string name="train_warmup_letter">W</string>
+    <string name="train_reps_asked">%1$s reps</string>
+    <string name="summary_week">How your week looks</string>
+    <string name="summary_goal_met">Goal met</string>
+    <string name="summary_of_goal">%1$s of %2$d</string>
+    <string name="summary_today">Today</string>
+    <string name="summary_before">Before</string>
+    <plurals name="train_sets_word">
+        <item quantity="one">set</item>
+        <item quantity="other">sets</item>
+    </plurals>
 </resources>

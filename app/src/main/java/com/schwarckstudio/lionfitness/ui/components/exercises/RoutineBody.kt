@@ -1,5 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.input.pointer.pointerInput
@@ -78,7 +82,7 @@ val RoutineLook.tint: Color @Composable @ReadOnlyComposable get() = color.readab
 /** Los colores del cuerpo sobre un color vivo: la silueta lo oscurece y lo que se trabaja va en blanco. */
 @Composable
 @ReadOnlyComposable
-private fun posterColors(): BodyColors {
+internal fun posterColors(): BodyColors {
     val poster = LionTheme.tokens.poster
     val colors = LionTheme.colors
     return BodyColors(colors.Ink.copy(alpha = poster.silhouette), colors.Ink.copy(alpha = poster.muscle), colors.OnDark, Color.Transparent)
@@ -89,10 +93,10 @@ private fun posterColors(): BodyColors {
 @ReadOnlyComposable
 private fun restingColors(): BodyColors = LionTheme.colors.TextPrimary.let { BodyColors(it.copy(alpha = 0.1f), it.copy(alpha = 0.06f), it.copy(alpha = 0.5f), Color.Transparent) }
 
-private fun BodyWork.main(): Set<MusclePart> = MusclePart.entries.filter { shade(it) >= 1f }.toSet()
+internal fun BodyWork.main(): Set<MusclePart> = MusclePart.entries.filter { shade(it) >= 1f }.toSet()
 
 /** A fondo, entero; lo que acompaña, a medias. */
-private fun BodyWork.strength(part: MusclePart, helper: Float): Float = shade(part).let { if (it >= 1f) 1f else if (it > 0f) helper else 0f }
+internal fun BodyWork.strength(part: MusclePart, helper: Float): Float = shade(part).let { if (it >= 1f) 1f else if (it > 0f) helper else 0f }
 
 /** Lo que se mira: lo que le da nombre a la rutina. En una de abdomen con dominadas, el abdomen. */
 @Composable
@@ -212,12 +216,12 @@ fun BodyPoster(
     }
 }
 
-private fun DrawScope.onBody(at: Offset, scale: Float, draw: DrawScope.() -> Unit) = withTransform({
+internal fun DrawScope.onBody(at: Offset, scale: Float, draw: DrawScope.() -> Unit) = withTransform({
     translate(at.x, at.y)
     scale(scale, scale, pivot = Offset.Zero)
 }) { draw() }
 
-private fun DrawScope.pieces(side: BodyShapes, colors: BodyColors, heat: (MusclePart) -> Float) {
+internal fun DrawScope.pieces(side: BodyShapes, colors: BodyColors, heat: (MusclePart) -> Float) {
     drawPath(side.silhouette, colors.skin)
     side.pieces.forEach { piece ->
         val level = piece.part?.let(heat) ?: 0f
@@ -305,5 +309,21 @@ internal fun WorkedBody(work: BodyWork, colors: BodyColors, modifier: Modifier =
     val helper = LionTheme.tokens.poster.helper
     Canvas(modifier.aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         drawBody(side, side.whole, colors, fibers = false) { work.strength(it, helper) }
+    }
+}
+
+/** De frente y de espaldas sobre un color vivo, en pequeño: en blanco [work], y a medias lo de [also]. Dale altura en [modifier]. */
+@Composable
+fun PosterBodies(work: BodyWork, modifier: Modifier = Modifier, also: BodyWork? = null) {
+    val form = LocalBodyForm.current
+    val ink = posterColors()
+    val helper = LionTheme.tokens.poster.helper
+    val most = MusclePart.entries.maxOf { work.shade(it) }.coerceAtLeast(1f)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+        listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { side ->
+            Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                drawBody(side, side.whole, ink, fibers = false) { part -> maxOf((work.shade(part) / most).let { if (it > 0f) helper + (1f - helper) * it else 0f }, if (also != null && also.shade(part) > 0f) helper * 0.7f else 0f) }
+            }
+        }
     }
 }

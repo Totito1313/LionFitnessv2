@@ -346,6 +346,9 @@ class ActiveWorkoutManager @Inject constructor(
         state.copy(exercises = (state.exercises - group.toSet()) + group)
     }
     
+    /** Lo pone en el sitio de otro. */
+    fun moveExercise(exerciseId: String, toId: String) = _state.update { it.copy(exercises = WorkoutOrder.move(it.exercises, exerciseId, toId)) }
+
     /** Pausa o reanuda. */
     fun pauseWorkout() {
         _state.update { if (it.isActive) it.copy(isPaused = !it.isPaused) else it }
@@ -594,6 +597,12 @@ class ActiveWorkoutManager @Inject constructor(
         }
     }
     
+    /** Un descanso porque sí, del largo que pide lo que se está haciendo. */
+    fun startRest() {
+        val planned = WorkoutOrder.next(_state.value.exercises)?.set?.restSeconds
+        scope.launch { startRestTimer(planned ?: settingsRepository.restTimerDuration.first()) }
+    }
+
     private fun startRestTimer(seconds: Int) {
         if (seconds > 0 && _state.value.isActive) runRest(seconds, seconds)
     }

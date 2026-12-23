@@ -49,6 +49,19 @@ object WorkoutOrder {
         return others.none { other -> other.sets.getOrNull(setIndex)?.isCompleted == false }
     }
 
+    /** Lleva un ejercicio al sitio de otro. Una superserie se mueve entera, y ninguna se parte por la mitad; dentro de la suya, solo cambia de turno. */
+    fun move(exercises: List<ActiveWorkoutExercise>, exerciseId: String, toId: String): List<ActiveWorkoutExercise> {
+        val from = exercises.indexOfFirst { it.exerciseId == exerciseId }
+        val to = exercises.indexOfFirst { it.exerciseId == toId }
+        if (from < 0 || to < 0 || from == to) return exercises
+        val moving = group(exercises, exerciseId)
+        val target = group(exercises, toId)
+        if (moving.any { it.exerciseId == toId }) return exercises.toMutableList().apply { add(to, removeAt(from)) }
+        val rest = exercises - moving.toSet()
+        val at = if (from < to) rest.indexOf(target.last()) + 1 else rest.indexOf(target.first())
+        return rest.take(at) + moving + rest.drop(at)
+    }
+
     /** Une un ejercicio con el que tiene debajo. */
     fun link(exercises: List<ActiveWorkoutExercise>, exerciseId: String, newId: () -> String): List<ActiveWorkoutExercise> =
         exercises.withSupersets(Supersets.link(exercises.map { it.supersetId }, exercises.indexOfFirst { it.exerciseId == exerciseId }, newId))

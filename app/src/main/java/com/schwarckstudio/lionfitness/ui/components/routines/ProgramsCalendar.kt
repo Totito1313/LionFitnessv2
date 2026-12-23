@@ -102,7 +102,7 @@ fun ProgramsCalendar(programs: List<ProgramItem>, onOpen: (id: String) -> Unit, 
 private fun PhaseMarks(program: ProgramItem) {
     val white = LionTheme.colors.OnDark
     val passed = if (program.finishedOn != null && !program.isActive && program.pausedWeek == null) program.weeks.size else program.passedWeeks
-    Row(Modifier.fillMaxWidth().height(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(Modifier.fillMaxWidth().height(3.dp), horizontalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
         var before = 0
         program.phases.forEach { phase ->
             val done = ((passed - before) / phase.weeks.toFloat()).coerceIn(0f, 1f)

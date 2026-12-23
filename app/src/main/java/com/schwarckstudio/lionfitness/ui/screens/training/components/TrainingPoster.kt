@@ -1,10 +1,14 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -29,6 +34,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +42,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,16 +62,18 @@ import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
-import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.exerciseFigure
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalCardDepth
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.trainingWaves
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -75,16 +85,18 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.planText
 import com.schwarckstudio.lionfitness.util.text
+import kotlin.math.abs
 
 /** Hasta dónde llega el velo que separa los títulos del cuerpo. */
 private val TitleReach = 250.dp
 
 /**
  * El fondo de entrenar: el color de la rutina y el cuerpo con lo que se está trabajando. Con [filled], el cuerpo entero llenándose
- * desde los pies: el descanso. [covered] es lo que tapa el panel desde abajo.
+ * desde los pies: el descanso. [covered] es lo que tapa el panel desde abajo. Con [bare] solo queda el color, porque el cuerpo lo
+ * dibuja otro; [away], de 0 a 1, lo encoge hacia arriba mientras se baja a ver todo el entreno.
  */
 @Composable
-fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() -> Float)?, modifier: Modifier = Modifier, covered: Dp = 0.dp) {
+fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() -> Float)?, modifier: Modifier = Modifier, covered: Dp = 0.dp, bare: Boolean = false, away: () -> Float = { 0f }) {
     val motion = LionTheme.tokens.motion
     val color by animateColorAsState(tone, tween(motion.long), label = "poster")
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -93,7 +105,17 @@ fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() ->
     val level = remember { mutableFloatStateOf(0f) }
     if (filled != null) level.floatValue = filled()
     Box(modifier.fillMaxSize().background(color).trainingWaves(LionTheme.colors.OnDark)) {
-        Crossfade(exercise?.exerciseId to (filled != null), animationSpec = tween(motion.medium), label = "body") { (id, resting) ->
+        val shown by animateFloatAsState(if (bare) 0f else 1f, tween(motion.medium), label = "bare")
+        Crossfade(
+            exercise?.exerciseId to (filled != null), Modifier.graphicsLayer {
+                val gone = away().coerceIn(0f, 1f)
+                val small = 1f - (1f - ShrunkBody) * gone
+                scaleX = small
+                scaleY = small
+                transformOrigin = TransformOrigin(0.12f, 0.16f)
+                alpha = shown * (1f - gone * 1.4f).coerceAtLeast(0f)
+            }, animationSpec = tween(motion.medium), label = "body"
+        ) { (id, resting) ->
             val work = remember(id) { exercise?.work ?: BodyWork() }
             when {
                 resting -> BodyPoster(work.takeIf { !it.isEmpty } ?: AnyBody, height * 0.62f, centerX = 0.76f, focusY = 0.9f, headroom = top + LionSpace.x40 * 2, filled = { level.floatValue })
@@ -104,7 +126,7 @@ fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() ->
             }
         }
         // Encima van el nombre y el reloj: que un músculo en blanco no los deje sin leer
-        Box(Modifier.fillMaxWidth().height(top + TitleReach).background(Brush.verticalGradient(0f to color.copy(alpha = 0.85f), 0.6f to color.copy(alpha = 0.5f), 1f to color.copy(alpha = 0f))))
+        Box(Modifier.fillMaxWidth().height(top + TitleReach).graphicsLayer { alpha = 1f - away().coerceIn(0f, 1f) }.background(Brush.verticalGradient(0f to color.copy(alpha = 0.85f), 0.6f to color.copy(alpha = 0.5f), 1f to color.copy(alpha = 0f))))
         // Y abajo, las fichas de las series: el cuerpo se apaga desde ellas hasta el borde de la pantalla, por detrás del panel, sin ningún corte
         val veil by animateFloatAsState(if (covered > 0.dp && filled == null) VeilAlpha else 0f, tween(motion.medium), label = "veil")
         Box(
@@ -118,6 +140,9 @@ fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() ->
 /** Lo que ocupan las fichas de las series por encima del panel, con sitio para que el velo entre poco a poco. */
 private val ChipsReach = 120.dp
 private const val VeilAlpha = 0.72f
+
+/** Hasta dónde encoge el cuerpo al bajar: lo que mide el de la tarjeta de lo que se lleva. */
+private const val ShrunkBody = 0.2f
 
 /** Un cuerpo del que no se sabe qué se trabaja: vale para llenarlo. */
 private val AnyBody = BodyWork.ofMuscles(mapOf(Muscle.CHEST to 1f))
@@ -133,31 +158,24 @@ private fun BigFigure(exercise: ActiveWorkoutExercise) {
     }
 }
 
-/** Lo que hace falta para el nombre en dos renglones y la píldora de debajo. */
-private val RoomForTitle = 170.dp
+/** Lo que hace falta para el nombre en dos renglones. */
+private val RoomForTitle = 120.dp
 
-/** El nombre del ejercicio y por cuál se va. Tocarlo enseña todos. */
+/** El nombre del ejercicio, en grande sobre el cartel. Con [onAll], tocarlo enseña todo el entreno: es lo que queda donde no cabe la pastilla de arriba. */
 @Composable
-fun ExerciseTitle(exercise: ActiveWorkoutExercise, position: Int, total: Int, onList: () -> Unit, modifier: Modifier = Modifier) {
+fun ExerciseTitle(exercise: ActiveWorkoutExercise, modifier: Modifier = Modifier, onAll: (() -> Unit)? = null) {
     val seeAll = stringResource(R.string.train_see_all)
     BoxWithConstraints(modifier.padding(horizontal = LionSpace.x20)) {
-        // En un teléfono pequeño solo cabe un renglón: entonces el propio nombre abre la lista
         val isTight = maxHeight < RoomForTitle * LocalDensity.current.fontScale
-        Column {
-            Row(
-                Modifier.fillMaxWidth(if (isTight) 1f else 0.66f).then(if (isTight) Modifier.pressable(onList, onClickLabel = seeAll) else Modifier), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
-            ) {
-                Text(
-                    exercise.exerciseName, Modifier.weight(1f, fill = false).semantics { heading() }, LionTheme.colors.OnDark,
-                    style = if (isTight) LionType.section else if (exercise.exerciseName.length > 18) LionType.headline else LionType.hero, maxLines = if (isTight) 1 else 3, overflow = TextOverflow.Ellipsis
-                )
-                if (isTight) Icon(UiIcons.ChevronDown, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Small))
-            }
-            if (!isTight) PosterPill(onList, Modifier.padding(top = LionSpace.x10), height = LionSize.Medium, onClickLabel = seeAll) { ink ->
-                Text(stringResource(R.string.train_exercise_of, position, total), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = ink)
-                Icon(UiIcons.ChevronDown, null, tint = ink, modifier = Modifier.size(LionIcon.Tiny))
-            }
+        Row(
+            Modifier.fillMaxWidth(if (isTight) 1f else 0.7f).then(if (onAll != null) Modifier.pressable(onAll, onClickLabel = seeAll) else Modifier), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
+        ) {
+            Text(
+                exercise.exerciseName, Modifier.weight(1f, fill = false).semantics { heading() }, LionTheme.colors.OnDark,
+                style = if (isTight) LionType.section else if (exercise.exerciseName.length > 18) LionType.headline else LionType.hero, maxLines = if (isTight) 1 else 3, overflow = TextOverflow.Ellipsis
+            )
+            if (onAll != null) Icon(UiIcons.ChevronDown, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Small))
         }
     }
 }
@@ -203,15 +221,70 @@ private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean,
 
 /** El panel de abajo, que flota sobre el cartel. Con letra muy grande o el teclado abierto, se desplaza por dentro; con [scrolls] a falso, de eso se ocupa lo que lleve. */
 @Composable
-fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, handle: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val tokens = LionTheme.tokens
     val shape = RoundedCornerShape(tokens.poster.radius.dp)
     val color = LionTheme.colors.CardBackground
     CompositionLocalProvider(LocalCardDepth provides 1, LocalEdgeColor provides color) {
         Column(
             modifier.fillMaxWidth().shadow(tokens.sheet.shadow.dp, shape, clip = false).clip(shape).background(color)
-                .then(if (scrolls) Modifier.fadingVerticalScroll() else Modifier).padding(LionSpace.x16),
-            content = content
+        ) {
+            handle?.invoke()
+            Column(
+                (if (scrolls) Modifier.fadingVerticalScroll() else Modifier).padding(start = LionSpace.x16, end = LionSpace.x16, bottom = LionSpace.x16, top = if (handle != null) LionSpace.x2 else LionSpace.x16), content = content
+            )
+        }
+    }
+}
+
+/** Una tarjeta sobre el cartel. Entera aunque las demás dejen pasar el fondo: detrás tiene un color vivo y no se leería igual. */
+@Composable
+fun PosterCard(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(LionSpace.x12), onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val color = LionTheme.colors.CardBackground
+    CompositionLocalProvider(LocalCardDepth provides 1, LocalEdgeColor provides color) {
+        Column(
+            modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier).clip(LionShapes.RowPill).background(color).padding(contentPadding), content = content
         )
+    }
+}
+
+/** El asa del panel: tocarla, o arrastrarla, lo pliega en una pastilla y lo vuelve a abrir. */
+@Composable
+fun PanelHandle(folded: Boolean, onFold: (Boolean) -> Unit) {
+    val label = stringResource(if (folded) R.string.train_unfold else R.string.train_fold)
+    val fold by rememberUpdatedState(onFold)
+    val reach = with(LocalDensity.current) { LionSpace.x24.toPx() }
+    val moved = remember { floatArrayOf(0f) }
+    val drag = rememberDraggableState { delta ->
+        moved[0] += delta
+        if (abs(moved[0]) > reach) {
+            fold(moved[0] > 0)
+            moved[0] = 0f
+        }
+    }
+    Box(
+        Modifier.fillMaxWidth().draggable(drag, Orientation.Vertical, onDragStarted = { moved[0] = 0f }).pressable({ onFold(!folded) }, scaleDown = 1f).height(LionSpace.x24).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) { Box(Modifier.size(LionSpace.x40, 5.dp).clip(LionShapes.Pill).background(LionTheme.colors.TextPrimary.copy(alpha = 0.28f))) }
+}
+
+/** La serie plegada: qué toca y darla por hecha, sin tapar el cuerpo. */
+@Composable
+fun FoldedSet(exercise: ActiveWorkoutExercise, index: Int, actions: ExerciseActions, onUnfold: () -> Unit) {
+    val set = exercise.sets[index]
+    val haptics = rememberLionHaptics()
+    val mark = set.toLog(exercise.measure)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        Column(Modifier.weight(1f).pressable(onUnfold, scaleDown = LionTheme.tokens.motion.pressWide).padding(start = LionSpace.x4)) {
+            Text(stringResource(R.string.train_set_of, set.setNumber, exercise.sets.size), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+            Text(if (mark.isEmpty) stringResource(R.string.train_no_figures) else mark.text(), style = LionType.section, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        LionIconButton(UiIcons.ArrowUp, stringResource(R.string.train_unfold), onUnfold, size = LionSize.Thumb, background = LionTheme.colors.Cell)
+        val label = stringResource(if (set.isCompleted) R.string.train_set_completed else R.string.train_complete_set)
+        Box(
+            Modifier.pressable({ if (mark.isEmpty && !set.isCompleted) { haptics.reject(); onUnfold() } else { haptics.confirm(); actions.onToggleSet(index, mark) } }).height(LionTheme.tokens.button.complete.dp).width(LionSize.Tile + LionSpace.x20)
+                .clip(LionShapes.Pill).background(LionTheme.colors.SuccessFill).semantics { contentDescription = label },
+            contentAlignment = Alignment.Center
+        ) { Icon(if (set.isCompleted) UiIcons.Undo else UiIcons.Check, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Large)) }
     }
 }

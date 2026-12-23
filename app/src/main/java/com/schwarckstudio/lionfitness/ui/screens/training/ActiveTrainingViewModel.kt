@@ -123,6 +123,8 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.RemoveExercise -> activeWorkoutManager.removeExercise(event.exerciseId)
             is ActiveTrainingEvent.ReplaceExercise -> activeWorkoutManager.replaceExercise(event.exerciseId, event.newExerciseId)
             is ActiveTrainingEvent.PostponeExercise -> activeWorkoutManager.postponeExercise(event.exerciseId)
+            is ActiveTrainingEvent.MoveExercise -> activeWorkoutManager.moveExercise(event.exerciseId, event.toId)
+            is ActiveTrainingEvent.StartRest -> activeWorkoutManager.startRest()
             is ActiveTrainingEvent.LinkWithNext -> activeWorkoutManager.linkWithNext(event.exerciseId)
             is ActiveTrainingEvent.Unlink -> activeWorkoutManager.unlink(event.exerciseId)
             is ActiveTrainingEvent.UpdateExerciseNote -> activeWorkoutManager.updateExerciseNote(event.exerciseId, event.note)
@@ -170,6 +172,8 @@ sealed class ActiveTrainingEvent {
     data class RemoveExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class ReplaceExercise(val exerciseId: String, val newExerciseId: String) : ActiveTrainingEvent()
     data class PostponeExercise(val exerciseId: String) : ActiveTrainingEvent()
+    data class MoveExercise(val exerciseId: String, val toId: String) : ActiveTrainingEvent()
+    data object StartRest : ActiveTrainingEvent()
     /** Superset with the exercise below. */
     data class LinkWithNext(val exerciseId: String) : ActiveTrainingEvent()
     data class Unlink(val exerciseId: String) : ActiveTrainingEvent()

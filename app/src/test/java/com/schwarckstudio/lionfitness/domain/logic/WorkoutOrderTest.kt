@@ -91,4 +91,17 @@ class WorkoutOrderTest {
         assertEquals(600, hoursLater.durationSeconds)
         assertEquals("paused time does not count", 600, draft.copy(isPaused = true).resumedAt(60_000).durationSeconds)
     }
+
+    @Test
+    fun `moving one takes its superset along and never splits another`() {
+        fun one(id: String, superset: String? = null) = ActiveWorkoutExercise(id, id, supersetId = superset)
+        val all = listOf(one("bench"), one("raise", "s"), one("pushdown", "s"), one("dips"), one("plank"))
+        fun moved(id: String, to: String) = WorkoutOrder.move(all, id, to).map { it.exerciseId }
+        assertEquals(listOf("raise", "pushdown", "bench", "dips", "plank"), moved("bench", "raise"))
+        assertEquals(listOf("bench", "dips", "raise", "pushdown", "plank"), moved("raise", "dips"))
+        assertEquals("up over a superset", listOf("bench", "dips", "raise", "pushdown", "plank"), moved("dips", "pushdown"))
+        assertEquals("inside its own only the turn changes", listOf("bench", "pushdown", "raise", "dips", "plank"), moved("pushdown", "raise"))
+        assertEquals(listOf("plank", "bench", "raise", "pushdown", "dips"), moved("plank", "bench"))
+        assertEquals(all, WorkoutOrder.move(all, "bench", "nobody"))
+    }
 }

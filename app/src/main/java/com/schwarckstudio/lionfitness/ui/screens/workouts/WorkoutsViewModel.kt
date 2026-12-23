@@ -2,20 +2,25 @@ package com.schwarckstudio.lionfitness.ui.screens.workouts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.SetGoal
+import com.schwarckstudio.lionfitness.domain.logic.SetGoals
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Lo entrenado en una semana. [days] va de lunes a domingo. */
 data class WeekSummary(val days: List<Boolean>, val today: Int, val workouts: Int, val volumeKg: Double, val seconds: Long, val lastWeekVolumeKg: Double)
@@ -30,18 +35,21 @@ data class WorkoutsUiState(
     val isLoading: Boolean = true,
     val week: WeekSummary? = null,
     val history: List<Pair<HistoryPeriod, List<WorkoutReport>>> = emptyList(),
-    val reports: List<WorkoutReport> = emptyList()
+    val reports: List<WorkoutReport> = emptyList(),
+    /** Las series por semana que se quieren de cada músculo. */
+    val goals: Map<Muscle, SetGoal> = emptyMap()
 )
 
 @HiltViewModel
 class WorkoutsViewModel @Inject constructor(
     getReports: GetWorkoutReportsUseCase,
+    settings: SettingsRepository,
     private val workoutRepository: WorkoutRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<WorkoutsUiState> = getReports().map { reports ->
+    val uiState: StateFlow<WorkoutsUiState> = combine(getReports(), settings.setGoals.map(SetGoals::read)) { reports, goals ->
         val today = LocalDate.now()
-        WorkoutsUiState(isLoading = false, week = weekSummary(reports, today), history = groupHistory(reports, today), reports = reports)
+        WorkoutsUiState(isLoading = false, week = weekSummary(reports, today), history = groupHistory(reports, today), reports = reports, goals = goals)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WorkoutsUiState())
 
     fun delete(workoutId: String) {
