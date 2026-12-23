@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
+import com.schwarckstudio.lionfitness.ui.screens.routines.ReadyRoutinesScreen
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -173,7 +174,7 @@ private val Screen.aura: Aura
         }
         Screen.AiExport, Screen.Challenges -> Aura.Statistics
         Screen.Journal, is Screen.Tools, Screen.Coach -> Aura.Workouts
-        is Screen.Recommend -> Aura.Routines
+        is Screen.Recommend, is Screen.ReadyRoutines -> Aura.Routines
         is Screen.Compare, is Screen.Photos -> Aura.Body
         is Screen.Share -> when (topic) {
             ShareTopic.Workout -> Aura.Workouts
@@ -451,6 +452,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         is Screen.Tools -> ToolsScreen(screen.tool, screen.exerciseId)
         Screen.Coach -> CoachScreen()
         is Screen.Recommend -> RecommendScreen(screen.muscle)
+        is Screen.ReadyRoutines -> ReadyRoutinesScreen(screen.open)
         is Screen.Admin -> AdminScreen(screen.page)
 
         Screen.Exercises -> ExercisesScreen()

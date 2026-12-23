@@ -233,7 +233,9 @@ data class PosterTokens(
     val button: Float = 0.2f,
     /** Lo que mide de alto el cuerpo: en el detalle y al entrenar. */
     val body: Float = 620f,
-    val trainingBody: Float = 1180f
+    val trainingBody: Float = 1180f,
+    /** La franja de la rutina que toca, abierta en una lista. */
+    val strip: Float = 148f
 )
 
 /** El aire de toda la app. Se lee por [LionSpace]. */

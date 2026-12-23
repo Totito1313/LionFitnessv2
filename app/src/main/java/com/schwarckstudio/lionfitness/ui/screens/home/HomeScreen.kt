@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +43,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
+import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
@@ -149,7 +149,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
             Block.HomeChallenges -> ChallengesTile(state.challenges) { navigator.navigate(Screen.Challenges) }
             Block.HomeHeavy -> HeavyTile(state.monthKilos, openProgress)
             Block.HomeSets -> Titled(block, { SeeAll { navigator.replaceAll(Screen.Muscles) } }) {
-                SetsRow(state.sets, Modifier.bleed(16)) { navigator.replaceAll(Screen.Muscles) }
+                SetsRow(state.sets, Modifier.bleed(LionSpace.x16)) { navigator.replaceAll(Screen.Muscles) }
             }
             Block.HomeMuscles -> Titled(block, {
                 Text(stringResource(R.string.home_last_days), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
@@ -159,7 +159,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
             }
             Block.HomeRoutines -> Titled(block, { SeeAll { navigator.replace(Screen.Routines) } }) {
                 val row = rememberLazyListState()
-                LazyRow(Modifier.bleed(16).fadingEdges(row, vertical = false), row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+                LazyRow(Modifier.bleed(LionSpace.x16).fadingEdges(row, vertical = false), row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                     items(state.routines, key = { it.id }) { routine ->
                         RoutineTile(
                             routine,
@@ -232,9 +232,3 @@ private fun RoutineTile(routine: RoutineLook, onClick: () -> Unit, onStart: () -
     }
 }
 
-/** Una fila que se desplaza de lado llega hasta los bordes de la pantalla, aunque la lista tenga margen. */
-private fun Modifier.bleed(margin: Int): Modifier = layout { measurable, constraints ->
-    val extra = margin.dp.roundToPx()
-    val placeable = measurable.measure(constraints.copy(minWidth = constraints.maxWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
-    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
-}

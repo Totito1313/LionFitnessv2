@@ -308,6 +308,7 @@ internal object KnobGroups {
         percent("Velo de los botones", "Button veil", 0.05f..0.5f, read = { button }, write = { copy(button = it) })
         dp("Alto del cuerpo en el detalle", "Body height in details", 360f..900f, 20f, { body }, { copy(body = it) })
         dp("Alto del cuerpo al entrenar", "Body height while training", 600f..1600f, 20f, { trainingBody }, { copy(trainingBody = it) })
+        dp("Alto de la franja de una rutina", "Routine strip height", 96f..220f, 4f, { strip }, { copy(strip = it) })
     }
 
     val space = group("Espacio", "Spacing", Part({ it.space }, { t, v -> t.copy(space = v) })) {

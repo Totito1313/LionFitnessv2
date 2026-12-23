@@ -15,6 +15,12 @@
 //--
 "D1_rutinas" to { go(Screen.Routines); settle() },
 "DE_rutinas_menu" to { tap("Otras maneras de empezar"); settle() },
+"DF_conviene" to { go(Screen.Home); settle(); go(Screen.Routines); settle(20); tap("Te conviene", last = true); drag(420f); settle(); tap("para ti", last = true); settle(20) },
+"DG_prearmadas" to { go(Screen.ReadyRoutines()); settle(20); tap("Tirón", last = true); settle(20) },
+"DH_prearmadas_casa" to { tap("En casa"); settle(16) },
+"DI_color" to { go(Screen.Home); settle(); go(Screen.RoutineDetail("r1")); settle(24); tap("Más opciones"); settle(8); tap("Color de la rutina"); settle(20) },
+"DJ_color_verde" to { tap("Verde"); settle(20) },
+"DK_color_lista" to { go(Screen.Home); settle(); go(Screen.Routines); settle(20); drag(500f); settle() },
 "D2_semanales" to { go(Screen.Home); settle(); go(Screen.Routines); settle(); tap("Semanales"); settle() },
 "D3_programas" to { tap("Programas"); settle() },
 "D7_plan_semanal" to { go(Screen.WeeklyRoutineDetail("w1")); settle() },

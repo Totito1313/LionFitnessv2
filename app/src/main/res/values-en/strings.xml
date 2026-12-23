@@ -1963,4 +1963,20 @@
     <string name="routine_color_none">The one for routines that aren’t about a muscle</string>
     <string name="routine_color_preview">How it’ll look</string>
     <string name="routine_color_note">You’ll see it in the list, your plans, while training and when sharing.</string>
+    <string name="suggest_title">Good for you now</string>
+    <string name="suggest_note">based on what you’re missing</string>
+    <string name="suggest_missing">%1$s, %2$s of %3$d sets</string>
+    <string name="suggest_for_you">for you</string>
+    <string name="suggest_gap">%1$s: from %2$s to %3$s sets</string>
+    <string name="suggest_goal">goal %1$d</string>
+    <string name="suggest_see">See the full suggestion</string>
+    <string name="ready_title">Ready-made</string>
+    <string name="ready_all">See all %1$d</string>
+    <string name="ready_save">Save to my routines</string>
+    <string name="ready_save_edit">Save and edit</string>
+    <string name="ready_saved">Saved to your routines</string>
+    <string name="ready_yours">See yours</string>
+    <string name="ready_yours_note">Already yours</string>
+    <string name="ready_start">Start it now</string>
+    <string name="ready_none">No ready-made routine fits that filter.</string>
 </resources>

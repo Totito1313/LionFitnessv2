@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
+import com.schwarckstudio.lionfitness.domain.logic.ReadyRoutine
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
@@ -83,6 +84,9 @@ sealed interface Screen {
 
     /** Todo lo que la app aconseja ahora. */
     @Serializable data object Coach : Screen
+
+    /** Las rutinas que vienen con la app. Con [open], esa entra abierta. */
+    @Serializable data class ReadyRoutines(val open: ReadyRoutine? = null) : Screen
 
     /** Una rutina hecha para lo que falta. Con un músculo, para ese. */
     @Serializable data class Recommend(val muscle: Muscle? = null) : Screen

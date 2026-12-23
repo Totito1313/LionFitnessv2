@@ -1,6 +1,9 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -8,8 +11,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,18 +53,26 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /**
  * Una fila de lista con forma de píldora que, al tocarla, se abre y enseña lo suyo sin salir de la lista. [header] es lo que se ve
- * siempre, casi siempre un [PillHeader].
+ * siempre, casi siempre un [PillHeader]. Con [cover], al abrirse el encabezado deja su sitio a esa pieza.
  */
 @Composable
-fun LionPill(open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, header: @Composable RowScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun LionPill(
+    open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, cover: (@Composable () -> Unit)? = null, header: @Composable RowScope.() -> Unit, content: @Composable ColumnScope.() -> Unit
+) {
     val motion = LionTheme.tokens.motion
     val state = stringResource(if (open) R.string.kit_open else R.string.kit_closed)
-    LionCard(modifier.fillMaxWidth().touchable(onToggle), shape = LionShapes.RowPill, contentPadding = PaddingValues(LionSpace.x12)) {
-        Row(
+    val inset by animateDpAsState(if (open && cover != null) LionSpace.x8 else LionSpace.x12, tween(motion.short), label = "pillInset")
+    LionCard(modifier.fillMaxWidth().touchable(onToggle), shape = LionShapes.RowPill, contentPadding = PaddingValues(inset)) {
+        val row: @Composable () -> Unit = { Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Thumb).padding(end = LionSpace.x6), verticalAlignment = Alignment.CenterVertically, content = header) }
+        Box(
             Modifier.fillMaxWidth().pressable(onToggle, scaleDown = motion.pressWide, onLongClick = onToggle, onClickLabel = stringResource(if (open) R.string.plan_collapse else R.string.plan_expand))
-                .semantics(mergeDescendants = true) { stateDescription = state }.heightIn(min = LionSize.Thumb).padding(end = LionSpace.x6),
-            verticalAlignment = Alignment.CenterVertically, content = header
-        )
+                .semantics(mergeDescendants = true) { stateDescription = state }
+        ) {
+            if (cover == null) row()
+            else AnimatedContent(
+                open, transitionSpec = { fadeIn(tween(motion.medium)) togetherWith fadeOut(tween(motion.quick)) using SizeTransform(clip = false) { _, _ -> spring(motion.slideDamping, motion.slideStiffness) } }, label = "pillCover"
+            ) { if (it) cover() else row() }
+        }
         AnimatedVisibility(
             open,
             enter = expandVertically(spring(motion.slideDamping, motion.slideStiffness)) + fadeIn(tween(motion.short)),
@@ -120,11 +133,13 @@ fun OpenArrow(open: Boolean, modifier: Modifier = Modifier) {
     Icon(UiIcons.ChevronDown, null, tint = LionTheme.colors.TextTertiary, modifier = modifier.size(LionIcon.Row).rotate(turn))
 }
 
-/** El rótulo de una parte de la lista y, a la derecha, cuántos hay o de dónde salen. */
+/** El rótulo de una parte de la lista y, a la derecha, cuántos hay o de dónde salen. Con [onNote], eso se toca y lleva a todos. */
 @Composable
-fun ListLabel(text: String, modifier: Modifier = Modifier, note: String? = null) {
+fun ListLabel(text: String, modifier: Modifier = Modifier, note: String? = null, onNote: (() -> Unit)? = null) {
     Row(modifier.fillMaxWidth().padding(horizontal = LionSpace.x12), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         Text(text, Modifier.weight(1f).semantics { heading() }, LionTheme.colors.TextPrimary, style = LionType.title)
-        if (note != null) Text(note, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (note != null && onNote != null) Box(Modifier.pressable(onNote).heightIn(min = LionSize.Medium), contentAlignment = Alignment.Center) {
+            Text(note, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.AccentText, maxLines = 1)
+        } else if (note != null) Text(note, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -32,15 +32,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.ReadyRoutine
 import com.schwarckstudio.lionfitness.domain.model.ProgramItem
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.domain.model.SUGGESTION
 import com.schwarckstudio.lionfitness.domain.model.WeeklyItem
 import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -52,8 +57,11 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramActions
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
+import com.schwarckstudio.lionfitness.ui.components.routines.ReadyCarousel
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineActions
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineCard
+import com.schwarckstudio.lionfitness.ui.components.routines.SuggestionActions
+import com.schwarckstudio.lionfitness.ui.components.routines.SuggestionCard
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyActions
 import com.schwarckstudio.lionfitness.ui.components.routines.WeeklyCard
 import com.schwarckstudio.lionfitness.ui.components.routines.upNextText
@@ -104,7 +112,7 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
             if (state.isLoading) return@HorizontalPager
             when (page) {
-                0 -> RoutineList(state, tabs)
+                0 -> RoutineList(state, tabs, viewModel)
                 1 -> WeeklyList(state.plans.weekly, tabs)
                 else -> ProgramList(state.plans.programs, tabs, viewModel)
             }
@@ -113,8 +121,10 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
 }
 
 @Composable
-private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader) {
+private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader, viewModel: RoutinesViewModel) {
     val navigator = LocalNavigator.current
+    val toasts = LocalToasts.current
+    val saved = stringResource(R.string.ready_saved)
     val (routines, _, _, inUse, next) = state.plans
     val opened = rememberOpened(next?.what?.id)
     val card: @Composable (RoutineLook, Modifier, Int?) -> Unit = { routine, modifier, day ->
@@ -126,6 +136,7 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader) {
             ), modifier, day
         )
     }
+    val openReady: (ReadyRoutine) -> Unit = { navigator.navigate(Screen.ReadyRoutines(it)) }
     val others = routines.filter { it.look.id != next?.what?.id }
     val sections = others.groupBy {
         when {
@@ -137,12 +148,28 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader) {
     }
     PlanList(
         isEmpty = routines.isEmpty(), empty = EmptyPlans.Routines, pinned = tabs, onCreate = { navigator.navigate(newPlanScreen(0)) },
-        onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { state.makesRoutines }
+        // Con algo que conviene en la lista, la fila de recomendar sobra
+        onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { state.makesRoutines && state.suggestion == null },
+        more = { if (state.ready.isNotEmpty()) ReadyCarousel(state.ready, openReady, { navigator.navigate(Screen.ReadyRoutines()) }) }
     ) { entrance ->
         if (next != null) {
             item(key = "next") { ListLabel(upNextText(next.daysAhead), entrance(), inUse.programName?.takeIf { inUse.week > 0 } ?: inUse.planName) }
             item(key = next.what.id) { card(next.what, entrance(), next.daysAhead) }
         }
+        state.suggestion?.let { suggestion ->
+            item(key = "suggest") { ListLabel(stringResource(R.string.suggest_title), entrance().padding(top = LionSpace.x10), stringResource(R.string.suggest_note)) }
+            item(key = SUGGESTION) {
+                SuggestionCard(
+                    suggestion, opened.isOpen(SUGGESTION), { opened.toggle(SUGGESTION) },
+                    SuggestionActions(
+                        onStart = { viewModel.keepSuggestion { navigator.navigate(Screen.ActiveWorkout(it)) } },
+                        onSave = { viewModel.keepSuggestion { toasts.show(saved, LionTone.Success); navigator.navigate(Screen.RoutineDetail(it)) } },
+                        onAnother = viewModel::another, onOpen = { navigator.navigate(Screen.Recommend()) }
+                    ), entrance()
+                )
+            }
+        }
+        if (state.ready.isNotEmpty()) item(key = "ready") { ReadyCarousel(state.ready, openReady, { navigator.navigate(Screen.ReadyRoutines()) }, entrance().padding(top = LionSpace.x4)) }
         listOf(R.string.plans_in_plan, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported).forEach { section ->
             val rows = sections[section] ?: return@forEach
             // Con una sola parte no hace falta título
@@ -212,20 +239,22 @@ private enum class EmptyPlans(val icon: ImageVector, val title: Int, val message
     Programs(UiIcons.Layers, R.string.plans_empty_programs_title, R.string.plans_empty_programs_message, R.string.quick_new_program)
 }
 
-/** Una lista de píldoras, o qué hacer si aún no hay ninguna. [content] recibe cómo entra cada una, en cascada. */
+/** Una lista de píldoras, o qué hacer si aún no hay ninguna, con [more] debajo. [content] recibe cómo entra cada una, en cascada. */
 @Composable
 private fun PlanList(
-    isEmpty: Boolean, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, onRecommend: (() -> Unit)? = null, content: LazyListScope.(entrance: @Composable () -> Modifier) -> Unit
+    isEmpty: Boolean, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, onRecommend: (() -> Unit)? = null, more: (@Composable () -> Unit)? = null,
+    content: LazyListScope.(entrance: @Composable () -> Modifier) -> Unit
 ) {
     val padding = barsPadding(BottomBar.IslandAndRow, pinned = pinned)
     if (isEmpty) {
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(padding), Arrangement.spacedBy(LionSpace.x24, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             LionEmpty(empty.icon, stringResource(empty.title), stringResource(empty.message), hero = true) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                     LionButton(stringResource(empty.action), onCreate, icon = UiIcons.Plus)
                     if (onRecommend != null) LionButton(stringResource(R.string.recommend_make), onRecommend, style = LionButtonStyle.Secondary, icon = UiIcons.Sparkle)
                 }
             }
+            more?.invoke()
         }
         return
     }

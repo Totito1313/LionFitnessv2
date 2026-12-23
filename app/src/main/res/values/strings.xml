@@ -2029,4 +2029,20 @@
     <string name="routine_color_none">El de las que no van de un músculo</string>
     <string name="routine_color_preview">Así se verá</string>
     <string name="routine_color_note">Lo llevará en la lista, los planes, al entrenar y al compartir.</string>
+    <string name="suggest_title">Te conviene</string>
+    <string name="suggest_note">por lo que te falta</string>
+    <string name="suggest_missing">%1$s, %2$s de %3$d series</string>
+    <string name="suggest_for_you">para ti</string>
+    <string name="suggest_gap">%1$s: de %2$s a %3$s series</string>
+    <string name="suggest_goal">meta %1$d</string>
+    <string name="suggest_see">Ver la recomendada entera</string>
+    <string name="ready_title">Prearmadas</string>
+    <string name="ready_all">Ver las %1$d</string>
+    <string name="ready_save">Guardar en mis rutinas</string>
+    <string name="ready_save_edit">Guardar y editar</string>
+    <string name="ready_saved">Guardada en tus rutinas</string>
+    <string name="ready_yours">Ver la tuya</string>
+    <string name="ready_yours_note">Ya es tuya</string>
+    <string name="ready_start">Empezarla ya</string>
+    <string name="ready_none">Ninguna prearmada encaja con ese filtro.</string>
 </resources>

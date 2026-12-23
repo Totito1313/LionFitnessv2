@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyListState
@@ -155,3 +156,10 @@ fun Modifier.fadingVerticalScroll(state: ScrollState = rememberScrollState()): M
 @Composable
 fun Modifier.fadingHorizontalScroll(state: ScrollState = rememberScrollState()): Modifier =
     fadingEdges(state, vertical = false).horizontalScroll(state)
+
+/** Una fila que se desplaza de lado llega hasta los bordes de la pantalla, aunque la lista tenga [margin]. */
+fun Modifier.bleed(margin: Dp): Modifier = layout { measurable, constraints ->
+    val extra = margin.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minWidth = constraints.maxWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
+}
