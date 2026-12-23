@@ -111,6 +111,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             Hairline()
             LionRow(stringResource(R.string.journal_title), icon = UiIcons.Note, subtitle = stringResource(R.string.journal_row_note), onClick = { navigator.navigate(Screen.Journal) })
             Hairline()
+            LionRow(stringResource(R.string.tools_title), icon = UiIcons.Plates, subtitle = stringResource(R.string.tools_row_note), onClick = { navigator.navigate(Screen.Tools()) })
+            Hairline()
             LionRow(
                 stringResource(R.string.profile_body), icon = UiIcons.Scale, subtitle = stringResource(R.string.profile_body_note),
                 onClick = { navigator.replaceAll(Screen.BodyMeasurements) }

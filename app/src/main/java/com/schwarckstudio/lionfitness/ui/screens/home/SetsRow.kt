@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,9 +31,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGoalBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.components.muscles.goalText
 import com.schwarckstudio.lionfitness.ui.components.workouts.countText
 import com.schwarckstudio.lionfitness.ui.components.workouts.icon
-import com.schwarckstudio.lionfitness.ui.components.muscles.goalText
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -72,6 +76,13 @@ internal fun HeavyTile(kilos: Double, onClick: () -> Unit) {
     val heavy = HeavyThing.of(kilos)
     FigureTile(
         stringResource(R.string.block_heavy), heavy?.first?.icon ?: UiIcons.Weight, kilos.localText(0), "kg", heavy?.let { (thing, count) -> thing.countText(count) } ?: stringResource(R.string.heavy_month),
-        onClick = onClick
-    )
+        noteLines = 1, onClick = onClick
+    ) {
+        if (heavy != null) Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+            repeat(heavy.second.coerceAtMost(ThingsDrawn)) { Icon(heavy.first.icon, null, Modifier.size(LionIcon.Medium), LionTheme.colors.InfoText) }
+        }
+    }
 }
+
+/** Con más, dejan de contarse de un vistazo. */
+private const val ThingsDrawn = 5

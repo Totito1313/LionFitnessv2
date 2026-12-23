@@ -95,6 +95,16 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     ) {
         AccountCard(state) { navigator.navigate(Screen.Profile) }
 
+        LionRowGroup(stringResource(R.string.settings_yours)) {
+            LionRow(stringResource(R.string.journal_title), icon = UiIcons.Note, subtitle = stringResource(R.string.journal_row_note), onClick = { navigator.navigate(Screen.Journal) })
+            Hairline()
+            LionRow(stringResource(R.string.challenges_title), icon = UiIcons.Trophy, onClick = { navigator.navigate(Screen.Challenges) })
+            Hairline()
+            LionRow(stringResource(R.string.tools_title), icon = UiIcons.Plates, subtitle = stringResource(R.string.tools_row_note), onClick = { navigator.navigate(Screen.Tools()) })
+            Hairline()
+            LionRow(stringResource(R.string.photos_title), icon = UiIcons.Camera, subtitle = stringResource(R.string.photos_private), onClick = { navigator.navigate(Screen.Photos()) })
+        }
+
         LionRowGroup(stringResource(R.string.settings_appearance)) {
             LionTabs(
                 listOf(R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark).map { stringResource(it) },

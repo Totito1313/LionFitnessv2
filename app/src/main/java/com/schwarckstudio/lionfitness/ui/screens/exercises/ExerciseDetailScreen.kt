@@ -67,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.workouts.NextLoadCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.tools.Tool
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -95,7 +96,9 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
     }
     val share = if (state.sessions.isNullOrEmpty()) null else TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { navigator.navigate(Screen.Share(ShareTopic.Exercise, exerciseId)) }
     val compare = if (state.sessions.isNullOrEmpty()) null else TopBarMenuItem(stringResource(R.string.compare_with_other), { navigator.navigate(Screen.Compare(exerciseId)) }, UiIcons.Scale)
-    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite), menuItems = listOfNotNull(compare))
+    val percents = if (state.sessions.isNullOrEmpty() || exercise?.measure != Measure.WEIGHT) null
+    else TopBarMenuItem(stringResource(R.string.tool_percent), { navigator.navigate(Screen.Tools(Tool.Percent, exerciseId)) }, UiIcons.Plates)
+    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite), menuItems = listOfNotNull(compare, percents))
     if (exercise == null) return
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)

@@ -12,7 +12,13 @@ data class CoachRules(
     val load: LoadRules = LoadRules(),
     /** Consejos de descanso y de vuelta. */
     val rests: Boolean = true,
-    val rest: RestRules = RestRules()
+    val rest: RestRules = RestRules(),
+    /** Rutinas hechas para lo que falta. */
+    val routines: Boolean = true,
+    val routine: RoutineRules = RoutineRules(),
+    /** Consejos de la semana y del mes. */
+    val tips: Boolean = true,
+    val tip: TipRules = TipRules()
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }

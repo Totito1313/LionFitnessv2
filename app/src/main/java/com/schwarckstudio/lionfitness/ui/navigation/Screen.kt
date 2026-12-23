@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.navigation
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.ui.screens.tools.Tool
 import kotlinx.serialization.Serializable
 
 /**
@@ -76,6 +77,9 @@ sealed interface Screen {
 
     /** Las fotos de progreso, para compararlas. Con un músculo, las suyas. */
     @Serializable data class Photos(val muscle: Muscle? = null) : Screen
+
+    /** Las calculadoras, o una de ellas; [exerciseId], el ejercicio del que se quieren los porcentajes. */
+    @Serializable data class Tools(val tool: Tool? = null, val exerciseId: String? = null) : Screen
 
     /** Dos ejercicios frente a frente. Sin decir cuáles, los que más sentido tiene comparar. */
     @Serializable data class Compare(val first: String? = null, val second: String? = null) : Screen

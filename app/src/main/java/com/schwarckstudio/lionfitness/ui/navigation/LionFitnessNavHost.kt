@@ -124,6 +124,7 @@ import com.schwarckstudio.lionfitness.ui.screens.share.AiScreen
 import com.schwarckstudio.lionfitness.ui.screens.share.ShareScreen
 import com.schwarckstudio.lionfitness.ui.screens.sharing.ImportSheet
 import com.schwarckstudio.lionfitness.ui.screens.statistics.StatisticsScreen
+import com.schwarckstudio.lionfitness.ui.screens.tools.ToolsScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingViewModel
 import com.schwarckstudio.lionfitness.ui.screens.training.summary.WorkoutSummaryScreen
@@ -168,7 +169,7 @@ private val Screen.aura: Aura
             BlockPage.Muscles, BlockPage.Body -> Aura.Body
         }
         Screen.AiExport, Screen.Challenges -> Aura.Statistics
-        Screen.Journal -> Aura.Workouts
+        Screen.Journal, is Screen.Tools -> Aura.Workouts
         is Screen.Compare, is Screen.Photos -> Aura.Body
         is Screen.Share -> when (topic) {
             ShareTopic.Workout -> Aura.Workouts
@@ -442,6 +443,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.Journal -> JournalScreen()
         is Screen.Compare -> CompareScreen(screen.first, screen.second)
         is Screen.Photos -> PhotosScreen(screen.muscle)
+        is Screen.Tools -> ToolsScreen(screen.tool, screen.exerciseId)
         is Screen.Admin -> AdminScreen(screen.page)
 
         Screen.Exercises -> ExercisesScreen()
