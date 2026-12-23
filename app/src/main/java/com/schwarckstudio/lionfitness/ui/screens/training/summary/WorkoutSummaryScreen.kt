@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.summary
 
-import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,8 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -71,9 +73,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
+import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
 import com.schwarckstudio.lionfitness.ui.components.workouts.countText
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
+import com.schwarckstudio.lionfitness.ui.components.workouts.drawingRatio
 import com.schwarckstudio.lionfitness.ui.components.workouts.icon
+import com.schwarckstudio.lionfitness.ui.components.workouts.isDrawn
+import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColorsOn
 import com.schwarckstudio.lionfitness.ui.components.workouts.weightText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -92,6 +98,9 @@ import com.schwarckstudio.lionfitness.util.text
 
 /** Con más, dejan de contarse de un vistazo: se dice cuántas son y ya está. */
 private const val MOST_THINGS = 10
+
+/** Un dibujo ocupa más que un ícono: con más de estos, uno solo y en grande. */
+private const val MOST_VEHICLES = 6
 
 /** Lo que cuenta cada página del cartel. */
 private enum class SummaryPage { Total, Records, Muscles, Badges }
@@ -188,7 +197,8 @@ private fun TotalPage(report: WorkoutReport, previous: WorkoutReport?) {
     )
     val (thing, count) = HeavyThing.of(report.volumeKg).takeIf { lifted } ?: return
     Column(Modifier.fillMaxWidth(0.66f).padding(top = LionSpace.x32), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-        if (count <= MOST_THINGS) FlowRow(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+        if (thing.isDrawn) Vehicles(thing, count)
+        else if (count <= MOST_THINGS) FlowRow(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             repeat(count) { Icon(thing.icon, null, tint = ink, modifier = Modifier.size(LionSize.Large)) }
         } else Icon(thing.icon, null, tint = ink, modifier = Modifier.size(LionSize.Row))
         Text(thing.countText(count), style = strong, color = ink)
@@ -244,4 +254,18 @@ private fun MusclesPage(report: WorkoutReport) {
 private fun BadgesPage(badges: List<Badge>, onOpen: () -> Unit) {
     PageTitle(pluralStringResource(R.plurals.summary_badges, badges.size, badges.size))
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) { badges.forEach { NewBadgeCard(it, onClick = onOpen) } }
+}
+
+/** Lo levantado en vehículos, de dos en dos. Un cohete, que es alto, va de pie. */
+@Composable
+private fun Vehicles(thing: HeavyThing, count: Int) {
+    val colors = vehicleColorsOn(LionTheme.colors.OnDark, LionTheme.colors.Ink)
+    val shown = if (count <= MOST_VEHICLES) count else 1
+    if (thing.drawingRatio < 1f) Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) { repeat(shown) { VehicleDrawing(thing, colors, Modifier.height(120.dp)) } }
+    else (0 until shown).chunked(2).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12), verticalAlignment = Alignment.Bottom) {
+            row.forEach { _ -> VehicleDrawing(thing, colors, Modifier.weight(1f)) }
+            if (row.size == 1 && shown > 1) Spacer(Modifier.weight(1f))
+        }
+    }
 }

@@ -114,7 +114,7 @@ Frases con mayúscula solo al principio.
 | `LionSwitch` + `Modifier.switchRow` | Encender y apagar. La fila entera responde, no solo la perilla |
 | `LionSlider` | Elegir un valor de una escala; se pega a sus pasos y vibra en cada uno |
 | `LionRangeSlider`, `LionStepper` | De cuánto a cuánto, con dos agarres que no se cruzan; y una cifra que se sube y se baja, corriendo si se deja el dedo |
-| `LionSplitButton`, `LionButtonGroup`, `LionToggleButton`, `LionToggleGroup`, `LionToolbar` | Un botón con otro al lado que abre las demás formas de hacerlo; varios pegados; los que se quedan pulsados; y las herramientas en su píldora |
+| `LionSplitButton`, `LionButtonGroup`, `LionToggleButton`, `LionToggleGroup`, `LionToolbar` | Un botón con otro al lado que abre las demás formas de hacerlo; varios pegados; los que se quedan pulsados; y las herramientas en su píldora. El menú de `LionSplitButton` nace de su flecha, no del botón entero |
 | `LionCheckbox`, `LionRadio` y sus filas y grupos | Varias a la vez, con una arriba que las marca todas; o una de pocas |
 | `LionSlideToConfirm` | Terminar un entrenamiento: no debe pasar por un toque sin querer. Con `SlideState` enseña que se está guardando y, en verde, que quedó guardado |
 | `LionHoldToConfirm` | Descartar o borrar sin vuelta. Se mantiene pulsado y el rojo crece **desde el dedo** hacia los dos lados, con una vibración cada vez más fuerte; al llenarse, un golpe seco. Si se suelta antes, se vacía. Con TalkBack es un toque normal |
@@ -122,7 +122,9 @@ Frases con mayúscula solo al principio.
 | `LionActionMenu`, `LionActionButton`, `LionActionDock` | Lo que se puede hacer: cada acción con su ícono de color y una línea que la explica; el botón redondo que lo abre; y las acciones de una pantalla donde va la isla |
 | `LionAlert`, `LionToast`, `LionBadge`, `LionTooltip`, `LionPopover` | Un aviso que se queda, uno que flota y se va (`LocalToasts.current.show`), lo que está sin ver y una explicación junto a su botón. El color sale de `LionTone` y siempre lleva ícono |
 | `LionSkeleton`, `LionSpinner` | El hueco de lo que está cargando, con la forma de lo que va a salir; y una espera corta y sin forma |
-| `LionPill`, `PillHeader`, `ListLabel` | Una fila de lista en píldora (`LionShapes.RowPill`, 36 dp de radio): el círculo, qué es y su cifra con una nota. Al tocarla se abre sin salir de la lista, y solo hay una abierta a la vez |
+| `LionPill`, `PillHeader`, `ListLabel` | Una fila de lista en píldora (`LionShapes.RowPill`, 36 dp de radio): el círculo, qué es y su cifra con una nota. Al tocarla se abre sin salir de la lista, y solo hay una abierta a la vez. Toda la tarjeta responde, abierta o cerrada, con un toque o al mantenerla; los botones de dentro se quedan con el suyo |
+| `StoryPage`, `StoryEditor` | El lienzo de compartir, de 360 dp de ancho y con sus propios colores: lo mismo sale igual en claro y en oscuro. Lo que se pone va en partes del lienzo (`StoryItem`) y se coloca con `StoryLayout`. Lo que ayuda a editar (marco, guías, papelera) va encima, fuera de lo que se captura |
+| `VehicleDrawing` | Un vehículo de lado, por partes (carrocería, sombra, cristal y rueda), dibujado para la app. `vehicleColorsOn` para un cartel y `vehicleColors` para una tarjeta. No se importan dibujos de fuera |
 | `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando y datos en columnas que se ordenan por su título |
 | `LionCalendar`, `LionWheel`, `LionTimeWheel` | Un día del mes, y elegir girando |
 | `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |

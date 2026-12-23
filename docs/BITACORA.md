@@ -3,6 +3,32 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 23 de diciembre de 2026, en el computador (novena tanda)
+
+**Hecho**
+
+- **Compartir como una historia** (LF-428): el lienzo a pantalla entera; las piezas se tocan o se arrastran desde la hoja, se mueven, se agrandan y se giran con dos dedos y se tiran a la papelera. Texto con tres letras, figuras, fotos, fondos, tres carteles, cinco formatos y deshacer.
+- **Trece vehículos dibujados** para comparar lo levantado, también en el resumen del entreno.
+- Corregido lo que salió al probar el APK: los desplegables de los botones partidos salen bajo su flecha, la sombra de las series al entrenar ya no se corta, y las tarjetas de Rutinas, Semanales y Programas responden enteras, no solo por el título.
+- **Tercera ronda del lienzo**, página «0. Esta ronda»: 27 pantallas con lo que se pidió, casi todas ya elegidas (LF-117, LF-218 a LF-221, LF-430).
+- Son 392 pruebas. Compartir se capturó en claro y oscuro, en inglés y en un teléfono de 360 × 640 con la letra al 130 %.
+
+**Decisiones que conviene recordar**
+
+- La hoja de piezas está en la misma ventana que el lienzo, no es una `LionSheet`: si no, el arrastre se cortaría al pasar de una ventana a otra.
+- Lo que se escribe y las fotos valen para esa vez; lo demás (piezas, sitio, fondo y formato) se recuerda por tema. Un diseño guardado con el editor viejo vuelve al cartel de fábrica.
+- Al cambiar de formato solo se recoloca lo que nadie movió.
+
+**Sin comprobar**
+
+- Los gestos con dedos de verdad: arrastrar desde la hoja, pellizcar y girar, y la papelera. Hay pruebas, pero de toques simulados.
+- Elegir una foto y guardar en la galería, en un teléfono.
+
+**Por dónde seguir**
+
+1. Corregir lo que salga al usar compartir y entrenar de verdad.
+2. Programar la tercera ronda. Buen orden: el color de cada rutina (cambia la base de datos y lo usa todo), Rutinas y su detalle, Semanales y Programas, Entrenar e Inicio.
+
 ## 23 de diciembre de 2026, en el computador (octava tanda)
 
 **Hecho**

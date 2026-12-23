@@ -43,13 +43,14 @@ class HighlightsTest {
 
     @Test
     fun `volume is compared with the biggest thing that fits a few times`() {
-        assertEquals(HeavyThing.Bus to 5, HeavyThing.of(66_786.0))
+        assertEquals(HeavyThing.Excavator to 3, HeavyThing.of(66_786.0))
+        assertEquals(HeavyThing.RaceCar to 5, HeavyThing.of(3_873.0))
         assertEquals(HeavyThing.Fridge to 3, HeavyThing.of(300.0))
         assertEquals(HeavyThing.Lion to 3, HeavyThing.of(570.0))
         assertEquals("one is enough when nothing else fits", HeavyThing.Bicycle to 1, HeavyThing.of(20.0))
         assertNull(HeavyThing.of(10.0))
         assertTrue("from lighter to heavier", HeavyThing.entries.zipWithNext().all { (one, next) -> one.kilos < next.kilos })
-        assertEquals(listOf(HeavyThing.Bicycle, HeavyThing.Fridge, HeavyThing.Lion), HeavyThing.optionsFor(300.0))
+        assertEquals(listOf(HeavyThing.Bicycle, HeavyThing.Fridge, HeavyThing.Lion, HeavyThing.Motorcycle), HeavyThing.optionsFor(300.0))
     }
 
     @Test

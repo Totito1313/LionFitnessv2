@@ -207,12 +207,14 @@ private fun DrawScope.pieces(side: BodyShapes, colors: BodyColors, heat: (Muscle
 
 /** El cuerpo entero de una rutina en blanco, para una rejilla sobre un cartel. Dale altura en [modifier]. */
 @Composable
-fun RoutinePosterBody(routine: RoutineLook, modifier: Modifier = Modifier) {
-    val work = routine.shape
-    val side = rememberSide(work, rememberFocus(work, routine.kind))
-    val ink = posterColors()
+fun RoutinePosterBody(routine: RoutineLook, modifier: Modifier = Modifier) = WorkedBody(routine.shape, posterColors(), modifier, routine.kind)
+
+/** El cuerpo entero, por el lado que mejor enseña [work], con los colores que se le den. Dale altura en [modifier]. */
+@Composable
+internal fun WorkedBody(work: BodyWork, colors: BodyColors, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full) {
+    val side = rememberSide(work, rememberFocus(work, kind))
     val helper = LionTheme.tokens.poster.helper
     Canvas(modifier.aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        drawBody(side, side.whole, ink, fibers = false) { work.strength(it, helper) }
+        drawBody(side, side.whole, colors, fibers = false) { work.strength(it, helper) }
     }
 }

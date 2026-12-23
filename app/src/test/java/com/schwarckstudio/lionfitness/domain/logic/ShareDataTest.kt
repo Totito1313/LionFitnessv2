@@ -69,7 +69,8 @@ class ShareDataTest {
         assertFalse("two zones are not a shape", SharePiece.Radar.isIn(card.copy(zones = mapOf(BodyZone.CHEST to 1f, BodyZone.LEGS to 1f))))
         assertFalse(SharePiece.Weight.isIn(card.copy(weight = null)))
         assertNull(shareDataOf(ShareTopic.Gym, null, emptyList(), body, TODAY))
-        assertTrue("body weight is never there by default", ShareTopic.entries.none { SharePiece.Weight in it.pieces })
+        assertTrue("body weight is never there by default", ShareTopic.entries.mapNotNull { data(it, if (it == ShareTopic.Workout) today.id else if (it == ShareTopic.Exercise) bench else null) }
+            .none { shown -> StoryLayout.entries.any { layout -> layout.arrange(shown, ShareSize.Story).any { it.piece == SharePiece.Weight } } })
     }
 
     @Test
@@ -84,15 +85,43 @@ class ShareDataTest {
     }
 
     @Test
+    fun `every layout fills every size without leaving it`() {
+        ShareTopic.entries.forEach { topic ->
+            val shown = data(topic, if (topic == ShareTopic.Workout) today.id else if (topic == ShareTopic.Exercise) bench else null)!!
+            for (layout in StoryLayout.entries) for (size in ShareSize.entries) {
+                val items = layout.arrange(shown, size)
+                val where = "$topic $layout $size"
+                assertTrue(where, items.size >= 2)
+                assertEquals("$where: once each", items.size, items.mapNotNull { it.piece }.distinct().size)
+                assertTrue("$where: $items", items.all { it.x in 0f..1f && it.y in 0f..1f && it.isIn(shown) })
+            }
+        }
+    }
+
+    @Test
+    fun `another size places again only what nobody moved`() {
+        val card = data(ShareTopic.Workout, today.id)!!
+        val sheet = ShareLook(items = StoryLayout.Sheet.arrange(card, ShareSize.Story))
+        assertEquals(StoryLayout.Sheet.arrange(card, ShareSize.Square), sheet.resized(ShareSize.Square, card).items)
+
+        val moved = sheet.copy(items = sheet.items!!.map { it.copy(x = 0.3f) })
+        assertEquals(moved.items, moved.resized(ShareSize.Square, card).items)
+        assertEquals(ShareBack.Clear, sheet.resized(ShareSize.Sticker, card).back)
+        assertEquals(ShareBack.Accent, sheet.resized(ShareSize.Sticker, card).resized(ShareSize.Story, card).back)
+    }
+
+    @Test
     fun `a look survives being saved and an old one falls back to the defaults`() {
-        val look = ShareLook(size = ShareSize.Reel, back = ShareBack.Accent, accent = "#0BD1C9").with(listOf(SharePiece.Volume, SharePiece.Figures))
+        val items = listOf(StoryItem(1, SharePiece.Volume, y = 0.7f), StoryItem(2, sticker = "ic_lion_1315"), StoryItem(3, text = "Volví"), StoryItem(4, photo = "content://one"))
+        val look = ShareLook(size = ShareSize.Reel, back = ShareBack.Photo, accent = "#0BD1C9", items = items)
 
         assertEquals(look, ShareLook.read(look.write()))
-        assertEquals(listOf(SharePiece.Volume, SharePiece.Figures), look.piecesOf(ShareTopic.Month))
-        assertEquals(ShareTopic.Month.pieces, ShareLook().piecesOf(ShareTopic.Month))
+        assertEquals("what is written for one day stays there", listOf(1, 2) to ShareBack.Accent, look.kept().let { kept -> kept.items!!.map { it.id } to kept.back })
         assertEquals(ShareLook(), ShareLook.read("nonsense"))
-        val old = ShareLook.read("""{"size":"Hologram","style":"Poster","pieces":["Figures","Smell","Figures"]}""")
-        assertEquals(ShareSize.Story to ShareStyle.Poster, old.size to old.style)
-        assertEquals(listOf(SharePiece.Figures), old.piecesOf(ShareTopic.Gym))
+        val card = data(ShareTopic.Workout, today.id)!!
+        val old = ShareLook.read("""{"size":"Hologram","style":"Poster","back":"Night","pieces":["Figures"],"items":[{"id":1,"piece":"Smell"},{"id":2,"piece":"Title"}]}""")
+        assertEquals(ShareSize.Story to ShareBack.Night, old.size to old.back)
+        assertEquals(listOf(SharePiece.Title), old.itemsOf(card).map { it.piece })
+        assertEquals(StoryLayout.Poster.arrange(card, ShareSize.Story), ShareLook().itemsOf(card))
     }
 }

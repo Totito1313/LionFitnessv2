@@ -19,42 +19,47 @@ import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
-import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
+import com.schwarckstudio.lionfitness.ui.theme.contrastRatio
 import com.schwarckstudio.lionfitness.ui.theme.lionColors
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.ui.theme.rotateHue
 import kotlin.math.roundToInt
 
-/** Los colores de una tarjeta. No dependen del tema de la app: la misma tarjeta sale igual de día y de noche. */
+/** Los colores del lienzo. No dependen del tema de la app: lo mismo sale igual de día y de noche. */
 @Immutable
 internal class ShareInk(val colors: LionColors, val accent: Color, val panel: Color)
 
 @Composable
-internal fun rememberShareInk(look: ShareLook): ShareInk {
+internal fun rememberShareInk(look: ShareLook, own: Color): ShareInk {
     val appearance = LocalAppearance.current
     val changed = LionTheme.tokens.colors
-    return remember(look.back, look.accent, look.darkInk, appearance, changed) {
+    return remember(look.back, look.accent, look.darkInk, own, appearance, changed) {
         val dark = when (look.back) {
             ShareBack.Paper -> false
             ShareBack.Clear, ShareBack.Photo -> !look.darkInk
             else -> true
         }
-        val chosen = look.accent?.let(::parseHexColor)
-        val own = appearance.copy(ownAccent = chosen ?: appearance.ownAccent, accentReach = AccentReach.Everywhere)
-        val palette = lionColors(dark, own, changed)
-        val accent = palette.Primary
+        val chosen = look.accent?.let(::parseHexColor) ?: own
+        val palette = lionColors(dark, appearance.copy(ownAccent = chosen, accentReach = AccentReach.Everywhere), changed)
+        // El que se eligió, tal cual: la app aclararía u oscurecería su acento según el tema
+        val accent = chosen
         when (look.back) {
             ShareBack.Night, ShareBack.Paper -> ShareInk(palette, accent, if (dark) palette.TextPrimary.copy(alpha = 0.07f) else palette.CardBackground.copy(alpha = 0.86f))
             ShareBack.Photo, ShareBack.Clear -> ShareInk(palette, accent, palette.Background.copy(alpha = 0.66f))
             // Encima del propio acento, todo va en el color que mejor se lee sobre él
-            ShareBack.Accent -> accent.let { ShareInk(palette.over(it, contentColorOn(it)), it, contentColorOn(it).copy(alpha = 0.1f)) }
+            ShareBack.Accent -> {
+                // Blanco mientras se lea: es lo que mejor queda sobre un color vivo
+                val isDeep = contrastRatio(palette.OnDark, accent) >= AccentContrast
+                ShareInk(palette.over(accent, if (isDeep) palette.OnDark else palette.Ink), accent, palette.Ink.copy(alpha = if (isDeep) 0.24f else 0.1f))
+            }
             ShareBack.Gradient -> accent.readableOn(palette.OnDark, GradientContrast).let { ShareInk(palette.over(it, palette.OnDark), it, palette.OnDark.copy(alpha = 0.13f)) }
         }
     }
 }
 
 private const val GradientContrast = 3.6f
+private const val AccentContrast = 3f
 
 /** Una paleta de un solo color, para escribir sobre [background]. */
 private fun LionColors.over(background: Color, ink: Color): LionColors = copy(

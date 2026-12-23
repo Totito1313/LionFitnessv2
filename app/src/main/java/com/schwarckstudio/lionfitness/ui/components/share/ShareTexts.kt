@@ -55,6 +55,15 @@ internal class ShareWords(private val data: ShareData, private val resources: Re
             if (data.topic == ShareTopic.Workout && data.records.isNotEmpty()) ShareFigure(data.records.size.toString(), null, of(R.string.share_figure_records)) else null
         )
 
+    /** La cifra que más dice y qué es; null si no hay ninguna que valga la pena en grande. */
+    fun total(): Pair<String, String>? = when {
+        data.topic == ShareTopic.Ranks -> data.board?.overall?.let { it.rank.label to of(R.string.share_total_rank) }
+        data.topic == ShareTopic.Exercise && data.lift != null -> number(data.lift.now, 1) to of(R.string.share_total_max)
+        data.volumeKg > 0 -> number(data.volumeKg, 0) to
+            if (data.topic == ShareTopic.Workout) of(R.string.share_total_minutes, durationText(data.seconds)) else resources.getQuantityString(R.plurals.share_total_workouts, data.workouts, data.workouts)
+        else -> durationText(data.seconds) to of(R.string.share_figure_time)
+    }
+
     fun name(line: ShareLine): String = line.exercise.name ?: of(R.string.report_unknown_exercise)
 
     fun value(line: ShareLine): String = line.mark?.text(locale) ?: line.max?.let { "${number(it, 1)} $KG" }.orEmpty()

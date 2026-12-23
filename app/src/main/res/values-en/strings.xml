@@ -1059,30 +1059,11 @@
     <string name="share_reset">Back to the default design</string>
     <string name="share_copy">Copy the image</string>
     <string name="share_save">Save to gallery</string>
-    <string name="share_tab_content">Content</string>
-    <string name="share_tab_style">Design</string>
     <string name="share_tab_back">Background</string>
     <string name="share_tab_size">Format</string>
-    <string name="share_remove">Remove %1$s</string>
-    <string name="share_add">Add %1$s</string>
-    <string name="share_compare">Compare the volume with</string>
-    <string name="share_automatic">Whatever says it best</string>
-    <string name="share_named">With my name</string>
-    <string name="share_layout">Layout</string>
-    <string name="share_scale">Content size</string>
-    <string name="share_accent_app">The app’s</string>
-    <string name="share_back_hint">What goes behind</string>
-    <string name="share_photo_pick">Choose a photo</string>
-    <string name="share_photo_change">Change the photo</string>
     <string name="share_ink_light">Light text</string>
     <string name="share_ink_dark">Dark text</string>
     <string name="share_clear_note">It comes out transparent: copy it and paste it over your photo or video.</string>
-    <string name="share_size_hint">Where it is going</string>
-    <string name="share_size_story">9:16, with room above and below for the story’s buttons.</string>
-    <string name="share_size_reel">9:16, with the bottom third free: the reel’s text and buttons go there.</string>
-    <string name="share_size_post">4:5, the tallest that fits in a feed.</string>
-    <string name="share_size_square">1:1, works anywhere.</string>
-    <string name="share_size_sticker">Only as big as its content and with no background, to paste over something else.</string>
     <string name="text_more">Show more</string>
     <string name="text_less">Show less</string>
     <string name="auth_title">Hello again</string>
@@ -1869,4 +1850,101 @@
         <item quantity="one">New badge</item>
         <item quantity="other">%d new badges</item>
     </plurals>
+    <string name="share_items">Pieces</string>
+    <string name="share_tab_layout">Layout</string>
+    <string name="share_write">Write</string>
+    <string name="share_stickers">Stickers</string>
+    <string name="share_photo_sticker">Add a photo</string>
+    <string name="share_background">Background</string>
+    <string name="share_undo">Undo</string>
+    <string name="share_drag_hint">Tap one, or hold it and drag it onto the canvas</string>
+    <string name="share_trash">Drop here to remove it</string>
+    <string name="share_bigger">Bigger</string>
+    <string name="share_smaller">Smaller</string>
+    <string name="share_flip">Front or back</string>
+    <string name="share_duplicate">Duplicate</string>
+    <string name="share_take_out">Remove</string>
+    <string name="share_edit_text">Edit the text</string>
+    <string name="share_compare_with">Compare with something else</string>
+    <string name="share_compare_title">What do you compare it with?</string>
+    <string name="share_color">Colour</string>
+    <string name="share_color_routine">Routine</string>
+    <string name="share_color_other">Another colour</string>
+    <string name="share_photo">Your photo</string>
+    <string name="share_text_hint">Write something</string>
+    <string name="share_text_box">Box</string>
+    <string name="share_text_done">Done</string>
+    <string name="share_name_piece">Your name</string>
+    <string name="share_photo_piece">Photo</string>
+    <string name="share_text_piece">Text</string>
+    <string name="share_item_photo">Photo</string>
+    <string name="share_item_sticker">Sticker</string>
+    <string name="share_total_minutes">kilos in %1$s</string>
+    <string name="share_total_max">kg estimated max</string>
+    <string name="share_total_rank">overall rank</string>
+    <string name="share_record_in">Record in %1$s</string>
+    <string name="share_size_story_note">Instagram and WhatsApp</string>
+    <string name="share_size_reel_note">With room for its buttons</string>
+    <string name="share_size_post_note">4 by 5</string>
+    <string name="share_size_square_note">1 by 1</string>
+    <string name="share_size_sticker_note">No background, to put on top</string>
+    <plurals name="share_total_workouts">
+        <item quantity="one">kilos in %1$d workout</item>
+        <item quantity="other">kilos in %1$d workouts</item>
+    </plurals>
+    <plurals name="share_month_workouts">
+        <item quantity="one">%2$s, %1$d workout</item>
+        <item quantity="other">%2$s, %1$d workouts</item>
+    </plurals>
+    <plurals name="heavy_motorcycles">
+        <item quantity="one">Like %d sports bike</item>
+        <item quantity="other">Like %d sports bikes</item>
+    </plurals>
+    <string name="heavy_motorcycle_note">A sports bike weighs about %1$s kg</string>
+    <plurals name="heavy_race_cars">
+        <item quantity="one">Like %d Formula 1 car</item>
+        <item quantity="other">Like %d Formula 1 cars</item>
+    </plurals>
+    <string name="heavy_race_car_note">A Formula 1 car weighs at least %1$s kg</string>
+    <plurals name="heavy_pickups">
+        <item quantity="one">Like %d pickup truck</item>
+        <item quantity="other">Like %d pickup trucks</item>
+    </plurals>
+    <string name="heavy_pickup_note">A pickup truck weighs about %1$s kg</string>
+    <plurals name="heavy_fire_trucks">
+        <item quantity="one">Like %d fire engine</item>
+        <item quantity="other">Like %d fire engines</item>
+    </plurals>
+    <string name="heavy_fire_truck_note">A loaded fire engine weighs about %1$s kg</string>
+    <plurals name="heavy_excavators">
+        <item quantity="one">Like %d excavator</item>
+        <item quantity="other">Like %d excavators</item>
+    </plurals>
+    <string name="heavy_excavator_note">A building-site excavator weighs about %1$s kg</string>
+    <plurals name="heavy_airliners">
+        <item quantity="one">Like %d Boeing 737</item>
+        <item quantity="other">Like %d Boeing 737s</item>
+    </plurals>
+    <string name="heavy_airliner_note">An empty Boeing 737 weighs about %1$s kg</string>
+    <plurals name="heavy_tanks">
+        <item quantity="one">Like %d battle tank</item>
+        <item quantity="other">Like %d battle tanks</item>
+    </plurals>
+    <string name="heavy_tank_note">A battle tank weighs about %1$s kg</string>
+    <plurals name="heavy_locomotives">
+        <item quantity="one">Like %d locomotive</item>
+        <item quantity="other">Like %d locomotives</item>
+    </plurals>
+    <string name="heavy_locomotive_note">An electric locomotive weighs about %1$s kg</string>
+    <plurals name="heavy_rockets">
+        <item quantity="one">Like %d Falcon 9 rocket</item>
+        <item quantity="other">Like %d Falcon 9 rockets</item>
+    </plurals>
+    <string name="heavy_rocket_note">A Falcon 9 ready for launch weighs %1$s kg</string>
+    <string name="share_blue">Blue</string>
+    <string name="share_purple">Purple</string>
+    <string name="share_orange">Orange</string>
+    <string name="share_green">Green</string>
+    <string name="share_pink">Pink</string>
+    <string name="share_more_ways">More ways to share</string>
 </resources>

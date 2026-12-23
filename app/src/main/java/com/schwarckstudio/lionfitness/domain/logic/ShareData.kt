@@ -20,43 +20,37 @@ import java.time.temporal.ChronoUnit
 
 /** De qué habla una tarjeta para compartir. El nombre se guarda: no se cambia. */
 enum class ShareTopic {
-    Workout, Exercise, Month, Progress, Muscles, Ranks, Gym;
-
-    /** Lo que lleva mientras nadie la cambie. */
-    val pieces: List<SharePiece>
-        get() = when (this) {
-            Workout -> listOf(SharePiece.Figures, SharePiece.Body, SharePiece.Exercises, SharePiece.Volume)
-            Exercise -> listOf(SharePiece.Figures, SharePiece.Strength, SharePiece.Record)
-            Month -> listOf(SharePiece.Figures, SharePiece.Calendar, SharePiece.Body, SharePiece.Volume)
-            Progress -> listOf(SharePiece.Figures, SharePiece.Exercises, SharePiece.Volume, SharePiece.Streak)
-            Muscles -> listOf(SharePiece.Body, SharePiece.Figures, SharePiece.Radar)
-            Ranks -> listOf(SharePiece.BodyRanks, SharePiece.Ranking)
-            Gym -> listOf(SharePiece.Figures, SharePiece.Volume, SharePiece.Radar, SharePiece.Ranking, SharePiece.Streak)
-        }
+    Workout, Exercise, Month, Progress, Muscles, Ranks, Gym
 }
 
-/** Las piezas con las que se arma una tarjeta: cualquiera vale en cualquier tema. El nombre se guarda: no se cambia. */
+/** Lo que se puede poner en el lienzo: cualquiera vale en cualquier tema. El nombre se guarda: no se cambia. */
 enum class SharePiece(private val es: String, private val en: String) {
+    Title("Título", "Title"),
+
+    /** La cifra que más dice, en grande. */
+    Total("Total", "Total"),
+    Body("Cuerpo", "Body"),
+    Sets("Series", "Sets"),
     Figures("Cifras", "Figures"),
-    Body("Músculos trabajados", "Muscles worked"),
-    BodyRanks("Rangos en el cuerpo", "Ranks on the body"),
-    Ranking("Ranking de músculos", "Muscle ranking"),
+    BodyRanks("Rangos", "Ranks"),
+    Ranking("Ranking", "Ranking"),
     Radar("Radar", "Radar"),
     Exercises("Ejercicios", "Exercises"),
-    Record("Récords", "Records"),
-    Strength("Línea de fuerza", "Strength line"),
-    Volume("Volumen comparado", "Volume compared"),
-    Calendar("Calendario del mes", "Month calendar"),
+    Record("Récord", "Record"),
+    Strength("Fuerza", "Strength"),
+    Volume("Comparar", "Compare"),
+    Calendar("Mes", "Month"),
     Streak("Racha", "Streak"),
 
     /** Es lo más personal que hay en la app: solo sale si se pide. */
-    Weight("Peso corporal", "Body weight");
+    Weight("Peso", "Weight");
 
     val label: String get() = inLanguage(es, en)
 
     fun isIn(data: ShareData): Boolean = when (this) {
-        Figures -> true
-        Body -> !data.work.isEmpty
+        Title, Figures -> true
+        Total -> data.topic != ShareTopic.Ranks || data.board?.overall != null
+        Body, Sets -> !data.work.isEmpty
         BodyRanks, Ranking -> data.board?.muscles?.isNotEmpty() == true
         Radar -> data.zones.count { it.value > 0f } >= RADAR_LEAST
         Exercises -> data.lines.isNotEmpty()

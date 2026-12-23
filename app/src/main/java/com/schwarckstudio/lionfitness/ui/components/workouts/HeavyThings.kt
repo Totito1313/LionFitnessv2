@@ -79,6 +79,8 @@ val HeavyThing.icon: ImageVector
         HeavyThing.Truck -> UiIcons.Truck
         HeavyThing.Plane -> UiIcons.Plane
         HeavyThing.Tower -> UiIcons.Tower
+        // Los demás se dibujan para la app: su ícono es el mismo dibujo
+        else -> vehicleIcon
     }
 
 @get:PluralsRes
@@ -96,6 +98,15 @@ private val HeavyThing.count: Int
         HeavyThing.Truck -> R.plurals.heavy_trucks
         HeavyThing.Plane -> R.plurals.heavy_planes
         HeavyThing.Tower -> R.plurals.heavy_towers
+        HeavyThing.Motorcycle -> R.plurals.heavy_motorcycles
+        HeavyThing.RaceCar -> R.plurals.heavy_race_cars
+        HeavyThing.Pickup -> R.plurals.heavy_pickups
+        HeavyThing.FireTruck -> R.plurals.heavy_fire_trucks
+        HeavyThing.Excavator -> R.plurals.heavy_excavators
+        HeavyThing.Airliner -> R.plurals.heavy_airliners
+        HeavyThing.Tank -> R.plurals.heavy_tanks
+        HeavyThing.Locomotive -> R.plurals.heavy_locomotives
+        HeavyThing.Rocket -> R.plurals.heavy_rockets
     }
 
 @get:StringRes
@@ -113,4 +124,13 @@ private val HeavyThing.note: Int
         HeavyThing.Truck -> R.string.heavy_truck_note
         HeavyThing.Plane -> R.string.heavy_plane_note
         HeavyThing.Tower -> R.string.heavy_tower_note
+        HeavyThing.Motorcycle -> R.string.heavy_motorcycle_note
+        HeavyThing.RaceCar -> R.string.heavy_race_car_note
+        HeavyThing.Pickup -> R.string.heavy_pickup_note
+        HeavyThing.FireTruck -> R.string.heavy_fire_truck_note
+        HeavyThing.Excavator -> R.string.heavy_excavator_note
+        HeavyThing.Airliner -> R.string.heavy_airliner_note
+        HeavyThing.Tank -> R.string.heavy_tank_note
+        HeavyThing.Locomotive -> R.string.heavy_locomotive_note
+        HeavyThing.Rocket -> R.string.heavy_rocket_note
     }

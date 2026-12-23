@@ -17,13 +17,6 @@ enum class ShareSize(private val es: String, private val en: String, val width: 
     val fits: Boolean get() = height == 0
 }
 
-/** Cómo se colocan las piezas. */
-enum class ShareStyle(private val es: String, private val en: String) {
-    Cards("Tarjetas", "Cards"), Poster("Póster", "Poster"), Centered("Centrado", "Centred");
-
-    val label: String get() = inLanguage(es, en)
-}
-
 /** Lo que hay detrás. */
 enum class ShareBack(private val es: String, private val en: String) {
     Night("Noche", "Night"), Paper("Papel", "Paper"), Accent("Color", "Colour"), Gradient("Degradado", "Gradient"), Photo("Foto", "Photo"), Clear("Sin fondo", "None");
@@ -31,35 +24,28 @@ enum class ShareBack(private val es: String, private val en: String) {
     val label: String get() = inLanguage(es, en)
 }
 
-/** Lo más grande que se escribe; si no cabe, encoge. */
-enum class ShareScale(private val es: String, private val en: String, val most: Float) {
-    Small("Pequeño", "Small", 0.9f), Medium("Mediano", "Medium", 1.25f), Large("Grande", "Large", 1.6f);
-
-    val label: String get() = inLanguage(es, en)
-}
-
-/** Cómo quiere cada quien sus tarjetas de un tema. Lo que falte o ya no exista vuelve a lo de fábrica. */
+/**
+ * Cómo quiere cada quien lo que comparte de un tema. Lo que falte o ya no exista vuelve a lo de fábrica. Los textos y las fotos que se
+ * ponen un día no se guardan para el siguiente: [kept].
+ */
 @Serializable
 data class ShareLook(
     val size: ShareSize = ShareSize.Story,
-    val style: ShareStyle = ShareStyle.Cards,
-    val back: ShareBack = ShareBack.Night,
-    /** En hexadecimal; null, el acento de la app. */
+    val back: ShareBack = ShareBack.Accent,
+    /** En hexadecimal; null, el color de lo que se cuenta: el de la rutina. */
     val accent: String? = null,
-    val scale: ShareScale = ShareScale.Medium,
     /** Sobre una foto o sin fondo, la letra oscura en vez de clara. */
     val darkInk: Boolean = false,
-    /** Las piezas en su orden; null, las del tema. */
-    private val pieces: List<String>? = null,
-    /** Con el nombre de quien la comparte. */
-    val named: Boolean = false,
     /** Con qué se compara el volumen; null, con lo que mejor lo diga. */
-    val thing: HeavyThing? = null
+    val thing: HeavyThing? = null,
+    /** Lo que hay en el lienzo, de atrás adelante; null, el cartel de fábrica. */
+    val items: List<StoryItem>? = null
 ) {
-    fun piecesOf(topic: ShareTopic): List<SharePiece> =
-        pieces?.mapNotNull { name -> SharePiece.entries.find { it.name == name } }?.distinct() ?: topic.pieces
+    /** Lo que hay puesto y se puede enseñar con estos datos. */
+    fun itemsOf(data: ShareData): List<StoryItem> = (items ?: StoryLayout.Poster.arrange(data, size)).filter { it.isIn(data) }
 
-    fun with(pieces: List<SharePiece>): ShareLook = copy(pieces = pieces.map { it.name })
+    /** Lo que vale para la próxima vez. */
+    fun kept(): ShareLook = copy(items = items?.filter { it.piece != null || it.sticker != null }, back = if (back == ShareBack.Photo) ShareBack.Accent else back)
 
     fun write(): String = Format.encodeToString(this)
 
