@@ -50,6 +50,7 @@ val Block.title: Int
         Block.BodySides -> R.string.side_title
         Block.BodyRatios -> R.string.ratios_title
         Block.HomeHeavy -> R.string.block_heavy
+        Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach -> R.string.coach_block
         Block.HomeSets -> R.string.block_sets
         Block.ProgressZones -> R.string.block_zones
         Block.MusclesShare -> R.string.block_share
@@ -95,6 +96,7 @@ val Block.icon: ImageVector
         Block.BodyTape -> UiIcons.Ruler
         Block.BodySides, Block.BodyRatios -> UiIcons.Scale
         Block.HomeHeavy -> UiIcons.Weight
+        Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach -> UiIcons.Sparkle
         Block.HomeSets, Block.ProgressZones, Block.MusclesShare -> UiIcons.Target
         Block.BodyPhotos -> UiIcons.Camera
         Block.BodyPerimeters -> UiIcons.Ruler
@@ -111,6 +113,7 @@ val Block.waitsForData: Boolean
     get() = when (this) {
         Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeMuscles,
         Block.HomeRoutines, Block.HomeRecent, Block.HomeActivity, Block.ProgressHighlights, Block.ProgressMuscles,
+        Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach,
         Block.HomeHeavy, Block.HomeSets, Block.ProgressZones, Block.MusclesBalance, Block.MusclesCompare,
         Block.BodyGoal, Block.BodyChange, Block.BodySides, Block.BodyRatios -> true
         else -> false

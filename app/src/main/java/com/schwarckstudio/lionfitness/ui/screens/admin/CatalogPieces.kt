@@ -33,13 +33,16 @@ import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Rank
+import com.schwarckstudio.lionfitness.domain.logic.Study
 import com.schwarckstudio.lionfitness.domain.logic.TableSort
 import com.schwarckstudio.lionfitness.domain.logic.toggled
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
+import com.schwarckstudio.lionfitness.ui.components.coach.TipCard
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyAtlas
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.exercises.MiniBody
+import com.schwarckstudio.lionfitness.ui.components.journal.MoodPicker
 import com.schwarckstudio.lionfitness.ui.components.kit.AccordionItem
 import com.schwarckstudio.lionfitness.ui.components.kit.DockAction
 import com.schwarckstudio.lionfitness.ui.components.kit.DonutPart
@@ -609,6 +612,13 @@ private val dataPieces = listOf(
     },
     CatalogPiece("LionRadar", "Varias cifras de lo mismo alrededor de un centro; de puntos, otra para comparar.", "Several figures of a kind around a centre; dotted, another to compare.") {
         LionRadar(BodyZone.entries.map { it.label }, listOf(0.9f, 1f, 0.55f, 0.7f, 0.35f, 0.8f), AdminTexts.sample, before = listOf(0.7f, 0.75f, 0.6f, 0.5f, 0.4f, 0.5f))
+    },
+    CatalogPiece("MoodPicker", "Cómo te fue, con una cara. Con otros nombres, cómo se ve un músculo.", "How it went, with a face. With other names, how a muscle looks.") {
+        var mood by remember { mutableStateOf<Int?>(4) }
+        MoodPicker(mood, { mood = it })
+    },
+    CatalogPiece("TipCard", "Un consejo: qué, por qué y la fuente. Con un botón, si se puede hacer algo.", "A tip: what, why and the source. With a button, if something can be done.") {
+        TipCard(UiIcons.Target, LionTheme.colors.InfoText, AdminTexts.sample, AdminTexts.sampleText, Study.Volume, action = AdminTexts.preview)
     },
     CatalogPiece("LionSparkline · LionMiniBars", "Las mismas, en pequeño, para una casilla.", "The same, small, for a tile.") {
         Line {

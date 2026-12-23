@@ -64,7 +64,7 @@ import com.schwarckstudio.lionfitness.util.localText
 /** Las series de la semana frente a la meta de cada músculo. Al abrir uno, con qué ejercicios llegar. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun GoalsCard(state: MusclesUiState, onGoal: (Muscle, SetGoal?) -> Unit, onOpenExercise: (String) -> Unit) {
+internal fun GoalsCard(state: MusclesUiState, onGoal: (Muscle, SetGoal?) -> Unit, onOpenExercise: (String) -> Unit, onRoutine: ((Muscle) -> Unit)?) {
     val groups = GoalState.entries.map { goal -> state.progress.filter { it.state == goal } }
     // Sin tocar nada, lo primero que tenga algo: lo que falta
     var picked by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -98,7 +98,7 @@ internal fun GoalsCard(state: MusclesUiState, onGoal: (Muscle, SetGoal?) -> Unit
                 AnimatedVisibility(
                     isOpen, enter = expandVertically(spring(motion.slideDamping, motion.slideStiffness)) + fadeIn(),
                     exit = shrinkVertically(spring(motion.slideDamping, motion.slideStiffness)) + fadeOut()
-                ) { Advice(progress, state, { editing = progress.muscle }, onOpenExercise) }
+                ) { Advice(progress, state, { editing = progress.muscle }, onOpenExercise, onRoutine?.let { make -> { make(progress.muscle) } }) }
             }
         }
         val without = state.goals.filterValues { !it.isFollowed }.keys
@@ -136,7 +136,7 @@ private fun GoalRow(progress: GoalProgress, isOpen: Boolean, onClick: () -> Unit
 
 /** Cuánto falta y con qué llegar. De una semana que ya pasó no se propone nada: ya no se puede cambiar. */
 @Composable
-private fun Advice(progress: GoalProgress, state: MusclesUiState, onEdit: () -> Unit, onOpenExercise: (String) -> Unit) {
+private fun Advice(progress: GoalProgress, state: MusclesUiState, onEdit: () -> Unit, onOpenExercise: (String) -> Unit, onRoutine: (() -> Unit)?) {
     val isNow = state.today != null
     val advice = remember(progress, state.sets, state.options) { adviceFor(progress.muscle, state.sets, state.options) }
     LionCell(Modifier.fillMaxWidth().padding(bottom = LionSpace.x12)) {
@@ -160,6 +160,9 @@ private fun Advice(progress: GoalProgress, state: MusclesUiState, onEdit: () -> 
                 )
             }
         }
+        if (isNow && progress.state == GoalState.Short && onRoutine != null) LionButton(
+            stringResource(R.string.tip_make_routine), onRoutine, Modifier.padding(top = LionSpace.x10), size = LionButtonSize.Small, icon = UiIcons.Sparkle
+        )
         LionButton(
             stringResource(R.string.muscles_change_goal), onEdit, Modifier.padding(top = LionSpace.x10), style = LionButtonStyle.Secondary, size = LionButtonSize.Small, icon = UiIcons.Target
         )

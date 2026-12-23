@@ -49,6 +49,8 @@ fun TodayCard(
     onFreeWorkout: () -> Unit,
     onOpenRoutines: () -> Unit,
     onCreateRoutine: () -> Unit,
+    /** Null si la app no hace rutinas: se apaga en Administración. */
+    onRecommend: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val routine = plan?.routine
@@ -58,6 +60,7 @@ fun TodayCard(
             text = stringResource(R.string.home_free_message), icon = UiIcons.Barbell, modifier = modifier
         ) {
             HeroButton(stringResource(R.string.home_choose_routine), UiIcons.Play, onOpenRoutines)
+            if (onRecommend != null) HeroLink(stringResource(R.string.recommend_make), onRecommend)
             HeroLink(stringResource(R.string.home_free_workout), onFreeWorkout)
         }
         plan == null -> HeroCard(
@@ -65,6 +68,7 @@ fun TodayCard(
             text = stringResource(R.string.home_first_message), icon = UiIcons.Barbell, modifier = modifier
         ) {
             HeroButton(stringResource(R.string.plans_empty_routines_title), UiIcons.Plus, onCreateRoutine)
+            if (onRecommend != null) HeroLink(stringResource(R.string.recommend_make), onRecommend)
             HeroLink(stringResource(R.string.home_free_workout), onFreeWorkout)
         }
         routine != null && !plan.isDone -> HeroCard(

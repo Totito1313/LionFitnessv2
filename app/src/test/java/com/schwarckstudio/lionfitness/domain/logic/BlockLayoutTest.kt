@@ -35,7 +35,7 @@ class BlockLayoutTest {
     @Test
     fun `what a new version brings also reaches who had ordered the page`() {
         val old = BlockLayout.read(BlockPage.Muscles, "MusclesGoals,MusclesWeek,MusclesMap").map { it.block }
-        assertEquals("behind the one it has in front from the factory", listOf(Block.MusclesGoals, Block.MusclesWeek, Block.MusclesShare, Block.MusclesCompare, Block.MusclesMap), old)
+        assertEquals("behind the one it has in front from the factory", listOf(Block.MusclesGoals, Block.MusclesWeek, Block.MusclesShare, Block.MusclesCoach, Block.MusclesCompare, Block.MusclesMap), old)
         val without = BlockLayout.write(BlockPage.Muscles, BlockLayout.remove(BlockLayout.default(BlockPage.Muscles), Block.MusclesCompare))
         assertEquals("what was taken away does not come back", false, BlockLayout.read(BlockPage.Muscles, without).any { it.block == Block.MusclesCompare })
         assertEquals("nor to an empty page from before", emptyList<PlacedBlock>(), BlockLayout.read(BlockPage.Muscles, ""))
@@ -46,7 +46,7 @@ class BlockLayoutTest {
         val moved = BlockLayout.move(body, Block.BodyWeight, Block.BodyWater).map { it.block }
         assertEquals(
             listOf(
-                Block.BodyGoal, Block.BodyChange, Block.BodyWaist, Block.BodyBmi, Block.BodyMuscle, Block.BodyWater, Block.BodyWeight, Block.BodyTape, Block.BodyPerimeters,
+                Block.BodyGoal, Block.BodyChange, Block.BodyCoach, Block.BodyWaist, Block.BodyBmi, Block.BodyMuscle, Block.BodyWater, Block.BodyWeight, Block.BodyTape, Block.BodyPerimeters,
                 Block.BodySides, Block.BodyRatios, Block.BodyPhotos
             ), moved
         )

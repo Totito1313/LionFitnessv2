@@ -11,6 +11,7 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     HomeToday(BlockPage.Home),
     HomeStart(BlockPage.Home),
     HomeActions(BlockPage.Home),
+    HomeCoach(BlockPage.Home),
     HomeVolume(BlockPage.Home, canBeHalf = true),
     HomeWeight(BlockPage.Home, canBeHalf = true),
     HomeStreak(BlockPage.Home, canBeHalf = true),
@@ -26,6 +27,7 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     HomeWeek(BlockPage.Home, placed = false),
     ProgressStrength(BlockPage.Progress),
     ProgressHighlights(BlockPage.Progress),
+    ProgressCoach(BlockPage.Progress),
     ProgressConsistency(BlockPage.Progress),
     ProgressChallenges(BlockPage.Progress),
     ProgressSummary(BlockPage.Progress),
@@ -36,6 +38,7 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     BodyWeight(BlockPage.Body),
     BodyGoal(BlockPage.Body),
     BodyChange(BlockPage.Body),
+    BodyCoach(BlockPage.Body),
     // La grasa ya sale en lo que ha cambiado
     BodyFat(BlockPage.Body, canBeHalf = true, placed = false),
     BodyWaist(BlockPage.Body, canBeHalf = true),
@@ -51,6 +54,7 @@ enum class Block(val page: BlockPage, val canBeHalf: Boolean = false, val half: 
     // Junto al dibujo: tocar un día lo cambia
     MusclesWeek(BlockPage.Muscles),
     MusclesShare(BlockPage.Muscles),
+    MusclesCoach(BlockPage.Muscles),
     MusclesRanking(BlockPage.Muscles),
     MusclesBalance(BlockPage.Muscles),
     MusclesCompare(BlockPage.Muscles),
@@ -72,7 +76,8 @@ object BlockLayout {
 
     /** Los que llegaron cuando aún no se apuntaba lo quitado: si no están, es que no se conocen. */
     private val ARRIVED = setOf(
-        Block.HomeHeavy, Block.HomeChallenges, Block.HomeSets, Block.ProgressZones, Block.BodySides, Block.BodyRatios, Block.BodyPhotos, Block.MusclesShare, Block.MusclesCompare
+        Block.HomeHeavy, Block.HomeChallenges, Block.HomeSets, Block.ProgressZones, Block.BodySides, Block.BodyRatios, Block.BodyPhotos, Block.MusclesShare, Block.MusclesCompare,
+        Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach
     )
 
     /**

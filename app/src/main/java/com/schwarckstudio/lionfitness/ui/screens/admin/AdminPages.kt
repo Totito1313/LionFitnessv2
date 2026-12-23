@@ -10,6 +10,7 @@ import com.schwarckstudio.lionfitness.util.inLanguage
 internal enum class AdminSection(private val es: String, private val en: String) {
     Look("Aspecto", "Look"),
     Bars("Barras, isla y gestos", "Bars, island and gestures"),
+    Coach("Entrenador", "Coach"),
     Testing("Pruebas y referencia", "Testing and reference"),
     System("Sistema", "System");
 
@@ -102,6 +103,10 @@ internal enum class AdminPage(
         AdminSection.Bars, { UiIcons.Check }, "Deslizar y mantener pulsado", "Slide and hold",
         "El riel que termina un entrenamiento y el botón que lo descarta", "The rail that finishes a workout and the button that discards it",
         listOf(KnobGroups.slide, KnobGroups.hold, KnobGroups.swipe)
+    ),
+    Coach(
+        AdminSection.Coach, { UiIcons.Sparkle }, "Recomendaciones", "Recommendations",
+        "Apagarlas, cambiar sus criterios y ver cómo deciden", "Turn them off, change their criteria and see how they decide"
     ),
     Lab(
         AdminSection.Testing, { UiIcons.Flame }, "Laboratorio", "Lab",

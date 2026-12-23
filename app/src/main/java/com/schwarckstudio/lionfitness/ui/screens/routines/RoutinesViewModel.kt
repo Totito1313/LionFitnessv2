@@ -10,13 +10,14 @@ import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRouti
 import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.util.weekDayIndex
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 /** Lo que tienen en común una rutina, un plan semanal y un programa dentro de su lista. */
 interface PlanItem {
@@ -72,11 +73,13 @@ data class RoutinesUiState(
     val isLoading: Boolean = true,
     val routines: List<RoutineItem> = emptyList(),
     val weekly: List<WeeklyItem> = emptyList(),
-    val programs: List<ProgramItem> = emptyList()
+    val programs: List<ProgramItem> = emptyList(),
+    /** Si la app hace rutinas recomendadas. */
+    val makesRoutines: Boolean = false
 )
 
 @HiltViewModel
-class RoutinesViewModel @Inject constructor(repository: RoutinesRepository) : ViewModel() {
+class RoutinesViewModel @Inject constructor(repository: RoutinesRepository, settings: SettingsRepository) : ViewModel() {
 
     private val programs = combine(repository.getAllPrograms(), repository.getAllProgramWeeklyRoutineCrossRefs()) { programs, refs ->
         val byProgram = refs.groupBy { it.programId }
@@ -87,14 +90,16 @@ class RoutinesViewModel @Inject constructor(repository: RoutinesRepository) : Vi
         repository.getAllIndividualRoutines(),
         repository.getAllWeeklyRoutines(),
         repository.getAllWeeklyRoutineCrossRefs(),
-        programs
-    ) { routines, weekly, days, programs ->
+        programs,
+        settings.coachRules
+    ) { routines, weekly, days, programs, rules ->
         val byWeekly = days.groupBy { it.weeklyRoutineId }
         RoutinesUiState(
             isLoading = false,
             routines = routines.map { it.toItem() },
             weekly = weekly.map { it.toItem(byWeekly[it.weeklyRoutine.id].orEmpty()) },
-            programs = programs
+            programs = programs,
+            makesRoutines = rules.enabled && rules.routines
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RoutinesUiState())
 }

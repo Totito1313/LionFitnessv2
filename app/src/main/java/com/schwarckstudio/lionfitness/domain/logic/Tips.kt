@@ -59,6 +59,7 @@ private const val WEEKS = 4
 private const val KNOWN_WORKOUTS = 5
 private const val RATED_SETS = 20
 private const val LOSS_DAYS = 14
+private const val NOTICED = 0.1
 
 /** Los consejos que tocan ahora, uno de cada clase como mucho. */
 fun tipsOf(facts: CoachFacts, series: Map<BodyMetric, List<BodyMeasurementEntity>>, rules: TipRules = TipRules()): List<Tip> {
@@ -76,7 +77,8 @@ fun tipsOf(facts: CoachFacts, series: Map<BodyMetric, List<BodyMeasurementEntity
         TipKind.FastLoss -> series[BodyMetric.WEIGHT].orEmpty().filter { it.day > today.toEpochDay() - WEEKS * 7 }.takeIf { it.size >= 2 && it.last().day - it.first().day >= LOSS_DAYS }?.let { all ->
             val weeks = (all.last().day - all.first().day) / 7.0
             val percent = (1 - all.last().value / all.first().value) * 100 / weeks
-            if (percent > rules.lossPercent) Tip(kind, percent, all.last().value * rules.lossPercent / 100) else null
+            // Una décima por encima no se distingue de haberse pesado tras cenar
+            if (percent >= rules.lossPercent + NOTICED) Tip(kind, percent, all.last().value * rules.lossPercent / 100) else null
         }
         TipKind.Stalled -> liftsOf(facts.reports, today.minusWeeks(8), today).filter { it.state == LiftState.Stalled && it.exercise.name != null }.maxByOrNull { it.points.size }
             ?.let { Tip(kind, it.weeksSinceBest.toDouble(), exercise = it.exercise) }

@@ -125,12 +125,17 @@ Frases con mayúscula solo al principio.
 | `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 28 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
-| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen, siempre abiertas del todo. Borrar se confirma en una, con los dos botones lado a lado si caben |
+| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen y se quedan, como mucho, en tres cuartos de la pantalla: **ninguna la ocupa entera**. Borrar se confirma en una, con los dos botones lado a lado si caben |
 | `LionDialog` | Corta lo que se estaba haciendo y hay que contestar. Para lo demás, una hoja |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías. La de línea puede llevar una meta, punteada y con su rótulo |
 | `LionDonut`, `LionMeter`, `LionPageDots` | De qué se compone un total, cuánto va de algo con tope y por qué página se va |
+| `LionRadar` | Seis zonas alrededor de un centro. El borde significa algo y se dice debajo; lo de comparar va de puntos, encima |
 | `LionGoalBar` | Cuánto se lleva frente a un tramo con principio y fin: gris el tramo, dos marcas en sus bordes y, si se pasa, en color de aviso |
 | `LionSplitBar` | Un total partido en dos: masa magra y grasa, empuje y tirón. Con `middle` marca la mitad, para cuando lo que importa es que vayan parejas |
+| `MoodFace`, `MoodPicker` (`ui/components/journal`) | Cinco caras, de muy mal a genial. La misma para decir cómo se ve un músculo, con otros nombres |
+| `TipCard`, `SourceLink` (`ui/components/coach`) | Un consejo: qué, por qué y la fuente, que se abre. Con un botón si se puede hacer algo |
+| `PhotoCurtain`, `ProgressPhoto` (`ui/components/photos`) | Dos fotos en el mismo sitio con una cortina que se arrastra |
+| `BadgeMedal` (`ui/components/challenges`), tarjetas de `ui/components/share` | Una insignia con su nivel, y la imagen que se comparte |
 | `RankMedal` (`ui/components/muscles`) | El rango: un galón más por cada uno y, en León, la melena |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
@@ -155,10 +160,11 @@ Inicio, Progreso, Cuerpo y Composición están hechos de bloques (`Block`) que c
   o entera, y quitarlo. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
 - Un bloque sin nada que contar no sale: `hasContent` lo decide la pantalla. En «Personalizar» se dice que saldrá cuando haya datos.
 - `FigureTile` es el bloque de una sola cifra: nombre, cifra, una nota y, si ayuda, una gráfica pequeña. Dos vecinos miden igual.
+- Un bloque que llega con una versión nueva se pone solo en su sitio aunque la persona haya ordenado los suyos; el que ella quitó no vuelve.
 - El orden de fábrica está en `Block`. Uno que no va de entrada lleva `placed = false` y espera en «Personalizar».
 
 **Inicio** abre con la semana en grande (cuántos entrenos van de los del plan y los siete días), que se encoge en la barra. Debajo: qué
-toca hoy, las acciones rápidas, cuatro cifras, las rutinas, los músculos de los últimos siete días y los últimos entrenos. A quien
+toca hoy, las acciones rápidas, lo recomendado, seis cifras, las series de la semana de cada músculo frente a su meta, las rutinas, los músculos de los últimos siete días y los últimos entrenos. A quien
 empieza le sale «Primeros pasos»: cuatro cosas que hacer, con la siguiente en el color de acento. Se va sola al completarla o tras cinco
 entrenos, y se puede quitar antes. Sin datos no hay cifras en cero: hay qué hacer para que aparezcan.
 
@@ -169,6 +175,9 @@ comparado con algo real; y los récords.
 **Composición** contesta de qué está hecho el peso y si va hacia donde se quiere. El peso con su meta en la gráfica; la meta, con el ritmo por
 semana frente al recomendado; qué parte del cambio fue grasa; cintura entre altura, IMC, músculo y agua; la grasa con cinta, que se dice
 estimada y no se guarda sola; y los perímetros. Desde un contorno se abre la ficha del músculo que hay detrás.
+
+**Lo recomendado** sale en las cuatro pantallas, dos tarjetas como mucho, y entero en Recomendaciones. Un consejo lleva siempre un dato de la persona y
+su fuente; lo que toca a la salud dice cuándo ir a un médico. La **rutina recomendada** pone debajo de cada ejercicio por qué está.
 
 ## Movimiento (`kit/Motion.kt`)
 

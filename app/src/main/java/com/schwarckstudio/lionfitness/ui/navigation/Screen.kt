@@ -81,6 +81,12 @@ sealed interface Screen {
     /** Las calculadoras, o una de ellas; [exerciseId], el ejercicio del que se quieren los porcentajes. */
     @Serializable data class Tools(val tool: Tool? = null, val exerciseId: String? = null) : Screen
 
+    /** Todo lo que la app aconseja ahora. */
+    @Serializable data object Coach : Screen
+
+    /** Una rutina hecha para lo que falta. Con un músculo, para ese. */
+    @Serializable data class Recommend(val muscle: Muscle? = null) : Screen
+
     /** Dos ejercicios frente a frente. Sin decir cuáles, los que más sentido tiene comparar. */
     @Serializable data class Compare(val first: String? = null, val second: String? = null) : Screen
 

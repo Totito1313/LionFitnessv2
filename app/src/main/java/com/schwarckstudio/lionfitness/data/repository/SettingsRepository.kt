@@ -14,6 +14,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
+import com.schwarckstudio.lionfitness.domain.logic.CoachWish
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -119,6 +120,10 @@ interface SettingsRepository {
     val coachRules: Flow<CoachRules>
     suspend fun setCoachRules(rules: CoachRules)
 
+    /** Lo que se pidió la última vez al hacer una rutina recomendada: `CoachWish`. */
+    val coachWish: Flow<CoachWish>
+    suspend fun setCoachWish(wish: CoachWish)
+
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
     suspend fun snapshot(): SettingsSnapshot
     suspend fun restore(snapshot: SettingsSnapshot)
@@ -169,6 +174,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val SET_GOALS = stringPreferencesKey("set_goals")
         val WEIGHT_GOAL = doublePreferencesKey("weight_goal")
         val COACH_RULES = stringPreferencesKey("coach_rules")
+        val COACH_WISH = stringPreferencesKey("coach_wish")
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
@@ -364,6 +370,12 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setCoachRules(rules: CoachRules) {
         val text = CoachRules.write(rules)
         dataStore.edit { if (text == null) it.remove(Keys.COACH_RULES) else it[Keys.COACH_RULES] = text }
+    }
+
+    override val coachWish: Flow<CoachWish> = dataStore.data.map { CoachWish.read(it[Keys.COACH_WISH]) }.distinctUntilChanged()
+
+    override suspend fun setCoachWish(wish: CoachWish) {
+        dataStore.edit { it[Keys.COACH_WISH] = CoachWish.write(wish) }
     }
 
     override suspend fun setFrost(enabled: Boolean) {

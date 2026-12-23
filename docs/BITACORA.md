@@ -3,6 +3,43 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 23 de diciembre de 2026, en el computador (sexta tanda)
+
+**Hecho**
+
+- Se compiló y se probó lo de la quinta tanda (Progreso, Cuerpo y Composición) y se dio por bueno.
+- **Ejercicios**: base rehecha. De 192 a 333 incluidos, con sus partes y si son compuestos; los 1324 del servidor, sin repetidos y con otros
+  nombres. Las miniaturas enseñan el músculo que trabajan.
+- **Compartir** (LF-404) en imagen que se edita, **con tu IA** (LF-420) en un JSON que se explica solo, y traer las rutinas que responda.
+- **Retos e insignias** (LF-416) y **qué peso probar** (LF-110), con su porqué.
+- **Cómo te fue** (LF-422): caras, energía, molestias y notas en cada entreno y ejercicio; el **Diario** que lo junta; comparar dos ejercicios.
+- **Descansar y volver** (LF-425): consejos por molestias, parones y poca energía, y una guía, todo con su fuente.
+- **Medidas de cada lado** (LF-417) y **fotos de progreso** (LF-405), privadas, con cortina de antes y después; cada músculo, antes y ahora.
+- **Inicio** (LF-423): series de la semana por músculo, kilos del mes con su objeto y retos. Radares en Cuerpo y en Progreso; proporciones en
+  Composición.
+- **Herramientas** (LF-421) y **recomendaciones** (LF-213, LF-214): rutina hecha con lo que falta, consejos de semana y mes, y su página en
+  Administración, donde se apagan, se ajustan y se ve qué deciden.
+- La base de datos pasa a la versión 26: tablas del Diario y de las fotos, favoritos y de dónde sale cada medida.
+
+**Decisiones que conviene recordar**
+
+- El recomendador se miró con el catálogo real antes de hacer su pantalla: con solo las reglas proponía cargadas y muscle-ups. Por eso existe
+  `Staples`, los ejercicios de toda la vida, y por eso repetir zona resta puntos mientras otra espera. Si algo raro sale, se mira primero ahí.
+- Qué peso probar no baja si con el mismo peso salieron más repeticiones que la vez anterior: iba bien.
+- Lo que se guarda del orden de los bloques lleva ahora también lo que se quitó (`2,…,-Bloque`). Así lo nuevo llega a quien ya los ordenó, y lo
+  que quitó no vuelve.
+- El FFMI se corrige con 6,3, que es lo que usó el estudio, no con el 6,1 que circula.
+- «Repeticiones efectivas» es una manera de comparar, y se dice así: no es una medida probada.
+- Las fotos se guardan otra vez, sin los datos de la cámara; no van a la copia de Google. Al recuperar una copia, las que ya no son de nadie se borran.
+
+**Sin comprobar**
+
+- Nada en un teléfono: cámara y galería, guardar y copiar la imagen de Compartir, arrastrar la cortina de las fotos, la fluidez de los radares.
+- La licencia de los GIF de los ejercicios sigue sin aclararse: hay que resolverlo antes de publicar.
+- Los umbrales de los consejos y del recomendador salen de los artículos y del sentido común, no de datos de la app: se ajustan en Administración.
+
+**Por dónde seguir:** usar la app unos días, y con eso las correcciones de las pantallas (LF-904).
+
 ## 22 de diciembre de 2026, en el computador (quinta tanda): **código sin compilar**
 
 Se pidió programar sin compilar, sin pruebas y sin capturas hasta nuevo aviso. Lo de esta tanda está escrito y repasado a mano; **no se ha

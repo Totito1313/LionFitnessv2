@@ -34,6 +34,8 @@ import com.schwarckstudio.lionfitness.domain.logic.FirstStep
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -71,7 +73,7 @@ import java.time.LocalDate
 
 /** Lo primero que se ve: cómo va la semana, qué toca hoy y con qué empezar. */
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewModel = hiltViewModel()) {
+fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel = hiltViewModel(), blocks: BlocksViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val today = remember { LocalDate.now() }
@@ -90,6 +92,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
     if (isWeighing) MetricSheet(
         BodyMetric.WEIGHT, state.weights, { isWeighing = false }, { it[BodyMetric.WEIGHT]?.let(viewModel::saveWeight); isWeighing = false }, viewModel::deleteWeight
     )
+    val coached by coach.uiState.collectAsStateWithLifecycle()
     val openProgress = { navigator.replace(Screen.Statistics) }
     // Los bloques suben uno tras otro solo al abrir la app: volver a Inicio no hace esperar
     val entrance = rememberStagger(active = remember { MotionSession.firstTime("home") }, stepMillis = 70)
@@ -97,6 +100,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
         BlockPage.Home, barsPadding(BottomBar.Island), if (week != null) Modifier.morphingContent(header) else Modifier,
         hasContent = {
             when (it) {
+                Block.HomeCoach -> coached.hasSomethingFor(BlockPage.Home)
                 Block.HomeStart -> state.steps.isNeeded
                 Block.HomeWeek -> state.week != null
                 Block.HomeRoutines -> state.routines.isNotEmpty()
@@ -115,7 +119,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
                 onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
                 onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
                 onOpenRoutines = { navigator.replace(Screen.Routines) },
-                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) }
+                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) },
+                onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { coached.makesRoutines }
             )
             Block.HomeStart -> FirstStepsCard(
                 state.steps,
@@ -135,6 +140,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), blocks: BlocksViewMod
                 onWeight = { isWeighing = true },
                 onExercises = { navigator.navigate(Screen.Exercises) }
             )
+            Block.HomeCoach -> Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Home, coached, coach::painIsGone) }
             Block.HomeVolume -> VolumeTile(state.volume, state.volumeBefore, openProgress)
             Block.HomeWeight -> WeightTile(state.weights, half) { isWeighing = true }
             Block.HomeStreak -> StreakTile(state.streakWeeks, state.weeksTrained) { navigator.replace(Screen.Workouts) }

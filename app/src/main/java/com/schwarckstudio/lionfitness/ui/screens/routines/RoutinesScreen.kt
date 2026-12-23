@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,7 +30,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
@@ -86,14 +89,14 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
         menuItems = listOf(
             TopBarMenuItem(stringResource(R.string.plans_new), { navigator.navigate(newPlanScreen(pager.targetPage)) }, UiIcons.Plus),
             TopBarMenuItem(stringResource(R.string.ai_bring), { bringing = true }, UiIcons.Sparkle)
-        )
+        ) + if (state.makesRoutines) listOf(TopBarMenuItem(stringResource(R.string.recommend_title), { navigator.navigate(Screen.Recommend()) }, UiIcons.Target)) else emptyList()
     )
 
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
             if (state.isLoading) return@HorizontalPager
             when (page) {
-                0 -> PlanList(state.routines, EmptyPlans.Routines, tabs, { navigator.navigate(newPlanScreen(0)) }) { routine, entrance ->
+                0 -> PlanList(state.routines, EmptyPlans.Routines, tabs, { navigator.navigate(newPlanScreen(0)) }, onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { state.makesRoutines }) { routine, entrance ->
                     RoutineCard(
                         routine,
                         onClick = { navigator.navigate(Screen.RoutineDetail(routine.id)) },
@@ -120,12 +123,15 @@ private enum class EmptyPlans(val icon: ImageVector, val title: Int, val message
 
 /** Una lista por secciones: en uso, favoritos, propios e importados. Con una sola sección no hacen falta títulos. */
 @Composable
-private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, card: @Composable (T, Modifier) -> Unit) {
+private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, onRecommend: (() -> Unit)? = null, card: @Composable (T, Modifier) -> Unit) {
     val padding = barsPadding(BottomBar.IslandAndRow, pinned = pinned)
     if (plans.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             LionEmpty(empty.icon, stringResource(empty.title), stringResource(empty.message), hero = true) {
-                LionButton(stringResource(empty.action), onCreate, icon = UiIcons.Plus)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+                    LionButton(stringResource(empty.action), onCreate, icon = UiIcons.Plus)
+                    if (onRecommend != null) LionButton(stringResource(R.string.recommend_make), onRecommend, style = LionButtonStyle.Secondary, icon = UiIcons.Sparkle)
+                }
             }
         }
         return
@@ -141,6 +147,7 @@ private fun <T : PlanItem> PlanList(plans: List<T>, empty: EmptyPlans, pinned: P
     val order = listOf(R.string.plans_in_use, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported)
     val cascade = rememberStagger()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+        if (onRecommend != null) item(key = "recommend") { RecommendRow(Modifier.staggerIn(cascade), onRecommend) }
         order.forEach { section ->
             val items = sections[section] ?: return@forEach
             if (sections.size > 1) item(key = section) { SectionTitle(stringResource(section), Modifier.staggerIn(cascade).padding(top = LionSpace.x6)) }

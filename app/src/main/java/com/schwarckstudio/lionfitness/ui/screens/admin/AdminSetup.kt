@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Accent
@@ -31,7 +32,8 @@ internal data class AdminSetup(
     val island: String = IslandLayout.write(IslandLayout.default),
     val ownAccent: String? = null,
     val accentReach: String = Appearance().accentReach.name,
-    val backdropTrains: Boolean = true
+    val backdropTrains: Boolean = true,
+    val coach: CoachRules = CoachRules()
 ) {
     val appearance: Appearance
         get() = Appearance(
@@ -40,9 +42,9 @@ internal data class AdminSetup(
         )
 
     companion object {
-        fun of(design: DesignTokens, look: Appearance, island: List<Destination>) = AdminSetup(
+        fun of(design: DesignTokens, look: Appearance, island: List<Destination>, coach: CoachRules = CoachRules()) = AdminSetup(
             design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label,
-            IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name, look.backdropTrains
+            IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name, look.backdropTrains, coach
         )
     }
 }
@@ -75,6 +77,16 @@ private fun lookLines(look: Appearance): List<Line> {
     return values(look).zip(values(Appearance())) { (name, value), (_, factory) -> Line(name, value, factory) }
 }
 
+private fun coachLines(rules: CoachRules): List<Line> {
+    fun switches(from: CoachRules) = listOf(
+        inLanguage("Recomendaciones", "Recommendations") to from.enabled, inLanguage("Rutinas recomendadas", "Recommended routines") to from.routines, inLanguage("Qué peso probar", "Which weight to try") to from.loads,
+        inLanguage("Descanso, parones y molestias", "Rest, breaks and pain") to from.rests, inLanguage("Consejos", "Tips") to from.tips
+    )
+    return switches(rules).zip(switches(CoachRules())) { (name, on), (_, factory) -> Line(name, yesNo(on), yesNo(factory)) } +
+        Line(inLanguage("Consejos apagados", "Tips turned off"), rules.tip.off.joinToString(", ") { it.name }.ifEmpty { "—" }, "—") +
+        CoachKnobGroups.flatMap { it.knobs }.map { Line(it.label, it.text(rules), it.text(CoachRules())) }
+}
+
 private fun colorLines(tokens: DesignTokens): List<Line> = listOf(false, true).flatMap { dark ->
     val theme = if (dark) inLanguage("oscuro", "dark") else inLanguage("claro", "light")
     tokens.colors.changed(dark).map { (token, hex) -> Line("${token.label} ($theme)", hex, inLanguage("de fábrica", "factory")) }
@@ -90,12 +102,13 @@ private fun islandLine(island: List<Destination>): Line {
  * última línea lleva lo mismo para la app: con ella, [setupFrom] lo vuelve a poner.
  */
 internal fun setupText(
-    tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean, island: List<Destination> = IslandLayout.default
+    tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean, island: List<Destination> = IslandLayout.default, coach: CoachRules = CoachRules()
 ): String = buildString {
     val sections = buildList {
         add(inLanguage("Apariencia", "Appearance") to lookLines(look))
         add(AdminPage.Colors.title to colorLines(tokens))
         add(AdminPage.Island.title to listOf(islandLine(island)))
+        add(AdminPage.Coach.title to coachLines(coach))
         AdminPage.entries.forEach { page ->
             page.groups.forEach { group -> add("${page.title} › ${group.title}" to group.knobs.map { Line(it.label, it.text(tokens), it.factory) }) }
         }
@@ -111,7 +124,7 @@ internal fun setupText(
         shown.forEach { appendLine(if (it.changed) "* ${it.name}: ${it.value} [${it.factory}]" else "  ${it.name}: ${it.value}") }
     }
     appendLine()
-    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look, island)))
+    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look, island, coach)))
 }
 
 /** Lo que dejó [setupText], o nada si el texto no lo trae o llegó cortado. */

@@ -88,6 +88,7 @@ desinstalar y se pierden los datos de la prueba.
 ./gradlew :app:testDebugUnitTest --tests '*LogSetTest*' # una clase
 ./gradlew :app:assemblePrueba                           # APK para el teléfono, con firma release
 python3 scripts/build_exercise_catalog.py               # rehace el catálogo incluido
+python3 scripts/build_server_exercises.py               # nombres y repetidos del catálogo del servidor
 python3 scripts/capturas/capturas.py                    # todas las pantallas, en claro y oscuro
 ```
 
@@ -105,6 +106,7 @@ En cada push, GitHub Actions corre lo mismo y deja el APK en la pestaña *Action
 | `ui/components/kit` | Piezas de interfaz compartidas |
 | `ui/components/blocks` | Los bloques de Inicio, Progreso, Cuerpo y Composición |
 | `ui/components/muscles` | La ficha de un músculo, su medalla y la escala de los rangos |
+| `ui/components/coach`, `journal`, `photos`, `share`, `challenges` | Consejos y su fuente, el Diario, las fotos, la imagen para compartir y las insignias |
 | `ui/components/navigation` | Barra superior, encabezados que se transforman, barra de navegación |
 | `ui/screens` | Una carpeta por área; `admin` es Administración |
 

@@ -27,15 +27,17 @@ A 23 de diciembre de 2026, contando las funciones del registro:
 
 | Área | ✅ | 🟡 | ⬜ | 🧊 | En una frase |
 |---|---|---|---|---|---|
-| Entrenar | 9 | 2 | 4 | 1 | Se entrena entero. Faltan libras y que la app sugiera cuánto subir |
-| Rutinas y navegación | 5 | 4 | 3 | 1 | Rutinas, semanas y programas con fases. Faltan carpetas y rutinas de ejemplo |
-| Ejercicios | 3 | 2 | 1 | 1 | 192 incluidos, clasificados por partes del músculo |
-| Progreso y cuerpo | 5 | 9 | 6 | 0 | Tres pantallas nuevas programadas, sin probar |
-| Tus datos | 2 | 1 | 3 | 0 | Copia completa y CSV. Falta traer el historial de otras apps |
-| Cuenta y servidor | 1 | 1 | 3 | 2 | La app no la necesita. Es lo que abre todo lo social |
+| Entrenar | 10 | 2 | 3 | 1 | Se entrena entero y la app dice qué peso probar. Faltan libras |
+| Rutinas y navegación | 8 | 4 | 2 | 1 | Rutinas, semanas, programas y ahora recomendadas. Faltan carpetas |
+| Ejercicios | 5 | 1 | 0 | 2 | 333 incluidos y 1324 en el servidor, sin repetidos. Falta aclarar la licencia de los GIF |
+| Progreso y cuerpo | 23 | 0 | 2 | 1 | Progreso, Cuerpo, Composición, Diario, fotos, retos, herramientas y compartir |
+| Tus datos | 2 | 1 | 3 | 2 | Copia completa y CSV. Falta traer el historial de otras apps |
+| Cuenta y servidor | 1 | 1 | 3 | 5 | La app no la necesita. Es lo que abre todo lo social |
 | Reloj y widget | 0 | 0 | 2 | 0 | Sin empezar en esta versión |
 | Publicar | 3 | 1 | 4 | 0 | Faltan firma propia, licencias y repaso de accesibilidad |
-| Interfaz y marca | 11 | 9 | 1 | 0 | Piezas de CeroFiao, todo configurable |
+| Interfaz y marca | 11 | 9 | 1 | 1 | Piezas de CeroFiao, todo configurable |
+
+> ✅ quiere decir probado con pruebas y capturas. En un teléfono falta casi todo.
 
 ## Lo que le da valor
 
@@ -51,6 +53,10 @@ Lo que alguien notaría si faltara, de lo que más pesa a lo que menos.
 | Un rango por músculo que se gana levantando, con la cuenta a la vista | Cuerpo | LF-411 |
 | Saber si el peso que cambia es grasa o no, y cuándo llegaría a su meta | Composición | LF-413, LF-414 |
 | Planes de verdad, con semanas, fases y superseries | Rutinas | LF-107, LF-200 |
+| Una rutina para hoy hecha con lo que le falta, y por qué cada ejercicio | Rutina recomendada | LF-213 |
+| Qué cambiar esta semana, con el artículo en que se apoya | Repartido por la app | LF-214, LF-425 |
+| Contar cómo se sintió y ver qué ejercicios le sientan bien | Diario | LF-422 |
+| Enseñar lo que ha logrado en una imagen que da gusto compartir | Compartir | LF-404 |
 | Que el fondo acompañe el entreno | Entrenar | LF-918 |
 | Hacerla suya: color, fondo, letra, isla y orden de los bloques | Ajustes | LF-211, LF-903, LF-908 |
 
@@ -66,6 +72,9 @@ Sirve para decidir dónde va algo nuevo: si contesta otra pregunta, va en otra p
 | Progreso | ¿Estoy mejorando? |
 | Cuerpo | ¿Cómo están mis músculos? |
 | Composición | ¿De qué está hecho mi peso y voy hacia mi meta? |
+| Diario | ¿Cómo me he sentido? |
+| Recomendaciones | ¿Qué me conviene cambiar? |
+| Herramientas | ¿Cuánto es…? |
 
 ## Ideas
 
@@ -75,26 +84,26 @@ Las veinte de diciembre de 2026, con el número con el que se hablaron.
 
 | N.º | Idea | Pantalla | Estado | Código |
 |---|---|---|---|---|
-| 1 | La fuerza primero: máximo estimado de cada ejercicio y si sube, sigue igual o está parado | Progreso | 🟡 | LF-408 |
-| 2 | Lo que ha pasado, contado en frases | Progreso | 🟡 | LF-409 |
-| 3 | Constancia: racha, media por semana y calendario | Progreso | 🟡 | LF-409 |
-| 4 | Resumen del mes con imagen para compartir | Progreso | ⬜ | LF-404 |
-| 5 | Retos personales con insignias | Progreso | ⬜ | LF-416 |
-| 6 | Qué peso probar la próxima vez | Progreso | ⬜ | LF-110 |
-| 7 | El volumen comparado con algo real, como elefantes | Progreso | 🟡 | LF-409 |
-| 8 | El mapa del cuerpo con tres lecturas: semana, rango y descanso | Cuerpo | 🟡 | LF-410 |
-| 9 | Rango por músculo, de Hierro a León, pintando el cuerpo | Cuerpo | 🟡 | LF-411 |
-| 10 | Ranking de músculos: cuáles van delante, cuáles detrás y quién subió este mes | Cuerpo | 🟡 | LF-411 |
-| 11 | Equilibrio entre empuje y tirón, y entre cuádriceps e isquios | Cuerpo | 🟡 | LF-403 |
-| 12 | Ficha de cada músculo: rango, mejores ejercicios y su medida | Cuerpo | 🟡 | LF-412 |
-| 13 | Meta de peso y ritmo por semana | Composición | 🟡 | LF-413 |
-| 14 | Qué parte del cambio de peso fue grasa | Composición | 🟡 | LF-414 |
-| 15 | Grasa estimada con cinta métrica, dicha como estimación | Composición | 🟡 | LF-415 |
-| 16 | Brazo, muslo y pantorrilla, izquierdo y derecho | Composición | ⬜ | LF-417 |
-| 17 | Fotos de antes y después, solo en el teléfono | Composición | ⬜ | LF-405 |
-| 18 | Cintura entre altura, junto al IMC | Composición | 🟡 | LF-414 |
-| 19 | Peso y fuerza cruzados: «bajaste 1,9 kg y estás un 4 % más fuerte» | Progreso | 🟡 | LF-409 |
-| 20 | Tocar un músculo en Cuerpo o su contorno en Composición abre la misma ficha | Las dos | 🟡 | LF-412 |
+| 1 | La fuerza primero: máximo estimado de cada ejercicio y si sube, sigue igual o está parado | Progreso | ✅ | LF-408 |
+| 2 | Lo que ha pasado, contado en frases | Progreso | ✅ | LF-409 |
+| 3 | Constancia: racha, media por semana y calendario | Progreso | ✅ | LF-409 |
+| 4 | Resumen del mes con imagen para compartir | Progreso | ✅ | LF-404 |
+| 5 | Retos personales con insignias | Progreso | ✅ | LF-416 |
+| 6 | Qué peso probar la próxima vez | Progreso | ✅ | LF-110 |
+| 7 | El volumen comparado con algo real, como elefantes | Progreso | ✅ | LF-409 |
+| 8 | El mapa del cuerpo con tres lecturas: semana, rango y descanso | Cuerpo | ✅ | LF-410 |
+| 9 | Rango por músculo, de Hierro a León, pintando el cuerpo | Cuerpo | ✅ | LF-411 |
+| 10 | Ranking de músculos: cuáles van delante, cuáles detrás y quién subió este mes | Cuerpo | ✅ | LF-411 |
+| 11 | Equilibrio entre empuje y tirón, y entre cuádriceps e isquios | Cuerpo | ✅ | LF-403 |
+| 12 | Ficha de cada músculo: rango, mejores ejercicios y su medida | Cuerpo | ✅ | LF-412 |
+| 13 | Meta de peso y ritmo por semana | Composición | ✅ | LF-413 |
+| 14 | Qué parte del cambio de peso fue grasa | Composición | ✅ | LF-414 |
+| 15 | Grasa estimada con cinta métrica, dicha como estimación | Composición | ✅ | LF-415 |
+| 16 | Brazo, muslo y pantorrilla, izquierdo y derecho | Composición | ✅ | LF-417 |
+| 17 | Fotos de antes y después, solo en el teléfono | Composición | ✅ | LF-405 |
+| 18 | Cintura entre altura, junto al IMC | Composición | ✅ | LF-414 |
+| 19 | Peso y fuerza cruzados: «bajaste 1,9 kg y estás un 4 % más fuerte» | Progreso | ✅ | LF-409 |
+| 20 | Tocar un músculo en Cuerpo o su contorno en Composición abre la misma ficha | Las dos | ✅ | LF-412 |
 
 ### Las demás
 
@@ -123,6 +132,10 @@ Las veinte de diciembre de 2026, con el número con el que se hablaron.
 - **Estar parado no es un error.** Va en gris o ámbar, no en rojo.
 - **Cuerpo**: el dibujo es «Atlas», con la semana en calor y las metas con sugerencia. La figura de hombre, musculosa; la de mujer, aparte.
 - **Isla**: píldora dentro de píldora, ancha y sin nombres. Las otras dos siguen en Administración.
+- **Las hojas flotan y nunca llegan arriba del todo.** Ninguna ocupa la pantalla entera.
+- **Una recomendación dice siempre por qué**, con un dato de la persona, y de dónde sale. Si no hay historial, no se dice que falta algo.
+- **Los artículos se citan con lo que de verdad dicen.** Un borrador sin revisar se marca como tal en `Studies`.
+- **Las fotos de progreso no salen del teléfono** salvo en la copia que hace la persona.
 - **«Completar serie» mide 54 dp**: se toca cansado y sin mirar.
 
 ## Buzón: lo que se va agregando
@@ -132,15 +145,15 @@ registro. Aquí no se borra nada sin decir en qué quedó.
 
 | Fecha | Idea | Qué resuelve | En qué quedó |
 |---|---|---|---|
-| 2026-12-22 | Compartir el progreso en una imagen que se edita, para historia, reel, publicación o pegatina | Enseñar lo logrado y que se conozca la app | Se hace: LF-404 |
-| 2026-12-22 | Comparar el volumen con cosas de todos los días y verlo todo en un radar | Entender un número grande de un vistazo | Se hace: LF-423 |
-| 2026-12-22 | «Compartir con tu IA»: todos los datos, o por partes, en un archivo JSON que explica qué hay en él y qué sabe hacer la app | Que cualquier IA pueda aconsejar con datos de verdad | Se hace: LF-420 |
-| 2026-12-22 | Cómo te sentiste, con números y notas, y una pantalla Diario que lo junta | Lo que se nota y no sale en los kilos | Se hace: LF-422 |
-| 2026-12-22 | Comparar un ejercicio con otro, y un músculo antes y después con fotos | Ver si se progresa | Se hace: LF-422 y LF-405 |
-| 2026-12-22 | Bloques sueltos en Cuerpo y en Composición | Que cada quien arme su pantalla | Se hace: LF-423 |
-| 2026-12-22 | Recomendaciones que salgan de artículos científicos, con su fuente a la vista y comparadas con los datos y la percepción de la persona | Saber qué cambiar y por qué | A futuro. La percepción ya se guarda con números para poder hacerlo |
-| 2026-12-23 | Rutinas recomendadas: series repartidas por músculo, con favoritos o con ejercicios sin probar, y una frase que dice por qué va cada uno | Saber qué toca hoy | Se hace: LF-213 |
-| 2026-12-23 | Herramientas: 1RM y porcentajes, carga por RPE, DOTS, Wilks, IPF GL, IMC, FFMI, grasa por el método de la Marina y ritmo | Cuentas que hoy se buscan fuera | Se hace: LF-421 |
+| 2026-12-22 | Compartir el progreso en una imagen que se edita, para historia, reel, publicación o pegatina | Enseñar lo logrado y que se conozca la app | Hecho: LF-404 |
+| 2026-12-22 | Comparar el volumen con cosas de todos los días y verlo todo en un radar | Entender un número grande de un vistazo | Hecho: LF-423 |
+| 2026-12-22 | «Compartir con tu IA»: todos los datos, o por partes, en un archivo JSON que explica qué hay en él y qué sabe hacer la app | Que cualquier IA pueda aconsejar con datos de verdad | Hecho: LF-420 |
+| 2026-12-22 | Cómo te sentiste, con números y notas, y una pantalla Diario que lo junta | Lo que se nota y no sale en los kilos | Hecho: LF-422 |
+| 2026-12-22 | Comparar un ejercicio con otro, y un músculo antes y después con fotos | Ver si se progresa | Hecho: LF-422 y LF-405 |
+| 2026-12-22 | Bloques sueltos en Cuerpo y en Composición | Que cada quien arme su pantalla | Hecho: LF-423 |
+| 2026-12-22 | Recomendaciones que salgan de artículos científicos, con su fuente a la vista y comparadas con los datos y la percepción de la persona | Saber qué cambiar y por qué | Hecho: LF-214. Nueve consejos con su fuente; se irán añadiendo |
+| 2026-12-23 | Rutinas recomendadas: series repartidas por músculo, con favoritos o con ejercicios sin probar, y una frase que dice por qué va cada uno | Saber qué toca hoy | Hecho: LF-213 |
+| 2026-12-23 | Herramientas: 1RM y porcentajes, carga por RPE, DOTS, Wilks, IPF GL, IMC, FFMI, grasa por el método de la Marina y ritmo | Cuentas que hoy se buscan fuera | Hecho: LF-421 |
 | 2026-12-23 | Pegatinas NFC: grabar un ejercicio desde su ficha, pegarla en la máquina y añadirlo en el entrenamiento libre al acercar el teléfono, con lo de la última vez como referencia | Registrar sin buscar | A futuro: LF-308. Si la máquina ya trae su etiqueta, se enlaza con el ejercicio la primera vez. Hay que probarlo con etiquetas de verdad |
 | 2026-12-23 | Reloj: la app y la composición corporal que mide un Galaxy Watch | Registrar sin sacar el teléfono y medirse sin báscula | A futuro: LF-701 y LF-504, [más abajo](#a-futuro-reloj-y-salud) |
 | 2026-12-23 | Entrenador con IA, privado, con la IA que cada persona elija | Un plan que se ajusta con sus datos | A futuro: LF-506, [más abajo](#a-futuro-entrenador-con-ia) |
@@ -148,10 +161,10 @@ registro. Aquí no se borra nada sin decir en qué quedó.
 | 2026-12-23 | Módulos que se activan y desactivan en Ajustes, con conjuntos ya preparados | Que cada quien use solo lo que quiere | A futuro, con todo armado: LF-924, [más abajo](#a-futuro-módulos) |
 | 2026-12-23 | Entrada y salida del gimnasio: cuándo se llega, cuándo se sale, qué días se fue | Constancia real y el diario del día | A futuro: LF-424. Va en estadísticas y en el Diario |
 | 2026-12-23 | Versión para gimnasios: suscripción por usuario que paga el gimnasio, con su propio servidor | Que la app se sostenga | A futuro: LF-607, [más abajo](#a-futuro-gimnasios) |
-| 2026-12-23 | Series de la semana por músculo en Inicio | Ver de un vistazo qué falta esta semana | Se hace: LF-423 |
-| 2026-12-23 | Qué conviene esta semana y este mes, en tarjetas repartidas por la app, con su fuente | Saber qué cambiar y por qué | Se hace: LF-214, junto a las rutinas recomendadas |
-| 2026-12-23 | Una página en Administración para apagar las recomendaciones, cambiar sus criterios y ver por qué eligen cada cosa | Poder ajustar el algoritmo sin tocar código | Se hace: LF-214 |
-| 2026-12-23 | Consejos de descanso y de vuelta: tras una molestia, una lesión o un parón, y cómo no perder el hábito | No dejarlo cuando algo se tuerce | Se hace: LF-425, con el Diario y la racha, [más abajo](#descanso-y-vuelta) |
+| 2026-12-23 | Series de la semana por músculo en Inicio | Ver de un vistazo qué falta esta semana | Hecho: LF-423 |
+| 2026-12-23 | Qué conviene esta semana y este mes, en tarjetas repartidas por la app, con su fuente | Saber qué cambiar y por qué | Hecho: LF-214, junto a las rutinas recomendadas |
+| 2026-12-23 | Una página en Administración para apagar las recomendaciones, cambiar sus criterios y ver por qué eligen cada cosa | Poder ajustar el algoritmo sin tocar código | Hecho: LF-214 |
+| 2026-12-23 | Consejos de descanso y de vuelta: tras una molestia, una lesión o un parón, y cómo no perder el hábito | No dejarlo cuando algo se tuerce | Hecho: LF-425, con el Diario y la racha, [más abajo](#descanso-y-vuelta) |
 | 2026-12-23 | Comunidad de un gimnasio o creada por un usuario: retos del mes, publicaciones con las tarjetas de Compartir, insignias y rachas | Entrenar acompañado | A futuro: LF-605, [más abajo](#a-futuro-comunidad) |
 | 2026-12-23 | Comparar perfiles, al estilo de Symmetry | Ver los niveles de dos personas lado a lado | A futuro: LF-608, [más abajo](#a-futuro-comunidad) |
 | 2026-12-23 | Entrenar a la vez con otra persona: cada quien con su entrenamiento, y la rutina armada entre los dos | Entrenar en pareja | A futuro: LF-609, [más abajo](#a-futuro-comunidad) |

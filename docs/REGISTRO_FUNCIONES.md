@@ -14,15 +14,14 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Compilar y probar Progreso, Cuerpo y Composición | LF-403, LF-408 a LF-415 | Están programadas enteras, sin haberse compilado |
-| 2 | Corregir las pantallas | LF-904 | Las piezas ya son las de CeroFiao (LF-905) e Inicio es nuevo (LF-210); falta el flujo de las demás |
-| 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 4 | Progresión sugerida | LF-110, LF-111 | Es lo que convierte un registro en un entrenador |
-| 5 | Imagen para compartir, del entreno y del mes | LF-404 | Aprovecha los datos y el mapa que ya hay |
-| 6 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 7 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | El proyecto de Supabase vuelve a estar activo |
-| 8 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 9 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Probar en el teléfono lo de esta tanda y corregir las pantallas | LF-904 | Hay muchas pantallas nuevas y solo se han visto en capturas |
+| 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
+| 3 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 4 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
+| 5 | Pegatinas NFC y Health Connect | LF-308, LF-504 | No necesitan servidor |
+| 6 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
+| 7 | Módulos que se apagan | LF-924 | Con todo armado |
+| 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
 
@@ -38,7 +37,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-107 | Superseries en las rutinas | ✅ | Docs | |
 | LF-108 | Series por tiempo, por distancia y con el peso del cuerpo | ✅ | Docs, Repaso | Con cronómetro. `Measure` dice en qué se mide cada ejercicio |
 | LF-109 | Kilos o libras, y pulgadas en las medidas | ⬜ | Docs | Se guarda siempre en kg y cm |
-| LF-110 | Sugerir subir peso cuando la última vez sobró | ⬜ | Docs | |
+| LF-110 | Qué peso probar la próxima vez | ✅ | Docs, Pedido | Doble progresión, con el motivo a la vista, al entrenar y en la ficha del ejercicio (`NextLoad`) |
 | LF-111 | Porcentaje de un máximo de entrenamiento (5/3/1) | ⬜ | Docs | |
 | LF-112 | EMOM, AMRAP y Tabata | ⬜ | Docs | |
 | LF-113 | Descanso flotante fuera de la app (PiP) | 🧊 | Docs | La notificación ya cubre el uso; decidir tras probarla |
@@ -57,23 +56,26 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-205 | Repetir un entrenamiento anterior | ✅ | App | |
 | LF-206 | Al repetir, conservar las superseries | ⬜ | Repaso | Las sesiones guardadas no apuntan el grupo |
 | LF-207 | Carpetas de rutinas | ⬜ | Docs | |
-| LF-208 | Rutinas de ejemplo para empezar | ⬜ | Repaso | Ahora es posible: el catálogo viene incluido |
+| LF-208 | Rutinas de ejemplo para empezar | ✅ | Repaso | Lo cubre LF-213: hace una a la medida, también sin historial |
 | LF-209 | Crear una rutina con IA | 🧊 | App, Docs | Necesita servidor; el botón se quitó |
 | LF-210 | Inicio nuevo: la semana arriba, primeros pasos, acciones rápidas y bloques de volumen, peso, racha, récords y músculos | 🟡 | Pedido | Falta usarlo unos días en el teléfono |
 | LF-211 | Reordenar los bloques de Inicio, Progreso y Cuerpo manteniéndolos pulsados | 🟡 | Pedido | También media fila, quitar y volver a poner. Falta probar el arrastre con el dedo |
 | LF-212 | Pasar de Entrenos a Rutinas deslizando, y salir de Rutinas con dos deslizamientos | 🟡 | Pedido | Cuerpo y Composición, con uno. Falta probarlo con el dedo |
+| LF-213 | Rutinas recomendadas: reparte las series por lo que falta esta semana y dice por qué va cada ejercicio | ✅ | Pedido | Con lo que se hace, favoritos o sin probar, según el equipo y el rato que haya. Cada ejercicio se cambia, se ajusta o se quita. Reglas en `RoutineCoach` |
+| LF-214 | Qué conviene esta semana y este mes, en tarjetas con su fuente, y su página en Administración | ✅ | Pedido | Nueve consejos (`Tips`). En Administración › Recomendaciones se apagan, se cambian sus criterios y se ve qué deciden ahora |
 
 ## 3xx · Ejercicios
 
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
-| LF-301 | 192 ejercicios incluidos, con indicaciones en español e inglés | ✅ | Docs | Se generan con `scripts/build_exercise_catalog.py` |
+| LF-301 | 333 ejercicios incluidos, con indicaciones en español e inglés | ✅ | Docs | Se generan con `scripts/build_exercise_catalog.py`. Dicen qué partes trabajan y si son compuestos |
 | LF-302 | Buscar por nombre, músculo y equipo; recientes | ✅ | Pedido | |
 | LF-303 | Ejercicios propios con foto y notas | ✅ | App | |
-| LF-304 | Animación de cada ejercicio | 🟡 | App | Son unos 300 MB: cada una se carga al verla y solo se bajan todas desde Ajustes. Falta aclarar su licencia |
-| LF-305 | Llegar a 300 ejercicios | ⬜ | Docs | |
-| LF-307 | Unir el catálogo del servidor (1324) con el incluido | 🟡 | Repaso | Los incluidos van primero. Falta quitar repetidos y rehacer los nombres del servidor, traducidos por máquina |
+| LF-304 | Animación de cada ejercicio | 🟡 | App | Son unos 300 MB: cada una se carga al verla y solo se bajan todas desde Ajustes. Falta aclarar su licencia: sin eso no se publica |
+| LF-305 | Llegar a 300 ejercicios | ✅ | Docs | 333 |
+| LF-307 | Unir el catálogo del servidor (1324) con el incluido | ✅ | Repaso | Sin repetidos y con los nombres rehechos: `scripts/build_server_exercises.py` |
 | LF-306 | Vídeo de una serie propia | 🧊 | Docs | Pesa mucho sin una copia fuera del teléfono |
+| LF-308 | Pegatinas NFC: grabar un ejercicio, pegarla en la máquina y añadirlo al acercar el teléfono | 🧊 | Pedido | [Cómo sería](MAESTRO.md#buzón-lo-que-se-va-agregando) |
 
 ## 4xx · Progreso y cuerpo
 
@@ -82,23 +84,29 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-400 | Volumen, tiempo, constancia, 1RM estimado y mejores series | ✅ | App, Docs | Todo se calcula de lo guardado |
 | LF-401 | Mapa muscular de frente y de espaldas | ✅ | Docs | Los músculos que acompañan cuentan media serie |
 | LF-402 | Medidas del cuerpo con historial y composición | ✅ | App | Las dos pantallas pasan a ser una, Composición |
-| LF-403 | Equilibrio empuje/tirón y cuádriceps/isquios | 🟡 | Docs | Programado; falta compilarlo y probarlo. Las series de cuatro semanas; con menos de ocho no opina |
-| LF-404 | Imagen para compartir, de un entrenamiento y del mes | ⬜ | Docs, V1 | |
-| LF-405 | Fotos de progreso, solo en el teléfono | ⬜ | Docs | |
+| LF-403 | Equilibrio empuje/tirón y cuádriceps/isquios | ✅ | Docs | Las series de cuatro semanas; con menos de ocho no opina |
+| LF-404 | Imagen para compartir: entreno, mes, ejercicio, músculos, rangos o «mi gimnasio» | ✅ | Docs, V1, Pedido | Se editan tamaño, color, fondo, foto, disposición y qué piezas lleva. Falta probar el guardado en un teléfono |
+| LF-405 | Fotos de progreso, solo en el teléfono, con antes y después | ✅ | Docs, Pedido | En la carpeta privada, sin los datos de dónde se hizo y fuera de la copia de Google. Sí van en la copia que hace la persona. Falta probar la cámara en un teléfono |
 | LF-406 | Mapa muscular femenino | ✅ | Docs, Pedido | Según el perfil; se puede elegir en Ajustes › Apariencia |
 | LF-407 | Calendario de volumen y rachas | ✅ | App, Docs | |
-| LF-408 | Tu fuerza: el máximo estimado de cada ejercicio y si sube, sigue igual o está parado | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Solo ejercicios con peso |
-| LF-409 | Lo que ha pasado en frases, constancia y el volumen comparado con algo real | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
-| LF-410 | El mapa del cuerpo con tres lecturas: semana, rango y descanso | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
-| LF-411 | Rango por músculo, de Hierro a León, con su ranking y la escala a la vista | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Escala propia (`Ranks`): conviene revisarla con datos reales |
-| LF-412 | Ficha de cada músculo: rango, mejores ejercicios, series y su medida | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Se abre desde Cuerpo y desde los perímetros |
-| LF-413 | Meta de peso, con el ritmo por semana y cuándo se llegaría | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
-| LF-414 | Qué parte del cambio de peso fue grasa, y cintura entre altura | 🟡 | Pedido | Programado; falta compilarlo y probarlo |
-| LF-415 | Grasa estimada con cinta métrica | 🟡 | Pedido | Programado; falta compilarlo y probarlo. Fórmula de la Marina de Estados Unidos |
-| LF-416 | Retos personales con insignias | ⬜ | Pedido | |
-| LF-417 | Brazo, muslo y pantorrilla, izquierdo y derecho | ⬜ | Pedido | Hoy se guarda una sola medida de cada uno |
+| LF-408 | Tu fuerza: el máximo estimado de cada ejercicio y si sube, sigue igual o está parado | ✅ | Pedido | Solo ejercicios con peso |
+| LF-409 | Lo que ha pasado en frases, constancia y el volumen comparado con algo real | ✅ | Pedido | |
+| LF-410 | El mapa del cuerpo con tres lecturas: semana, rango y descanso | ✅ | Pedido | |
+| LF-411 | Rango por músculo, de Hierro a León, con su ranking y la escala a la vista | ✅ | Pedido | Escala propia (`Ranks`): conviene revisarla con datos reales |
+| LF-412 | Ficha de cada músculo: rango, mejores ejercicios, series, su medida y el antes y ahora | ✅ | Pedido | Se abre desde Cuerpo y desde los perímetros |
+| LF-413 | Meta de peso, con el ritmo por semana y cuándo se llegaría | ✅ | Pedido | |
+| LF-414 | Qué parte del cambio de peso fue grasa, y cintura entre altura | ✅ | Pedido | |
+| LF-415 | Grasa estimada con cinta métrica | ✅ | Pedido | Fórmula de la Marina de Estados Unidos |
+| LF-416 | Retos del mes e insignias | ✅ | Pedido | Se calculan de lo entrenado (`Challenges`): no se guardan aparte |
+| LF-417 | Brazo, muslo y pantorrilla, izquierdo y derecho | ✅ | Pedido | Medir cada lado no rompe la historia: el sitio entero es la media (`Sides`) |
 | LF-418 | Progreso por repeticiones de los ejercicios con el peso del cuerpo | ⬜ | Repaso | |
 | LF-419 | Compararse con competidores en sentadilla, banca y peso muerto | ⬜ | Pedido | Con los datos públicos de OpenPowerlifting |
+| LF-420 | «Compartir con tu IA»: los datos, enteros o por partes, en un JSON que se explica solo, y traer las rutinas que responda | ✅ | Pedido | No lleva nombre, correo ni fotos |
+| LF-421 | Herramientas: porcentajes de 1RM, peso para un RPE, DOTS, Wilks e IPF GL, IMC, FFMI, grasa con cinta y ritmo | ✅ | Pedido | Los coeficientes se comprobaron con ejemplos publicados (`Calculators`) |
+| LF-422 | Cómo te fue en cada entreno y ejercicio, el Diario que lo junta y comparar dos ejercicios | ✅ | Pedido | |
+| LF-423 | Series de la semana por músculo en Inicio, radares, objetos y más bloques en Cuerpo y Composición | ✅ | Pedido | Lo nuevo llega también a quien ya ordenó sus bloques |
+| LF-424 | Entrada y salida del gimnasio | 🧊 | Pedido | |
+| LF-425 | Descansar y volver: molestias, parones, poca energía y no perder el hábito | ✅ | Pedido | Con su fuente. No sustituye a un médico y lo dice |
 
 ## 5xx · Tus datos
 
@@ -109,7 +117,9 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-502 | Exportar el historial en CSV | ✅ | Docs | Una fila por serie, con el separador de cada región |
 | LF-505 | Recuperar una copia al estrenar la app, sin pasar por Ajustes | ⬜ | Repaso | Es cuando más falta hace |
 | LF-503 | Traer el historial de Strong o Hevy | ⬜ | Docs | Necesita emparejar nombres de ejercicios |
-| LF-504 | Health Connect | ⬜ | Docs | |
+| LF-504 | Health Connect | ⬜ | Docs, Pedido | Cada medida ya guarda de dónde salió |
+| LF-506 | Entrenador con IA, con la que cada quien elija | 🧊 | Pedido | |
+| LF-507 | Servidor propio y MCP | 🧊 | Pedido | |
 
 ## 6xx · Cuenta y servidor
 
@@ -122,6 +132,9 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-604 | Enlaces de compartir con la app cerrada | 🟡 | App | Falta probarlo con el servidor en marcha |
 | LF-605 | Amigos, feed, retos y clasificaciones | 🧊 | Docs | Después de la beta: vacío no sirve a nadie |
 | LF-606 | Suscripción | 🧊 | Docs | Solo si la beta demuestra uso |
+| LF-607 | Versión para gimnasios | 🧊 | Pedido | |
+| LF-608 | Comparar perfiles | 🧊 | Pedido | |
+| LF-609 | Entrenar a la vez con otra persona | 🧊 | Pedido | |
 
 ## 7xx · Reloj y pantalla de inicio
 
@@ -163,8 +176,9 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-913 | Barra de arriba: relevo por piezas entre pantallas, sin apagones | 🟡 | Pedido | Falta verlo en un teléfono |
 | LF-914 | Apertura y cierre de hojas y menús | 🟡 | Pedido | Falta verlo en un teléfono |
 | LF-915 | Descartar manteniendo pulsado, con vibración, y confeti nuevo | 🟡 | Pedido | Falta sentir la vibración |
-| LF-916 | Catálogo completo de componentes en Administración | ✅ | Pedido | 57 piezas en ocho grupos, con buscador |
-| LF-917 | El cuerpo y sus músculos con más detalle, en hombre y en mujer según el perfil | ✅ | Pedido | Pantalla Músculos: dibujo con fibras en tres niveles, la semana en calor y las series hasta la meta con ejercicios sugeridos. Los 192 ejercicios están clasificados por partes; los propios, solo por músculo |
+| LF-916 | Catálogo completo de componentes en Administración | ✅ | Pedido | 60 piezas en ocho grupos, con buscador |
+| LF-917 | El cuerpo y sus músculos con más detalle, en hombre y en mujer según el perfil | ✅ | Pedido | Pantalla Cuerpo: dibujo con fibras en tres niveles, la semana en calor y las series hasta la meta. Los ejercicios incluidos están clasificados por partes; los propios, solo por músculo |
 | LF-918 | Un fondo que cambie con el entrenamiento: series, descanso y récords | 🟡 | Pedido | Con cualquier fondo, y se puede apagar. Falta ver la fluidez y la batería en un teléfono |
 | LF-919 | Avisos propios (`LionToast`) en vez de los del sistema en toda la app | ⬜ | Repaso | Hoy solo en Administración |
 | LF-920 | Un solo Frost: menús, avisos y botones de la barra con el material de las tarjetas | ✅ | Pedido | Un solo mando, el tinte. La isla y las hojas conservan el suyo |
+| LF-924 | Módulos que se activan y desactivan en Ajustes | 🧊 | Pedido | Con todo armado. Lo nuevo ya va separado |

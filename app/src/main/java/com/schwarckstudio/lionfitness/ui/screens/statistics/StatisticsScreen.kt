@@ -47,10 +47,15 @@ import com.schwarckstudio.lionfitness.domain.logic.zones
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.challenges.ChallengesCard
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionBarChart
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
@@ -91,7 +96,7 @@ import kotlin.math.roundToInt
 
 /** Si se va mejorando: la fuerza primero, y después la constancia, cuánto se entrena y los récords. */
 @Composable
-fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
+fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coach: CoachViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val stats = state.stats
@@ -115,11 +120,13 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
         stringResource(R.string.nav_statistics_short), actions = listOf(TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { sharing = true }),
         header = TopBarHeader(header, progressFigure(state.lifts, stats, state.range, viewModel::setRange))
     )
+    val coached by coach.uiState.collectAsStateWithLifecycle()
     BlockGrid(
         BlockPage.Progress, barsPadding(BottomBar.Island), Modifier.morphingContent(header),
         hasContent = {
             when (it) {
                 Block.ProgressMuscles, Block.ProgressZones -> stats.muscles.isNotEmpty()
+                Block.ProgressCoach -> coached.hasSomethingFor(BlockPage.Progress)
                 Block.ProgressHighlights -> state.highlights.isNotEmpty()
                 else -> true
             }
@@ -129,6 +136,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel()) {
         when (block) {
             Block.ProgressStrength -> Titled(block) { StrengthCard(state.lifts, openExercise) }
             Block.ProgressHighlights -> Titled(block) { HighlightsCard(state.highlights, openExercise) { navigator.replace(Screen.Muscles) } }
+            Block.ProgressCoach -> Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Progress, coached, coach::painIsGone) }
             Block.ProgressConsistency -> Titled(block) { ConsistencyCard(state.habit, today) }
             Block.ProgressChallenges -> Titled(block) { ChallengesCard(state.challenges, today, badges = state.badges) { navigator.navigate(Screen.Challenges) } }
             Block.ProgressSummary -> Titled(block) { SummaryCard(stats, state.range, metric, { metric = it }, selected, { selected = it }) }

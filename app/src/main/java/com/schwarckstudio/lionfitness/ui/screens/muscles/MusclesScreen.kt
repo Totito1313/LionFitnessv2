@@ -25,6 +25,8 @@ import com.schwarckstudio.lionfitness.domain.logic.TrainedSets
 import com.schwarckstudio.lionfitness.domain.logic.longestRest
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -61,7 +63,7 @@ private const val NearNext = 0.75f
 
 /** Cómo están los músculos: lo que se han entrenado, lo fuertes que son y lo que llevan parados. */
 @Composable
-fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
+fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel(), coach: CoachViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val title = stringResource(R.string.body_title)
@@ -107,10 +109,12 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
     if (sharing) ShareMenu(listOf(ShareSubject(ShareTopic.Muscles, state.monday.toString()), ShareSubject(ShareTopic.Ranks)), { sharing = false })
     val share = TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { sharing = true }
     ConfigureTopBar(title, actions = listOf(share), header = TopBarHeader(header, bodyFigure(view, state) { view = it }))
+    val coached by coach.uiState.collectAsStateWithLifecycle()
     BlockGrid(
         BlockPage.Muscles, barsPadding(BottomBar.IslandAndRow), Modifier.morphingContent(header),
         hasContent = { block ->
             when (block) {
+                Block.MusclesCoach -> coached.hasSomethingFor(BlockPage.Muscles)
                 Block.MusclesBalance -> state.balances.any { it.first + it.second > 0f }
                 Block.MusclesCompare -> state.pair != null
                 Block.MusclesShare -> state.sets.isNotEmpty() && state.goals.count { it.value.isFollowed } >= LeastZones
@@ -132,6 +136,7 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
                     onOlder = { view = BodyView.Week; viewModel.olderWeek() }, onNewer = { view = BodyView.Week; viewModel.newerWeek() }, onOpenExercise = openExercise
                 )
             }
+            Block.MusclesCoach -> Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Muscles, coached, coach::painIsGone) }
             Block.MusclesShare -> Titled(block) { ShareCard(state) }
             Block.MusclesRanking -> Titled(block, trailing = { ScaleButton { openScale(null) } }) {
                 RankingCard(state.board, { opened = it }) { navigator.replace(Screen.BodyMeasurements) }
@@ -140,7 +145,7 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel()) {
             Block.MusclesCompare -> state.pair?.let { pair ->
                 Titled(block) { CompareCard(pair) { navigator.navigate(Screen.Compare(pair.first.exercise.exerciseId, pair.second.exercise.exerciseId)) } }
             }
-            Block.MusclesGoals -> Titled(block) { GoalsCard(state, viewModel::setGoal, openExercise) }
+            Block.MusclesGoals -> Titled(block) { GoalsCard(state, viewModel::setGoal, openExercise, { muscle: Muscle -> navigator.navigate(Screen.Recommend(muscle)) }.takeIf { coached.makesRoutines }) }
             else -> Unit
         }
     }

@@ -130,6 +130,7 @@ private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: Ad
         AdminPage.Confirm -> Preview { SlideSample() }
         AdminPage.Notices -> NoticeSample()
         AdminPage.Data -> DataSample()
+        AdminPage.Coach -> CoachPage()
         AdminPage.Lab -> LabPage()
         AdminPage.Catalog -> CatalogPage()
         AdminPage.Setup -> SetupPage(state, viewModel::apply)
@@ -197,7 +198,7 @@ private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
     val context = LocalContext.current
     var onlyChanged by rememberSaveable { mutableStateOf(true) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged, state.island) }
+    val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged, state.island, state.coach) }
     val clipboard = remember(context) { context.getSystemService(ClipboardManager::class.java) }
     val toasts = LocalToasts.current
     if (confirming) LionConfirmSheet(

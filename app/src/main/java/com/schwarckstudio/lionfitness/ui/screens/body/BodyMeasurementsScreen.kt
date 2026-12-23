@@ -31,7 +31,11 @@ import com.schwarckstudio.lionfitness.ui.components.blocks.FigureTile
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
@@ -61,7 +65,7 @@ import kotlin.math.abs
 
 /** De qué está hecho el peso y hacia dónde va: la meta, la grasa y las medidas del cuerpo, con su historia. */
 @Composable
-fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) -> Unit, viewModel: BodyMeasurementsViewModel = hiltViewModel()) {
+fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) -> Unit, viewModel: BodyMeasurementsViewModel = hiltViewModel(), coach: CoachViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     var opened by rememberSaveable { mutableStateOf<BodyMetric?>(null) }
@@ -94,10 +98,12 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     if (hasGoalSheet) WeightGoalSheet(state.goal, weights.lastOrNull()?.value, state.height, { viewModel.setGoal(it); hasGoalSheet = false }) { hasGoalSheet = false }
     if (hasPartsSheet) CompositionSheet(state.points, { hasPartsSheet = false; opened = BodyMetric.FAT }) { hasPartsSheet = false }
 
+    val coached by coach.uiState.collectAsStateWithLifecycle()
     BlockGrid(
         BlockPage.Body, barsPadding(BottomBar.IslandAndRow), if (hasHistory) Modifier.morphingContent(header) else Modifier,
         hasContent = {
             when (it) {
+                Block.BodyCoach -> coached.hasSomethingFor(BlockPage.Body)
                 Block.BodyGoal -> weights.isNotEmpty()
                 Block.BodyChange -> state.points.isNotEmpty()
                 Block.BodySides -> state.sides.isNotEmpty()
@@ -118,6 +124,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             }
             Block.BodyGoal -> Titled(block) { WeightGoalCard(state.plan) { hasGoalSheet = true } }
             Block.BodyChange -> Titled(block) { ChangeCard(state.points) { hasPartsSheet = true } }
+            Block.BodyCoach -> Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Body, coached, coach::painIsGone) }
             Block.BodyWaist -> WaistTile(state) { opened = BodyMetric.WAIST }
             Block.BodyTape -> Titled(block) {
                 TapeCard(state, { withTape = true; onMeasuringChange(true) }) { viewModel.save(mapOf(BodyMetric.FAT to it)) }

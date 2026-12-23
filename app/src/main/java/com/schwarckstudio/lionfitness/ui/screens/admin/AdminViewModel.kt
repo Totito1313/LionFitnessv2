@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
@@ -36,6 +37,7 @@ data class AdminUiState(
     val tokens: DesignTokens = DesignTokens(),
     val look: Appearance = Appearance(),
     val island: List<Destination> = IslandLayout.default,
+    val coach: CoachRules = CoachRules(),
     val ready: Boolean = false
 )
 
@@ -48,8 +50,8 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
     /** Una fila que se suelta en su sitio nuevo tampoco: volvería atrás un instante. */
     private val island = Edited(settings.island.map(IslandLayout::read))
 
-    val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, island.flow, edited) { saved, look, island, mine ->
-        AdminUiState(mine ?: saved, look, island, ready = true)
+    val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, island.flow, settings.coachRules, edited) { saved, look, island, coach, mine ->
+        AdminUiState(mine ?: saved, look, island, coach, ready = true)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AdminUiState())
 
     init {
@@ -95,6 +97,7 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
             setEdgeStyle(look.edges.name)
             setTitleFont(look.titleFont.label)
             setBodyFont(look.bodyFont.label)
+            setCoachRules(setup.coach)
         }
     }
 

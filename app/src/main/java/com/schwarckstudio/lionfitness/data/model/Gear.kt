@@ -8,9 +8,9 @@ enum class Gear(private val es: String, private val en: String, private vararg v
     Dumbbell("Mancuernas", "Dumbbells", "dumbbell"),
     Machine("Máquinas", "Machines", "leverage machine", "sled machine", "smith machine", "assisted"),
     Cable("Poleas", "Cables", "cable", "rope"),
-    Body("Peso corporal", "Body weight", "body weight", "weighted", "suspension", "stability ball", "bosu ball", "wheel roller"),
+    Body("Peso corporal", "Body weight", "body weight", "weighted", "stability ball", "bosu ball", "wheel roller"),
     Kettlebell("Pesa rusa", "Kettlebell", "kettlebell"),
-    Band("Bandas", "Bands", "band", "resistance band"),
+    Band("Bandas y correas", "Bands and straps", "band", "resistance band", "suspension"),
     Other("Otros", "Other");
 
     val label: String get() = inLanguage(es, en)

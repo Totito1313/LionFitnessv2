@@ -75,7 +75,7 @@ class RoutineCoachTest {
 
     @Test
     fun `every pick says why with the data of the person`() {
-        val old = listOf(workoutOn(TODAY.minusDays(23), lifted("row", 60.0, 10, 3, "LATISSIMUS RHOMBOIDS ~BICEPS_LONG")))
+        val old = listOf(23L, 30L, 37L).map { workoutOn(TODAY.minusDays(it), lifted("row", 60.0, 10, 3, "LATISSIMUS RHOMBOIDS ~BICEPS_LONG")) }
         val plan = recommendRoutine(facts(old), CoachWish(muscle = Muscle.LATS))!!
         val scored = plan.considered.first { it.exercise.id == "row" }
         assertTrue(PickReason.Away(3) in scored.reasons)
@@ -114,6 +114,20 @@ class RoutineCoachTest {
         assertTrue(TipKind.FastLoss in tips(21L to 80.0, 1L to 76.0))
         assertFalse(TipKind.FastLoss in tips(21L to 80.0, 1L to 79.0))
         assertFalse("three days say nothing", TipKind.FastLoss in tips(4L to 80.0, 1L to 78.0))
+    }
+
+    @Test
+    fun `the staples are all in the catalogue`() {
+        val ids = Regex("\"id\": ?\"(lf_[^\"]+)\"").findAll(java.io.File("src/main/assets/exercises.json").readText()).map { it.groupValues[1] }.toSet()
+        assertEquals(emptySet<String>(), Staples - ids)
+    }
+
+    @Test
+    fun `nobody is told what they miss before having a history`() {
+        val plan = recommendRoutine(facts(), CoachWish(RoutineFocus.Full, 90))!!
+        assertTrue(plan.considered.flatMap { it.reasons }.none { it is PickReason.Behind || it is PickReason.New })
+        assertEquals("glúteos e isquiotibiales", "glúteos ${andBefore("isquiotibiales")} isquiotibiales")
+        assertEquals("y", andBefore("hierro"))
     }
 
     @Test
