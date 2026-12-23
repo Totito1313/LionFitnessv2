@@ -48,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
 import com.schwarckstudio.lionfitness.ui.components.workouts.why
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace

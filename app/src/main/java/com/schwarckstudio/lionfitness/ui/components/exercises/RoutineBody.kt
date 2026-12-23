@@ -1,5 +1,17 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.geometry.Size
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -210,6 +222,75 @@ private fun DrawScope.pieces(side: BodyShapes, colors: BodyColors, heat: (Muscle
     side.pieces.forEach { piece ->
         val level = piece.part?.let(heat) ?: 0f
         if (level > 0f) drawPath(piece.outline, colors.worked, alpha = level) else drawPath(piece.outline, colors.muscle)
+    }
+}
+
+/** Lo que se toca de un [TouchPoster]: el músculo elegido, si se ve por detrás y qué hacer al tocar otro. Null es tocar fuera. */
+class BodyTouch(val chosen: Muscle?, val turned: Boolean, val description: String, val onTap: (Muscle?) -> Unit)
+
+/** Desde qué lado se ve mejor lo que trabaja: true si es por detrás. */
+@Composable
+fun rememberSeenFromBehind(work: BodyWork, kind: RoutineKind): Boolean = rememberSide(work, rememberFocus(work, kind)) === BodyShapes.back(LocalBodyForm.current)
+
+/** Si ese músculo solo se ve por el otro lado, hay que darle la vuelta al cuerpo. */
+@Composable
+fun rememberSideOf(muscle: Muscle?, turned: Boolean): Boolean {
+    val form = LocalBodyForm.current
+    return remember(muscle, turned, form) {
+        val parts = MusclePart.entries.filter { it.muscle == muscle }
+        val now = if (turned) BodyShapes.back(form) else BodyShapes.front(form)
+        val other = if (turned) BodyShapes.front(form) else BodyShapes.back(form)
+        if (parts.isNotEmpty() && now.shownOf(parts) * SEEN_ENOUGH < other.shownOf(parts)) !turned else turned
+    }
+}
+
+/** Por este lado se ve, pero por el otro se ve tantas veces más. */
+private const val SEEN_ENOUGH = 0.34f
+
+/** Lo que queda de lo que no se eligió, y lo que se enciende un músculo que esta rutina no trabaja. */
+private const val NotChosen = 0.3f
+private const val Untrained = 0.4f
+
+/** Un [BodyPoster] que se toca: cada músculo responde, el elegido se queda encendido y el cuerpo se da la vuelta. */
+@Composable
+fun TouchPoster(work: BodyWork, height: Dp, touch: BodyTouch, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp) {
+    val form = LocalBodyForm.current
+    val motion = LionTheme.tokens.motion
+    val ink = posterColors()
+    val helper = LionTheme.tokens.poster.helper
+    val best = rememberSide(work, rememberFocus(work, kind))
+    val main = rememberFocus(work, kind)
+    val turn by animateFloatAsState(if (touch.turned) 180f else 0f, tween(motion.long, easing = LionEasing), label = "bodyTurn")
+    val levels = MusclePart.entries.map { part ->
+        val own = work.strength(part, helper)
+        animateFloatAsState(if (touch.chosen == null) own else if (part.muscle == touch.chosen) maxOf(own, Untrained) else own * NotChosen, tween(motion.medium), label = "muscle")
+    }
+    val tap by rememberUpdatedState(touch.onTap)
+    val side = if (turn > 90f) BodyShapes.back(form) else BodyShapes.front(form)
+    val seen by rememberUpdatedState(side)
+    // El sitio lo decide el lado bueno: al darle la vuelta, el cuerpo no salta
+    fun place(size: Size, scale: Float, headroomPx: Float): Offset {
+        val focus = best.boundsOf(main)?.center?.y ?: (BodyShapes.HEIGHT * 0.3f)
+        return Offset(size.width * centerX - BodyShapes.WIDTH / 2 * scale, (size.height * focusY - focus * scale).coerceAtMost(headroomPx))
+    }
+    Canvas(
+        modifier.fillMaxSize().semantics { contentDescription = touch.description }
+            .pointerInput(best, main, height, headroom) {
+                detectTapGestures { finger ->
+                    val scale = height.toPx() / BodyShapes.HEIGHT
+                    val at = place(Size(size.width.toFloat(), size.height.toFloat()), scale, headroom.toPx())
+                    tap(seen.partAt((finger - at) / scale)?.muscle)
+                }
+            }
+            .graphicsLayer {
+                // Media vuelta sobre su propio eje; a mitad de camino cambia de lado
+                rotationY = if (turn > 90f) turn - 180f else turn
+                cameraDistance = 16f * density
+                transformOrigin = TransformOrigin(centerX, 0.5f)
+            }
+    ) {
+        val scale = height.toPx() / BodyShapes.HEIGHT
+        clipRect { onBody(place(size, scale, headroom.toPx()), scale) { pieces(side, ink) { part -> levels[part.ordinal].value } } }
     }
 }
 

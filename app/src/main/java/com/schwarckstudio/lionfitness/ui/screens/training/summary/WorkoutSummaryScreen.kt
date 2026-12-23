@@ -84,7 +84,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColorsOn
 import com.schwarckstudio.lionfitness.ui.components.workouts.weightText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterButton
+import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPanel
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionSize

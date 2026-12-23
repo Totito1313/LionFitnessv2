@@ -28,6 +28,8 @@ object UiIcons {
     val Play by lazy { fill("Play", "M7.6 5.2v13.6a.9.9 0 0 0 1.4.8l10.4-6.8a.9.9 0 0 0 0-1.6L9 4.4a.9.9 0 0 0-1.4.8z") }
     val Pause by lazy { fill("Pause", "M8 5h1.6A1 1 0 0 1 10.6 6v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM14.4 5H16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z") }
     val Skip by lazy { stroke("Skip", "M6 5.8v12.4l8.8-6.2zM18.2 5.8v12.4") }
+    /** Darse la vuelta: dos flechas en sentidos contrarios. */
+    val Turn by lazy { stroke("Turn", "M4.5 9h14M15 5.5L18.5 9 15 12.5M19.5 15h-14M9 11.5L5.5 15 9 18.5") }
     val Repeat by lazy { stroke("Repeat", "M5 10.5V9a3.5 3.5 0 0 1 3.5-3.5H18M15.2 2.7L18 5.5l-2.8 2.8M19 13.5V15a3.5 3.5 0 0 1-3.5 3.5H6M8.8 21.3L6 18.5l2.8-2.8") }
     val Undo by lazy { stroke("Undo", "M8.5 5L4.5 9l4 4M4.5 9h9.5a5 5 0 0 1 0 10H9") }
 
@@ -91,7 +93,7 @@ object UiIcons {
     val all: List<ImageVector> by lazy {
         listOf(
             Check, Close, Back, ChevronRight, ChevronDown, ArrowUp, ArrowDown, Drag, Plus, Minus, More, Play,
-            Pause, Skip, Repeat, Undo, Timer, Clock, History, Calendar, Bell, Barbell,
+            Pause, Skip, Turn, Repeat, Undo, Timer, Clock, History, Calendar, Bell, Barbell,
             Plates, Weight, Flame, Trophy, Target, Level, Trend, Layers, Ruler, Drop,
             Scale, Search, Filter, Edit, Copy, Share, Save, Trash, Note, Info, Warning,
             Camera, Heart, HeartFilled, User, Users, News, Sparkle, Mail, Lock, Eye,

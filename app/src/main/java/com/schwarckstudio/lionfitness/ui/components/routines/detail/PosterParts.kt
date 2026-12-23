@@ -13,6 +13,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -36,3 +39,9 @@ fun PosterTags(tags: List<Pair<String, ImageVector>>) {
         tags.forEach { (text, icon) -> LionTag(text, color = LionTheme.colors.OnDark, icon = icon, background = LionTheme.colors.OnDark.copy(alpha = LionTheme.tokens.poster.button)) }
     }
 }
+
+/** Un botón redondo sobre el cartel, con velo blanco. */
+@Composable
+fun PosterButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = LionTheme.tokens.topBar.buttonSize.dp) = LionIconButton(
+    icon, description, onClick, modifier, size, background = LionTheme.colors.OnDark.copy(alpha = LionTheme.tokens.poster.button), tint = LionTheme.colors.OnDark
+)

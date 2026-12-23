@@ -1,6 +1,10 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.model.Aim
+import com.schwarckstudio.lionfitness.domain.model.PlannedLine
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -37,5 +41,15 @@ class RoutineKindTest {
     fun `the drawing keeps the hardest a muscle works in any exercise`() {
         val shape = listOf(bodyWork("chest", secondary = listOf("triceps")), bodyWork("triceps")).strongest()
         assertEquals(mapOf(Muscle.CHEST to 1f, Muscle.TRICEPS to 1f), shape.muscles)
+    }
+
+    @Test
+    fun `choosing a muscle brings its exercises up and keeps the rest in order`() {
+        fun planned(id: String, target: String, vararg helpers: String) = PlannedLine(id, id, bodyWork(target, secondary = helpers.toList()), Measure.WEIGHT, emptyList())
+        val push = RoutineLook("r", "Push", exercises = listOf(planned("fly", "chest"), planned("raise", "delts"), planned("bench", "chest", "triceps"), planned("pushdown", "triceps")))
+        assertEquals(listOf("pushdown", "bench", "fly", "raise"), push.aimedAt(Muscle.TRICEPS).map { it.exerciseId })
+        assertEquals(listOf(Aim.Main, Aim.Helper, Aim.None, Aim.None), push.aimedAt(Muscle.TRICEPS).map { it.aimAt(Muscle.TRICEPS) })
+        assertEquals("nothing works it: nothing moves", push.exercises, push.aimedAt(Muscle.CALVES))
+        assertEquals(push.exercises, push.aimedAt(null))
     }
 }

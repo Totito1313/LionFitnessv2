@@ -1979,4 +1979,12 @@
     <string name="ready_yours_note">Already yours</string>
     <string name="ready_start">Start it now</string>
     <string name="ready_none">No ready-made routine fits that filter.</string>
+    <string name="detail_turn_body">Turn the body around</string>
+    <string name="detail_touch_body">The body with what this routine trains. Tap a muscle to see its exercises</string>
+    <string name="detail_aim_main">Main</string>
+    <string name="detail_aim_helper">Helper</string>
+    <string name="detail_aim_none">No exercise in this routine works it</string>
+    <string name="detail_aim_clear">See every exercise</string>
+    <string name="detail_kilos">Kilos every time</string>
+    <string name="detail_aim_some">%1$d of %2$d exercises</string>
 </resources>

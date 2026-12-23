@@ -2045,4 +2045,12 @@
     <string name="ready_yours_note">Ya es tuya</string>
     <string name="ready_start">Empezarla ya</string>
     <string name="ready_none">Ninguna prearmada encaja con ese filtro.</string>
+    <string name="detail_turn_body">Dar la vuelta al cuerpo</string>
+    <string name="detail_touch_body">El cuerpo con lo que trabaja esta rutina. Toca un músculo para ver sus ejercicios</string>
+    <string name="detail_aim_main">Principal</string>
+    <string name="detail_aim_helper">Ayuda</string>
+    <string name="detail_aim_none">Ningún ejercicio de esta rutina lo trabaja</string>
+    <string name="detail_aim_clear">Ver todos los ejercicios</string>
+    <string name="detail_kilos">Kilos cada vez</string>
+    <string name="detail_aim_some">%1$d de %2$d ejercicios</string>
 </resources>

@@ -53,6 +53,8 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyTouch
+import com.schwarckstudio.lionfitness.ui.components.exercises.TouchPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
@@ -95,7 +97,12 @@ class DetailActions(
 val DetailSpacing = 12.dp
 
 /** El cartel con el que empieza un detalle: su color, el cuerpo de lo que trabaja (o la foto que le puso la persona) y lo que lleva escrito. */
-class DetailPoster(val color: Color, val body: BodyWork? = null, val kind: RoutineKind = RoutineKind.Full, val imageUrl: String? = null, val content: @Composable ColumnScope.() -> Unit)
+class DetailPoster(
+    val color: Color, val body: BodyWork? = null, val kind: RoutineKind = RoutineKind.Full, val imageUrl: String? = null,
+    /** Con él, el cuerpo se toca y se da la vuelta. */
+    val touch: BodyTouch? = null, val onTurn: () -> Unit = {},
+    val content: @Composable ColumnScope.() -> Unit
+)
 
 /**
  * La estructura que comparten los detalles de rutina, plan semanal y programa. Con [poster], empieza con un cartel que llega hasta
@@ -204,9 +211,14 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = 0.35f), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
                     } else if (poster.body?.isEmpty == false) {
-                        BodyPoster(poster.body, tokens.poster.body.dp, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = barBottom + LionSpace.x8)
+                        val headroom = barBottom + LionSpace.x8
+                        if (poster.touch != null) TouchPoster(poster.body, tokens.poster.body.dp, poster.touch, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = headroom)
+                        else BodyPoster(poster.body, tokens.poster.body.dp, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = headroom)
                         // Lo escrito va a la izquierda: que un músculo en blanco no lo deje sin leer
                         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to poster.color, 0.38f to poster.color.copy(alpha = 0.85f), 0.62f to poster.color.copy(alpha = 0f))))
+                        if (poster.touch != null) PosterButton(
+                            UiIcons.Turn, stringResource(R.string.detail_turn_body), poster.onTurn, Modifier.align(Alignment.BottomEnd).padding(end = LionSpace.x14, bottom = tokens.poster.radius.dp + LionSpace.x14)
+                        )
                     }
                 }
                 Column(Modifier.padding(start = LionSpace.x20, end = LionSpace.x20, top = barBottom + LionSpace.x12, bottom = LionSpace.x28), content = poster.content)

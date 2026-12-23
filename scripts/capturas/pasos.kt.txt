@@ -15,7 +15,7 @@
 //--
 "D1_rutinas" to { go(Screen.Routines); settle() },
 "DE_rutinas_menu" to { tap("Otras maneras de empezar"); settle() },
-"DF_conviene" to { go(Screen.Home); settle(); go(Screen.Routines); settle(20); tap("Te conviene", last = true); drag(420f); settle(); tap("para ti", last = true); settle(20) },
+"DF_conviene" to { go(Screen.Home); settle(); go(Screen.Routines); settle(20); tap("para ti", last = true); settle(20); drag(360f); settle() },
 "DG_prearmadas" to { go(Screen.ReadyRoutines()); settle(20); tap("Tirón", last = true); settle(20) },
 "DH_prearmadas_casa" to { tap("En casa"); settle(16) },
 "DI_color" to { go(Screen.Home); settle(); go(Screen.RoutineDetail("r1")); settle(24); tap("Más opciones"); settle(8); tap("Color de la rutina"); settle(20) },
@@ -31,6 +31,9 @@
 "D4_rutina" to { go(Screen.RoutineDetail("r1")); settle() },
 "D6_rutina_opciones" to { tap("Más opciones"); settle() },
 "D9_borrar" to { tap("Eliminar"); settle() },
+"DL_rutina_pecho" to { go(Screen.Home); settle(); go(Screen.RoutineDetail("r1")); settle(24); poke("El cuerpo con lo que trabaja", 0.7f, 0.42f); settle(20) },
+"DM_rutina_kilos" to { drag(700f); settle(16) },
+"DN_rutina_triceps" to { go(Screen.Home); settle(); go(Screen.RoutineDetail("r1")); settle(24); tap("series\nde tríceps"); settle(24) },
 "DD_rutina_tiron" to { go(Screen.RoutineDetail("r2")); settle(16) },
 "D5_rutina_abajo" to { go(Screen.Home); settle(); go(Screen.RoutineDetail("r1")); settle(); drag(900f) },
 "E1_nueva_rutina" to { go(Screen.CreateRoutine()); settle() },

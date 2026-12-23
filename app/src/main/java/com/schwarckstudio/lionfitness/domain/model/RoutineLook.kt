@@ -14,6 +14,9 @@ import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import java.time.LocalDate
 import kotlinx.coroutines.flow.firstOrNull
 
+/** Si un ejercicio va de un músculo, si solo lo usa de ayuda o si no lo toca. */
+enum class Aim { Main, Helper, None }
+
 /** Un ejercicio de una rutina, con las series que pide. */
 data class PlannedLine(
     val exerciseId: String,
@@ -25,6 +28,9 @@ data class PlannedLine(
 ) {
     /** Las de calentamiento no cuentan para lo que se trabaja. */
     val workingSets: List<RoutineSetEntity> get() = sets.filter { it.type != SetType.WARMUP }
+
+    /** Cómo trabaja ese músculo. */
+    fun aimAt(muscle: Muscle): Aim = (work.muscles[muscle] ?: 0f).let { if (it >= 1f) Aim.Main else if (it > 0f) Aim.Helper else Aim.None }
 
     /** La que lo resume en una línea. */
     val main: RoutineSetEntity? get() = sets.firstOrNull { it.type == SetType.NORMAL } ?: workingSets.firstOrNull() ?: sets.firstOrNull()
@@ -67,6 +73,9 @@ data class RoutineLook(
     val mainMuscles: List<Pair<Muscle, Int>>
         get() = exercises.flatMap { line -> line.work.muscles.filterValues { it >= 1f }.keys.map { it to line.workingSets.size } }
             .groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }.filterValues { it > 0 }.toList().sortedByDescending { it.second }
+
+    /** Sus ejercicios con los de ese músculo delante: primero los que van de él y luego los que lo ayudan. Entre iguales no cambia el orden. */
+    fun aimedAt(muscle: Muscle?): List<PlannedLine> = if (muscle == null) exercises else exercises.sortedBy { it.aimAt(muscle) }
 
     /** Sus series, puestas en el día [day] de la semana. */
     fun on(day: Int): List<TrainedSets> = exercises.filter { it.workingSets.isNotEmpty() }.map { TrainedSets(it.exerciseId, it.name, day, it.workingSets.size, it.work) }
