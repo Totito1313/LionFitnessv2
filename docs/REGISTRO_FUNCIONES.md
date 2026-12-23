@@ -14,8 +14,8 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Probar en el teléfono lo de esta tanda y corregir las pantallas | LF-904 | Hay muchas pantallas nuevas y solo se han visto en capturas |
-| 2 | El rediseño elegido en el lienzo, empezando por íconos y widgets | LF-922, LF-426, LF-116, LF-216, LF-427 a LF-429 | Es lo que más pide quien la usa, y lo demás se apoya en esas dos piezas |
+| 1 | Probar en el teléfono lo nuevo, sobre todo entrenar, y corregir las pantallas | LF-904, LF-116 | Entrenar cambió entero y solo se ha visto en capturas |
+| 2 | Lo que queda del rediseño: Inicio y widgets, íconos, crear, Entrenos, Progreso y Compartir | LF-426, LF-922, LF-217, LF-427 a LF-429 | Rutinas y Entrenar ya están; el resto se ve ahora de otra época. Falta elegir la versión de Inicio |
 | 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
 | 4 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
 | 5 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
@@ -44,7 +44,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-113 | Descanso flotante fuera de la app (PiP) | 🧊 | Docs | La notificación ya cubre el uso; decidir tras probarla |
 | LF-114 | Calculadora de discos | ✅ | App | |
 | LF-115 | Récords detectados al momento | ✅ | Docs | Peso, repeticiones, tiempo o distancia, según el ejercicio (`Records`) |
-| LF-116 | Entrenar de nuevo: serie, descanso y final | ⬜ | Pedido | Dibujado, tres versiones. Falta elegir |
+| LF-116 | Entrenar de nuevo: serie, descanso y final, en cartel | 🟡 | Pedido | Hecho como A10 a A12 del lienzo. Falta usarlo entrenando de verdad: las ruedas, el gesto de cambiar de ejercicio y el descanso a pantalla completa |
 
 ## 2xx · Rutinas, planes y navegación
 
@@ -66,7 +66,8 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-213 | Rutinas recomendadas: reparte las series por lo que falta esta semana y dice por qué va cada ejercicio | ✅ | Pedido | Con lo que se hace, favoritos o sin probar, según el equipo y el rato que haya. Cada ejercicio se cambia, se ajusta o se quita. Reglas en `RoutineCoach` |
 | LF-214 | Qué conviene esta semana y este mes, en tarjetas con su fuente, y su página en Administración | ✅ | Pedido | Nueve consejos (`Tips`). En Administración › Recomendaciones se apagan, se cambian sus criterios y se ve qué deciden ahora |
 | LF-215 | La cadena de lo que se sigue: el programa pone el plan de cada semana y el plan, la rutina de cada día; se pausa, se retoma y termina solo | ✅ | Pedido | Reglas en `PlanChain`. Nunca impide usar otro plan ni entrenar otra cosa: el programa espera |
-| LF-216 | Rutinas, planes y programas de nuevo: listas plegables, detalle con si la semana está bien compuesta y qué le falta, y crear tocando el cuerpo | ⬜ | Pedido | Dibujado, tres versiones de cada pantalla. Falta elegir |
+| LF-216 | Rutinas, planes y programas de nuevo: listas en píldoras que se abren y detalle en cartel, con si la semana está bien compuesta y qué le falta | ✅ | Pedido | Como R5, S3, P3, R9, S7 y P7 del lienzo. Reglas en `RoutineKind`, `PlanReview` y `PlanWeek`. Crear tocando el cuerpo va aparte, en LF-217 |
+| LF-217 | Crear rutinas, semanas y programas tocando el cuerpo | ⬜ | Pedido | Dibujado (N1 a N6). Las pantallas de crear siguen como estaban |
 
 ## 3xx · Ejercicios
 
@@ -190,5 +191,5 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-919 | Avisos propios (`LionToast`) en vez de los del sistema en toda la app | ⬜ | Repaso | Hoy solo en Administración |
 | LF-920 | Un solo Frost: menús, avisos y botones de la barra con el material de las tarjetas | ✅ | Pedido | Un solo mando, el tinte. La isla y las hojas conservan el suyo |
 | LF-921 | Toda hoja se desplaza sola con su sombra, y las filas horizontales también | ✅ | Pedido | Lo pone `LionSheet`; lo vigila `ProjectRulesTest` |
-| LF-922 | Los íconos de CeroFiao y las figuras de ejercicio propias en lugar de los de trazo genérico | ⬜ | Pedido | Dibujado. Antes de publicar, mirar la licencia de los que vienen de Samsung |
+| LF-922 | Los íconos de CeroFiao y las figuras de ejercicio propias en lugar de los de trazo genérico | 🟡 | Pedido | Las figuras ya están en rutinas y al entrenar (`ExerciseFigures`, la mitad larga del catálogo). Faltan los íconos. Antes de publicar, mirar la licencia de los que vienen de Samsung |
 | LF-924 | Módulos que se activan y desactivan en Ajustes | 🧊 | Pedido | Con todo armado. Lo nuevo ya va separado |

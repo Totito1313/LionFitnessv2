@@ -1,5 +1,14 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.domain.logic.bodyWork
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
+import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -632,6 +641,18 @@ private val dataPieces = listOf(
         LionRing(0.75f) { Text("75", style = LionType.number, color = LionTheme.colors.TextPrimary) }
     },
     CatalogPiece("LionPageDots", "Por qué página se va.", "Which page you are on.") { DotsSample() },
+    CatalogPiece("BodyMedal · ExerciseMark", "Una rutina, por lo que trabaja y con su color; un ejercicio, por su figura.", "A routine, by what it trains and in its colour; an exercise, by its figure.") {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            BodyMedal(bodyWork("chest", secondary = listOf("triceps")), RoutineKind.Push.color)
+            BodyMedal(bodyWork("lats", secondary = listOf("biceps")), RoutineKind.Pull.color)
+            BodyMedal(bodyWork("quads", secondary = listOf("glutes")), RoutineKind.Legs.color, resting = true)
+            ExerciseMark("Press de banca", bodyWork("chest"), RoutineKind.Push.color, size = LionSize.Thumb)
+            ExerciseMark("Sentadilla", bodyWork("quads"), RoutineKind.Legs.color, size = LionSize.Thumb)
+        }
+    },
+    CatalogPiece("BodyPoster", "El cuerpo a tamaño de cartel, sobre un color vivo.", "The body at poster size, over a vivid colour.") {
+        BodyPoster(bodyWork("chest", secondary = listOf("triceps", "delts")), 420.dp, Modifier.height(200.dp).clip(LionShapes.Card).background(RoutineKind.Push.color), focusY = 0.55f)
+    },
     CatalogPiece("BodyMap", "Los músculos y cuánto se entrenaron.", "The muscles and how much they were trained.") {
         BodyMap(sampleWork, Modifier.height(LionSpace.x40 * 6).align(Alignment.CenterHorizontally))
     },
@@ -674,6 +695,7 @@ private val listPieces = listOf(
         Hairline()
         LionRow(inLanguage("Eliminar", "Delete"), icon = UiIcons.Trash, color = LionTheme.colors.NegativeText, onClick = {})
     },
+    CatalogPiece("LionPill · PillHeader", "Una fila de lista en píldora. Al tocarla se abre y enseña lo suyo sin salir de ahí.", "A list row as a pill. Tapping it opens it and shows what it holds, without leaving.", bare = true) { PillSample() },
     CatalogPiece("LionAccordion", "Filas que se abren para enseñar lo suyo.", "Rows that open to show what they hold.") {
         LionAccordion(
             listOf(
@@ -758,3 +780,11 @@ private val motionPieces = listOf(
         bare = true
     ) { MotionSample() }
 )
+
+@Composable
+private fun PillSample() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    LionPill(open, { open = !open }, header = {
+        PillHeader(inLanguage("Empuje A", "Push A"), "4 · 55 min", "3.873 kg", "+423", LionTheme.colors.PositiveText) { BodyMedal(bodyWork("chest", secondary = listOf("triceps")), RoutineKind.Push.color) }
+    }) { Text(AdminTexts.sampleText, Modifier.padding(LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.body) }
+}

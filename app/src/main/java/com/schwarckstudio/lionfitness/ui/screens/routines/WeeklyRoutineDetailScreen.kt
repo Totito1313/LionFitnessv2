@@ -64,6 +64,8 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 
+private const val FITS_IN_BAR = 14
+
 /** Un plan semanal: la semana de un vistazo, si está bien compuesta y cuántas veces se ha hecho. */
 @Composable
 fun WeeklyRoutineDetailScreen(weeklyRoutineId: String, viewModel: WeeklyRoutineDetailViewModel = hiltViewModel()) {
@@ -115,6 +117,8 @@ fun WeeklyRoutineDetailScreen(weeklyRoutineId: String, viewModel: WeeklyRoutineD
         if (plan == null || item == null) return@DetailScaffold
         LionCard(Modifier.fillMaxWidth(), shape = LionShapes.RowPill, contentPadding = PaddingValues(LionSpace.x10)) {
             WeekPanes(item.week, item.isActive, openRoutine)
+            // En la barra, entre los botones, un nombre largo se corta: aquí va entero
+            if (plan.name.length > FITS_IN_BAR) Text(plan.name, Modifier.padding(start = LionSpace.x8, end = LionSpace.x8, top = LionSpace.x12), LionTheme.colors.TextPrimary, style = LionType.section)
             Row(Modifier.fillMaxWidth().padding(start = LionSpace.x8, end = LionSpace.x8, top = LionSpace.x12, bottom = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
                 Text("${planSubtitle(item.week)} · ${plan.difficulty.label}", Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.SemiBold))
                 if (item.isActive) InUseTag()

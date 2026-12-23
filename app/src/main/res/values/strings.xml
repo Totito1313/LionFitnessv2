@@ -28,7 +28,6 @@
     <!-- ========== ENFOQUE DE FASE (Enum) ========== -->
     
     <!-- ========== PANTALLA DE PROGRAMAS ========== -->
-    <string name="program_phases_tab">Fases</string>
     <string name="program_duration_label">Duración</string>
     <string name="program_phases_label">Fases</string>
     <string name="program_no_phases">No hay fases configuradas en este programa</string>
@@ -36,14 +35,12 @@
     <string name="program_week_single">Semana %d</string>
     
     <!-- ========== PANTALLA DE RUTINAS ========== -->
-    <string name="routine_exercises_tab">Ejercicios</string>
     <string name="routine_history_tab">Registro</string>
     <string name="routine_duration_label">Duración</string>
     <string name="routine_exercises_label">Ejercicios</string>
     <string name="routine_no_exercises">No hay ejercicios en esta rutina</string>
     
     <!-- ========== PANTALLA DE RUTINA SEMANAL ========== -->
-    <string name="weekly_routine_calendar_tab">Calendario</string>
     <string name="weekly_routine_days_label">Días</string>
     <string name="weekly_routine_rest_day">Descanso</string>
     
@@ -304,12 +301,10 @@
     <string name="train_remove_message">Se pierden las series que ya completaste de este ejercicio.</string>
     <string name="train_remove_confirm">Quitar ejercicio</string>
     <string name="train_rest">Descanso</string>
-    <string name="train_next">Luego</string>
     <string name="train_rest_less">−15 s</string>
     <string name="train_rest_more">+15 s</string>
     <string name="train_rest_less_desc">Quitar 15 segundos</string>
     <string name="train_rest_more_desc">Sumar 15 segundos</string>
-    <string name="train_rest_skip">Saltar</string>
     <string name="train_empty_title">Entreno libre</string>
     <string name="train_empty_message">Elige el primer ejercicio y ve sumando sobre la marcha. El tiempo ya está corriendo.</string>
     <string name="train_missing_title">No encontramos esa rutina</string>
@@ -377,17 +372,13 @@
     <string name="detail_share_error">No se pudo crear el enlace. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="detail_start_workout">Entrenar</string>
     <string name="detail_start_today">Entrenar %s</string>
-    <string name="detail_rest_today">Hoy toca descansar</string>
-    <string name="detail_open_week">Ver esta semana</string>
     <string name="detail_sets">Series</string>
     <string name="detail_calories">Calorías</string>
     <string name="detail_diet">Dieta</string>
     <string name="detail_time_per_week">Por semana</string>
-    <string name="detail_times_done">Hecho</string>
     <string name="detail_used_in">La usas en</string>
     <string name="detail_today">hoy</string>
     <string name="detail_week_of">Semana %1$d de %2$d</string>
-    <string name="detail_no_sessions">Aún no la has entrenado. Tu historial aparecerá aquí.</string>
     <string name="detail_no_runs">Aún no lo has seguido.</string>
     <string name="detail_run_active">En curso</string>
     <string name="detail_run_completed">Completado</string>
@@ -403,11 +394,6 @@
         <item quantity="one">%d ejercicio</item>
         <item quantity="many">%d ejercicios</item>
         <item quantity="other">%d ejercicios</item>
-    </plurals>
-    <plurals name="detail_training_days">
-        <item quantity="one">%d día de entrenamiento</item>
-        <item quantity="many">%d días de entrenamiento</item>
-        <item quantity="other">%d días de entrenamiento</item>
     </plurals>
     <string name="editor_routine_edit">Editar rutina</string>
     <string name="editor_routine_save">Guardar rutina</string>
@@ -480,7 +466,6 @@
     <string name="report_volume">Volumen</string>
     <string name="report_sets">Series</string>
     <string name="report_record">Récord</string>
-    <string name="report_records">Récords nuevos</string>
     <string name="report_unknown_exercise">Ejercicio eliminado</string>
     <string name="report_more_volume">%s kg más que la última vez</string>
     <string name="report_less_volume">%s kg menos que la última vez</string>
@@ -490,9 +475,6 @@
     <string name="report_delete_title">¿Eliminar este entrenamiento?</string>
     <string name="report_delete_message">Se borran sus series y deja de contar en tu progreso. No se puede deshacer.</string>
     <string name="report_missing_message">Este entrenamiento ya no está en tu historial.</string>
-    <string name="summary_title">¡Buen trabajo!</string>
-    <string name="summary_lifted">kg levantados</string>
-    <string name="summary_sets_done">series hechas</string>
     <string name="summary_done">Listo</string>
     <string name="workouts_repeat">Repetir entrenamiento</string>
     <plurals name="workouts_days_trained">
@@ -509,7 +491,6 @@
     <string name="plans_scan_invalid">Ese código no es de LionFitness</string>
     <string name="plans_scan_failed">No se pudo abrir la cámara</string>
     <string name="plans_new">Crear desde cero</string>
-    <string name="plans_today">Hoy: %s</string>
     <string name="plans_in_use">En uso</string>
     <string name="plans_favorite">Favorita</string>
     <string name="plans_favorites">Favoritas</string>
@@ -1917,5 +1898,30 @@
         <item quantity="one">Arréglala con un cambio</item>
         <item quantity="many">Arréglala con %d cambios</item>
         <item quantity="other">Arréglala con %d cambios</item>
+    </plurals>
+    <string name="train_exercises">Ejercicios de hoy</string>
+    <string name="train_use">Usar</string>
+    <string name="train_rest_back">Volver al descanso</string>
+    <string name="train_see_all">Ver todos los ejercicios</string>
+    <string name="train_exercise_of">Ejercicio %1$d de %2$d</string>
+    <string name="train_rest_title">Descansa</string>
+    <string name="train_rest_fills">Cuando se llene, sigues</string>
+    <string name="train_left_question">¿Cuántas más habrías podido hacer?</string>
+    <string name="train_keep_load">Deja el peso como está</string>
+    <string name="train_change_load">Pon %1$s kg (%2$s)</string>
+    <string name="train_see_sets">Ver las series</string>
+    <string name="train_go_now">Seguir ya</string>
+    <string name="train_next_exercise">Seguir con %s</string>
+    <string name="summary_kilos_in">kilos en %s</string>
+    <string name="summary_sets_in">series en %s</string>
+    <string name="summary_change">%s que la vez pasada</string>
+    <string name="summary_detail">Ver el detalle</string>
+    <string name="summary_muscles">Lo que trabajaste</string>
+    <string name="summary_sets_of">%s series</string>
+    <string name="train_add_another">Añadir otro</string>
+    <plurals name="summary_badges">
+        <item quantity="one">Insignia nueva</item>
+        <item quantity="many">%d insignias nuevas</item>
+        <item quantity="other">%d insignias nuevas</item>
     </plurals>
 </resources>

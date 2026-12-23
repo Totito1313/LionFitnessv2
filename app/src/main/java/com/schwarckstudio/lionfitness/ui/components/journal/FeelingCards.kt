@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.components.journal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -42,13 +44,13 @@ private const val NotesShown = 3
 
 /** Cómo fue un entreno: si no se ha contado, las caras para contarlo; si sí, lo que se dijo. */
 @Composable
-fun WorkoutFeeling(sessionId: String, modifier: Modifier = Modifier, viewModel: FeelingViewModel = hiltViewModel(key = "feeling:$sessionId")) {
+fun WorkoutFeeling(sessionId: String, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(LionTheme.tokens.card.padding.dp), viewModel: FeelingViewModel = hiltViewModel(key = "feeling:$sessionId")) {
     LaunchedEffect(sessionId) { viewModel.show(FeelingSubject(sessionId = sessionId)) }
     val state = viewModel.uiState.collectAsStateWithLifecycle().value ?: return
     var opened by rememberSaveable { mutableStateOf(false) }
     var first by rememberSaveable { mutableStateOf<Int?>(null) }
     if (opened) FeelingSheet(state, first, viewModel::save) { opened = false; first = null }
-    LionCard(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
+    LionCard(modifier.fillMaxWidth(), contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
         if (state.told.isEmpty()) {
             Text(stringResource(R.string.feeling_title), style = LionType.title, color = LionTheme.colors.TextPrimary)
             MoodPicker(null, { first = it; opened = true })

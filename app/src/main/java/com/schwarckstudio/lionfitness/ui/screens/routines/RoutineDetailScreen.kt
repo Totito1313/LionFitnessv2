@@ -84,6 +84,9 @@ import com.schwarckstudio.lionfitness.util.weekDayName
 private const val LAST_TIMES = 3
 private const val BARS = 8
 
+/** Para que «Hace 13 días» no se parta en dos renglones. */
+private const val NO_BREAK = '\u00A0'
+
 /** Una rutina: el cartel dice de qué va y el panel, qué lleva, qué probar la próxima vez y cómo fueron las demás. */
 @Composable
 fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = hiltViewModel()) {
@@ -151,7 +154,8 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
 private fun ColumnScope.RoutinePoster(routine: RoutineEntity, look: RoutineLook) {
     PosterTitle(routine.name)
     PosterLine(
-        listOfNotNull(look.minutes.takeIf { it > 0 }?.let { "$it min" }, routine.difficulty.label, look.last?.let { daysAgoText(it.day) }).joinToString(" · ")
+        listOfNotNull(look.minutes.takeIf { it > 0 }?.let { "$it min" }, routine.difficulty.label, look.last?.let { daysAgoText(it.day) })
+            .joinToString(" · ") { it.replace(' ', NO_BREAK) }, Modifier.fillMaxWidth(0.6f)
     )
     val tags = listOfNotNull(
         (R.string.plans_favorite to UiIcons.HeartFilled).takeIf { routine.isFavorite }, (R.string.detail_imported to UiIcons.Share).takeIf { routine.isImported }, (R.string.detail_ai_made to UiIcons.Sparkle).takeIf { routine.isAiCreated }

@@ -200,7 +200,11 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                     if (poster.imageUrl != null) {
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = 0.35f), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
-                    } else if (poster.body?.isEmpty == false) BodyPoster(poster.body, tokens.poster.body.dp, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = barBottom + LionSpace.x8)
+                    } else if (poster.body?.isEmpty == false) {
+                        BodyPoster(poster.body, tokens.poster.body.dp, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = barBottom + LionSpace.x8)
+                        // Lo escrito va a la izquierda: que un músculo en blanco no lo deje sin leer
+                        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to poster.color, 0.38f to poster.color.copy(alpha = 0.85f), 0.62f to poster.color.copy(alpha = 0f))))
+                    }
                 }
                 Column(Modifier.padding(start = LionSpace.x20, end = LionSpace.x20, top = barBottom + LionSpace.x12, bottom = LionSpace.x28), content = poster.content)
                 // Aquí dentro ya se está sobre una superficie, como en una tarjeta

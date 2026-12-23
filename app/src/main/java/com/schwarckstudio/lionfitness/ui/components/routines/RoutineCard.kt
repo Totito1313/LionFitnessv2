@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.routines
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +47,9 @@ import com.schwarckstudio.lionfitness.util.appLocale
 /** Cuántos ejercicios se enseñan sin entrar en la rutina. */
 private const val SHOWN = 5
 
+/** El ancho que piden el cuerpo y, a su lado, los ejercicios. */
+private val RoomForBody = 290.dp
+
 /** Lo que se puede hacer con una rutina desde una lista. */
 class RoutineActions(val onOpen: () -> Unit, val onStart: () -> Unit, val onEdit: () -> Unit, val onRepeat: ((sessionId: String) -> Unit)?)
 
@@ -63,10 +68,13 @@ fun RoutineCard(routine: RoutineLook, open: Boolean, onToggle: () -> Unit, actio
             })
         ) { RoutineMedal(routine) }
     }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Lo que solo es aeróbico no tiene músculos que enseñar
-            if (routine.kind != RoutineKind.Other) RoutineMiniBody(routine, Modifier.padding(start = LionSpace.x4, end = LionSpace.x12).height(184.dp))
-            Column(Modifier.weight(1f)) { ExerciseLines(routine) }
+        BoxWithConstraints {
+            // Lo que solo es aeróbico no tiene músculos que enseñar; y con letra grande hacen falta los nombres enteros
+            val hasBody = routine.kind != RoutineKind.Other && maxWidth > RoomForBody * LocalDensity.current.fontScale
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (hasBody) RoutineMiniBody(routine, Modifier.padding(start = LionSpace.x4, end = LionSpace.x12).height(184.dp))
+                Column(Modifier.weight(1f)) { ExerciseLines(routine) }
+            }
         }
         Spacer(Modifier.height(LionSpace.x12))
         PlanButtons(

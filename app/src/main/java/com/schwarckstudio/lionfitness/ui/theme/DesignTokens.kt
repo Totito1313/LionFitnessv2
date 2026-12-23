@@ -543,6 +543,7 @@ data class MotionTokens(
 @Serializable
 data class TypeTokens(
     /** De mayor a menor, los que van en la letra de títulos. [question] y lo que sigue, en la del texto. */
+    val clock: Float = 116f,
     val celebration: Float = 72f,
     val hero: Float = 48f,
     val display: Float = 42f,

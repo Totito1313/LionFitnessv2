@@ -358,10 +358,18 @@ fun LightStatusIcons(on: Boolean) {
     if (view.isInEditMode) return
     DisposableEffect(on, dark) {
         val bars = WindowCompat.getInsetsController((view.context as Activity).window, view)
-        bars.isAppearanceLightStatusBars = !dark && !on
-        onDispose { bars.isAppearanceLightStatusBars = !dark }
+        // Al pasar de un cartel a otro están los dos un momento: el que se va no puede apagar lo que pidió el que llega
+        if (on) lightIconRequests++
+        bars.isAppearanceLightStatusBars = !dark && lightIconRequests == 0
+        onDispose {
+            if (on) lightIconRequests--
+            bars.isAppearanceLightStatusBars = !dark && lightIconRequests == 0
+        }
     }
 }
+
+/** Cuántos carteles se están viendo. Solo se toca desde el hilo de la interfaz. */
+private var lightIconRequests = 0
 
 /** El fondo de un botón de la barra: el material de las tarjetas, con una sombra pareja alrededor porque flota. */
 @Composable

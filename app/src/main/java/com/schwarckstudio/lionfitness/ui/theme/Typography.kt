@@ -70,6 +70,9 @@ object LionType {
     private val sizes: TypeTokens
         @Composable @ReadOnlyComposable get() = LocalDesignTokens.current.type
 
+    /** Lo que queda de descanso, para leerlo desde el banco, y los kilos de un entreno. */
+    val clock: TextStyle
+        @Composable @ReadOnlyComposable get() = display(sizes.clock.sp, sizes.clock.sp * 1.08f)
     /** La cifra de un entrenamiento terminado. */
     val celebration: TextStyle
         @Composable @ReadOnlyComposable get() = display(sizes.celebration.sp, sizes.celebration.sp * 1.08f)

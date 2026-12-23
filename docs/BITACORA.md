@@ -3,6 +3,39 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 23 de diciembre de 2026, en el computador (octava tanda)
+
+**Hecho**
+
+- El rediseño elegido, «la mezcla»: **listas en píldoras y detalle y entrenar en cartel** (LF-216, LF-116).
+- **Cada rutina tiene su color** según lo que más trabaja (`RoutineKind`): empuje, tirón, pierna, abdomen, cuerpo entero. Sale de sus series, no se elige.
+- **Rutinas** empieza por lo que toca y cuándo. **Semanales** dice qué va cada día. **Programas** enseña sus semanas en una rejilla.
+- **La semana se revisa** (`PlanReview`): qué músculos llegan a la meta, qué añadir y en qué día, y avisos con su fuente. Lo propuesto se añade con un toque y se deshace.
+- **Entrenar**: ruedas para el peso y las repeticiones, el descanso a pantalla completa con el cuerpo llenándose y el final por páginas.
+- Las 150 figuras que ya servían para elegir el ícono de una rutina ahora también dibujan los ejercicios: 187 de los 333 incluidos y 619 del servidor.
+- Son 376 pruebas. La app entera se capturó en claro y en oscuro (746 imágenes), y lo nuevo también en inglés y en un teléfono de 360 × 640 con la letra al 130 %.
+
+**Decisiones que conviene recordar**
+
+- Una figura de ejercicio solo se usa si lo enseña bien; si no, va el músculo. Las reglas van por el nombre, en los dos idiomas, y manda la primera que cuadra.
+- Un programa mezcla de todo: su color solo lo distingue de los demás y sale de su id.
+- El aviso de «todo en un día» no promete más músculo: el estudio de 2016 lo decía, los posteriores no ven diferencia con las mismas series.
+- La lista y los detalles leen lo mismo, `GetPlansUseCase`. Si algo no cuadra entre ellos, está ahí.
+- En un teléfono pequeño el cartel se encoge: el reloj del descanso baja de tamaño y el nombre del ejercicio abre él mismo la lista (`isTight`).
+- Se quitó «calorías» del detalle de una rutina: eran minutos por cinco, un dato inventado.
+
+**Sin comprobar**
+
+- Nada en un teléfono. Lo que más conviene mirar: arrastrar las ruedas, deslizar entre ejercicios sin querer y el descanso con el teléfono en el banco.
+- El teléfono apaisado, y la letra por encima del 130 %.
+- TalkBack: las piezas llevan su descripción, pero nadie lo ha recorrido con el lector puesto.
+
+**Por dónde seguir**
+
+1. Corregir lo que salga al entrenar de verdad.
+2. Elegir la versión de Inicio (I1, I2 o I3) y hacerla con los widgets por celdas (LF-426).
+3. Crear tocando el cuerpo (LF-217) y los íconos que faltan (LF-922).
+
 ## 23 de diciembre de 2026, en el computador (séptima tanda)
 
 **Hecho**

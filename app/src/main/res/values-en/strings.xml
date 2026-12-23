@@ -28,7 +28,6 @@
     <!-- ========== PHASE FOCUS (Enum) ========== -->
     
     <!-- ========== PROGRAM SCREEN ========== -->
-    <string name="program_phases_tab">Phases</string>
     <string name="program_duration_label">Duration</string>
     <string name="program_phases_label">Phases</string>
     <string name="program_no_phases">No phases configured in this program</string>
@@ -36,14 +35,12 @@
     <string name="program_week_single">Week %d</string>
     
     <!-- ========== ROUTINE SCREEN ========== -->
-    <string name="routine_exercises_tab">Exercises</string>
     <string name="routine_history_tab">History</string>
     <string name="routine_duration_label">Duration</string>
     <string name="routine_exercises_label">Exercises</string>
     <string name="routine_no_exercises">No exercises in this routine</string>
     
     <!-- ========== WEEKLY ROUTINE SCREEN ========== -->
-    <string name="weekly_routine_calendar_tab">Calendar</string>
     <string name="weekly_routine_days_label">Days</string>
     <string name="weekly_routine_rest_day">Rest</string>
     
@@ -294,12 +291,10 @@
     <string name="train_remove_message">The sets you already completed in this exercise will be lost.</string>
     <string name="train_remove_confirm">Remove exercise</string>
     <string name="train_rest">Rest</string>
-    <string name="train_next">Up next</string>
     <string name="train_rest_less">−15 s</string>
     <string name="train_rest_more">+15 s</string>
     <string name="train_rest_less_desc">Remove 15 seconds</string>
     <string name="train_rest_more_desc">Add 15 seconds</string>
-    <string name="train_rest_skip">Skip</string>
     <string name="train_empty_title">Free workout</string>
     <string name="train_empty_message">Pick your first exercise and add more as you go. The clock is already running.</string>
     <string name="train_missing_title">We can’t find that routine</string>
@@ -364,17 +359,13 @@
     <string name="detail_share_error">Couldn\'t create the link. Check your connection and try again.</string>
     <string name="detail_start_workout">Start workout</string>
     <string name="detail_start_today">Start %s</string>
-    <string name="detail_rest_today">Today is a rest day</string>
-    <string name="detail_open_week">See this week</string>
     <string name="detail_sets">Sets</string>
     <string name="detail_calories">Calories</string>
     <string name="detail_diet">Diet</string>
     <string name="detail_time_per_week">Per week</string>
-    <string name="detail_times_done">Done</string>
     <string name="detail_used_in">Used in</string>
     <string name="detail_today">today</string>
     <string name="detail_week_of">Week %1$d of %2$d</string>
-    <string name="detail_no_sessions">You haven\'t trained it yet. Your history will show up here.</string>
     <string name="detail_no_runs">You haven\'t followed it yet.</string>
     <string name="detail_run_active">In progress</string>
     <string name="detail_run_completed">Completed</string>
@@ -388,10 +379,6 @@
     <plurals name="detail_exercises">
         <item quantity="one">%d exercise</item>
         <item quantity="other">%d exercises</item>
-    </plurals>
-    <plurals name="detail_training_days">
-        <item quantity="one">%d training day</item>
-        <item quantity="other">%d training days</item>
     </plurals>
     <string name="editor_routine_edit">Edit routine</string>
     <string name="editor_routine_save">Save routine</string>
@@ -464,7 +451,6 @@
     <string name="report_volume">Volume</string>
     <string name="report_sets">Sets</string>
     <string name="report_record">Record</string>
-    <string name="report_records">New records</string>
     <string name="report_unknown_exercise">Deleted exercise</string>
     <string name="report_more_volume">%s kg more than last time</string>
     <string name="report_less_volume">%s kg less than last time</string>
@@ -474,9 +460,6 @@
     <string name="report_delete_title">Delete this workout?</string>
     <string name="report_delete_message">Its sets are erased and it no longer counts towards your progress. This can\'t be undone.</string>
     <string name="report_missing_message">This workout is no longer in your history.</string>
-    <string name="summary_title">Great work!</string>
-    <string name="summary_lifted">kg lifted</string>
-    <string name="summary_sets_done">sets done</string>
     <string name="summary_done">Done</string>
     <string name="workouts_repeat">Repeat workout</string>
     <plurals name="workouts_days_trained">
@@ -491,7 +474,6 @@
     <string name="plans_scan_invalid">That code isn\'t from LionFitness</string>
     <string name="plans_scan_failed">Couldn\'t open the camera</string>
     <string name="plans_new">Create from scratch</string>
-    <string name="plans_today">Today: %s</string>
     <string name="plans_in_use">In use</string>
     <string name="plans_favorite">Favorite</string>
     <string name="plans_favorites">Favorites</string>
@@ -1862,5 +1844,29 @@
     <plurals name="review_fix_title">
         <item quantity="one">Fix it with one change</item>
         <item quantity="other">Fix it with %d changes</item>
+    </plurals>
+    <string name="train_exercises">Today\'s exercises</string>
+    <string name="train_use">Use</string>
+    <string name="train_rest_back">Back to the rest</string>
+    <string name="train_see_all">See all exercises</string>
+    <string name="train_exercise_of">Exercise %1$d of %2$d</string>
+    <string name="train_rest_title">Rest</string>
+    <string name="train_rest_fills">When it fills up, you go on</string>
+    <string name="train_left_question">How many more could you have done?</string>
+    <string name="train_keep_load">Keep the weight as it is</string>
+    <string name="train_change_load">Load %1$s kg (%2$s)</string>
+    <string name="train_see_sets">See the sets</string>
+    <string name="train_go_now">Go now</string>
+    <string name="train_next_exercise">Go on with %s</string>
+    <string name="summary_kilos_in">kilos in %s</string>
+    <string name="summary_sets_in">sets in %s</string>
+    <string name="summary_change">%s vs last time</string>
+    <string name="summary_detail">See the detail</string>
+    <string name="summary_muscles">What you trained</string>
+    <string name="summary_sets_of">%s sets</string>
+    <string name="train_add_another">Add another</string>
+    <plurals name="summary_badges">
+        <item quantity="one">New badge</item>
+        <item quantity="other">%d new badges</item>
     </plurals>
 </resources>

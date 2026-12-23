@@ -148,15 +148,15 @@ fun LionMeter(label: String, progress: Float, valueText: String, modifier: Modif
 
 /** Por qué página se va: el punto de la que se ve se estira. */
 @Composable
-fun LionPageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
+fun LionPageDots(count: Int, current: Int, modifier: Modifier = Modifier, color: Color = LionTheme.colors.AccentText, rest: Color = LionTheme.colors.Track) {
     val dot = LionTheme.tokens.data.pageDot.dp
     val motion = LionTheme.tokens.motion
     val state = stringResource(R.string.kit_page, current + 1, count)
     Row(modifier.semantics { contentDescription = state }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         repeat(count) {
             val width by animateDpAsState(if (it == current) dot * 3 else dot, spring(motion.slideDamping, motion.slideStiffness), label = "dotWidth")
-            val color by animateColorAsState(if (it == current) LionTheme.colors.AccentText else LionTheme.colors.Track, tween(motion.short), label = "dotColor")
-            Box(Modifier.width(width).height(dot).background(color, CircleShape))
+            val fill by animateColorAsState(if (it == current) color else rest, tween(motion.short), label = "dotColor")
+            Box(Modifier.width(width).height(dot).background(fill, CircleShape))
         }
     }
 }

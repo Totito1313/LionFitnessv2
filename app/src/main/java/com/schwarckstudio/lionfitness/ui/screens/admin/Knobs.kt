@@ -516,6 +516,7 @@ internal object KnobGroups {
     val titleSizes = group("Tamaños de títulos y cifras", "Title and figure sizes", Part({ it.type }, { t, v -> t.copy(type = v) })) {
         fun size(es: String, en: String, range: ClosedFloatingPointRange<Float>, read: TypeTokens.() -> Float, write: TypeTokens.(Float) -> TypeTokens) =
             number(es, en, range, 1f, KnobUnit.Sp, read, write)
+        size("Reloj del descanso", "Rest clock", 72f..160f, { clock }, { copy(clock = it) })
         size("Celebración", "Celebration", 40f..96f, { celebration }, { copy(celebration = it) })
         size("Héroe", "Hero", 32f..72f, { hero }, { copy(hero = it) })
         size("Grande", "Display", 28f..60f, { display }, { copy(display = it) })

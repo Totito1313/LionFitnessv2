@@ -14,7 +14,8 @@ lo importante abajo y nada que lea como un formulario.
 3. **Tarjeta sobre fondo, celda dentro de tarjeta.** No se anidan más niveles.
 4. **Estados vacíos honestos**: qué aparecerá aquí y una acción para que aparezca.
 5. **El color nunca va solo**: siempre con texto o icono.
-6. **Nada tiembla.** Lo que aparece o cambia no empuja lo que se está tocando.
+6. **Listas en píldora, detalle y entrenar en cartel.** Lo que va en una lista cabe en una píldora que se abre; lo que se mira o se hace solo, ocupa la pantalla con su color y el cuerpo en grande.
+7. **Nada tiembla.** Lo que aparece o cambia no empuja lo que se está tocando.
 
 ## Tokens (`ui/theme/DesignTokens.kt`)
 
@@ -29,7 +30,7 @@ vivo. En el teléfono solo se guarda lo que se aparte de fábrica.
 | Íconos junto a un texto | `LionIcon.Tiny`, `Small`, `Medium`, `Row`, `Large` (14 a 24 dp) |
 | Círculos, miniaturas, botones redondos y filas | `LionSize.Dot`, `Small`, `Medium`, `Large`, `Thumb`, `Tile`, `Row`, `Loader` |
 | Tiempos y resortes | `tokens.motion`: `quick`, `short`, `medium`, `long`; `slide…` para lo que corre por una pista y `pop…` para lo que salta |
-| Cada pieza | `tokens.card`, `blocks`, `button`, `actions`, `toggle`, `check`, `field`, `sheet`, `menu`, `notice`, `data`, `slide`, `hold`, `confetti`, `topBar`, `header`, `swap`, `island`, `frost`, `edges` |
+| Cada pieza | `tokens.card`, `poster`, `blocks`, `button`, `actions`, `toggle`, `check`, `field`, `sheet`, `menu`, `notice`, `data`, `slide`, `hold`, `confetti`, `topBar`, `header`, `swap`, `island`, `frost`, `edges` |
 
 Un token nuevo lleva su mando en `ui/screens/admin/Knobs.kt`: `AdminTest` falla si a uno le falta o le sobra. `ProjectRulesTest`
 vigila colores, letra, esquinas y separaciones. Siguen con número propio, porque son dibujo y no medida: los discos, las gráficas en
@@ -52,6 +53,7 @@ listas, hojas y menús, movimiento— y todas funcionan. Se busca por nombre o p
 | Texto | `TextPrimary`, `TextSecondary`, `TextTertiary` |
 | Texto con significado | `PositiveText`, `NegativeText`, `WarningText`, `InfoText`, `PurpleText`, `GoldText` |
 | Gráficas | `Chart`, `ChartSecond` cuando se comparan dos |
+| De qué va una rutina | `RoutinePush`, `RoutinePull`, `RoutineLegs`, `RoutineCore`, `RoutineFull`, `RoutineOther`, por `RoutineKind.color`; sobre una tarjeta, `RoutineKind.tint`. Llevan blanco encima y no cambian con el acento |
 | Rango de un músculo | `RankIron`, `RankBronze`, `RankSilver`, `RankGold`, `RankDiamond`, `RankLion`. No cambian con el acento, y siempre van con su nombre o su medalla |
 | Relleno de "hecho" y de borrar sin vuelta | `SuccessFill`, `DangerFill` |
 
@@ -120,6 +122,7 @@ Frases con mayúscula solo al principio.
 | `LionActionMenu`, `LionActionButton`, `LionActionDock` | Lo que se puede hacer: cada acción con su ícono de color y una línea que la explica; el botón redondo que lo abre; y las acciones de una pantalla donde va la isla |
 | `LionAlert`, `LionToast`, `LionBadge`, `LionTooltip`, `LionPopover` | Un aviso que se queda, uno que flota y se va (`LocalToasts.current.show`), lo que está sin ver y una explicación junto a su botón. El color sale de `LionTone` y siempre lleva ícono |
 | `LionSkeleton`, `LionSpinner` | El hueco de lo que está cargando, con la forma de lo que va a salir; y una espera corta y sin forma |
+| `LionPill`, `PillHeader`, `ListLabel` | Una fila de lista en píldora (`LionShapes.RowPill`, 36 dp de radio): el círculo, qué es y su cifra con una nota. Al tocarla se abre sin salir de la lista, y solo hay una abierta a la vez |
 | `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando y datos en columnas que se ordenan por su título |
 | `LionCalendar`, `LionWheel`, `LionTimeWheel` | Un día del mes, y elegir girando |
 | `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |
@@ -204,6 +207,7 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   vuelve a ser casi transparente. **Al cambiar de pantalla** se releva por piezas: el título, el subtítulo, cada botón y lo fijo entran y
   salen por su cuenta, y lo que las dos pantallas comparten (volver, un botón igual) se queda quieto. El título va a 26 sp y las acciones de la derecha comparten una pastilla. El menú de los tres puntos
   crece desde su botón y lo cubre. Botones y menú llevan el material de las tarjetas.
+- **Sobre un cartel** (`PosterBar`): mientras se ve, la barra no lleva fondo ni título y sus botones van en blanco; al subir el panel, vuelve a ser la de siempre.
 - **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
   barra sobre su propio fondo, así la lista pasa desenfocada por detrás.
 - **Encabezado que se transforma** (`FigureHeader`): la cifra ocupa el alto de la pantalla y, al desplazar, se encoge hasta quedar en la
@@ -237,6 +241,10 @@ sin partes, como uno propio, se sabe el músculo pero no la parte: el dibujo ti�
 | `BodyMap` | De frente y de espaldas, en tarjetas: Inicio, Progreso, rutinas e informes |
 | `MiniBody` | Uno pequeño, mitad de frente y mitad de espaldas: un día de la semana |
 | `MuscleCloseUp` | Recorta una zona para las miniaturas de los ejercicios |
+| `BodyMedal`, `RoutineMedal` | Lo que trabaja una rutina, en un círculo de su color y en blanco. Sin color si falta por hacer; con la marca verde si ya está |
+| `RoutineMiniBody`, `ProgramGrid`, `WeekPanes` | El cuerpo de cada día con el color de su rutina: en fila, en rejilla de semanas o como un vitral |
+| `BodyPoster` | El cuerpo a tamaño de cartel. Enseña el lado que le da nombre a la rutina (`RoutineKind.face`) y, con `filled`, se llena desde los pies |
+| `ExerciseMark` | Un ejercicio en su círculo: alguien haciéndolo (`exerciseFigure`, por el nombre) o, si ninguna figura lo enseña bien, el músculo que trabaja. **Una figura equivocada es un dato falso: ante la duda, ninguna** |
 
 El tono va en cuatro pasos, no en continuo: así se compara a simple vista y la leyenda dice la verdad.
 
@@ -260,10 +268,15 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 
 ## Entrenar
 
-- Una serie activa grande (dos cifras con − y +), las demás en una línea. Confirmar sin cambios cuesta un toque.
+- La pantalla es un cartel del color de la rutina (`TrainingPoster`), con lo que trabaja el ejercicio en blanco. Abajo, un solo panel
+  (`TrainingPanel`) con lo que toca ahora; las series van en fichas y los demás ejercicios, en una hoja o deslizando.
+- Una serie activa grande: dos ruedas (`WheelInput`) que se tocan, se arrastran o se escriben. Confirmar sin cambios cuesta un toque.
 - Las dos cifras salen de `Measure`: kg y reps, reps y lastre, tiempo y lastre, o km y minutos. El texto de una serie lo
   escribe siempre `setText` («62,5 kg × 9», «1:30», «5,2 km · 28:10»).
 - Las series de tiempo llevan un cronómetro junto a «Completar serie», que también lo para.
-- El descanso es una isla oscura abajo (`RestDock`): no tapa la serie siguiente y se puede sumar, restar o saltar.
+- El descanso ocupa la pantalla: el reloj en grande (`LionType.clock`) y el cuerpo llenándose. Ahí se pregunta cuántas repeticiones quedaban y
+  se dice qué hacer con el peso (`loadChange`). «Ver las series» vuelve a ellas sin parar el reloj, que se queda arriba.
+- Como el cartel tapa el fondo animado, las olas de una serie o de un récord se pintan encima con `trainingWaves`.
+- Al acabar, el mismo cartel cuenta los kilos y, deslizando, los récords, los músculos y las insignias.
 - Las superseries se marcan con una línea morada a la izquierda y el descanso llega al cerrar la ronda.
 - Lo raro (tipo de serie, esfuerzo, nota, cambiar, dejar para el final) va en menús, no a la vista.

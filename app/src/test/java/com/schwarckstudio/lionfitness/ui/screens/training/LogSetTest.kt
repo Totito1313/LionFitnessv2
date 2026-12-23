@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -135,7 +136,7 @@ class LogSetTest {
         startWorkout(targetWeight = 60.0, targetReps = "10")
 
         checkbox().performClick()
-        compose.onNode(hasText("60 kg × 10")).performClick()
+        seeSets()
         weightField().type("80")
 
         val saved = finishAndReadSets().single()
@@ -150,6 +151,7 @@ class LogSetTest {
         checkbox().performClick()
         compose.waitForIdle()
         viewModel.onEvent(ActiveTrainingEvent.CancelRestTimer)
+        seeSets()
         checkbox().performClick()
         compose.waitForIdle()
 
@@ -271,6 +273,28 @@ class LogSetTest {
     private fun weightField() = compose.onAllNodes(hasSetTextAction())[0]
     private fun repsField() = compose.onAllNodes(hasSetTextAction())[1]
     private fun checkbox() = compose.onNode(isToggleable())
+
+    /** With every set done the screen only offers to finish; the sets are one tap away. */
+    private fun seeSets() {
+        compose.waitForIdle()
+        compose.onNode(hasText(ApplicationProvider.getApplicationContext<Context>().getString(R.string.train_see_sets))).performClick()
+        compose.waitForIdle()
+    }
+
+    /** What is asked while resting ends up in the set that was just done. */
+    @Test
+    fun theRepsLeftAreSavedWithTheSetJustDone() {
+        startWorkout(targetWeight = 60.0, targetReps = "10", sets = 2)
+
+        compose.onNode(isToggleable()).performClick()
+        compose.waitForIdle()
+        compose.onNode(hasText("2") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(8f, null), manager.state.value.exercises.single().sets.map { it.rpe })
+        viewModel.onEvent(ActiveTrainingEvent.CancelRestTimer)
+        assertEquals(8f, finishAndReadSets().single().rpe)
+    }
 
     /** One key at a time, like a real keyboard. */
     private fun SemanticsNodeInteraction.type(text: String) {
