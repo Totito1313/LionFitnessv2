@@ -88,6 +88,7 @@ import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekDayName
 import com.schwarckstudio.lionfitness.util.weekStart
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -256,7 +257,7 @@ private const val ButtonShare = 0.76f
 @Composable
 private fun TodayPlan.after(day: Int): String? {
     val next = (day + 1..6).firstOrNull { days[it] != null && !completed[it] } ?: return null
-    return stringResource(R.string.home_next_day, weekDayName(next).lowercase(), days[next]!!.name)
+    return stringResource(R.string.home_next_day, DayOfWeek.of(next + 1).getDisplayName(java.time.format.TextStyle.FULL, appLocale), days[next]!!.name)
 }
 
 @Composable

@@ -514,13 +514,9 @@
     <string name="home_free_workout">Free workout</string>
     <string name="home_first_title">Your first workout</string>
     <string name="home_first_message">Create a routine with your exercises, or start without a plan and add them as you go.</string>
-    <string name="home_done_title">Done for today</string>
     <string name="home_rest_title">Rest day</string>
     <string name="home_week_done">You\'ve completed your week.</string>
-    <string name="home_next_tomorrow">Tomorrow: %s</string>
     <string name="home_next_day">On %1$s: %2$s</string>
-    <string name="home_missed">Make up %s</string>
-    <string name="home_missed_named">Make up %1$s: %2$s</string>
     <string name="stats_empty_title">Nothing to measure yet</string>
     <string name="stats_empty_message">Finish your first workout and you will see here whether you are getting stronger, how much you train and your records.</string>
     <string name="stats_month">5 weeks</string>
@@ -1789,7 +1785,6 @@
     <string name="week_tab_balance">Balance</string>
     <string name="week_tab_times">Times</string>
     <string name="week_start_early">Do %s today</string>
-    <string name="week_full_note">Out of the last %d you followed it</string>
     <string name="week_done_of">Week of %1$s: %2$d of %3$d</string>
     <string name="review_empty">Add exercises to its routines and you will see here whether the week is well built.</string>
     <string name="review_good">Well built</string>
@@ -1800,7 +1795,6 @@
     <string name="review_all">See all %d</string>
     <string name="review_of">of %d</string>
     <string name="review_balance">%1$s and %2$s sets</string>
-    <string name="review_fix_note">Up to you: it goes at the end of the routine</string>
     <string name="review_fix">%1$s in %2$s</string>
     <string name="review_fix_gain">%1$s, from %2$s to %3$s sets</string>
     <string name="review_add">Add</string>
@@ -1814,7 +1808,6 @@
     <string name="review_too_much_text">%1$s sets a week, and your goal goes up to %2$d. Each extra one adds less than the one before.</string>
     <string name="program_week_free">This week has no plan: train whatever you like.</string>
     <string name="program_about">What it is about</string>
-    <string name="program_week_plan">With %s</string>
     <string name="program_last_week">This is the last week. Once you finish it, the program is marked as done by itself.</string>
     <string name="program_next_same">On Monday you move on to week %d. You do not have to do anything.</string>
     <string name="program_next_changes">On Monday you move on to week %1$d and the plan changes to %2$s. You do not have to do anything.</string>
@@ -1822,15 +1815,9 @@
         <item quantity="one">%d full week</item>
         <item quantity="other">%d full weeks</item>
     </plurals>
-    <plurals name="review_fix_title">
-        <item quantity="one">Fix it with one change</item>
-        <item quantity="other">Fix it with %d changes</item>
-    </plurals>
-    <string name="train_exercises">Today\'s exercises</string>
     <string name="train_use">Use</string>
     <string name="train_rest_back">Back to the rest</string>
     <string name="train_see_all">See all exercises</string>
-    <string name="train_exercise_of">Exercise %1$d of %2$d</string>
     <string name="train_rest_title">Rest</string>
     <string name="train_rest_fills">When it fills up, you go on</string>
     <string name="train_left_question">How many more could you have done?</string>
@@ -1843,8 +1830,6 @@
     <string name="summary_sets_in">sets in %s</string>
     <string name="summary_change">%s vs last time</string>
     <string name="summary_detail">See the detail</string>
-    <string name="summary_muscles">What you trained</string>
-    <string name="summary_sets_of">%s sets</string>
     <string name="train_add_another">Add another</string>
     <plurals name="summary_badges">
         <item quantity="one">New badge</item>

@@ -155,11 +155,13 @@ private fun WeekLine(week: ProgramWeek, item: ProgramItem, kilos: WeekKilos?, op
 
 private val MedalSize = 32.dp
 
-/** «14 a 20 dic», o con los dos meses si cambia. */
+/** «14 a 20 dic», o con los dos meses si cambia. En inglés el mes va delante: «Dec 14 to 20». */
 @Composable
 private fun ClosedRange<LocalDate>.text(): String {
     val locale = appLocale
-    return stringResource(R.string.program_dates, start.text(if (start.month == endInclusive.month) "d" else "dMMM", locale), endInclusive.text("dMMM", locale))
+    val isSame = start.month == endInclusive.month
+    val monthFirst = locale.language == "en"
+    return stringResource(R.string.program_dates, start.text(if (isSame && !monthFirst) "d" else "dMMM", locale), endInclusive.text(if (isSame && monthFirst) "d" else "dMMM", locale))
 }
 
 /** Cómo va o cómo fue: «3 de 4, 8.295 kg», «Vas 2 de 4», «Empieza el lunes», «La última». */

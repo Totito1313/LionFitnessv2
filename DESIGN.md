@@ -123,6 +123,7 @@ Frases con mayúscula solo al principio.
 | `LionAlert`, `LionToast`, `LionBadge`, `LionTooltip`, `LionPopover` | Un aviso que se queda, uno que flota y se va (`LocalToasts.current.show`), lo que está sin ver y una explicación junto a su botón. El color sale de `LionTone` y siempre lleva ícono |
 | `LionSkeleton`, `LionSpinner` | El hueco de lo que está cargando, con la forma de lo que va a salir; y una espera corta y sin forma |
 | `LionPill`, `PillHeader`, `ListLabel` | Una fila de lista en píldora (`LionShapes.RowPill`, 36 dp de radio): el círculo, qué es y su cifra con una nota. Al tocarla se abre sin salir de la lista, y solo hay una abierta a la vez. Toda la tarjeta responde, abierta o cerrada, con un toque o al mantenerla; los botones de dentro se quedan con el suyo |
+| `RoutineStrip` | Lo que encabeza una rutina abierta en una lista, en lugar de su fila (`cover` de `LionPill`): su color, el cuerpo de cerca y su nombre. Más alta en la que toca |
 | `StoryPage`, `StoryEditor` | El lienzo de compartir, de 360 dp de ancho y con sus propios colores: lo mismo sale igual en claro y en oscuro. Lo que se pone va en partes del lienzo (`StoryItem`) y se coloca con `StoryLayout`. Lo que ayuda a editar (marco, guías, papelera) va encima, fuera de lo que se captura |
 | `VehicleDrawing` | Un vehículo de lado, por partes (carrocería, sombra, cristal y rueda), dibujado para la app. `vehicleColorsOn` para un cartel y `vehicleColors` para una tarjeta. No se importan dibujos de fuera |
 | `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando y datos en columnas que se ordenan por su título |
@@ -168,8 +169,10 @@ Inicio, Progreso, Cuerpo y Composición están hechos de bloques (`Block`) que c
 - Un bloque que llega con una versión nueva se pone solo en su sitio aunque la persona haya ordenado los suyos; el que ella quitó no vuelve.
 - El orden de fábrica está en `Block`. Uno que no va de entrada lleva `placed = false` y espera en «Personalizar».
 
-**Inicio** abre con la semana en grande (cuántos entrenos van de los del plan y los siete días), que se encoge en la barra. Debajo: qué
-toca hoy, las acciones rápidas, lo recomendado, seis cifras, las series de la semana de cada músculo frente a su meta, las rutinas, los músculos de los últimos siete días y los últimos entrenos. A quien
+**Inicio** abre, si se sigue un plan, con los siete días y la carta del que se mira, en la forma que eligió la persona (`HomeTop`): cartas
+que se deslizan, un póster entero hasta el borde de arriba o un mazo. Tocar un día trae su carta, y su botón es lo que tiene sentido hacer
+con ese día: empezar, adelantar, recuperar o ver lo hecho. Se cambia viéndolo en pequeño en «Personalizar» o al mantener pulsada la carta.
+Sin plan, la semana va en grande en la barra y debajo, qué hacer. Después: las acciones rápidas, lo recomendado, seis cifras, las series de la semana de cada músculo frente a su meta, las rutinas, los músculos de los últimos siete días y los últimos entrenos. A quien
 empieza le sale «Primeros pasos»: cuatro cosas que hacer, con la siguiente en el color de acento. Se va sola al completarla o tras cinco
 entrenos, y se puede quitar antes. Sin datos no hay cifras en cero: hay qué hacer para que aparezcan.
 
@@ -243,8 +246,9 @@ sin partes, como uno propio, se sabe el músculo pero no la parte: el dibujo ti�
 | `BodyMap` | De frente y de espaldas, en tarjetas: Inicio, Progreso, rutinas e informes |
 | `MiniBody` | Uno pequeño, mitad de frente y mitad de espaldas: un día de la semana |
 | `MuscleCloseUp` | Recorta una zona para las miniaturas de los ejercicios |
-| `BodyMedal`, `RoutineMedal` | Lo que trabaja una rutina, en un círculo de su color y en blanco. Sin color si falta por hacer; con la marca verde si ya está |
+| `BodyMedal`, `RoutineMedal` | Lo que trabaja una rutina, en un círculo de su color y en blanco. Sin color si falta por hacer; con la marca verde si ya está. El color es el de la rutina (`RoutineLook.color`): el que le puso la persona o, si no eligió, el de lo que más trabaja. Es el mismo en listas, planes, entreno, resumen e imagen para compartir |
 | `RoutineMiniBody`, `ProgramGrid`, `WeekPanes` | El cuerpo de cada día con el color de su rutina: en fila, en rejilla de semanas o como un vitral |
+| `TouchPoster` | El mismo, que se toca: el músculo elegido se queda encendido, los demás se apagan y el cuerpo se da la vuelta si por ese lado no se ve |
 | `BodyPoster` | El cuerpo a tamaño de cartel. Enseña el lado que le da nombre a la rutina (`RoutineKind.face`) y, con `filled`, se llena desde los pies |
 | `ExerciseMark` | Un ejercicio en su círculo: alguien haciéndolo (`exerciseFigure`, por el nombre) o, si ninguna figura lo enseña bien, el músculo que trabaja. **Una figura equivocada es un dato falso: ante la duda, ninguna** |
 
@@ -271,7 +275,12 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 ## Entrenar
 
 - La pantalla es un cartel del color de la rutina (`TrainingPoster`), con lo que trabaja el ejercicio en blanco. Abajo, un solo panel
-  (`TrainingPanel`) con lo que toca ahora; las series van en fichas y los demás ejercicios, en una hoja o deslizando.
+  (`TrainingPanel`) con lo que toca ahora; las series van en fichas y los demás ejercicios, en la pastilla de arriba (`OrderPill`).
+- El panel tiene un asa: plegado es una pastilla con la serie y su botón, y el cuerpo entero señala dónde da cada ejercicio (`BodyPins`).
+- Debajo del cartel está todo el entreno (`WholeWorkout`): el cuerpo encogido con lo que se lleva, la tabla del ejercicio (`ExerciseTable`)
+  y los que siguen, que se mueven manteniéndolos. Su barra marca la serie y, al descansar, es el reloj. Ahí las tarjetas son `PosterCard`,
+  enteras: sobre un color vivo, dejar pasar el fondo no se leería.
+- En un teléfono bajo o con la letra grande quedan el nombre, las series y el reloj; lo demás está deslizando.
 - Una serie activa grande: dos ruedas (`WheelInput`) que se tocan, se arrastran o se escriben. Confirmar sin cambios cuesta un toque.
 - Las dos cifras salen de `Measure`: kg y reps, reps y lastre, tiempo y lastre, o km y minutos. El texto de una serie lo
   escribe siempre `setText` («62,5 kg × 9», «1:30», «5,2 km · 28:10»).
@@ -279,6 +288,6 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 - El descanso ocupa la pantalla: el reloj en grande (`LionType.clock`) y el cuerpo llenándose. Ahí se pregunta cuántas repeticiones quedaban y
   se dice qué hacer con el peso (`loadChange`). «Ver las series» vuelve a ellas sin parar el reloj, que se queda arriba.
 - Como el cartel tapa el fondo animado, las olas de una serie o de un récord se pintan encima con `trainingWaves`.
-- Al acabar, el mismo cartel cuenta los kilos y, deslizando, los récords, los músculos y las insignias.
+- Al acabar, el mismo cartel cuenta los kilos y, deslizando, los récords, cómo queda la semana de cada músculo y las insignias.
 - Las superseries se marcan con una línea morada a la izquierda y el descanso llega al cerrar la ronda.
 - Lo raro (tipo de serie, esfuerzo, nota, cambiar, dejar para el final) va en menús, no a la vista.

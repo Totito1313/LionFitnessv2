@@ -3,6 +3,36 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 23 de diciembre de 2026, en el computador (décima tanda)
+
+**Hecho**
+
+- **La tercera ronda del lienzo, en la app**: el color de cada rutina (LF-221), Rutinas (LF-218), su detalle (LF-219), Semanales y Programas (LF-220), Entrenar (LF-117) e Inicio a elegir (LF-430).
+- **La base de datos pasa a la versión 27**: una columna, el color propio de una rutina. Con su migración, su prueba y la de restaurar una copia antigua.
+- **Reglas nuevas, todas con prueba**: `ReadyRoutines` (doce prearmadas), `ProgramTimeline` (el calendario), `WeekAfter` (cómo queda la semana), `WorkoutOrder.move`, `HomeTop`, y `shortOf` y `kilosOf` para los planes.
+- Son 414 pruebas. Todo se capturó en claro y oscuro; Inicio, Rutinas, Programas y Entrenar, también en un teléfono de 360 × 640 con la letra al 130 %, y buena parte en inglés.
+
+**Decisiones que conviene recordar**
+
+- El color de una rutina se lee siempre con `routine.color` o `routineColor(own, kind)`. `kind.color` es el de fábrica: usarlo suelto se salta lo que eligió la persona.
+- «Te conviene» no sale sin entrenos hechos, ni cuando no falta nada: sin datos de la persona no se le puede decir que algo le conviene. Las prearmadas van sin peso en lo que nunca hizo.
+- El calendario de Programas solo enseña los que se han empezado alguna vez: los demás no tienen fecha.
+- En un teléfono bajo, Entrenar deja fuera la pastilla de los ejercicios y «Todo el entreno»: mandan el nombre, las series y el reloj. Se llega deslizando o tocando el nombre.
+- El póster de Inicio lleva escrito el saludo, no la barra: así se va con él al desplazar.
+- OneDrive bloquea a veces un archivo justo al escribirlo. Si un guion falla con «Invalid argument», se repite.
+
+**Sin comprobar**
+
+- Nada en un teléfono de verdad. Sobre todo: mover un ejercicio manteniéndolo, arrastrar el asa de la tarjeta, deslizar entre el cartel y todo el entreno sin que se crucen las ruedas del peso, y deslizar las cartas de Inicio.
+- TalkBack en las piezas nuevas: llevan sus textos, pero nadie las ha oído.
+- El detalle de una rutina tocando el cuerpo, en inglés.
+
+**Por dónde seguir**
+
+1. Corregir lo que salga al usarlo.
+2. La recomendada entera en cartel (LF-222), ya dibujada como R15.
+3. Elegir widgets, Crear, Entrenos y Progreso en el lienzo.
+
 ## 23 de diciembre de 2026, en el computador (novena tanda)
 
 **Hecho**

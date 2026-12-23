@@ -14,9 +14,8 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Probar en el teléfono lo nuevo, sobre todo entrenar, y corregir las pantallas | LF-904, LF-116 | Entrenar cambió entero y solo se ha visto en capturas |
-| 2 | La tercera ronda del rediseño, ya elegida: Rutinas y su detalle, Semanales, Programas, Entrenar con todo debajo, Inicio a elegir y el color de cada rutina | LF-218 a LF-221, LF-117, LF-430 | Dibujada en el lienzo, página «0. Esta ronda» |
-| 2 bis | Lo que queda del rediseño por elegir: widgets, íconos, crear, Entrenos y Progreso | LF-426, LF-922, LF-217, LF-427, LF-429 | El resto se ve ahora de otra época |
+| 1 | Probar en el teléfono lo nuevo y corregir: entrenar, compartir, Inicio y Rutinas | LF-904, LF-116, LF-117, LF-428 | Casi todo cambió el mismo día y solo se ha visto en capturas |
+| 2 | Lo que queda del rediseño: la recomendada entera, ya dibujada, y por elegir widgets, íconos, crear, Entrenos y Progreso | LF-222, LF-426, LF-922, LF-217, LF-427, LF-429 | El resto se ve ahora de otra época |
 | 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
 | 4 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
 | 5 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
@@ -46,7 +45,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-114 | Calculadora de discos | ✅ | App | |
 | LF-115 | Récords detectados al momento | ✅ | Docs | Peso, repeticiones, tiempo o distancia, según el ejercicio (`Records`) |
 | LF-116 | Entrenar de nuevo: serie, descanso y final, en cartel | 🟡 | Pedido | Hecho como A10 a A12 del lienzo. Falta usarlo entrenando de verdad: las ruedas, el gesto de cambiar de ejercicio y el descanso a pantalla completa |
-| LF-117 | Entrenar con todo el entreno debajo: al deslizar, el cuerpo se encoge arriba y sale la lista viva, que se reordena; la tarjeta se pliega en pastilla y el cuerpo se toca | ⬜ | Pedido | Dibujado (A16 a A23), con «Así queda tu semana» al terminar |
+| LF-117 | Entrenar con todo el entreno debajo: al deslizar, el cuerpo se encoge arriba y sale la lista viva, que se reordena; la tarjeta se pliega en pastilla y el cuerpo se toca | 🟡 | Pedido | Hecho como A16 a A23 del lienzo, con «Así queda tu semana» al terminar. Piezas: `WholeWorkout`, `ExerciseTable`, `OrderPill`, `BodyPins`. Falta usarlo entrenando de verdad |
 
 ## 2xx · Rutinas, planes y navegación
 
@@ -70,10 +69,11 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-215 | La cadena de lo que se sigue: el programa pone el plan de cada semana y el plan, la rutina de cada día; se pausa, se retoma y termina solo | ✅ | Pedido | Reglas en `PlanChain`. Nunca impide usar otro plan ni entrenar otra cosa: el programa espera |
 | LF-216 | Rutinas, planes y programas de nuevo: listas en píldoras que se abren y detalle en cartel, con si la semana está bien compuesta y qué le falta | ✅ | Pedido | Como R5, S3, P3, R9, S7 y P7 del lienzo. Reglas en `RoutineKind`, `PlanReview` y `PlanWeek`. Crear tocando el cuerpo va aparte, en LF-217 |
 | LF-217 | Crear rutinas, semanas y programas tocando el cuerpo | ⬜ | Pedido | Dibujado (N1 a N6). Las pantallas de crear siguen como estaban |
-| LF-218 | Rutinas: «Te toca» y las abiertas con franja, «Te conviene» y un carrusel de prearmadas | ⬜ | Pedido | Dibujado y elegido (R17, R13, R19) |
-| LF-219 | El detalle de una rutina con el cuerpo que se toca: sus ejercicios suben y se marcan; y los kilos de cada vez | ⬜ | Pedido | Dibujado y elegido (R18) |
-| LF-220 | Semanales plegadas como matriz y el informe dentro de «Equilibrio»; Programas con calendario arriba y, en el detalle, póster, fases y controles | ⬜ | Pedido | Dibujado y elegido (S9 a S11, P9, P10) |
-| LF-221 | Elegir el color de cada rutina, el mismo en toda la app | ⬜ | Pedido | Dibujado (R16). Pide una columna nueva en la tabla de rutinas |
+| LF-218 | Rutinas: «Te toca» y las abiertas con franja, «Te conviene» y un carrusel de prearmadas | ✅ | Pedido | Como R17, R13 y R19. Las doce están en `ReadyRoutines`, con los pesos que la persona ya levanta. La recomendada entera (R15) es LF-222 |
+| LF-219 | El detalle de una rutina con el cuerpo que se toca: sus ejercicios suben y se marcan; y los kilos de cada vez | ✅ | Pedido | Como R18: `TouchPoster` y `RoutineLines` |
+| LF-220 | Semanales plegadas como matriz y el informe dentro de «Equilibrio»; Programas con calendario arriba y, en el detalle, póster, fases y controles | ✅ | Pedido | Como S9 a S11, P9 y P10. Una sola semana puede seguir otro plan (`changeProgramWeek`) |
+| LF-221 | Elegir el color de cada rutina, el mismo en toda la app | ✅ | Pedido | Como R16. Columna `color` en la versión 27 de la base; sin elegir, sale de lo que más trabaja (`routineColor`) |
+| LF-222 | La rutina recomendada entera, en cartel | ⬜ | Pedido | Dibujada (R15). Hoy se abre la pantalla de siempre |
 
 ## 3xx · Ejercicios
 
@@ -122,7 +122,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-427 | Progreso de un vistazo: deslizar entre periodos y ver todo el historial | ⬜ | Pedido | Dibujado |
 | LF-428 | Compartir como una historia: piezas que se arrastran, texto, figuras, fotos, fondo, cartel y formato, y trece vehículos para comparar | ✅ | Pedido | Como C1 a C6 del lienzo. Reglas en `ShareStory`; los gestos, en `StoryEditor`. Falta usarlo con los dedos en un teléfono |
 | LF-429 | Entrenos con calendario de calor que se abre, por kilos o por RIR, y barra al mantener pulsado | ⬜ | Pedido | Dibujado |
-| LF-430 | Elegir cómo es la parte de arriba de Inicio: deslizar, póster entero o mazo, en Personalizar o al mantener pulsada la tarjeta del día | ⬜ | Pedido | Dibujado (I5 a I9) |
+| LF-430 | Elegir cómo es la parte de arriba de Inicio: deslizar, póster entero o mazo, en Personalizar o al mantener pulsada la tarjeta del día | ✅ | Pedido | Como I5 a I9 (`HomeTop`). Sale cuando se sigue un plan. Los widgets de debajo siguen como estaban: LF-426 |
 
 ## 5xx · Tus datos
 
