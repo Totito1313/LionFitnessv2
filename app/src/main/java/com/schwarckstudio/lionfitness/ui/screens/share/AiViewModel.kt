@@ -89,7 +89,7 @@ class AiPlanViewModel @Inject constructor(private val exercises: ExerciseReposit
         if (state.value.isSaving) return
         state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            val ids = drafts.map { saveDraft(it) }
+            val ids = drafts.map { saveDraft(it, byAi = true) }
             state.value = AiPlanUiState()
             onSaved(ids.singleOrNull())
         }

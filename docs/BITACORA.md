@@ -20,6 +20,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Herramientas** (LF-421) y **recomendaciones** (LF-213, LF-214): rutina hecha con lo que falta, consejos de semana y mes, y su página en
   Administración, donde se apagan, se ajustan y se ve qué deciden.
 - La base de datos pasa a la versión 26: tablas del Diario y de las fotos, favoritos y de dónde sale cada medida.
+- Son 329 pruebas, y se capturó la app entera en claro y en oscuro: 684 imágenes.
 
 **Decisiones que conviene recordar**
 

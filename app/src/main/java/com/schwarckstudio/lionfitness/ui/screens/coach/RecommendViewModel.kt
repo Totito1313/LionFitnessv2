@@ -89,7 +89,7 @@ class RecommendViewModel @Inject constructor(getFacts: GetCoachFactsUseCase, pri
         if (saving.value) return
         saving.value = true
         viewModelScope.launch {
-            try { onSaved(saveDraft(draft)) } finally { saving.value = false }
+            try { onSaved(saveDraft(draft, byAi = false)) } finally { saving.value = false }
         }
     }
 }

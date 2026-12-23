@@ -1221,7 +1221,7 @@
     </plurals>
     <string name="backup_title">Backup</string>
     <string name="backup_save">Save a backup</string>
-    <string name="backup_save_note">Everything in one file: on your phone, in Drive or wherever you like</string>
+    <string name="backup_save_note">Everything in one file, progress photos too: on your phone, in Drive or wherever you like</string>
     <string name="backup_last">Last backup: %s</string>
     <string name="backup_restore">Restore a backup</string>
     <string name="backup_restore_note">Pick the file you saved</string>

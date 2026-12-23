@@ -12,20 +12,20 @@ import com.schwarckstudio.lionfitness.domain.logic.RoutineDraft
 import java.util.UUID
 import javax.inject.Inject
 
-/** Guarda una rutina propuesta como una más, que se edita y se entrena igual que las otras. Devuelve cuál es. */
+/** Guarda una rutina propuesta como una más, que se edita y se entrena igual que las otras. [byAi], si la hizo una IA: la que hace la app con sus reglas no lo es. Devuelve cuál es. */
 class SaveRoutineDraftUseCase @Inject constructor(private val routines: RoutinesRepository) {
-    suspend operator fun invoke(draft: RoutineDraft): String {
+    suspend operator fun invoke(draft: RoutineDraft, byAi: Boolean): String {
         val id = UUID.randomUUID().toString()
         routines.saveRoutine(
-            draft.entity(id),
+            draft.entity(id, byAi),
             draft.exercises.mapIndexed { order, exercise -> RoutineExerciseCrossRef(id, exercise.exercise.id, order, exercise.sets, exercise.repsText) },
             draft.exercises.flatMap { exercise -> (1..exercise.sets).map { exercise.set(id, it) } }
         )
         return id
     }
 
-    private fun RoutineDraft.entity(id: String) = RoutineEntity(
-        id = id, name = name.trim(), isAiCreated = true, isSynced = false, executionCount = 0,
+    private fun RoutineDraft.entity(id: String, byAi: Boolean) = RoutineEntity(
+        id = id, name = name.trim(), isAiCreated = byAi, isSynced = false, executionCount = 0,
         // Los porqués no se pierden al guardarla: quedan en sus notas
         userNotes = (listOf(note) + exercises.filter { it.why.isNotBlank() }.map { "${it.exercise.name}: ${it.why}" }).filter { it.isNotBlank() }.joinToString("\n"),
         description = exercises.take(3).joinToString(", ") { it.exercise.name } + if (exercises.size > 3) "..." else "",

@@ -1241,7 +1241,7 @@
     </plurals>
     <string name="backup_title">Copia de seguridad</string>
     <string name="backup_save">Guardar una copia</string>
-    <string name="backup_save_note">Todo en un archivo: en el teléfono, en Drive o donde prefieras</string>
+    <string name="backup_save_note">Todo en un archivo, también tus fotos de progreso: en el teléfono, en Drive o donde prefieras</string>
     <string name="backup_last">Última copia: %s</string>
     <string name="backup_restore">Recuperar una copia</string>
     <string name="backup_restore_note">Elige el archivo que guardaste</string>

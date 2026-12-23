@@ -32,6 +32,6 @@ data class Exercise(
 ) {
     val isStretch: Boolean get() = category == STRETCHING
 
-    /** Lo que trabaja en una serie. */
-    val work: BodyWork get() = if (isStretch) BodyWork() else bodyWork(target, bodyPart, secondaryMuscles, parts)
+    /** Lo que trabaja en una serie. Se lee una vez: elegir una rutina lo mira miles de veces. */
+    val work: BodyWork by lazy(LazyThreadSafetyMode.PUBLICATION) { if (isStretch) BodyWork() else bodyWork(target, bodyPart, secondaryMuscles, parts) }
 }
