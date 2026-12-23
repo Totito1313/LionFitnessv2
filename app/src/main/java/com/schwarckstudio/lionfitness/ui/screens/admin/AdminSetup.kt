@@ -7,10 +7,10 @@ import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
-import com.schwarckstudio.lionfitness.ui.theme.ColorToken
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.TitleFont
+import com.schwarckstudio.lionfitness.ui.theme.changed
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.util.inLanguage
@@ -75,10 +75,7 @@ private fun lookLines(look: Appearance): List<Line> {
 
 private fun colorLines(tokens: DesignTokens): List<Line> = listOf(false, true).flatMap { dark ->
     val theme = if (dark) inLanguage("oscuro", "dark") else inLanguage("claro", "light")
-    tokens.colors.of(dark).map { (name, hex) ->
-        val label = ColorToken.entries.firstOrNull { it.name == name }?.label ?: name
-        Line("$label ($theme)", hex, inLanguage("de fábrica", "factory"))
-    }
+    tokens.colors.changed(dark).map { (token, hex) -> Line("${token.label} ($theme)", hex, inLanguage("de fábrica", "factory")) }
 }
 
 private fun islandLine(island: List<Destination>): Line {

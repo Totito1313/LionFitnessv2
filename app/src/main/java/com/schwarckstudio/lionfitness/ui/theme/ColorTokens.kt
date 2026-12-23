@@ -127,3 +127,7 @@ fun ColorOverrides.with(token: ColorToken, dark: Boolean, hex: String?): ColorOv
     fun Map<String, String>.changed() = if (hex == null) this - token.name else this + (token.name to hex)
     return if (dark) copy(dark = this.dark.changed()) else copy(light = light.changed())
 }
+
+/** Los colores cambiados. Uno que la app ya no tiene puede venir en una configuración vieja: ese no cuenta. */
+fun ColorOverrides.changed(dark: Boolean): Map<ColorToken, String> =
+    of(dark).mapNotNull { (name, hex) -> ColorToken.entries.firstOrNull { it.name == name }?.let { it to hex } }.toMap()

@@ -93,6 +93,17 @@ class AdminTest {
     }
 
     @Test
+    fun `a setup from an older version still works without what no longer exists`() {
+        val old = """DATOS {"design":{"island":{"height":61.0},"topBar":{"buttonTint":0.2},"card":{"opacity":0.5,"radius":20.0},"colors":{"dark":{"GlassBackground":"FF0000"}}},"backdrop":"Tide"}"""
+        val setup = setupFrom(old)!!
+        assertEquals(61f, setup.design.island.height)
+        assertEquals(20f, setup.design.card.radius)
+        val text = setupText(setup.design, setup.appearance, "1.0", onlyChanged = true)
+        assertTrue(text, "FF0000" !in text.substringBefore("DATOS"))
+        assertEquals(0, AdminPage.Colors.changes(setup.design, setup.appearance))
+    }
+
+    @Test
     fun `text that is not a setup changes nothing`() {
         val text = setupText(factory, Appearance(), "1.0", onlyChanged = true)
         for (bad in listOf("", "hola", text.dropLast(3).plus("{"))) assertNull(bad, setupFrom(bad))

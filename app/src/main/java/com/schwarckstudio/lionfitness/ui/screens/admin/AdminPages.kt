@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.changed
 import com.schwarckstudio.lionfitness.util.inLanguage
 
 internal enum class AdminSection(private val es: String, private val en: String) {
@@ -124,7 +125,7 @@ internal enum class AdminPage(
     fun changes(tokens: DesignTokens, look: Appearance): Int {
         val factory = Appearance()
         val chosen = when (this) {
-            Colors -> tokens.colors.light.size + tokens.colors.dark.size
+            Colors -> tokens.colors.changed(false).size + tokens.colors.changed(true).size
             Type -> listOf(look.titleFont != factory.titleFont, look.bodyFont != factory.bodyFont).count { it }
             Backdrop -> listOf(look.backdrop != factory.backdrop, look.backdropMoves != factory.backdropMoves).count { it }
             Frost -> if (look.frost != factory.frost) 1 else 0
