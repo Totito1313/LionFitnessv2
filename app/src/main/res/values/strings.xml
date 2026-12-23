@@ -2141,4 +2141,19 @@
         <item quantity="many">series</item>
         <item quantity="other">series</item>
     </plurals>
+    <string name="home_top">Arriba</string>
+    <string name="home_your_week">Tu semana</string>
+    <string name="home_week_done_of">%1$d de %2$d entrenos</string>
+    <string name="home_done_kilos">Hecho, %1$s kilos</string>
+    <string name="home_day_missed">Quedó sin hacer</string>
+    <string name="home_first_time">La primera vez</string>
+    <string name="home_see_workout">Ver el entreno</string>
+    <string name="home_do_today">Hacerla hoy</string>
+    <string name="home_again">Repetirla hoy</string>
+    <plurals name="home_days_since">
+        <item quantity="one">Hace %d día que no toca</item>
+        <item quantity="many">Hace %d días que no toca</item>
+        <item quantity="other">Hace %d días que no toca</item>
+    </plurals>
+    <string name="home_rest_day">Descansas</string>
 </resources>

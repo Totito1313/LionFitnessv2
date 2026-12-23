@@ -66,6 +66,10 @@ interface SettingsRepository {
     val designJson: Flow<String?>
     /** Lo que lleva la isla de navegación, como lo escribe `IslandLayout` (null, la de fábrica). */
     val island: Flow<String?>
+
+    /** Cómo se ve lo de arriba de Inicio, por su nombre; null es la de fábrica. */
+    val homeTop: Flow<String?>
+    suspend fun setHomeTop(name: String)
     /** Los bloques de una pantalla, como los escribe `BlockLayout` (null, los de fábrica). */
     fun blocks(page: BlockPage): Flow<String?>
     /** Cómo se quieren las tarjetas de un tema, como lo escribe `ShareLook` (null, las de fábrica). */
@@ -178,6 +182,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
+        val HOME_TOP = stringPreferencesKey("home_top")
         fun blocks(page: BlockPage) = stringPreferencesKey("blocks_${page.name}")
         fun shareLook(topic: ShareTopic) = stringPreferencesKey("share_${topic.name}")
         val LAST_BACKUP = longPreferencesKey("last_backup")
@@ -301,6 +306,12 @@ class SettingsRepositoryImpl @Inject constructor(
     override val designJson: Flow<String?> = dataStore.data.map { it[Keys.DESIGN] }
 
     override val island: Flow<String?> = dataStore.data.map { it[Keys.ISLAND] }
+
+    override val homeTop: Flow<String?> = dataStore.data.map { it[Keys.HOME_TOP] }
+
+    override suspend fun setHomeTop(name: String) {
+        dataStore.edit { it[Keys.HOME_TOP] = name }
+    }
 
     override suspend fun setIsland(items: String?) {
         dataStore.edit { if (items == null) it.remove(Keys.ISLAND) else it[Keys.ISLAND] = items }

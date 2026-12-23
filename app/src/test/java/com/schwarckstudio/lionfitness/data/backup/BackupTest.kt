@@ -152,6 +152,7 @@ class BackupTest {
                 it.execSQL("ALTER TABLE exercises DROP COLUMN measure")
                 listOf("parts", "compound", "sameAs", "isFavorite").forEach { column -> it.execSQL("ALTER TABLE exercises DROP COLUMN $column") }
                 it.execSQL("ALTER TABLE body_measurements DROP COLUMN source")
+                it.execSQL("ALTER TABLE routines DROP COLUMN color")
                 it.execSQL("DROP TABLE journal_entries")
                 it.execSQL("DROP TABLE progress_photos")
                 it.version = 23

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -67,6 +68,9 @@ fun BlockGrid(
     hasContent: (Block) -> Boolean = { true },
     enter: @Composable () -> Modifier = { Modifier },
     viewModel: BlocksViewModel = hiltViewModel(),
+    grid: LazyGridState = rememberLazyGridState(),
+    /** Lo que un bloque añade a sus opciones. */
+    options: @Composable ColumnScope.(Block) -> Unit = {},
     content: @Composable (block: Block, half: Boolean) -> Unit
 ) {
     val placed = viewModel.placed(page).collectAsStateWithLifecycle().value ?: return
@@ -79,7 +83,6 @@ fun BlockGrid(
     val shown = placed.filter { hasContent(it.block) }
     // Mientras se arrastra nadie se estira: se ve el hueco que se va a llenar
     val halves = if (isDragging) shown.map { it.half } else BlockLayout.halves(shown)
-    val grid = rememberLazyGridState()
     val order = rememberReorderableLazyGridState(grid, contentPadding) { from, to ->
         val block = Block.entries.firstOrNull { it.name == from.key } ?: return@rememberReorderableLazyGridState
         val target = Block.entries.firstOrNull { it.name == to.key } ?: return@rememberReorderableLazyGridState
@@ -88,7 +91,7 @@ fun BlockGrid(
     }
 
     held?.let { block ->
-        placed.firstOrNull { it.block == block }?.let { BlockSheet(it, placed, shown.map { it.block }, { viewModel.set(page, it) }) { held = null } }
+        placed.firstOrNull { it.block == block }?.let { BlockSheet(it, placed, shown.map { it.block }, { viewModel.set(page, it) }, options) { held = null } }
     }
     LazyVerticalGrid(
         GridCells.Fixed(2), modifier.fillMaxSize(), grid, contentPadding,
@@ -143,11 +146,12 @@ fun Titled(block: Block, trailing: @Composable (RowScope.() -> Unit)? = null, co
 /** Lo que se puede hacer con un bloque: su ancho, moverlo de uno en uno entre los que se ven ([shown]) y quitarlo. */
 @Composable
 internal fun BlockSheet(
-    item: PlacedBlock, placed: List<PlacedBlock>, shown: List<Block>, onChange: (List<PlacedBlock>) -> Unit, onDismiss: () -> Unit
+    item: PlacedBlock, placed: List<PlacedBlock>, shown: List<Block>, onChange: (List<PlacedBlock>) -> Unit, options: @Composable ColumnScope.(Block) -> Unit = {}, onDismiss: () -> Unit
 ) {
     val index = shown.indexOf(item.block)
     fun moveTo(target: Block) = onChange(BlockLayout.move(placed, item.block, target))
     LionSheet(onDismiss, title = stringResource(item.block.title), subtitle = stringResource(R.string.blocks_options_note)) {
+        options(item.block)
         if (item.block.canBeHalf) LionTabs(
             listOf(stringResource(R.string.blocks_half), stringResource(R.string.blocks_whole)), if (item.half) 0 else 1,
             { onChange(BlockLayout.resize(placed, item.block, it == 0)) }, Modifier.padding(bottom = LionSpace.x8)

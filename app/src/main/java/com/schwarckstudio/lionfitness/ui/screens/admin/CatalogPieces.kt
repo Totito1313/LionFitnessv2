@@ -1,5 +1,13 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineStrip
+import com.schwarckstudio.lionfitness.ui.components.exercises.rememberSideOf
+import com.schwarckstudio.lionfitness.ui.components.exercises.TouchPoster
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyTouch
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.domain.model.PlannedLine
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
+import com.schwarckstudio.lionfitness.data.model.Measure
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
@@ -653,6 +661,8 @@ private val dataPieces = listOf(
     CatalogPiece("BodyPoster", "El cuerpo a tamaño de cartel, sobre un color vivo.", "The body at poster size, over a vivid colour.") {
         BodyPoster(bodyWork("chest", secondary = listOf("triceps", "delts")), 420.dp, Modifier.height(200.dp).clip(LionShapes.Card).background(RoutineKind.Push.color), focusY = 0.55f)
     },
+    CatalogPiece("TouchPoster", "El mismo, que se toca: el músculo elegido se queda encendido y el cuerpo se da la vuelta.", "The same, but you can touch it: the muscle you pick stays lit and the body turns around.") { TouchPosterSample() },
+    CatalogPiece("RoutineStrip", "Lo que encabeza una rutina abierta en una lista: su color, el cuerpo de cerca y su nombre.", "What heads an open routine in a list: its colour, the body up close and its name.") { RoutineStripSample() },
     CatalogPiece("BodyMap", "Los músculos y cuánto se entrenaron.", "The muscles and how much they were trained.") {
         BodyMap(sampleWork, Modifier.height(LionSpace.x40 * 6).align(Alignment.CenterHorizontally))
     },
@@ -787,4 +797,26 @@ private fun PillSample() {
     LionPill(open, { open = !open }, header = {
         PillHeader(inLanguage("Empuje A", "Push A"), "4 · 55 min", "3.873 kg", "+423", LionTheme.colors.PositiveText) { BodyMedal(bodyWork("chest", secondary = listOf("triceps")), RoutineKind.Push.color) }
     }) { Text(AdminTexts.sampleText, Modifier.padding(LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.body) }
+}
+
+@Composable
+private fun TouchPosterSample() {
+    var chosen by remember { mutableStateOf<Muscle?>(null) }
+    val turned = rememberSideOf(chosen, false)
+    TouchPoster(
+        bodyWork("chest", secondary = listOf("triceps", "delts")), 420.dp, BodyTouch(chosen, turned, inLanguage("Un cuerpo de muestra", "A sample body")) { muscle -> chosen = muscle.takeIf { it != chosen } },
+        Modifier.height(220.dp).clip(LionShapes.Card).background(RoutineKind.Push.color), focusY = 0.55f
+    )
+}
+
+@Composable
+private fun RoutineStripSample() {
+    val look = RoutineLook(
+        "sample", inLanguage("Empuje A", "Push A"), minutes = 55,
+        exercises = listOf(PlannedLine("bench", "Press", bodyWork("chest", secondary = listOf("triceps")), Measure.WEIGHT, List(3) { RoutineSetEntity(routineId = "", exerciseId = "bench", setNumber = it + 1, repsMin = 6) }))
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        RoutineStrip(look, inLanguage("Mañana · 55 min", "Tomorrow · 55 min"), big = true, tag = "3.873 kg · +423")
+        RoutineStrip(look, inLanguage("4 ejercicios · 55 min", "4 exercises · 55 min"))
+    }
 }

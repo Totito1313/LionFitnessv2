@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
+import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
@@ -93,7 +94,9 @@ data class HomeUiState(
     val sets: List<GoalProgress> = emptyList(),
     /** Los kilos de este mes. */
     val monthKilos: Double = 0.0,
-    val weights: List<BodyMeasurementEntity> = emptyList()
+    val weights: List<BodyMeasurementEntity> = emptyList(),
+    /** Cómo se ve lo de arriba. */
+    val top: HomeTop = HomeTop.Slide
 )
 
 /** Lo trabajado en los últimos siete días: series por grupo, de más a menos, y músculo a músculo. */
@@ -112,7 +115,7 @@ class HomeViewModel @Inject constructor(
     repository: RoutinesRepository,
     private val bodyDao: BodyDao,
     userRepository: UserRepository,
-    settings: SettingsRepository
+    private val settings: SettingsRepository
 ) : ViewModel() {
 
     private val userName: Flow<String?> = userRepository.profile.map { it.displayName }.onStart { emit(null) }
@@ -167,7 +170,11 @@ class HomeViewModel @Inject constructor(
             monthKilos = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.sumOf { it.volumeKg },
             weights = weights
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
+    }.combine(settings.homeTop) { state, top -> state.copy(top = HomeTop.read(top)) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
+
+    fun setTop(top: HomeTop) {
+        viewModelScope.launch { settings.setHomeTop(top.name) }
+    }
 
     fun saveWeight(value: Double) {
         viewModelScope.launch { bodyDao.save(listOf(BodyMeasurementEntity(BodyMetric.WEIGHT, LocalDate.now().toEpochDay(), value))) }

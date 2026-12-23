@@ -1,0 +1,362 @@
+package com.schwarckstudio.lionfitness.ui.screens.home
+
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.DayState
+import com.schwarckstudio.lionfitness.domain.logic.HomeTop
+import com.schwarckstudio.lionfitness.domain.logic.dayState
+import com.schwarckstudio.lionfitness.domain.logic.deckOrder
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
+import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
+import com.schwarckstudio.lionfitness.ui.components.kit.bleed
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weekDayLetter
+import com.schwarckstudio.lionfitness.util.weekDayName
+import com.schwarckstudio.lionfitness.util.weekStart
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+/** Lo que se puede hacer desde la carta de un día. */
+class DayActions(
+    val onStart: (routineId: String) -> Unit, val onRepeat: (sessionId: String) -> Unit, val onOpenRoutine: (id: String) -> Unit, val onOpenWorkout: (sessionId: String) -> Unit, val onFree: () -> Unit,
+    /** Null si la app no hace rutinas. */
+    val onRecommend: (() -> Unit)?
+)
+
+private const val WeekDays = 7
+private const val MostMarks = 4
+
+/**
+ * Lo de arriba de Inicio cuando se sigue un plan: los siete días y la carta del que se mira, en la forma que eligió la persona. Tocar
+ * un día trae su carta. [top] es lo que mide la barra: el póster sube hasta el borde de la pantalla si va lo primero, y entonces lleva
+ * él escrito el [title] de la pantalla.
+ */
+@Composable
+fun HomeTopCards(style: HomeTop, plan: TodayPlan, actions: DayActions, top: Dp, isFirst: Boolean, modifier: Modifier = Modifier, title: String? = null) {
+    var day by rememberSaveable(plan.today) { mutableIntStateOf(plan.today) }
+    when (style) {
+        HomeTop.Slide -> Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+            WeekIndex(plan, day, titled = true) { day = it }
+            DayPager(plan, day, { day = it }, Modifier.bleed(LionSpace.x16), PaddingValues(horizontal = LionSpace.x32)) { DayCard(plan, it, actions, Modifier.fillMaxWidth().height(cardHeight(CardHeight, AroundCard))) }
+        }
+        HomeTop.Deck -> Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+            WeekIndex(plan, day, titled = false) { day = it }
+            Deck(plan, day, actions) { day = it }
+        }
+        HomeTop.Poster -> FullPoster(plan, day, { day = it }, actions, top, isFirst, title, modifier)
+    }
+}
+
+private val CardHeight = 268.dp
+private val DeckHeight = 300.dp
+private val DeckStep = 52.dp
+
+/** Con la letra grande lo escrito pide más alto; en un teléfono bajo, lo justo para que el botón quede por encima de la isla. [taken] es lo que ocupa lo demás. */
+@Composable
+private fun cardHeight(base: Dp, taken: Dp): Dp {
+    val room = (LocalConfiguration.current.screenHeightDp.dp - taken).coerceAtLeast(LeastCard)
+    return minOf(base * LocalDensity.current.fontScale.coerceIn(1f, 1.35f), room)
+}
+
+private val LeastCard = 232.dp
+
+/** La barra, los días y la isla. */
+private val AroundCard = 390.dp
+
+/** Por debajo de esto no caben las figuras de los ejercicios sin empujar el botón. */
+private val RoomForMarks = 262.dp
+
+/** Los siete días, con su rutina: hechos, el de hoy y los que faltan. */
+@Composable
+private fun WeekIndex(plan: TodayPlan, chosen: Int, titled: Boolean, onChoose: (Int) -> Unit) {
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x8)) {
+        if (titled) Row(Modifier.padding(start = LionSpace.x8, end = LionSpace.x8, top = LionSpace.x4, bottom = LionSpace.x4)) {
+            Text(stringResource(R.string.home_your_week), Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.title)
+            Text(stringResource(R.string.home_week_done_of, plan.completed.count { it }, plan.days.count { it != null }), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        }
+        DayMarks(plan, chosen, onPoster = false, onChoose)
+    }
+}
+
+@Composable
+private fun DayMarks(plan: TodayPlan, chosen: Int, onPoster: Boolean, onChoose: (Int) -> Unit) {
+    val colors = LionTheme.colors
+    val ink = if (onPoster) colors.OnDark else colors.TextPrimary
+    Row(Modifier.fillMaxWidth()) {
+        plan.days.forEachIndexed { day, routine ->
+            val isChosen = day == chosen
+            val fill by animateColorAsState(if (!isChosen) ink.copy(alpha = 0f) else if (onPoster) ink.copy(alpha = LionTheme.tokens.poster.button) else colors.Cell, label = "day")
+            val state = dayState(routine != null, plan.completed[day], day, plan.today)
+            val label = listOfNotNull(
+                weekDayName(day), stringResource(R.string.home_today).takeIf { day == plan.today }, routine?.name ?: stringResource(R.string.plans_free_day), stringResource(R.string.plans_done).takeIf { state == DayState.Done }
+            ).joinToString(", ")
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(LionSpace.x24)).background(fill).pressable({ onChoose(day) }).padding(vertical = LionSpace.x6)
+                    .clearAndSetSemantics { contentDescription = label; selected = isChosen; role = Role.Tab; onClick { onChoose(day); true } },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)
+            ) {
+                Text(weekDayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (day == plan.today || onPoster) ink else colors.TextSecondary)
+                Box(Modifier.size(LionSize.Medium), contentAlignment = Alignment.Center) {
+                    if (routine != null) RoutineMedal(routine, size = LionSize.Medium, resting = state == DayState.Ahead && !onPoster, isDone = state == DayState.Done)
+                    else Box(Modifier.size(LionSize.Medium).clip(CircleShape).background(ink.copy(alpha = if (onPoster) 0.16f else 0.06f)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(LionSpace.x6).clip(CircleShape).background(ink.copy(alpha = 0.45f)))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Las cartas de la semana, una por día. Deslizarlas cambia el día elegido, y elegirlo las desliza. */
+@Composable
+private fun DayPager(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, modifier: Modifier, padding: PaddingValues, onState: @Composable (PagerState) -> Unit = {}, card: @Composable (Int) -> Unit) {
+    val pager = rememberPagerState(day) { WeekDays }
+    LaunchedEffect(day) { if (pager.targetPage != day) pager.animateScrollToPage(day) }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect(onDay) }
+    onState(pager)
+    HorizontalPager(pager, modifier, padding, pageSpacing = if (padding == PaddingValues()) 0.dp else LionSpace.x10, beyondViewportPageCount = 1) { card(it) }
+}
+
+/** El color de un día: el de su rutina o, si es libre, uno apagado. */
+@Composable
+private fun TodayPlan.colorOf(day: Int): Color = days[day]?.color ?: LionTheme.colors.RoutineGraphite
+
+@Composable
+private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Modifier = Modifier) {
+    val color = plan.colorOf(day)
+    Box(modifier.clip(RoundedCornerShape(LionTheme.tokens.poster.radius.dp)).background(color)) {
+        DayBody(plan.days[day], color, LionTheme.tokens.poster.body.dp)
+        DayWords(plan, day, actions, Modifier.fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14), LionType.display)
+        if (plan.completed[day] && plan.days[day] != null) Box(Modifier.align(Alignment.TopEnd).padding(LionSpace.x16).size(LionSize.Medium).clip(CircleShape).background(LionTheme.colors.OnDark), contentAlignment = Alignment.Center) {
+            Icon(UiIcons.Check, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(LionIcon.Large))
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.DayBody(routine: RoutineLook?, color: Color, height: Dp, focusY: Float = 0.5f, headroom: Dp = 0.dp) {
+    Box(Modifier.matchParentSize()) {
+        if (routine != null) BodyPoster(routine.shape, height, kind = routine.kind, centerX = 0.78f, focusY = focusY, headroom = headroom)
+        else BodyPoster(BodyWork(), height, centerX = 0.78f, focusY = 0.4f, headroom = headroom)
+    }
+    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.2f to color.copy(alpha = 0.82f), 0.72f to color.copy(alpha = 0f))))
+}
+
+/** Cuándo, qué, cómo va, con qué ejercicios y el botón de lo que tiene sentido hacer con ese día. */
+@Composable
+private fun DayWords(plan: TodayPlan, day: Int, actions: DayActions, modifier: Modifier, title: TextStyle) {
+    val ink = LionTheme.colors.OnDark
+    val bold = LionType.body.copy(fontWeight = FontWeight.Bold)
+    val routine = plan.days[day]
+    val state = dayState(routine != null, plan.completed[day], day, plan.today)
+    val date = LocalDate.now().weekStart().plusDays(day.toLong())
+    // Lo de la última vez vale para un día hecho solo si fue esta semana
+    val last = routine?.last?.takeIf { state != DayState.Done || it.day >= LocalDate.now().weekStart() }
+    BoxWithConstraints(modifier) {
+        val hasRoom = maxHeight > RoomForMarks * LocalDensity.current.fontScale
+        Column(Modifier.fillMaxSize()) {
+            val name = if (day == plan.today) stringResource(R.string.home_today) else date.text("EEEEd", appLocale).replaceFirstChar { it.uppercase() }
+            Text(listOfNotNull(name, routine?.minutes?.takeIf { it > 0 && state != DayState.Done }?.let { "$it min" }).joinToString(", "), style = bold, color = ink, maxLines = 1)
+            Text(routine?.name ?: stringResource(R.string.home_rest_day), Modifier.fillMaxWidth(0.8f), ink, style = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val note = when (state) {
+                DayState.Done -> last?.takeIf { it.kilos > 0 }?.let { stringResource(R.string.home_done_kilos, it.kilos.localText(0)) } ?: stringResource(R.string.plans_done)
+                DayState.Missed -> stringResource(R.string.home_day_missed)
+                DayState.Rest -> plan.after(day) ?: stringResource(R.string.home_week_done)
+                else -> last?.let { ChronoUnit.DAYS.between(it.day, LocalDate.now()).toInt() }?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_days_since, it, it) } ?: stringResource(R.string.home_first_time)
+            }
+            Text(note, Modifier.fillMaxWidth(0.7f).padding(top = LionSpace.x2), ink, style = bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (routine != null && hasRoom) Row(Modifier.padding(top = LionSpace.x12).clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+                routine.exercises.take(MostMarks).forEach { ExerciseMark(it.name, it.work, ink.copy(alpha = LionTheme.tokens.poster.button), size = LionSize.Medium) }
+            }
+            Box(Modifier.weight(1f))
+            DayButton(state, routine, last?.sessionId, actions, Modifier.fillMaxWidth(if (LocalDensity.current.fontScale > 1.15f) 1f else ButtonShare))
+        }
+    }
+}
+
+/** Lo que ocupa el botón de una carta: el cuerpo se ve a su lado. */
+private const val ButtonShare = 0.76f
+
+/** Lo siguiente que toca después de un día libre: «Mañana, Pierna A». */
+@Composable
+private fun TodayPlan.after(day: Int): String? {
+    val next = (day + 1..6).firstOrNull { days[it] != null && !completed[it] } ?: return null
+    return stringResource(R.string.home_next_day, weekDayName(next).lowercase(), days[next]!!.name)
+}
+
+@Composable
+private fun DayButton(state: DayState, routine: RoutineLook?, lastSession: String?, actions: DayActions, modifier: Modifier) {
+    val text = stringResource(
+        when (state) {
+            DayState.Rest -> R.string.train_empty_title
+            DayState.Done -> if (lastSession != null) R.string.home_see_workout else R.string.plans_see_routine
+            DayState.Missed -> R.string.home_do_today
+            DayState.Today -> R.string.plans_start
+            DayState.Ahead -> R.string.plans_start_early
+        }
+    )
+    val act = {
+        when {
+            routine == null -> actions.onFree()
+            state == DayState.Done -> if (lastSession != null) actions.onOpenWorkout(lastSession) else actions.onOpenRoutine(routine.id)
+            else -> actions.onStart(routine.id)
+        }
+    }
+    LionSplitButton(text, act, stringResource(R.string.program_more), modifier, UiIcons.Play.takeIf { state != DayState.Done }, fill = true, tone = LionTheme.colors.OnDark) { close ->
+        if (routine != null) {
+            LionDropdownMenuItem(stringResource(R.string.plans_see_routine), { close(); actions.onOpenRoutine(routine.id) }, icon = UiIcons.Barbell)
+            if (state == DayState.Done) LionDropdownMenuItem(stringResource(R.string.home_again), { close(); actions.onStart(routine.id) }, icon = UiIcons.Play)
+            routine.last?.let { LionDropdownMenuItem(stringResource(R.string.plans_repeat_last), { close(); actions.onRepeat(it.sessionId) }, icon = UiIcons.Repeat) }
+            LionDropdownMenuItem(stringResource(R.string.train_empty_title), { close(); actions.onFree() }, icon = UiIcons.Plus)
+        }
+        actions.onRecommend?.let { LionDropdownMenuItem(stringResource(R.string.recommend_make), { close(); it() }, icon = UiIcons.Sparkle) }
+    }
+}
+
+/** El mazo: la del día elegido delante y las dos que siguen asomando debajo, con su nombre. Tocar una la trae. */
+@Composable
+private fun Deck(plan: TodayPlan, front: Int, actions: DayActions, onDay: (Int) -> Unit) {
+    val motion = LionTheme.tokens.motion
+    val behind = deckOrder(front, WeekDays, 2)
+    val height = cardHeight(DeckHeight, AroundCard)
+    val shape = RoundedCornerShape(LionTheme.tokens.poster.radius.dp)
+    Box(Modifier.fillMaxWidth().height(height + DeckStep * 2)) {
+        // Las que no se ven esperan justo detrás de la última: al traerlas suben desde ahí
+        (0 until WeekDays).forEach { day ->
+            val place = if (day == front) 0 else behind.indexOf(day) + 1
+            val isShown = day == front || place > 0
+            val y by animateDpAsState(if (day == front) 0.dp else if (place > 0) DeckStep * place else DeckStep * 2, spring(motion.slideDamping, motion.slideStiffness), label = "deck")
+            val open by animateFloatAsState(if (day == front) 1f else 0f, tween(motion.short), label = "deckOpen")
+            if (!isShown && open == 0f && y == DeckStep * 2) return@forEach
+            val color = plan.colorOf(day)
+            val name = plan.days[day]?.name ?: stringResource(R.string.home_rest_day)
+            Box(Modifier.offset(y = y).zIndex(if (day == front) WeekDays.toFloat() else (WeekDays - (if (place > 0) place else WeekDays - 1)).toFloat()).fillMaxWidth().height(height).shadow(LionSpace.x8, shape, clip = false).clip(shape).background(color)) {
+                if (open > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = open }) { DayCard(plan, day, actions, Modifier.fillMaxSize()) }
+                if (day != front) Row(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(DeckStep).pressable({ onDay(day) }, scaleDown = motion.pressWide).semantics(mergeDescendants = true) { role = Role.Button }.padding(horizontal = LionSpace.x22),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val style = LionType.title.copy(fontWeight = FontWeight.Bold)
+                    Text(name, Modifier.weight(1f), LionTheme.colors.OnDark, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(weekDayName(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.OnDark)
+                }
+            }
+        }
+    }
+}
+
+private val PosterHeight = 452.dp
+private val IslandRoom = 100.dp
+
+/** El póster entero: el color del día llega hasta arriba y a los lados, con la semana encima. Lo demás de Inicio asoma en una hoja debajo. */
+@Composable
+private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions: DayActions, top: Dp, isFirst: Boolean, title: String?, modifier: Modifier) {
+    val motion = LionTheme.tokens.motion
+    val color by animateColorAsState(plan.colorOf(day), tween(motion.long), label = "homePoster")
+    val radius = LionTheme.tokens.poster.radius.dp
+    val above = if (isFirst) top else 0.dp
+    val height = cardHeight(PosterHeight, above + IslandRoom)
+    val shape = if (isFirst) RoundedCornerShape(0.dp) else RoundedCornerShape(radius)
+    Box(
+        modifier.then(if (isFirst) Modifier.bleed(LionSpace.x16) else Modifier).layout { measurable, constraints ->
+            // Sube por debajo de la barra: lo que mide de más no empuja a lo que sigue
+            val extra = above.roundToPx()
+            val tail = if (isFirst) (radius / 2).roundToPx() else 0
+            val placed = measurable.measure(constraints)
+            layout(placed.width, placed.height - extra - tail) { placed.place(0, -extra) }
+        }.clip(shape).background(color)
+    ) {
+        DayPager(plan, day, onDay, Modifier.fillMaxWidth(), PaddingValues()) { shown ->
+            Box(Modifier.fillMaxWidth().height(height + above)) {
+                DayBody(plan.days[shown], color, LionTheme.tokens.poster.body.dp * 1.35f, focusY = 0.62f, headroom = above + LionSpace.x10)
+                DayWords(
+                    plan, shown, actions, Modifier.fillMaxSize().padding(start = LionSpace.x20, end = LionSpace.x16, top = above + LionSize.Tile + LionSpace.x40, bottom = if (isFirst) radius + LionSpace.x14 else LionSpace.x16), LionType.hero
+                )
+            }
+        }
+        Box(Modifier.fillMaxWidth().padding(top = above + LionSpace.x4, start = LionSpace.x10, end = LionSpace.x10).heightIn(min = LionSize.Tile)) { DayMarks(plan, day, onPoster = true, onDay) }
+        if (isFirst && title != null) {
+            // Como lo pone la barra, que sobre un cartel no lleva título: así se va con él al desplazar
+            val bar = LionTheme.tokens.topBar
+            Box(Modifier.padding(top = above - (bar.height + bar.gap).dp, start = LionSpace.x24).height(bar.height.dp), contentAlignment = Alignment.CenterStart) {
+                Text(title, style = LionType.display(bar.titleSize.sp, bar.titleSize.sp * 1.27f), color = LionTheme.colors.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (isFirst) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(radius).clip(RoundedCornerShape(topStart = radius, topEnd = radius)).background(LionTheme.colors.Background))
+    }
+}

@@ -50,4 +50,27 @@ class HomeRulesTest {
         assertTrue(FirstSteps.of(1, FirstSteps.ENOUGH - 1, 0, 0).isNeeded)
         assertFalse(FirstSteps.of(1, FirstSteps.ENOUGH, 0, 0).isNeeded)
     }
+
+    @Test
+    fun `each day says what can still be done with it`() {
+        assertEquals(DayState.Done, dayState(hasRoutine = true, isDone = true, day = 0, today = 2))
+        assertEquals(DayState.Missed, dayState(hasRoutine = true, isDone = false, day = 1, today = 2))
+        assertEquals(DayState.Today, dayState(hasRoutine = true, isDone = false, day = 2, today = 2))
+        assertEquals(DayState.Ahead, dayState(hasRoutine = true, isDone = false, day = 4, today = 2))
+        assertEquals("done ahead of time", DayState.Done, dayState(hasRoutine = true, isDone = true, day = 4, today = 2))
+        assertEquals(DayState.Rest, dayState(hasRoutine = false, isDone = false, day = 2, today = 2))
+    }
+
+    @Test
+    fun `the deck shows the next two and starts over on Sunday`() {
+        assertEquals(listOf(3, 4), deckOrder(front = 2, days = 7, shown = 2))
+        assertEquals(listOf(0, 1), deckOrder(front = 6, days = 7, shown = 2))
+    }
+
+    @Test
+    fun `an unknown way of seeing it falls back to sliding`() {
+        assertEquals(HomeTop.Deck, HomeTop.read("Deck"))
+        assertEquals(HomeTop.Slide, HomeTop.read(null))
+        assertEquals(HomeTop.Slide, HomeTop.read("Carousel"))
+    }
 }

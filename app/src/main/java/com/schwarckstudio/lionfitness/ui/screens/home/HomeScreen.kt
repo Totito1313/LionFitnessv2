@@ -5,20 +5,25 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,10 +35,12 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.FirstStep
+import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
+import com.schwarckstudio.lionfitness.ui.components.blocks.customizeTitle
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
@@ -50,6 +57,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.PosterBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
@@ -82,42 +91,64 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     val header = rememberFigureHeaderState(extraHeight = WeekStripHeight)
     // Sin plan ni entrenos la semana no tiene nada que contar: manda lo que hay que hacer para empezar
     val week = state.week?.takeIf { state.recent.isNotEmpty() || state.plan != null }
+    val coached by coach.uiState.collectAsStateWithLifecycle()
+    val hasContent = { block: Block ->
+        when (block) {
+            Block.HomeCoach -> coached.hasSomethingFor(BlockPage.Home)
+            Block.HomeStart -> state.steps.isNeeded
+            Block.HomeWeek -> state.week != null
+            Block.HomeRoutines -> state.routines.isNotEmpty()
+            Block.HomeMuscles -> state.muscles != null
+            Block.HomeHeavy -> state.monthKilos > 0
+            Block.HomeSets, Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeRecent, Block.HomeActivity -> state.recent.isNotEmpty()
+            else -> true
+        }
+    }
+    val placed by blocks.placed(BlockPage.Home).collectAsStateWithLifecycle()
+    // Con un plan y su tarjeta puesta, los días de la semana van en ella: repetirlos en la barra sobra
+    val hasCards = state.plan != null && placed?.any { it.block == Block.HomeToday } == true
+    val isFirst = placed?.firstOrNull { hasContent(it.block) }?.block == Block.HomeToday
+    val posterBar = remember { PosterBar() }
+    val isPoster = hasCards && isFirst && state.top == HomeTop.Poster
+    val grid = rememberLazyGridState()
+    if (isPoster) {
+        val reach = with(LocalDensity.current) { PosterReach.toPx() }
+        LaunchedEffect(grid) { snapshotFlow { grid.firstVisibleItemIndex == 0 && grid.firstVisibleItemScrollOffset < reach }.collect { posterBar.isOver = it } }
+    }
+    val padding = barsPadding(BottomBar.Island)
+    val title = state.userName?.let { stringResource(R.string.home_hello, it) } ?: stringResource(R.string.nav_home)
     ConfigureTopBar(
-        title = state.userName?.let { stringResource(R.string.home_hello, it) } ?: stringResource(R.string.nav_home),
+        title = title,
         // Con la semana debajo, el día ya se ve en ella
-        subtitle = if (week == null) today.text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() } else null,
-        header = week?.let { TopBarHeader(header, homeFigure(it, state.plan)) }
+        subtitle = if (week == null && !hasCards) today.text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() } else null,
+        header = week?.takeIf { !hasCards }?.let { TopBarHeader(header, homeFigure(it, state.plan)) },
+        actions = if (hasCards) listOf(TopBarAction(stringResource(BlockPage.Home.customizeTitle), UiIcons.Layers) { navigator.navigate(Screen.Customize(BlockPage.Home)) }) else emptyList(),
+        poster = posterBar.takeIf { isPoster }
     )
     if (state.isLoading) return
 
     if (isWeighing) MetricSheet(
         BodyMetric.WEIGHT, state.weights, { isWeighing = false }, { it[BodyMetric.WEIGHT]?.let(viewModel::saveWeight); isWeighing = false }, viewModel::deleteWeight
     )
-    val coached by coach.uiState.collectAsStateWithLifecycle()
     val openProgress = { navigator.replace(Screen.Statistics) }
     // Los bloques suben uno tras otro solo al abrir la app: volver a Inicio no hace esperar
     val entrance = rememberStagger(active = remember { MotionSession.firstTime("home") }, stepMillis = 70)
     BlockGrid(
-        BlockPage.Home, barsPadding(BottomBar.Island), if (week != null) Modifier.morphingContent(header) else Modifier,
-        hasContent = {
-            when (it) {
-                Block.HomeCoach -> coached.hasSomethingFor(BlockPage.Home)
-                Block.HomeStart -> state.steps.isNeeded
-                Block.HomeWeek -> state.week != null
-                Block.HomeRoutines -> state.routines.isNotEmpty()
-                Block.HomeMuscles -> state.muscles != null
-                Block.HomeHeavy -> state.monthKilos > 0
-                Block.HomeSets, Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeRecent, Block.HomeActivity -> state.recent.isNotEmpty()
-                else -> true
-            }
-        },
-        enter = { Modifier.staggerIn(entrance, offsetY = 20.dp) }, viewModel = blocks
+        BlockPage.Home, padding, if (week != null && !hasCards) Modifier.morphingContent(header) else Modifier, hasContent = hasContent,
+        enter = { Modifier.staggerIn(entrance, offsetY = 20.dp) }, viewModel = blocks, grid = grid,
+        options = { if (it == Block.HomeToday && state.plan != null) HomeTopPicker(state.top, viewModel::setTop, Modifier.padding(bottom = LionSpace.x8)) }
     ) { block, half ->
         when (block) {
-            Block.HomeToday -> TodayCard(
-                plan = state.plan,
+            Block.HomeToday -> state.plan?.let { plan ->
+                HomeTopCards(
+                    state.top, plan,
+                    DayActions(
+                        onStart = { navigator.navigate(Screen.ActiveWorkout(it)) }, onRepeat = { navigator.navigate(Screen.RepeatWorkout(it)) }, onOpenRoutine = { navigator.navigate(Screen.RoutineDetail(it)) },
+                        onOpenWorkout = { navigator.navigate(Screen.WorkoutDetail(it)) }, onFree = { navigator.navigate(Screen.ActiveTraining) }, onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { coached.makesRoutines }
+                    ), top = padding.calculateTopPadding(), isFirst = isFirst, title = title
+                )
+            } ?: TodayCard(
                 hasRoutines = state.routines.isNotEmpty(),
-                onStart = { navigator.navigate(Screen.ActiveWorkout(it)) },
                 onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
                 onOpenRoutines = { navigator.replace(Screen.Routines) },
                 onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) },
@@ -183,6 +214,9 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
         }
     }
 }
+
+/** Lo que se desplaza Inicio antes de que el póster deje de estar bajo la barra. */
+private val PosterReach = 340.dp
 
 /** La semana contra el plan: cuántos van de los que tocan y cuántos faltan. Sin plan, lo que se lleva entrenado. */
 @Composable

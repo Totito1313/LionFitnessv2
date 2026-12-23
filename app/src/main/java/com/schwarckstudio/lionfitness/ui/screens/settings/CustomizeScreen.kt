@@ -42,6 +42,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.screens.home.HomeTopPicker
+import com.schwarckstudio.lionfitness.ui.screens.home.HomeTopPreview
+import com.schwarckstudio.lionfitness.ui.screens.home.HomeViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -68,6 +71,7 @@ fun CustomizeScreen(page: BlockPage, viewModel: BlocksViewModel = hiltViewModel(
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding()), verticalArrangement = Arrangement.spacedBy(LionSpace.x22)
     ) {
+        if (page == BlockPage.Home) HomeTopSection()
         Text(stringResource(R.string.blocks_hint), Modifier.padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         if (placed.isNotEmpty()) LionRowGroup(stringResource(R.string.blocks_shown)) {
             LionOrderRows(blocks, { from, to -> viewModel.set(page, placed.moved(from, to)) }) { block, handle ->
@@ -99,6 +103,17 @@ fun CustomizeScreen(page: BlockPage, viewModel: BlocksViewModel = hiltViewModel(
         if (placed != BlockLayout.default(page)) {
             LionButton(stringResource(R.string.blocks_reset), { isResetting = true }, Modifier.fillMaxWidth(), LionButtonStyle.Danger, icon = UiIcons.Undo)
         }
+    }
+}
+
+/** Cómo se ve lo de arriba de Inicio, en pequeño y al momento. Solo tiene sentido si se sigue un plan. */
+@Composable
+private fun HomeTopSection(viewModel: HomeViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val plan = state.plan ?: return
+    LionRowGroup(stringResource(R.string.home_top)) {
+        HomeTopPreview(state.top, plan, Modifier.align(Alignment.CenterHorizontally).padding(vertical = LionSpace.x14))
+        HomeTopPicker(state.top, viewModel::setTop, Modifier.padding(bottom = LionSpace.x14))
     }
 }
 
