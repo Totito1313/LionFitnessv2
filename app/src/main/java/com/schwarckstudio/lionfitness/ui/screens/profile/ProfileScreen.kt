@@ -120,6 +120,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val navigator = LocalNavigator.current
     var editing by rememberSaveable { mutableStateOf(false) }
     var leaving by rememberSaveable { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
     ConfigureTopBar(
         stringResource(R.string.profile_title), onBackClick = { navigator.back() },
         actions = listOfNotNull(
@@ -130,6 +131,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val profile = state.profile ?: return
     val goToLogin = { viewModel.leave { navigator.replaceAll(Screen.Login) } }
     if (editing) EditSheet(profile, { editing = false }) { name, fields -> viewModel.save(name, fields); editing = false }
+    if (deleting) DeleteAccountSheet({ deleting = false }) { onFailed -> viewModel.deleteAccount({ deleting = false }, onFailed) }
     if (leaving) LionConfirmSheet(
         title = stringResource(R.string.settings_logout_title), message = stringResource(R.string.settings_logout_message), confirmText = stringResource(R.string.settings_logout),
         onConfirm = { leaving = false; goToLogin() }, onDismissRequest = { leaving = false }, icon = UiIcons.User, destructive = true
@@ -140,7 +142,12 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
         Yours(state) { navigator.navigate(it) }
         LionGroup(stringResource(R.string.profile_account)) {
             if (state.isGuest) LionRow(stringResource(R.string.profile_create_account), icon = UiIcons.User, subtitle = stringResource(R.string.settings_sign_in_note), onClick = goToLogin)
-            else LionRow(stringResource(R.string.settings_logout), icon = UiIcons.User, subtitle = profile.email.ifBlank { null }, color = LionTheme.colors.NegativeText, onClick = { leaving = true })
+            else {
+                CloudRows(viewModel)
+                LionRow(stringResource(R.string.settings_logout), icon = UiIcons.User, subtitle = profile.email.ifBlank { null }, color = LionTheme.colors.NegativeText, onClick = { leaving = true })
+                RowDivider()
+                LionRow(stringResource(R.string.account_delete), icon = UiIcons.Trash, subtitle = stringResource(R.string.account_delete_note), color = LionTheme.colors.NegativeText, onClick = { deleting = true })
+            }
         }
     }
 }

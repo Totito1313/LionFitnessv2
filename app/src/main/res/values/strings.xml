@@ -2921,4 +2921,32 @@
     <string name="empty_round">Tu próximo número</string>
     <string name="empty_then">Hoy es entonces</string>
     <string name="empty_tape">Mídete con cinta</string>
+
+    <!-- La nube y la cuenta -->
+    <string name="cloud_title">Copia en la nube</string>
+    <string name="cloud_working">Poniéndose al día…</string>
+    <string name="cloud_waiting">Se hará cuando haya conexión</string>
+    <string name="cloud_done_today">Al día desde hoy</string>
+    <string name="cloud_done">Al día desde el %1$s</string>
+    <string name="cloud_mixed">En este teléfono hay cosas de otra cuenta. Toca para decidir</string>
+    <string name="cloud_old_app">Actualiza la app para traer lo último</string>
+    <plurals name="cloud_pending">
+        <item quantity="one">%1$d cambio por subir</item>
+        <item quantity="many">%1$d cambios por subir</item>
+        <item quantity="other">%1$d cambios por subir</item>
+    </plurals>
+    <plurals name="cloud_offline">
+        <item quantity="one">Sin conexión: %1$d cambio por subir</item>
+        <item quantity="many">Sin conexión: %1$d cambios por subir</item>
+        <item quantity="other">Sin conexión: %1$d cambios por subir</item>
+    </plurals>
+    <string name="cloud_join_title">¿Lo de este teléfono es tuyo?</string>
+    <string name="cloud_join_message">Es de otra cuenta. Si es tuyo, se junta con lo de esta. Si es de otra persona, no lo juntes: quedarían sus entrenos entre los tuyos.</string>
+    <string name="cloud_join">Es mío, juntarlo</string>
+    <string name="account_delete">Borrar mi cuenta</string>
+    <string name="account_delete_note">Y todo lo que guarda en el servidor</string>
+    <string name="account_delete_message">Se borran tu cuenta, tu perfil y tu copia en la nube. Lo que hay en este teléfono se queda, y puedes seguir usando la app sin cuenta.</string>
+    <string name="account_delete_hold">Mantén para borrarla</string>
+    <string name="account_delete_undo">No se puede deshacer.</string>
+    <string name="account_delete_failed">No se pudo borrar. Mira tu conexión y vuelve a intentarlo</string>
 </resources>

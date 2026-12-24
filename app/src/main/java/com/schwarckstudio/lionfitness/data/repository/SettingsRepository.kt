@@ -16,6 +16,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Care
+import com.schwarckstudio.lionfitness.domain.logic.CloudPlan
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.CoachWish
 import com.schwarckstudio.lionfitness.domain.logic.Experience
@@ -120,6 +121,11 @@ interface SettingsRepository {
     fun shareLook(topic: ShareTopic): Flow<String?>
     /** Cuándo se guardó la última copia de seguridad. */
     val lastBackup: Flow<Long?>
+    /** La nube que tiene, como la dijo el servidor la última vez, y cuándo se puso al día. */
+    val cloudPlan: Flow<CloudPlan?>
+    suspend fun setCloudPlan(plan: CloudPlan?)
+    val lastSync: Flow<Long?>
+    suspend fun setLastSync(date: Long)
 
     suspend fun setLanguage(language: String)
     suspend fun setUnitSystem(unitSystem: String)
@@ -266,9 +272,11 @@ class SettingsRepositoryImpl @Inject constructor(
         fun blocks(page: BlockPage) = stringPreferencesKey("blocks_${page.name}")
         fun shareLook(topic: ShareTopic) = stringPreferencesKey("share_${topic.name}")
         val LAST_BACKUP = longPreferencesKey("last_backup")
+        val CLOUD_PLAN = stringPreferencesKey("cloud_plan")
+        val LAST_SYNC = longPreferencesKey("last_sync")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
-        val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP)
+        val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP, CLOUD_PLAN, LAST_SYNC)
 
         /** Dicen quién la usa, no cómo está puesta la app: no van en un `preset`. */
         val OF_THE_PERSON = setOf(LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, EXPERIENCE, CARE, REMINDER, SEEN_HINTS)
@@ -572,6 +580,18 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setAvailablePlates(plates: Set<Double>) {
         dataStore.edit { it[Keys.PLATES] = plates.map(Double::toString).toSet() }
+    }
+
+    override val cloudPlan: Flow<CloudPlan?> = settings.map { CloudPlan.read(it[Keys.CLOUD_PLAN]) }.distinctUntilChanged()
+
+    override suspend fun setCloudPlan(plan: CloudPlan?) {
+        dataStore.edit { if (plan == null) it.remove(Keys.CLOUD_PLAN) else it[Keys.CLOUD_PLAN] = CloudPlan.write(plan) }
+    }
+
+    override val lastSync: Flow<Long?> = settings.map { it[Keys.LAST_SYNC] }.distinctUntilChanged()
+
+    override suspend fun setLastSync(date: Long) {
+        dataStore.edit { it[Keys.LAST_SYNC] = date }
     }
 
     override val lastBackup: Flow<Long?> = settings.map { it[Keys.LAST_BACKUP] }

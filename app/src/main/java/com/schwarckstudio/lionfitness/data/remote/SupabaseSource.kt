@@ -36,7 +36,6 @@ data class UserProfileDto(
     val email: String,
     @kotlinx.serialization.SerialName("full_name") val displayName: String?,
     @kotlinx.serialization.SerialName("avatar_url") val photoUrl: String?,
-    val tier: String = "FREE",
     @kotlinx.serialization.SerialName("is_onboarded") val isOnboarded: Boolean = false,
     val gender: String? = null,
     val age: Int? = null,

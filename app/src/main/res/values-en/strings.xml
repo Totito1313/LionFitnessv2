@@ -2818,4 +2818,30 @@
     <string name="empty_round">Your next number</string>
     <string name="empty_then">Today is then</string>
     <string name="empty_tape">Use a tape measure</string>
+
+    <!-- La nube y la cuenta -->
+    <string name="cloud_title">Cloud backup</string>
+    <string name="cloud_working">Catching up…</string>
+    <string name="cloud_waiting">It will run when you’re online</string>
+    <string name="cloud_done_today">Up to date since today</string>
+    <string name="cloud_done">Up to date since %1$s</string>
+    <string name="cloud_mixed">This phone holds another account’s data. Tap to decide</string>
+    <string name="cloud_old_app">Update the app to get the latest</string>
+    <plurals name="cloud_pending">
+        <item quantity="one">%1$d change to upload</item>
+        <item quantity="other">%1$d changes to upload</item>
+    </plurals>
+    <plurals name="cloud_offline">
+        <item quantity="one">Offline: %1$d change to upload</item>
+        <item quantity="other">Offline: %1$d changes to upload</item>
+    </plurals>
+    <string name="cloud_join_title">Is what’s on this phone yours?</string>
+    <string name="cloud_join_message">It belongs to another account. If it’s yours, it joins this one. If it’s someone else’s, don’t: their workouts would end up among yours.</string>
+    <string name="cloud_join">It’s mine, join it</string>
+    <string name="account_delete">Delete my account</string>
+    <string name="account_delete_note">And everything it keeps on the server</string>
+    <string name="account_delete_message">Your account, your profile and your cloud backup are deleted. What’s on this phone stays, and you can keep using the app without an account.</string>
+    <string name="account_delete_hold">Hold to delete it</string>
+    <string name="account_delete_undo">This can’t be undone.</string>
+    <string name="account_delete_failed">It couldn’t be deleted. Check your connection and try again</string>
 </resources>

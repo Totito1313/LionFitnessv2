@@ -36,6 +36,9 @@ object ChangeTracking : RoomDatabase.Callback() {
         }
     }
 
+    /** Apunta como pendiente todo lo que hay. */
+    fun noteEverything(db: SupportSQLiteDatabase) = SyncKind.entries.forEach { noteAll(db, it) }
+
     /** Apunta como pendiente todo lo que ya hay de una clase. */
     private fun noteAll(db: SupportSQLiteDatabase, kind: SyncKind) {
         val table = kind.root

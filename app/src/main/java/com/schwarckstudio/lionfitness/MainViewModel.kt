@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.model.BodyForm
+import com.schwarckstudio.lionfitness.data.repository.CloudRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
@@ -50,6 +51,7 @@ class MainViewModel @Inject constructor(
     private val routines: RoutinesRepository,
     private val reminder: TrainingReminder,
     private val surfaces: PhoneSurfaces,
+    private val cloud: CloudRepository,
     userRepository: UserRepository
 ) : ViewModel() {
 
@@ -162,6 +164,7 @@ class MainViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { surfaces.follow() }
+        viewModelScope.launch { cloud.follow() }
         viewModelScope.launch {
             if (workoutManager.restore() && !cameForElse) _openWorkout.value = true
         }

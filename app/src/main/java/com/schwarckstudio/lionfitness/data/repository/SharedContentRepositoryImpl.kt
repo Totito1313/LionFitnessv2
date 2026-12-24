@@ -2,9 +2,12 @@ package com.schwarckstudio.lionfitness.data.repository
 
 import com.schwarckstudio.lionfitness.data.dto.remote.SharedContentDto
 import com.schwarckstudio.lionfitness.data.model.Resource
-import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.rpc
 import javax.inject.Inject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class SharedContentRepositoryImpl @Inject constructor(
     private val postgrest: Postgrest,
@@ -35,12 +38,8 @@ class SharedContentRepositoryImpl @Inject constructor(
 
     override suspend fun fetchContent(id: String): Resource<SharedContentDto> {
         return try {
-            val result = postgrest.from("shared_content")
-                .select {
-                    filter {
-                        eq("id", id)
-                    }
-                }.decodeSingleOrNull<SharedContentDto>()
+            // Con el enlace y nada más: la tabla entera no se puede leer
+            val result = postgrest.rpc("get_shared", buildJsonObject { put("wanted", id) }).decodeSingleOrNull<SharedContentDto>()
 
             if (result != null) {
                 Resource.Success(result)

@@ -125,6 +125,9 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
+    // --- Segundo plano ---
+    implementation(libs.work.runtime)
+
     // --- Kotlinx ---
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)

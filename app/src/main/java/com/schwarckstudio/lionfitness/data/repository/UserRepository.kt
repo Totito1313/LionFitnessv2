@@ -3,8 +3,6 @@ package com.schwarckstudio.lionfitness.data.repository
 import android.util.Log
 import com.schwarckstudio.lionfitness.data.local.dao.UserDao
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
-import com.schwarckstudio.lionfitness.data.manager.SubscriptionManager
-import com.schwarckstudio.lionfitness.data.model.UserTier
 import com.schwarckstudio.lionfitness.data.remote.SupabaseSource
 import com.schwarckstudio.lionfitness.data.remote.UserProfileDto
 import io.github.jan.supabase.auth.user.UserInfo
@@ -16,7 +14,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
@@ -28,22 +25,6 @@ class UserRepository @Inject constructor(
     private val avatar: AvatarStore
 ) {
 
-    /**
-     * Offline-First Strategy:
-     * 1. Return Local Data immediately (Flow).
-     * 2. Trigger Network Refresh in background.
-     * 3. Update Local Data (which updates the Flow).
-     */
-    fun getUserProfile(userId: String): Flow<UserEntity?> {
-        return userDao.getUser(userId).onEach {
-             // Side-effect: You might want to update the SubscriptionManager based on the local data
-             it?.let { user ->
-                 val tier = try { UserTier.valueOf(user.tier) } catch (e: Exception) { UserTier.FREE }
-                 SubscriptionManager.setTier(tier)
-             }
-        }
-    }
-
     suspend fun refreshUserProfile(userId: String) {
         try {
             val remoteUser = supabaseSource.getUserProfile(userId)
@@ -54,7 +35,6 @@ class UserRepository @Inject constructor(
                         email = remoteUser.email,
                         displayName = remoteUser.displayName,
                         photoUrl = remoteUser.photoUrl,
-                        tier = remoteUser.tier,
                         isOnboarded = remoteUser.isOnboarded,
                         gender = remoteUser.gender,
                         age = remoteUser.age,
@@ -73,7 +53,7 @@ class UserRepository @Inject constructor(
     /** Quien usa la app: su perfil guardado o, si aún no hay, lo que se sepa de su cuenta. Sin cuenta también hay perfil, solo en el teléfono. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val profile: Flow<UserEntity> = authRepository.currentUser.flatMapLatest { account ->
-        getUserProfile(account?.id ?: GUEST_ID).map { it ?: blankProfile(account) }
+        userDao.getUser(account?.id ?: GUEST_ID).map { it ?: blankProfile(account) }
     }.combine(avatar.uri) { profile, own -> if (own == null) profile else profile.copy(photoUrl = own) }
 
     /** Guarda en el teléfono y, si hay cuenta, también en el servidor. */
@@ -87,14 +67,14 @@ class UserRepository @Inject constructor(
         try {
             supabaseSource.updateUserProfile(
                 UserProfileDto(
-                    id = updated.id, email = updated.email, displayName = updated.displayName, photoUrl = updated.photoUrl, tier = updated.tier,
+                    id = updated.id, email = updated.email, displayName = updated.displayName, photoUrl = updated.photoUrl,
                     isOnboarded = updated.isOnboarded, gender = updated.gender, age = updated.age, weight = updated.weight, height = updated.height, goal = updated.goal
                 )
             )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Sin conexión se queda en el teléfono. Aún no hay cola para reintentarlo después.
+            // Sin conexión se queda en el teléfono; con la nube activa, sube con lo demás
             Log.w("UserRepository", "El perfil no se pudo subir", e)
         }
     }
@@ -113,6 +93,12 @@ class UserRepository @Inject constructor(
                 gender = guest.gender, age = guest.age, weight = guest.weight, height = guest.height, goal = guest.goal
             )
         }
+    }
+
+    /** Al quedarse sin cuenta, lo contado de sí sigue en el teléfono. */
+    suspend fun keepAsGuest(accountId: String) {
+        val own = userDao.getUserSync(accountId)?.takeIf { it.isOnboarded } ?: return
+        userDao.insertUser(own.copy(id = GUEST_ID, email = ""))
     }
 
     private fun blankProfile(account: UserInfo?): UserEntity {

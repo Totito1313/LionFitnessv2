@@ -1,4 +1,5 @@
 [versions]
+work = "2.12.0"
 agp = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.16"
@@ -79,6 +80,7 @@ hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", ve
 # Room
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 
 # Kotlin

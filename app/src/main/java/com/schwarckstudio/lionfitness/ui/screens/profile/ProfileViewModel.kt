@@ -10,6 +10,8 @@ import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.repository.AuthRepository
 import com.schwarckstudio.lionfitness.data.repository.AvatarStore
+import com.schwarckstudio.lionfitness.data.repository.CloudRepository
+import com.schwarckstudio.lionfitness.data.repository.CloudStatus
 import com.schwarckstudio.lionfitness.data.repository.ProgressPhotos
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
@@ -31,6 +33,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -66,8 +69,35 @@ data class ProfileUiState(
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    getReports: GetWorkoutReportsUseCase, private val userRepository: UserRepository, private val avatar: AvatarStore, private val settings: SettingsRepository, private val auth: AuthRepository, body: BodyDao, journal: JournalDao, photos: ProgressPhotos
+    getReports: GetWorkoutReportsUseCase, private val userRepository: UserRepository, private val avatar: AvatarStore, private val settings: SettingsRepository, private val auth: AuthRepository, body: BodyDao, journal: JournalDao, photos: ProgressPhotos,
+    private val cloud: CloudRepository
 ) : ViewModel() {
+
+    val cloudStatus: StateFlow<CloudStatus> = cloud.status.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CloudStatus())
+
+    fun syncNow() = cloud.request()
+
+    /** Lo que hay en este teléfono pasa a la cuenta con la que se ha entrado. */
+    fun adoptPhone() {
+        viewModelScope.launch { cloud.adoptPhone() }
+    }
+
+    /** Se borra en el servidor; en el teléfono se sigue sin cuenta y con todo lo suyo. */
+    fun deleteAccount(onDone: () -> Unit, onFailed: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                val account = auth.getCurrentUser()?.id ?: return@launch
+                userRepository.keepAsGuest(account)
+                cloud.deleteAccount()
+                settings.setGuest(true)
+                onDone()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onFailed()
+            }
+        }
+    }
 
     private val trained: Flow<ProfileUiState> = getReports().map { reports ->
         val today = LocalDate.now()

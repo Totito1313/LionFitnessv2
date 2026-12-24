@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.sync
 
+import androidx.room.withTransaction
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.entity.SyncStateEntity
 import com.schwarckstudio.lionfitness.domain.logic.canJoin
@@ -52,6 +53,15 @@ class SyncEngine(private val db: LionDatabase, private val docs: SyncDocs, priva
             }
         }
         SyncResult.Done(received, sent)
+    }
+
+    /** Lo que hay deja de ser de una cuenta: se subirá entero a la siguiente con la que se entre. */
+    suspend fun release() = lock.withLock {
+        db.withTransaction {
+            db.syncDao().clearState(OWNER)
+            db.syncDao().clearState(CURSOR)
+            ChangeTracking.noteEverything(db.openHelper.writableDatabase)
+        }
     }
 
     private suspend fun cursor() = db.syncDao().getState(CURSOR)?.toLong() ?: 0
