@@ -43,10 +43,10 @@ import com.schwarckstudio.lionfitness.domain.logic.sharedAreas
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
+import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPage
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
-import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
@@ -91,9 +91,7 @@ fun CompareScreen(first: String?, second: String?, viewModel: CompareViewModel =
         }
     }
     if (state.options.size < 2) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Turn, stringResource(R.string.compare_empty_title), stringResource(R.string.compare_empty_message), hero = true, color = LionTheme.colors.RoutinePush)
-        }
+        EmptyPage(UiIcons.Turn, stringResource(R.string.compare_empty_title), stringResource(R.string.compare_empty_message), color = LionTheme.colors.RoutinePush)
         return
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {

@@ -1,7 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.journal
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -43,6 +42,7 @@ import com.schwarckstudio.lionfitness.ui.components.journal.MoodFace
 import com.schwarckstudio.lionfitness.ui.components.journal.Told
 import com.schwarckstudio.lionfitness.ui.components.journal.moodName
 import com.schwarckstudio.lionfitness.ui.components.journal.text
+import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPage
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -98,10 +98,8 @@ fun JournalScreen(viewModel: JournalViewModel = hiltViewModel(), feelings: Feeli
     )
     if (state.isLoading) return
     if (state.months.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Note, stringResource(R.string.journal_empty_title), stringResource(R.string.journal_empty_message), hero = true, color = LionTheme.colors.RoutineFull) {
-                LionButton(stringResource(R.string.journal_add), { telling = FeelingSubject() }, icon = UiIcons.Plus)
-            }
+        EmptyPage(UiIcons.Note, stringResource(R.string.journal_empty_title), stringResource(R.string.journal_empty_message), color = LionTheme.colors.RoutineFull) {
+            LionButton(stringResource(R.string.journal_add), { telling = FeelingSubject() }, Modifier.fillMaxWidth(), icon = UiIcons.Plus)
         }
         return
     }

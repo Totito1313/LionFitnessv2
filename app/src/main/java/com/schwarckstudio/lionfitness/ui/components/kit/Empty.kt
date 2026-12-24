@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -57,16 +58,26 @@ fun LionEmpty(
     }
 }
 
+/** Una pantalla entera que aún está vacía: su cartel bajo la barra y, debajo, lo que se puede hacer. */
+@Composable
+fun EmptyPage(icon: ImageVector, title: String, message: String, color: Color = LionTheme.colors.RoutineOther, action: @Composable (() -> Unit)? = null) =
+    Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(barsPadding())) { LionEmpty(icon, title, message, hero = true, color = color, action = action) }
+
 /** El cartel de un sitio vacío: el título y lo que habrá, sobre un color de las rutinas. [art] es el dibujo y [button], lo que se hace desde él. */
 @Composable
 fun EmptyPoster(title: String, message: String, color: Color, modifier: Modifier = Modifier, button: (@Composable () -> Unit)? = null, art: @Composable BoxScope.() -> Unit) {
     val ink = LionTheme.colors.OnDark
     Box(modifier.fillMaxWidth().heightIn(min = PosterLeast).clip(RoundedCornerShape(LionTheme.tokens.poster.radius.dp)).background(color)) {
         Box(Modifier.matchParentSize(), content = art)
-        Column(Modifier.fillMaxWidth().heightIn(min = PosterLeast).padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x20, bottom = LionSpace.x14)) {
-            Text(title, Modifier.fillMaxWidth(0.72f).semantics { heading() }, ink, style = LionType.headline)
-            Text(message, Modifier.fillMaxWidth(0.62f).padding(top = LionSpace.x6, bottom = LionSpace.x16), ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
-            Spacer(Modifier.weight(1f))
+        // Repartido y no con un peso: un peso se queda con todo el alto que haya, y el cartel taparía la pantalla
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = PosterLeast).padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x20, bottom = LionSpace.x14),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(title, Modifier.fillMaxWidth(0.72f).semantics { heading() }, ink, style = LionType.headline)
+                Text(message, Modifier.fillMaxWidth(0.62f).padding(top = LionSpace.x6, bottom = LionSpace.x16), ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
+            }
             button?.invoke()
         }
     }

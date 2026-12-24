@@ -20,7 +20,14 @@ instalada, con dos entrenos y sin plan, y con seis meses.
 - El ícono de compartir es una bandeja con una flecha. Nueve íconos salían cortados por su borde; lo vigila `UiIconsTest`.
 - Inicio hacía sus cuentas en el hilo de la pantalla.
 
-**Sin comprobar:** los widgets del teléfono en un lanzador real y las vibraciones. Lo nuevo no se ha mirado en inglés ni con la letra grande.
+- Los carteles de Diario, Fotos, Comunidad, Comparar, Papelera y Compartir llenaban la pantalla y se llevaban el botón fuera. Ahora comparten `EmptyPage`
+  y lo vigila `EmptyTest`.
+- El reloj grande del descanso espera siete segundos: antes tapaba la pregunta de cuántas quedaban.
+
+**Comprobado en un Pixel 10 Pro XL emulado con Android 17:** los dos widgets en el lanzador del sistema y su botón «Entrenar», el aviso de récord, el reloj
+grande, los globos, y los tres estados. En oscuro, con pocos datos; con la letra al 130 %, Inicio y Progreso; en inglés, la app vacía.
+
+**Sin comprobar:** las vibraciones, el recordatorio a su hora y el menú que sale al mantener pulsado el ícono (los tres accesos sí están registrados).
 
 **Por dónde seguir:** el resto del catálogo de pantallas en los tres estados.
 

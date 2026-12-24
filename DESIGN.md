@@ -148,7 +148,7 @@ Frases con mayúscula solo al principio.
 | `RankMedal` (`ui/components/muscles`) | El rango: un galón más por cada uno y, en León, la melena |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
 | `LionArea`, `LionBlocks` | Las de un widget, que llegan al borde de su tarjeta. Se dibujan solas la primera vez que se ven |
-| `LionEmpty` | Estado vacío. A pantalla completa (`hero`), un cartel de color con su dibujo en grande (`EmptyPoster`) |
+| `LionEmpty` | Estado vacío. A pantalla completa (`hero`), un cartel de color con su dibujo en grande (`EmptyPoster`). Si la pantalla entera está vacía, `EmptyPage`, que lo pone bajo la barra con su botón a lo ancho |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
 | `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
 

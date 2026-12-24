@@ -79,6 +79,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPage
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -87,7 +88,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
-import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGoalBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
@@ -145,11 +145,9 @@ fun RecommendScreen(muscle: Muscle?, viewModel: RecommendViewModel = hiltViewMod
         )
     )
     if (state.isLoading) return
-    if (!state.isOn) return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LionEmpty(UiIcons.Sparkle, stringResource(R.string.recommend_off_title), stringResource(R.string.recommend_off_message), hero = true, color = LionTheme.colors.RoutinePull) }
+    if (!state.isOn) return EmptyPage(UiIcons.Sparkle, stringResource(R.string.recommend_off_title), stringResource(R.string.recommend_off_message), color = LionTheme.colors.RoutinePull)
     if (asking) WishSheet(state.wish, viewModel::wish) { asking = false }
-    if (draft == null || plan == null || look == null) return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LionEmpty(UiIcons.Search, stringResource(R.string.recommend_none_title), stringResource(R.string.recommend_none_message), hero = true, color = LionTheme.colors.RoutinePull) { LionButton(stringResource(R.string.recommend_ask), { asking = true }, icon = UiIcons.Edit) }
-    }
+    if (draft == null || plan == null || look == null) return EmptyPage(UiIcons.Search, stringResource(R.string.recommend_none_title), stringResource(R.string.recommend_none_message), color = LionTheme.colors.RoutinePull) { LionButton(stringResource(R.string.recommend_ask), { asking = true }, Modifier.fillMaxWidth(), icon = UiIcons.Edit) }
     editing?.let { index ->
         draft.exercises.getOrNull(index)?.let { exercise ->
             ExerciseSheet(exercise, remember(index, draft) { viewModel.alternatives(index) }, { viewModel.set(index, it) }, { viewModel.set(index, null); editing = null }) { editing = null }

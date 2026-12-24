@@ -97,10 +97,10 @@ import com.schwarckstudio.lionfitness.domain.logic.StoryLayout
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
+import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPage
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
-import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
@@ -111,7 +111,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
-import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.share.ShareCanvas
 import com.schwarckstudio.lionfitness.ui.components.share.ShareCapture
 import com.schwarckstudio.lionfitness.ui.components.share.StoryPage
@@ -152,9 +151,7 @@ fun ShareScreen(topic: ShareTopic, id: String?, viewModel: ShareViewModel = hilt
         // Mientras llega no se pone nada: el lienzo no lleva barra, y la que se pusiera se quedaría encima
         if (isOther) return
         ConfigureTopBar(stringResource(R.string.common_share), onBackClick = { navigator.back() })
-        Box(Modifier.fillMaxSize().padding(barsPadding()), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Share, stringResource(R.string.share_empty_title), stringResource(R.string.share_empty_message), hero = true, color = LionTheme.colors.RoutinePull)
-        }
+        EmptyPage(UiIcons.Share, stringResource(R.string.share_empty_title), stringResource(R.string.share_empty_message), color = LionTheme.colors.RoutinePull)
         return
     }
     Editor(state, data, StoryActions(viewModel::change, viewModel::mark, viewModel::drag, viewModel::keep), viewModel::undo) { month = it.toString() }

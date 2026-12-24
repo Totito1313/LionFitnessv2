@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -33,12 +32,12 @@ import com.schwarckstudio.lionfitness.domain.logic.PhotoGroup
 import com.schwarckstudio.lionfitness.domain.logic.changeBetween
 import com.schwarckstudio.lionfitness.domain.logic.measuredBy
 import com.schwarckstudio.lionfitness.domain.logic.weightOn
+import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPage
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
-import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
@@ -86,10 +85,8 @@ fun PhotosScreen(muscle: Muscle?, viewModel: PhotosViewModel = hiltViewModel()) 
     val group = state.groups.find { key(it) == picked } ?: state.groups.find { muscle != null && it.muscle == muscle } ?: state.groups.firstOrNull()
     if (adding) AddPhotoSheet(muscle ?: group?.muscle, group?.pose, viewModel) { adding = false }
     if (group == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Camera, stringResource(R.string.photos_empty_title), stringResource(R.string.photos_empty_message), hero = true, color = LionTheme.colors.RoutineCore) {
-                LionButton(stringResource(R.string.photos_add), { adding = true }, icon = UiIcons.Plus)
-            }
+        EmptyPage(UiIcons.Camera, stringResource(R.string.photos_empty_title), stringResource(R.string.photos_empty_message), color = LionTheme.colors.RoutineCore) {
+            LionButton(stringResource(R.string.photos_add), { adding = true }, Modifier.fillMaxWidth(), icon = UiIcons.Plus)
         }
         return
     }
