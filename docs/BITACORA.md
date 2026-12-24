@@ -21,7 +21,11 @@ animaciones quitadas. 551 pruebas.
 
 **Sin comprobar:** su fluidez en un teléfono. Las pruebas en el de la persona quedan para el final, preguntando antes.
 
-**Por dónde seguir:** los widgets de Inicio (LF-941), primero en el lienzo.
+**Los widgets (LF-941):** los pequeños repetían «título, número y rayas» y se veían básicos. En el lienzo quedaron corregidos los que ya hay (W1), otras maneras de los más
+flojos (W2) y diez nuevos en sus tres tamaños (W3), todos con datos que la app ya guarda; I10 e I11 enseñan Inicio lleno con ellos. Gustaron como estaban la actividad entera y
+el equilibrio pequeño y grande.
+
+**Por dónde seguir:** llevar al código los widgets que se elijan en el lienzo. Después, probarlo todo en el teléfono de la persona, preguntando antes.
 
 ## 24 de diciembre de 2026, la app entera como la usaría alguien (decimoquinta tanda)
 
