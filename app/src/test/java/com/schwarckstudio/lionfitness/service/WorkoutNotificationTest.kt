@@ -5,7 +5,11 @@ import android.app.Notification
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.domain.logic.LiveDoor
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
+import com.schwarckstudio.lionfitness.domain.logic.LivePlan
+import com.schwarckstudio.lionfitness.domain.logic.liveDoor
 import com.schwarckstudio.lionfitness.domain.logic.liveStretches
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -89,17 +93,56 @@ class WorkoutNotificationTest {
         val rest = day.copy(isRestTimerRunning = true, restEndsAt = System.currentTimeMillis() + 45_000, restTimeTotal = 90)
         LiveLook.entries.forEach { look ->
             listOf(day, rest, day.copy(isPaused = true)).forEach { state ->
-                val shown = notification.build(state, look)
+                val shown = notification.build(state, LivePlan(look, look))
                 // Lo que Android pide para ponerla arriba; en estas pruebas no sabe decirlo él
                 assertTrue("$look asks for it", shown.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING) && shown.flags and Notification.FLAG_ONGOING_EVENT != 0)
-                assertTrue("$look asks a Samsung too", shown.extras.getBoolean(WorkoutNotification.SAMSUNG_LIVE))
+                // Samsung firma como «Gemini Intelligence» lo que lleve su marca de automatización
+                assertTrue("$look goes out under its own name", shown.extras.keySet().none { "ongoingActivityNoti" in it })
                 assertTrue("$look has a title and nothing drawn by hand", !shown.text(Notification.EXTRA_TITLE).isNullOrBlank() && shown.contentView == null && shown.bigContentView == null)
                 assertTrue("$look keeps its buttons", shown.buttons().isNotEmpty())
             }
         }
-        assertEquals("3/3", notification.build(day, LiveLook.Sets).shortCriticalText)
-        val filling = notification.build(rest, LiveLook.Filling)
+        assertEquals("3/3", notification.build(day, LivePlan(working = LiveLook.Sets)).shortCriticalText)
+        val filling = notification.build(rest)
         assertEquals(90, filling.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
         assertTrue(filling.extras.getInt(Notification.EXTRA_PROGRESS) in 44..46)
+    }
+
+    /** Doing a set and resting ask for different things, and each has its own look without being told. */
+    @Test
+    @Config(sdk = [36])
+    fun eachMomentWearsItsOwnLook() {
+        val rest = day.copy(isRestTimerRunning = true, restEndsAt = System.currentTimeMillis() + 45_000, restTimeTotal = 90)
+        fun style(state: ActiveWorkoutState) = notification.build(state).text(Notification.EXTRA_TEMPLATE)?.substringAfterLast('$')
+        assertEquals("BigTextStyle", style(day))
+        assertEquals("3/3", notification.build(day).shortCriticalText)
+        assertEquals("Serie 3 de 3 · 62,5 kg × 8-12\nDespués, Remo", notification.build(day).text(Notification.EXTRA_BIG_TEXT))
+        assertEquals("ProgressStyle", style(rest))
+        // En pausa no hay barra que se llene, y como el título lo ocupa la pausa, se dice de qué ejercicio es la serie
+        assertEquals("BigTextStyle", style(rest.copy(isPaused = true)))
+        assertEquals("Press de banca · Serie 3 de 3 · 62,5 kg × 8-12\nDespués, Remo", notification.build(rest.copy(isPaused = true)).text(Notification.EXTRA_BIG_TEXT))
+    }
+
+    /** Which door is closed decides which page of the phone's settings opens. */
+    @Test
+    fun sendsYouOnlyToTheSwitchThatIsMissing() {
+        assertEquals(LiveDoor.Open, liveDoor(forAllApps = 1, hasDeveloperOptions = true, canPromote = false))
+        assertEquals(LiveDoor.SamsungSwitch, liveDoor(forAllApps = 0, hasDeveloperOptions = true, canPromote = false))
+        // Con las opciones apagadas, el interruptor no manda aunque quedara encendido
+        assertEquals(LiveDoor.SamsungHidden, liveDoor(forAllApps = 1, hasDeveloperOptions = false, canPromote = false))
+        assertEquals(LiveDoor.Permission, liveDoor(forAllApps = null, hasDeveloperOptions = true, canPromote = false))
+        assertEquals(LiveDoor.Open, liveDoor(forAllApps = 0, hasDeveloperOptions = false, canPromote = true))
+    }
+
+    @Test
+    fun whatWasChosenForEachMomentIsKeptAndNonsenseFallsBackToTheFactoryOne() {
+        val factory = LivePlan.read(null)
+        assertEquals(LiveLook.Muscle, factory[LiveMoment.Working])
+        assertEquals(LiveLook.Filling, factory[LiveMoment.Resting])
+        LiveMoment.entries.forEach { moment -> moment.looks.forEach { look -> assertEquals(look, LivePlan.read(factory.with(moment, look).saved)[moment]) } }
+        assertEquals(factory, LivePlan.read("Clocks"))
+        // Una barra de descanso no vale mientras se hace la serie
+        assertEquals(LivePlan(LiveLook.Muscle, LiveLook.Clock), LivePlan.read("Filling,Clock"))
+        assertEquals(LivePlan(LiveLook.Figures, LiveLook.Filling), LivePlan.read("Figures"))
     }
 }

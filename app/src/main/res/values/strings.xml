@@ -2591,7 +2591,7 @@
         <item quantity="other">%d semanas seguidas</item>
     </plurals>
     <string name="news_live">Tu entreno, en la barra del teléfono</string>
-    <string name="news_live_text">Cinco formas de verlo sin abrir la app. Pruébalas y quédate con una</string>
+    <string name="news_live_text">Una forma mientras haces la serie y otra al descansar. Elígelas viéndolas</string>
     <string name="news_exercise">Cada ejercicio, a fondo</string>
     <string name="news_exercise_text">Qué suma cada serie, lo mejor que has hecho y otros para lo mismo</string>
     <string name="news_menu">El menú, a tu manera</string>
@@ -2700,7 +2700,10 @@
     <string name="notif_figure_reps">Reps</string>
     <string name="notif_figure_next">Sigue con</string>
     <string name="settings_live">Notificación en vivo</string>
-    <string name="live_how">Pruébala en tu teléfono: baja la barra o bloquéalo para verla</string>
+    <string name="live_how">Una para la serie y otra para el descanso. Pruébalas: baja la barra o bloquea el teléfono</string>
+    <string name="live_working">Haciendo la serie</string>
+    <string name="live_resting">Descansando</string>
+    <string name="live_both">%1$s · %2$s</string>
     <string name="live_clock">Reloj</string>
     <string name="live_clock_note">Lo justo: qué toca y el tiempo</string>
     <string name="live_sets">Por tramos</string>
@@ -2708,12 +2711,14 @@
     <string name="live_filling">Descanso que se llena</string>
     <string name="live_filling_note">Una barra que avanza hacia lo que sigue</string>
     <string name="live_figures">Tres cifras</string>
-    <string name="live_figures_note">El descanso, el peso y la serie, en grande</string>
+    <string name="live_figures_note">El peso, las repeticiones y la serie, en grande</string>
     <string name="live_muscle">Músculo</string>
-    <string name="live_muscle_note">Lo que trabajas, dibujado a un lado, y qué viene después</string>
+    <string name="live_muscle_note">Lo que trabajas, por qué serie vas y qué viene después</string>
     <string name="live_try">Probar</string>
     <string name="live_stop">Parar</string>
     <string name="live_blocked">Si no sale arriba ni en la pantalla de bloqueo, enciende sus notificaciones en vivo.</string>
-    <string name="live_allow">Encender</string>
+    <string name="live_samsung">Samsung solo enseña arriba las apps de su lista. Para ver esta, enciende «Notificaciones en tiempo real» (o «Notificaciones para todas las apps») en Opciones para desarrolladores.</string>
+    <string name="live_samsung_hidden">Samsung solo enseña arriba las apps de su lista. Para ver esta, abre las opciones para desarrolladores: en Información de software, toca siete veces Número de compilación y vuelve aquí.</string>
+    <string name="live_allow">Abrir</string>
     <string name="exercises_filter">Filtrar</string>
 </resources>

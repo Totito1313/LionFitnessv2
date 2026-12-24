@@ -13,11 +13,15 @@ import androidx.annotation.RequiresApi
 import com.schwarckstudio.lionfitness.MainActivity
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
+import com.schwarckstudio.lionfitness.domain.logic.LivePlan
 import com.schwarckstudio.lionfitness.domain.logic.NextSet
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.liveStretches
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.util.clockText
+import com.schwarckstudio.lionfitness.util.distanceText
 import com.schwarckstudio.lionfitness.util.planText
 import com.schwarckstudio.lionfitness.util.toLocalText
 import java.time.Instant
@@ -25,7 +29,7 @@ import java.time.Instant
 /**
  * La notificación del entrenamiento en curso: qué serie toca, cuánto queda de descanso, y los botones
  * para seguir sin desbloquear el teléfono. Los relojes los mueve el sistema, así que solo se
- * actualiza cuando algo cambia. En Android 16 pide ser una actividad en vivo, y [LiveLook] dice cuál de sus formas toma.
+ * actualiza cuando algo cambia. En Android 16 pide ser una actividad en vivo, y [LivePlan] dice qué forma toma en cada momento.
  */
 class WorkoutNotification(private val context: Context, private val isDemo: Boolean = false) {
     /** Los dibujos; null si aún no se han leído los trazos del cuerpo. */
@@ -42,9 +46,9 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
         )
     }
 
-    fun show(state: ActiveWorkoutState, look: LiveLook = LiveLook.Clock, own: String? = null, id: Int = ID) = manager.notify(id, build(state, look, own))
+    fun show(state: ActiveWorkoutState, plan: LivePlan = LivePlan(), own: String? = null, id: Int = ID) = manager.notify(id, build(state, plan, own))
 
-    fun build(state: ActiveWorkoutState, look: LiveLook = LiveLook.Clock, own: String? = null): Notification {
+    fun build(state: ActiveWorkoutState, plan: LivePlan = LivePlan(), own: String? = null): Notification {
         val next = WorkoutOrder.next(state.exercises)
         val nextText = next?.let(::describe)
         val builder = Notification.Builder(context, CHANNEL)
@@ -57,12 +61,8 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSubText(state.routineName.ifBlank { null })
-            .addExtras(Bundle().apply {
-                putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
-                // En un Samsung, lo que sale arriba y en la pantalla de bloqueo lo decide One UI con su propia lista. No está documentado:
-                // si un día deja de leerlo, se queda dentro de la barra, como en los demás
-                putBoolean(SAMSUNG_LIVE, true)
-            })
+            // Nada de los extras de Samsung: `ongoingActivityNoti.automation` la saca arriba, pero la firma como «Gemini Intelligence»
+            .addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
         when {
             state.isPaused -> builder
                 .setContentTitle(context.getString(R.string.notif_paused))
@@ -84,29 +84,35 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
                 builder.addAction(action(R.string.notif_pause, ActiveWorkoutService.ACTION_TOGGLE_PAUSE))
             }
         }
-        if (state.isActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) dress(builder, state, next, look, own)
+        if (state.isActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) dress(builder, state, next, plan, own)
         return builder.build()
     }
 
-    /** La forma que se eligió. Lo que este teléfono no sepa enseñar se queda en la que más se le parece. */
+    /** La forma que se eligió para este momento. Lo que este teléfono no sepa enseñar se queda en la que más se le parece. */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun dress(builder: Notification.Builder, state: ActiveWorkoutState, next: NextSet?, look: LiveLook, own: String?) {
-        if (look == LiveLook.Clock || next == null) return
+    private fun dress(builder: Notification.Builder, state: ActiveWorkoutState, next: NextSet?, plan: LivePlan, own: String?) {
+        val moment = LiveMoment.of(state.isRestTimerRunning, state.isPaused)
+        val isResting = moment == LiveMoment.Resting
+        val look = plan[moment]
+        if (next == null) return
         val pictures = pictures
         val color = pictures?.colorOf(state, own) ?: context.getColor(R.color.notification_accent)
         val medal = pictures?.medal(next.exercise, color)
+        // El color es de la rutina, no de la forma: al pasar de una a otra no salta
         builder.setColor(color)
+        if (look == LiveLook.Clock) return
         // En la barra de estado cabe muy poco: por qué serie se va. Descansando manda el reloj
-        if (!state.isRestTimerRunning && !state.isPaused) builder.setShortCriticalText("${next.index + 1}/${next.exercise.sets.size}")
+        if (!isResting && !state.isPaused) builder.setShortCriticalText("${next.index + 1}/${next.exercise.sets.size}")
         when {
             look == LiveLook.Muscle -> {
                 builder.setLargeIcon(medal)
                 val then = WorkoutOrder.arranged(state.exercises, next.exercise.exerciseId).firstOrNull { !it.isCompleted && it.exerciseId != next.exercise.exerciseId }
-                val lines = listOfNotNull(if (state.isRestTimerRunning) describe(next) else describeSet(next), then?.let { context.getString(R.string.notif_then, it.exerciseName) })
+                // Con el título ocupado por el descanso o la pausa, el ejercicio se dice aquí
+                val lines = listOfNotNull(if (isResting || state.isPaused) describe(next) else describeSet(next), then?.let { context.getString(R.string.notif_then, it.exerciseName) })
                 builder.setStyle(Notification.BigTextStyle().bigText(lines.joinToString("\n")))
             }
-            look == LiveLook.Figures && Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN -> builder.setStyle(figures(state, next))
-            look == LiveLook.Filling && state.isRestTimerRunning -> builder.setStyle(filling(state, color, medal))
+            look == LiveLook.Figures && Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN -> builder.setLargeIcon(medal).setStyle(figures(state, next, isResting))
+            look == LiveLook.Filling && isResting -> builder.setStyle(filling(state, color, medal))
             else -> builder.setStyle(stretches(state, next, color, medal))
         }
     }
@@ -128,20 +134,22 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
             .setProgressSegments(listOf(Notification.ProgressStyle.Segment(total).setColor(color)))
     }
 
-    /** Tres cifras. Los relojes los mueve el sistema, sin volver a publicar nada. */
+    /** Tres cifras: lo que pide la serie, sea peso, tiempo o distancia, y cuál es. Descansando, primero lo que falta. Los relojes los mueve el sistema. */
     @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
-    private fun figures(state: ActiveWorkoutState, next: NextSet): Notification.Style {
-        val set = next.set
-        val style = Notification.MetricStyle()
+    private fun figures(state: ActiveWorkoutState, next: NextSet, isResting: Boolean): Notification.Style {
         val locale = context.resources.configuration.locales[0]
-        val number = Notification.Metric(Notification.Metric.FixedText("${next.index + 1}/${next.exercise.sets.size}"), context.getString(R.string.notif_figure_set))
-        if (state.isRestTimerRunning) {
-            style.addMetric(Notification.Metric(Notification.Metric.TimeDifference.forTimer(Instant.ofEpochMilli(state.restEndsAt), Notification.Metric.TimeDifference.FORMAT_CHRONOMETER), context.getString(R.string.notif_rest)))
-        } else if (set.weightToLog > 0) style.addMetric(Notification.Metric(Notification.Metric.FixedText(set.weightToLog.toLocalText(locale), "kg"), context.getString(R.string.notif_figure_weight)))
-        val plan = set.targetReps ?: set.repsToLog.takeIf { it > 0 }?.toString()
-        if (state.isRestTimerRunning && set.weightToLog > 0) style.addMetric(Notification.Metric(Notification.Metric.FixedText(set.weightToLog.toLocalText(locale), "kg"), context.getString(R.string.notif_figure_next)))
-        else if (plan != null) style.addMetric(Notification.Metric(Notification.Metric.FixedText(plan), context.getString(R.string.notif_figure_reps)))
-        return style.addMetric(number).setCriticalMetric(0)
+        fun text(value: String, label: Int, unit: String? = null) = Notification.Metric(Notification.Metric.FixedText(value, unit), context.getString(label))
+        val mark = next.mark
+        val asked = listOfNotNull(
+            mark.weight.takeIf { it > 0 }?.let { text(it.toLocalText(locale), if (isResting) R.string.notif_figure_next else R.string.notif_figure_weight, "kg") },
+            mark.meters?.takeIf { it > 0 }?.let { text(distanceText(it, locale), R.string.tool_find_distance) },
+            mark.seconds?.takeIf { it > 0 }?.let { text(clockText(it.toLong()), R.string.report_time) },
+            (next.set.reps?.toString() ?: next.set.targetReps ?: mark.reps.takeIf { it > 0 }?.toString())?.takeIf { next.exercise.measure.hasReps }?.let { text(it, R.string.notif_figure_reps) }
+        )
+        val style = Notification.MetricStyle()
+        if (isResting) style.addMetric(Notification.Metric(Notification.Metric.TimeDifference.forTimer(Instant.ofEpochMilli(state.restEndsAt), Notification.Metric.TimeDifference.FORMAT_CHRONOMETER), context.getString(R.string.notif_rest)))
+        asked.take(if (isResting) 1 else 2).forEach(style::addMetric)
+        return style.addMetric(text("${next.index + 1}/${next.exercise.sets.size}", R.string.notif_figure_set)).setCriticalMetric(0)
     }
 
     /** "Press de banca · Serie 2 de 4 · 62,5 kg × 8-12" */
@@ -186,7 +194,6 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
     )
 
     companion object {
-        internal const val SAMSUNG_LIVE = "android.ongoingActivityNoti.automation"
         const val ID = 101
 
         /** Lo que mide una serie en la barra: con más, el dibujo que corre por ella no va a saltos. */

@@ -75,9 +75,9 @@ interface SettingsRepository {
     /** Cuándo sale «Tu año» en Inicio, como lo escribe `YearShown`. */
     val yearShown: Flow<String?>
     suspend fun setYearShown(shown: String)
-    /** La forma de la notificación en vivo mientras se entrena. */
-    val liveLook: Flow<String?>
-    suspend fun setLiveLook(look: String)
+    /** Las formas de la notificación en vivo, como las escribe `LivePlan`. */
+    val livePlan: Flow<String?>
+    suspend fun setLivePlan(plan: String)
     suspend fun setBigClock(enabled: Boolean)
     /** A qué hora se recuerda el entreno del día, en minutos desde medianoche; null, no se recuerda. */
     val reminder: Flow<Int?>
@@ -218,7 +218,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
-        val LIVE_LOOK = stringPreferencesKey("live_look")
+        val LIVE_PLAN = stringPreferencesKey("live_plan")
         val YEAR_SHOWN = stringPreferencesKey("year_shown")
         val MENU = stringPreferencesKey("menu")
         val HOME_TOP = stringPreferencesKey("home_top")
@@ -399,10 +399,10 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { it[Keys.YEAR_SHOWN] = shown }
     }
 
-    override val liveLook: Flow<String?> = dataStore.data.map { it[Keys.LIVE_LOOK] }.distinctUntilChanged()
+    override val livePlan: Flow<String?> = dataStore.data.map { it[Keys.LIVE_PLAN] }.distinctUntilChanged()
 
-    override suspend fun setLiveLook(look: String) {
-        dataStore.edit { it[Keys.LIVE_LOOK] = look }
+    override suspend fun setLivePlan(plan: String) {
+        dataStore.edit { it[Keys.LIVE_PLAN] = plan }
     }
 
     override val menu: Flow<String?> = dataStore.data.map { it[Keys.MENU] }

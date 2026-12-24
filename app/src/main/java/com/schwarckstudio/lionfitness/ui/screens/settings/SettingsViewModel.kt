@@ -15,6 +15,8 @@ import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
+import com.schwarckstudio.lionfitness.domain.logic.LivePlan
 import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.LiveDemo
 import com.schwarckstudio.lionfitness.ui.theme.Accent
@@ -136,22 +138,23 @@ class SettingsViewModel @Inject constructor(
     fun setOffersWarmup(on: Boolean) = change { setOffersWarmup(on) }
     fun setBigClock(on: Boolean) = change { setBigClock(on) }
 
-    /** La forma de la notificación en vivo, y la que se está probando ahora en la barra. */
-    val liveLook: StateFlow<LiveLook> = settings.liveLook.map(LiveLook::read).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LiveLook.Clock)
-    private val _playing = MutableStateFlow<LiveLook?>(null)
-    val playing: StateFlow<LiveLook?> = _playing
+    /** La forma de la notificación en vivo en cada momento, y la que se está probando ahora en la barra. */
+    val livePlan: StateFlow<LivePlan> = settings.livePlan.map(LivePlan::read).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LivePlan())
+    private val _playing = MutableStateFlow<Pair<LiveMoment, LiveLook>?>(null)
+    val playing: StateFlow<Pair<LiveMoment, LiveLook>?> = _playing
     private var demo: Job? = null
 
     val yearShown: StateFlow<YearShown> = settings.yearShown.map(YearShown::read).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), YearShown.Season)
     fun setYearShown(shown: YearShown) = change { setYearShown(shown.name) }
-    fun setLiveLook(look: LiveLook) = change { setLiveLook(look.name) }
+    fun setLiveLook(moment: LiveMoment, look: LiveLook) = change { setLivePlan(LivePlan.read(livePlan.first()).with(moment, look).saved) }
 
-    fun tryLook(look: LiveLook?) {
+    /** Se prueba junto a lo elegido para el otro momento, que es como se va a ver. Null la para. */
+    fun tryLook(trying: Pair<LiveMoment, LiveLook>?) {
         demo?.cancel()
-        _playing.value = look
-        demo = look?.let {
+        _playing.value = trying
+        demo = trying?.let { (moment, look) ->
             viewModelScope.launch {
-                live.play(it)
+                live.play(livePlan.value.with(moment, look), moment)
                 _playing.value = null
             }
         }

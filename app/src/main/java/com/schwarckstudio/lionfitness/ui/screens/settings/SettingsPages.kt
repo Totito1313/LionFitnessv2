@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.NextWorkoutWidget
@@ -86,11 +87,11 @@ private fun TrainingPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         RowDivider()
         LionSwitchRow(stringResource(R.string.settings_big_clock), state.bigClock, viewModel::setBigClock, icon = UiIcons.Expand, subtitle = stringResource(R.string.settings_big_clock_note))
         // En uno que solo sabe enseñar la de siempre no hay nada que elegir
-        if (liveLooks().size > 1) {
+        if (liveLooks(LiveMoment.Working).size > 1) {
             var choosing by rememberSaveable { mutableStateOf(false) }
-            val look by viewModel.liveLook.collectAsStateWithLifecycle()
+            val plan by viewModel.livePlan.collectAsStateWithLifecycle()
             RowDivider()
-            LionRow(stringResource(R.string.settings_live), icon = UiIcons.Bell, subtitle = stringResource(look.label), onClick = { choosing = true })
+            LionRow(stringResource(R.string.settings_live), icon = UiIcons.Bell, subtitle = stringResource(R.string.live_both, stringResource(plan.working.label), stringResource(plan.resting.label)), onClick = { choosing = true })
             if (choosing) LiveLookSheet(viewModel) { choosing = false }
         }
     }

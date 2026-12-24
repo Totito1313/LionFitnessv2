@@ -2491,7 +2491,7 @@
         <item quantity="other">%d weeks in a row</item>
     </plurals>
     <string name="news_live">Your workout, in the phone’s bar</string>
-    <string name="news_live_text">Five ways to see it without opening the app. Try them and keep one</string>
+    <string name="news_live_text">One look while you do the set and another while you rest. Choose them by seeing them</string>
     <string name="news_exercise">Every exercise, in depth</string>
     <string name="news_exercise_text">What each set adds, your best, and others for the same</string>
     <string name="news_menu">The menu, your way</string>
@@ -2600,7 +2600,10 @@
     <string name="notif_figure_reps">Reps</string>
     <string name="notif_figure_next">Next with</string>
     <string name="settings_live">Live notification</string>
-    <string name="live_how">Try it on your phone: pull down the shade or lock it to see it</string>
+    <string name="live_how">One for the set and one for the rest. Try them: pull down the shade or lock your phone</string>
+    <string name="live_working">Doing the set</string>
+    <string name="live_resting">Resting</string>
+    <string name="live_both">%1$s · %2$s</string>
     <string name="live_clock">Clock</string>
     <string name="live_clock_note">Just the basics: what is next and the time</string>
     <string name="live_sets">In stretches</string>
@@ -2608,12 +2611,14 @@
     <string name="live_filling">Filling rest</string>
     <string name="live_filling_note">A bar that moves towards what comes next</string>
     <string name="live_figures">Three figures</string>
-    <string name="live_figures_note">Rest, weight and set, big</string>
+    <string name="live_figures_note">Weight, reps and set, big</string>
     <string name="live_muscle">Muscle</string>
-    <string name="live_muscle_note">What you are working, drawn on the side, and what comes after</string>
+    <string name="live_muscle_note">What you are working, which set you are on and what comes after</string>
     <string name="live_try">Try</string>
     <string name="live_stop">Stop</string>
     <string name="live_blocked">If it does not show at the top or on the lock screen, turn on its live notifications.</string>
-    <string name="live_allow">Turn on</string>
+    <string name="live_samsung">Samsung only shows the apps on its own list at the top. To see this one, turn on “Live notifications for all apps” in Developer options.</string>
+    <string name="live_samsung_hidden">Samsung only shows the apps on its own list at the top. To see this one, unlock Developer options: in Software information, tap Build number seven times and come back here.</string>
+    <string name="live_allow">Open</string>
     <string name="exercises_filter">Filter</string>
 </resources>

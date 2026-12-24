@@ -13,6 +13,8 @@ import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
+import com.schwarckstudio.lionfitness.domain.logic.LivePlan
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.util.AppLanguage
@@ -49,6 +51,10 @@ class ActiveWorkoutService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var isWatching = false
 
+    /** Lo último que se supo de cómo enseñarla: cada botón la vuelve a publicar, y sin esto saldría un instante con otra forma. */
+    private var plan = LivePlan()
+    private var colors = emptyMap<String, String>()
+
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -74,7 +80,7 @@ class ActiveWorkoutService : Service() {
 
     /** Si Android no lo permite (lo reinició él, con la app cerrada), el entrenamiento espera a que se abra la app. */
     private fun goToForeground(): Boolean = try {
-        startForeground(WorkoutNotification.ID, notification.build(manager.state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)
+        startForeground(WorkoutNotification.ID, manager.state.value.let { notification.build(it, plan, it.routineId?.let(colors::get)) }, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)
         true
     } catch (e: RuntimeException) {
         Log.w("ActiveWorkoutService", "Could not go to the foreground", e)
@@ -92,13 +98,16 @@ class ActiveWorkoutService : Service() {
                 val form = combine(settings.bodyForm, users.profile) { chosen, profile -> BodyForm.of(chosen, profile.gender) }.first()
                 withContext(Dispatchers.Default) { loadBody(form) }
                 notification.pictures = LivePictures(this@ActiveWorkoutService, form)
-                combine(manager.state.map { WorkoutNotification.key(it) }.distinctUntilChanged(), settings.liveLook.map(LiveLook::read), routines.routineColors) { _, look, colors -> look to colors }.collectLatest { (look, colors) ->
+                combine(manager.state.map { WorkoutNotification.key(it) }.distinctUntilChanged(), settings.livePlan.map(LivePlan::read), routines.routineColors) { _, plan, colors -> plan to colors }.collectLatest { (chosen, own) ->
+                    plan = chosen
+                    colors = own
                     // La barra del descanso no la mueve el sistema: se la vuelve a publicar cada poco mientras dure
                     do {
                         val state = manager.state.value
                         if (!state.isActive) return@collectLatest stop()
-                        notification.show(state, look, state.routineId?.let(colors::get))
-                        val again = look == LiveLook.Filling && state.isRestTimerRunning
+                        notification.show(state, plan, state.routineId?.let(colors::get))
+                        val moment = LiveMoment.of(state.isRestTimerRunning, state.isPaused)
+                        val again = moment == LiveMoment.Resting && plan[moment] == LiveLook.Filling
                         if (again) delay(FILL_EVERY)
                     } while (again)
                 }
