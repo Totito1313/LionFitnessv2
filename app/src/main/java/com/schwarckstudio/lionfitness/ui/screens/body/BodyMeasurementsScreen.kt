@@ -115,7 +115,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                 else -> true
             }
         }
-    ) { block, size ->
+    ) { block, size, _ ->
         when (block) {
             Block.BodyWeight -> if (weights.isEmpty()) {
                 EmptyPoster(

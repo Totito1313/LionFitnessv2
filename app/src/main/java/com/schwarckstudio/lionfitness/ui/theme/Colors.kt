@@ -277,6 +277,17 @@ val DarkLionColors = LightLionColors.copy(
     RankLion = Color(0xFFFF7A45)
 )
 
+/** El color de un disco, el de competición: dice cuánto pesa sin leerlo. */
+fun LionColors.plateColor(weight: Double): Color = when {
+    weight >= 25 -> Plate25
+    weight >= 20 -> Plate20
+    weight >= 15 -> Plate15
+    weight >= 10 -> Plate10
+    weight >= 5 -> Plate5
+    weight >= 2.5 -> Plate2
+    else -> PlateSmall
+}
+
 /** La paleta con el acento elegido en Ajustes. */
 fun LionColors.withAccent(accent: Color): LionColors = copy(
     Primary = accent,

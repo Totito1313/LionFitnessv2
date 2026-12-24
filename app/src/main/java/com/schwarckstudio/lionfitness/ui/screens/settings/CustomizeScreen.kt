@@ -49,6 +49,8 @@ import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.BlockSize
+import com.schwarckstudio.lionfitness.domain.logic.lookIn
+import com.schwarckstudio.lionfitness.domain.logic.looks
 import com.schwarckstudio.lionfitness.domain.logic.moved
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.customizeTitle
@@ -98,8 +100,12 @@ fun CustomizeScreen(page: BlockPage, viewModel: BlocksViewModel = hiltViewModel(
         if (page == BlockPage.Home) HomeTopSection()
         if (placed.isNotEmpty()) Section(stringResource(R.string.blocks_order), stringResource(R.string.blocks_order_note)) {
             LionOrderRows(blocks, { from, to -> viewModel.set(page, placed.moved(from, to)) }, pills = true) { block, handle ->
-                val size = placed.first { it.block == block }.size
-                BlockRow(block, waitingNote(block) ?: stringResource(size.label).takeIf { block.sizes.size > 1 }, handle) {
+                val item = placed.first { it.block == block }
+                val size = item.size
+                val looks = block.looks(size)
+                val look = item.lookIn(size)
+                BlockRow(block, look?.let { "${stringResource(size.label)}, ${it.label.lowercase()}" } ?: waitingNote(block) ?: stringResource(size.label).takeIf { block.sizes.size > 1 }, handle) {
+                    if (look != null) LionIconButton(UiIcons.Palette, stringResource(R.string.blocks_look_now, stringResource(block.title), look.label), { viewModel.set(page, BlockLayout.restyle(placed, block, looks[(looks.indexOf(look) + 1) % looks.size])) }, size = ButtonSize)
                     if (block.sizes.size > 1) SizeButton(block, size) { viewModel.set(page, BlockLayout.resize(placed, block, it)) }
                     LionIconButton(UiIcons.Eye, stringResource(R.string.blocks_remove, stringResource(block.title)), { viewModel.set(page, BlockLayout.remove(placed, block)) }, size = ButtonSize)
                 }

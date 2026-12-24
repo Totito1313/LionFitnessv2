@@ -81,7 +81,8 @@ data class TodayPlan(
     /** Cuántos días faltan para el próximo entrenamiento, mirando también la semana que viene. */
     val daysToNext: Int? get() = (1..7).firstOrNull { days[(today + it) % 7] != null && (today + it > 6 || !completed[today + it]) }
     /** Los días del plan que faltan por hacer, también los que se pasaron. */
-    val left: Int get() = days.indices.count { days[it] != null && !completed[it] }
+    val leftRoutines: List<RoutineLook> get() = days.filterIndexed { day, _ -> !completed[day] }.filterNotNull()
+    val left: Int get() = leftRoutines.size
     fun routineIn(daysAhead: Int): RoutineLook? = days[(today + daysAhead) % 7]
 }
 

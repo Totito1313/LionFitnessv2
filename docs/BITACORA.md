@@ -3,6 +3,30 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 24 de diciembre de 2026, los widgets y sus variantes (decimoséptima tanda)
+
+**Qué pasó:** gustaron todos los widgets del lienzo, así que en vez de elegir uno de cada se puede elegir en la app: al mantener pulsado, además del tamaño, la variante
+(LF-941). Y la animación de apertura se puede quitar en Ajustes › Aspecto (LF-940).
+
+**Decisiones que conviene recordar**
+
+- **Al mantener pulsado sale una hoja, no una barra** (`BlockSheet`). Enseña cómo queda, el tamaño y las variantes en pequeño con los datos de la persona. Sigue abierta al elegir.
+- La variante se guarda detrás del tamaño (`HomeRun:half:Flame`), una por tamaño como mucho. Lo guardado antes se lee igual y las de fábrica no se apuntan, para que un cambio
+  de fábrica llegue a quien no eligió.
+- Si dos variantes se verían iguales ahora mismo (un consejo que no es de un músculo), la hoja no las ofrece: `varies` en `BlockGrid`.
+- Diez bloques nuevos en Inicio, puestos de fábrica, y cinco de ellos en Progreso, que esperan en «Personalizar». Los que no tienen nada que contar no salen.
+- «Desde la última vez» dice cuántos días lleva cada músculo sin trabajar. **No dice «recuperado»**: eso no se puede saber con lo que se apunta.
+- «Contra la semana pasada» compara con lo que se llevaba a estas alturas, no con la semana entera; la entera se ve más clara detrás.
+- La fecha del próximo número redondo sale de lo que se ha subido en los últimos meses y se dice como aproximada; sin subida, no hay fecha.
+- «Para ti» lleva a una rutina para ese músculo. No promete añadir series a la próxima: eso todavía no existe.
+
+**Comprobado en el emulador (Pixel 10 Pro XL), con seis meses de datos:** todos en los tres tamaños y con sus variantes; en claro, oscuro, español, inglés y con la letra grande;
+Inicio sin datos; la hoja, «Personalizar» y el interruptor de la animación. 564 pruebas.
+
+**Sin comprobar:** la fluidez en un teléfono, de la apertura y de Inicio con todos los widgets.
+
+**Por dónde seguir:** probarlo en el teléfono de la persona, preguntando antes.
+
 ## 24 de diciembre de 2026, la apertura con el logo (decimosexta tanda)
 
 **Qué pasó:** se eligió quedarse con el logo de ahora y llevar a la app la apertura del artefacto (LF-940).

@@ -78,6 +78,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.plateColor
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.toKilosOrNull
@@ -93,14 +94,17 @@ private val BAR_NAMES = PlateCalculator.BARS.zip(
 
 private class Plate(val height: Dp, val width: Dp, val color: Color)
 
-private fun LionColors.plate(weight: Double) = when (weight) {
-    25.0 -> Plate(132.dp, 26.dp, Plate25)
-    20.0 -> Plate(132.dp, 24.dp, Plate20)
-    15.0 -> Plate(116.dp, 22.dp, Plate15)
-    10.0 -> Plate(98.dp, 22.dp, Plate10)
-    5.0 -> Plate(80.dp, 20.dp, Plate5)
-    2.5 -> Plate(64.dp, 20.dp, Plate2)
-    else -> Plate(52.dp, 26.dp, PlateSmall)
+private fun LionColors.plate(weight: Double): Plate {
+    val (height, width) = when (weight) {
+        25.0 -> 132.dp to 26.dp
+        20.0 -> 132.dp to 24.dp
+        15.0 -> 116.dp to 22.dp
+        10.0 -> 98.dp to 22.dp
+        5.0 -> 80.dp to 20.dp
+        2.5 -> 64.dp to 20.dp
+        else -> 52.dp to 26.dp
+    }
+    return Plate(height, width, plateColor(weight))
 }
 
 /**

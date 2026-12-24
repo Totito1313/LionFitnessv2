@@ -47,19 +47,26 @@ import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.ChallengesWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.EffortWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.HeavyWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.HourWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.KilosWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.LiftsWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.MonthWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.MusclesWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.NearWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.RanksWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.RecordsWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.RestWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.RoundWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.RunWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.SaidWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.StrengthWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.SummaryWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.ThenWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.TimeWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
+import com.schwarckstudio.lionfitness.ui.components.blocks.VersusWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.WidgetFacts
+import com.schwarckstudio.lionfitness.ui.components.blocks.WidgetsViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.WorkoutsWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.customizeTitle
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
@@ -93,7 +100,6 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
-import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -104,7 +110,7 @@ import kotlinx.coroutines.launch
  * entrenado desde el primer día.
  */
 @Composable
-fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coach: CoachViewModel = hiltViewModel()) {
+fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coach: CoachViewModel = hiltViewModel(), widgets: WidgetsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     if (state.isLoading || !state.hasWorkouts) {
@@ -113,6 +119,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coa
         return
     }
     val today = remember(state) { LocalDate.now() }
+    val facts by widgets.facts.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState { StatsRange.entries.size }
     val range = StatsRange.entries[pager.currentPage]
@@ -131,7 +138,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coa
     HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1, flingBehavior = lionPagerFling(pager)) { page ->
         val shown = StatsRange.entries[page]
         val now = state.byRange[shown] ?: return@HorizontalPager
-        if (shown == StatsRange.All) state.history?.let { WholeHistoryPage(it, now, state.years, padding) } else Period(now, state.sets, state.insights, today, padding, coach)
+        if (shown == StatsRange.All) state.history?.let { WholeHistoryPage(it, now, state.years, padding) } else Period(now, state.sets, state.insights, today, padding, coach, facts)
     }
 }
 
@@ -140,7 +147,7 @@ private val StatsRange.label: Int get() = when (this) { StatsRange.Month -> R.st
 
 /** Un periodo, en los widgets que se hayan elegido. */
 @Composable
-private fun Period(state: StatisticsUiState, sets: List<GoalProgress>, insights: Insights, today: LocalDate, padding: PaddingValues, coach: CoachViewModel) {
+private fun Period(state: StatisticsUiState, sets: List<GoalProgress>, insights: Insights, today: LocalDate, padding: PaddingValues, coach: CoachViewModel, facts: WidgetFacts) {
     val navigator = LocalNavigator.current
     val stats = state.stats ?: return
     val range = state.range
@@ -159,36 +166,49 @@ private fun Period(state: StatisticsUiState, sets: List<GoalProgress>, insights:
                 Block.ProgressHighlights -> state.highlights.isNotEmpty()
                 Block.ProgressLifts -> state.lifts.isNotEmpty()
                 Block.ProgressHeavy -> HeavyThing.of(stats.totals.getValue(StatsMetric.Volume)) != null
+                else -> facts.has(it)
+            }
+        },
+        varies = {
+            when (it) {
+                Block.ProgressCoach -> coached.shortMuscleIn(BlockPage.Progress) != null
+                Block.ProgressNear -> insights.near.isNotEmpty()
+                Block.ProgressVolume -> HeavyThing.of(stats.totals.getValue(StatsMetric.Volume)) != null
                 else -> true
             }
         }
-    ) { block, size ->
+    ) { block, size, look ->
         val openExercise: (String) -> Unit = { navigator.navigate(Screen.ExerciseDetail(it)) }
         val openWorkouts = { navigator.replace(Screen.Workouts) }
         val kilos = stats.totals.getValue(StatsMetric.Volume)
         when (block) {
             Block.ProgressStrength -> StrengthWidget(size, state.lifts.strengthChange(), state.strength, state.lifts, isChart = true) { state.lifts.firstOrNull()?.let { openExercise(it.exercise.exerciseId) } }
             Block.ProgressVolume -> KilosWidget(
-                size, period, kilos, stats.buckets.map { it.values.getValue(StatsMetric.Volume) },
+                size, look, period, kilos, stats.buckets.map { it.values.getValue(StatsMetric.Volume) },
                 if (stats.buckets.size > MostLabels) emptyList() else stats.buckets.map { if (range.monthly) it.start.text("MMM", locale).take(1).uppercase() else it.start.dayOfMonth.toString() }, openWorkouts
             )
             Block.ProgressWorkouts -> WorkoutsWidget(size, stats.totals.getValue(StatsMetric.Workouts).toInt(), (stats.totals.getValue(StatsMetric.Time) * 60).toLong(), state.looks, openWorkouts)
             Block.ProgressHeavy -> HeavyWidget(size, kilos) { navigator.navigate(Screen.Share(ShareTopic.Progress, range.starts(today).first().toString())) }
-            Block.ProgressRecords -> RecordsWidget(size, stats.records, stringResource(R.string.stats_in, period.lowercase(locale))) { stats.records.firstOrNull()?.let { openExercise(it.exercise.exerciseId) } }
+            Block.ProgressRecords -> RecordsWidget(size, look, stats.records, stringResource(R.string.stats_in, period.lowercase(locale))) { stats.records.firstOrNull()?.let { openExercise(it.exercise.exerciseId) } }
             Block.ProgressMuscles -> MusclesWidget(size, sets, stats.muscleWork) { navigator.replaceAll(Screen.Muscles) }
-            Block.ProgressTime -> TimeWidget(size, insights, insights.minutes.indices.map { today.weekStart().minusWeeks(insights.minutes.lastIndex - it.toLong()).dayOfMonth.toString() }, openWorkouts)
-            Block.ProgressMonth -> MonthWidget(size, insights, openWorkouts)
-            Block.ProgressNear -> NearWidget(size, insights.near, openExercise)
+            Block.ProgressTime -> TimeWidget(size, look, facts.workouts, insights.longest, onClick = openWorkouts)
+            Block.ProgressMonth -> MonthWidget(size, look, insights, facts.workouts, openWorkouts)
+            Block.ProgressNear -> NearWidget(size, look, insights.near, facts::plates, openExercise)
             Block.ProgressRest -> RestWidget(size, insights.resting) { navigator.replaceAll(Screen.Muscles) }
-            Block.ProgressEffort -> EffortWidget(size, insights.effort, openWorkouts)
-            Block.ProgressRun -> RunWidget(size, insights, openWorkouts)
+            Block.ProgressEffort -> EffortWidget(size, look, insights.effort, facts.workouts, openWorkouts)
+            Block.ProgressRun -> RunWidget(size, look, insights, facts.workouts, openWorkouts)
             Block.ProgressLifts -> if (size != BlockSize.Large) LiftsWidget(size, state.lifts, openExercise) else Titled(block) { StrengthCard(state.lifts, openExercise) }
             Block.ProgressHighlights -> if (size != BlockSize.Large) SaidWidget(size, stringResource(block.title), state.highlights.first().icon, state.highlights.first().color(), state.highlights.first().told(), null) { state.lifts.firstOrNull()?.let { openExercise(it.exercise.exerciseId) } } else Titled(block) { HighlightsCard(state.highlights, openExercise) { navigator.replaceAll(Screen.Muscles) } }
-            Block.ProgressCoach -> if (size != BlockSize.Large) CoachCell(size, BlockPage.Progress, coached) else Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Progress, coached, coach::painIsGone) }
+            Block.ProgressCoach -> if (size != BlockSize.Large) CoachCell(size, look, BlockPage.Progress, coached, facts.moves) else Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Progress, coached, coach::painIsGone) }
             Block.ProgressConsistency -> if (size != BlockSize.Large) ActivityWidget(size, state.habit.setsByDay, today, state.habit.perWeek, openWorkouts) else Titled(block) { ConsistencyCard(state.habit, today) }
-            Block.ProgressChallenges -> ChallengesWidget(size, state.challenges, today) { navigator.navigate(Screen.Challenges) }
+            Block.ProgressChallenges -> ChallengesWidget(size, look, state.challenges, today) { navigator.navigate(Screen.Challenges) }
             Block.ProgressSummary -> if (size != BlockSize.Large) SummaryWidget(size, period, listOf(StatsMetric.Volume, StatsMetric.Workouts, StatsMetric.Time, StatsMetric.Sets).map { it.label() to stats.totals.getValue(it).localText(0) }, stats.buckets.map { it.values.getValue(StatsMetric.Volume) }, openWorkouts) else Titled(block) { SummaryCard(stats, range, metric, { metric = it }, selected, { selected = it }) }
-            Block.ProgressZones -> if (size != BlockSize.Large) BalanceWidget(size, stats.muscleWork) { navigator.replaceAll(Screen.Muscles) } else Titled(block) { ZonesCard(stats) { navigator.replaceAll(Screen.Muscles) } }
+            Block.ProgressZones -> if (size != BlockSize.Large) BalanceWidget(size, look, stats.muscleWork, facts.workouts.balances) { navigator.replaceAll(Screen.Muscles) } else Titled(block) { ZonesCard(stats) { navigator.replaceAll(Screen.Muscles) } }
+            Block.ProgressVersus -> VersusWidget(size, facts.workouts.versus, openWorkouts)
+            Block.ProgressThen -> ThenWidget(size, facts.workouts.then, facts::plates, openExercise)
+            Block.ProgressRound -> RoundWidget(size, facts.rounds, facts::plates, openExercise)
+            Block.ProgressHour -> facts.workouts.hours?.let { HourWidget(size, it, openWorkouts) }
+            Block.ProgressRanks -> facts.ranks?.let { RanksWidget(size, it) { navigator.replaceAll(Screen.Muscles) } }
             else -> Unit
         }
     }

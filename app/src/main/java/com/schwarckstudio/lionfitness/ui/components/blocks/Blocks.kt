@@ -65,6 +65,16 @@ val Block.title: Int
         Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach -> R.string.coach_block
         Block.HomeSets -> R.string.block_sets
         Block.ProgressZones -> R.string.block_zones
+        Block.HomeBar -> R.string.block_bar
+        Block.HomeVersus, Block.ProgressVersus -> R.string.block_versus
+        Block.HomeSince -> R.string.block_since
+        Block.HomeProgram -> R.string.block_program
+        Block.HomeHour, Block.ProgressHour -> R.string.block_hour
+        Block.HomeRound, Block.ProgressRound -> R.string.block_round
+        Block.HomeThen, Block.ProgressThen -> R.string.block_then
+        Block.HomeRanks, Block.ProgressRanks -> R.string.block_ranks
+        Block.HomeTape -> R.string.block_measures
+        Block.HomeMood -> R.string.block_mood
         Block.MusclesShare -> R.string.block_share
         Block.BodyPhotos -> R.string.photos_title
         Block.BodyPerimeters -> R.string.nav_body_metrics
@@ -121,6 +131,16 @@ val Block.icon: ImageVector
         Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach -> UiIcons.Sparkle
         Block.HomeSets, Block.ProgressZones, Block.MusclesShare -> UiIcons.Target
         Block.BodyPhotos -> UiIcons.Camera
+        Block.HomeBar -> UiIcons.Barbell
+        Block.HomeVersus, Block.ProgressVersus -> UiIcons.Repeat
+        Block.HomeSince -> UiIcons.User
+        Block.HomeProgram -> UiIcons.Layers
+        Block.HomeHour, Block.ProgressHour -> UiIcons.Clock
+        Block.HomeRound, Block.ProgressRound -> UiIcons.Target
+        Block.HomeThen, Block.ProgressThen -> UiIcons.Trend
+        Block.HomeRanks, Block.ProgressRanks -> UiIcons.Trophy
+        Block.HomeTape -> UiIcons.Ruler
+        Block.HomeMood -> UiIcons.Note
         Block.BodyPerimeters -> UiIcons.Ruler
         Block.MusclesMap -> UiIcons.User
         Block.MusclesWeek -> UiIcons.Calendar
@@ -137,6 +157,8 @@ val Block.waitsForData: Boolean
         Block.HomeRoutines, Block.HomeRecent, Block.HomeActivity, Block.ProgressHighlights, Block.ProgressMuscles,
         Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach,
         Block.HomeHeavy, Block.HomeSets, Block.HomeRun, Block.HomeNear, Block.HomeTime, Block.HomeRest, Block.HomeMonth, Block.HomeEffort, Block.HomeBalance, Block.ProgressZones, Block.MusclesBalance, Block.MusclesCompare,
+        Block.HomeBar, Block.HomeVersus, Block.ProgressVersus, Block.HomeSince, Block.HomeProgram, Block.HomeHour, Block.ProgressHour, Block.HomeRound, Block.ProgressRound,
+        Block.HomeThen, Block.ProgressThen, Block.HomeRanks, Block.ProgressRanks, Block.HomeTape, Block.HomeMood,
         Block.BodyGoal, Block.BodyChange, Block.BodySides, Block.BodyRatios -> true
         else -> false
     }

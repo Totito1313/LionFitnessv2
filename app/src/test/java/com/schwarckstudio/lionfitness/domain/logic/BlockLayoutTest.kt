@@ -104,4 +104,37 @@ class BlockLayoutTest {
         assertEquals(listOf(BlockSize.Wide, BlockSize.Small, BlockSize.Small), listOf(Block.HomeVolume, Block.HomeWeight, Block.HomeMuscles).map(old::get))
         assertEquals("what it cannot be is not kept", BlockSize.Wide, BlockLayout.read(BlockPage.Home, "2,HomeStart:large").first { it.block == Block.HomeStart }.size)
     }
+
+    private fun after(blocks: List<PlacedBlock>) = BlockLayout.read(BlockPage.Home, BlockLayout.write(BlockPage.Home, blocks))
+    private fun look(blocks: List<PlacedBlock>, block: Block) = blocks.first { it.block == block }.let { it.lookIn(it.size) }
+
+    @Test
+    fun `a look is kept, one for each size`() {
+        val flame = BlockLayout.restyle(BlockLayout.default(BlockPage.Home), Block.HomeRun, BlockLook.Flame)
+        assertEquals(BlockLook.Flame, look(after(flame), Block.HomeRun))
+        val time = BlockLayout.add(BlockLayout.default(BlockPage.Home), Block.HomeTime)
+        val both = BlockLayout.restyle(BlockLayout.resize(BlockLayout.restyle(time, Block.HomeTime, BlockLook.Each), Block.HomeTime, BlockSize.Large), Block.HomeTime, BlockLook.PerRoutine)
+        assertEquals(BlockLook.PerRoutine, look(after(both), Block.HomeTime))
+        assertEquals("the small one keeps its own", BlockLook.Each, look(BlockLayout.resize(after(both), Block.HomeTime, BlockSize.Small), Block.HomeTime))
+        assertEquals("the wide one, the factory one", BlockLook.Ribbon, look(BlockLayout.resize(after(both), Block.HomeTime, BlockSize.Wide), Block.HomeTime))
+    }
+
+    @Test
+    fun `going back to the factory look leaves nothing saved`() {
+        val home = BlockLayout.default(BlockPage.Home)
+        assertEquals(home, BlockLayout.restyle(BlockLayout.restyle(home, Block.HomeRun, BlockLook.Ring), Block.HomeRun, BlockLook.Bar))
+        assertEquals("a look from another widget is not put", home, BlockLayout.restyle(home, Block.HomeRun, BlockLook.Seesaw))
+        assertEquals("nor read", emptySet<BlockLook>(), BlockLayout.read(BlockPage.Home, "2,HomeRun:Seesaw:Bar:Nothing").first { it.block == Block.HomeRun }.looks)
+    }
+
+    @Test
+    fun `a look that is not the factory one belongs to a single size`() {
+        for (block in Block.entries) {
+            val all = BlockSize.entries.map { block.looks(it) }.filter { it.isNotEmpty() }
+            val chosen = all.flatMap { it.drop(1) }
+            assertEquals(block.name, chosen.toSet().size, chosen.size)
+            assertTrue(block.name, chosen.none { look -> all.any { it.first() == look } })
+            assertTrue(block.name, BlockSize.entries.all { block.looks(it).size != 1 && (it in block.sizes || block.looks(it).isEmpty()) })
+        }
+    }
 }

@@ -172,8 +172,13 @@ dos de ancho o cuatro (`BlockSize`). **Cuanto más grande, más cuenta: no es lo
 
 - **En Inicio y Progreso, todos tienen los tres tamaños**, sin excepción salvo lo que sale de vez en cuando (los primeros pasos y el resumen del domingo).
   La rejilla respeta el que se elige: no estira uno para tapar un hueco ni lo cambia por otro.
-- **Mantener pulsado** un bloque lo levanta y se arrastra con los demás apartándose. Soltarlo sin moverlo saca una barra con sus
-  tamaños, subirlo, bajarlo y quitarlo. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
+- **Mantener pulsado** un bloque lo levanta y se arrastra con los demás apartándose. Soltarlo sin moverlo saca su hoja (`BlockSheet`): cómo
+  queda, su tamaño (`LionTabs`), sus variantes, subirlo, bajarlo y quitarlo. No se cierra al elegir: se prueba y se ve. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
+- **Las variantes** (`BlockLook`) son otras maneras de dibujar un widget en un tamaño: cuentan lo mismo, con los mismos datos. Se enseñan en pequeño
+  con los datos de la persona, no con un nombre a secas. Una nueva se añade a `Block.looks`, detrás de la de fábrica, y al `when (look)` de su widget;
+  dentro de un widget, una que no es la de fábrica vale para un solo tamaño (hay prueba).
+- **Un widget pequeño no es «título, número y rayas»**: lleva un dibujo que ya diga de qué va (`WidgetDraws`: barra cargada, disco de oro, escalera, balanza,
+  esfera de horas…). Los colores de los discos son los de competición (`plateColor`), los mismos en toda la app.
 - Un bloque sin nada que contar no sale: `hasContent` lo decide la pantalla. En «Personalizar» se dice que saldrá cuando haya datos.
 - `FigureTile` es el bloque de una sola cifra: nombre, cifra, una nota y, si ayuda, una gráfica pequeña. Dos vecinos miden igual.
 - Un bloque que llega con una versión nueva se pone solo en su sitio aunque la persona haya ordenado los suyos; el que ella quitó no vuelve.
@@ -244,7 +249,7 @@ El ícono crece, el león ruge y desde su boca se descubre la app, ya montada de
 - Espera quieto a que la app esté montada (`awaitCalm`): moverse mientras carga daría tirones. Un fotograma que llega tarde la frena, no la salta.
 - Tocar la apura, y lo que ya se ve se puede usar.
 - No sale al entrar por una notificación, un widget o un acceso, con un entreno a medias, ni con las animaciones quitadas.
-- Se cambia en Administración › Movimiento › Al abrir la app.
+- Cada persona la quita o la pone en Ajustes › Aspecto. Cuál de las dos sale se cambia en Administración › Movimiento › Al abrir la app.
 
 ## Navegación
 

@@ -20,17 +20,29 @@ enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockS
     HomeActions(BlockPage.Home, Widget, BlockSize.Wide),
     HomeStrength(BlockPage.Home, Widget),
     HomeMuscles(BlockPage.Home, Widget),
-    HomeVolume(BlockPage.Home, Widget, BlockSize.Wide),
-    HomeRecords(BlockPage.Home, Widget),
-    HomeWeight(BlockPage.Home, Widget),
+    // Los discos de lo primero que toca
+    HomeBar(BlockPage.Home, Widget, BlockSize.Wide),
     // La racha y la semana son dos cosas: cada una con su widget
     HomeRun(BlockPage.Home, Widget),
     HomeNear(BlockPage.Home, Widget),
+    HomeSince(BlockPage.Home, Widget, BlockSize.Large),
+    HomeVolume(BlockPage.Home, Widget, BlockSize.Wide),
+    HomeRecords(BlockPage.Home, Widget),
+    HomeWeight(BlockPage.Home, Widget),
+    HomeVersus(BlockPage.Home, Widget, BlockSize.Wide),
+    // Solo con un programa en marcha
+    HomeProgram(BlockPage.Home, Widget, BlockSize.Wide),
     HomeChallenges(BlockPage.Home, Widget, BlockSize.Wide),
+    HomeHour(BlockPage.Home, Widget),
+    HomeMood(BlockPage.Home, Widget),
+    HomeCoach(BlockPage.Home, Widget, BlockSize.Large),
+    HomeRound(BlockPage.Home, Widget, BlockSize.Wide),
+    HomeStreak(BlockPage.Home, Widget, BlockSize.Large),
+    HomeRanks(BlockPage.Home, Widget, BlockSize.Wide),
+    HomeThen(BlockPage.Home, Widget, BlockSize.Wide),
+    HomeTape(BlockPage.Home, Widget, BlockSize.Wide),
     // A final de año o siempre, como se elija
     HomeYear(BlockPage.Home, Widget, BlockSize.Wide),
-    HomeCoach(BlockPage.Home, Widget, BlockSize.Large),
-    HomeStreak(BlockPage.Home, Widget, BlockSize.Large),
     HomeRoutines(BlockPage.Home, Widget, BlockSize.Large),
     HomeSets(BlockPage.Home, Widget, BlockSize.Large),
     HomeRecent(BlockPage.Home, Widget, BlockSize.Large),
@@ -62,6 +74,11 @@ enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockS
     ProgressChallenges(BlockPage.Progress, Widget, BlockSize.Large),
     ProgressSummary(BlockPage.Progress, Widget, BlockSize.Large),
     ProgressZones(BlockPage.Progress, Widget, BlockSize.Large),
+    ProgressVersus(BlockPage.Progress, Widget, BlockSize.Wide, placed = false),
+    ProgressThen(BlockPage.Progress, Widget, BlockSize.Large, placed = false),
+    ProgressRound(BlockPage.Progress, Widget, BlockSize.Large, placed = false),
+    ProgressHour(BlockPage.Progress, Widget, BlockSize.Large, placed = false),
+    ProgressRanks(BlockPage.Progress, Widget, BlockSize.Large, placed = false),
     BodyWeight(BlockPage.Body),
     BodyGoal(BlockPage.Body),
     BodyChange(BlockPage.Body),
@@ -88,9 +105,10 @@ enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockS
     MusclesGoals(BlockPage.Muscles)
 }
 
-data class PlacedBlock(val block: Block, val size: BlockSize = block.size)
+/** [looks]: las variantes que se eligieron, como mucho una por tamaño. Al cambiar de tamaño y volver, sigue la que se puso. */
+data class PlacedBlock(val block: Block, val size: BlockSize = block.size, val looks: Set<BlockLook> = emptySet())
 
-/** Qué bloques lleva cada pantalla, en qué orden y de qué tamaño. */
+/** Qué bloques lleva cada pantalla, en qué orden, de qué tamaño y con qué variante. */
 object BlockLayout {
     /** Cómo se escribe cada tamaño. Los dos primeros son los de cuando solo había media fila y entera: no se cambian. */
     private val words = mapOf(BlockSize.Small to "half", BlockSize.Wide to "whole", BlockSize.Large to "large")
@@ -118,9 +136,11 @@ object BlockLayout {
         val saidThere = saved.split(',').map { it.trim() }
         fun blockOf(name: String) = Block.entries.firstOrNull { it.name == name && it.page == page }
         val mine = saidThere.mapNotNull { text ->
-            val block = blockOf(text.substringBefore(':')) ?: return@mapNotNull null
-            val size = text.substringAfter(':', "").let { said -> words.entries.find { it.value == said }?.key }
-            PlacedBlock(block, size?.takeIf { it in block.sizes } ?: block.size)
+            val said = text.split(':')
+            val block = blockOf(said.first()) ?: return@mapNotNull null
+            val size = words.entries.find { it.value == said.getOrNull(1) }?.key
+            val looks = said.drop(1).mapNotNull { name -> BlockLook.entries.find { it.name == name } }.filter { look -> block.sizes.any { look in block.looks(it).drop(1) } }
+            PlacedBlock(block, size?.takeIf { it in block.sizes } ?: block.size, looks.toSet())
         }.distinctBy { it.block }
         val out = saidThere.filter { it.startsWith(OUT) }.mapNotNull { blockOf(it.drop(1)) }
         val known = if (saidThere.first() == MARK) mine.map { it.block } + out else mine.map { it.block } + (Block.entries - ARRIVED)
@@ -136,7 +156,7 @@ object BlockLayout {
     /** Lo de fábrica no se guarda: así llegan también los cambios de una versión nueva. */
     fun write(page: BlockPage, blocks: List<PlacedBlock>): String? {
         if (blocks == default(page)) return null
-        val mine = blocks.map { it.block.name + if (it.size == it.block.size) "" else ":${words[it.size]}" }
+        val mine = blocks.map { (listOfNotNull(it.block.name, words[it.size].takeIf { _ -> it.size != it.block.size }) + it.looks.map(BlockLook::name)).joinToString(":") }
         return (listOf(MARK) + mine + missing(page, blocks).map { "$OUT${it.name}" }).joinToString(",")
     }
 
@@ -149,6 +169,12 @@ object BlockLayout {
 
     fun resize(blocks: List<PlacedBlock>, block: Block, size: BlockSize) =
         blocks.map { if (it.block == block && size in block.sizes) it.copy(size = size) else it }
+
+    /** Pone a [block] la variante [look] en el tamaño que tiene. La de fábrica no se apunta. */
+    fun restyle(blocks: List<PlacedBlock>, block: Block, look: BlockLook) = blocks.map { one ->
+        val here = one.block.looks(one.size)
+        if (one.block != block || look !in here) one else one.copy(looks = one.looks - here.toSet() + setOfNotNull(look.takeIf { it != here.first() }))
+    }
 
     /** Pone [block] en el sitio de [target]. Los que no se ven por no tener nada que enseñar no estorban: se cuenta por bloque, no por posición. */
     fun move(blocks: List<PlacedBlock>, block: Block, target: Block) =

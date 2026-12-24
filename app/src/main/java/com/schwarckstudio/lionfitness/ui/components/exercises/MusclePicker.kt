@@ -34,6 +34,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,7 @@ import com.schwarckstudio.lionfitness.data.model.parts
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -119,6 +121,20 @@ fun BothSides(work: BodyWork, color: Color?, modifier: Modifier = Modifier) {
         listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { side ->
             Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                 drawBody(side, side.whole, colors, fibers = false, tint = { if (color != null) color else kinds.getValue(kindOf(it.muscle)) }) { work.strength(it, helper) }
+            }
+        }
+    }
+}
+
+/** El cuerpo por los dos lados, cada músculo del color que se le dé; los demás, apagados. Dale altura en [modifier]. */
+@Composable
+fun PaintedBodies(tones: Map<Muscle, Color>, modifier: Modifier = Modifier) {
+    val form = LocalBodyForm.current
+    val colors = bodyColors()
+    Row(modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+        listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { side ->
+            Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).drawnOnce()) {
+                drawBody(side, side.whole, colors, fibers = false, tint = { tones[it.muscle] ?: colors.worked }) { if (it.muscle in tones) 1f else 0f }
             }
         }
     }

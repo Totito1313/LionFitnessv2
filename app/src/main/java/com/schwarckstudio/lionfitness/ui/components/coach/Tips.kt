@@ -14,10 +14,14 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.Advice
 import com.schwarckstudio.lionfitness.domain.logic.BalancePair
+import com.schwarckstudio.lionfitness.domain.logic.BlockLook
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.Tip
 import com.schwarckstudio.lionfitness.domain.logic.TipKind
+import com.schwarckstudio.lionfitness.ui.components.blocks.ExerciseAdviceWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.Move
+import com.schwarckstudio.lionfitness.ui.components.blocks.MuscleAdviceWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.SaidWidget
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -116,15 +120,19 @@ fun Tip.text(): String = when (kind) {
 
 /** Lo primero que diría el entrenador, en un widget: tocarlo lleva a todo lo demás. */
 @Composable
-fun CoachCell(size: BlockSize, page: BlockPage, state: CoachUiState) {
+fun CoachCell(size: BlockSize, look: BlockLook?, page: BlockPage, state: CoachUiState, moves: Map<Muscle, List<Move>> = emptyMap()) {
     val navigator = LocalNavigator.current
     val (rests, tips) = state.shownIn(page)
     val name = stringResource(R.string.widget_advice)
     val open = { navigator.navigate(Screen.Coach) }
     val pain = rests.firstNotNullOfOrNull { (it as? Advice.RestPain)?.pain ?: (it as? Advice.WatchPain)?.pain }
     val tip = tips.firstOrNull()
+    val short = state.shortMuscleIn(page)
+    val stalled = tip?.exercise
     when {
         pain != null -> SaidWidget(size, name, UiIcons.Warning, LionTheme.colors.NegativeText, stringResource(R.string.advice_watch_title, pain.area.label), null, open)
+        tip != null && short != null -> MuscleAdviceWidget(size, look, short, tip.value, tip.other, moves[short].orEmpty(), { navigator.navigate(Screen.Recommend(short)) }.takeIf { state.makesRoutines }, open)
+        tip != null && stalled != null -> ExerciseAdviceWidget(size, stalled, pluralStringResource(R.plurals.widget_advice_stalled, tip.value.toInt(), tip.value.toInt()), tip.text(), open)
         tip != null -> SaidWidget(size, name, tip.kind.icon, tip.kind.color, tip.title(), tip.text(), open)
         else -> SaidWidget(size, name, UiIcons.Bolt, LionTheme.colors.TextPrimary, stringResource(R.string.recommend_title), stringResource(R.string.recommend_note)) { navigator.navigate(Screen.Recommend()) }
     }

@@ -1239,13 +1239,12 @@
     <string name="blocks_customize_home">Personalizar Inicio</string>
     <string name="blocks_customize_progress">Personalizar Progreso</string>
     <string name="blocks_customize_body">Personalizar Composición</string>
-    <string name="blocks_hint">En la pantalla también puedes: mantén pulsado un bloque y muévelo o cambia su tamaño.</string>
+    <string name="blocks_hint">En la pantalla también puedes: mantén pulsado un bloque para moverlo o para cambiar su tamaño y cómo se ve.</string>
     <string name="blocks_hidden">Para agregar</string>
     <string name="blocks_none">Nada por aquí</string>
     <string name="blocks_none_message">Quitaste todos los bloques. Agrega los que quieras ver.</string>
     <string name="blocks_add">Agregar %1$s</string>
     <string name="blocks_remove">Quitar %1$s</string>
-    <string name="blocks_take_away">Quitar de la pantalla</string>
     <string name="blocks_reset">Dejarlos como venían</string>
     <string name="blocks_reset_message">Vuelven todos los bloques, en el orden y el ancho de fábrica. Tus datos no cambian.</string>
     <string name="block_today">Hoy</string>
@@ -2254,9 +2253,6 @@
     <string name="blocks_small">Pequeño</string>
     <string name="blocks_wide">Ancho</string>
     <string name="blocks_large">Grande</string>
-    <string name="blocks_more_options">Más opciones de este bloque</string>
-    <string name="blocks_hint_title">Nuevo: cada uno, del tamaño que quieras</string>
-    <string name="blocks_hint_text">Cuanto más grande, más cuenta. Arrástralo para cambiarlo de sitio.</string>
     <string name="widget_strength_none">Aún no hay con qué comparar</string>
     <string name="widget_best">Mejor: %1$s</string>
     <string name="widget_kilos">kilos</string>
@@ -2287,11 +2283,6 @@
         <item quantity="one">Queda %d día</item>
         <item quantity="many">Quedan %d días</item>
         <item quantity="other">Quedan %d días</item>
-    </plurals>
-    <plurals name="widget_challenges_done">
-        <item quantity="one">de %d cumplido</item>
-        <item quantity="many">de %d cumplidos</item>
-        <item quantity="other">de %d cumplidos</item>
     </plurals>
     <plurals name="share_total_workouts_short">
         <item quantity="one">%d entreno</item>
@@ -2364,6 +2355,8 @@
     <string name="settings_font">Letra</string>
     <string name="settings_font_note">Cada una, escrita con la suya</string>
     <string name="settings_less_motion">Menos animaciones</string>
+    <string name="settings_opening">Animación al abrir</string>
+    <string name="settings_opening_note">El león que ruge al entrar en la app</string>
     <string name="settings_less_motion_note">Quita los rebotes, las olas y los giros</string>
     <string name="settings_haptics_note">Al completar una serie y al arrastrar</string>
     <string name="settings_ai">Contárselo a tu IA</string>
@@ -2395,8 +2388,8 @@
     <string name="news_story_text">Mueve, gira y agranda cada pieza, pon tu foto y escribe encima</string>
     <string name="news_create">Crea tocando el cuerpo</string>
     <string name="news_create_text">Toca un músculo y añade sus ejercicios. Los planes, arrastrando</string>
-    <string name="news_widgets">Widgets en tres tamaños</string>
-    <string name="news_widgets_text">Mantén pulsado uno en Inicio para agrandarlo o moverlo</string>
+    <string name="news_widgets">Widgets a tu gusto</string>
+    <string name="news_widgets_text">Mantén pulsado uno en Inicio: elige su tamaño y cómo se ve. Hay diez nuevos</string>
     <string name="news_history">Todo tu historial</string>
     <string name="news_history_text">En Progreso, desliza hasta «Todo»: desde tu primer entreno</string>
     <string name="news_heat">El mes, en calor</string>
@@ -2420,6 +2413,7 @@
     <string name="find_theme">oscuro claro noche negro modo</string>
     <string name="find_accent">color tinte cian azul morado</string>
     <string name="find_backdrop">olas marea aurora ondas fondo de pantalla</string>
+    <string name="find_opening">inicio arranque entrada león logo rugido animación splash</string>
     <string name="find_motion">movimiento animaciones rebotes olas mareo accesibilidad</string>
     <string name="find_language">español inglés traducir</string>
     <string name="find_font">tipografía fuente texto títulos anton quicksand</string>
@@ -2660,16 +2654,12 @@
     <string name="workouts_empty_backup_note">Si ya usabas LionFitness en otro teléfono</string>
     <string name="widget_run_best_now">Es tu mejor racha</string>
     <plurals name="widget_run_best"><item quantity="one">Tu mejor racha: %1$d semana</item><item quantity="other">Tu mejor racha: %1$d semanas</item></plurals>
-    <string name="widget_run_weeks">Tus últimas semanas</string>
     <string name="widget_run_strip">Entrenaste %1$d de las últimas %2$d semanas</string>
     <string name="widget_time">Tiempo esta semana</string>
-    <string name="widget_time_each">%1$s por entreno</string>
-    <string name="widget_time_usual">Lo normal</string>
     <string name="widget_time_longest">El más largo</string>
     <string name="widget_near">A un paso de récord</string>
     <string name="widget_near_none">Cuando una marca se te quede cerca, saldrá aquí</string>
     <string name="widget_near_how">Con ese peso, la próxima vez busca esas repeticiones.</string>
-    <plurals name="widget_near_reps"><item quantity="one">%1$d rep más con %2$s kg</item><item quantity="other">%1$d reps más con %2$s kg</item></plurals>
     <plurals name="widget_near_bare"><item quantity="one">%1$d rep más</item><item quantity="other">%1$d reps más</item></plurals>
     <string name="widget_rest">Lo que más descansa</string>
     <string name="widget_rest_none">Aquí verás los músculos que llevan más días parados</string>
@@ -2677,7 +2667,6 @@
     <string name="widget_month">Este mes</string>
     <string name="widget_month_first">Es tu primer mes</string>
     <string name="widget_month_kilos">en kilos, frente a %1$s a estas alturas</string>
-    <string name="widget_month_against">frente a %1$s</string>
     <string name="widget_effort">Esfuerzo medio</string>
     <string name="widget_effort_none">Di cuántas te quedaban al acabar una serie y verás aquí cuánto aprietas</string>
     <string name="widget_effort_hard">Casi al límite</string>
@@ -2727,7 +2716,102 @@
     <string name="live_samsung_hidden">Con su nombre, se enciende en Opciones para desarrolladores. Para verlas, toca siete veces Número de compilación en Información de software.</string>
     <string name="live_allow">Abrir</string>
     <string name="exercises_filter">Filtrar</string>
-    <string name="settings_opening">Animación al abrir</string>
-    <string name="settings_opening_note">El león que ruge al entrar en la app</string>
-    <string name="find_opening">inicio arranque entrada león logo rugido animación splash</string>
+
+    <!-- Los widgets nuevos -->
+    <string name="block_bar">Tus próximos discos</string>
+    <string name="block_versus">Contra la semana pasada</string>
+    <string name="block_since">Desde la última vez</string>
+    <string name="block_program">Tu programa</string>
+    <string name="block_hour">Tu hora</string>
+    <string name="block_round">El próximo número redondo</string>
+    <string name="block_then">Entonces y ahora</string>
+    <string name="block_ranks">Tus rangos</string>
+    <string name="block_measures">Tus medidas</string>
+    <string name="block_mood">Cómo sales de entrenar</string>
+    <plurals name="widget_near_and"><item quantity="one">%1$d rep más y es récord</item><item quantity="other">%1$d reps más y es récord</item></plurals>
+    <plurals name="widget_program_left"><item quantity="one">Queda %1$d entreno</item><item quantity="other">Quedan %1$d entrenos</item></plurals>
+    <plurals name="widget_records_month"><item quantity="one">récord en 30 días</item><item quantity="other">récords en 30 días</item></plurals>
+    <plurals name="widget_run_before"><item quantity="one">La mejor hasta ahora: %1$d semana</item><item quantity="other">La mejor hasta ahora: %1$d semanas</item></plurals>
+    <plurals name="widget_versus_left"><item quantity="one">kg, y queda un día</item><item quantity="other">kg, y quedan %1$d días</item></plurals>
+    <plurals name="widget_advice_sets"><item quantity="one">serie para llegar</item><item quantity="other">series para llegar</item></plurals>
+    <string name="widget_balance_leads">Sobre todo, %1$s</string>
+    <string name="widget_bar_empty">Solo la barra</string>
+    <string name="widget_bar_first">Tu primera barra, %1$s</string>
+    <string name="widget_per_side">Por lado</string>
+    <string name="widget_plates_side">discos por lado</string>
+    <string name="widget_challenges_all">Todos cumplidos</string>
+    <string name="widget_each_set">Por serie</string>
+    <string name="widget_per_set">%1$s por serie</string>
+    <string name="widget_per_workout">Por entreno</string>
+    <string name="widget_effort_kept">En la zona que más rinde</string>
+    <string name="widget_effort_kept_some">Con margen</string>
+    <string name="widget_effort_light">Suaves</string>
+    <string name="widget_effort_limit">Al límite</string>
+    <string name="widget_effort_weeks">Cómo aprietas cada semana</string>
+    <string name="widget_effort_zone">%1$d %% de tus series</string>
+    <string name="widget_hour_usual">Sueles empezar</string>
+    <string name="widget_hour_at">A las %1$s</string>
+    <string name="widget_hour_late">Por la tarde levantas un %1$d %% más</string>
+    <string name="widget_hour_early">Por la mañana levantas un %1$d %% más</string>
+    <string name="widget_hour_months">En los últimos meses</string>
+    <string name="widget_lasts">Lo que dura cada rutina</string>
+    <string name="widget_level_even">Todo a nivel</string>
+    <string name="widget_level_missing">Más %1$s: %2$d series</string>
+    <string name="widget_level_unknown">Aún hay pocas series</string>
+    <string name="widget_level_push">Empuje</string>
+    <string name="widget_level_pull">Tirón</string>
+    <string name="widget_level_hamstrings">Isquios</string>
+    <string name="widget_month_ahead">Por delante de %1$s</string>
+    <string name="widget_month_behind">Por detrás de %1$s</string>
+    <string name="widget_month_each">cada disco, %1$s kg</string>
+    <string name="widget_month_in_kilos">%1$s %% en kilos</string>
+    <string name="widget_month_leads">Vas por delante de %1$s</string>
+    <string name="widget_month_trails">Vas por detrás de %1$s</string>
+    <string name="widget_mood_after">Tras entrenar</string>
+    <string name="widget_mood_best">Mejor tras %1$s</string>
+    <string name="widget_mood_each">Cómo sales de cada rutina</string>
+    <string name="widget_near_left">te faltan</string>
+    <string name="widget_near_of">%1$d de %2$d reps</string>
+    <string name="widget_near_short">A un paso</string>
+    <string name="widget_of">de %1$s</string>
+    <string name="widget_program_ends">acaba el %1$s</string>
+    <string name="widget_program_here">Vas aquí</string>
+    <string name="widget_program_of">Semana %1$d de %2$d</string>
+    <string name="widget_program_week">Semana %1$d</string>
+    <string name="widget_rank_next">%1$s, al %2$d %%</string>
+    <string name="widget_rank_title">Lo fuerte que eres</string>
+    <string name="widget_record_last">Tu último récord</string>
+    <string name="widget_round_around">A este paso, hacia %1$s</string>
+    <string name="widget_round_left">faltan %1$s</string>
+    <string name="widget_round_missing">Faltan %1$s\npara %2$s</string>
+    <string name="widget_round_now">Ahora, %1$s kg</string>
+    <string name="widget_round_road">%1$s, camino de los %2$s</string>
+    <string name="widget_run_half_year">Los últimos seis meses</string>
+    <string name="widget_since_idle">Sin trabajar</string>
+    <string name="widget_tape_all">Tus medidas, %1$s</string>
+    <string name="widget_tape_since">desde %1$s</string>
+    <string name="widget_then_now">Ahora</string>
+    <string name="widget_this_week">esta semana</string>
+    <string name="widget_three_months">Hace 3 meses</string>
+    <string name="widget_time_left">Quedan %1$s para lo normal</string>
+    <string name="widget_time_passed">Ya pasaste lo normal</string>
+    <string name="widget_time_week">%1$s esta semana</string>
+    <string name="widget_usual">Lo normal</string>
+    <string name="widget_usual_is">lo normal, %1$s</string>
+    <string name="widget_versus">Contra la semana pasada</string>
+    <string name="widget_versus_best">Tu mejor semana</string>
+    <string name="widget_versus_short">Contra la pasada</string>
+    <string name="widget_versus_then">La pasada, a hoy</string>
+    <string name="widget_advice_short">Te falta</string>
+    <string name="widget_advice_goal">Te falta, para tu meta</string>
+    <string name="widget_advice_sets_of">%1$s de %2$s series</string>
+    <string name="widget_advice_with">Te falta %1$s</string>
+    <string name="widget_advice_more">Más %1$s</string>
+    <string name="blocks_look_now">%1$s, así: %2$s. Cambiarlo</string>
+    <string name="blocks_drag">Mantenlo pulsado y arrástralo para cambiarlo de sitio</string>
+    <string name="blocks_drop">Quitar</string>
+    <string name="widget_advice_month">ni una serie en cuatro semanas</string>
+    <string name="widget_advice_idle">Sin tocar</string>
+    <string name="widget_versus_now">%1$s kg a hoy</string>
+    <plurals name="widget_advice_stalled"><item quantity="one">%1$d semana sin subir</item><item quantity="other">%1$d semanas sin subir</item></plurals>
 </resources>

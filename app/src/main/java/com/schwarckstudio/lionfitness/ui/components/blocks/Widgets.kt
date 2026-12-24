@@ -1,6 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.components.blocks
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,11 +27,16 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,20 +51,25 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.domain.logic.BlockLook
 import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Challenge
+import com.schwarckstudio.lionfitness.domain.logic.ChallengeKind
 import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
 import com.schwarckstudio.lionfitness.domain.logic.GoalState
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.domain.logic.Lift
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.domain.logic.shortName
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.challenges.ChallengeLine
-import com.schwarckstudio.lionfitness.ui.components.challenges.ChallengeRing
+import com.schwarckstudio.lionfitness.ui.components.challenges.color
+import com.schwarckstudio.lionfitness.ui.components.challenges.icon
 import com.schwarckstudio.lionfitness.ui.components.challenges.label
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPill
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.BothSides
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
@@ -77,6 +89,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAheadText
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.color as goalColor
 import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
+import com.schwarckstudio.lionfitness.ui.components.workouts.countText
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.components.workouts.drawingRatio
 import com.schwarckstudio.lionfitness.ui.components.workouts.icon
@@ -92,11 +105,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -213,15 +228,30 @@ private val LineHeight = 40.dp
 
 /** Lo levantado: [volume] es de lo más antiguo a lo de ahora. Ancho y grande, con algo que pesa lo mismo. [period] dice de cuándo es [total]. */
 @Composable
-fun KilosWidget(size: BlockSize, period: String, total: Double, volume: List<Double>, labels: List<String>, onClick: () -> Unit) = Widget(size, onClick) {
+fun KilosWidget(size: BlockSize, look: BlockLook?, period: String, total: Double, volume: List<Double>, labels: List<String>, onClick: () -> Unit) = Widget(size, onClick) {
     val chart = stringResource(R.string.home_volume_chart, volume.size, total.localText(0))
     val heavy = moreThan(total)
     val kilos = stringResource(R.string.widget_kilos)
     val like = heavy?.let { (_, more) -> stringResource(R.string.widget_kilos_like, more.replaceFirstChar { it.lowercase() }) } ?: kilos
-    if (size == BlockSize.Small) Column(Modifier.fillMaxSize().padding(Inside)) {
-        Name(kilos.replaceFirstChar { it.uppercase() })
-        Big(total.localText(0), size)
-        LionBlocks(volume, chart, Modifier.fillMaxWidth().weight(1f).padding(top = LionSpace.x6))
+    if (size == BlockSize.Small) {
+        val drawn = heavy?.first?.takeIf { it.isDrawn }
+        if (drawn == null) Column(Modifier.fillMaxSize().padding(Inside)) {
+            Name(kilos.replaceFirstChar { it.uppercase() })
+            Big(total.localText(0), size)
+            LionBlocks(volume, chart, Modifier.fillMaxWidth().weight(1f).padding(top = LionSpace.x6))
+        } else if (look == BlockLook.Seesaw && drawn.drawingRatio > SeesawRatio) {
+            Seesaw(Modifier.align(Alignment.BottomCenter).padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x10).fillMaxWidth().height(SeesawTall)) { VehicleDrawing(drawn, vehicleColors(), it) }
+            Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) { Big(total.localText(0), size, unit = "kg") }
+        } else {
+            VehicleDrawing(drawn, vehicleColors(), Modifier.align(Alignment.BottomEnd).padding(end = LionSpace.x12, bottom = LionSpace.x12).then(if (drawn.drawingRatio > TruckWide / TruckTall) Modifier.width(TruckWide) else Modifier.height(TruckTall)))
+            Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) {
+                Name(period)
+                Text("${total.localText(0)} kg", style = LionType.tile, color = LionTheme.colors.TextPrimary, maxLines = 1)
+                // Dos o más dicen más que «más que uno»
+                val times = drawn.countIn(total)
+                Note(if (times > 1) drawn.countText(times) else like.removePrefix("$kilos, ").replaceFirstChar { it.uppercase() }, lines = 2)
+            }
+        }
         return@Widget
     }
     if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(if (size == BlockSize.Wide) Alignment.CenterEnd else BiasAlignment(1f, 0.05f)).padding(end = LionSpace.x12).then(heavy.first.fit(size)))
@@ -234,6 +264,12 @@ fun KilosWidget(size: BlockSize, period: String, total: Double, volume: List<Dou
 }
 
 private val BlocksHeight = 84.dp
+private val TruckWide = 118.dp
+private val TruckTall = 32.dp
+private val SeesawTall = 80.dp
+
+/** Un cohete no cabe tumbado en un balancín. */
+private const val SeesawRatio = 1.4f
 
 /** Un cohete manda por alto y un tren, por ancho. */
 private fun HeavyThing.fit(size: BlockSize): Modifier {
@@ -295,17 +331,38 @@ fun WorkoutsWidget(size: BlockSize, count: Int, seconds: Long, routines: List<Ro
 // Los récords
 
 @Composable
-fun RecordsWidget(size: BlockSize, records: List<LiftRecord>, days: String, onClick: () -> Unit) = Widget(size, onClick) {
+fun RecordsWidget(size: BlockSize, look: BlockLook?, records: List<LiftRecord>, days: String, onClick: () -> Unit) = Widget(size, onClick) {
     val gold = LionTheme.colors.RoutineOchre
     if (records.isEmpty()) Column(Modifier.padding(Inside)) {
         Name(stringResource(R.string.stats_records))
         Big("0", size)
         Note(stringResource(R.string.widget_records_soon), color = LionTheme.colors.TextSecondary, lines = 2)
-    } else if (size == BlockSize.Small) Column(Modifier.fillMaxSize().padding(Inside)) {
-        Name(stringResource(R.string.stats_records))
-        Big(records.size.toString(), size, unit = days)
-        Spacer(Modifier.weight(1f))
-        Marks(records) { record, side -> ExerciseMark(record.exercise.displayName(), record.exercise.work, gold, size = side) }
+    } else if (size == BlockSize.Small) {
+        val last = records.maxBy { it.date }
+        when (look) {
+            BlockLook.Days -> {
+                val today = remember { LocalDate.now() }
+                val byDay = remember(records) { records.groupingBy { ChronoUnit.DAYS.between(it.date.toLocalDate(), today).toInt() }.eachCount().filterKeys { it in 0 until RecordDays } }
+                val count = byDay.values.sum()
+                Column(Modifier.fillMaxSize().padding(Inside)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) { Text(count.toString(), style = LionType.figure, color = LionTheme.colors.TextPrimary, maxLines = 1); Note(pluralStringResource(R.plurals.widget_records_month, count), lines = 2) }
+                    RecordDots(byDay, Modifier.fillMaxWidth().weight(1f).padding(top = LionSpace.x8))
+                }
+            }
+            BlockLook.Last -> {
+                ExerciseMark(last.exercise.displayName(), last.exercise.work, gold, Modifier.align(Alignment.BottomEnd).padding(LionSpace.x14), size = LionSize.Medium)
+                Column(Modifier.fillMaxSize().padding(Inside)) {
+                    Name(stringResource(R.string.widget_record_last))
+                    Note(last.exercise.displayName(), Modifier.fillMaxWidth(), lines = 1)
+                    Spacer(Modifier.weight(1f))
+                    Headline(last.mark.text(), Modifier.fillMaxWidth(0.72f), LionTheme.colors.GoldText, LionType.tile)
+                }
+            }
+            else -> {
+                GoldPlate(last.exercise.displayName(), last.exercise.work, records.size - 1, PlateSize, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x10).offset(y = LionSpace.x6))
+                Column(Modifier.padding(Inside).fillMaxWidth(0.44f)) { Name(stringResource(R.string.stats_records)); Big(records.size.toString(), size); Note(days, lines = 2) }
+            }
+        }
     } else Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
         Row { Name(stringResource(R.string.widget_last_marks), Modifier.weight(1f)); if (size == BlockSize.Large) Name("${records.size} $days") }
         records.take(if (size == BlockSize.Large) 4 else 2).forEach { record ->
@@ -317,6 +374,26 @@ fun RecordsWidget(size: BlockSize, records: List<LiftRecord>, days: String, onCl
                 }
                 Text(record.mark.text(), style = LionType.number, color = LionTheme.colors.GoldText, maxLines = 1)
             }
+        }
+    }
+}
+
+private val PlateSize = 82.dp
+private const val RecordDays = 30
+private const val RecordRows = 3
+
+/** Los últimos treinta días, con un punto de oro en los que cayó algún récord: más grande, si fueron varios. */
+@Composable
+private fun RecordDots(byDay: Map<Int, Int>, modifier: Modifier) {
+    val gold = LionTheme.colors.Gold
+    val rest = LionTheme.colors.TextTertiary.copy(alpha = LionVeil.Half)
+    Canvas(modifier.clearAndSetSemantics { }) {
+        val columns = RecordDays / RecordRows
+        val step = Offset(size.width / columns, size.height / RecordRows)
+        repeat(RecordDays) { index ->
+            val at = Offset((index % columns + 0.5f) * step.x, (index / columns + 0.5f) * step.y)
+            val count = byDay[RecordDays - 1 - index] ?: 0
+            if (count > 0) drawCircle(gold, (5f + count.coerceAtMost(3)).dp.toPx(), at) else drawCircle(rest, 2.5.dp.toPx(), at)
         }
     }
 }
@@ -412,23 +489,27 @@ private fun GoalLine(progress: GoalProgress) = Column(Modifier.semantics(mergeDe
 
 /** La semana con su plan; pequeña, cuántos van y qué días; grande, el mes con lo que se hizo cada uno. [plan] y [done], de lunes a domingo. */
 @Composable
-fun WeekWidget(size: BlockSize, week: List<Boolean>, today: Int, plan: List<RoutineLook?>?, done: List<Boolean>, month: Map<LocalDate, RoutineLook>, onClick: () -> Unit) = Widget(size, onClick) {
+fun WeekWidget(
+    size: BlockSize, look: BlockLook?, week: List<Boolean>, today: Int, plan: List<RoutineLook?>?, done: List<Boolean>, trained: List<RoutineLook?>, kilos: List<Double>, month: Map<LocalDate, RoutineLook>, onClick: () -> Unit
+) = Widget(size, onClick) {
     val colors = LionTheme.colors
     when (size) {
-        BlockSize.Small -> Column(Modifier.fillMaxSize().padding(Inside)) {
+        BlockSize.Small -> Column(Modifier.fillMaxSize().padding(horizontal = LionSpace.x12, vertical = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             val asked = plan?.count { it != null } ?: 0
             val made = week.count { it }
-            Name(stringResource(R.string.widget_your_week))
-            Big(if (asked > 0) stringResource(R.string.log_of, made, asked) else made.toString(), size, unit = if (asked > 0) null else pluralStringResource(R.plurals.workouts_unit, made))
-            Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                week.forEachIndexed { day, trained ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                        Text(dayLetter(day), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = if (day == today) colors.TextPrimary else colors.TextSecondary)
-                        // Con plan, lo que toca y aún no se ha hecho se distingue de un día libre
-                        val isAsked = plan?.getOrNull(day) != null
-                        Box(Modifier.fillMaxWidth().height(LionSpace.x14).clip(LionShapes.Pill).background(if (trained) colors.SuccessFill else if (day == today) colors.TextPrimary else if (isAsked) colors.TextTertiary.copy(alpha = LionVeil.Half) else colors.Track))
-                    }
+            val byKilos = look == BlockLook.ByKilos
+            Row(Modifier.padding(horizontal = LionSpace.x4)) {
+                Name(stringResource(R.string.widget_your_week), Modifier.weight(1f))
+                Note(if (byKilos) "${kilos.sum().localText(0)} kg" else if (asked > 0) stringResource(R.string.log_of, made, asked) else made.toString())
+            }
+            // Lo que falta se espera como la última vez: así se ve también lo que queda por levantar
+            val sizes = List(7) { day -> if (week[day]) kilos.getOrNull(day) ?: 0.0 else plan?.getOrNull(day)?.let { it.last?.kilos ?: it.plannedKilos } ?: 0.0 }
+            val most = sizes.max().coerceAtLeast(1.0)
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(LionSpace.x4), verticalAlignment = Alignment.Bottom) {
+                repeat(7) { day ->
+                    val isDone = week[day]
+                    val routine = (if (isDone) trained.getOrNull(day) else null) ?: plan?.getOrNull(day)?.takeUnless { done.getOrNull(day) == true && !isDone }
+                    DayPill(dayLetter(day), routine, isDone, day == today, Modifier.weight(1f).fillMaxHeight(if (!byKilos) 1f else if (routine == null) RestPill else (LeastPill + (1 - LeastPill) * (sizes[day] / most).toFloat())))
                 }
             }
         }
@@ -468,6 +549,24 @@ fun WeekWidget(size: BlockSize, week: List<Boolean>, today: Int, plan: List<Rout
 
 private val MonthDot = 34.dp
 
+/** Un día de descanso ocupa lo justo para su letra, y el entreno con menos kilos, lo justo para verlo. */
+private const val RestPill = 0.3f
+private const val LeastPill = 0.5f
+
+/** Un día en una píldora de pie: su letra y, debajo, el cuerpo de lo que se hizo o de lo que toca. */
+@Composable
+private fun DayPill(letter: String, routine: RoutineLook?, isDone: Boolean, isToday: Boolean, modifier: Modifier) {
+    val colors = LionTheme.colors
+    val isFull = isDone || isToday && routine == null
+    val ground = if (isDone) routine?.color ?: colors.SuccessFill else if (isToday && routine == null) colors.TextPrimary else colors.Cell
+    val ink = if (isDone) colors.OnDark else if (isToday && routine == null) colors.Background else if (isToday) colors.TextPrimary else colors.TextSecondary
+    Box(modifier.clip(LionShapes.Pill).background(ground).then(if (isToday && !isFull) Modifier.border(1.5.dp, colors.TextPrimary, LionShapes.Pill) else Modifier).semantics(mergeDescendants = true) { routine?.let { contentDescription = "$letter, ${it.name}" } }, Alignment.TopCenter) {
+        if (routine != null && routine.kind != RoutineKind.Other) BodyPill(routine.shape, ground, Modifier.fillMaxSize().padding(top = LionSpace.x16), resting = !isDone, kind = routine.kind)
+        else Box(Modifier.fillMaxSize().padding(top = LionSpace.x14), Alignment.Center) { if (isDone) Icon(UiIcons.Check, null, tint = ink, modifier = Modifier.size(LionIcon.Tiny)) else Box(Modifier.size(LionSpace.x6).clip(CircleShape).background(ink)) }
+        Text(letter, Modifier.padding(top = LionSpace.x2), ink, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+    }
+}
+
 @Composable
 private fun DayDot(text: String?, trained: Boolean, isToday: Boolean, size: Dp) {
     val colors = LionTheme.colors
@@ -480,29 +579,46 @@ private fun DayDot(text: String?, trained: Boolean, isToday: Boolean, size: Dp) 
 // Los retos
 
 @Composable
-fun ChallengesWidget(size: BlockSize, challenges: List<Challenge>, today: LocalDate, onClick: () -> Unit) = Widget(size, onClick) {
+fun ChallengesWidget(size: BlockSize, look: BlockLook?, challenges: List<Challenge>, today: LocalDate, onClick: () -> Unit) = Widget(size, onClick) {
     val colors = LionTheme.colors
     val left = today.lengthOfMonth() - today.dayOfMonth
     val name = stringResource(R.string.widget_challenges_of, today.text("LLLL", appLocale))
     val leftText = pluralStringResource(R.plurals.widget_days_left, left, left)
     when (size) {
-        BlockSize.Small -> Column(Modifier.fillMaxSize().padding(Inside)) {
-            Name(stringResource(R.string.widget_challenges))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-                val done = challenges.count { it.isDone }
-                Big(done.toString(), size)
-                Note(pluralStringResource(R.plurals.widget_challenges_done, done, challenges.size), lines = 2)
+        BlockSize.Small -> {
+            val done = challenges.count { it.isDone }
+            val count = stringResource(R.string.log_of, done, challenges.size)
+            // El que está más cerca de cumplirse; con todos hechos, el primero
+            val closest = challenges.filterNot { it.isDone }.maxByOrNull { it.progress } ?: challenges.firstOrNull() ?: return@Widget
+            when (look) {
+                BlockLook.All -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
+                    Row { Name(stringResource(R.string.widget_challenges), Modifier.weight(1f)); Note(count) }
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { challenges.forEach { one -> FillingMedal(one.kind.icon, one.kind.color, one.progress, LionSize.Small, Modifier.semantics { contentDescription = "${one.kind.label}, ${one.value}/${one.goal}" }) } }
+                    Note(if (done == challenges.size) stringResource(R.string.widget_challenges_all) else leftText)
+                }
+                BlockLook.Rings -> {
+                    ProgressRings(challenges.map { it.progress to it.kind.color.readableOn(colors.CardBackground, 3f) }, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x12).size(RingsSize))
+                    Column(Modifier.padding(Inside).fillMaxWidth(0.42f)) { Name(stringResource(R.string.widget_challenges)); Big(done.toString(), size); Note(stringResource(R.string.widget_of, challenges.size.toString())) }
+                }
+                else -> {
+                    FillingMedal(closest.kind.icon, closest.kind.color, closest.progress, MedalSize, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x14))
+                    Column(Modifier.fillMaxSize().padding(Inside)) {
+                        Name(closest.kind.label)
+                        Headline(if (closest.kind == ChallengeKind.Kilos) "${(closest.progress * 100).toInt()} %" else closest.value.toString(), Modifier.fillMaxWidth(0.54f), style = LionType.figure)
+                        Name(stringResource(R.string.widget_of, closest.goal.toDouble().localText(0) + if (closest.kind == ChallengeKind.Kilos) " kg" else ""))
+                        Spacer(Modifier.weight(1f))
+                        Note(if (closest.isDone) stringResource(R.string.widget_challenges_all) else leftText)
+                    }
+                }
             }
-            Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) { challenges.forEach { LionProgressBar(it.progress, Modifier.weight(1f), if (it.isDone) colors.PositiveText else colors.Chart, height = 10.dp) } }
         }
         BlockSize.Wide -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
             Row { Name(name, Modifier.weight(1f)); Name(leftText) }
             Row {
                 challenges.forEach { one ->
                     Column(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = one.kind.label }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                        ChallengeRing(one)
-                        Text(if (one.isDone) stringResource(R.string.widget_done) else one.value.toDouble().localText(0), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary, maxLines = 1)
+                        FillingMedal(one.kind.icon, one.kind.color, one.progress, LionSize.Thumb)
+                        Text(if (one.isDone) stringResource(R.string.widget_done) else one.value.toDouble().localText(0), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (one.isDone) colors.PositiveText else colors.TextPrimary, maxLines = 1)
                     }
                 }
             }
@@ -510,6 +626,24 @@ fun ChallengesWidget(size: BlockSize, challenges: List<Challenge>, today: LocalD
         BlockSize.Large -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
             Row { Name(name, Modifier.weight(1f)); Name(leftText) }
             challenges.forEach { ChallengeLine(it) }
+        }
+    }
+}
+
+private val MedalSize = 66.dp
+private val RingsSize = 100.dp
+
+/** Cada reto, un anillo: el primero, por fuera. */
+@Composable
+private fun ProgressRings(rings: List<Pair<Float, Color>>, modifier: Modifier) {
+    val track = LionTheme.colors.Track
+    Canvas(modifier.clearAndSetSemantics { }) {
+        val line = size.minDimension * 0.085f
+        rings.forEachIndexed { index, (progress, color) ->
+            val inset = line / 2 + index * line * 1.3f
+            val area = Size(size.minDimension - inset * 2, size.minDimension - inset * 2)
+            drawArc(track, 0f, 360f, false, Offset(inset, inset), area, style = Stroke(line))
+            if (progress > 0f) drawArc(color, -90f, 360f * progress, false, Offset(inset, inset), area, style = Stroke(line, cap = StrokeCap.Round))
         }
     }
 }

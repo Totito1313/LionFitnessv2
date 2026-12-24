@@ -19,7 +19,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
@@ -94,6 +96,27 @@ fun TapeCloseUp(metric: BodyMetric, modifier: Modifier = Modifier) {
     }
 }
 
+/** El torso con una cinta en cada una de [metrics]: la primera, encendida. Dale ancho y alto en [modifier]. */
+@Composable
+fun TapedTorso(metrics: List<BodyMetric>, modifier: Modifier = Modifier) {
+    val form = LocalBodyForm.current
+    val side = BodyShapes.front(form)
+    val colors = bodyColors()
+    val marks = LionTheme.colors.CardBackground
+    val other = LionTheme.colors.TextPrimary
+    val first = LionTheme.colors.ChartSecond
+    Canvas(modifier.clipToBounds().clearAndSetSemantics { }) {
+        val waist = metrics.firstOrNull()?.tapeOn(form)?.y ?: TorsoAt
+        val window = Rect(Offset(BodyShapes.WIDTH / 2, waist.coerceIn(TorsoAt - 40f, TorsoAt + 260f)), TorsoWide / 2)
+        drawBody(side, window, colors, fibers = true) { 0f }
+        onBody(window) { metrics.forEachIndexed { index, metric -> metric.tapeOn(form)?.let { drawTape(it, isMeasured = true, if (index == 0) first else other, marks) } } }
+    }
+}
+
+/** Dónde se centra el torso y cuánto se ve de ancho, en las medidas del dibujo. */
+private const val TorsoAt = 320f
+private const val TorsoWide = 300f
+
 /** Dibuja en las medidas del cuerpo lo que se ve por [window], igual que [drawBody]. */
 private fun DrawScope.onBody(window: Rect, draw: DrawScope.() -> Unit) {
     val scale = minOf(size.width / window.width, size.height / window.height)
@@ -115,16 +138,15 @@ private const val BodyShare = 0.54f
 
 /**
  * El cuerpo de frente con la cinta en cada sitio que se mide, y a los lados el [label] de cada uno, unido con una línea.
- * [measured] son los que ya tienen medida.
+ * [measured] son los que ya tienen medida; [least], lo mínimo que mide de alto.
  */
 @Composable
-fun TapedBody(metrics: List<BodyMetric>, measured: Set<BodyMetric>, modifier: Modifier = Modifier, label: @Composable (BodyMetric, isLeft: Boolean) -> Unit) {
+fun TapedBody(metrics: List<BodyMetric>, measured: Set<BodyMetric>, modifier: Modifier = Modifier, least: Dp = LionTheme.tokens.blocks.tape.dp, label: @Composable (BodyMetric, isLeft: Boolean) -> Unit) {
     val form = LocalBodyForm.current
     val side = BodyShapes.front(form)
     val colors = bodyColors()
     val marks = LionTheme.colors.Background
     val guide = LionTheme.colors.TextTertiary
-    val tall = LionTheme.tokens.blocks.tape
     val space = LionSpace.x4
     var leaders by remember { mutableStateOf(emptyList<Leader>()) }
     Layout(
@@ -155,7 +177,7 @@ fun TapedBody(metrics: List<BodyMetric>, measured: Set<BodyMetric>, modifier: Mo
         val texts = labels.map { it.measure(Constraints(maxWidth = column)) }
         val gap = space.roundToPx()
         // Si los textos son grandes, el cuerpo crece con ellos: nunca se pisan
-        val height = maxOf(tall.dp.roundToPx(), listOf(true, false).maxOf { left -> metrics.indices.filter { (metrics[it] in LeftSide) == left }.sumOf { texts[it].height + gap } })
+        val height = maxOf(least.roundToPx(), listOf(true, false).maxOf { left -> metrics.indices.filter { (metrics[it] in LeftSide) == left }.sumOf { texts[it].height + gap } })
         val scale = minOf(center / side.whole.width, height / side.whole.height)
         fun onScreen(x: Float, y: Float) = Offset(center / 2f + (x - side.whole.center.x) * scale, height / 2f + (y - side.whole.center.y) * scale)
         val tops = IntArray(metrics.size)

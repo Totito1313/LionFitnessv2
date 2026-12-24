@@ -48,6 +48,7 @@ import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.face
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
@@ -143,6 +144,19 @@ fun BodyMedal(work: BodyWork, color: Color, modifier: Modifier = Modifier, size:
     val helper = LionTheme.tokens.poster.helper
     // Con capa propia no se vuelven a trazar los músculos al desplazar una lista
     Canvas(modifier.size(size).drawnOnce().clip(shape).background(if (resting) LionTheme.colors.Cell else color)) {
+        drawBody(side, window, ink, fibers = false) { work.strength(it, helper) }
+    }
+}
+
+/** Lo mismo en una píldora de pie: el músculo en el centro y, por arriba y por abajo, el resto del cuerpo. Dale ancho y alto en [modifier]. */
+@Composable
+fun BodyPill(work: BodyWork, color: Color, modifier: Modifier, resting: Boolean = false, kind: RoutineKind = RoutineKind.Full) {
+    val focus = rememberFocus(work, kind)
+    val side = rememberSide(work, focus)
+    val window = remember(side, focus) { side.windowOn(focus) }
+    val ink = if (resting) restingColors() else posterColors()
+    val helper = LionTheme.tokens.poster.helper
+    Canvas(modifier.drawnOnce().clip(LionShapes.Pill).background(if (resting) LionTheme.colors.Cell else color)) {
         drawBody(side, window, ink, fibers = false) { work.strength(it, helper) }
     }
 }

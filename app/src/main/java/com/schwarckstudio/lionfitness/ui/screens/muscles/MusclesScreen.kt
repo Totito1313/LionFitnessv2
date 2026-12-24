@@ -121,7 +121,7 @@ fun MusclesScreen(viewModel: MusclesViewModel = hiltViewModel(), coach: CoachVie
                 else -> true
             }
         }
-    ) { block, _ ->
+    ) { block, _, _ ->
         when (block) {
             Block.MusclesMap -> MapCard(
                 view, state, shown, against = if (upTo == null) shown else state.sets, goals = if (day == null && upTo == null) state.goals else emptyMap(),
