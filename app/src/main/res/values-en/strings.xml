@@ -2422,4 +2422,28 @@
         <item quantity="one">record</item>
         <item quantity="other">records</item>
     </plurals>
+    <string name="phone_widgets">On your phone\'s home screen</string>
+    <string name="phone_next">What\'s next</string>
+    <string name="phone_next_note">Today\'s routine, with a button to start it</string>
+    <string name="phone_week">Your week</string>
+    <string name="phone_week_note">All seven days, what you did and your streak</string>
+    <string name="phone_no_plan">No plan</string>
+    <string name="phone_start">Start %1$s</string>
+    <string name="find_phone">widget, home screen, phone, launcher, shortcut</string>
+    <plurals name="phone_workouts">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="phone_streak">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
+    </plurals>
+    <string name="news_year">Your year, page by page</string>
+    <string name="news_year_text">In Progress, under “All”: every page can be shared</string>
+    <string name="news_phone">Widgets on your phone</string>
+    <string name="news_phone_text">What’s next and your week. Also, press and hold the app icon</string>
+    <string name="news_training">Training, with more help</string>
+    <string name="news_training_text">Warm-up worked out for you, rest that adapts and a big clock</string>
+    <string name="block_year_when">Shows up at the end of the year</string>
+    <string name="block_recap_when">Shows up on Sundays</string>
 </resources>

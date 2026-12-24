@@ -79,15 +79,19 @@ class ReminderReceiver : BroadcastReceiver() {
     @InstallIn(SingletonComponent::class)
     interface Needs {
         fun reminder(): TrainingReminder
+        fun surfaces(): PhoneSurfaces
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        val reminder = EntryPointAccessors.fromApplication(context.applicationContext, Needs::class.java).reminder()
+        val needs = EntryPointAccessors.fromApplication(context.applicationContext, Needs::class.java)
+        val reminder = needs.reminder()
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 if (intent.action == TrainingReminder.ACTION_RING) reminder.remind()
                 reminder.schedule()
+                // Otro día u otra hora: lo de fuera de la app también cambia
+                if (intent.action != TrainingReminder.ACTION_RING) needs.surfaces().refresh()
             } finally {
                 pending.finish()
             }

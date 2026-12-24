@@ -166,7 +166,12 @@ private fun SizeButton(block: Block, size: BlockSize, onSize: (BlockSize) -> Uni
 }
 
 @Composable
-private fun waitingNote(block: Block): String? = if (block.waitsForData) stringResource(R.string.block_with_data) else null
+private fun waitingNote(block: Block): String? = when {
+    block == Block.HomeYear -> stringResource(R.string.block_year_when)
+    block == Block.HomeRecap -> stringResource(R.string.block_recap_when)
+    block.waitsForData -> stringResource(R.string.block_with_data)
+    else -> null
+}
 
 /** Un bloque: su asa, si se puede mover, qué es, y a la derecha lo que se le puede hacer. */
 @Composable

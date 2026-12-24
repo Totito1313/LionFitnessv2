@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness
 
-import com.schwarckstudio.lionfitness.service.TrainingReminder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.model.BodyForm
@@ -12,6 +11,10 @@ import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
 import com.schwarckstudio.lionfitness.domain.logic.pulse
+import com.schwarckstudio.lionfitness.service.Door
+import com.schwarckstudio.lionfitness.service.Knock
+import com.schwarckstudio.lionfitness.service.PhoneSurfaces
+import com.schwarckstudio.lionfitness.service.TrainingReminder
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -39,6 +42,7 @@ class MainViewModel @Inject constructor(
     private val catalog: com.schwarckstudio.lionfitness.data.local.BundledCatalog,
     private val routines: RoutinesRepository,
     private val reminder: TrainingReminder,
+    private val surfaces: PhoneSurfaces,
     userRepository: UserRepository
 ) : ViewModel() {
 
@@ -100,7 +104,24 @@ class MainViewModel @Inject constructor(
         _openWorkout.value = false
     }
 
+    private val _knock = MutableStateFlow<Knock?>(null)
+    /** Se ha entrado por un widget del teléfono o por un acceso del ícono. */
+    val knock = _knock.asStateFlow()
+
+    /** Con un entrenamiento a medias, empezar otro lleva al que hay: nunca se pierde uno. */
+    fun knock(knock: Knock) {
+        viewModelScope.launch {
+            val trains = knock.door == Door.Train || knock.door == Door.Free
+            if (trains && (workoutManager.state.value.isActive || workoutManager.restore())) _openWorkout.value = true else _knock.value = knock
+        }
+    }
+
+    fun answered() {
+        _knock.value = null
+    }
+
     init {
+        viewModelScope.launch { surfaces.follow() }
         viewModelScope.launch {
             if (workoutManager.restore()) _openWorkout.value = true
         }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La imagen la pinta PhoneArt; encima solo va lo que se toca, del tamaño del botón dibujado -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_picture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/phone_next"
+        android:scaleType="fitXY" />
+
+    <FrameLayout
+        android:id="@+id/widget_start"
+        android:layout_width="136dp"
+        android:layout_height="60dp"
+        android:layout_gravity="bottom|start"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:visibility="gone" />
+</FrameLayout>

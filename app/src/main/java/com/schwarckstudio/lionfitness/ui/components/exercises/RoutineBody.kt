@@ -210,9 +210,8 @@ fun BodyPoster(
     val white = LionTheme.colors.OnDark
     Canvas(modifier.fillMaxSize()) {
         val scale = height.toPx() / BodyShapes.HEIGHT
-        val focus = side.boundsOf(main)?.center?.y ?: (BodyShapes.HEIGHT * 0.3f)
-        val top = (size.height * focusY - focus * scale).coerceAtMost(headroom.toPx())
-        val at = Offset(size.width * centerX - BodyShapes.WIDTH / 2 * scale, top)
+        val at = side.placeIn(size, main, scale, centerX, focusY, headroom.toPx())
+        val top = at.y
         clipRect {
             val level = filled?.invoke()?.coerceIn(0f, 1f)
             onBody(at, scale) { pieces(side, ink, if (level != null) { _ -> 0f } else { part -> work.strength(part, helper) }) }
@@ -226,6 +225,12 @@ fun BodyPoster(
             }
         }
     }
+}
+
+/** Dónde va el cuerpo de un [BodyPoster] para que [main] caiga a [focusY] de la altura sin que la cabeza baje de [headroom]. */
+internal fun BodyShapes.placeIn(size: Size, main: Set<MusclePart>, scale: Float, centerX: Float, focusY: Float, headroom: Float = 0f): Offset {
+    val focus = boundsOf(main)?.center?.y ?: (BodyShapes.HEIGHT * 0.3f)
+    return Offset(size.width * centerX - BodyShapes.WIDTH / 2 * scale, (size.height * focusY - focus * scale).coerceAtMost(headroom))
 }
 
 internal fun DrawScope.onBody(at: Offset, scale: Float, draw: DrawScope.() -> Unit) = withTransform({

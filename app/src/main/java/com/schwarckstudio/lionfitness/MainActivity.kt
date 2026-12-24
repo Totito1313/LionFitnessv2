@@ -19,6 +19,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.service.ActiveWorkoutService
+import com.schwarckstudio.lionfitness.service.Door
+import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm
 import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.ui.components.kit.Hints
@@ -69,7 +71,8 @@ class MainActivity : ComponentActivity() {
         }
 
         enableEdgeToEdge()
-        openWorkoutIfAsked(intent)
+        // Al girar el teléfono la pantalla se rehace con lo mismo que la abrió: solo cuenta la primera vez
+        if (savedInstanceState == null) openIfAsked(intent)
         // El servicio solo puede arrancar con la app a la vista, y aquí lo está
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -136,9 +139,12 @@ class MainActivity : ComponentActivity() {
         viewModel.syncPlans()
     }
 
-    /** Se tocó la notificación del entrenamiento. */
-    private fun openWorkoutIfAsked(intent: android.content.Intent?) {
-        if (intent?.action == ACTION_OPEN_WORKOUT) viewModel.openWorkout()
+    /** Se tocó la notificación del entrenamiento, un widget del teléfono o un acceso del ícono. */
+    private fun openIfAsked(intent: android.content.Intent?) {
+        // Volver desde las apps recientes trae el mismo encargo, que ya se atendió
+        if (intent == null || intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action == ACTION_OPEN_WORKOUT) viewModel.openWorkout()
+        Door.of(intent.action)?.let { viewModel.knock(Knock(it, intent.getStringExtra(Door.ROUTINE))) }
     }
 
     companion object {
@@ -148,7 +154,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        openWorkoutIfAsked(intent)
+        openIfAsked(intent)
         val data = intent.data
         if (data != null && data.scheme == "lionfitness" && data.host == "share") {
             viewModel.handleShareDeepLink(data.lastPathSegment)

@@ -2516,4 +2516,30 @@
         <item quantity="many">récords</item>
         <item quantity="other">récords</item>
     </plurals>
+    <string name="phone_widgets">En la pantalla de inicio del teléfono</string>
+    <string name="phone_next">Lo que toca</string>
+    <string name="phone_next_note">La rutina de hoy, con su botón para empezar</string>
+    <string name="phone_week">Tu semana</string>
+    <string name="phone_week_note">Los siete días, lo hecho y tu racha</string>
+    <string name="phone_no_plan">Sin plan</string>
+    <string name="phone_start">Empezar %1$s</string>
+    <string name="find_phone">widget, pantalla de inicio, teléfono, escritorio, acceso</string>
+    <plurals name="phone_workouts">
+        <item quantity="one">%d entreno</item>
+        <item quantity="many">%d entrenos</item>
+        <item quantity="other">%d entrenos</item>
+    </plurals>
+    <plurals name="phone_streak">
+        <item quantity="one">%d semana seguida</item>
+        <item quantity="many">%d semanas seguidas</item>
+        <item quantity="other">%d semanas seguidas</item>
+    </plurals>
+    <string name="news_year">Tu año, página a página</string>
+    <string name="news_year_text">En Progreso, dentro de «Todo»: cada página se comparte</string>
+    <string name="news_phone">Widgets en tu teléfono</string>
+    <string name="news_phone_text">Lo que toca y tu semana. Y mantén pulsado el ícono de la app</string>
+    <string name="news_training">Entrenar, con más ayuda</string>
+    <string name="news_training_text">Calentamiento calculado, descanso a tu medida y el reloj en grande</string>
+    <string name="block_year_when">Sale a final de año</string>
+    <string name="block_recap_when">Sale los domingos</string>
 </resources>

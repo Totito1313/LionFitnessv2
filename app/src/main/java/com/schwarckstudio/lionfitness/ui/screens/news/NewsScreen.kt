@@ -35,6 +35,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.destination
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.navigation.SettingsSection
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -44,6 +45,9 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Lo nuevo de esta versión, de lo más grande a lo más pequeño. El nombre se guarda para saber qué se ha visto: no se cambia. */
 enum class News(@StringRes val title: Int, @StringRes val text: Int, val icon: ImageVector, val kind: RoutineKind, val screen: Screen) {
+    Year(R.string.news_year, R.string.news_year_text, UiIcons.Trophy, RoutineKind.Core, Screen.Statistics),
+    Phone(R.string.news_phone, R.string.news_phone_text, UiIcons.Widgets, RoutineKind.Push, Screen.SettingsPage(SettingsSection.Layout)),
+    Training(R.string.news_training, R.string.news_training_text, UiIcons.Barbell, RoutineKind.Legs, Screen.SettingsPage(SettingsSection.Training)),
     Story(R.string.news_story, R.string.news_story_text, UiIcons.Share, RoutineKind.Push, Screen.Share(ShareTopic.Gym)),
     Create(R.string.news_create, R.string.news_create_text, UiIcons.Scale, RoutineKind.Pull, Screen.CreateRoutine()),
     Widgets(R.string.news_widgets, R.string.news_widgets_text, UiIcons.Widgets, RoutineKind.Legs, Screen.Home),

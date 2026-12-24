@@ -63,6 +63,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.service.Door
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAction
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
@@ -249,6 +250,20 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         if (!openWorkout) return@LaunchedEffect
         mainViewModel.workoutOpened()
         if (navigator.currentScreen.canOpenWorkout) navigator.navigate(Screen.ActiveTraining)
+    }
+    val knock by mainViewModel.knock.collectAsStateWithLifecycle()
+    LaunchedEffect(knock) {
+        val asked = knock ?: return@LaunchedEffect
+        mainViewModel.answered()
+        if (!navigator.currentScreen.canOpenWorkout) return@LaunchedEffect
+        val target = when (asked.door) {
+            Door.Train -> asked.routineId?.let { Screen.ActiveWorkout(it) }
+            Door.Free -> Screen.ActiveTraining
+            Door.Routine -> asked.routineId?.let { Screen.RoutineDetail(it) }
+            Door.Weight -> { navigator.replaceAll(Screen.BodyMeasurements); measuring = true; null }
+            Door.Week -> { navigator.replaceAll(Screen.Workouts); null }
+        }
+        if (target != null && navigator.currentScreen != target) navigator.navigate(target)
     }
 
     val motion = LionTheme.tokens.motion
