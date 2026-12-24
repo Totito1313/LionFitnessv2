@@ -10,15 +10,14 @@ import kotlin.math.sin
 enum class Opening { None, Short, Long }
 
 /** Cuál toca. [Daily]: la entera una vez y la corta todas las demás. */
-enum class OpeningStyle { Daily, Short, Long, None }
+enum class OpeningStyle { Daily, Short, Long }
 
-/** Quien entra por una notificación o un widget, o tiene un entrenamiento a medias, va a lo suyo: nada se le pone delante. */
-fun openingFor(style: OpeningStyle, fromIcon: Boolean, training: Boolean, seen: Boolean, moves: Boolean): Opening = when {
-    !fromIcon || training || !moves -> Opening.None
+/** [wanted]: no se ha quitado en Ajustes. Quien entra por una notificación o un widget, o tiene un entrenamiento a medias, va a lo suyo: nada se le pone delante. */
+fun openingFor(style: OpeningStyle, wanted: Boolean, fromIcon: Boolean, training: Boolean, seen: Boolean, moves: Boolean): Opening = when {
+    !wanted || !fromIcon || training || !moves -> Opening.None
     style == OpeningStyle.Daily -> if (seen) Opening.Short else Opening.Long
     style == OpeningStyle.Short -> Opening.Short
-    style == OpeningStyle.Long -> Opening.Long
-    else -> Opening.None
+    else -> Opening.Long
 }
 
 /**

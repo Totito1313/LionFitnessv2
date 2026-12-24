@@ -70,7 +70,9 @@ class MainViewModel @Inject constructor(
         if (!fromIcon || !moves) return opened()
         viewModelScope.launch {
             val training = workoutManager.state.value.isActive || workoutManager.restore()
-            _opening.value = openingFor(settingsRepository.design.first().motion.opening, fromIcon, training, settingsRepository.openingSeen.first(), moves = !settingsRepository.lessMotion.first())
+            _opening.value = openingFor(
+                settingsRepository.design.first().motion.opening, settingsRepository.showsOpening.first(), fromIcon, training, settingsRepository.openingSeen.first(), moves = !settingsRepository.lessMotion.first()
+            )
         }
     }
 

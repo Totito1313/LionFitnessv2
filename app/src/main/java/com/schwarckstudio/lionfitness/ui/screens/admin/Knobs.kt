@@ -537,7 +537,7 @@ internal object KnobGroups {
     val opening = group("Al abrir la app", "When the app opens", Motion) {
         choice(
             "El león", "The lion",
-            listOf(Triple(OpeningStyle.Daily, "A diario", "Daily"), Triple(OpeningStyle.Short, "Corto", "Short"), Triple(OpeningStyle.Long, "Entero", "Whole"), Triple(OpeningStyle.None, "Nada", "None")),
+            listOf(Triple(OpeningStyle.Daily, "A diario", "Daily"), Triple(OpeningStyle.Short, "Corto", "Short"), Triple(OpeningStyle.Long, "Entero", "Whole")),
             { opening }, { copy(opening = it) }
         )
         percent("Paso", "Pace", 0.5f..2f, 0.05f, { openingPace }, { copy(openingPace = it) })

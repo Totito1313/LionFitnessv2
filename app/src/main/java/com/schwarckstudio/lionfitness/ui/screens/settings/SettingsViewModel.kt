@@ -70,7 +70,9 @@ data class SettingsUiState(
     val reminder: Int? = null,
     val restAdapts: Boolean = true,
     val offersWarmup: Boolean = true,
-    val bigClock: Boolean = true
+    val bigClock: Boolean = true,
+    /** El león al abrir la app. */
+    val opening: Boolean = true
 )
 
 /** Las imágenes de los ejercicios que faltan por bajar. */
@@ -106,6 +108,7 @@ class SettingsViewModel @Inject constructor(
     }.combine(combine(settings.soundEffects, settings.previousFromSameRoutine, settings.effortAsRir, ::Triple)) { state, (sounds, previous, rir) ->
         state.copy(sounds = sounds, previousFromSameRoutine = previous, effortAsRir = rir)
     }.combine(settings.appearance) { state, appearance -> state.copy(appearance = appearance) }
+        .combine(settings.showsOpening) { state, opening -> state.copy(opening = opening) }
         .combine(settings.bodyForm) { state, form -> state.copy(bodyForm = BodyForm.entries.find { it.name == form }) }
         .combine(combine(settings.barWeight, settings.availablePlates, settings.coachWish, ::Triple)) { state, (bar, plates, wish) -> state.copy(bar = bar, plates = plates, gear = wish.gear) }
         .combine(combine(BlockPage.entries.map { page -> settings.blocks(page).map { page to BlockLayout.read(page, it).size } }) { it.toMap() }) { state, blocks -> state.copy(blocks = blocks) }
@@ -162,6 +165,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
     fun setLessMotion(on: Boolean) = change { setLessMotion(on) }
+    fun setOpening(on: Boolean) = change { setShowsOpening(on) }
     fun setBar(kilos: Double) = change { setBarWeight(kilos) }
     fun setPlates(plates: Set<Double>) = change { setAvailablePlates(plates) }
     fun setGear(gear: Set<Gear>) = change { setCoachWish(coachWish.first().copy(gear = gear)) }

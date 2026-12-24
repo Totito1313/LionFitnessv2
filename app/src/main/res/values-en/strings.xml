@@ -2625,4 +2625,7 @@
     <string name="live_samsung_hidden">Under its own name, it turns on in Developer options. To see them, tap Build number seven times in Software information.</string>
     <string name="live_allow">Open</string>
     <string name="exercises_filter">Filter</string>
+    <string name="settings_opening">Opening animation</string>
+    <string name="settings_opening_note">The lion that roars when you open the app</string>
+    <string name="find_opening">start launch intro lion logo roar animation splash</string>
 </resources>

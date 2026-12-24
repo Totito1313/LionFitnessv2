@@ -102,7 +102,7 @@ private fun islandLine(island: List<Destination>): Line {
 
 /** Los ajustes que no salen ya en otra parte del texto, por su nombre en la app. Lo que no esté aquí sale con el suyo del código: que se vea que falta. */
 private val SettingNames: Map<String, Pair<String, String>> = mapOf(
-    "theme_mode" to ("Tema" to "Theme"), "less_motion" to ("Menos movimiento" to "Less motion"), "keep_screen_on" to ("Pantalla encendida al entrenar" to "Screen on while training"),
+    "theme_mode" to ("Tema" to "Theme"), "less_motion" to ("Menos movimiento" to "Less motion"), "shows_opening" to ("Animación al abrir" to "Opening animation"), "keep_screen_on" to ("Pantalla encendida al entrenar" to "Screen on while training"),
     "haptic_feedback" to ("Vibración" to "Haptics"), "sound_effects" to ("Sonidos" to "Sounds"), "notifications_enabled" to ("Avisos" to "Notifications"),
     "rest_timer_duration" to ("Descanso entre series" to "Rest between sets"), "rest_adapts" to ("Descanso a tu medida" to "Rest that adapts"), "big_clock" to ("Reloj grande en el banco" to "Big clock on the bench"),
     "offers_warmup" to ("Ofrecer calentamiento" to "Offer warm-up"), "effort_as_rir" to ("Esfuerzo en RIR" to "Effort as RIR"), "previous_same_routine" to ("Lo anterior, de la misma rutina" to "Previous from the same routine"),

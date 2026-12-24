@@ -2727,4 +2727,7 @@
     <string name="live_samsung_hidden">Con su nombre, se enciende en Opciones para desarrolladores. Para verlas, toca siete veces Número de compilación en Información de software.</string>
     <string name="live_allow">Abrir</string>
     <string name="exercises_filter">Filtrar</string>
+    <string name="settings_opening">Animación al abrir</string>
+    <string name="settings_opening_note">El león que ruge al entrar en la app</string>
+    <string name="find_opening">inicio arranque entrada león logo rugido animación splash</string>
 </resources>

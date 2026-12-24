@@ -70,6 +70,9 @@ interface SettingsRepository {
     /** Sin rebotes ni olas, aunque el teléfono sí tenga animaciones. */
     val lessMotion: Flow<Boolean>
     suspend fun setLessMotion(enabled: Boolean)
+    /** El león que ruge al abrir la app desde su ícono. */
+    val showsOpening: Flow<Boolean>
+    suspend fun setShowsOpening(enabled: Boolean)
     /** El descanso se alarga o se acorta según lo que costó la serie. */
     val restAdapts: Flow<Boolean>
     suspend fun setRestAdapts(enabled: Boolean)
@@ -232,6 +235,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val FROST = booleanPreferencesKey("frost")
         val BACKDROP_TRAINS = booleanPreferencesKey("backdrop_trains")
         val LESS_MOTION = booleanPreferencesKey("less_motion")
+        val SHOWS_OPENING = booleanPreferencesKey("shows_opening")
         val REMINDER = intPreferencesKey("reminder")
         val REST_ADAPTS = booleanPreferencesKey("rest_adapts")
         val OFFERS_WARMUP = booleanPreferencesKey("offers_warmup")
@@ -395,6 +399,12 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setBigClock(enabled: Boolean) {
         dataStore.edit { it[Keys.BIG_CLOCK] = enabled }
+    }
+
+    override val showsOpening: Flow<Boolean> = settings.map { it[Keys.SHOWS_OPENING] ?: true }
+
+    override suspend fun setShowsOpening(enabled: Boolean) {
+        dataStore.edit { it[Keys.SHOWS_OPENING] = enabled }
     }
 
     override suspend fun setLessMotion(enabled: Boolean) {

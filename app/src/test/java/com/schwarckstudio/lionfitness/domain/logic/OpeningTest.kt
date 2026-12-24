@@ -10,8 +10,8 @@ import org.junit.Test
 class OpeningTest {
     private val plans = listOf(OpeningPlan.Short, OpeningPlan.Long)
 
-    private fun opening(style: OpeningStyle = OpeningStyle.Daily, fromIcon: Boolean = true, training: Boolean = false, seen: Boolean = true, moves: Boolean = true) =
-        openingFor(style, fromIcon, training, seen, moves)
+    private fun opening(style: OpeningStyle = OpeningStyle.Daily, fromIcon: Boolean = true, training: Boolean = false, seen: Boolean = true, moves: Boolean = true, wanted: Boolean = true) =
+        openingFor(style, wanted, fromIcon, training, seen, moves)
 
     private fun OpeningPlan.bent(t: Float, x: Float, y: Float, jaw: Boolean = true) = FloatArray(2).also { bend(t, floatArrayOf(x, y), it, jaw) }
 
@@ -27,6 +27,7 @@ class OpeningTest {
             assertEquals(Opening.None, opening(style, fromIcon = false, seen = seen))
             assertEquals(Opening.None, opening(style, training = true, seen = seen))
             assertEquals(Opening.None, opening(style, moves = false, seen = seen))
+            assertEquals(Opening.None, opening(style, wanted = false, seen = seen))
         }
     }
 
@@ -35,7 +36,6 @@ class OpeningTest {
         for (seen in listOf(true, false)) {
             assertEquals(Opening.Short, opening(OpeningStyle.Short, seen = seen))
             assertEquals(Opening.Long, opening(OpeningStyle.Long, seen = seen))
-            assertEquals(Opening.None, opening(OpeningStyle.None, seen = seen))
         }
     }
 

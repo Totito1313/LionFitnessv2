@@ -153,6 +153,9 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         RowDivider()
         LionSwitchRow(stringResource(R.string.settings_less_motion), look.lessMotion, viewModel::setLessMotion, icon = UiIcons.Bolt, subtitle = stringResource(R.string.settings_less_motion_note))
         RowDivider()
+        // Con menos animaciones tampoco sale: que no parezca encendida
+        LionSwitchRow(stringResource(R.string.settings_opening), state.opening && !look.lessMotion, viewModel::setOpening, icon = UiIcons.Play, subtitle = stringResource(R.string.settings_opening_note), enabled = !look.lessMotion)
+        RowDivider()
         LionSwitchRow(stringResource(R.string.settings_haptics), state.haptics, viewModel::setHaptics, icon = UiIcons.Bell, subtitle = stringResource(R.string.settings_haptics_note))
     }
 }

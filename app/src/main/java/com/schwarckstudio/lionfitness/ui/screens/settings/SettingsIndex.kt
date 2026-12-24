@@ -84,6 +84,7 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     Edges(R.string.settings_edges, R.string.find_edges, SettingsSection.Look),
     Frost(R.string.settings_frost, R.string.find_frost, SettingsSection.Look),
     Motion(R.string.settings_less_motion, R.string.find_motion, SettingsSection.Look),
+    Opening(R.string.settings_opening, R.string.find_opening, SettingsSection.Look),
     Haptics(R.string.settings_haptics, R.string.find_haptics, SettingsSection.Look),
     Rest(R.string.settings_rest, R.string.find_rest, SettingsSection.Training),
     RestAdapts(R.string.settings_rest_adapts, R.string.find_rest, SettingsSection.Training),
