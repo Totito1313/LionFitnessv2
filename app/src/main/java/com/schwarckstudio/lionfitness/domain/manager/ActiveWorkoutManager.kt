@@ -116,11 +116,19 @@ class ActiveWorkoutManager @Inject constructor(
         return _state.value.isActive && _state.value.wasRestored
     }
 
+    /**
+     * Empieza uno nuevo, si no hay otro. Antes lee el que quedó a medias: al volver Android a abrir la app en la pantalla de entrenar, esta pide
+     * empezar antes de que se haya leído, y el nuevo se guardaría encima.
+     */
     fun startWorkout(routineName: String, exercises: List<ActiveWorkoutExercise>, routineId: String? = null) {
         if (_state.value.isActive) return 
 
         scope.launch {
+            restore()
+            if (_state.value.isActive) return@launch
             val exercisesWithHistory = exercises.map { withHistory(it, routineId) }
+            // Mientras se buscaba el historial pudo empezar otro
+            if (_state.value.isActive) return@launch
 
             _state.value = ActiveWorkoutState(
                 isActive = true,
@@ -176,6 +184,8 @@ class ActiveWorkoutManager @Inject constructor(
         if (_state.value.isActive) return
         
         scope.launch {
+            restore()
+            if (_state.value.isActive) return@launch
             val sessionWithSets = workoutRepository.getSessionWithSets(sessionId).firstOrNull()
             if (sessionWithSets == null) return@launch
             
@@ -239,7 +249,7 @@ class ActiveWorkoutManager @Inject constructor(
                 ).withNextLoad()
             }
             
-            if (exercises.isEmpty()) return@launch
+            if (exercises.isEmpty() || _state.value.isActive) return@launch
             
             _state.value = ActiveWorkoutState(
                 isActive = true,

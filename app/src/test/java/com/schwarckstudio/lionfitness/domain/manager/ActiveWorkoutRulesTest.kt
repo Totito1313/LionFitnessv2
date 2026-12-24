@@ -258,6 +258,42 @@ class ActiveWorkoutRulesTest {
         assertEquals(0.0, session.session.totalVolumeKg, 0.0)
     }
 
+    /** The training screen came back with the app and started an empty workout before the one left halfway had been read. */
+    @Test
+    fun aWorkoutLeftHalfwayIsNotReplacedByTheScreenThatComesBack() {
+        start(sets = 2)
+        manager.completeSet(press.id, 0, Mark(60.0, 10), null)
+        waitFor { savedDraft()?.exercises?.single()?.sets?.first()?.isCompleted == true }
+        val id = manager.state.value.sessionId
+
+        val reborn = newManager()
+        reborn.startWorkout("Entreno libre", emptyList())
+        waitForRestore(reborn)
+        waitFor { reborn.state.value.isActive }
+
+        assertEquals(id, reborn.state.value.sessionId)
+        assertTrue(reborn.state.value.exercises.single().sets.first().isCompleted)
+        assertEquals(id, savedDraft()?.sessionId)
+    }
+
+    @Test
+    fun aWorkoutLeftHalfwayIsNotReplacedByRepeatingAnother() {
+        start(sets = 1)
+        manager.completeSet(press.id, 0, Mark(50.0, 10), null)
+        val past = finishWorkout()
+        manager.cancelWorkout()
+        start(sets = 2)
+        waitFor { savedDraft()?.exercises?.single()?.sets?.size == 2 }
+        val id = manager.state.value.sessionId
+
+        val reborn = newManager()
+        reborn.startFromPreviousSession(past)
+        waitForRestore(reborn)
+        waitFor { reborn.state.value.isActive }
+
+        assertEquals(id, reborn.state.value.sessionId)
+    }
+
     @Test
     fun aWorkoutThatWasOpenBeforeTheUpdateStillLoads() {
         val old = """{"exerciseId":"0025","exerciseName":"Press","sets":[

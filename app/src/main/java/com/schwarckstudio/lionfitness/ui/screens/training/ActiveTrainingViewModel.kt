@@ -78,8 +78,15 @@ class ActiveTrainingViewModel @Inject constructor(
     fun start(routineId: String?, repeatSessionId: String?) {
         val source = Source(routineId, repeatSessionId)
         _couldNotStart.value = false
-        _otherInProgress.value = state.value.isActive && source != running && source != Source(null, null)
-        if (!state.value.isActive) begin(source)
+        viewModelScope.launch {
+            // Android pudo cerrar la app y devolverla a esta pantalla: primero, el que quedó a medias
+            activeWorkoutManager.restore()
+            val current = state.value
+            val isBack = running == null && current.wasRestored && repeatSessionId == null && routineId == current.routineId
+            if (current.isActive && isBack) running = source
+            _otherInProgress.value = current.isActive && source != running && source != Source(null, null)
+            if (!current.isActive) begin(source)
+        }
     }
 
     /** Throws away the workout in progress and starts the one that was asked for. */
