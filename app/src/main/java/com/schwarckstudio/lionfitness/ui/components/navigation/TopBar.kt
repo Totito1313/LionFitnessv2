@@ -82,6 +82,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
 import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.BarMaterial
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -154,6 +155,7 @@ fun TopBar(
             val shrinking by remember(header?.state) { derivedStateOf { (header?.state?.offset ?: 0f) > 0f } }
             val busy = shrinking || covering
             val extension by animateDpAsState(if (busy) bar.coveredExtension.dp else 0.dp, tween(bar.transition), label = "coveredExtension")
+            val fold = { shown.pinned?.folded?.invoke()?.coerceIn(0f, 1f) ?: 0f }
             val solid = statusBar + barHeight + pinnedHeight + extension
             val covered by animateFloatAsState(if (busy) 1f else 0f, tween(bar.transition), label = "covered")
             val material = bar.material.copy(
@@ -164,7 +166,7 @@ fun TopBar(
             LightStatusIcons(overPoster)
             // Sobre un cartel la barra no tiene fondo, y el título ya está escrito en él
             val plain by animateFloatAsState(if (overPoster) 0f else 1f, tween(bar.transition), label = "plainBar")
-            if (plain > 0f) Box(Modifier.graphicsLayer { alpha = plain }) { BarBackdrop(hazeState, solid + minOf(bar.gap, bar.material.fade).dp, material) }
+            if (plain > 0f) Box(Modifier.graphicsLayer { alpha = plain }) { FoldingBackdrop(hazeState, solid + minOf(bar.gap, bar.material.fade).dp, pinnedHeight, fold, material) }
             CompositionLocalProvider(LocalOverPoster provides overPoster) {
             if (bar.hairline) Hairline(Modifier.offset(y = solid))
             val buttons = rememberHandedLeave(header?.state)
@@ -179,7 +181,7 @@ fun TopBar(
                         Modifier.graphicsLayer { alpha = plain }.leaving { leaveShare(moved, bar) }.padding(start = LionSpace.x8 + if (of.onBack != null) (bar.buttonSize + 10f).dp else 0.dp)
                     )
                 }
-                BarActions(shown, Modifier.leaving(buttons))
+                BarActions(shown, Modifier.leaving(buttons).graphicsLayer { alpha = (1f - fold() * 2f).coerceAtLeast(0f) })
             }
             BackButton(
                 when { shown.onBack == null -> null; shown.closes -> UiIcons.Close; else -> UiIcons.Back },
@@ -207,6 +209,10 @@ fun TopBar(
         }
     }
 }
+
+/** El fondo de la barra, que mengua lo que se recoja de lo que lleva fijo. Aparte: solo él se vuelve a componer mientras se recoge. */
+@Composable
+private fun FoldingBackdrop(hazeState: HazeState?, height: Dp, foldable: Dp, fold: () -> Float, material: BarMaterial) = BarBackdrop(hazeState, height - foldable * fold(), material)
 
 /** Cuánto se ha ido lo de arriba con el encabezado: 0 en su sitio, 1 fuera. Se aparta desde que empieza a moverse. */
 private fun Density.leaveShare(header: MorphingHeaderState?, bar: TopBarTokens): Float {

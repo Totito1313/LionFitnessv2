@@ -1,11 +1,14 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
@@ -41,8 +48,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -50,11 +62,15 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -73,6 +89,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.equipmentLabel
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 
@@ -93,10 +110,23 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     val leave: () -> Unit = { viewModel.reset(); navigator.back() }
 
     androidx.activity.compose.BackHandler(enabled = !isRootSection(), onBack = leave)
-    val search = rememberPinnedHeader(estimate = 106.dp) { SearchHeader(query, viewModel::setQuery, state.filters, filter, viewModel::setFilter) }
+    // Al bajar, el buscador se recoge en la línea del título; al escribir en él se vuelve a abrir, aunque la lista vaya por la mitad
+    var isTyping by remember { mutableStateOf(false) }
+    val reach = with(LocalDensity.current) { SearchHeight.toPx() }
+    val opened = animateFloatAsState(if (isTyping) 1f else 0f, tween(LionTheme.tokens.motion.medium, easing = LionEasing), label = "search")
+    val fold = remember(list, reach) { { (if (list.firstVisibleItemIndex > 0) 1f else (list.firstVisibleItemScrollOffset / reach).coerceAtMost(1f)) * (1f - opened.value) } }
+    LaunchedEffect(list, reach) {
+        // A medias no se queda: o abierto o recogido
+        snapshotFlow { list.isScrollInProgress }.filter { !it }.collect {
+            val at = list.firstVisibleItemScrollOffset
+            if (list.firstVisibleItemIndex == 0 && at > 0 && at < reach) list.animateScrollBy(if (at < reach / 2) -at.toFloat() else reach - at)
+        }
+    }
+    val title = stringResource(if (replacing != null) R.string.exercises_replace_title else if (isSelectionMode) R.string.exercises_pick_title else R.string.exercises_title)
+    val search = rememberPinnedHeader(estimate = SearchHeight, folded = fold) { SearchHeader(query, viewModel::setQuery, state.filters, filter, viewModel::setFilter, title, fold) { isTyping = it } }
     ConfigureTopBar(
         pinned = search,
-        title = stringResource(if (replacing != null) R.string.exercises_replace_title else if (isSelectionMode) R.string.exercises_pick_title else R.string.exercises_title),
+        title = title,
         onBackClick = leave,
         closes = isSelectionMode,
         actions = listOf(TopBarAction(stringResource(R.string.exercises_create_custom), UiIcons.Plus) { navigator.navigate(Screen.CreateCustomExercise) })
@@ -142,32 +172,84 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     }
 }
 
-/** El buscador y los filtros, fijos bajo la barra. */
+/** Lo que miden abiertos el buscador y los filtros. */
+private val SearchHeight = 106.dp
+
+/** Lo menos que se queda el campo al recogerse: una lupa. */
+private val LeastField = 46.dp
+
+/**
+ * El buscador y los filtros, fijos bajo la barra. Según [fold] (0, abierto; 1, recogido) el campo sube a la línea del [title] y se arrima a la
+ * derecha, y los filtros se juntan en un botón a su lado.
+ */
 @Composable
 private fun SearchHeader(
-    query: String, onQuery: (String) -> Unit, filters: List<ExerciseFilter>, selected: ExerciseFilter, onFilter: (ExerciseFilter) -> Unit
+    query: String, onQuery: (String) -> Unit, filters: List<ExerciseFilter>, selected: ExerciseFilter, onFilter: (ExerciseFilter) -> Unit, title: String, fold: () -> Float, onTyping: (Boolean) -> Unit
 ) {
     val focus = LocalFocusManager.current
-    Column(
-        Modifier.fillMaxWidth().padding(top = LionSpace.x4),
-        verticalArrangement = Arrangement.spacedBy(LionSpace.x10)
-    ) {
-        LionTextField(
-            value = query, onValueChange = onQuery, modifier = Modifier.padding(horizontal = LionSpace.x16),
-            placeholder = stringResource(R.string.exercises_search_hint), icon = UiIcons.Search, shape = LionShapes.Pill,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = androidx.compose.foundation.text.KeyboardActions { focus.clearFocus() },
-            trailing = if (query.isEmpty()) null else {
-                { LionIconButton(UiIcons.Close, stringResource(R.string.exercises_clear_search), { onQuery("") }, size = LionSize.Small) }
+    val bar = LionTheme.tokens.topBar
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // El título no crece con la letra del teléfono: así lo mide también la barra
+    val titleStyle = LionType.display(bar.titleSize.sp)
+    val titleWidth = remember(title, titleStyle, density) { with(density) { measurer.measure(title, titleStyle, density = Density(density.density, 1f)).size.width.toDp() } }
+    val isFolded by remember { derivedStateOf { fold() > 0.5f } }
+    val row = rememberLazyListState()
+    val peek = with(density) { 72.dp.roundToPx() }
+    // El filtro elegido se ve entero, con el anterior asomando
+    LaunchedEffect(selected, filters) { filters.indexOf(selected).takeIf { it >= 0 }?.let { row.animateScrollToItem(it, -peek) } }
+    Layout(
+        {
+            LionTextField(
+                value = query, onValueChange = onQuery, modifier = Modifier.onFocusChanged { onTyping(it.isFocused) },
+                placeholder = stringResource(if (isFolded) R.string.home_quick_search else R.string.exercises_search_hint), icon = UiIcons.Search, shape = LionShapes.Pill,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions { focus.clearFocus() },
+                trailing = if (query.isEmpty()) null else {
+                    { LionIconButton(UiIcons.Close, stringResource(R.string.exercises_clear_search), { onQuery("") }, size = LionSize.Small) }
+                }
+            )
+            LazyRow(Modifier.graphicsLayer { alpha = (1f - fold() * 1.8f).coerceAtLeast(0f) }.fadingEdges(row, vertical = false), row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), userScrollEnabled = !isFolded) {
+                items(filters) { LionChip(it.label(), it == selected, { onFilter(it) }) }
             }
-        )
-        val row = rememberLazyListState()
-        val peek = with(LocalDensity.current) { 72.dp.roundToPx() }
-        // El filtro elegido se ve entero, con el anterior asomando
-        LaunchedEffect(selected, filters) { filters.indexOf(selected).takeIf { it >= 0 }?.let { row.animateScrollToItem(it, -peek) } }
-        LazyRow(Modifier.fadingEdges(row, vertical = false), row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            items(filters) { LionChip(it.label(), it == selected, { onFilter(it) }) }
+            if (isFolded) FilterButton(filters, selected, onFilter, Modifier.graphicsLayer { alpha = ((fold() - 0.5f) * 2f).coerceIn(0f, 1f) })
+        }, Modifier.fillMaxWidth()
+    ) { measurables, constraints ->
+        val at = fold()
+        val side = bar.side.dp.roundToPx()
+        val gap = LionSpaceGap.roundToPx()
+        val button = bar.buttonSize.dp.roundToPx()
+        val wide = constraints.maxWidth - side * 2
+        val taken = side + button + gap + titleWidth.roundToPx() + gap * 2 + button + gap
+        val narrow = (constraints.maxWidth - taken - side).coerceAtLeast(LeastField.roundToPx())
+        val field = measurables[0].measure(Constraints.fixedWidth(lerp(wide, narrow, at)))
+        val chips = measurables[1].measure(constraints.copy(minHeight = 0))
+        val filter = measurables.getOrNull(2)?.measure(Constraints())
+        val top = 4.dp.roundToPx()
+        // De donde está, bajo la barra, al centro de la línea del título
+        val up = -(bar.height.dp.roundToPx() + field.height) / 2
+        layout(constraints.maxWidth, SearchHeight.roundToPx()) {
+            val y = lerp(top, up, at)
+            field.place(constraints.maxWidth - side - field.width, y)
+            chips.place(0, top + field.height + gap - (gap * 2 * at).roundToInt())
+            filter?.place(constraints.maxWidth - side - field.width - gap - filter.width, y + (field.height - filter.height) / 2)
         }
+    }
+}
+
+private val LionSpaceGap = 8.dp
+
+/** Los filtros, en un botón: con uno puesto lleva un punto. */
+@Composable
+private fun FilterButton(filters: List<ExerciseFilter>, selected: ExerciseFilter, onFilter: (ExerciseFilter) -> Unit, modifier: Modifier) {
+    var open by remember { mutableStateOf(false) }
+    val isOn = selected != ExerciseFilter.All
+    Box(modifier) {
+        LionIconButton(
+            UiIcons.Filter, stringResource(R.string.exercises_filter) + if (isOn) ", ${selected.label()}" else "", { open = true }, size = LionTheme.tokens.topBar.buttonSize.dp,
+            background = if (isOn) LionTheme.colors.Primary else frostFill(), tint = if (isOn) LionTheme.colors.OnPrimary else LionTheme.colors.TextPrimary
+        )
+        LionDropDownMenu(open, { open = false }) { filters.forEach { one -> LionDropdownMenuItem(one.label(), { onFilter(one); open = false }, selected = one == selected) } }
     }
 }
 

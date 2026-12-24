@@ -2643,4 +2643,5 @@
     <string name="live_stop">Parar</string>
     <string name="live_blocked">Tu teléfono no deja ponerla arriba ni en la pantalla de bloqueo.</string>
     <string name="live_allow">Permitir</string>
+    <string name="exercises_filter">Filtrar</string>
 </resources>

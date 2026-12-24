@@ -21,14 +21,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.TimelineName
 import com.schwarckstudio.lionfitness.domain.logic.timelineOf
 import com.schwarckstudio.lionfitness.domain.model.ProgramItem
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
@@ -47,9 +50,6 @@ import java.time.LocalDate
 private val MonthRow = 26.dp
 private val LaneHeight = 38.dp
 
-/** Con menos ancho, el nombre no diría nada: queda la barra. */
-private val RoomForName = 58.dp
-
 /** Los programas en sus meses, con hoy marcado: lo que se siguió, lo que se sigue y hasta cuándo. Los que no se han empezado no tienen fecha y no salen. */
 @Composable
 fun ProgramsCalendar(programs: List<ProgramItem>, onOpen: (id: String) -> Unit, modifier: Modifier = Modifier) {
@@ -60,12 +60,12 @@ fun ProgramsCalendar(programs: List<ProgramItem>, onOpen: (id: String) -> Unit, 
     LionCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x12)) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(MonthRow * scale + LaneHeight * scale * line.lanes)) {
             val width = maxWidth
-            line.months.forEachIndexed { index, month ->
-                val x = width * line.at(month.atDay(1))
+            line.marks.forEachIndexed { index, day ->
+                val x = width * line.at(day)
                 if (index > 0) Box(Modifier.offset(x = x).width(1.dp).fillMaxHeight().background(colors.Hairline))
-                val isNow = month.month == today.month && month.year == today.year
+                val isNow = if (line.byWeek) today in day..day.plusDays(6) else day.month == today.month && day.year == today.year
                 Text(
-                    month.atDay(1).text("MMM", appLocale).replaceFirstChar { it.uppercase() }, Modifier.offset(x = x + LionSpace.x6), if (isNow) colors.TextPrimary else colors.TextSecondary,
+                    day.text(if (line.byWeek) "dMMM" else "MMM", appLocale).replaceFirstChar { it.uppercase() }, Modifier.offset(x = x + LionSpace.x6), if (isNow) colors.TextPrimary else colors.TextSecondary,
                     style = LionType.secondary.copy(fontWeight = if (isNow) FontWeight.Bold else FontWeight.Medium), maxLines = 1
                 )
             }
@@ -76,16 +76,24 @@ fun ProgramsCalendar(programs: List<ProgramItem>, onOpen: (id: String) -> Unit, 
                 val start = width * line.at(span.days.start)
                 val size = (width * line.at(span.days.endInclusive.plusDays(1)) - start).coerceAtLeast(LionSpace.x10)
                 val label = "${program.name}, ${program.stateText()}"
+                val top = MonthRow * scale + LaneHeight * scale * span.lane
+                val tall = LaneHeight * scale - LionSpace.x4
                 Column(
-                    Modifier.offset(x = start, y = MonthRow * scale + LaneHeight * scale * span.lane).width(size).height(LaneHeight * scale - LionSpace.x4).pressable({ onOpen(program.id) }).clip(LionShapes.Pill)
-                        .background(program.kind.color).semantics(mergeDescendants = true) { contentDescription = label }.padding(horizontal = LionSpace.x10, vertical = LionSpace.x4),
-                    verticalArrangement = Arrangement.SpaceEvenly
+                    Modifier.offset(x = start, y = top).width(size).height(tall).pressable({ onOpen(program.id) }).clip(LionShapes.Pill)
+                        .background(program.kind.color).semantics(mergeDescendants = true) { contentDescription = label }.padding(horizontal = if (span.name == TimelineName.Inside) LionSpace.x10 else LionSpace.x6, vertical = LionSpace.x4),
+                    verticalArrangement = if (span.name == TimelineName.Inside) Arrangement.SpaceEvenly else Arrangement.Center
                 ) {
-                    if (size > RoomForName) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                        Text(program.name, Modifier.weight(1f, fill = false), colors.OnDark, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (program.pausedWeek != null) Icon(UiIcons.Pause, null, tint = colors.OnDark, modifier = Modifier.size(LionIcon.Tiny))
-                    }
+                    if (span.name == TimelineName.Inside) SpanName(program, colors.OnDark)
                     PhaseMarks(program)
+                }
+                // Uno corto lleva el nombre al lado: dentro no cabría ni su primera letra
+                if (span.name != TimelineName.Inside) {
+                    val after = span.name == TimelineName.After
+                    val room = if (after) width - start - size else start
+                    Box(
+                        Modifier.offset(x = if (after) start + size else 0.dp, y = top).width(room).height(tall).clearAndSetSemantics { }.pressable({ onOpen(program.id) }, scaleDown = 1f).padding(horizontal = LionSpace.x8),
+                        contentAlignment = if (after) Alignment.CenterStart else Alignment.CenterEnd
+                    ) { SpanName(program, colors.TextPrimary) }
                 }
             }
             // Encima de las barras: si un programa llega hasta hoy, no lo tapa
@@ -95,6 +103,12 @@ fun ProgramsCalendar(programs: List<ProgramItem>, onOpen: (id: String) -> Unit, 
             )
         }
     }
+}
+
+@Composable
+private fun SpanName(program: ProgramItem, ink: Color) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+    Text(program.name, Modifier.weight(1f, fill = false), ink, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    if (program.pausedWeek != null) Icon(UiIcons.Pause, null, tint = ink, modifier = Modifier.size(LionIcon.Tiny))
 }
 
 /** Sus fases, con lo que ya pasó en blanco entero. */

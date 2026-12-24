@@ -62,13 +62,16 @@ class PinnedHeader internal constructor(estimate: Dp) {
     var height by mutableStateOf(estimate)
         internal set
     internal var content: @Composable () -> Unit by mutableStateOf({})
+
+    /** Cuánto se ha recogido dentro de la barra, de 0 a 1. La lista empieza siempre donde empezaría abierto: así no salta al recogerse. */
+    internal var folded: () -> Float by mutableStateOf({ 0f })
 }
 
 /** [estimate] vale hasta que se mide: con él la lista no salta al abrir la pantalla. */
 @Composable
-fun rememberPinnedHeader(estimate: Dp, content: @Composable () -> Unit): PinnedHeader {
+fun rememberPinnedHeader(estimate: Dp, folded: () -> Float = { 0f }, content: @Composable () -> Unit): PinnedHeader {
     val pinned = remember { PinnedHeader(estimate) }
-    SideEffect { pinned.content = content }
+    SideEffect { pinned.content = content; pinned.folded = folded }
     return pinned
 }
 

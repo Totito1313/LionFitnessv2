@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.drawable.Icon
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
+import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.domain.logic.kind
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
@@ -28,7 +30,7 @@ class LivePictures(context: Context, form: BodyForm = BodyForm.Male) {
     fun colorOf(state: ActiveWorkoutState, own: String?): Int = (own?.let(::parseHexColor) ?: state.kind.colorIn(colors)).toArgb()
 
     fun medal(exercise: ActiveWorkoutExercise, color: Int): Icon = drawn.getOrPut("${exercise.exerciseId}-$color") {
-        val look = RoutineLook(exercise.exerciseId, exercise.exerciseName, exercises = listOf(PlannedLine(exercise.exerciseId, exercise.exerciseName, exercise.work, exercise.measure, emptyList())))
+        val look = RoutineLook(exercise.exerciseId, exercise.exerciseName, exercises = listOf(PlannedLine(exercise.exerciseId, exercise.exerciseName, exercise.work, exercise.measure, listOf(RoutineSetEntity(routineId = "", exerciseId = exercise.exerciseId, setNumber = 1, type = SetType.NORMAL)))))
         Icon.createWithBitmap(art.medal(look, androidx.compose.ui.graphics.Color(color)).asAndroidBitmap())
     }
 }

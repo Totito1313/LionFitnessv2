@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.logic.Destination
@@ -28,12 +29,15 @@ import dev.chrisbanes.haze.HazeState
 @Composable
 fun CornerMenu(items: List<Destination>, hazeState: HazeState?, onOpen: (Destination) -> Unit, modifier: Modifier = Modifier) {
     val (sections, others) = items.partition { it < Destination.News }
-    FrostMenu(modifier.islandShadow(LionShapes.Menu).width(LionTheme.tokens.menu.width.dp), source = hazeState) {
+    FrostMenu(modifier.islandShadow(LionShapes.Menu).width(LionTheme.tokens.menu.width.dp), source = hazeState, maxHeight = LocalConfiguration.current.screenHeightDp.dp * MostOfScreen) {
         sections.forEach { MenuRow(it, onOpen) }
         if (sections.isNotEmpty() && others.isNotEmpty()) Hairline(Modifier.padding(horizontal = LionSpace.x12, vertical = LionSpace.x6))
         others.forEach { MenuRow(it, onOpen) }
     }
 }
+
+/** Lo que puede llegar a medir: el menú se lee de una vez, sin que lo último quede escondido. */
+private const val MostOfScreen = 0.78f
 
 @Composable
 private fun MenuRow(destination: Destination, onOpen: (Destination) -> Unit) {

@@ -143,7 +143,7 @@ internal fun Color.onMenu(): Color {
 @Composable
 fun FrostMenu(
     modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(LionSpace.x8), source: HazeState? = LocalFrostSource.current,
-    scrolls: Boolean = true, spacing: Dp = 0.dp, content: @Composable ColumnScope.() -> Unit
+    scrolls: Boolean = true, spacing: Dp = 0.dp, maxHeight: Dp = LionTheme.tokens.menu.maxHeight.dp, content: @Composable ColumnScope.() -> Unit
 ) {
     val tokens = LionTheme.tokens.menu
     CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1, LocalEdgeColor provides frostFloatingColor(source, LionTheme.colors.Menu)) {
@@ -151,7 +151,7 @@ fun FrostMenu(
             Modifier.frostFloating(LionShapes.Menu, source)
                 .then(if (tokens.border > 0f) Modifier.border(tokens.border.dp, LionTheme.colors.Hairline, LionShapes.Menu) else Modifier)
                 .then(modifier)
-                .then(if (scrolls) Modifier.heightIn(max = tokens.maxHeight.dp).fadingVerticalScroll() else Modifier)
+                .then(if (scrolls) Modifier.heightIn(max = maxHeight).fadingVerticalScroll() else Modifier)
                 .padding(padding),
             verticalArrangement = Arrangement.spacedBy(spacing), content = content
         )
