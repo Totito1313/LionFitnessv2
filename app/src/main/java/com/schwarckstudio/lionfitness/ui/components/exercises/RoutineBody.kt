@@ -73,12 +73,15 @@ internal fun RoutineKind.colorIn(colors: LionColors): Color = when (this) {
     RoutineKind.Other -> colors.RoutineOther
 }
 
-internal fun RoutineLook.colorIn(colors: LionColors): Color = ownColor?.let(::parseHexColor) ?: kind.colorIn(colors)
+/** El de una rutina como se guarda: el que se le puso, en hexadecimal, o el nombre de lo que más trabaja. */
+internal fun toneIn(colors: LionColors, own: String?): Color? = own?.let { said -> RoutineKind.entries.find { it.name == said }?.colorIn(colors) ?: parseHexColor(said) }
+
+internal fun RoutineLook.colorIn(colors: LionColors): Color = toneIn(colors, ownColor) ?: kind.colorIn(colors)
 
 /** El que le puso la persona a una rutina, [own], o el de lo que más trabaja. */
 @Composable
 @ReadOnlyComposable
-fun routineColor(own: String?, kind: RoutineKind): Color = own?.let(::parseHexColor) ?: kind.color
+fun routineColor(own: String?, kind: RoutineKind): Color = toneIn(LionTheme.colors, own) ?: kind.color
 
 /** El color de una rutina, el mismo en toda la app. */
 val RoutineLook.color: Color @Composable @ReadOnlyComposable get() = routineColor(ownColor, kind)

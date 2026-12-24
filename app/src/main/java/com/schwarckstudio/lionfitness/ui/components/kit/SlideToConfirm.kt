@@ -133,7 +133,7 @@ fun LionSlideToConfirm(
     val onThumb by animateColorAsState(if (done) LionTheme.colors.OnDark else if (enabled) onColor else LionTheme.colors.TextSecondary, label = "slideIcon")
 
     BoxWithConstraints(
-        modifier.fillMaxWidth().height(railHeight).frostControl(LionShapes.Pill, base = LionTheme.colors.Menu).clearAndSetSemantics {
+        modifier.fillMaxWidth().height(railHeight).frostControl(LionShapes.Pill).clearAndSetSemantics {
             role = Role.Button
             contentDescription = text
             if (state != SlideState.Idle) stateDescription = if (done) doneText else workingText

@@ -131,7 +131,7 @@ interface RoutinesRepository {
     /** Null le devuelve el de lo que más trabaja. */
     suspend fun setRoutineColor(id: String, color: String?)
 
-    /** Las que tienen color propio, por su id. */
+    /** El color de cada rutina, por su id: el que se le puso, en hexadecimal, o el nombre de lo que más trabaja (`toneIn`). */
     val routineColors: Flow<Map<String, String>>
     suspend fun toggleWeeklyRoutineFavorite(id: String)
     suspend fun toggleProgramFavorite(id: String)

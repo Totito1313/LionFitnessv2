@@ -111,6 +111,8 @@ import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 
 /** Con más, dejan de contarse de un vistazo: se dice cuántas son y ya está. */
@@ -158,12 +160,15 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
     }
     val pager = rememberPagerState { pages.size }
     LightStatusIcons(true)
+    val behind = remember { HazeState() }
     Box(Modifier.fillMaxSize().background(color)) {
+        Box(Modifier.fillMaxSize().hazeSource(behind).background(color)) {
         if (!shape.isEmpty) BodyPoster(shape, LionTheme.tokens.poster.trainingBody.dp * 0.78f, kind = kind, centerX = 0.94f, focusY = 0.42f, headroom = LionSpace.x40 * 3)
         // La cifra llega hasta el cuerpo: que el blanco de un músculo no se coma el último número
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to color, 0.5f to color.copy(alpha = 0.7f), 0.8f to color.copy(alpha = 0f))))
         // Desde la segunda página hay más que leer: el cuerpo se queda en el fondo
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, 1f) * 0.72f }.background(color))
+        }
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = LionSpace.x10)) {
             var addingPhoto by rememberSaveable { mutableStateOf(false) }
             if (addingPhoto) AddPhotoSheet(null, null, hiltViewModel(), onDay = report.startTime.toLocalDate()) { addingPhoto = false }
@@ -190,7 +195,7 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
             AnimatedVisibility(isRoomy && week.isNotEmpty() && pages[pager.currentPage] == SummaryPage.Total) {
                 WeekCard(week, color, Modifier.padding(start = LionSpace.x10, end = LionSpace.x10, bottom = LionSpace.x8)) { scope.launch { pager.animateScrollToPage(pages.indexOf(SummaryPage.Week)) } }
             }
-            TrainingPanel(Modifier.padding(horizontal = LionSpace.x10)) {
+            TrainingPanel(Modifier.padding(horizontal = LionSpace.x10), behind = behind) {
                 WorkoutFeeling(report.id, contentPadding = PaddingValues(horizontal = LionSpace.x4))
                 Row(Modifier.padding(top = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
                     LionSplitButton(

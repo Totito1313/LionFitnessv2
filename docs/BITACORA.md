@@ -3,6 +3,35 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 24 de diciembre de 2026, con el teléfono delante (decimocuarta tanda)
+
+**Qué pasó:** la primera tanda probada en un teléfono de verdad (Galaxy S24 Ultra, Android 17, 1440 puntos de ancho, 120 Hz), con una copia de la app aparte de la
+de la persona. Varios fallos solo existían ahí: el lienzo de compartir era pequeño porque la pantalla tiene más puntos que la imagen, y los saltos se veían a 120 Hz.
+
+**Fluidez**
+
+- Lo que pesaba era la tarjeta gráfica: desenfoques unos dentro de otros, el fondo a tamaño entero y sin parar, y los cuerpos vueltos a trazar en cada
+  fotograma. El fondo va a un tercio y a 30 fotogramas, cada pieza desenfoca una vez y lo que cuesta se guarda pintado (`drawnOnce`).
+- El APK se compila como para Play Store: R8 en código y recursos, perfil base y sacado del AAB.
+- **Cambios de pantalla**: la animación corría mientras se montaba la pantalla nueva. Ahora se monta primero (`rememberScreenTurn`).
+- **Abrir una rutina**: la lista daba un salto. `SharedTransitionLayout` mide todo dos veces, una de ellas como va a quedar, y las animaciones de fábrica
+  (`AnimatedVisibility`, `AnimatedContent`) dan altos distintos en cada una. Quien cambie de alto dentro de una lista tiene que leer un solo valor al medir.
+  Y lo que se le pide a una lista en cada fotograma va **dentro** de `withFrameNanos`: después, lo gasta una medida intermedia. Lo vigila `ListHoldTest`.
+- **Un gesto fuerte volvía a la misma página**: el deslizador hacía caso a su propio aviso. Lo vigila `PagingTest`.
+- El mazo de Inicio cerraba la app al barajarlo deprisa (`HomeDeckTest`).
+
+**Hecho además**
+
+- Notificación en vivo en cinco formas, para elegir (LF-102). Menú de la barra que se arma (LF-937). Todo widget en tres tamaños y siete más (LF-936). Cinco
+  widgets más en el teléfono (LF-702). «Tu año» cuando se quiera (LF-433). Detalle de ejercicio completo (LF-309). Discos a mano (LF-114). Ruedas con inercia,
+  series en su píldora y encabezado de Ejercicios que se recoge. El calendario de programas se mira por semanas si son cortos.
+- **Semanales**: guardar un plan o un programa eran muchas escrituras sueltas; ahora es una transacción. El editor dejaba poner dos rutinas en un día aunque el
+  resto de la app solo cuenta la primera: ahora la nueva ocupa su sitio, y llevar una sobre otra las cambia.
+- Escribir 99.999.999 kg era posible: las cifras tienen tope (`fitsFigure`) y un margen al revés se ordena solo.
+
+**Recorrido en el teléfono, como lo haría alguien:** crear una rutina, una semanal y un programa de dos semanas; arrastrar donde no se puede; entrenar, descansar y
+seguir; compartir; buscar; y cada pestaña.
+
 ## 24 de diciembre de 2026, en el computador (decimotercera tanda)
 
 **Qué pasó:** al probar el APK, Inicio parecía sin tocar y Progreso no se parecía al lienzo. El APK era el correcto: **todo se había diseñado y fotografiado

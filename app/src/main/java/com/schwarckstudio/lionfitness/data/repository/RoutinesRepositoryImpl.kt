@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.data.repository
 
-import kotlinx.coroutines.flow.distinctUntilChanged
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
 import com.schwarckstudio.lionfitness.data.local.entity.DailyRoutineCompletionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgramEntity
@@ -23,6 +22,7 @@ import com.schwarckstudio.lionfitness.domain.logic.ProgramStage
 import com.schwarckstudio.lionfitness.domain.logic.isWeekDone
 import com.schwarckstudio.lionfitness.domain.logic.programStage
 import com.schwarckstudio.lionfitness.domain.logic.startToBeIn
+import com.schwarckstudio.lionfitness.domain.usecase.toLook
 import com.schwarckstudio.lionfitness.util.WEEK_DAY_CODES
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekDayIndex
@@ -32,10 +32,13 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 /** Con lo que entra un ejercicio propuesto: sirve para casi todos y se cambia al editar. */
@@ -431,7 +434,14 @@ class RoutinesRepositoryImpl @Inject constructor(
 
     override suspend fun setRoutineColor(id: String, color: String?) = routineDao.setRoutineColor(id, color)
 
-    override val routineColors: Flow<Map<String, String>> = routineDao.getRoutineColors().map { all -> all.associate { it.id to it.color } }.distinctUntilChanged()
+    override val routineColors: Flow<Map<String, String>> = combine(
+        routineDao.getRoutineColors(), routineDao.getAllIndividualRoutines(), routineDao.getAllRoutineExerciseCrossRefs(), routineDao.getAllRoutineSets()
+    ) { own, routines, lines, sets ->
+        val linesOf = lines.groupBy { it.routineId }
+        val setsOf = sets.groupBy { it.routineId }
+        // Sin uno puesto, el de lo que trabaja la rutina entera: un entreno que se dejó a medias no cambia de color
+        routines.associate { it.routine.id to it.toLook(linesOf[it.routine.id].orEmpty(), setsOf[it.routine.id].orEmpty(), emptyList()).kind.name } + own.associate { it.id to it.color }
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     override suspend fun toggleWeeklyRoutineFavorite(id: String) {
         routineDao.toggleWeeklyRoutineFavorite(id)

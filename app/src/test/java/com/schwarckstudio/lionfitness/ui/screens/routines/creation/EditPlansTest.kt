@@ -15,14 +15,22 @@ import com.schwarckstudio.lionfitness.data.model.ExecutionStatus
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.ui.components.exercises.colorIn
+import com.schwarckstudio.lionfitness.ui.components.exercises.toneIn
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import io.github.jan.supabase.createSupabaseClient
+import com.schwarckstudio.lionfitness.ui.theme.Appearance
+import com.schwarckstudio.lionfitness.ui.theme.lionColors
+import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.createSupabaseClient
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -245,6 +253,20 @@ class EditPlansTest {
         // Nothing happens with a day or a routine that is not there
         editor.move(1, 3, "legs"); editor.move(0, 9, "legs"); editor.move(6, 6, "pull")
         assertEquals(listOf("legs", "", "", "", "", "", "pull"), week())
+    }
+
+    /** A workout left halfway was painted by what little was done: green in the list and orange when finishing it. */
+    @Test
+    fun `a routine says its colour from all it works, unless it was given one`() {
+        val id = createRoutine("Push")
+        fun tone() = runBlocking { routines.routineColors.first()[id] }
+        assertEquals("the press is what it works", RoutineKind.Push.name, tone())
+        val colors = lionColors(dark = true, Appearance())
+        assertEquals("and it is the one of the whole app", RoutineLook("x", "x", ownColor = tone()).colorIn(colors), toneIn(colors, RoutineKind.Push.name))
+        runBlocking { routines.setRoutineColor(id, "#112233") }
+        assertEquals("#112233", tone())
+        assertEquals(parseHexColor("#112233"), toneIn(colors, tone()))
+        assertNull("something unreadable leaves the choice to the drawing", toneIn(colors, "nothing"))
     }
 
     private fun createRoutine(name: String): String {
