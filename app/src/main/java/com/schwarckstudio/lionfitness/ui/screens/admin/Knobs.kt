@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import com.schwarckstudio.lionfitness.domain.logic.OpeningStyle
 import com.schwarckstudio.lionfitness.ui.theme.ActionPlace
 import com.schwarckstudio.lionfitness.ui.theme.BarMaterial
 import com.schwarckstudio.lionfitness.ui.theme.CardShadow
@@ -531,6 +532,16 @@ internal object KnobGroups {
         millis("Espera entre brillos", "Wait between shines", 0f..2000f, 100f, { shimmerRest }, { copy(shimmerRest = it) })
         millis("Espera antes de celebrar un récord", "Wait before celebrating a record", 0f..1000f, 20f, { roarWait }, { copy(roarWait = it) })
         millis("Duración del rugido", "Length of the roar", 400f..3000f, 100f, { roar }, { copy(roar = it) })
+    }
+
+    val opening = group("Al abrir la app", "When the app opens", Motion) {
+        choice(
+            "El león", "The lion",
+            listOf(Triple(OpeningStyle.Daily, "A diario", "Daily"), Triple(OpeningStyle.Short, "Corto", "Short"), Triple(OpeningStyle.Long, "Entero", "Whole"), Triple(OpeningStyle.None, "Nada", "None")),
+            { opening }, { copy(opening = it) }
+        )
+        percent("Paso", "Pace", 0.5f..2f, 0.05f, { openingPace }, { copy(openingPace = it) })
+        millis("Espera a que Inicio esté montado", "Wait until Home is built", 0f..1000f, read = { openingSettle }, write = { copy(openingSettle = it) })
     }
 
     val titleSizes = group("Tamaños de títulos y cifras", "Title and figure sizes", Part({ it.type }, { t, v -> t.copy(type = v) })) {

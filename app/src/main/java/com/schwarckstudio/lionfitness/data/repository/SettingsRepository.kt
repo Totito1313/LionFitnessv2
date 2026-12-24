@@ -44,6 +44,9 @@ interface SettingsRepository {
     val bodyFont: Flow<String> // "One UI Sans" or "Google Sans"
     val isFirstRun: Flow<Boolean>
 
+    /** Ya se vio entera la apertura con el león: desde entonces basta la corta. */
+    val openingSeen: Flow<Boolean>
+
     /** Se eligió usar la app sin cuenta: todo queda en el teléfono. */
     val isGuest: Flow<Boolean>
     val restTimerDuration: Flow<Int> // Default: 90 seconds
@@ -118,6 +121,7 @@ interface SettingsRepository {
     suspend fun setTitleFont(fontName: String)
     suspend fun setBodyFont(fontName: String)
     suspend fun setFirstRunCompleted()
+    suspend fun setOpeningSeen()
     suspend fun setGuest(guest: Boolean)
     suspend fun setRestTimerDuration(seconds: Int)
     suspend fun setPreviousFromSameRoutine(enabled: Boolean)
@@ -213,6 +217,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val TITLE_FONT = stringPreferencesKey("title_font")
         val BODY_FONT = stringPreferencesKey("body_font")
         val FIRST_RUN = booleanPreferencesKey("first_run")
+        val OPENING_SEEN = booleanPreferencesKey("opening_seen")
         val GUEST = booleanPreferencesKey("guest")
         val REST_TIMER_DURATION = intPreferencesKey("rest_timer_duration")
         val PREVIOUS_SAME_ROUTINE = booleanPreferencesKey("previous_same_routine")
@@ -250,7 +255,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val LAST_BACKUP = longPreferencesKey("last_backup")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
-        val OF_THIS_PHONE = setOf(FIRST_RUN, GUEST, LAST_BACKUP)
+        val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP)
 
         /** Dicen quién la usa, no cómo está puesta la app: no van en un `preset`. */
         val OF_THE_PERSON = setOf(LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, REMINDER, SEEN_HINTS)
@@ -258,6 +263,12 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val isFirstRun: Flow<Boolean> = settings.map { preferences ->
         preferences[Keys.FIRST_RUN] ?: true
+    }
+
+    override val openingSeen: Flow<Boolean> = settings.map { it[Keys.OPENING_SEEN] ?: false }
+
+    override suspend fun setOpeningSeen() {
+        dataStore.edit { it[Keys.OPENING_SEEN] = true }
     }
 
     override val isGuest: Flow<Boolean> = settings.map { it[Keys.GUEST] ?: false }

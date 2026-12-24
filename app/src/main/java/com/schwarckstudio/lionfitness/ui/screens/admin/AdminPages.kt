@@ -97,7 +97,7 @@ internal enum class AdminPage(
     Motion(
         AdminSection.Bars, { UiIcons.Repeat }, "Movimiento", "Motion",
         "Rebotes, entradas, tiempos y cifras que giran", "Bounces, entrances, timing and rolling figures",
-        listOf(KnobGroups.press, KnobGroups.timing, KnobGroups.entering)
+        listOf(KnobGroups.press, KnobGroups.timing, KnobGroups.entering, KnobGroups.opening)
     ),
     Confirm(
         AdminSection.Bars, { UiIcons.Check }, "Deslizar y mantener pulsado", "Slide and hold",

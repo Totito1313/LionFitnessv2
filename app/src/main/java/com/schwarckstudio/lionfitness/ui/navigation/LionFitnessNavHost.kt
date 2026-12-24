@@ -44,7 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -78,6 +77,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
+import com.schwarckstudio.lionfitness.ui.components.kit.awaitCalm
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
@@ -354,23 +354,6 @@ private fun rememberScreenTurn(screen: Screen): Transition<Screen> {
     }
     return rememberTransition(turn, label = "screen")
 }
-
-/** Hasta que dos fotogramas seguidos lleguen a tiempo o pasen [most] milisegundos. */
-private suspend fun awaitCalm(most: Int) {
-    val start = withFrameNanos { it }
-    var last = start
-    var calm = 0
-    while (calm < CalmFrames && last - start < most * 1_000_000L) {
-        val now = withFrameNanos { it }
-        calm = if (now - last < LateFrame) calm + 1 else 0
-        last = now
-    }
-}
-
-private const val CalmFrames = 2
-
-/** Más que esto entre dos fotogramas es que uno no llegó, también a 60 Hz. */
-private const val LateFrame = 18_000_000L
 
 /** De qué lado llega la pantalla nueva: se compara cuántas había en el historial al cambiar con las que hay ahora. */
 @Composable

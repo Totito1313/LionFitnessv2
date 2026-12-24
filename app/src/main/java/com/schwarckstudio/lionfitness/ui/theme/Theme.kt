@@ -38,11 +38,8 @@ fun LionFitnessTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            // Las barras del sistema son transparentes; solo cambia el color de sus iconos
-            WindowCompat.getInsetsController((view.context as Activity).window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
-            }
+            SystemBars.dark = darkTheme
+            SystemBars.paint(view.context as Activity)
         }
     }
     CompositionLocalProvider(
@@ -55,6 +52,19 @@ fun LionFitnessTheme(
         LocalMotionEnabled provides (systemAllowsMotion() && !appearance.lessMotion)
     ) {
         MaterialTheme(remember(colors, darkTheme) { colors.toMaterialScheme(darkTheme) }, typography = materialTypography(), content = content)
+    }
+}
+
+/** Las barras del sistema son transparentes: solo cambia el color de sus íconos. Se toca siempre desde el hilo de la interfaz. */
+internal object SystemBars {
+    var dark = false
+
+    /** Cuántos piden los de arriba en blanco, por tener detrás un color vivo. Al pasar de uno a otro están los dos un momento: el que se va no puede apagar lo que pidió el que llega. */
+    var overColor = 0
+
+    fun paint(activity: Activity) = WindowCompat.getInsetsController(activity.window, activity.window.decorView).run {
+        isAppearanceLightStatusBars = !dark && overColor == 0
+        isAppearanceLightNavigationBars = !dark
     }
 }
 

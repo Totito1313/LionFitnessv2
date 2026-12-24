@@ -235,6 +235,17 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   meciéndose y dando vueltas, con el acento, los colores de los datos y el dorado. Una vez por pantalla: al dar la bienvenida y en el
   resumen de un entrenamiento.
 
+### La apertura (`ui/components/opening`)
+
+El ícono crece, el león ruge y desde su boca se descubre la app, ya montada debajo. Dos versiones: entera (2,6 s, con el nombre) la primera vez y corta (0,95 s) a diario.
+
+- La pantalla de carga de Android lleva el mismo color y el mismo dibujo que el ícono, y `LionOpening` empieza en ese mismo sitio: no se nota el relevo.
+- El león sale de `ic_launcher_logo`, doblado punto a punto por `OpeningPlan` (`domain/logic`). Si cambia el logo, cambia solo.
+- Espera quieto a que la app esté montada (`awaitCalm`): moverse mientras carga daría tirones. Un fotograma que llega tarde la frena, no la salta.
+- Tocar la apura, y lo que ya se ve se puede usar.
+- No sale al entrar por una notificación, un widget o un acceso, con un entreno a medias, ni con las animaciones quitadas.
+- Se cambia en Administración › Movimiento › Al abrir la app.
+
 ## Navegación
 
 - **Barra superior** (`ConfigureTopBar`): una sola, global. Cada pantalla dice su título, acciones y si cierra o vuelve. Mide 56 dp.

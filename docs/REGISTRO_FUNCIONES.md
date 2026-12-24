@@ -217,4 +217,6 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-937 | El menú de la barra se arma: qué pantallas lleva y en qué orden | ✅ | Pedido | `MenuLayout`, en Ajustes › Inicio y barra |
 | LF-938 | Fluidez a 120 Hz: medida en un S24 Ultra con gfxinfo y atrace | 🟡 | Pedido | Fondo a un tercio, un solo desenfoque por pieza, cuerpos guardados, R8 y perfil base. Falta medirla en un teléfono modesto |
 | LF-939 | Cambios de pantalla, tarjetas y listas sin saltos | ✅ | Pedido | `rememberScreenTurn`, `travelsName` y `rememberListHold` |
+| LF-940 | Apertura con el logo: el león ruge y descubre la app | 🟡 | Pedido | `LionOpening` y `OpeningPlan`. Entera la primera vez y corta a diario. Falta medir su fluidez en un teléfono |
+| LF-941 | Widgets de Inicio menos básicos, y más para llenarlo | ⬜ | Pedido | Se dibujan antes en el lienzo, página «7. Inicio y widgets»; al código, lo que se elija |
 | LF-935 | Datos de seis meses para probar la app llena | ✅ | Pedido | `scripts/datos_prueba.py` hace una copia que se recupera desde Ajustes › Tus datos. Inventados enteros |

@@ -145,8 +145,8 @@ registro. Aquí no se borra nada sin decir en qué quedó.
 
 | Fecha | Idea | Qué resuelve | En qué quedó |
 |---|---|---|---|
-| 24-dic-2026 | Animación de apertura con el logo: el ícono crece, el león sacude la melena, ruge y la onda descubre Inicio. Una larga (2,6 s) para la primera vez y una corta (0,95 s) para cada día | La app se abre con carácter y sin añadir espera | Hecha en un artefacto, para verla antes de llevarla a Compose. Falta el visto bueno |
-| 24-dic-2026 | Limpiar o cambiar el logo: nueve versiones del león, probadas a 48, 28 y 18 píxeles | El de ahora usa cinco tonos y en pequeño la cara se apaga | En el mismo artefacto. Se propone «Dos tonos» para el ícono y «Una tinta» donde solo cabe un color. Falta elegir |
+| 24-dic-2026 | Animación de apertura con el logo: el ícono crece, el león sacude la melena, ruge y la onda descubre Inicio. Una larga (2,6 s) para la primera vez y una corta (0,95 s) para cada día | La app se abre con carácter y sin añadir espera | Hecho: LF-940 |
+| 24-dic-2026 | Limpiar o cambiar el logo: nueve versiones del león, probadas a 48, 28 y 18 píxeles | El de ahora usa cinco tonos y en pequeño la cara se apaga | Se queda el de ahora. Las otras nueve siguen en el artefacto |
 | 2026-12-22 | Compartir el progreso en una imagen que se edita, para historia, reel, publicación o pegatina | Enseñar lo logrado y que se conozca la app | Hecho: LF-404 |
 | 2026-12-22 | Comparar el volumen con cosas de todos los días y verlo todo en un radar | Entender un número grande de un vistazo | Hecho: LF-423 |
 | 2026-12-22 | «Compartir con tu IA»: todos los datos, o por partes, en un archivo JSON que explica qué hay en él y qué sabe hacer la app | Que cualquier IA pueda aconsejar con datos de verdad | Hecho: LF-420 |

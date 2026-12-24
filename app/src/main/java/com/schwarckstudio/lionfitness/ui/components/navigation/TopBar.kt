@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import androidx.core.view.WindowCompat
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
@@ -87,6 +86,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.SystemBars
 import com.schwarckstudio.lionfitness.ui.theme.TopBarTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
@@ -363,22 +363,17 @@ fun Modifier.posterGlass(shape: Shape = CircleShape): Modifier = clip(shape).bac
 @Composable
 fun LightStatusIcons(on: Boolean) {
     val view = LocalView.current
-    val dark = LionTheme.isDark
-    if (view.isInEditMode) return
-    DisposableEffect(on, dark) {
-        val bars = WindowCompat.getInsetsController((view.context as Activity).window, view)
-        // Al pasar de un cartel a otro están los dos un momento: el que se va no puede apagar lo que pidió el que llega
-        if (on) lightIconRequests++
-        bars.isAppearanceLightStatusBars = !dark && lightIconRequests == 0
+    if (!on || view.isInEditMode) return
+    DisposableEffect(view) {
+        val activity = view.context as Activity
+        SystemBars.overColor++
+        SystemBars.paint(activity)
         onDispose {
-            if (on) lightIconRequests--
-            bars.isAppearanceLightStatusBars = !dark && lightIconRequests == 0
+            SystemBars.overColor--
+            SystemBars.paint(activity)
         }
     }
 }
-
-/** Cuántos carteles se están viendo. Solo se toca desde el hilo de la interfaz. */
-private var lightIconRequests = 0
 
 /**
  * El fondo de un botón de la barra: el material de las tarjetas, con una sombra pareja alrededor porque flota. No desenfoca por su cuenta: la

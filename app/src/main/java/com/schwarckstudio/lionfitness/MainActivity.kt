@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness
 
+import android.animation.ValueAnimator
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,12 +12,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.schwarckstudio.lionfitness.domain.logic.Opening
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.service.ActiveWorkoutService
 import com.schwarckstudio.lionfitness.service.Door
@@ -25,18 +29,21 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm
 import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.ui.components.kit.Hints
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
+import com.schwarckstudio.lionfitness.ui.components.opening.LionOpening
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
 import com.schwarckstudio.lionfitness.ui.navigation.rememberLionNavigator
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.SystemBars
 import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.ui.theme.design
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.jan.supabase.auth.handleDeeplinks
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -60,16 +67,26 @@ class MainActivity : ComponentActivity() {
     @javax.inject.Inject
     lateinit var workoutManager: ActiveWorkoutManager
 
+    /** Ya no está la pantalla de carga de Android. */
+    private var splashGone by mutableStateOf(false)
+
     override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         signInFrom(intent)
-        splashScreen.setKeepOnScreenCondition { viewModel.isLoading.value }
-        // Se va fundiéndose con lo que ya está pintado debajo, en vez de saltar de una a otra
+        viewModel.open(fromIcon = savedInstanceState == null && intent.isFromIcon, moves = ValueAnimator.areAnimatorsEnabled())
+        splashScreen.setKeepOnScreenCondition { !viewModel.isReady }
         splashScreen.setOnExitAnimationListener { splash ->
-            splash.view.animate().alpha(0f).setDuration(SPLASH_EXIT).withEndAction(splash::remove).start()
+            val leave = {
+                splash.remove()
+                // Al quitarla, Android pone los íconos de las barras según el tema del teléfono, que puede no ser el de la app
+                SystemBars.paint(this)
+                splashGone = true
+            }
+            // Debajo está ya el mismo león en el mismo sitio. Si no hay apertura, se funde con lo que haya, en vez de saltar de una a otra
+            if (viewModel.opening.value != Opening.None) leave() else splash.view.animate().alpha(0f).setDuration(SPLASH_EXIT).withEndAction(leave).start()
         }
 
         enableEdgeToEdge()
@@ -131,6 +148,15 @@ class MainActivity : ComponentActivity() {
                             LionFitnessNavHost(navigator = navigator)
                         }
                     }
+                    val opening by viewModel.opening.collectAsState()
+                    val loading by viewModel.isLoading.collectAsState()
+                    // Android no siempre enseña su pantalla de carga, y entonces no avisa de que la quita
+                    LaunchedEffect(loading, opening == null) {
+                        if (loading || opening == null) return@LaunchedEffect
+                        delay(SPLASH_PATIENCE)
+                        splashGone = true
+                    }
+                    if (opening != Opening.None) LionOpening(opening, begins = splashGone && !loading && opening != null, onDone = viewModel::opened)
                 }
             }
         }
@@ -151,6 +177,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val SPLASH_EXIT = 180L
+        private const val SPLASH_PATIENCE = 500L
+        private val android.content.Intent.isFromIcon get() = action == android.content.Intent.ACTION_MAIN && hasCategory(android.content.Intent.CATEGORY_LAUNCHER)
         const val ACTION_OPEN_WORKOUT = "com.schwarckstudio.lionfitness.OPEN_WORKOUT"
     }
 

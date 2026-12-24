@@ -109,6 +109,7 @@ En cada push, GitHub Actions corre lo mismo y deja el APK en la pestaña *Action
 | `ui/components/blocks` | Los bloques de Inicio, Progreso, Cuerpo y Composición |
 | `ui/components/muscles` | La ficha de un músculo, su medalla y la escala de los rangos |
 | `ui/components/coach`, `journal`, `photos`, `share`, `challenges` | Consejos y su fuente, el Diario, las fotos, la imagen para compartir y las insignias |
+| `ui/components/opening` | La apertura: el león del ícono que ruge y descubre la app |
 | `ui/components/navigation` | Barra superior, encabezados que se transforman, barra de navegación |
 | `ui/screens` | Una carpeta por área; `admin` es Administración |
 

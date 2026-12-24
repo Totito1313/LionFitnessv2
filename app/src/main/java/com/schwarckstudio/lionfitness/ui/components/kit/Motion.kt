@@ -362,3 +362,20 @@ fun Modifier.staggerIn(stagger: Stagger, offsetY: Dp = (-15).dp): Modifier {
         translationY = (1f - progress.value) * offsetY.toPx()
     }.padding(LionSpace.x24)
 }
+
+/** Hasta que dos fotogramas seguidos lleguen a tiempo o pasen [most] milisegundos. */
+suspend fun awaitCalm(most: Int) {
+    val start = withFrameNanos { it }
+    var last = start
+    var calm = 0
+    while (calm < CalmFrames && last - start < most * 1_000_000L) {
+        val now = withFrameNanos { it }
+        calm = if (now - last < LateFrame) calm + 1 else 0
+        last = now
+    }
+}
+
+private const val CalmFrames = 2
+
+/** Más que esto entre dos fotogramas es que uno no llegó, también a 60 Hz. */
+private const val LateFrame = 18_000_000L

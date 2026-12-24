@@ -3,6 +3,26 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 24 de diciembre de 2026, la apertura con el logo (decimosexta tanda)
+
+**Qué pasó:** se eligió quedarse con el logo de ahora y llevar a la app la apertura del artefacto (LF-940).
+
+**Decisiones que conviene recordar**
+
+- La pantalla de carga de Android pasa a ser el ícono crecido, igual en claro y en oscuro: de ahí arranca la animación. Medido fotograma a fotograma, el relevo no se nota.
+- La animación espera a que Inicio esté montado. En el emulador, desde que se toca el ícono, la app está lista hacia los 850 a 1.100 ms y esa espera ya existía: antes se
+  veía un ícono sobre negro. La apertura corta añade después medio segundo hasta que empieza a verse Inicio.
+- Se decide en `openingFor`: solo desde el ícono, sin entreno a medias y con las animaciones puestas.
+- Los íconos de las barras del sistema tienen un solo dueño (`SystemBars`). Al quitar la pantalla de carga, Android los ponía según el tema del teléfono aunque el de la
+  app fuera otro.
+
+**Comprobado en el emulador (Pixel 10 Pro XL):** las dos versiones, en claro y en oscuro; tocar para apurarla; entrar por un acceso; volver con un entreno a medias; y con las
+animaciones quitadas. 551 pruebas.
+
+**Sin comprobar:** su fluidez en un teléfono. Las pruebas en el de la persona quedan para el final, preguntando antes.
+
+**Por dónde seguir:** los widgets de Inicio (LF-941), primero en el lienzo.
+
 ## 24 de diciembre de 2026, la app entera como la usaría alguien (decimoquinta tanda)
 
 **Qué pasó:** con seis meses de datos en el teléfono, se recorrió todo: entrenar dos veces de principio a fin, crear una rutina, una semanal y un programa y llevarlos

@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.OpeningStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -563,7 +564,11 @@ data class MotionTokens(
     val shimmerRest: Int = 400,
     /** Lo que se espera tras la serie para celebrar un récord, y lo que dura el rugido. */
     val roarWait: Int = 260,
-    val roar: Int = 1300
+    val roar: Int = 1300,
+    /** Con qué se abre la app, a qué paso va, y lo que se espera como mucho a que lo de detrás esté montado. */
+    val opening: OpeningStyle = OpeningStyle.Daily,
+    val openingPace: Float = 1f,
+    val openingSettle: Int = 200
 ) {
     /** Los mismos cambios sin que nada rebote, gire ni se corra de sitio: se sigue viendo qué cambió. */
     fun calm(): MotionTokens = copy(pressScale = 1f, pressWide = 1f, pressDamping = 1f, slideDamping = 1f, popDamping = 1f, stagger = 0, enter = short, roll = 0, screenShift = 0f, iconGestures = false)
