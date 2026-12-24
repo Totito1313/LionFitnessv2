@@ -583,6 +583,7 @@
     <string name="exercise_total_sets">Series</string>
     <string name="exercise_total_reps">Repeticiones</string>
     <string name="exercise_total_kilos">Movido</string>
+    <string name="exercise_saved">Ejercicio guardado</string>
     <string name="exercise_total_time">Tiempo</string>
     <string name="exercise_every">Lo haces cada</string>
     <string name="exercise_effort">Esfuerzo</string>
@@ -774,7 +775,7 @@
     <string name="journal_nothing_title">Aún no has contado nada</string>
     <string name="journal_nothing_message">Al terminar un entreno toca una cara y listo. También puedes apuntar algo cualquier día.</string>
     <string name="journal_day">Nota del día</string>
-    <string name="journal_workout">%1$s · %2$d min · %3$d series</string>
+    <string name="journal_workout">%1$s · %2$s · %3$d series</string>
     <string name="journal_tell">Contar cómo fue</string>
     <string name="journal_bad">Te están molestando</string>
     <string name="journal_good">Te sientan bien</string>

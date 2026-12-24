@@ -566,6 +566,7 @@
     <string name="exercise_total_sets">Sets</string>
     <string name="exercise_total_reps">Reps</string>
     <string name="exercise_total_kilos">Moved</string>
+    <string name="exercise_saved">Exercise saved</string>
     <string name="exercise_total_time">Time</string>
     <string name="exercise_every">You do it every</string>
     <string name="exercise_effort">Effort</string>
@@ -755,7 +756,7 @@
     <string name="journal_nothing_title">You haven’t told anything yet</string>
     <string name="journal_nothing_message">When you finish a workout tap a face and that’s it. You can also write something any day.</string>
     <string name="journal_day">Note of the day</string>
-    <string name="journal_workout">%1$s · %2$d min · %3$d sets</string>
+    <string name="journal_workout">%1$s · %2$s · %3$d sets</string>
     <string name="journal_tell">Tell how it went</string>
     <string name="journal_bad">They are hurting you</string>
     <string name="journal_good">They feel good</string>

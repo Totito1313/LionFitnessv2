@@ -95,4 +95,18 @@ class ListHoldTest {
         val whole = compose.runOnIdle { list.layoutInfo.visibleItemsInfo.first { it.key == last }.let { it.offset + it.size } }
         assertTrue("and it ends up whole: $whole", whole <= 800)
     }
+
+    @Test
+    fun `what is born at the top of a list that is at the top is seen`() {
+        var items by mutableStateOf(listOf("b", "c", "d"))
+        compose.setContent {
+            LionFitnessTheme {
+                list = rememberTopList(items.first())
+                LazyColumn(Modifier.size(400.dp, 300.dp), list) { items(items, key = { it }) { Box(Modifier.fillMaxWidth().height(200.dp)) } }
+            }
+        }
+        compose.runOnIdle { items = listOf("a") + items }
+        compose.waitForIdle()
+        compose.runOnIdle { assertEquals("a", list.layoutInfo.visibleItemsInfo.first().key) }
+    }
 }

@@ -44,8 +44,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -59,6 +62,8 @@ import com.schwarckstudio.lionfitness.util.equipmentLabel
 fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltViewModel()) {
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    val toasts = LocalToasts.current
+    val saved = stringResource(R.string.exercise_saved)
     var confirmExit by rememberSaveable { mutableStateOf(false) }
     val leave: () -> Unit = { viewModel.reset(); navigator.back() }
     val close = { if (draft == ExerciseDraft()) leave() else confirmExit = true }
@@ -81,7 +86,14 @@ fun CreateCustomExerciseScreen(viewModel: CreateCustomExerciseViewModel = hiltVi
             else -> null
         },
         isSaving = draft.isSaving,
-        onSave = { viewModel.save { navigator.back() } },
+        onSave = {
+            viewModel.save { id ->
+                toasts.show(saved, LionTone.Success)
+                navigator.back()
+                // Eligiendo ejercicios se vuelve a la lista; si no, se ve lo que se acaba de crear
+                if (navigator.currentScreen == Screen.Exercises) navigator.navigate(Screen.ExerciseDetail(id))
+            }
+        },
         onClose = close
     ) { padding ->
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), verticalArrangement = Arrangement.spacedBy(LionSpace.x22)) {

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -146,6 +148,21 @@ private fun Modifier.growsFromMedal(grown: () -> Float): Modifier {
         // Al empezar todavía se ve la medalla de la fila: la franja asoma encima sin que se note el relevo
         alpha = (by * 6f).coerceAtMost(1f)
     }
+}
+
+/**
+ * Una lista que está arriba del todo sigue arriba cuando cambia [first], lo que lleva al principio. Sin esto se agarra a lo que se veía, y lo que
+ * acaba de nacer encima queda escondido bajo la barra.
+ */
+@Composable
+fun rememberTopList(first: Any?): LazyListState {
+    val list = rememberLazyListState()
+    fun atEdge(): Any? = list.layoutInfo.visibleItemsInfo.find { it.index == list.firstVisibleItemIndex }?.key.takeIf { list.firstVisibleItemScrollOffset == 0 }
+    // La lista se corre antes de que se pueda preguntar si estaba arriba: se recuerda qué había en lo alto
+    val top = remember { arrayOfNulls<Any>(1) }
+    LaunchedEffect(list) { snapshotFlow { if (list.firstVisibleItemIndex == 0) atEdge() else null }.collect { if (it != null) top[0] = it } }
+    LaunchedEffect(first) { if (top[0] != null && atEdge() == top[0]) list.scrollToItem(0) }
+    return list
 }
 
 /**

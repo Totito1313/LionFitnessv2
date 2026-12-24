@@ -43,10 +43,13 @@ fun clockText(seconds: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
 }
 
-/** Duración para leer: "55 min", "1 h 5 min". Menos de un minuto cuenta como uno. */
+/** Los minutos que se dicen de una duración, los mismos en toda la app: al más cercano, y menos de uno cuenta como uno. */
+fun wholeMinutes(seconds: Long): Long = if (seconds <= 0) 0 else ((seconds + 30) / 60).coerceAtLeast(1)
+
+/** Duración para leer: "55 min", "1 h 5 min". */
 fun durationText(seconds: Long): String {
     if (seconds <= 0) return "0 min"
-    val minutes = ((seconds + 30) / 60).coerceAtLeast(1)
+    val minutes = wholeMinutes(seconds)
     val h = minutes / 60
     val m = minutes % 60
     return when {

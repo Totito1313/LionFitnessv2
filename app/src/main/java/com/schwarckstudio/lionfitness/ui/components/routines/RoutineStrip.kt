@@ -12,9 +12,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
@@ -47,12 +52,18 @@ fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modif
     val shape = RoundedCornerShape((LionTheme.tokens.card.pillRadius - 8).coerceAtLeast(0f).dp)
     Box((if (travels) modifier.travels(routine, shape) else modifier).fillMaxWidth().heightIn(min = height).clip(shape).background(color)) {
         Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, poster.body.dp * if (big) 1f else SmallStrip, kind = routine.kind, centerX = 0.72f, focusY = 0.5f) }
-        // El nombre va a la izquierda: que un músculo en blanco no lo deje sin leer
-        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.18f to color.copy(alpha = 0.88f), 0.72f to color.copy(alpha = 0f))))
+        // El nombre va a la izquierda: que un músculo en blanco no lo deje sin leer. El color llega hasta donde llegue el nombre
+        var named by remember(routine.name) { mutableFloatStateOf(0f) }
+        Box(
+            Modifier.matchParentSize().drawBehind {
+                val end = ((named + LionStripMargin.toPx()) / size.width).coerceIn(ShortName, LongName)
+                drawRect(Brush.horizontalGradient(0f to color.copy(alpha = 0.88f), end * 0.8f to color.copy(alpha = 0.8f), (end + StripFade).coerceAtMost(1f) to color.copy(alpha = 0f)))
+            }
+        )
         Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.82f).padding(horizontal = LionSpace.x18, vertical = LionSpace.x12)) {
             val note: @Composable () -> Unit = { if (!line.isNullOrBlank()) Text(line, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             if (big) note()
-            Text(routine.name, if (travels) Modifier.travelsName(routine.id) else Modifier, style = if (big) LionType.display else LionType.headline, color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(routine.name, if (travels) Modifier.travelsName(routine.id) else Modifier, style = if (big) LionType.display else LionType.headline, color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = { laid -> named = (0 until laid.lineCount).maxOf(laid::getLineRight) })
             if (!big) note()
             if (tag != null) LionTag(tag, Modifier.padding(top = LionSpace.x6), color = colors.Ink, background = colors.OnDark)
         }
@@ -61,6 +72,12 @@ fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modif
         }
     }
 }
+
+/** Lo que ocupa el nombre dentro de la franja, con su margen: de un nombre corto a uno que da la vuelta. Y lo que tarda en apagarse el color. */
+private val LionStripMargin = 18.dp
+private const val ShortName = 0.3f
+private const val LongName = 0.74f
+private const val StripFade = 0.2f
 
 /** Lo que mide la franja de las que no tocan, frente a la que toca. */
 private const val SmallStrip = 0.78f

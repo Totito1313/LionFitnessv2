@@ -56,6 +56,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberTopList
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -69,6 +70,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
@@ -103,7 +105,7 @@ fun JournalScreen(viewModel: JournalViewModel = hiltViewModel(), feelings: Feeli
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+    LazyColumn(Modifier.fillMaxSize(), rememberTopList(state.advice), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         items(state.advice) { AdviceCard(it, onPainGone = viewModel::painIsGone) }
         state.summary?.let { item(key = "summary") { SummaryCard(it) } }
         item(key = "guide") {
@@ -155,7 +157,7 @@ private fun DayCard(item: JournalItem, names: Map<String, String>, onOpen: () ->
                 )
                 val day = item.day.text("EEEdMMM", appLocale).replaceFirstChar { it.uppercase() }
                 Text(
-                    if (report != null) stringResource(R.string.journal_workout, day, report.seconds / 60, report.workingSets) else day, style = LionType.caption, color = colors.TextSecondary
+                    if (report != null) stringResource(R.string.journal_workout, day, durationText(report.seconds), report.workingSets) else day, style = LionType.caption, color = colors.TextSecondary
                 )
                 if (item.entry != null || item.byExercise.isNotEmpty()) Told(item.entry, item.byExercise, { names[it]?.replaceFirstChar { letter -> letter.uppercase() } })
                 report?.session?.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = LionType.secondary, color = colors.TextPrimary) }

@@ -57,7 +57,7 @@ class CreateCustomExerciseViewModel @Inject constructor(
         _draft.value = ExerciseDraft()
     }
 
-    fun save(onSaved: () -> Unit) {
+    fun save(onSaved: (id: String) -> Unit) {
         val draft = _draft.value
         val muscle = draft.muscle
         if (draft.isSaving || draft.name.isBlank() || muscle == null) return
@@ -85,7 +85,7 @@ class CreateCustomExerciseViewModel @Inject constructor(
                 )
             )
             reset()
-            onSaved()
+            onSaved(id)
         }
     }
 

@@ -128,11 +128,11 @@ private fun settingLines(settings: SettingsSnapshot): List<Line> {
  */
 internal fun setupText(
     tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean, island: List<Destination> = IslandLayout.default, coach: CoachRules = CoachRules(),
-    settings: SettingsSnapshot = SettingsSnapshot()
+    settings: SettingsSnapshot? = null
 ): String = buildString {
     val sections = buildList {
         add(inLanguage("Apariencia", "Appearance") to lookLines(look))
-        add(inLanguage("Ajustes", "Settings") to settingLines(settings))
+        add(inLanguage("Ajustes", "Settings") to settingLines(settings ?: SettingsSnapshot()))
         add(AdminPage.Colors.title to colorLines(tokens))
         add(AdminPage.Island.title to listOf(islandLine(island)))
         add(AdminPage.Coach.title to coachLines(coach))
@@ -151,7 +151,7 @@ internal fun setupText(
         shown.forEach { appendLine(if (it.changed) "* ${it.name}: ${it.value} [${it.factory}]" else "  ${it.name}: ${it.value}") }
     }
     appendLine()
-    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look, island, coach, settings.takeIf { it != SettingsSnapshot() })))
+    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look, island, coach, settings)))
 }
 
 /** Lo que dejó [setupText], o nada si el texto no lo trae o llegó cortado. */

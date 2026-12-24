@@ -11,6 +11,7 @@ import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.wholeMinutes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -46,7 +47,7 @@ class EditWorkoutViewModel @Inject constructor(private val getReports: GetWorkou
             original = report
             val start = Instant.ofEpochMilli(report.startTime).atZone(ZoneId.systemDefault())
             _state.value = EditWorkoutState(
-                true, report.name, start.toLocalDate(), start.toLocalTime(), (report.seconds / 60).toInt(), report.exercises.map { EditedExercise(it.exerciseId, it.name.orEmpty(), it.work, it.measure, it.sets) }, report.ownColor
+                true, report.name, start.toLocalDate(), start.toLocalTime(), wholeMinutes(report.seconds).toInt(), report.exercises.map { EditedExercise(it.exerciseId, it.name.orEmpty(), it.work, it.measure, it.sets) }, report.ownColor
             )
         }
     }
@@ -77,7 +78,7 @@ class EditWorkoutViewModel @Inject constructor(private val getReports: GetWorkou
             val moved = start - report.startTime
             val sets = state.exercises.flatMap { one -> one.sets.mapIndexed { index, set -> set.copy(setNumber = index + 1, completedAt = set.completedAt + moved) } }
             val fixed = recordsAfterFix(report.id, start, sets, getReports().first())
-            val seconds = if (state.minutes == (report.seconds / 60).toInt()) report.seconds else state.minutes * 60L
+            val seconds = if (state.minutes == wholeMinutes(report.seconds).toInt()) report.seconds else state.minutes * 60L
             workouts.updateWorkout(
                 report.session.copy(name = state.name.trim(), startTime = start, endTime = start + seconds * 1000, durationSeconds = seconds, totalVolumeKg = sets.filter { it.type != SetType.WARMUP }.sumOf { it.weight * it.reps }), fixed.sets, fixed.others
             )
