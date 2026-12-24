@@ -232,7 +232,13 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 - **Pasar de página** (`lionPagerFling`): con correrla un 18 % basta. Todo deslizador lo lleva, y se une a lo elegido fuera con `PagerSync`.
 - **Abrir una tarjeta** (`LionPill`): la franja nace de la medalla, que lleva su color. Un solo valor mueve todo lo que cambia de alto, leído al medir. En una
   lista, lo que se toca se queda donde está aunque se pliegue otra más arriba (`rememberListHold`).
-- **Lo que cuesta dibujar se dibuja una vez** (`Modifier.drawnOnce`): los cuerpos y los vehículos se guardan ya pintados.
+- **Lo que cuesta dibujar se dibuja una vez** (`Modifier.drawnOnce`): los cuerpos, los vehículos y los dibujos fijos de los widgets se guardan ya
+  pintados. Recorta a sus bordes: no vale para lo que se sale de su sitio, como los discos de oro.
+- **Un trazo que se mueve se pinta antes en una imagen**: la melena del león se dobla como imagen (`LionArt`). Trazar una figura en cada fotograma obliga al
+  teléfono a prepararla entera cada vez, y es lo que más se nota a 120 Hz. Por lo mismo, un recorte con forma propia se hace con un rectángulo redondeado.
+- **Lo pesado entra de uno en uno**: en la hoja de un widget cada variante aparece un momento después de la anterior, con su hueco ya puesto, para que la hoja suba
+  sin tirones.
+- **El fondo se para cuando algo lo tapa** (`LocalBackdropCovered`): la apertura o una hoja. Moverlo debajo obliga a desenfocarlo todo de nuevo sin que se vea.
 - **Vibraciones** (`LionHaptics`): cada una cuenta algo, y no se confunden: serie, ejercicio, entreno y récord, que es una ola que sube y baja (`roarWave`).
 - **Hojas y menús**: una hoja sube con un resorte y baja al cerrarse; el velo la acompaña. Un menú nace del punto de su botón, recortado,
   sin estirar las letras (`menuReveal`), y nunca se sale de la pantalla (`placeMenu`). Mientras se cierran ya no oyen toques.

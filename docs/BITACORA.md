@@ -3,6 +3,37 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 24 de diciembre de 2026, la fluidez y la base de la nube (decimoctava tanda)
+
+**Qué pasó:** se midió en un S24 Ultra lo que se había añadido (la apertura, los widgets y su hoja) y se arregló lo que iba a tirones. Se dibujó en el lienzo el onboarding nuevo,
+con Inicio recién estrenado y los widgets vacíos. Se escribió la fase 1 ([`FASE_1.md`](FASE_1.md)) y se programó su primera pieza: la base de datos apunta sola lo que falta por subir.
+
+**Lo medido, a 120 Hz y con el teléfono caliente (40 a 44 °C):**
+
+| | Antes | Ahora |
+|---|---|---|
+| Apertura: fotogramas perdidos | 6 a 9 | 1 o 2 |
+| Apertura: abrir en frío | 608 a 758 ms | 433 a 545 ms |
+| Hoja de un widget, abrir y cerrar tres veces: perdidos | hasta 15 | 0 o 1 |
+| Hoja abierta y quieta, 4 segundos: fotogramas dibujados | 264 | 0 |
+| Inicio, al desplazar: fotogramas lentos | 9 a 10 % | 2 a 7 % |
+
+La primera vez que se abre la hoja recién instalada la app aún se pierden unos 9: Android todavía no la ha preparado.
+
+**Decisiones que conviene recordar**
+
+- **Quien apunta los cambios es la base de datos**, con disparadores, y no cada pantalla. Dentro de un disparador no vale «OR REPLACE»: manda la regla de conflictos de quien lo
+  despierta, y Room corrige con «UPDATE OR ABORT». Por eso borra y vuelve a poner. Hay prueba que falla si se cambia.
+- **No se apunta si algo se borró**: se mira al subir. Así da igual en qué orden caigan las cosas al borrar en cascada.
+- Un entrenamiento con un ejercicio que esta versión no trae **no se guarda a medias**: espera a que se actualice la app.
+- Recuperar una copia deja pendiente de subir lo que trajo y lo que quitó, pero no se trae la lista de pendientes de la copia.
+
+**Comprobado:** 586 pruebas. La actualización de la base de datos (27 a 28) con seis meses de datos, en el emulador y en el teléfono.
+
+**Sin comprobar:** todo lo del servidor. El SQL de `supabase/propuesta` no se ha ejecutado en ningún sitio, y nada sube ni baja todavía. La fluidez en un teléfono modesto.
+
+**Por dónde seguir:** lo que se decida del onboarding (LF-942). Para el servidor hace falta permiso y un sitio donde probarlo.
+
 ## 24 de diciembre de 2026, los widgets y sus variantes (decimoséptima tanda)
 
 **Qué pasó:** gustaron todos los widgets del lienzo, así que en vez de elegir uno de cada se puede elegir en la app: al mantener pulsado, además del tamaño, la variante

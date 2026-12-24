@@ -15,12 +15,12 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
 | 1 | Probar en el teléfono todo lo de las dos últimas tandas | LF-118 a LF-121, LF-432, LF-433, LF-702, LF-925 a LF-929 | Pasa las pruebas y se vio en capturas; falta usarlo entrenando de verdad y sentir las vibraciones |
-| 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 3 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 4 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
-| 5 | Pegatinas NFC y Health Connect | LF-308, LF-504 | No necesitan servidor |
-| 6 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 7 | Módulos que se apagan | LF-924 | Con todo armado |
+| 2 | Onboarding nuevo, y con él kilos o libras | LF-942, LF-109 | Lo primero que ve alguien; las libras tocan todas las cifras y cuanto más tarde, más caro |
+| 3 | Servidor: esquema, cuenta y copia en la nube | LF-601 a LF-604 | La mitad del teléfono ya está. Lo demás social cuelga de aquí: [`FASE_1.md`](FASE_1.md) |
+| 4 | Suscripción, manada y gimnasios | LF-606, LF-609, LF-607 | En ese orden, cada uno sobre el anterior |
+| 5 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 6 | Pegatinas NFC, Health Connect y módulos que se apagan | LF-308, LF-504, LF-924 | No necesitan servidor |
+| 7 | Reloj | LF-701 | A propósito al final, con lo demás asentado |
 | 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
@@ -149,21 +149,21 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-600 | Usar la app sin cuenta | ✅ | Repaso | Al crear una, se lleva lo que ya se contó |
-| LF-601 | Esquema del servidor en el repo, con permisos por fila | ⬜ | Repaso | |
-| LF-602 | Sincronizar en segundo plano | ⬜ | Docs | Gana el último cambio de cada fila |
+| LF-601 | Esquema del servidor en el repo, con permisos por fila | 🟡 | Repaso, Pedido | Propuesto en [`supabase/propuesta`](../supabase/propuesta). Sin aplicar ni probar en un servidor |
+| LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | La mitad del teléfono: `data/sync`. La base de datos apunta sola cada cambio, cada cosa viaja entera y gana lo último. Falta conectarla al servidor y su pantalla. [Cómo sigue](FASE_1.md) |
 | LF-603 | Recuperar la contraseña y borrar la cuenta | ⬜ | Repaso | Google Play exige lo segundo |
 | LF-604 | Enlaces de compartir con la app cerrada | 🟡 | App | Falta probarlo con el servidor en marcha |
 | LF-605 | Amigos, feed, retos y clasificaciones | 🧊 | Docs | Después de la beta: vacío no sirve a nadie |
-| LF-606 | Suscripción | 🧊 | Docs | Solo si la beta demuestra uso |
-| LF-607 | Versión para gimnasios | 🧊 | Pedido | |
+| LF-606 | Suscripción a la nube por Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | ⬜ | Docs, Pedido | Precios por decidir. [Cómo sería](FASE_1.md#3-suscripción) |
+| LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ⬜ | Pedido | [Cómo sería](FASE_1.md#5-gimnasios) |
 | LF-608 | Comparar perfiles | 🧊 | Pedido | |
-| LF-609 | Entrenar a la vez con otra persona | 🧊 | Pedido | |
+| LF-609 | Entrena en manada: a la vez con otras personas, entrando con un QR, por servidor o sin internet | ⬜ | Pedido | Cambia las pantallas de entrenar. [Cómo sería](FASE_1.md#4-entrena-en-manada) |
 
 ## 7xx · Reloj y pantalla de inicio
 
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
-| LF-701 | App de reloj: ver y registrar la serie, descanso y pulso | ⬜ | V1, Docs | El lado del teléfono está; el módulo `:wear` no |
+| LF-701 | App de reloj: ver y registrar la serie, descanso y pulso, con lo que dan los Galaxy Watch | ⬜ | V1, Docs, Pedido | Al final, con lo demás asentado. El lado del teléfono está; el módulo `:wear` no. [Qué da cada SDK](FASE_1.md#6-reloj-samsung) |
 | LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca Cinco más: kilos, fuerza, músculos, mes y racha, cada uno en tres tamaños. |
 
 ## 8xx · Publicar y mantener
@@ -217,6 +217,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-937 | El menú de la barra se arma: qué pantallas lleva y en qué orden | ✅ | Pedido | `MenuLayout`, en Ajustes › Inicio y barra |
 | LF-938 | Fluidez a 120 Hz: medida en un S24 Ultra con gfxinfo y atrace | 🟡 | Pedido | Fondo a un tercio, un solo desenfoque por pieza, cuerpos guardados, R8 y perfil base. Falta medirla en un teléfono modesto |
 | LF-939 | Cambios de pantalla, tarjetas y listas sin saltos | ✅ | Pedido | `rememberScreenTurn`, `travelsName` y `rememberListHold` |
-| LF-940 | Apertura con el logo: el león ruge y descubre la app | 🟡 | Pedido | `LionOpening` y `OpeningPlan`. Entera la primera vez y corta a diario; se quita en Ajustes › Aspecto. Falta medir su fluidez en un teléfono |
+| LF-940 | Apertura con el logo: el león ruge y descubre la app | ✅ | Pedido | `LionOpening` y `OpeningPlan`. Entera la primera vez y corta a diario; se quita en Ajustes › Aspecto. Medida en un S24 Ultra: a 120 Hz de principio a fin |
 | LF-941 | Widgets menos básicos, diez más para llenar Inicio y un selector de variantes | ✅ | Pedido | Los corregidos (W1), sus otras maneras (W2) como variantes (`BlockLook`) y los diez nuevos (W3), en los tres tamaños. Se eligen en la hoja que sale al mantener pulsado (`BlockSheet`) y en «Personalizar». Cinco de los nuevos están también en Progreso. Reglas en `WidgetFacts` y `BlockLooks`, con prueba |
+| LF-942 | Onboarding nuevo: siete preguntas que cargan una barra y acaban en un plan hecho | ⬜ | Pedido | Dibujado en el lienzo (O1 a O10), con Inicio recién estrenado y los widgets vacíos (I12, I13 y W4). Pide libras (LF-109), traer Strong o Hevy (LF-503) y la meta «Más fuerza» |
 | LF-935 | Datos de seis meses para probar la app llena | ✅ | Pedido | `scripts/datos_prueba.py` hace una copia que se recupera desde Ajustes › Tus datos. Inventados enteros |

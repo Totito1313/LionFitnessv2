@@ -145,6 +145,10 @@ registro. Aquí no se borra nada sin decir en qué quedó.
 
 | Fecha | Idea | Qué resuelve | En qué quedó |
 |---|---|---|---|
+| 24-dic-2026 | Entrena en manada: entrenar con otros a la vez, entrando con un QR | Quien entrena en compañía no lo deja | En el plan: LF-609, [`FASE_1.md`](FASE_1.md) |
+| 24-dic-2026 | Cada gimnasio con su marca, sus avisos y sus consejos, en su propio servidor, y con su administración oculta | Que el gimnasio acompañe a sus socios, y que ellos decidan qué enseñan | En el plan: LF-607 |
+| 24-dic-2026 | La nube como suscripción en Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | Paga el servidor sin cobrar por lo básico | En el plan: LF-606. Precios por decidir |
+| 24-dic-2026 | Sacar todo el partido a los sensores de los relojes Samsung | Pulso, oxígeno y composición sin sacar el teléfono | En el plan, al final: LF-701 |
 | 24-dic-2026 | Animación de apertura con el logo: el ícono crece, el león sacude la melena, ruge y la onda descubre Inicio. Una larga (2,6 s) para la primera vez y una corta (0,95 s) para cada día | La app se abre con carácter y sin añadir espera | Hecho: LF-940 |
 | 24-dic-2026 | Limpiar o cambiar el logo: nueve versiones del león, probadas a 48, 28 y 18 píxeles | El de ahora usa cinco tonos y en pequeño la cara se apaga | Se queda el de ahora. Las otras nueve siguen en el artefacto |
 | 2026-12-22 | Compartir el progreso en una imagen que se edita, para historia, reel, publicación o pegatina | Enseñar lo logrado y que se conozca la app | Hecho: LF-404 |
