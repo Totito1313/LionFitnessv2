@@ -241,34 +241,22 @@ class CreateProgramViewModel @Inject constructor(
         viewModelScope.launch {
             val id = original?.id ?: UUID.randomUUID().toString()
             val base = original ?: newProgram(id)
-            routinesRepository.insertProgram(
-                base.copy(
-                    name = state.name.trim(),
-                    endDate = base.startDate + state.totalWeeks * WEEK_MILLIS,
-                    difficulty = state.difficulty,
-                    iconKey = state.iconKey,
-                    isSynced = false
-                )
-            )
-            routinesRepository.deleteProgramWeeklyRoutineCrossRefs(id)
             var week = 1
-            phases.forEachIndexed { index, phase ->
-                phase.weeks.forEach { weekly ->
-                    routinesRepository.insertProgramWeeklyRoutineCrossRef(
-                        ProgramWeeklyRoutineCrossRef(
-                            programId = id,
-                            weeklyRoutineId = weekly.id,
-                            weekNumber = week++,
-                            phaseNumber = index + 1,
-                            phaseName = phase.name.trim(),
-                            phaseFocus = phase.focus.stored,
-                            phaseDescription = phase.description,
-                            phaseCalories = phase.calories,
-                            phaseDietType = phase.dietType.ifBlank { null },
-                            phaseSupplements = phase.supplements.takeIf { it.isNotEmpty() }?.let { Json.encodeToString(it) }
-                        )
+            val weeks = phases.flatMapIndexed { index, phase ->
+                phase.weeks.map { weekly ->
+                    ProgramWeeklyRoutineCrossRef(
+                        programId = id, weeklyRoutineId = weekly.id, weekNumber = week++, phaseNumber = index + 1, phaseName = phase.name.trim(), phaseFocus = phase.focus.stored, phaseDescription = phase.description,
+                        phaseCalories = phase.calories, phaseDietType = phase.dietType.ifBlank { null }, phaseSupplements = phase.supplements.takeIf { it.isNotEmpty() }?.let { Json.encodeToString(it) }
                     )
                 }
+            }
+            try {
+                routinesRepository.saveProgram(
+                    base.copy(name = state.name.trim(), endDate = base.startDate + state.totalWeeks * WEEK_MILLIS, difficulty = state.difficulty, iconKey = state.iconKey, isSynced = false), weeks
+                )
+            } catch (problem: Exception) {
+                _state.update { it.copy(isSaving = false) }
+                throw problem
             }
             if (begin && state.start != null) routinesRepository.activateProgram(id, state.start)
             // Si se está siguiendo, puede haber cambiado el plan de esta semana

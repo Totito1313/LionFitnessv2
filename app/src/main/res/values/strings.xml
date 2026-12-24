@@ -2157,7 +2157,7 @@
     <string name="plan_tip_step">Faltan series de %1$s: %2$s iría bien el %3$s.</string>
     <string name="plan_tip_done">Con esta semana llegas a todas tus metas.</string>
     <string name="plan_tip_left">Faltan series de %1$s, y ninguna de tus rutinas las cubre en un día libre.</string>
-    <string name="plan_add_other">Añadir otra rutina</string>
+    <string name="plan_change_other">Cambiar por otra</string>
     <string name="plan_new_weekly">Plan nuevo</string>
     <string name="plan_save_use">Guardar y usarlo</string>
     <string name="plan_your_routines">Tus rutinas</string>

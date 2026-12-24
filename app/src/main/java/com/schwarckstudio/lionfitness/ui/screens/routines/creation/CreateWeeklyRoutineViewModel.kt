@@ -133,14 +133,14 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
 
     fun onIconSelected(iconKey: String) = _state.update { it.copy(iconKey = iconKey) }
 
-    fun addToDay(day: Int, routine: RoutineOption) = editDay(day) { (it + routine).distinctBy { r -> r.id } }
+    /** Pone la rutina de ese día en lugar de la que hubiera: una semana lleva hasta siete, una por día, y es la que luego toca y se cuenta. */
+    fun addToDay(day: Int, routine: RoutineOption) = editDay(day) { listOf(routine) }
 
-    /** Pasa una rutina de un día a otro. */
-    fun move(from: Int, to: Int, routineId: String) {
-        val routine = _state.value.days.getOrNull(from)?.find { it.id == routineId } ?: return
-        if (from == to) return
-        removeFromDay(from, routineId)
-        addToDay(to, routine)
+    /** Pasa una rutina de un día a otro. Si allí ya había una, se cambian el sitio. */
+    fun move(from: Int, to: Int, routineId: String) = _state.update { state ->
+        val routine = state.days.getOrNull(from)?.find { it.id == routineId }
+        if (routine == null || from == to || to !in state.days.indices) return@update state
+        state.copy(days = state.days.mapIndexed { day, there -> when (day) { to -> listOf(routine); from -> (there - routine + state.days[to]).take(1); else -> there } })
     }
 
     fun addById(day: Int, routineId: String) {
@@ -175,19 +175,15 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
                 iconKey = state.iconKey,
                 isSynced = false
             )
-            routinesRepository.insertWeeklyRoutine(weekly)
-            routinesRepository.clearWeeklyRoutineCrossRefs(id)
-            state.days.forEachIndexed { day, routines ->
-                routines.forEachIndexed { order, routine ->
-                    routinesRepository.insertWeeklyRoutineRoutineCrossRef(
-                        WeeklyRoutineRoutineCrossRef(
-                            weeklyRoutineId = id,
-                            routineId = routine.id,
-                            dayOfWeek = WEEK_DAY_CODES[day],
-                            orderInDay = order
-                        )
-                    )
-                }
+            val days = state.days.flatMapIndexed { day, routines ->
+                routines.mapIndexed { order, routine -> WeeklyRoutineRoutineCrossRef(weeklyRoutineId = id, routineId = routine.id, dayOfWeek = WEEK_DAY_CODES[day], orderInDay = order) }
+            }
+            try {
+                routinesRepository.saveWeeklyRoutine(weekly, days)
+            } catch (problem: Exception) {
+                // Sin sitio en el teléfono, por ejemplo: lo hecho sigue ahí para volver a intentarlo
+                _state.update { it.copy(isSaving = false) }
+                throw problem
             }
             if (use) routinesRepository.setWeeklyRoutineActive(id)
             NavigationResultManager.setWeeklyResult(id)

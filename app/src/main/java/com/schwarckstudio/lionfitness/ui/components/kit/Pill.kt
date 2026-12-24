@@ -165,15 +165,20 @@ fun rememberListHold(list: LazyListState): (key: Any) -> Unit {
                 fun held() = list.layoutInfo.visibleItemsInfo.find { it.key == key }
                 var y = held()?.offset ?: return@launch
                 val start = withFrameNanos { it }
-                do {
-                    val item = held() ?: return@launch
-                    // Si la persona se pone a deslizar, manda ella
-                    if (list.isScrollInProgress) return@launch
-                    val info = list.layoutInfo
-                    val room = info.viewportEndOffset - info.afterContentPadding
-                    if (y + item.size > room) y = (room - item.size).coerceIn(minOf(0, y), y)
-                    list.requestScrollToItem(item.index, -y)
-                } while (withFrameNanos { it } - start < long * 1_000_000L)
+                // Se pide dentro del fotograma, junto con lo que avanza la animación: pedido después, lo gastaría una medida con los altos de
+                // antes, y la de verdad se haría sin él
+                while (withFrameNanos { now ->
+                        val item = held()
+                        // Si la persona se pone a deslizar, manda ella
+                        val goesOn = item != null && !list.isScrollInProgress && now - start < long * 1_000_000L
+                        if (goesOn) {
+                            val info = list.layoutInfo
+                            val room = info.viewportEndOffset - info.afterContentPadding
+                            if (y + item.size > room) y = (room - item.size).coerceIn(minOf(0, y), y)
+                            list.requestScrollToItem(item.index, -y)
+                        }
+                        goesOn
+                    }) Unit
             }
         }
     }

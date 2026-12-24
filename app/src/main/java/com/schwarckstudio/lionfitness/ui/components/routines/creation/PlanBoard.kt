@@ -272,7 +272,7 @@ fun DaySheet(day: Int, routines: List<RoutineLook>, onRemove: (String) -> Unit, 
             LionIconButton(UiIcons.Trash, stringResource(R.string.editor_remove_item, routine.name), { onRemove(routine.id) }, size = LionSize.Medium, tint = LionTheme.colors.NegativeText)
         }
     }
-    LionButton(stringResource(R.string.plan_add_other), onAdd, Modifier.fillMaxWidth().padding(top = LionSpace.x10), LionButtonStyle.Secondary, icon = UiIcons.Plus)
+    LionButton(stringResource(R.string.plan_change_other), onAdd, Modifier.fillMaxWidth().padding(top = LionSpace.x10), LionButtonStyle.Secondary, icon = UiIcons.Turn)
 }
 
 private val DayNames = listOf(R.string.day_monday, R.string.day_tuesday, R.string.day_wednesday, R.string.day_thursday, R.string.day_friday, R.string.day_saturday, R.string.day_sunday)

@@ -110,6 +110,18 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.saveRoutine(routine, exercises, sets)
     }
 
+    override suspend fun saveWeeklyRoutine(weekly: WeeklyRoutineEntity, days: List<WeeklyRoutineRoutineCrossRef>) = routineDao.together {
+        routineDao.insertWeeklyRoutine(weekly)
+        routineDao.deleteWeeklyRoutineCrossRefs(weekly.id)
+        days.forEach { routineDao.insertWeeklyRoutineRoutineCrossRef(it) }
+    }
+
+    override suspend fun saveProgram(program: ProgramEntity, weeks: List<ProgramWeeklyRoutineCrossRef>) = routineDao.together {
+        routineDao.insertProgram(program)
+        routineDao.deleteProgramWeeklyRoutineCrossRefs(program.id)
+        weeks.forEach { routineDao.insertProgramWeeklyRoutineCrossRef(it) }
+    }
+
     override suspend fun insertWeeklyRoutineRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef) {
         routineDao.insertWeeklyRoutineRoutineCrossRef(crossRef)
     }
@@ -292,7 +304,7 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.deleteRoutineById(id)
     }
 
-    override suspend fun deleteWeeklyRoutine(id: String) {
+    override suspend fun deleteWeeklyRoutine(id: String) = routineDao.together {
         routineDao.deleteWeeklyRoutineCrossRefs(id)
         routineDao.deleteWeeklyRoutineById(id)
     }

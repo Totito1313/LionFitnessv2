@@ -228,6 +228,25 @@ class EditPlansTest {
         assertEquals("Empuje", editor.state.value.name)
     }
 
+    @Test
+    fun `a week has one routine a day and dragging one onto another swaps them`() {
+        val editor = CreateWeeklyRoutineViewModel(routines)
+        fun option(id: String) = RoutineOption(id, id, 30, 4, 12, com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER, emptyMap())
+        fun week() = editor.state.value.days.map { day -> day.joinToString("+") { it.id } }
+        editor.open(Screen.CreateWeeklyRoutine())
+        editor.addToDay(0, option("push"))
+        editor.addToDay(0, option("pull"))
+        assertEquals("the second one takes its place: only one would be counted", listOf("pull", "", "", "", "", "", ""), week())
+        editor.addToDay(2, option("legs"))
+        editor.move(0, 2, "pull")
+        assertEquals(listOf("legs", "", "pull", "", "", "", ""), week())
+        editor.move(2, 6, "pull")
+        assertEquals(listOf("legs", "", "", "", "", "", "pull"), week())
+        // Nothing happens with a day or a routine that is not there
+        editor.move(1, 3, "legs"); editor.move(0, 9, "legs"); editor.move(6, 6, "pull")
+        assertEquals(listOf("legs", "", "", "", "", "", "pull"), week())
+    }
+
     private fun createRoutine(name: String): String {
         val before = runBlocking { ids() }
         val editor = CreateRoutineViewModel(routines, exercises)

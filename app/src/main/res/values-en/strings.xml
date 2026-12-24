@@ -2082,7 +2082,7 @@
     <string name="plan_tip_step">You’re short on %1$s sets: %2$s would fit on %3$s.</string>
     <string name="plan_tip_done">This week reaches all your goals.</string>
     <string name="plan_tip_left">You’re short on %1$s sets, and none of your routines covers them on a free day.</string>
-    <string name="plan_add_other">Add another routine</string>
+    <string name="plan_change_other">Swap for another</string>
     <string name="plan_new_weekly">New plan</string>
     <string name="plan_save_use">Save and use it</string>
     <string name="plan_your_routines">Your routines</string>

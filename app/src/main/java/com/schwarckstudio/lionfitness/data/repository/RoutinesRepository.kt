@@ -39,6 +39,10 @@ interface RoutinesRepository {
         exercises: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef>,
         sets: List<com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity>
     )
+    /** Guarda un plan de la semana con sus [days], entero o nada. */
+    suspend fun saveWeeklyRoutine(weekly: WeeklyRoutineEntity, days: List<com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef>)
+    /** Guarda un programa con sus [weeks], entero o nada. */
+    suspend fun saveProgram(program: ProgramEntity, weeks: List<com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef>)
     suspend fun insertWeeklyRoutineRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef)
     suspend fun insertProgramWeeklyRoutineCrossRef(crossRef: com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef)
     

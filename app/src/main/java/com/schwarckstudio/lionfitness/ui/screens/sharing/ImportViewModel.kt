@@ -175,17 +175,15 @@ class ImportViewModel @Inject constructor(
             avgRir = 0f,
             iconKey = dto.iconKey
         )
-        routinesRepository.insertWeeklyRoutine(entity)
-
-        dto.schedule.forEach { item ->
-            val newRoutineId = routineIdMap[item.routineId] ?: return@forEach
+        routinesRepository.saveWeeklyRoutine(entity, dto.schedule.mapNotNull { item ->
+            val newRoutineId = routineIdMap[item.routineId] ?: return@mapNotNull null
             com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCrossRef(
                 weeklyRoutineId = newId,
                 routineId = newRoutineId,
                 dayOfWeek = item.dayOfWeek,
                 orderInDay = item.orderInDay
-            ).also { routinesRepository.insertWeeklyRoutineRoutineCrossRef(it) }
-        }
+            )
+        })
         return newId
     }
 
@@ -230,10 +228,8 @@ class ImportViewModel @Inject constructor(
             programBpm = emptyMap(),
             iconKey = dto.iconKey
         )
-        routinesRepository.insertProgram(entity)
-
-        dto.schedule.forEach { item ->
-            val newWrId = weeklyRoutineIdMap[item.weeklyRoutineId] ?: return@forEach
+        routinesRepository.saveProgram(entity, dto.schedule.mapNotNull { item ->
+            val newWrId = weeklyRoutineIdMap[item.weeklyRoutineId] ?: return@mapNotNull null
             com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCrossRef(
                 programId = newId,
                 weeklyRoutineId = newWrId,
@@ -245,8 +241,8 @@ class ImportViewModel @Inject constructor(
                 phaseCalories = item.phaseCalories,
                 phaseDietType = item.phaseDietType,
                 phaseSupplements = item.phaseSupplements
-            ).also { routinesRepository.insertProgramWeeklyRoutineCrossRef(it) }
-        }
+            )
+        })
     }
 
     fun dismiss() {
