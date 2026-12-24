@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Lo que piden de ancho el ejercicio de ahora y lo que se dice de él; el resto es para los que siguen. */
@@ -69,7 +70,7 @@ fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExer
         ) {
             Row(Modifier.weight(1f).pressable(onAll, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_see_all)).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 val done by animateFloatAsState(current.completedSets / current.sets.size.coerceAtLeast(1).toFloat(), label = "done")
-                LionRing(done, size = LionSize.Thumb + LionSpace.x4, color = ink, track = ink.copy(alpha = 0.3f)) { OrderMark(current, isCurrent = true, color, LionSize.Medium) }
+                LionRing(done, size = LionSize.Thumb + LionSpace.x4, color = ink, track = ink.copy(alpha = LionVeil.Medium)) { OrderMark(current, isCurrent = true, color, LionSize.Medium) }
                 Column(Modifier.padding(start = LionSpace.x10)) {
                     Text(stringResource(R.string.train_order_of, position + 1, exercises.size), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
                     Text(

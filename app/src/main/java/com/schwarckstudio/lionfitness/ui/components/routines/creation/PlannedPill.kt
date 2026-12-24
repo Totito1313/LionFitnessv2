@@ -75,6 +75,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -277,7 +278,7 @@ fun SupersetLink(onUnlink: () -> Unit, modifier: Modifier = Modifier) {
     val label = stringResource(R.string.create_unlink)
     val color = LionTheme.colors.AccentText
     Row(
-        modifier.pressable(onUnlink).height(LinkHeight).clip(LionShapes.Pill).background(color.copy(alpha = 0.2f).compositeOver(LionTheme.colors.CardBackground)).semantics(mergeDescendants = true) { contentDescription = label }.padding(horizontal = LionSpace.x14),
+        modifier.pressable(onUnlink).height(LinkHeight).clip(LionShapes.Pill).background(color.copy(alpha = LionVeil.Light).compositeOver(LionTheme.colors.CardBackground)).semantics(mergeDescendants = true) { contentDescription = label }.padding(horizontal = LionSpace.x14),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)
     ) {
         Icon(UiIcons.Link, null, tint = color, modifier = Modifier.size(LionIcon.Medium))

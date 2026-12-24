@@ -106,6 +106,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -222,12 +223,12 @@ internal fun YearStory(year: YearRecap, onClose: () -> Unit) {
         // Lo de encima no sale en la imagen
         val away by animateFloatAsState(if (isHeld) 0f else 1f, tween(LionTheme.tokens.motion.medium), label = "yearControls")
         val ink = LionTheme.colors.OnDark
-        val veil = ink.copy(alpha = 0.18f)
+        val veil = ink.copy(alpha = LionVeil.Light)
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = LionSpace.x16, vertical = LionSpace.x10).graphicsLayer { alpha = away }) {
             val said = stringResource(R.string.kit_page, page + 1, pages.size)
             Row(Modifier.fillMaxWidth().semantics { contentDescription = said }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                 pages.indices.forEach { index ->
-                    Box(Modifier.weight(1f).height(LionSpace.x4).clip(CircleShape).background(ink.copy(alpha = 0.3f)).drawBehind {
+                    Box(Modifier.weight(1f).height(LionSpace.x4).clip(CircleShape).background(ink.copy(alpha = LionVeil.Medium)).drawBehind {
                         val full = if (index < page) 1f else if (index > page) 0f else if (runs && page < pages.lastIndex) passed.value else 1f
                         drawRect(ink, size = Size(size.width * full, size.height))
                     })

@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import kotlin.math.ceil
 
 /** Lo que separa las dos medias figuras. */
@@ -114,8 +115,8 @@ internal class BodyColors(val skin: Color, val muscle: Color, val worked: Color,
 internal fun bodyColors(worked: Color = LionTheme.colors.Chart): BodyColors {
     val colors = LionTheme.colors
     return BodyColors(
-        skin = colors.TextPrimary.copy(alpha = 0.08f),
-        muscle = colors.TextPrimary.copy(alpha = 0.13f),
+        skin = colors.TextPrimary.copy(alpha = LionVeil.Faint),
+        muscle = colors.TextPrimary.copy(alpha = LionVeil.Soft),
         worked = worked,
         fiber = colors.Background.copy(alpha = if (LionTheme.isDark) 0.5f else 0.62f)
     )

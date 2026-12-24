@@ -50,6 +50,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 
@@ -146,7 +147,7 @@ fun IconCircle(
     modifier: Modifier = Modifier,
     color: Color = LionTheme.colors.TextPrimary,
     size: Dp = LionSize.Medium,
-    background: Color = color.copy(alpha = 0.12f),
+    background: Color = color.copy(alpha = LionVeil.Soft),
     contentDescription: String? = null
 ) = IconCircle(size, modifier, color, background) { Icon(icon, contentDescription, tint = it, modifier = Modifier.fillMaxSize()) }
 
@@ -156,7 +157,7 @@ fun IconCircle(
     size: Dp,
     modifier: Modifier = Modifier,
     color: Color = LionTheme.colors.TextPrimary,
-    background: Color = color.copy(alpha = 0.12f),
+    background: Color = color.copy(alpha = LionVeil.Soft),
     icon: @Composable (Color) -> Unit
 ) {
     Box(modifier.size(size).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {

@@ -32,6 +32,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
@@ -71,7 +72,7 @@ fun KilosCard(sessions: List<WorkoutSessionEntity>, color: Color, onOpen: (id: S
                         Text(kilos, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary, maxLines = 1, softWrap = false)
                         Box(
                             Modifier.fillMaxWidth().height((BarRoom * (session.totalVolumeKg / most).toFloat()).coerceAtLeast(LeastBar)).clip(RoundedCornerShape(LionSpace.x12))
-                                .background(if (isLast) color else colors.TextPrimary.copy(alpha = 0.12f))
+                                .background(if (isLast) color else colors.TextPrimary.copy(alpha = LionVeil.Soft))
                         )
                         Text(day, style = LionType.secondary, color = colors.TextSecondary, maxLines = 1, softWrap = false)
                     }

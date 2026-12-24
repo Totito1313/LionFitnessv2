@@ -29,6 +29,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSes
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
@@ -106,7 +107,7 @@ fun ExerciseSessionCard(session: ExerciseSession, modifier: Modifier = Modifier,
                     text = set.mark.text(),
                     color = if (set.isPersonalRecord) LionTheme.colors.GoldText else LionTheme.colors.TextPrimary,
                     icon = if (set.isPersonalRecord) UiIcons.Trophy else null,
-                    background = if (set.isPersonalRecord) LionTheme.colors.Gold.copy(alpha = 0.18f) else LionTheme.colors.Cell
+                    background = if (set.isPersonalRecord) LionTheme.colors.Gold.copy(alpha = LionVeil.Light) else LionTheme.colors.Cell
                 )
             }
         }

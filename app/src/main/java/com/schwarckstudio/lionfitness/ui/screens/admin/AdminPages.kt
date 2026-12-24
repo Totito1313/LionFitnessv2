@@ -74,7 +74,7 @@ internal enum class AdminPage(
     Frost(
         AdminSection.Look, { UiIcons.Sparkle }, "Frost", "Frost",
         "Lo translúcido: cuánto tapa y cuánto desenfoca", "The translucent look: how much it covers and blurs",
-        listOf(KnobGroups.frost)
+        listOf(KnobGroups.frost, KnobGroups.veil)
     ),
     Bars(
         AdminSection.Bars, { UiIcons.Level }, "Barras y encabezados", "Bars and headers",

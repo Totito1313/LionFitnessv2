@@ -33,6 +33,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** La primera vez que se abre la app: qué se puede hacer con ella. Oscura en los dos temas, como el héroe de Inicio. */
@@ -68,6 +69,6 @@ fun GetStartedScreen(onContinue: () -> Unit, viewModel: GetStartedViewModel = hi
 private fun Feature(icon: ImageVector, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
         IconCircle(icon, color = LionTheme.colors.OnDark, size = LionSize.Medium)
-        Text(text, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = 0.86f))
+        Text(text, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = LionVeil.Dense))
     }
 }

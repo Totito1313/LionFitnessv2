@@ -113,6 +113,8 @@ fun LionSlideToConfirm(
     val haptics = rememberLionHaptics()
     val scope = rememberCoroutineScope()
     val tokens = LionTheme.tokens.slide
+    val motion = LionTheme.tokens.motion
+    val back = spring<Float>(motion.slideDamping, motion.slideStiffness)
     val railHeight = tokens.height.dp
     val inset = tokens.inset.dp
     val thumbSide = railHeight - inset * 2
@@ -150,12 +152,12 @@ fun LionSlideToConfirm(
         var armed by remember { mutableStateOf(false) }
         val x = if (dragging) dragX else rest.value
         val progress = (x / end).coerceIn(0f, 1f)
-        val thumbScale by animateFloatAsState(if (dragging) 1.06f else 1f, LionTheme.tokens.motion.let { spring(it.popDamping, it.popStiffness) }, label = "slideThumb")
+        val thumbScale by animateFloatAsState(if (dragging) 1.06f else 1f, spring(motion.popDamping, motion.popStiffness), label = "slideThumb")
         val fill by animateFloatAsState(if (done) 1f else 0.12f + 0.22f * progress, label = "slideFill")
 
         LaunchedEffect(state, end) {
-            if (state != SlideState.Idle) rest.animateTo(end, tween(160))
-            else if (!dragging && rest.value > 0f) rest.animateTo(0f, spring(0.6f, 300f))
+            if (state != SlideState.Idle) rest.animateTo(end, tween(motion.short))
+            else if (!dragging && rest.value > 0f) rest.animateTo(0f, back)
         }
 
         Box(
@@ -164,8 +166,8 @@ fun LionSlideToConfirm(
                     if (active) detectTapGestures {
                         haptics.step()
                         scope.launch {
-                            rest.animateTo(end * 0.2f, tween(170))
-                            rest.animateTo(0f, spring(0.35f, 420f))
+                            rest.animateTo(end * NudgeShare, tween(motion.short))
+                            rest.animateTo(0f, spring(motion.popDamping, motion.popStiffness))
                         }
                     }
                 }
@@ -194,12 +196,12 @@ fun LionSlideToConfirm(
                             haptics.confirm()
                             confirm()
                             scope.launch {
-                                rest.animateTo(end, tween(120))
+                                rest.animateTo(end, tween(motion.quick))
                                 // Si nada cambió (faltaba un dato), vuelve solo
-                                delay(1_400)
-                                if (now == SlideState.Idle) rest.animateTo(0f, spring(0.6f, 300f))
+                                delay(GivesUpAfter)
+                                if (now == SlideState.Idle) rest.animateTo(0f, back)
                             }
-                        } else rest.animateTo(0f, spring(0.55f, 380f), initialVelocity = velocity)
+                        } else rest.animateTo(0f, back, initialVelocity = velocity)
                     }
                 )
         ) {
@@ -207,7 +209,7 @@ fun LionSlideToConfirm(
                 Modifier.fillMaxHeight().width(thumbSide + inset * 2 + with(density) { x.toDp() })
                     .background(thumb.copy(alpha = fill), LionShapes.Pill)
             )
-            AnimatedContent(state, Modifier.fillMaxSize(), { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "slideText") { shown ->
+            AnimatedContent(state, Modifier.fillMaxSize(), { fadeIn(tween(motion.short)) togetherWith fadeOut(tween(motion.quick)) }, label = "slideText") { shown ->
                 // El hueco libre está al lado contrario del pulgar
                 val clear = thumbSide + inset
                 val padding = if (shown == SlideState.Idle) PaddingValues(start = clear, end = LionSpace.x12) else PaddingValues(start = LionSpace.x12, end = clear)
@@ -225,7 +227,7 @@ fun LionSlideToConfirm(
                 contentAlignment = Alignment.Center
             ) {
                 AnimatedContent(
-                    state, transitionSpec = { (fadeIn(tween(160)) + scaleIn(initialScale = 0.6f)) togetherWith fadeOut(tween(100)) }, label = "slideThumbIcon"
+                    state, transitionSpec = { (fadeIn(tween(motion.short)) + scaleIn(initialScale = 0.6f)) togetherWith fadeOut(tween(motion.quick)) }, label = "slideThumbIcon"
                 ) { shown ->
                     when (shown) {
                         SlideState.Idle -> Icon(icon, null, tint = onThumb, modifier = Modifier.size(LionIcon.Large))
@@ -243,6 +245,10 @@ private fun Label(text: String, color: Color, modifier: Modifier = Modifier) {
     Text(text, modifier, color, style = LionType.body.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
+/** Lo que se empuja el pulgar al tocarlo, para enseñar el gesto, y lo que se espera a que pase algo antes de volver. */
+private const val NudgeShare = 0.2f
+private const val GivesUpAfter = 1_400L
+
 /** Un brillo pasa por el rótulo de izquierda a derecha: por ahí va el gesto. */
 @Composable
 private fun Shimmer(text: String, enabled: Boolean, modifier: Modifier) {
@@ -250,7 +256,7 @@ private fun Shimmer(text: String, enabled: Boolean, modifier: Modifier) {
     if (!LocalMotionEnabled.current || !LionTheme.tokens.slide.shimmer) return Label(text, LionTheme.colors.TextPrimary, modifier)
     val glint = LionTheme.colors.Background
     val sweep by rememberInfiniteTransition(label = "shimmer").animateFloat(
-        -0.4f, 1.4f, infiniteRepeatable(tween(1_800, delayMillis = 400, easing = LinearEasing), RepeatMode.Restart), label = "shimmerSweep"
+        -0.4f, 1.4f, infiniteRepeatable(tween(LionTheme.tokens.motion.shimmer, delayMillis = LionTheme.tokens.motion.shimmerRest, easing = LinearEasing), RepeatMode.Restart), label = "shimmerSweep"
     )
     Label(
         text, LionTheme.colors.TextPrimary,

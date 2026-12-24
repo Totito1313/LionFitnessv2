@@ -47,6 +47,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
@@ -94,7 +95,7 @@ internal fun WheelInput(figure: SetFigure, modifier: Modifier = Modifier) {
             }
         }
     }
-    val fill by animateColorAsState(if (figure.error) colors.NegativeText.copy(alpha = 0.14f) else if (focused) colors.InfoText.copy(alpha = 0.14f) else colors.Cell, label = "wheel")
+    val fill by animateColorAsState(if (figure.error) colors.NegativeText.copy(alpha = LionVeil.Soft) else if (focused) colors.InfoText.copy(alpha = LionVeil.Soft) else colors.Cell, label = "wheel")
     val ink = if (figure.error) colors.NegativeText else colors.TextPrimary
     val big = LionType.display.copy(textAlign = TextAlign.Center, color = ink)
     val long = LionType.figure.copy(textAlign = TextAlign.Center, color = ink)
@@ -136,7 +137,7 @@ internal fun WheelInput(figure: SetFigure, modifier: Modifier = Modifier) {
         ) { isEmpty, style, inner ->
             Box(Modifier.fillMaxWidth().height(LionSize.Row).padding(horizontal = LionSpace.x10), Alignment.Center) {
                 Box(Modifier.width(IntrinsicSize.Min), Alignment.Center) {
-                    if (isEmpty) Text("—", style = style, color = colors.TextTertiary.copy(alpha = 0.6f), maxLines = 1)
+                    if (isEmpty) Text("—", style = style, color = colors.TextTertiary.copy(alpha = LionVeil.Strong), maxLines = 1)
                     inner()
                 }
             }

@@ -24,6 +24,7 @@ data class DesignTokens(
     val island: IslandTokens = IslandTokens(),
     val backdrop: BackdropTokens = BackdropTokens(),
     val frost: FrostTokens = FrostTokens(),
+    val veil: VeilTokens = VeilTokens(),
     val edges: EdgeTokens = EdgeTokens(),
     val space: SpaceTokens = SpaceTokens(),
     val icon: IconTokens = IconTokens(),
@@ -180,6 +181,19 @@ data class IslandTokens(
     /** Lo que mide la píldora de las dos caras, y con ella el botón de la acción. */
     val pillWidth: Float get() = (pillItem + padding) * 2
 }
+
+/** Cuánto se deja ver un color puesto sobre otra cosa: de un velo que apenas se nota a casi liso. Se usan con [LionVeil]. */
+@Immutable
+@Serializable
+data class VeilTokens(
+    val faint: Float = 0.07f,
+    val soft: Float = 0.14f,
+    val light: Float = 0.2f,
+    val medium: Float = 0.32f,
+    val half: Float = 0.5f,
+    val strong: Float = 0.62f,
+    val dense: Float = 0.86f
+)
 
 @Immutable
 @Serializable
@@ -542,7 +556,14 @@ data class MotionTokens(
     /** Cuánto hay que correrla para que cuente, y cuánto cede mientras tanto. */
     val leavePull: Float = 40f,
     val leaveShift: Float = 18f,
-    val iconGestures: Boolean = true
+    val iconGestures: Boolean = true,
+    /** Una vuelta de la rueda de espera, y lo que tarda en cruzar el brillo del deslizador y en volver a salir. */
+    val spinner: Int = 800,
+    val shimmer: Int = 1800,
+    val shimmerRest: Int = 400,
+    /** Lo que se espera tras la serie para celebrar un récord, y lo que dura el rugido. */
+    val roarWait: Int = 260,
+    val roar: Int = 1300
 ) {
     /** Los mismos cambios sin que nada rebote, gire ni se corra de sitio: se sigue viendo qué cambió. */
     fun calm(): MotionTokens = copy(pressScale = 1f, pressWide = 1f, pressDamping = 1f, slideDamping = 1f, popDamping = 1f, stagger = 0, enter = short, roll = 0, screenShift = 0f, iconGestures = false)

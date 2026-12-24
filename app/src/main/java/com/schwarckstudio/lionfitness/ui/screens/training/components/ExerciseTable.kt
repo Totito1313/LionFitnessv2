@@ -59,6 +59,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.setText
@@ -219,7 +220,7 @@ private fun CellInput(figure: SetFigure, draft: NumberDraft) {
     val style = LionType.title.copy(color = ink, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
     NumberField(figure.text, draft, figure.label, { style }, figure.onType, Modifier.width(FigureColumn), figure.keyboard, figure.ime, figure.readOnly) { isEmpty, style, inner ->
         Box(
-            Modifier.padding(horizontal = LionSpace.x2).fillMaxWidth().heightIn(min = LionSize.Large).clip(LionShapes.Pill).background(if (figure.error) colors.NegativeText.copy(alpha = 0.14f) else colors.TextPrimary.copy(alpha = 0.08f)),
+            Modifier.padding(horizontal = LionSpace.x2).fillMaxWidth().heightIn(min = LionSize.Large).clip(LionShapes.Pill).background(if (figure.error) colors.NegativeText.copy(alpha = LionVeil.Soft) else colors.TextPrimary.copy(alpha = LionVeil.Faint)),
             contentAlignment = Alignment.Center
         ) {
             if (isEmpty) Text("–", style = style, color = colors.TextTertiary)
@@ -232,7 +233,7 @@ private fun CellInput(figure: SetFigure, draft: NumberDraft) {
 private fun RowScope.Step(text: String, description: String, enabled: Boolean, onClick: () -> Unit) {
     val haptics = rememberLionHaptics()
     Box(
-        Modifier.weight(1f).pressable({ haptics.step(); onClick() }, enabled = enabled).heightIn(min = LionSize.Medium).clip(LionShapes.Pill).background(LionTheme.colors.TextPrimary.copy(alpha = 0.08f)).semantics { contentDescription = description },
+        Modifier.weight(1f).pressable({ haptics.step(); onClick() }, enabled = enabled).heightIn(min = LionSize.Medium).clip(LionShapes.Pill).background(LionTheme.colors.TextPrimary.copy(alpha = LionVeil.Faint)).semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) { Text(text, Modifier.clearAndSetSemantics { }, LionTheme.colors.TextPrimary.copy(alpha = if (enabled) 1f else 0.3f), style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1) }
 }

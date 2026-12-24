@@ -57,6 +57,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 
@@ -124,7 +125,7 @@ private fun Line(line: PlannedLine, color: Color, aim: Aim?, above: Boolean, bel
     val isChosen = aim == Aim.Main || aim == Aim.Helper
     val shade by animateFloatAsState(if (aim == Aim.None) Aside else 1f, tween(motion.medium), label = "aside")
     val ring by animateColorAsState(if (isChosen) color else color.copy(alpha = 0f), tween(motion.medium), label = "ring")
-    val back by animateColorAsState(if (isChosen) color.copy(alpha = 0.13f) else if (above || below) colors.Cell else color.copy(alpha = 0f), tween(motion.medium), label = "lineBack")
+    val back by animateColorAsState(if (isChosen) color.copy(alpha = LionVeil.Soft) else if (above || below) colors.Cell else color.copy(alpha = 0f), tween(motion.medium), label = "lineBack")
     val round = LionTheme.tokens.card.pillRadius.dp
     val shape = RoundedCornerShape(if (above) 0.dp else round, if (above) 0.dp else round, if (below) 0.dp else round, if (below) 0.dp else round)
     Column(

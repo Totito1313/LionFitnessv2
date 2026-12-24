@@ -54,6 +54,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.PosterTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
@@ -99,7 +100,7 @@ internal fun posterColorsIn(colors: LionColors, poster: PosterTokens) = BodyColo
 /** Las del cartel, sobre una tarjeta: del color de su letra. */
 @Composable
 @ReadOnlyComposable
-private fun cardColors(): BodyColors = LionTheme.colors.TextPrimary.let { BodyColors(it.copy(alpha = 0.18f), it.copy(alpha = 0.1f), it, Color.Transparent) }
+private fun cardColors(): BodyColors = LionTheme.colors.TextPrimary.let { BodyColors(it.copy(alpha = LionVeil.Light), it.copy(alpha = LionVeil.Faint), it, Color.Transparent) }
 
 /** Lo que falta por hacer: el mismo dibujo, sin color. */
 @Composable
@@ -199,7 +200,7 @@ private fun FigureCircle(drawable: Int, color: Color, size: Dp, resting: Boolean
 fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting: Boolean = false) {
     val shape = routine.shape
     val helper = LionTheme.tokens.poster.helper
-    MiniBody({ shape.strength(it, helper) }, modifier.drawnOnce(), if (resting) LionTheme.colors.TextPrimary.copy(alpha = 0.32f) else routine.tint)
+    MiniBody({ shape.strength(it, helper) }, modifier.drawnOnce(), if (resting) LionTheme.colors.TextPrimary.copy(alpha = LionVeil.Medium) else routine.tint)
 }
 
 /**

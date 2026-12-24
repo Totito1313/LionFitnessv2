@@ -77,6 +77,7 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.ShareState
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Lo que se puede hacer con una rutina, un plan semanal o un programa desde su menú. */
@@ -214,13 +215,13 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                 Box(Modifier.travels(poster.look, RoundedCornerShape(tokens.poster.radius.dp)).background(poster.color)) {
                     if (poster.imageUrl != null) {
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = 0.35f), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
+                        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = LionVeil.Medium), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
                     } else if (poster.body?.isEmpty == false) {
                         val headroom = barBottom + LionSpace.x8
                         if (poster.touch != null) TouchPoster(poster.body, tokens.poster.body.dp, poster.touch, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = headroom)
                         else BodyPoster(poster.body, tokens.poster.body.dp, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = headroom)
                         // Lo escrito va a la izquierda: que un músculo en blanco no lo deje sin leer
-                        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to poster.color, 0.38f to poster.color.copy(alpha = 0.85f), 0.62f to poster.color.copy(alpha = 0f))))
+                        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to poster.color, 0.38f to poster.color.copy(alpha = LionVeil.Dense), 0.62f to poster.color.copy(alpha = 0f))))
                         if (poster.touch != null) PosterButton(
                             UiIcons.Turn, stringResource(R.string.detail_turn_body), poster.onTurn, Modifier.align(Alignment.BottomEnd).padding(end = LionSpace.x14, bottom = tokens.poster.radius.dp + LionSpace.x14)
                         )

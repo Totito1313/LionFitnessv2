@@ -130,6 +130,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -372,7 +373,7 @@ private fun StoryOverlay(editor: StoryEditor, isTrash: (Offset) -> Boolean, sunk
     val tap by rememberUpdatedState(onTap)
     val trash by rememberUpdatedState(isTrash)
     val frame = LionTheme.colors.OnDark
-    val edge = LionTheme.colors.Ink.copy(alpha = 0.35f)
+    val edge = LionTheme.colors.Ink.copy(alpha = LionVeil.Medium)
     val guide = LionTheme.colors.Primary
     Box(
         modifier.pointerInput(editor) { editStory(editor, least, { trash(it) }) { tap(it) } }.drawBehind {
@@ -443,7 +444,7 @@ private fun Trash(editor: StoryEditor, modifier: Modifier) {
     AnimatedVisibility(editor.isCarrying || gulp.value > 0f, modifier, enter = fadeIn(tween(motion.short)) + scaleIn(initialScale = 0.6f), exit = fadeOut(tween(motion.quick)) + scaleOut(targetScale = 0.6f)) {
         val isHot = editor.overTrash || gulp.value > 0f
         val grows by animateFloatAsState(if (isHot) 1.2f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "trash")
-        val fill by animateColorAsState(if (isHot) LionTheme.colors.DangerFill else LionTheme.colors.Ink.copy(alpha = 0.6f), label = "trashFill")
+        val fill by animateColorAsState(if (isHot) LionTheme.colors.DangerFill else LionTheme.colors.Ink.copy(alpha = LionVeil.Strong), label = "trashFill")
         Box(Modifier.size(TrashSize).graphicsLayer { val size = grows + 0.18f * sin(gulp.value * PI.toFloat()); scaleX = size; scaleY = size }.clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
             Icon(UiIcons.Trash, stringResource(R.string.share_trash), tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Large))
         }
@@ -503,8 +504,8 @@ private fun ItemToolbar(editor: StoryEditor, onWrite: (StoryItem) -> Unit, onCom
 @Composable
 private fun Modifier.checkered(darkInk: Boolean): Modifier {
     val base = if (darkInk) LionTheme.colors.OnDark else LionTheme.colors.Ink
-    val one = base.copy(alpha = 0.12f)
-    val other = base.copy(alpha = 0.6f)
+    val one = base.copy(alpha = LionVeil.Soft)
+    val other = base.copy(alpha = LionVeil.Strong)
     return drawBehind {
         val cell = CheckSize.toPx()
         drawRect(other)

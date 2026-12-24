@@ -67,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
@@ -265,7 +266,7 @@ private fun WeekColumn(
             val rest = now > 0 && !week.week.done[day]
             Box(Modifier.height(height + LionSpace.x4), contentAlignment = Alignment.Center) {
                 when {
-                    routine == null -> Box(Modifier.size(12.dp, 3.dp).clip(LionShapes.Pill).background(ink.copy(alpha = 0.2f)))
+                    routine == null -> Box(Modifier.size(12.dp, 3.dp).clip(LionShapes.Pill).background(ink.copy(alpha = LionVeil.Light)))
                     onPoster -> RoutinePosterBody(routine, Modifier.height(height).alpha(if (rest) 0.45f else 1f))
                     routine.kind == RoutineKind.Other -> RoutineMedal(routine, size = LionSize.Small, resting = rest)
                     else -> RoutineMiniBody(routine, Modifier.height(height), resting = rest)

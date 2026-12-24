@@ -83,6 +83,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
@@ -171,7 +172,7 @@ private fun DayCapsule(day: Int, routines: List<RoutineLook>, drag: PlanDrag, on
     LionBadge(routines.size.takeIf { it > 1 }?.toString(), color = colors.Cta) {
         Box(
             Modifier.graphicsLayer { scaleX = grows; scaleY = grows }.onGloballyPositioned { drag.days[day] = it.boundsInWindow() }.fillMaxWidth().height(CapsuleHeight).then(if (first != null) Modifier.planDrag(drag, first, day, onDrop) else Modifier)
-                .pressable(onClick).clip(shape).background(if (isOver) dash.copy(alpha = 0.16f) else first?.color ?: colors.Cell).semantics { contentDescription = description }
+                .pressable(onClick).clip(shape).background(if (isOver) dash.copy(alpha = LionVeil.Soft) else first?.color ?: colors.Cell).semantics { contentDescription = description }
                 .drawBehind { if (isOver) drawOutline(shape.createOutline(size, layoutDirection, this), dash, style = Stroke(2.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx())))) },
             contentAlignment = Alignment.Center
         ) {

@@ -90,6 +90,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.planText
@@ -137,7 +138,7 @@ fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() ->
             }
         }
         // Encima van el nombre y el reloj: que un músculo en blanco no los deje sin leer
-        Box(Modifier.fillMaxWidth().height(top + TitleReach).graphicsLayer { alpha = 1f - away().coerceIn(0f, 1f) }.background(Brush.verticalGradient(0f to color.copy(alpha = 0.85f), 0.6f to color.copy(alpha = 0.5f), 1f to color.copy(alpha = 0f))))
+        Box(Modifier.fillMaxWidth().height(top + TitleReach).graphicsLayer { alpha = 1f - away().coerceIn(0f, 1f) }.background(Brush.verticalGradient(0f to color.copy(alpha = LionVeil.Dense), 0.6f to color.copy(alpha = LionVeil.Half), 1f to color.copy(alpha = 0f))))
         // Y abajo, las fichas de las series: el cuerpo se apaga desde ellas hasta el borde de la pantalla, por detrás del panel, sin ningún corte
         val veil by animateFloatAsState(if (covered > 0.dp && filled == null) VeilAlpha else 0f, tween(motion.medium), label = "veil")
         Box(

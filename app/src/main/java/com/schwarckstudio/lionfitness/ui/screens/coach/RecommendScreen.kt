@@ -118,6 +118,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
@@ -176,7 +177,7 @@ private fun Poster(
                 Box(Modifier.matchParentSize()) {
                     BodyPoster(look.shape, LionTheme.tokens.poster.body.dp, kind = look.kind, centerX = 0.8f, focusY = 0.52f, headroom = barBottom + LionSpace.x8)
                     // Lo escrito va a la izquierda, y por abajo el cuerpo se va antes de llegar a los minutos
-                    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to color, 0.38f to color.copy(alpha = 0.85f), 0.66f to color.copy(alpha = 0f))))
+                    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to color, 0.38f to color.copy(alpha = LionVeil.Dense), 0.66f to color.copy(alpha = 0f))))
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.62f to color.copy(alpha = 0f), 0.94f to color)))
                 }
                 Column(Modifier.padding(top = barBottom + LionSpace.x12, bottom = LionSpace.x14)) {

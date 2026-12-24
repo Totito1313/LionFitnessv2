@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 
 enum class LionButtonStyle {
@@ -105,9 +106,9 @@ internal fun LionButtonStyle.colors(tone: Color? = null): ButtonColors {
         LionButtonStyle.Secondary -> ButtonColors(Color.Transparent, colors.Hover, colors.TextPrimary)
         LionButtonStyle.Outline, LionButtonStyle.Ghost -> ButtonColors(Color.Transparent, colors.Neutral, colors.TextPrimary)
         LionButtonStyle.Link -> ButtonColors(Color.Transparent, colors.Neutral, colors.AccentText)
-        LionButtonStyle.Danger -> colors.NegativeText.let { ButtonColors(it.copy(alpha = 0.15f), it.copy(alpha = 0.2f), it) }
+        LionButtonStyle.Danger -> colors.NegativeText.let { ButtonColors(it.copy(alpha = LionVeil.Soft), it.copy(alpha = LionVeil.Light), it) }
         LionButtonStyle.DangerSolid -> ButtonColors(colors.DangerFill, colors.DangerFill, colors.OnDanger)
-        LionButtonStyle.OnHero -> ButtonColors(colors.OnDark, colors.OnDark.copy(alpha = 0.88f), colors.Ink)
+        LionButtonStyle.OnHero -> ButtonColors(colors.OnDark, colors.OnDark.copy(alpha = LionVeil.Dense), colors.Ink)
     }
 }
 
@@ -166,14 +167,14 @@ fun LionButton(
 @Composable
 internal fun Modifier.focusRing(source: InteractionSource, shape: Shape): Modifier {
     val focused by source.collectIsFocusedAsState()
-    return if (focused) border(2.dp, LionTheme.colors.InfoText.copy(alpha = 0.6f), shape) else this
+    return if (focused) border(2.dp, LionTheme.colors.InfoText.copy(alpha = LionVeil.Strong), shape) else this
 }
 
 /** Un cuarto de vuelta que gira sobre su pista: algo se está haciendo. */
 @Composable
 fun LionSpinner(modifier: Modifier = Modifier, color: Color = LionTheme.colors.Primary, size: Dp = 20.dp) {
     val turn by rememberInfiniteTransition(label = "spinner")
-        .animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "spinnerTurn")
+        .animateFloat(0f, 360f, infiniteRepeatable(tween(LionTheme.tokens.motion.spinner, easing = LinearEasing)), label = "spinnerTurn")
     Canvas(modifier.size(size).progressSemantics()) {
         val width = 2.5.dp.toPx()
         val arc = Size(this.size.width - width, this.size.height - width)

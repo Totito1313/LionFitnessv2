@@ -34,9 +34,9 @@ import com.schwarckstudio.lionfitness.data.model.PainArea
 import com.schwarckstudio.lionfitness.domain.logic.FeelingDraft
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
-import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
@@ -44,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 
@@ -130,7 +131,7 @@ private fun EnergyPicker(selected: Int?, onSelect: (Int) -> Unit) {
             ) {
                 Box(
                     Modifier.fillMaxWidth().padding(vertical = LionSpace.x8).height(LionSpace.x28).clip(LionShapes.Tile)
-                        .background(if (selected != null && level <= selected) moodColor(selected) else colors.TextPrimary.copy(alpha = 0.08f))
+                        .background(if (selected != null && level <= selected) moodColor(selected) else colors.TextPrimary.copy(alpha = LionVeil.Faint))
                 )
             }
         }

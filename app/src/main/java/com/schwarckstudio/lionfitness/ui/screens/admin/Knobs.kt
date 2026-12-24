@@ -281,6 +281,16 @@ internal object KnobGroups {
         percent("Borde", "Border", 0f..0.5f, read = { border }, write = { copy(border = it) })
     }
 
+    val veil = group("Velos", "Veils", Part({ it.veil }, { t, v -> t.copy(veil = v) })) {
+        percent("Apenas", "Faint", read = { faint }, write = { copy(faint = it) })
+        percent("Suave", "Soft", read = { soft }, write = { copy(soft = it) })
+        percent("Ligero", "Light", read = { light }, write = { copy(light = it) })
+        percent("Medio", "Medium", read = { medium }, write = { copy(medium = it) })
+        percent("A la mitad", "Half", read = { half }, write = { copy(half = it) })
+        percent("Fuerte", "Strong", read = { strong }, write = { copy(strong = it) })
+        percent("Casi liso", "Nearly solid", read = { dense }, write = { copy(dense = it) })
+    }
+
     val card = group("Tarjeta", "Card", Card) {
         dp("Esquinas", "Corners", 0f..40f, read = { radius }, write = { copy(radius = it) })
         dp("Borde", "Border", 0f..3f, 0.5f, { border }, { copy(border = it) })
@@ -516,6 +526,11 @@ internal object KnobGroups {
         millis("Espera del segundo deslizamiento", "Wait for the second swipe", 1000f..5000f, 100f, { leaveWait }, { copy(leaveWait = it) })
         dp("Recorrido que cuenta como deslizamiento", "Travel that counts as a swipe", 20f..80f, 2f, { leavePull }, { copy(leavePull = it) })
         dp("Lo que cede mientras tanto", "How much it gives meanwhile", 0f..40f, read = { leaveShift }, write = { copy(leaveShift = it) })
+        millis("Vuelta de la rueda de espera", "Turn of the waiting wheel", 400f..2000f, 50f, { spinner }, { copy(spinner = it) })
+        millis("Paso del brillo del deslizador", "Sweep of the slider’s shine", 600f..4000f, 100f, { shimmer }, { copy(shimmer = it) })
+        millis("Espera entre brillos", "Wait between shines", 0f..2000f, 100f, { shimmerRest }, { copy(shimmerRest = it) })
+        millis("Espera antes de celebrar un récord", "Wait before celebrating a record", 0f..1000f, 20f, { roarWait }, { copy(roarWait = it) })
+        millis("Duración del rugido", "Length of the roar", 400f..3000f, 100f, { roar }, { copy(roar = it) })
     }
 
     val titleSizes = group("Tamaños de títulos y cifras", "Title and figure sizes", Part({ it.type }, { t, v -> t.copy(type = v) })) {

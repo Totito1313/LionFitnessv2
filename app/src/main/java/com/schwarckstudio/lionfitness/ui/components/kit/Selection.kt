@@ -48,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 
 private const val TabMinSize = 10f
 
@@ -149,7 +150,7 @@ fun LionTag(
     modifier: Modifier = Modifier,
     color: Color = LionTheme.colors.TextSecondary,
     icon: ImageVector? = null,
-    background: Color = color.copy(alpha = 0.2f)
+    background: Color = color.copy(alpha = LionVeil.Light)
 ) {
     Row(
         modifier = modifier

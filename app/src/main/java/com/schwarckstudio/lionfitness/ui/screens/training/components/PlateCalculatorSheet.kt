@@ -76,6 +76,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
@@ -188,7 +189,7 @@ private fun PlateTally(plates: List<Double>, modifier: Modifier = Modifier) = Fl
     if (plates.isEmpty()) Text(stringResource(R.string.plates_empty), Modifier.padding(vertical = LionSpace.x4), LionTheme.colors.TextPrimary, style = LionType.title)
     plates.groupingBy { it }.eachCount().forEach { (weight, count) ->
         Row(Modifier.clip(LionShapes.Pill).background(LionTheme.colors.Cell).padding(horizontal = LionSpace.x12, vertical = LionSpace.x6), Arrangement.spacedBy(LionSpace.x6), Alignment.CenterVertically) {
-            Box(Modifier.size(LionSpace.x10).clip(CircleShape).background(LionTheme.colors.plate(weight).color).border(1.dp, LionTheme.colors.TextPrimary.copy(alpha = 0.2f), CircleShape))
+            Box(Modifier.size(LionSpace.x10).clip(CircleShape).background(LionTheme.colors.plate(weight).color).border(1.dp, LionTheme.colors.TextPrimary.copy(alpha = LionVeil.Light), CircleShape))
             Text("$count × ${weight.localText()}", color = LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
         }
     }
@@ -201,7 +202,7 @@ private fun PlateRack(available: Set<Double>, modifier: Modifier = Modifier, onA
         val color = LionTheme.colors.plate(weight).color
         val ink = if (color.luminance() > 0.35f) LionTheme.colors.Ink else LionTheme.colors.OnDark
         val label = stringResource(R.string.plates_add, weight.localText())
-        val rim = LionTheme.colors.TextPrimary.copy(alpha = 0.18f)
+        val rim = LionTheme.colors.TextPrimary.copy(alpha = LionVeil.Light)
         Box(
             Modifier.weight(1f, fill = false).widthIn(max = LionSize.Tile).aspectRatio(1f).pressable({ onAdd(weight) }).clearAndSetSemantics { contentDescription = label; role = Role.Button; onClick { onAdd(weight); true } }.drawBehind {
                 drawCircle(color)

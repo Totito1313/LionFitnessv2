@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 
 /** Barra de avance en píldora. [progress] de 0 a 1. */
 @Composable
@@ -66,7 +67,7 @@ fun LionGoalBar(
     val end = maxOf(to * 1.5f, value, 0.01f)
     val track = LionTheme.colors.Track
     val edge = LionTheme.colors.TextSecondary
-    val zone = edge.copy(alpha = 0.3f)
+    val zone = edge.copy(alpha = LionVeil.Medium)
     Canvas(modifier.fillMaxWidth().height(height + EdgeReach * 2)) {
         fun x(at: Float) = size.width * (at / end).coerceIn(0f, 1f)
         val reach = EdgeReach.toPx()

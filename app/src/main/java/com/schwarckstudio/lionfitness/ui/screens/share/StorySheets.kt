@@ -83,6 +83,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.toHex
@@ -106,14 +107,14 @@ internal fun StoryWriter(item: StoryItem, onDone: (StoryItem) -> Unit) {
     val finish = { onDone(now.copy(text = field.text.trim())) }
     // Tocar fuera también termina: lo escrito no se pierde
     Column(
-        Modifier.fillMaxSize().background(colors.Ink.copy(alpha = 0.62f)).pressable(finish, scaleDown = 1f, haptic = null, onClickLabel = stringResource(R.string.share_text_done)).statusBarsPadding().navigationBarsPadding().imePadding()
+        Modifier.fillMaxSize().background(colors.Ink.copy(alpha = LionVeil.Strong)).pressable(finish, scaleDown = 1f, haptic = null, onClickLabel = stringResource(R.string.share_text_done)).statusBarsPadding().navigationBarsPadding().imePadding()
             .padding(LionSpace.x14), horizontalAlignment = Alignment.CenterHorizontally
     ) {
         PosterPill(finish, Modifier.align(Alignment.End), filled = true) { Text(stringResource(R.string.share_text_done), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = it) }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Box(Modifier.width(StoryWide).then(if (now.boxed) Modifier.clip(LionShapes.Tile).background(ink) else Modifier).padding(horizontal = LionSpace.x14, vertical = LionSpace.x6), contentAlignment = Alignment.Center) {
                 val style = now.font.style().copy(color = letter, textAlign = now.align.text)
-                if (field.text.isEmpty()) Text(stringResource(R.string.share_text_hint), style = style.copy(color = letter.copy(alpha = 0.5f)))
+                if (field.text.isEmpty()) Text(stringResource(R.string.share_text_hint), style = style.copy(color = letter.copy(alpha = LionVeil.Half)))
                 BasicTextField(field, { field = it }, Modifier.fillMaxWidth().focusRequester(focus), textStyle = style, cursorBrush = SolidColor(colors.Primary))
             }
         }

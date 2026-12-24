@@ -26,6 +26,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.setText
 
@@ -98,7 +99,7 @@ internal fun ReadOnlySets(sets: List<PlannedSet>) {
 @Composable
 internal fun SetNumber(set: PlannedSet, modifier: Modifier = Modifier) {
     Box(modifier, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(LionSize.Dot).background(set.type.color().copy(alpha = 0.12f), CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(LionSize.Dot).background(set.type.color().copy(alpha = LionVeil.Soft), CircleShape), contentAlignment = Alignment.Center) {
             Text(
                 text = set.number.toString(),
                 style = LionType.caption.copy(fontWeight = FontWeight.SemiBold),

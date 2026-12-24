@@ -66,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.setText
@@ -229,7 +230,7 @@ private fun StopwatchButton(stopwatch: Stopwatch, onStop: (Int) -> Unit) {
             }
         },
         size = LionTheme.tokens.button.complete.dp,
-        background = if (running) LionTheme.colors.InfoText.copy(alpha = 0.16f) else LionTheme.colors.Cell,
+        background = if (running) LionTheme.colors.InfoText.copy(alpha = LionVeil.Soft) else LionTheme.colors.Cell,
         tint = if (running) LionTheme.colors.InfoText else LionTheme.colors.TextPrimary
     )
 }
@@ -237,7 +238,7 @@ private fun StopwatchButton(stopwatch: Stopwatch, onStop: (Int) -> Unit) {
 @Composable
 private fun CompleteButton(completed: Boolean, onToggle: () -> Unit) {
     val background by animateColorAsState(
-        if (completed) LionTheme.colors.PositiveText.copy(alpha = 0.16f) else LionTheme.colors.SuccessFill, label = "complete"
+        if (completed) LionTheme.colors.PositiveText.copy(alpha = LionVeil.Soft) else LionTheme.colors.SuccessFill, label = "complete"
     )
     val content = if (completed) LionTheme.colors.PositiveText else LionTheme.colors.OnDark
     Column(

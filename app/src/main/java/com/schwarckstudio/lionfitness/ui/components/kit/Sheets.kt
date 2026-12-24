@@ -52,6 +52,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.LocalLionColors
@@ -227,7 +228,7 @@ fun LionConfirmContent(
         modifier = Modifier.fillMaxWidth().padding(horizontal = LionSpace.x8).padding(top = LionSpace.x4, bottom = LionSpace.x8),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        IconCircle(icon, color = accent, size = LionSize.Tile, background = accent.copy(alpha = 0.15f))
+        IconCircle(icon, color = accent, size = LionSize.Tile, background = accent.copy(alpha = LionVeil.Soft))
         Spacer(Modifier.height(LionSpace.x16))
         Text(
             title, style = LionType.question, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center,

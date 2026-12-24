@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
 
@@ -71,7 +72,7 @@ fun TrainingActivePill(state: ActiveWorkoutState, onClick: () -> Unit, modifier:
             }
             Text(
                 if (total > 0) "$detail  ·  ${state.completedSets}/$total" else detail,
-                style = LionType.secondary, color = LionTheme.colors.OnDark.copy(alpha = 0.86f), maxLines = 1
+                style = LionType.secondary, color = LionTheme.colors.OnDark.copy(alpha = LionVeil.Dense), maxLines = 1
             )
         }
     }

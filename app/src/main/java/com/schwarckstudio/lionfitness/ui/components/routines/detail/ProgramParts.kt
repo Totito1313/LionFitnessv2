@@ -66,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
@@ -198,13 +199,13 @@ fun ProgramKilos(weeks: List<WeekKilos>, now: Int, color: Color, modifier: Modif
         Row(Modifier.fillMaxWidth().then(if (wide) Modifier.fadingHorizontalScroll() else Modifier), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             weeks.forEach { week ->
                 val label = stringResource(R.string.program_kilos_week, week.week, week.done.localText(0), week.planned.localText(0))
-                val dash = colors.TextPrimary.copy(alpha = 0.6f)
+                val dash = colors.TextPrimary.copy(alpha = LionVeil.Strong)
                 Column(
                     (if (wide) Modifier.width(NarrowestWeek) else Modifier.weight(1f)).clearAndSetSemantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)
                 ) {
                     Text(if (week.done > 0) week.done.localText(0) else "–", style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary, maxLines = 1, softWrap = false)
                     Box(
-                        Modifier.fillMaxWidth().height(KilosRoom).clip(LionShapes.Tile).background(colors.TextPrimary.copy(alpha = 0.07f)).drawBehind {
+                        Modifier.fillMaxWidth().height(KilosRoom).clip(LionShapes.Tile).background(colors.TextPrimary.copy(alpha = LionVeil.Faint)).drawBehind {
                             val filled = size.height * (week.done / most).toFloat()
                             drawRect(color, Offset(0f, size.height - filled), size.copy(height = filled))
                             if (week.planned > 0) {

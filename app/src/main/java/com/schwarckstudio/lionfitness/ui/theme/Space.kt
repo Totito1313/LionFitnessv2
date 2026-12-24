@@ -51,6 +51,17 @@ object LionSize {
     val Loader: Dp @Composable @ReadOnlyComposable get() = LionTheme.tokens.size.loader.dp
 }
 
+/** Las opacidades de lo que se pone encima: una rayita, el fondo de una etiqueta, una sombra. */
+object LionVeil {
+    val Faint: Float @Composable @ReadOnlyComposable get() = LionTheme.tokens.veil.faint
+    val Soft: Float @Composable @ReadOnlyComposable get() = LionTheme.tokens.veil.soft
+    val Light: Float @Composable @ReadOnlyComposable get() = LionTheme.tokens.veil.light
+    val Medium: Float @Composable @ReadOnlyComposable get() = LionTheme.tokens.veil.medium
+    val Half: Float @Composable @ReadOnlyComposable get() = LionTheme.tokens.veil.half
+    val Strong: Float @Composable @ReadOnlyComposable get() = LionTheme.tokens.veil.strong
+    val Dense: Float @Composable @ReadOnlyComposable get() = LionTheme.tokens.veil.dense
+}
+
 /** El tamaño de los íconos, según con qué van. */
 object LionIcon {
     /** Junto a un texto pequeño. */

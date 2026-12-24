@@ -79,7 +79,7 @@ fun BoxScope.RecordRoar(record: NewRecord?, onGone: () -> Unit) {
     LaunchedEffect(record) {
         if (record == null) return@LaunchedEffect
         // Detrás de la vibración de la serie, no encima
-        delay(260)
+        delay(motion.roarWait.toLong())
         haptics.roar()
         delay(Lasts)
         onGone()
@@ -91,7 +91,7 @@ fun BoxScope.RecordRoar(record: NewRecord?, onGone: () -> Unit) {
         val shown = last ?: return@AnimatedVisibility
         val colors = LionTheme.colors
         val roar = remember(shown) { Animatable(if (moves) 0f else 1f) }
-        LaunchedEffect(shown) { if (moves) { delay(260); roar.animateTo(1f, tween(1_300, easing = LinearEasing)) } }
+        LaunchedEffect(shown) { if (moves) { delay(motion.roarWait.toLong()); roar.animateTo(1f, tween(motion.roar, easing = LinearEasing)) } }
         Row(
             Modifier.pressable(onGone, onClickLabel = stringResource(R.string.content_desc_close)).shadow(LionTheme.tokens.sheet.shadow.dp, LionShapes.Pill, clip = false).drawBehind {
                 // Las ondas del rugido, desde el león hacia fuera

@@ -109,6 +109,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
@@ -119,6 +120,7 @@ import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.wholeMinutes
 import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.flow.drop
@@ -269,7 +271,7 @@ private fun SearchField(text: String, onChange: (String) -> Unit) {
 private fun ChoicePill(report: WorkoutReport, isOn: Boolean, onToggle: () -> Unit) {
     val ring by animateColorAsState(if (isOn) LionTheme.colors.Primary else LionTheme.colors.Primary.copy(alpha = 0f), label = "chosenRing")
     LionPill(Modifier.border(2.dp, ring, LionShapes.RowPill).semantics { toggleableState = ToggleableState(isOn) }, onClick = onToggle) {
-        WorkoutLine(report, null, leading = { Box(Modifier.size(LionSize.Thumb).clip(CircleShape).background(if (isOn) LionTheme.colors.Primary.copy(alpha = 0.2f) else LionTheme.colors.Cell), contentAlignment = Alignment.Center) { LionCheckbox(ToggleableState(isOn)) } })
+        WorkoutLine(report, null, leading = { Box(Modifier.size(LionSize.Thumb).clip(CircleShape).background(if (isOn) LionTheme.colors.Primary.copy(alpha = LionVeil.Light) else LionTheme.colors.Cell), contentAlignment = Alignment.Center) { LionCheckbox(ToggleableState(isOn)) } })
     }
 }
 
@@ -335,7 +337,7 @@ fun WeekCard(week: WeekSummary, modifier: Modifier = Modifier, onClick: (() -> U
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             StatCell(stringResource(R.string.nav_workouts_short), week.workouts.toString(), Modifier.weight(1f))
             StatCell(stringResource(R.string.report_volume), week.volumeKg.localText(0), Modifier.weight(1.3f), "kg")
-            StatCell(stringResource(R.string.report_time), (week.seconds / 60).toString(), Modifier.weight(1f), "min")
+            StatCell(stringResource(R.string.report_time), wholeMinutes(week.seconds).toString(), Modifier.weight(1f), "min")
         }
     }
 }

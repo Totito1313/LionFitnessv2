@@ -30,6 +30,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 
 /** Elegir entre las tres maneras, con lo que hace cada una. */
 @Composable
@@ -50,7 +51,7 @@ fun HomeTopPreview(top: HomeTop, plan: TodayPlan, modifier: Modifier = Modifier)
     val nothing = DayActions({}, {}, {}, {}, {}, null)
     val shape = RoundedCornerShape(LionSpace.x28)
     Box(
-        modifier.width(PreviewWidth).height(PreviewHeight).clip(shape).lionBackdrop(LionTheme.colors.Primary).border(LionSpace.x4, LionTheme.colors.TextPrimary.copy(alpha = 0.14f), shape).clearAndSetSemantics { }
+        modifier.width(PreviewWidth).height(PreviewHeight).clip(shape).lionBackdrop(LionTheme.colors.Primary).border(LionSpace.x4, LionTheme.colors.TextPrimary.copy(alpha = LionVeil.Soft), shape).clearAndSetSemantics { }
             // Lo de dentro tiene botones de verdad, que aquí no tocan
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.forEach { it.consume() } } },
         contentAlignment = Alignment.TopCenter

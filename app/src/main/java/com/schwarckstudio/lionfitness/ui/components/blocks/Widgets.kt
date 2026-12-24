@@ -90,6 +90,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
@@ -426,7 +427,7 @@ fun WeekWidget(size: BlockSize, week: List<Boolean>, today: Int, plan: List<Rout
                         Text(dayLetter(day), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = if (day == today) colors.TextPrimary else colors.TextSecondary)
                         // Con plan, lo que toca y aún no se ha hecho se distingue de un día libre
                         val isAsked = plan?.getOrNull(day) != null
-                        Box(Modifier.fillMaxWidth().height(LionSpace.x14).clip(LionShapes.Pill).background(if (trained) colors.SuccessFill else if (day == today) colors.TextPrimary else if (isAsked) colors.TextTertiary.copy(alpha = 0.5f) else colors.Track))
+                        Box(Modifier.fillMaxWidth().height(LionSpace.x14).clip(LionShapes.Pill).background(if (trained) colors.SuccessFill else if (day == today) colors.TextPrimary else if (isAsked) colors.TextTertiary.copy(alpha = LionVeil.Half) else colors.Track))
                     }
                 }
             }
