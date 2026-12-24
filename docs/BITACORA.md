@@ -32,6 +32,9 @@ a cabo, medidas, fotos, diario, herramientas, compartir y ajustes. Lo que salió
 **Comprobado:** las cifras se recalcularon aparte desde la base de datos (semanas, mes, racha, fuerza, récords, resúmenes, IMC, grasa y proporciones) y coinciden todas. En
 el registro del teléfono, ningún cierre ni error de la app.
 
+**Fluidez, con la versión de tienda en el S24 Ultra a 120 Hz:** 4 cuadros perdidos de 4.323 entre Inicio, Progreso, Entrenos, Cuerpo y cambiar de pestaña. La mitad de los
+cuadros, en 8 a 13 ms; la tarjeta gráfica, en 5.
+
 **Sin comprobar:** el chip con el ajuste de desarrollador de Samsung y la pantalla de bloqueo. Hay dos avisos de «A resource failed to call close» al cargar imágenes, de la librería.
 
 **Por dónde seguir:** la configuración que la persona exporte desde Administración va en `app/src/main/assets/factory.json`. Animación de apertura con el logo, primero en un
