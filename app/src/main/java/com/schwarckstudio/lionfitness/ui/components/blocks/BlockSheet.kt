@@ -9,14 +9,20 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
@@ -57,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import kotlin.math.min
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 
 /**
  * Lo que se le puede hacer a un bloque: cambiar su tamaño, elegir entre sus variantes, moverlo de uno en uno entre los que se ven ([shown])
@@ -97,7 +104,7 @@ private fun Looks(looks: List<BlockLook>, chosen: BlockLook?, size: BlockSize, o
     // Tres pequeños caben enteros; de los anchos, el tercero asoma y así se sabe que hay más
     val each = if (size == BlockSize.Small) (maxWidth - LionSpace.x8 * 2) / 3 else if (looks.size > 2) maxWidth * 0.44f else (maxWidth - LionSpace.x8) / 2
     Row(Modifier.fadingHorizontalScroll().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        looks.forEach { look ->
+        looks.forEachIndexed { index, look ->
             val isChosen = look == chosen
             val ring by animateDpAsState(if (isChosen) RingWide else 0.dp, label = "lookRing")
             Column(
@@ -106,13 +113,28 @@ private fun Looks(looks: List<BlockLook>, chosen: BlockLook?, size: BlockSize, o
             ) {
                 val scale = (each - RingRoom * 2) / size.width()
                 Box(Modifier.then(if (ring > 0.dp) Modifier.border(ring, LionTheme.colors.Primary, RoundedCornerShape(LionTheme.tokens.card.radius.dp * scale + RingRoom)) else Modifier).padding(RingRoom)) {
-                    Sample(size, Dp.Infinity, wide = each - RingRoom * 2) { content(look) }
+                    // De una en una: dibujar todas a la vez hacía tartamudear la hoja al subir
+                    if (rememberTurn(index)) Sample(size, Dp.Infinity, wide = each - RingRoom * 2) { content(look) } else Spacer(Modifier.size(each - RingRoom * 2, size.height() * scale))
                 }
                 Text(look.label, Modifier.clearAndSetSemantics { }, if (isChosen) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1)
             }
         }
     }
 }
+
+/** Si ya le toca aparecer a la que hace [index]: con la hoja quieta y dejando un respiro entre una y otra. */
+@Composable
+private fun rememberTurn(index: Int): Boolean {
+    var isTurn by remember { mutableStateOf(false) }
+    val rise = LionTheme.tokens.motion.medium
+    LaunchedEffect(Unit) {
+        delay(rise + index * TurnGap)
+        isTurn = true
+    }
+    return isTurn
+}
+
+private const val TurnGap = 50L
 
 private val RingWide = 2.5.dp
 private val RingRoom = 5.dp
