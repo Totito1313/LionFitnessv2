@@ -2,7 +2,10 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +54,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.share.shareFile
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.settings.BackdropPicker
@@ -61,6 +66,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Administración: un índice por temas y una página por tema. Todo cambia en vivo en la app entera. */
 @Composable
@@ -133,7 +142,7 @@ private fun AdminPageContent(page: AdminPage, state: AdminUiState, viewModel: Ad
         AdminPage.Coach -> CoachPage()
         AdminPage.Lab -> LabPage()
         AdminPage.Catalog -> CatalogPage()
-        AdminPage.Setup -> SetupPage(state, viewModel::apply)
+        AdminPage.Setup -> SetupPage(state, viewModel::apply, viewModel::reset)
         AdminPage.Island -> {
             IslandKinds(state.tokens, state.island, viewModel::update)
             val navigator = LocalNavigator.current
@@ -194,15 +203,22 @@ private fun KnobTitle(knob: Knob, tokens: DesignTokens, update: ((DesignTokens) 
 
 /** El texto de «Configuración actual», para leerlo, mandarlo o traer el de otro teléfono. */
 @Composable
-private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
+private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit, onReset: () -> Unit) {
     val context = LocalContext.current
     var onlyChanged by rememberSaveable { mutableStateOf(true) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged, state.island, state.coach) }
+    val text = remember(state, onlyChanged) { setupText(state.tokens, state.look, BuildConfig.VERSION_NAME, onlyChanged, state.island, state.coach, state.settings) }
     val clipboard = remember(context) { context.getSystemService(ClipboardManager::class.java) }
     val toasts = LocalToasts.current
+    val scope = rememberCoroutineScope()
+    fun bring(found: String?) {
+        val setup = found?.let(::setupFrom)
+        if (setup != null) onApply(setup)
+        if (setup != null) toasts.show(AdminTexts.pasted, LionTone.Success) else toasts.show(AdminTexts.notASetup, LionTone.Danger)
+    }
+    val opener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { file -> if (file != null) scope.launch { bring(context.readSetup(file)) } }
     if (confirming) LionConfirmSheet(
-        AdminTexts.resetAllTitle, AdminTexts.resetAllMessage, AdminTexts.reset, { confirming = false; onApply(AdminSetup()) }, { confirming = false },
+        AdminTexts.resetAllTitle, AdminTexts.resetAllMessage, AdminTexts.reset, { confirming = false; onReset() }, { confirming = false },
         icon = UiIcons.Undo, destructive = true
     )
     Text(AdminTexts.setupHint, Modifier.padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
@@ -213,18 +229,31 @@ private fun SetupPage(state: AdminUiState, onApply: (AdminSetup) -> Unit) {
                 clipboard.setPrimaryClip(ClipData.newPlainText(AdminTexts.title, text))
                 toasts.show(AdminTexts.copied, LionTone.Success)
             }, Modifier.weight(1f), LionButtonStyle.Secondary, icon = UiIcons.Copy)
-            LionButton(AdminTexts.share, {
-                context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
-            }, Modifier.weight(1f), icon = UiIcons.Share)
+            // En un archivo: es largo, y hay apps que cortan un texto así
+            LionButton(AdminTexts.share, { scope.launch { context.shareFile(text, "LionFitness-${LocalDate.now()}.txt", "text/plain") } }, Modifier.weight(1f), icon = UiIcons.Share)
         }
-        LionButton(AdminTexts.paste, {
-            val setup = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.let(::setupFrom)
-            if (setup != null) onApply(setup)
-            if (setup != null) toasts.show(AdminTexts.pasted, LionTone.Success) else toasts.show(AdminTexts.notASetup, LionTone.Danger)
-        }, Modifier.fillMaxWidth(), LionButtonStyle.Outline, icon = UiIcons.Save)
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+            LionButton(AdminTexts.paste, { bring(clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()) }, Modifier.weight(1f), LionButtonStyle.Outline, icon = UiIcons.Save)
+            // Hay gestores que le cambian el tipo al archivo: se deja elegir cualquiera y se mira lo que trae
+            LionButton(AdminTexts.open, { opener.launch(arrayOf("*/*")) }, Modifier.weight(1f), LionButtonStyle.Outline, icon = UiIcons.Layers)
+        }
         LionCard(Modifier.fillMaxWidth()) {
             SelectionContainer { Text(text, style = LionType.caption, color = LionTheme.colors.TextPrimary) }
         }
         LionButton(AdminTexts.resetAll, { confirming = true }, Modifier.fillMaxWidth(), LionButtonStyle.Danger, icon = UiIcons.Undo)
     }
+}
+
+/** Más que esto no es una configuración: no se lee entero un vídeo que se eligió por error. */
+private const val SETUP_MAX = 512 * 1024
+
+private suspend fun Context.readSetup(file: Uri): String? = withContext(Dispatchers.IO) {
+    runCatching {
+        contentResolver.openInputStream(file)?.reader()?.use { reader ->
+            val text = CharArray(SETUP_MAX)
+            var read = 0
+            while (read < text.size) read += reader.read(text, read, text.size - read).takeIf { it > 0 } ?: break
+            String(text, 0, read)
+        }
+    }.getOrNull()
 }

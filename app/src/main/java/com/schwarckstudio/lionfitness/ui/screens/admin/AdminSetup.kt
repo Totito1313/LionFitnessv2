@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
+import com.schwarckstudio.lionfitness.data.repository.SettingsSnapshot
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
@@ -18,7 +19,7 @@ import com.schwarckstudio.lionfitness.util.inLanguage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Todo el aspecto de la app en una pieza: lo de Administración y lo de Ajustes › Apariencia. No lleva datos de la persona. */
+/** Cómo está puesta la app en una pieza: lo de Administración y todos los ajustes. No lleva datos de la persona. */
 @Serializable
 internal data class AdminSetup(
     val design: DesignTokens = DesignTokens(),
@@ -33,7 +34,9 @@ internal data class AdminSetup(
     val ownAccent: String? = null,
     val accentReach: String = Appearance().accentReach.name,
     val backdropTrains: Boolean = true,
-    val coach: CoachRules = CoachRules()
+    val coach: CoachRules = CoachRules(),
+    /** Todos los ajustes por su nombre, también los de arriba. Falta en lo que se copió antes de que viajaran. */
+    val settings: SettingsSnapshot? = null
 ) {
     val appearance: Appearance
         get() = Appearance(
@@ -42,9 +45,9 @@ internal data class AdminSetup(
         )
 
     companion object {
-        fun of(design: DesignTokens, look: Appearance, island: List<Destination>, coach: CoachRules = CoachRules()) = AdminSetup(
+        fun of(design: DesignTokens, look: Appearance, island: List<Destination>, coach: CoachRules = CoachRules(), settings: SettingsSnapshot? = null) = AdminSetup(
             design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label,
-            IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name, look.backdropTrains, coach
+            IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name, look.backdropTrains, coach, settings
         )
     }
 }
@@ -97,15 +100,39 @@ private fun islandLine(island: List<Destination>): Line {
     return Line(AdminTexts.islandContents, text(island), text(IslandLayout.default))
 }
 
+/** Los ajustes que no salen ya en otra parte del texto, por su nombre en la app. Lo que no esté aquí sale con el suyo del código: que se vea que falta. */
+private val SettingNames: Map<String, Pair<String, String>> = mapOf(
+    "theme_mode" to ("Tema" to "Theme"), "less_motion" to ("Menos movimiento" to "Less motion"), "keep_screen_on" to ("Pantalla encendida al entrenar" to "Screen on while training"),
+    "haptic_feedback" to ("Vibración" to "Haptics"), "sound_effects" to ("Sonidos" to "Sounds"), "notifications_enabled" to ("Avisos" to "Notifications"),
+    "rest_timer_duration" to ("Descanso entre series" to "Rest between sets"), "rest_adapts" to ("Descanso a tu medida" to "Rest that adapts"), "big_clock" to ("Reloj grande en el banco" to "Big clock on the bench"),
+    "offers_warmup" to ("Ofrecer calentamiento" to "Offer warm-up"), "effort_as_rir" to ("Esfuerzo en RIR" to "Effort as RIR"), "previous_same_routine" to ("Lo anterior, de la misma rutina" to "Previous from the same routine"),
+    "bar_weight" to ("Barra" to "Bar"), "plates" to ("Discos" to "Plates"), "live_plan" to ("Notificación en vivo" to "Live notification"), "year_shown" to ("«Tu año»" to "“Your year”"),
+    "menu" to ("Menú de la barra" to "Bar menu"), "home_top" to ("Lo de arriba en Inicio" to "Top of Home"), "heat_by" to ("El calendario cuenta" to "The calendar counts")
+)
+
+/** Ya están arriba, en Apariencia, Isla, Entrenador o los tokens. */
+private val ToldElsewhere = setOf("accent", "own_accent", "accent_reach", "backdrop", "backdrop_moves", "backdrop_trains", "frost", "edge_style", "title_font", "body_font", "design", "island", "coach_rules")
+
+private fun settingLines(settings: SettingsSnapshot): List<Line> {
+    val all = settings.booleans.mapValues { yesNo(it.value) } + settings.ints.mapValues { "${it.value}" } + settings.doubles.mapValues { "${it.value}" } + settings.strings + settings.sets.mapValues { it.value.sorted().joinToString(", ") }
+    return (all - ToldElsewhere).toSortedMap().map { (key, value) ->
+        val name = SettingNames[key]?.let { (es, en) -> inLanguage(es, en) } ?: key.removePrefix("blocks_").takeIf { it != key }?.let { inLanguage("Widgets de $it", "Widgets on $it") }
+            ?: key.removePrefix("share_").takeIf { it != key }?.let { inLanguage("Imagen de $it", "Picture of $it") } ?: key
+        Line(name, value, inLanguage("de fábrica", "factory"))
+    }
+}
+
 /**
  * El aspecto en texto, para leerlo o mandarlo. «*» es lo que no es de fábrica, y entre corchetes va lo de fábrica. La
  * última línea lleva lo mismo para la app: con ella, [setupFrom] lo vuelve a poner.
  */
 internal fun setupText(
-    tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean, island: List<Destination> = IslandLayout.default, coach: CoachRules = CoachRules()
+    tokens: DesignTokens, look: Appearance, version: String, onlyChanged: Boolean, island: List<Destination> = IslandLayout.default, coach: CoachRules = CoachRules(),
+    settings: SettingsSnapshot = SettingsSnapshot()
 ): String = buildString {
     val sections = buildList {
         add(inLanguage("Apariencia", "Appearance") to lookLines(look))
+        add(inLanguage("Ajustes", "Settings") to settingLines(settings))
         add(AdminPage.Colors.title to colorLines(tokens))
         add(AdminPage.Island.title to listOf(islandLine(island)))
         add(AdminPage.Coach.title to coachLines(coach))
@@ -124,7 +151,7 @@ internal fun setupText(
         shown.forEach { appendLine(if (it.changed) "* ${it.name}: ${it.value} [${it.factory}]" else "  ${it.name}: ${it.value}") }
     }
     appendLine()
-    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look, island, coach)))
+    append(DATA + SetupJson.encodeToString(AdminSetup.serializer(), AdminSetup.of(tokens, look, island, coach, settings.takeIf { it != SettingsSnapshot() })))
 }
 
 /** Lo que dejó [setupText], o nada si el texto no lo trae o llegó cortado. */

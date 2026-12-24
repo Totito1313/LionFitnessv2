@@ -68,22 +68,23 @@ internal object AdminTexts {
     val showToast get() = inLanguage("Enseñar un aviso", "Show a notice")
 
     val setupHint get() = inLanguage(
-        "Son los valores de Administración y de Ajustes › Apariencia. No lleva tus entrenamientos ni datos tuyos: se puede mandar tal cual.",
-        "These are the values from Administration and Settings › Appearance. It carries none of your workouts or personal data: you can send it as is."
+        "Es cómo está puesta la app: Administración y todos los ajustes, con los widgets de cada página y el menú. No lleva tus entrenamientos, tus metas ni tu idioma: se puede mandar tal cual, o usarla como la de fábrica.",
+        "This is how the app is set up: Administration and every setting, with the widgets on each page and the menu. It carries none of your workouts, goals or language: you can send it as is, or use it as the factory one."
     )
     val onlyChanged get() = inLanguage("Solo lo cambiado", "Only changes")
     val everything get() = inLanguage("Todo", "Everything")
     val copy get() = inLanguage("Copiar", "Copy")
     val share get() = inLanguage("Compartir", "Share")
-    val paste get() = inLanguage("Pegar una configuración", "Paste a setup")
+    val paste get() = inLanguage("Pegar", "Paste")
+    val open get() = inLanguage("Abrir archivo", "Open file")
     val copied get() = inLanguage("Configuración copiada", "Setup copied")
     val pasted get() = inLanguage("Configuración aplicada", "Setup applied")
-    val notASetup get() = inLanguage("Lo copiado no es una configuración de LionFitness", "What you copied is not a LionFitness setup")
+    val notASetup get() = inLanguage("No es una configuración de LionFitness", "That is not a LionFitness setup")
     val resetAll get() = inLanguage("Dejar todo como de fábrica", "Set everything back to factory")
     val resetAllTitle get() = inLanguage("¿Dejar todo como de fábrica?", "Set everything back to factory?")
     val resetAllMessage get() = inLanguage(
-        "Vuelven los colores, la letra, las medidas y lo elegido en Apariencia. Tus entrenamientos no se tocan.",
-        "Colours, fonts, sizes and what you chose in Appearance go back. Your workouts are not touched."
+        "Vuelve todo a como sale la app: colores, letra, medidas, widgets y ajustes. Tus entrenamientos, tus metas y tu idioma no se tocan.",
+        "Everything goes back to how the app ships: colours, fonts, sizes, widgets and settings. Your workouts, goals and language are not touched."
     )
 
     val workoutBackdrop get() = inLanguage("Mientras entrenas", "While you train")

@@ -11,7 +11,8 @@ import com.schwarckstudio.lionfitness.util.inLanguage
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val Factory = DesignTokens()
+/** Contra lo que se compara y a lo que se vuelve. Lo cambia el `preset` que traiga el APK, si trae uno. */
+internal var Factory = DesignTokens()
 
 /**
  * Un valor de [DesignTokens] que se puede cambiar: cómo se llama, cómo se lee y cómo se escribe. De esta lista salen

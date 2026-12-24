@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.data.repository
 
 import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import android.content.Context
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -21,6 +23,7 @@ import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -162,7 +165,17 @@ interface SettingsRepository {
     /** Los ajustes para una copia de seguridad, sin lo que es solo de este teléfono. */
     suspend fun snapshot(): SettingsSnapshot
     suspend fun restore(snapshot: SettingsSnapshot)
+
+    /** Cómo está puesta la app, sin nada de quién la usa: para llevarla a otro teléfono o hacerla la de fábrica. */
+    val preset: Flow<SettingsSnapshot>
+    suspend fun applyPreset(preset: SettingsSnapshot)
+
+    /** Con lo que sale la app: el `preset` de [FACTORY_FILE], o vacío si no trae ninguno. */
+    val factory: SettingsSnapshot
 }
+
+/** El `preset` que viene en el APK. Se hace en Administración › Configuración actual: es el JSON de «settings» de ese archivo. */
+const val FACTORY_FILE = "factory.json"
 
 /** Los ajustes por su nombre, separados por tipo para que vuelvan tal como estaban. */
 @Serializable
@@ -180,6 +193,14 @@ class SettingsRepositoryImpl @Inject constructor(
 ) : SettingsRepository {
 
     private val dataStore = context.dataStore
+
+    override val factory: SettingsSnapshot by lazy {
+        val file = context.assets.list("").orEmpty().find { it == FACTORY_FILE } ?: return@lazy SettingsSnapshot()
+        Json { ignoreUnknownKeys = true }.decodeFromString(context.assets.open(file).bufferedReader().use { it.readText() })
+    }
+
+    /** Lo guardado por encima de lo de fábrica. Todo se lee de aquí. */
+    private val settings: Flow<Preferences> = dataStore.data.map { it.over(factory) }
 
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
@@ -230,51 +251,54 @@ class SettingsRepositoryImpl @Inject constructor(
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
         val OF_THIS_PHONE = setOf(FIRST_RUN, GUEST, LAST_BACKUP)
+
+        /** Dicen quién la usa, no cómo está puesta la app: no van en un `preset`. */
+        val OF_THE_PERSON = setOf(LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, REMINDER, SEEN_HINTS)
     }
 
-    override val isFirstRun: Flow<Boolean> = dataStore.data.map { preferences ->
+    override val isFirstRun: Flow<Boolean> = settings.map { preferences ->
         preferences[Keys.FIRST_RUN] ?: true
     }
 
-    override val isGuest: Flow<Boolean> = dataStore.data.map { it[Keys.GUEST] ?: false }
+    override val isGuest: Flow<Boolean> = settings.map { it[Keys.GUEST] ?: false }
 
     override suspend fun setGuest(guest: Boolean) {
         dataStore.edit { it[Keys.GUEST] = guest }
     }
 
-    override val language: Flow<String> = dataStore.data.map { preferences ->
+    override val language: Flow<String> = settings.map { preferences ->
         preferences[Keys.LANGUAGE] ?: AppLanguage.deviceDefault
     }
 
-    override val unitSystem: Flow<String> = dataStore.data.map { preferences ->
+    override val unitSystem: Flow<String> = settings.map { preferences ->
         preferences[Keys.UNIT_SYSTEM] ?: "metric"
     }
 
-    override val themeMode: Flow<String> = dataStore.data.map { preferences ->
+    override val themeMode: Flow<String> = settings.map { preferences ->
         preferences[Keys.THEME_MODE] ?: "system"
     }
 
-    override val keepScreenOn: Flow<Boolean> = dataStore.data.map { preferences ->
+    override val keepScreenOn: Flow<Boolean> = settings.map { preferences ->
         preferences[Keys.KEEP_SCREEN_ON] ?: false
     }
 
-    override val notificationsEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
+    override val notificationsEnabled: Flow<Boolean> = settings.map { preferences ->
         preferences[Keys.NOTIFICATIONS_ENABLED] ?: true
     }
 
-    override val soundEffects: Flow<Boolean> = dataStore.data.map { preferences ->
+    override val soundEffects: Flow<Boolean> = settings.map { preferences ->
         preferences[Keys.SOUND_EFFECTS] ?: true
     }
 
-    override val hapticFeedback: Flow<Boolean> = dataStore.data.map { preferences ->
+    override val hapticFeedback: Flow<Boolean> = settings.map { preferences ->
         preferences[Keys.HAPTIC_FEEDBACK] ?: true
     }
 
-    override val titleFont: Flow<String> = dataStore.data.map { preferences ->
+    override val titleFont: Flow<String> = settings.map { preferences ->
         preferences[Keys.TITLE_FONT] ?: "Anton"
     }
 
-    override val bodyFont: Flow<String> = dataStore.data.map { preferences ->
+    override val bodyFont: Flow<String> = settings.map { preferences ->
         preferences[Keys.BODY_FONT] ?: "Quicksand"
     }
 
@@ -318,7 +342,7 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { it[Keys.FIRST_RUN] = false }
     }
 
-    override val restTimerDuration: Flow<Int> = dataStore.data.map { preferences ->
+    override val restTimerDuration: Flow<Int> = settings.map { preferences ->
         preferences[Keys.REST_TIMER_DURATION] ?: 90
     }
 
@@ -326,29 +350,29 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { it[Keys.REST_TIMER_DURATION] = seconds }
     }
 
-    override val previousFromSameRoutine: Flow<Boolean> = dataStore.data.map { it[Keys.PREVIOUS_SAME_ROUTINE] ?: false }
-    override val effortAsRir: Flow<Boolean> = dataStore.data.map { it[Keys.EFFORT_AS_RIR] ?: false }
-    override val barWeight: Flow<Double> = dataStore.data.map { it[Keys.BAR_WEIGHT] ?: PlateCalculator.BARS.first() }
-    override val availablePlates: Flow<Set<Double>> = dataStore.data.map { preferences ->
+    override val previousFromSameRoutine: Flow<Boolean> = settings.map { it[Keys.PREVIOUS_SAME_ROUTINE] ?: false }
+    override val effortAsRir: Flow<Boolean> = settings.map { it[Keys.EFFORT_AS_RIR] ?: false }
+    override val barWeight: Flow<Double> = settings.map { it[Keys.BAR_WEIGHT] ?: PlateCalculator.BARS.first() }
+    override val availablePlates: Flow<Set<Double>> = settings.map { preferences ->
         preferences[Keys.PLATES]?.mapNotNull { it.toDoubleOrNull() }?.toSet()?.ifEmpty { null } ?: PlateCalculator.PLATES.toSet()
     }
 
-    override val accent: Flow<String?> = dataStore.data.map { it[Keys.ACCENT] }
-    override val ownAccent: Flow<String?> = dataStore.data.map { it[Keys.OWN_ACCENT] }
-    override val accentReach: Flow<String?> = dataStore.data.map { it[Keys.ACCENT_REACH] }
-    override val backdrop: Flow<String?> = dataStore.data.map { it[Keys.BACKDROP] }
-    override val backdropMoves: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_MOVES] ?: true }
-    override val backdropTrains: Flow<Boolean> = dataStore.data.map { it[Keys.BACKDROP_TRAINS] ?: true }
-    override val bodyForm: Flow<String?> = dataStore.data.map { it[Keys.BODY_FORM] }
-    override val setGoals: Flow<String?> = dataStore.data.map { it[Keys.SET_GOALS] }
-    override val weightGoal: Flow<Double?> = dataStore.data.map { it[Keys.WEIGHT_GOAL] }
-    override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
-    override val lessMotion: Flow<Boolean> = dataStore.data.map { it[Keys.LESS_MOTION] ?: false }
-    override val reminder: Flow<Int?> = dataStore.data.map { it[Keys.REMINDER] }.distinctUntilChanged()
+    override val accent: Flow<String?> = settings.map { it[Keys.ACCENT] }
+    override val ownAccent: Flow<String?> = settings.map { it[Keys.OWN_ACCENT] }
+    override val accentReach: Flow<String?> = settings.map { it[Keys.ACCENT_REACH] }
+    override val backdrop: Flow<String?> = settings.map { it[Keys.BACKDROP] }
+    override val backdropMoves: Flow<Boolean> = settings.map { it[Keys.BACKDROP_MOVES] ?: true }
+    override val backdropTrains: Flow<Boolean> = settings.map { it[Keys.BACKDROP_TRAINS] ?: true }
+    override val bodyForm: Flow<String?> = settings.map { it[Keys.BODY_FORM] }
+    override val setGoals: Flow<String?> = settings.map { it[Keys.SET_GOALS] }
+    override val weightGoal: Flow<Double?> = settings.map { it[Keys.WEIGHT_GOAL] }
+    override val frost: Flow<Boolean> = settings.map { it[Keys.FROST] ?: true }
+    override val lessMotion: Flow<Boolean> = settings.map { it[Keys.LESS_MOTION] ?: false }
+    override val reminder: Flow<Int?> = settings.map { it[Keys.REMINDER] }.distinctUntilChanged()
 
-    override val restAdapts: Flow<Boolean> = dataStore.data.map { it[Keys.REST_ADAPTS] ?: true }.distinctUntilChanged()
-    override val offersWarmup: Flow<Boolean> = dataStore.data.map { it[Keys.OFFERS_WARMUP] ?: true }.distinctUntilChanged()
-    override val bigClock: Flow<Boolean> = dataStore.data.map { it[Keys.BIG_CLOCK] ?: true }.distinctUntilChanged()
+    override val restAdapts: Flow<Boolean> = settings.map { it[Keys.REST_ADAPTS] ?: true }.distinctUntilChanged()
+    override val offersWarmup: Flow<Boolean> = settings.map { it[Keys.OFFERS_WARMUP] ?: true }.distinctUntilChanged()
+    override val bigClock: Flow<Boolean> = settings.map { it[Keys.BIG_CLOCK] ?: true }.distinctUntilChanged()
 
     override suspend fun setRestAdapts(enabled: Boolean) {
         dataStore.edit { it[Keys.REST_ADAPTS] = enabled }
@@ -370,20 +394,20 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { if (minutes == null) it.remove(Keys.REMINDER) else it[Keys.REMINDER] = minutes }
     }
 
-    override val edgeStyle: Flow<String?> = dataStore.data.map { it[Keys.EDGE_STYLE] }
-    override val designJson: Flow<String?> = dataStore.data.map { it[Keys.DESIGN] }
+    override val edgeStyle: Flow<String?> = settings.map { it[Keys.EDGE_STYLE] }
+    override val designJson: Flow<String?> = settings.map { it[Keys.DESIGN] }
 
-    override val island: Flow<String?> = dataStore.data.map { it[Keys.ISLAND] }
+    override val island: Flow<String?> = settings.map { it[Keys.ISLAND] }
 
-    override val homeTop: Flow<String?> = dataStore.data.map { it[Keys.HOME_TOP] }
+    override val homeTop: Flow<String?> = settings.map { it[Keys.HOME_TOP] }
 
-    override val heatBy: Flow<HeatBy> = dataStore.data.map { saved -> HeatBy.entries.find { it.name == saved[Keys.HEAT_BY] } ?: HeatBy.Volume }.distinctUntilChanged()
+    override val heatBy: Flow<HeatBy> = settings.map { saved -> HeatBy.entries.find { it.name == saved[Keys.HEAT_BY] } ?: HeatBy.Volume }.distinctUntilChanged()
 
     override suspend fun setHeatBy(by: HeatBy) {
         dataStore.edit { it[Keys.HEAT_BY] = by.name }
     }
 
-    override val seenHints: Flow<Set<String>> = dataStore.data.map { it[Keys.SEEN_HINTS].orEmpty() }.distinctUntilChanged()
+    override val seenHints: Flow<Set<String>> = settings.map { it[Keys.SEEN_HINTS].orEmpty() }.distinctUntilChanged()
 
     override suspend fun setHintSeen(vararg keys: String) {
         dataStore.edit { it[Keys.SEEN_HINTS] = it[Keys.SEEN_HINTS].orEmpty() + keys }
@@ -393,38 +417,38 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { it[Keys.HOME_TOP] = name }
     }
 
-    override val yearShown: Flow<String?> = dataStore.data.map { it[Keys.YEAR_SHOWN] }.distinctUntilChanged()
+    override val yearShown: Flow<String?> = settings.map { it[Keys.YEAR_SHOWN] }.distinctUntilChanged()
 
     override suspend fun setYearShown(shown: String) {
         dataStore.edit { it[Keys.YEAR_SHOWN] = shown }
     }
 
-    override val livePlan: Flow<String?> = dataStore.data.map { it[Keys.LIVE_PLAN] }.distinctUntilChanged()
+    override val livePlan: Flow<String?> = settings.map { it[Keys.LIVE_PLAN] }.distinctUntilChanged()
 
     override suspend fun setLivePlan(plan: String) {
         dataStore.edit { it[Keys.LIVE_PLAN] = plan }
     }
 
-    override val menu: Flow<String?> = dataStore.data.map { it[Keys.MENU] }
+    override val menu: Flow<String?> = settings.map { it[Keys.MENU] }
 
     override suspend fun setMenu(items: String?) {
-        dataStore.edit { if (items == null) it.remove(Keys.MENU) else it[Keys.MENU] = items }
+        dataStore.edit { if (items == null) it.forget(Keys.MENU) else it[Keys.MENU] = items }
     }
 
     override suspend fun setIsland(items: String?) {
-        dataStore.edit { if (items == null) it.remove(Keys.ISLAND) else it[Keys.ISLAND] = items }
+        dataStore.edit { if (items == null) it.forget(Keys.ISLAND) else it[Keys.ISLAND] = items }
     }
 
-    override fun blocks(page: BlockPage): Flow<String?> = dataStore.data.map { it[Keys.blocks(page)] }
+    override fun blocks(page: BlockPage): Flow<String?> = settings.map { it[Keys.blocks(page)] }
 
     override suspend fun setBlocks(page: BlockPage, blocks: String?) {
-        dataStore.edit { if (blocks == null) it.remove(Keys.blocks(page)) else it[Keys.blocks(page)] = blocks }
+        dataStore.edit { if (blocks == null) it.forget(Keys.blocks(page)) else it[Keys.blocks(page)] = blocks }
     }
 
-    override fun shareLook(topic: ShareTopic): Flow<String?> = dataStore.data.map { it[Keys.shareLook(topic)] }
+    override fun shareLook(topic: ShareTopic): Flow<String?> = settings.map { it[Keys.shareLook(topic)] }
 
     override suspend fun setShareLook(topic: ShareTopic, look: String?) {
-        dataStore.edit { if (look == null) it.remove(Keys.shareLook(topic)) else it[Keys.shareLook(topic)] = look }
+        dataStore.edit { if (look == null) it.forget(Keys.shareLook(topic)) else it[Keys.shareLook(topic)] = look }
     }
 
     override suspend fun setEdgeStyle(name: String) {
@@ -432,18 +456,18 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setDesignJson(json: String?) {
-        dataStore.edit { if (json == null) it.remove(Keys.DESIGN) else it[Keys.DESIGN] = json }
+        dataStore.edit { if (json == null) it.forget(Keys.DESIGN) else it[Keys.DESIGN] = json }
     }
 
     override suspend fun setAccent(name: String) {
         dataStore.edit {
             it[Keys.ACCENT] = name
-            it.remove(Keys.OWN_ACCENT)
+            it.forget(Keys.OWN_ACCENT)
         }
     }
 
     override suspend fun setOwnAccent(hex: String?) {
-        dataStore.edit { if (hex == null) it.remove(Keys.OWN_ACCENT) else it[Keys.OWN_ACCENT] = hex }
+        dataStore.edit { if (hex == null) it.forget(Keys.OWN_ACCENT) else it[Keys.OWN_ACCENT] = hex }
     }
 
     override suspend fun setAccentReach(name: String) {
@@ -474,14 +498,14 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { if (kilos == null) it.remove(Keys.WEIGHT_GOAL) else it[Keys.WEIGHT_GOAL] = kilos }
     }
 
-    override val coachRules: Flow<CoachRules> = dataStore.data.map { CoachRules.read(it[Keys.COACH_RULES]) }.distinctUntilChanged()
+    override val coachRules: Flow<CoachRules> = settings.map { CoachRules.read(it[Keys.COACH_RULES]) }.distinctUntilChanged()
 
     override suspend fun setCoachRules(rules: CoachRules) {
         val text = CoachRules.write(rules)
-        dataStore.edit { if (text == null) it.remove(Keys.COACH_RULES) else it[Keys.COACH_RULES] = text }
+        dataStore.edit { if (text == null) it.forget(Keys.COACH_RULES) else it[Keys.COACH_RULES] = text }
     }
 
-    override val coachWish: Flow<CoachWish> = dataStore.data.map { CoachWish.read(it[Keys.COACH_WISH]) }.distinctUntilChanged()
+    override val coachWish: Flow<CoachWish> = settings.map { CoachWish.read(it[Keys.COACH_WISH]) }.distinctUntilChanged()
 
     override suspend fun setCoachWish(wish: CoachWish) {
         dataStore.edit { it[Keys.COACH_WISH] = CoachWish.write(wish) }
@@ -507,32 +531,61 @@ class SettingsRepositoryImpl @Inject constructor(
         dataStore.edit { it[Keys.PLATES] = plates.map(Double::toString).toSet() }
     }
 
-    override val lastBackup: Flow<Long?> = dataStore.data.map { it[Keys.LAST_BACKUP] }
+    override val lastBackup: Flow<Long?> = settings.map { it[Keys.LAST_BACKUP] }
 
     override suspend fun setLastBackup(date: Long) {
         dataStore.edit { it[Keys.LAST_BACKUP] = date }
     }
 
-    override suspend fun snapshot(): SettingsSnapshot {
-        val values = dataStore.data.first().asMap().filterKeys { it !in Keys.OF_THIS_PHONE }.mapKeys { it.key.name }
-        return SettingsSnapshot(
-            booleans = values.only(), ints = values.only(), doubles = values.only(), strings = values.only(),
-            sets = values.only<Set<*>>().mapValues { (_, set) -> set.map(Any?::toString).toSet() }
-        )
+    /** Se quita lo que se eligió. Si la app sale con otra cosa, se guarda vacío: quitarlo sin más volvería a ella. */
+    private fun MutablePreferences.forget(key: Preferences.Key<String>) {
+        if (key.name in factory.strings) this[key] = "" else remove(key)
     }
 
-    override suspend fun restore(snapshot: SettingsSnapshot) {
-        dataStore.edit { settings ->
-            // Lo que no esté en la copia vuelve a como viene la app
-            settings.asMap().keys.filter { it !in Keys.OF_THIS_PHONE }.forEach { settings.remove(it) }
-            snapshot.booleans.forEach { (name, value) -> settings[booleanPreferencesKey(name)] = value }
-            snapshot.ints.forEach { (name, value) -> settings[intPreferencesKey(name)] = value }
-            snapshot.doubles.forEach { (name, value) -> settings[doublePreferencesKey(name)] = value }
-            snapshot.strings.forEach { (name, value) -> settings[stringPreferencesKey(name)] = value }
-            snapshot.sets.forEach { (name, value) -> settings[stringSetPreferencesKey(name)] = value }
+    override suspend fun snapshot(): SettingsSnapshot = dataStore.data.first().toSnapshot(except = Keys.OF_THIS_PHONE)
+
+    override suspend fun restore(snapshot: SettingsSnapshot) = replace(snapshot, except = Keys.OF_THIS_PHONE)
+
+    override val preset: Flow<SettingsSnapshot> = settings.map { it.toSnapshot(except = Keys.OF_THIS_PHONE + Keys.OF_THE_PERSON) }.distinctUntilChanged()
+
+    override suspend fun applyPreset(preset: SettingsSnapshot) = replace(preset, except = Keys.OF_THIS_PHONE + Keys.OF_THE_PERSON)
+
+    /** Lo que no esté en [snapshot] vuelve a como viene la app, y lo que se deja fuera se queda como estaba. */
+    private suspend fun replace(snapshot: SettingsSnapshot, except: Set<Preferences.Key<*>>) {
+        dataStore.edit { saved ->
+            saved.asMap().keys.filter { it !in except }.forEach { saved.remove(it) }
+            snapshot.toPreferences().asMap().filterKeys { it !in except }.forEach { (key, value) -> saved.put(key, value) }
         }
     }
-
-    private inline fun <reified T> Map<String, Any>.only(): Map<String, T> =
-        entries.mapNotNull { (name, value) -> (value as? T)?.let { name to it } }.toMap()
 }
+
+@Suppress("UNCHECKED_CAST")
+private fun MutablePreferences.put(key: Preferences.Key<*>, value: Any) = set(key as Preferences.Key<Any>, value)
+
+internal fun SettingsSnapshot.toPreferences(): Preferences = mutablePreferencesOf().also { all ->
+    booleans.forEach { (name, value) -> all[booleanPreferencesKey(name)] = value }
+    ints.forEach { (name, value) -> all[intPreferencesKey(name)] = value }
+    doubles.forEach { (name, value) -> all[doublePreferencesKey(name)] = value }
+    strings.forEach { (name, value) -> all[stringPreferencesKey(name)] = value }
+    sets.forEach { (name, value) -> all[stringSetPreferencesKey(name)] = value }
+}
+
+internal fun Preferences.toSnapshot(except: Set<Preferences.Key<*>>): SettingsSnapshot {
+    val values = asMap().filterKeys { it !in except }.mapKeys { it.key.name }
+    return SettingsSnapshot(
+        booleans = values.only(), ints = values.only(), doubles = values.only(), strings = values.only(),
+        sets = values.only<Set<*>>().mapValues { (_, set) -> set.map(Any?::toString).toSet() }
+    )
+}
+
+/** Lo que eligió la persona por encima de [factory]. Un texto vacío es que quitó lo que traía la app. */
+internal fun Preferences.over(factory: SettingsSnapshot): Preferences {
+    if (factory == SettingsSnapshot()) return this
+    val all = factory.toPreferences().toMutablePreferences()
+    all += this
+    all.asMap().filterValues { it == "" }.keys.forEach { all.remove(it) }
+    return all
+}
+
+private inline fun <reified T> Map<String, Any>.only(): Map<String, T> =
+    entries.mapNotNull { (name, value) -> (value as? T)?.let { name to it } }.toMap()

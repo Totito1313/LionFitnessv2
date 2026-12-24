@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
 import androidx.compose.ui.graphics.Color
+import com.schwarckstudio.lionfitness.data.repository.SettingsSnapshot
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Accent
@@ -90,6 +91,16 @@ class AdminTest {
         val text = setupText(factory, Appearance(), "1.0", onlyChanged = true, island = island)
         assertEquals(1, text.lines().count { it.startsWith("* ") })
         assertEquals(island, IslandLayout.read(checkNotNull(setupFrom(text)).island))
+    }
+
+    @Test
+    fun `every setting travels with the setup and is told by its name`() {
+        val settings = SettingsSnapshot(booleans = mapOf("sound_effects" to false, "frost" to false), ints = mapOf("rest_timer_duration" to 120), strings = mapOf("blocks_Home" to "HomeToday"))
+        val text = setupText(factory, Appearance(frost = false), "1.0", onlyChanged = true, settings = settings)
+        assertEquals(settings, checkNotNull(setupFrom(text)).settings)
+        assertTrue(text, "120" in text.substringBefore("DATOS"))
+        // Lo que ya se dice en Apariencia no se repite
+        assertEquals(4, text.lines().count { it.startsWith("* ") })
     }
 
     @Test

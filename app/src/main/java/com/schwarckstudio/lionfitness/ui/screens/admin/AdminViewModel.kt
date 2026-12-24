@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsSnapshot
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
@@ -41,6 +42,8 @@ data class AdminUiState(
     val island: List<Destination> = IslandLayout.default,
     val menu: MenuItems = MenuLayout.read(null, IslandLayout.default),
     val coach: CoachRules = CoachRules(),
+    /** Todos los ajustes, para llevarlos a otro teléfono. */
+    val settings: SettingsSnapshot = SettingsSnapshot(),
     val ready: Boolean = false
 )
 
@@ -56,9 +59,11 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
 
     val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, island.flow, settings.coachRules, edited) { saved, look, island, coach, mine ->
         AdminUiState(mine ?: saved, look, island, coach = coach, ready = true)
-    }.combine(menu.flow) { state, menu -> state.copy(menu = MenuItems(menu.shown - state.island.toSet(), menu.hidden - state.island.toSet())) }.stateIn(viewModelScope, SharingStarted.Eagerly, AdminUiState())
+    }.combine(menu.flow) { state, menu -> state.copy(menu = MenuItems(menu.shown - state.island.toSet(), menu.hidden - state.island.toSet())) }
+        .combine(settings.preset) { state, preset -> state.copy(settings = preset) }.stateIn(viewModelScope, SharingStarted.Eagerly, AdminUiState())
 
     init {
+        Factory = DesignTokens.fromJson(settings.factory.strings["design"])
         viewModelScope.launch {
             edited.filterNotNull().conflate().collect { withContext(NonCancellable) { settings.saveDesign(it) } }
         }
@@ -93,9 +98,25 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
         save { setMenu(MenuLayout.write(whole)) }
     }
 
-    /** Pone un aspecto entero: el que se pegó, o el de fábrica. */
+    /** Todo vuelve a como sale la app. */
+    fun reset() {
+        update { Factory }
+        applyPreset(settings.factory)
+    }
+
+    /** Los ajustes de una vez; lo que se está moviendo aquí se pone igual, para que no vuelva a escribirse encima. */
+    private fun applyPreset(preset: SettingsSnapshot) {
+        val items = IslandLayout.read(preset.strings["island"])
+        island.set(items)
+        menu.set(MenuLayout.read(preset.strings["menu"], emptyList()))
+        save { applyPreset(preset) }
+    }
+
+    /** Pone una configuración entera, la que llegó de otro teléfono. */
     internal fun apply(setup: AdminSetup) {
         update { setup.design }
+        setup.settings?.let { return applyPreset(it) }
+        // De antes de que viajaran los ajustes: solo trae el aspecto
         setIsland(IslandLayout.read(setup.island))
         save {
             val look = setup.appearance
