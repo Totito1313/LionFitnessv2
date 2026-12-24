@@ -136,7 +136,7 @@ fun LionHoldToConfirm(
                 scaleX = pressed
                 scaleY = pressed
             }
-            .frostControl(LionShapes.Pill, base = LionTheme.colors.Menu)
+            .frostControl(LionShapes.Pill)
             .pointerInput(active) {
                 if (active) awaitEachGesture {
                     val down = awaitFirstDown()

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -35,6 +36,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -76,12 +79,15 @@ fun LionSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     HostedSheet(onDismissRequest) {
+        val bottom = sheetBottom()
+        val tall = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
         LionSheetCard(
             modifier = modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = LionTheme.tokens.sheet.margin.dp)
-                .padding(bottom = sheetBottom())
-                .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * LionTheme.tokens.sheet.maxHeight),
+                .padding(bottom = bottom)
+                // Con el teclado abierto queda menos sitio: que no se meta debajo de la hora
+                .heightIn(max = minOf(tall * LionTheme.tokens.sheet.maxHeight, tall - bottom - WindowInsets.statusBars.asPaddingValues().calculateTopPadding())),
             title = title,
             subtitle = subtitle,
             onClose = onDismissRequest,

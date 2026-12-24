@@ -119,7 +119,9 @@ import kotlin.math.abs
 class DayActions(
     val onStart: (routineId: String) -> Unit, val onRepeat: (sessionId: String) -> Unit, val onOpenRoutine: (id: String) -> Unit, val onOpenWorkout: (sessionId: String) -> Unit, val onFree: () -> Unit,
     /** Null si la app no hace rutinas. */
-    val onRecommend: (() -> Unit)?
+    val onRecommend: (() -> Unit)?,
+    /** La rutina que se está entrenando ahora: su botón vuelve a ella en vez de prometer otra. */
+    val doing: String? = null
 )
 
 private const val WeekDays = 7
@@ -312,7 +314,8 @@ private fun TodayPlan.after(day: Int): String? {
 
 @Composable
 private fun DayButton(state: DayState, routine: RoutineLook?, lastSession: String?, actions: DayActions, modifier: Modifier) {
-    val text = stringResource(
+    val isDoing = routine != null && routine.id == actions.doing
+    val text = if (isDoing) stringResource(R.string.train_keep_going) else stringResource(
         when (state) {
             DayState.Rest -> R.string.train_empty_title
             DayState.Done -> if (lastSession != null) R.string.home_see_workout else R.string.plans_see_routine
@@ -323,12 +326,12 @@ private fun DayButton(state: DayState, routine: RoutineLook?, lastSession: Strin
     )
     val act = {
         when {
-            routine == null -> actions.onFree()
+            routine == null || isDoing -> actions.onFree()
             state == DayState.Done -> if (lastSession != null) actions.onOpenWorkout(lastSession) else actions.onOpenRoutine(routine.id)
             else -> actions.onStart(routine.id)
         }
     }
-    LionSplitButton(text, act, stringResource(R.string.program_more), modifier, UiIcons.Play.takeIf { state != DayState.Done }, fill = true, tone = LionTheme.colors.OnDark) { close ->
+    LionSplitButton(text, act, stringResource(R.string.program_more), modifier, UiIcons.Play.takeIf { state != DayState.Done || isDoing }, fill = true, tone = LionTheme.colors.OnDark) { close ->
         if (routine != null) {
             LionDropdownMenuItem(stringResource(R.string.plans_see_routine), { close(); actions.onOpenRoutine(routine.id) }, icon = UiIcons.Barbell)
             if (state == DayState.Done) LionDropdownMenuItem(stringResource(R.string.home_again), { close(); actions.onStart(routine.id) }, icon = UiIcons.Play)

@@ -23,6 +23,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,8 +81,12 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
 import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
+import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
@@ -160,9 +165,11 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
     }
     val pager = rememberPagerState { pages.size }
     LightStatusIcons(true)
-    val behind = remember { HazeState() }
-    Box(Modifier.fillMaxSize().background(color)) {
-        Box(Modifier.fillMaxSize().hazeSource(behind).background(color)) {
+    // Como al entrenar: lo que flota y las hojas desenfocan el cartel, y todo es del mismo tono
+    val poster = remember { HazeState() }
+    val sheets = remember { HazeState() }
+    CompositionLocalProvider(LocalPosterSource provides poster, LocalFrostSource provides sheets) { Box(Modifier.fillMaxSize().background(color)) {
+        Box(Modifier.fillMaxSize().hazeSource(poster).frostSource(sheets).background(color)) {
         if (!shape.isEmpty) BodyPoster(shape, LionTheme.tokens.poster.trainingBody.dp * 0.78f, kind = kind, centerX = 0.94f, focusY = 0.42f, headroom = LionSpace.x40 * 3)
         // La cifra llega hasta el cuerpo: que el blanco de un músculo no se coma el último número
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to color, 0.5f to color.copy(alpha = 0.7f), 0.8f to color.copy(alpha = 0f))))
@@ -195,8 +202,8 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
             AnimatedVisibility(isRoomy && week.isNotEmpty() && pages[pager.currentPage] == SummaryPage.Total) {
                 WeekCard(week, color, Modifier.padding(start = LionSpace.x10, end = LionSpace.x10, bottom = LionSpace.x8)) { scope.launch { pager.animateScrollToPage(pages.indexOf(SummaryPage.Week)) } }
             }
-            TrainingPanel(Modifier.padding(horizontal = LionSpace.x10), behind = behind) {
-                WorkoutFeeling(report.id, contentPadding = PaddingValues(horizontal = LionSpace.x4))
+            TrainingPanel(Modifier.padding(horizontal = LionSpace.x10)) {
+                WorkoutFeeling(report.id, inPanel = true)
                 Row(Modifier.padding(top = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
                     LionSplitButton(
                         stringResource(R.string.common_share), { navigator.navigate(Screen.Share(ShareTopic.Workout, report.id)) }, stringResource(R.string.content_desc_more), Modifier.weight(1f), UiIcons.Share, fill = true
@@ -206,7 +213,7 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
             }
         }
         LionConfetti(Modifier.fillMaxSize())
-    }
+    } }
 }
 
 @Composable
@@ -240,18 +247,18 @@ private fun TotalPage(report: WorkoutReport, previous: WorkoutReport?) {
     }
 }
 
-/** Una fila sobre el cartel, con su velo para que el texto se lea pase lo que pase detrás. */
+/** Una fila sobre el cartel, del material de las tarjetas. */
 @Composable
 private fun PosterRow(leading: @Composable () -> Unit, title: String, note: String?, value: String) {
-    val ink = LionTheme.colors.OnDark
+    val ink = LionTheme.colors.TextPrimary
     Row(
-        Modifier.fillMaxWidth().padding(bottom = LionSpace.x8).clip(LionShapes.RowPill).background(LionTheme.colors.Ink.copy(alpha = 0.24f)).padding(LionSpace.x10).semantics(mergeDescendants = true) { },
+        Modifier.fillMaxWidth().padding(bottom = LionSpace.x8).frostControl(LionShapes.RowPill, LionTheme.colors.CardBackground).padding(LionSpace.x10).semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically
     ) {
         leading()
         Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
             Text(title, style = LionType.body.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (note != null) Text(note, style = LionType.secondary, color = ink.copy(alpha = 0.9f))
+            if (note != null) Text(note, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         }
         Text(value, Modifier.padding(end = LionSpace.x8), ink, style = LionType.number.copy(fontWeight = FontWeight.Bold))
     }
@@ -262,7 +269,7 @@ private fun RecordsPage(report: WorkoutReport) {
     PageTitle(pluralStringResource(R.plurals.summary_new_records, report.records.size, report.records.size))
     report.records.forEach { exercise ->
         val record = exercise.record ?: return@forEach
-        PosterRow({ ExerciseMark(exercise.displayName(), exercise.work, LionTheme.colors.Ink.copy(alpha = 0.5f)) }, exercise.displayName(), null, record.mark.text())
+        PosterRow({ ExerciseMark(exercise.displayName(), exercise.work, LionTheme.colors.Cell) }, exercise.displayName(), null, record.mark.text())
     }
 }
 

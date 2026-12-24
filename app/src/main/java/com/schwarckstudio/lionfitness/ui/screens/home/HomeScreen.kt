@@ -110,6 +110,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.body.MetricSheet
 import com.schwarckstudio.lionfitness.ui.screens.routines.ReadyRoutinesViewModel
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutinesViewModel
+import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingViewModel
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekCard
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekStripHeight
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
@@ -133,6 +134,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     val header = rememberFigureHeaderState(extraHeight = WeekStripHeight)
     val coached by coach.uiState.collectAsStateWithLifecycle()
     val hints = LocalHints.current
+    val doing by hiltViewModel<ActiveTrainingViewModel>().doing.collectAsStateWithLifecycle()
     val hasContent = { block: Block ->
         when (block) {
             Block.HomeCoach -> coached.hasSomethingFor(BlockPage.Home)
@@ -198,7 +200,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                     state.top, plan,
                     DayActions(
                         onStart = { navigator.navigate(Screen.ActiveWorkout(it)) }, onRepeat = { navigator.navigate(Screen.RepeatWorkout(it)) }, onOpenRoutine = { navigator.navigate(Screen.RoutineDetail(it)) },
-                        onOpenWorkout = { navigator.navigate(Screen.WorkoutDetail(it)) }, onFree = { navigator.navigate(Screen.ActiveTraining) }, onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { coached.makesRoutines }
+                        onOpenWorkout = { navigator.navigate(Screen.WorkoutDetail(it)) }, onFree = { navigator.navigate(Screen.ActiveTraining) }, onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { coached.makesRoutines }, doing = doing
                     ), top = padding.calculateTopPadding(), isFirst = isFirst, title = title
                 )
             } ?: OpenCards(state, today, navigator)

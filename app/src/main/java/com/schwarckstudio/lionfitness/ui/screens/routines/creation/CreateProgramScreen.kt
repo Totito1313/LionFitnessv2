@@ -1,13 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
-import androidx.compose.runtime.LaunchedEffect
-import com.schwarckstudio.lionfitness.ui.theme.LionType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,9 +33,11 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIcon
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIdentity
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.LocalPlansTab
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
@@ -57,6 +58,7 @@ fun CreateProgramScreen(
     facts: EditorFactsViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
+    val plansTab = LocalPlansTab.current
     val state by viewModel.state.collectAsState()
     val options by viewModel.options.collectAsState()
     val plans by facts.plans.collectAsState()
@@ -99,10 +101,10 @@ fun CreateProgramScreen(
             else -> null
         },
         isSaving = state.isSaving,
-        onSave = { viewModel.save(onSaved = onBack) },
+        onSave = { viewModel.save { plansTab(2); onBack() } },
         onClose = onBack,
         saveAndText = state.start?.let { stringResource(R.string.program_save_start, startText(it)) },
-        onSaveAnd = { viewModel.save(begin = true, onSaved = onBack) }
+        onSaveAnd = { viewModel.save(begin = true) { plansTab(2); onBack() } }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             item(key = "identity") {

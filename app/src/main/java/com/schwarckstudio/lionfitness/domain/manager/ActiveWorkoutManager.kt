@@ -4,6 +4,7 @@ import android.os.SystemClock
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.previousFor
 import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.adaptedRest
@@ -144,19 +145,17 @@ class ActiveWorkoutManager @Inject constructor(
         }
     }
 
-    /** Fills in what was lifted last time, set by set (first with first, second with second). */
+    /** Fills in what was lifted last time, set by set. */
     private suspend fun withHistory(exercise: ActiveWorkoutExercise, routineId: String? = _state.value.routineId): ActiveWorkoutExercise {
         val sameRoutine = routineId?.takeIf { settingsRepository.previousFromSameRoutine.first() }
         val lastSession = sameRoutine?.let { workoutRepository.getLastSessionForExercise(exercise.exerciseId, it) }
             ?: workoutRepository.getLastSessionForExercise(exercise.exerciseId) ?: return exercise
-        val lastSets = lastSession.sets
-            .filter { it.exerciseId == exercise.exerciseId }
-            .sortedBy { it.setNumber }
+        val lastSets = previousFor(exercise.sets.map { it.type }, lastSession.sets.filter { it.exerciseId == exercise.exerciseId })
         return exercise.copy(
             previousAt = lastSession.session.startTime,
             toBeat = Records.toBeat(workoutRepository.getWorkingSets(exercise.exerciseId).map { it.mark }),
             sets = exercise.sets.mapIndexed { index, set ->
-                val last = lastSets.getOrNull(index)
+                val last = lastSets[index]
                 set.copy(
                     previousWeight = last?.weight, previousReps = last?.reps?.takeIf { it > 0 },
                     previousSeconds = last?.timeDuration, previousMeters = last?.distance

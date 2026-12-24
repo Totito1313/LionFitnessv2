@@ -70,9 +70,9 @@ class ExerciseActions(
     val onRemove: () -> Unit
 )
 
-/** Qué peso probar hoy, en una línea y por qué. Se usa o se quita. */
+/** Qué peso probar hoy, en una línea y por qué. Se usa o se quita; si ya es lo que está puesto, [onUse] es null y solo se dice. */
 @Composable
-fun TryLoad(load: NextLoad, onUse: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun TryLoad(load: NextLoad, onUse: (() -> Unit)?, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         Icon(UiIcons.Flame, null, tint = LionTheme.colors.GoldText, modifier = Modifier.size(LionIcon.Row))
         Column(Modifier.weight(1f)) {
@@ -80,7 +80,7 @@ fun TryLoad(load: NextLoad, onUse: () -> Unit, onDismiss: () -> Unit, modifier: 
             Text(load.why(), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         val description = stringResource(R.string.load_use)
-        LionButton(stringResource(R.string.train_use), onUse, Modifier.semantics { contentDescription = description }, LionButtonStyle.Secondary, LionButtonSize.Small)
+        if (onUse != null) LionButton(stringResource(R.string.train_use), onUse, Modifier.semantics { contentDescription = description }, LionButtonStyle.Secondary, LionButtonSize.Small)
         LionIconButton(UiIcons.Close, stringResource(R.string.load_dismiss), onDismiss, size = LionSize.Small)
     }
 }

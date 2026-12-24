@@ -39,6 +39,9 @@ class ActiveTrainingViewModel @Inject constructor(
     // The manager's own flow: a copy of it would replay the previous workout when reopening the screen
     val state: StateFlow<ActiveWorkoutState> = activeWorkoutManager.state
 
+    /** La rutina que se está entrenando, para quien no necesita enterarse de cada segundo que pasa. */
+    val doing: StateFlow<String?> = state.map { it.routineId.takeIf { _ -> it.isActive } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     /** El color que la persona le puso a la rutina en curso. */
     val ownColor: StateFlow<String?> = combine(state.map { it.routineId }.distinctUntilChanged(), routines.routineColors) { id, colors -> colors[id] }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)

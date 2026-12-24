@@ -1,7 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.filterNotNull
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -65,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlannedPil
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.SupersetLink
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.LocalPlansTab
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -73,6 +72,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -89,6 +90,7 @@ fun CreateRoutineScreen(
     facts: EditorFactsViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
+    val plansTab = LocalPlansTab.current
     val state by viewModel.state.collectAsState()
     val known by facts.context.collectAsState()
     val wish by facts.wish.collectAsState()
@@ -141,7 +143,7 @@ fun CreateRoutineScreen(
             else -> null
         },
         isSaving = state.isSaving,
-        onSave = { viewModel.save { navigator.back() } },
+        onSave = { viewModel.save { plansTab(0); navigator.back() } },
         onClose = { navigator.back() },
         saveAndText = stringResource(R.string.create_save_train),
         onSaveAnd = { viewModel.save { id -> navigator.replace(Screen.ActiveWorkout(id)) } }
@@ -162,7 +164,7 @@ fun CreateRoutineScreen(
                             adding = false
                         },
                         onSeeAll = seeAll, onClose = { adding = false }.takeIf { !isEmpty }
-                    ) { LionHint("create_body", stringResource(R.string.create_hint_title), stringResource(R.string.create_hint_text), rises = true) }
+                    ) { if (isEmpty) LionHint("create_body", stringResource(R.string.create_hint_title), stringResource(R.string.create_hint_text), rises = true) }
                     else Summary(state) { adding = true }
                 }
             }

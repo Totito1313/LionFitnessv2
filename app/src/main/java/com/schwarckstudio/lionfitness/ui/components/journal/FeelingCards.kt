@@ -2,9 +2,11 @@ package com.schwarckstudio.lionfitness.ui.components.journal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,13 +46,18 @@ private const val NotesShown = 3
 
 /** Cómo fue un entreno: si no se ha contado, las caras para contarlo; si sí, lo que se dijo. */
 @Composable
-fun WorkoutFeeling(sessionId: String, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(LionTheme.tokens.card.padding.dp), viewModel: FeelingViewModel = hiltViewModel(key = "feeling:$sessionId")) {
+fun WorkoutFeeling(sessionId: String, modifier: Modifier = Modifier, inPanel: Boolean = false, viewModel: FeelingViewModel = hiltViewModel(key = "feeling:$sessionId")) {
     LaunchedEffect(sessionId) { viewModel.show(FeelingSubject(sessionId = sessionId)) }
     val state = viewModel.uiState.collectAsStateWithLifecycle().value ?: return
     var opened by rememberSaveable { mutableStateOf(false) }
     var first by rememberSaveable { mutableStateOf<Int?>(null) }
     if (opened) FeelingSheet(state, first, viewModel::save) { opened = false; first = null }
-    LionCard(modifier.fillMaxWidth(), contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
+    // Dentro de un panel ya hay una tarjeta: otra encima sería una caja en una caja
+    val holder: @Composable (@Composable ColumnScope.() -> Unit) -> Unit = {
+        if (inPanel) Column(modifier.fillMaxWidth().padding(horizontal = LionSpace.x4), Arrangement.spacedBy(LionSpace.x14), content = it)
+        else LionCard(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x14), content = it)
+    }
+    holder {
         if (state.told.isEmpty()) {
             Text(stringResource(R.string.feeling_title), style = LionType.title, color = LionTheme.colors.TextPrimary)
             MoodPicker(null, { first = it; opened = true })

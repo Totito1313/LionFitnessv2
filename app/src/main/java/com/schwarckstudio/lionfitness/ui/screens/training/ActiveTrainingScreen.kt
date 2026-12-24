@@ -566,7 +566,9 @@ private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: Ex
         onPlates = { actions.onPlates(index) }.takeIf { exercise.measure == Measure.WEIGHT }
     ) {
         Column(Modifier.padding(start = LionSpace.x4, end = LionSpace.x4, bottom = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-            if (exercise.nextLoad != null && exercise.completedSets == 0) TryLoad(exercise.nextLoad, actions.onUseLoad, actions.onForgetLoad)
+            if (exercise.nextLoad != null && exercise.completedSets == 0) TryLoad(
+                exercise.nextLoad, actions.onUseLoad.takeIf { exercise.sets.any { it.type != SetType.WARMUP && (it.weightToLog != exercise.nextLoad.kilos || it.repsToLog != exercise.nextLoad.reps) } }, actions.onForgetLoad
+            )
             // De una en una: primero con cuánto se va a trabajar y luego cómo llegar a ello
             else if (offersWarmup && actions.warmup.isNotEmpty()) TryWarmup(actions.warmup, actions.onWarmup, onNoWarmup)
             SetReferences(set, exercise, { actions.onEffort(index) })

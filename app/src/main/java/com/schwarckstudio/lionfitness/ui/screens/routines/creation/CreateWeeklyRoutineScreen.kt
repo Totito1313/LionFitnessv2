@@ -43,6 +43,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineTra
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayName
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.LocalPlansTab
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -57,6 +58,7 @@ fun CreateWeeklyRoutineScreen(
     facts: EditorFactsViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
+    val plansTab = LocalPlansTab.current
     val state by viewModel.state.collectAsState()
     val options by viewModel.options.collectAsState()
     val known by facts.context.collectAsState()
@@ -102,9 +104,9 @@ fun CreateWeeklyRoutineScreen(
             else -> null
         },
         isSaving = state.isSaving,
-        onSave = { viewModel.save { navigator.back() } },
+        onSave = { viewModel.save { plansTab(1); navigator.back() } },
         onClose = { navigator.back() },
-        saveAndText = stringResource(R.string.plan_save_use), onSaveAnd = { viewModel.save(use = true) { navigator.back() } }
+        saveAndText = stringResource(R.string.plan_save_use), onSaveAnd = { viewModel.save(use = true) { plansTab(1); navigator.back() } }
     ) { padding ->
         val side = Modifier.padding(horizontal = LionSpace.x16)
         Column(

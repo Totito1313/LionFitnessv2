@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -241,6 +242,14 @@ private class Opened(private val first: String?, private val chosen: MutableStat
 private fun rememberOpened(first: String?, list: LazyListState): Opened {
     val chosen = rememberSaveable { mutableStateOf<String?>(null) }
     val hold = rememberListHold(list)
+    // Al empezar otro plan cambia lo que va primero. La lista se quedaría con lo que se veía, que ahora está abajo, y el nuevo no saldría
+    var shown by rememberSaveable { mutableStateOf(first) }
+    LaunchedEffect(first) {
+        if (first == shown) return@LaunchedEffect
+        shown = first
+        chosen.value = null
+        list.requestScrollToItem(0)
+    }
     return remember(first, hold) { Opened(first, chosen, hold) }
 }
 

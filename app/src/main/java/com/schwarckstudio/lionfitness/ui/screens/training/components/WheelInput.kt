@@ -142,7 +142,8 @@ internal fun WheelInput(figure: SetFigure, modifier: Modifier = Modifier) {
             }
         }
         // La unidad va pegada a la cifra que haya en el centro, sin moverla de su eje
-        val centre = (if (focused) draft.value.text else figure.after(spin.nearest).orEmpty()).ifEmpty { "—" }
+        // Con el cronómetro en marcha no hay otras cifras alrededor: la del centro es la que se ve
+        val centre = (if (focused) draft.value.text else if (spin.isStill) figure.text else figure.after(spin.nearest).orEmpty()).ifEmpty { "—" }
         val gap = with(LocalDensity.current) { LionSpace.x4.roundToPx() }
         val half = remember(centre, big, long) { measurer.measure(centre, styleOf(centre), maxLines = 1).size.width / 2 }
         Text(

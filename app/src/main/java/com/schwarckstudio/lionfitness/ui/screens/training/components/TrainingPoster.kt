@@ -32,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -203,18 +204,21 @@ fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseAc
     Row(
         modifier.fillMaxWidth().padding(horizontal = LionSpace.x14, vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
-        Box(Modifier.weight(1f)) { FrostInside { Row(glass.padding(LionSpace.x6), Arrangement.spacedBy(LionSpace.x6), Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { FrostInside { Row(glass.height(LionSize.Medium).padding(horizontal = LionSpace.x4), Arrangement.spacedBy(LionSpace.x4), Alignment.CenterVertically) {
             Text(stringResource(R.string.train_sets_label), Modifier.padding(start = LionSpace.x10, end = LionSpace.x4), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
-            Row(Modifier.weight(1f).fadingHorizontalScroll(row), horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+            Row(Modifier.weight(1f).fadingHorizontalScroll(row), Arrangement.spacedBy(LionSpace.x4), Alignment.CenterVertically) {
                 exercise.sets.forEachIndexed { index, set ->
                     key(set.id) { SetChip(set, exercise.measure, index == current, exercise.sets.size > 1, { actions.onTypeChange(index, it) }, { actions.onDeleteSet(index) }) { actions.onSelectSet(set) } }
                 }
             }
-            LionIconButton(UiIcons.Plus, stringResource(R.string.train_add_set), actions.onAddSet, size = LionSize.Medium)
+            LionIconButton(UiIcons.Plus, stringResource(R.string.train_add_set), actions.onAddSet, size = SetChipSize)
         } } }
         ExerciseMenu(exercise, actions)
     }
 }
+
+/** Con su margen, la píldora mide lo que el botón que tiene al lado. */
+private val SetChipSize: Dp @Composable @ReadOnlyComposable get() = LionSize.Medium - LionSpace.x8
 
 @Composable
 private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean, canDelete: Boolean, onType: (SetType) -> Unit, onDelete: () -> Unit, onClick: () -> Unit) {
@@ -237,13 +241,13 @@ private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean,
     ).joinToString(", ")
     Box {
         Box(
-            Modifier.pressable(onClick, role = Role.Tab, onLongClickLabel = stringResource(R.string.train_set_type), onLongClick = { open = true }).size(LionSize.Medium).clip(CircleShape).background(fill)
+            Modifier.pressable(onClick, role = Role.Tab, onLongClickLabel = stringResource(R.string.train_set_type), onLongClick = { open = true }).size(SetChipSize).clip(CircleShape).background(fill)
                 .semantics { contentDescription = label; selected = isCurrent },
             contentAlignment = Alignment.Center
         ) {
             // Una que no es normal lleva su letra: que cambió se ve sin abrirla
             val code = set.type.letter()
-            if (set.isCompleted) Icon(if (set.isPersonalRecord) UiIcons.Trophy else UiIcons.Check, null, tint = ink, modifier = Modifier.size(LionIcon.Medium))
+            if (set.isCompleted) Icon(if (set.isPersonalRecord) UiIcons.Trophy else UiIcons.Check, null, tint = ink, modifier = Modifier.size(LionIcon.Small))
             else Text(code ?: set.setNumber.toString(), Modifier.clearAndSetSemantics { }, ink, style = LionType.number.copy(fontWeight = FontWeight.Bold), maxLines = 1)
         }
         LionDropDownMenu(open, { open = false }) { SetOptions(set, canDelete, onType, onDelete) { open = false } }
