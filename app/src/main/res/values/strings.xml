@@ -275,7 +275,6 @@
     <string name="train_record">Récord</string>
     <string name="train_add_set">Añadir serie</string>
     <string name="train_sets_label">Series</string>
-    <string name="train_less_sets">Quitar la última serie</string>
     <string name="train_delete_set">Eliminar serie</string>
     <string name="train_set_type">Tipo de serie</string>
     <string name="train_add_exercise">Añadir ejercicio</string>
@@ -1209,7 +1208,6 @@
     <string name="blocks_reset">Dejarlos como venían</string>
     <string name="blocks_reset_message">Vuelven todos los bloques, en el orden y el ancho de fábrica. Tus datos no cambian.</string>
     <string name="block_today">Hoy</string>
-    <string name="block_week">Tu semana</string>
     <string name="block_summary">Cuánto has entrenado</string>
     <string name="block_with_data">Sale cuando haya algo que mostrar</string>
 
@@ -2584,4 +2582,39 @@
     <string name="workouts_empty_make_note">Di cuánto rato tienes y sale hecha</string>
     <string name="workouts_empty_backup">Traer una copia</string>
     <string name="workouts_empty_backup_note">Si ya usabas LionFitness en otro teléfono</string>
+    <string name="widget_run_best_now">Es tu mejor racha</string>
+    <plurals name="widget_run_best"><item quantity="one">Tu mejor racha: %1$d semana</item><item quantity="other">Tu mejor racha: %1$d semanas</item></plurals>
+    <string name="widget_run_weeks">Tus últimas semanas</string>
+    <string name="widget_run_strip">Entrenaste %1$d de las últimas %2$d semanas</string>
+    <string name="widget_time">Tiempo esta semana</string>
+    <string name="widget_time_each">%1$s por entreno</string>
+    <string name="widget_time_usual">Lo normal</string>
+    <string name="widget_time_longest">El más largo</string>
+    <string name="widget_near">A un paso de récord</string>
+    <string name="widget_near_none">Cuando una marca se te quede cerca, saldrá aquí</string>
+    <string name="widget_near_how">Con ese peso, la próxima vez busca esas repeticiones.</string>
+    <plurals name="widget_near_reps"><item quantity="one">%1$d rep más con %2$s kg</item><item quantity="other">%1$d reps más con %2$s kg</item></plurals>
+    <plurals name="widget_near_bare"><item quantity="one">%1$d rep más</item><item quantity="other">%1$d reps más</item></plurals>
+    <string name="widget_rest">Lo que más descansa</string>
+    <string name="widget_rest_none">Aquí verás los músculos que llevan más días parados</string>
+    <plurals name="widget_rest_days"><item quantity="one">%1$d día</item><item quantity="other">%1$d días</item></plurals>
+    <string name="widget_month">Este mes</string>
+    <string name="widget_month_first">Es tu primer mes</string>
+    <string name="widget_month_kilos">kilos que en %1$s a estas alturas</string>
+    <string name="widget_month_against">frente a %1$s</string>
+    <string name="widget_effort">Esfuerzo medio</string>
+    <string name="widget_effort_none">Di cuántas te quedaban al acabar una serie y verás aquí cuánto aprietas</string>
+    <string name="widget_effort_hard">Casi al límite</string>
+    <string name="widget_effort_good">Cerca del límite, con margen</string>
+    <string name="widget_effort_easy">Con mucho margen</string>
+    <string name="widget_balance">Equilibrio</string>
+    <string name="widget_balance_most">%1$d %% de tus series</string>
+    <string name="widget_heavy_next">Para %1$s te faltan %2$s kg</string>
+    <string name="widget_last_workout">Último entreno</string>
+    <string name="widget_advice">Para ti</string>
+    <string name="widget_muscle_short">El que más se queda corto</string>
+    <string name="widget_per_week">Entrenos por semana</string>
+    <string name="widget_time_block">Tiempo entrenando</string>
+    <string name="widget_month_block">Este mes y el pasado</string>
+    <plurals name="widget_sets_count"><item quantity="one">%1$d serie</item><item quantity="other">%1$d series</item></plurals>
 </resources>

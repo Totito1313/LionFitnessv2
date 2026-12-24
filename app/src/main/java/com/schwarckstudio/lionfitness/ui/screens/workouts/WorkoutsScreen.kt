@@ -277,7 +277,7 @@ private fun Held(report: WorkoutReport, change: Double?, at: Rect, actions: LogA
     @Composable
     fun Tool(icon: ImageVector, label: Int, tint: Color = LionTheme.colors.TextPrimary, onClick: () -> Unit) = LionIconButton(icon, stringResource(label), { onDismiss(); onClick() }, size = LionSize.Large, background = Color.Transparent, tint = tint)
     LionHeld(
-        at, onDismiss, hint = { LionHint("workout_photo", stringResource(R.string.log_photo_hint_title), stringResource(R.string.log_photo_hint_text), tail = 0.46f) },
+        at, onDismiss, hint = { LionHint("workout_photo", stringResource(R.string.log_photo_hint_title), stringResource(R.string.log_photo_hint_text), tail = 0.46f, leavesSeen = true) },
         toolbar = {
             Tool(UiIcons.Repeat, R.string.log_repeat, onClick = actions.onRepeat)
             Tool(UiIcons.Edit, R.string.log_edit, onClick = actions.onEdit)

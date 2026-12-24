@@ -132,18 +132,38 @@ internal fun HighlightsCard(highlights: List<Highlight>, onOpenExercise: (String
     val colors = LionTheme.colors
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         highlights.forEach { highlight ->
-            when (highlight) {
-                is Highlight.Rising -> HighlightPill(UiIcons.Trend, colors.SuccessFill, stringResource(R.string.insight_rising, highlight.lift.exercise.displayName(), (highlight.lift.change ?: 0.0).localText(1))) { onOpenExercise(highlight.lift.exercise.exerciseId) }
-                is Highlight.Stalled -> HighlightPill(
-                    UiIcons.Pause, colors.RoutineLegs, pluralStringResource(R.plurals.insight_stalled, highlight.lift.weeksSinceBest, highlight.lift.exercise.displayName(), highlight.lift.weeksSinceBest)
-                ) { onOpenExercise(highlight.lift.exercise.exerciseId) }
-                is Highlight.WeightAndStrength -> HighlightPill(UiIcons.Scale, colors.RoutinePush, highlight.text())
-                is Highlight.Resting -> HighlightPill(UiIcons.Clock, colors.RoutineLegs, pluralStringResource(R.plurals.insight_resting, highlight.days, highlight.zone.label, highlight.days), onOpenBody)
-                is Highlight.Away -> HighlightPill(UiIcons.Clock, colors.RoutineLegs, pluralStringResource(R.plurals.insight_away, highlight.days, highlight.days))
-                is Highlight.Records -> HighlightPill(UiIcons.Trophy, colors.RoutineOchre, pluralStringResource(R.plurals.insight_records, highlight.count, highlight.count, highlight.last.displayName())) { onOpenExercise(highlight.last.exerciseId) }
+            val open: (() -> Unit)? = when (highlight) {
+                is Highlight.Rising -> ({ onOpenExercise(highlight.lift.exercise.exerciseId) })
+                is Highlight.Stalled -> ({ onOpenExercise(highlight.lift.exercise.exerciseId) })
+                is Highlight.Records -> ({ onOpenExercise(highlight.last.exerciseId) })
+                is Highlight.Resting -> onOpenBody
+                is Highlight.WeightAndStrength, is Highlight.Away -> null
             }
+            HighlightPill(highlight.icon, highlight.color(), highlight.told(), open)
         }
     }
+}
+
+/** Lo que ha pasado, dicho en una frase. */
+@Composable
+internal fun Highlight.told(): String = when (this) {
+    is Highlight.Rising -> stringResource(R.string.insight_rising, lift.exercise.displayName(), (lift.change ?: 0.0).localText(1))
+    is Highlight.Stalled -> pluralStringResource(R.plurals.insight_stalled, lift.weeksSinceBest, lift.exercise.displayName(), lift.weeksSinceBest)
+    is Highlight.WeightAndStrength -> text()
+    is Highlight.Resting -> pluralStringResource(R.plurals.insight_resting, days, zone.label, days)
+    is Highlight.Away -> pluralStringResource(R.plurals.insight_away, days, days)
+    is Highlight.Records -> pluralStringResource(R.plurals.insight_records, count, count, last.displayName())
+}
+
+internal val Highlight.icon: ImageVector
+    get() = when (this) { is Highlight.Rising -> UiIcons.Trend; is Highlight.Stalled -> UiIcons.Pause; is Highlight.WeightAndStrength -> UiIcons.Scale; is Highlight.Records -> UiIcons.Trophy; is Highlight.Resting, is Highlight.Away -> UiIcons.Clock }
+
+@Composable
+internal fun Highlight.color(): Color = when (this) {
+    is Highlight.Rising -> LionTheme.colors.SuccessFill
+    is Highlight.WeightAndStrength -> LionTheme.colors.RoutinePush
+    is Highlight.Records -> LionTheme.colors.RoutineOchre
+    is Highlight.Stalled, is Highlight.Resting, is Highlight.Away -> LionTheme.colors.RoutineLegs
 }
 
 @Composable

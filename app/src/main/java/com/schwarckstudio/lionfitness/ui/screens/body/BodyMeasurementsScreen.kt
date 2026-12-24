@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.data.model.BodySide
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.WAIST_LIMIT
 import com.schwarckstudio.lionfitness.domain.logic.reference
@@ -36,6 +37,7 @@ import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPoster
+import com.schwarckstudio.lionfitness.ui.components.kit.LionArea
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -113,7 +115,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                 else -> true
             }
         }
-    ) { block, _ ->
+    ) { block, size ->
         when (block) {
             Block.BodyWeight -> if (weights.isEmpty()) {
                 EmptyPoster(
@@ -126,18 +128,19 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             Block.BodyGoal -> Titled(block) { WeightGoalCard(state.plan) { hasGoalSheet = true } }
             Block.BodyChange -> Titled(block) { ChangeCard(state.points) { hasPartsSheet = true } }
             Block.BodyCoach -> Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Body, coached, coach::painIsGone) }
-            Block.BodyWaist -> WaistTile(state) { if (state.height == null) navigator.navigate(Screen.Profile) else opened = BodyMetric.WAIST }
+            Block.BodyWaist -> WaistTile(size, state) { if (state.height == null) navigator.navigate(Screen.Profile) else opened = BodyMetric.WAIST }
             Block.BodyTape -> Titled(block) {
                 TapeCard(state, { withTape = true; onMeasuringChange(true) }, { navigator.navigate(Screen.Profile) }) { viewModel.save(mapOf(BodyMetric.FAT to it)) }
             }
-            Block.BodyFat -> MetricTile(BodyMetric.FAT, state) { opened = it }
-            Block.BodyMuscle -> MetricTile(BodyMetric.MUSCLE, state) { opened = it }
-            Block.BodyWater -> MetricTile(BodyMetric.WATER, state) { opened = it }
+            Block.BodyFat -> MetricTile(size, BodyMetric.FAT, state) { opened = it }
+            Block.BodyMuscle -> MetricTile(size, BodyMetric.MUSCLE, state) { opened = it }
+            Block.BodyWater -> MetricTile(size, BodyMetric.WATER, state) { opened = it }
             Block.BodyBmi -> FigureTile(
                 stringResource(R.string.body_bmi_label), block.icon, state.bmi?.localText(1), null,
                 stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note),
                 // Lo que falta se pone tocándolo; con la cifra puesta no hay nada que abrir
-                onClick = if (state.height == null) ({ navigator.navigate(Screen.Profile) }) else if (state.bmi == null) ({ onMeasuringChange(true) }) else null
+                onClick = if (state.height == null) ({ navigator.navigate(Screen.Profile) }) else if (state.bmi == null) ({ onMeasuringChange(true) }) else null,
+                size = size, visual = state.height?.let { height -> trail(size, stringResource(R.string.body_bmi_label), weights.map { it.day to it.value / (height / 100.0).let { meters -> meters * meters } }) }
             )
             Block.BodyPerimeters -> Titled(block) {
                 PerimetersCard(state.series) { opened = it }
@@ -197,7 +200,7 @@ private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>
 
 /** La cintura frente a la altura. Se dice qué se recomienda, no si está bien o mal. */
 @Composable
-private fun WaistTile(state: BodyUiState, onOpen: () -> Unit) {
+private fun WaistTile(size: BlockSize, state: BodyUiState, onOpen: () -> Unit) {
     val ratio = state.waistToHeight
     val isBelow = ratio != null && ratio < WAIST_LIMIT
     FigureTile(
@@ -208,21 +211,28 @@ private fun WaistTile(state: BodyUiState, onOpen: () -> Unit) {
             isBelow -> stringResource(R.string.waist_below, WAIST_LIMIT.localText(1))
             else -> stringResource(R.string.waist_above, WAIST_LIMIT.localText(1))
         },
-        noteColor = if (isBelow) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary, onClick = onOpen
+        noteColor = if (isBelow) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary, size = size, onClick = onOpen,
+        visual = trail(size, stringResource(Block.BodyWaist.title), state.series[BodyMetric.WAIST].orEmpty().map { it.day to it.value })
     )
 }
 
 @Composable
-private fun MetricTile(metric: BodyMetric, state: BodyUiState, onOpen: (BodyMetric) -> Unit) {
+private fun MetricTile(size: BlockSize, metric: BodyMetric, state: BodyUiState, onOpen: (BodyMetric) -> Unit) {
     val entries = state.series[metric].orEmpty()
     val locale = appLocale
     FigureTile(
         metric.label(), if (metric == BodyMetric.WATER) UiIcons.Drop else if (metric == BodyMetric.FAT) UiIcons.Flame else UiIcons.Barbell,
         entries.lastOrNull()?.value?.localText(1), metric.unit,
-        entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add),
-        onClick = { onOpen(metric) }
+        entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add), size = size,
+        onClick = { onOpen(metric) }, visual = trail(size, metric.label(), entries.map { it.day to it.value })
     )
 }
+
+/** En grande, la cifra lleva debajo cómo ha ido; con una sola medida todavía no hay nada que dibujar. */
+private fun trail(size: BlockSize, name: String, points: List<Pair<Long, Double>>): (@Composable () -> Unit)? =
+    if (size != BlockSize.Large || points.size < 2) null else ({ LionArea(points.map { it.second }, name, Modifier.fillMaxWidth().height(TrailHeight), days = points.map { it.first }) })
+
+private val TrailHeight = 120.dp
 
 /** "−1,2 kg desde el 3 nov": sin color, porque subir o bajar es bueno o malo según lo que busque cada persona. */
 @Composable

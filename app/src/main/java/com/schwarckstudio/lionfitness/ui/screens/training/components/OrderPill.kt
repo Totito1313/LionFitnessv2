@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -77,13 +76,7 @@ fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExer
                 }
             }
             rest.take(shown).forEach { other ->
-                Box(Modifier.pressable({ onOpen(other) }).semantics { contentDescription = other.exerciseName }) {
-                    OrderMark(other, isCurrent = false, color, LionSize.Large, isDone = other.isCompleted)
-                    // Su turno: sin el número, tres dibujos no dicen que es lo que viene
-                    Box(Modifier.align(Alignment.BottomEnd).size(LionSize.Dot).clip(CircleShape).background(ink), contentAlignment = Alignment.Center) {
-                        Text((order.indexOf(other) + 1).toString(), Modifier.clearAndSetSemantics { }, color, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1)
-                    }
-                }
+                Box(Modifier.pressable({ onOpen(other) }).semantics { contentDescription = other.exerciseName }) { OrderMark(other, isCurrent = false, color, LionSize.Large, isDone = other.isCompleted) }
             }
             Icon(UiIcons.ChevronDown, null, tint = ink, modifier = Modifier.padding(end = LionSpace.x6).size(LionIcon.Small))
         }

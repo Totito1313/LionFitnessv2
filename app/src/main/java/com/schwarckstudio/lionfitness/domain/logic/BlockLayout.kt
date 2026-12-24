@@ -6,7 +6,6 @@ enum class BlockPage { Home, Progress, Body, Muscles }
 /** Lo que ocupa un bloque en la rejilla de dos columnas: una celda, dos de ancho o cuatro. Cuanto más grande, más cuenta. */
 enum class BlockSize { Small, Wide, Large }
 
-private val Figure = listOf(BlockSize.Small, BlockSize.Wide)
 private val Widget = BlockSize.entries.toList()
 
 /**
@@ -18,49 +17,61 @@ enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockS
     // Los domingos
     HomeRecap(BlockPage.Home),
     HomeStart(BlockPage.Home),
-    HomeActions(BlockPage.Home),
+    HomeActions(BlockPage.Home, Widget, BlockSize.Wide),
     HomeStrength(BlockPage.Home, Widget),
     HomeMuscles(BlockPage.Home, Widget),
     HomeVolume(BlockPage.Home, Widget, BlockSize.Wide),
     HomeRecords(BlockPage.Home, Widget),
     HomeWeight(BlockPage.Home, Widget),
+    // La racha y la semana son dos cosas: cada una con su widget
+    HomeRun(BlockPage.Home, Widget),
+    HomeNear(BlockPage.Home, Widget),
     HomeChallenges(BlockPage.Home, Widget, BlockSize.Wide),
     // Solo a final de año
     HomeYear(BlockPage.Home),
-    HomeCoach(BlockPage.Home),
+    HomeCoach(BlockPage.Home, Widget, BlockSize.Large),
     HomeStreak(BlockPage.Home, Widget, BlockSize.Large),
-    HomeRoutines(BlockPage.Home),
-    HomeSets(BlockPage.Home),
-    HomeRecent(BlockPage.Home),
+    HomeRoutines(BlockPage.Home, Widget, BlockSize.Large),
+    HomeSets(BlockPage.Home, Widget, BlockSize.Large),
+    HomeRecent(BlockPage.Home, Widget, BlockSize.Large),
+    HomeTime(BlockPage.Home, Widget, placed = false),
+    HomeRest(BlockPage.Home, Widget, placed = false),
+    HomeMonth(BlockPage.Home, Widget, placed = false),
+    HomeEffort(BlockPage.Home, Widget, placed = false),
+    HomeBalance(BlockPage.Home, Widget, placed = false),
     // Los kilos, a lo ancho, ya dicen con qué se comparan
-    HomeHeavy(BlockPage.Home, listOf(BlockSize.Wide), placed = false),
-    // La constancia, en grande, ya es el mes entero
-    HomeActivity(BlockPage.Home, placed = false),
-    // Lo de arriba ya cuenta la semana
-    HomeWeek(BlockPage.Home, placed = false),
+    HomeHeavy(BlockPage.Home, Widget, BlockSize.Wide, placed = false),
+    // «Tu semana», en grande, ya es el mes entero
+    HomeActivity(BlockPage.Home, Widget, BlockSize.Large, placed = false),
     ProgressStrength(BlockPage.Progress, Widget, BlockSize.Large),
     ProgressVolume(BlockPage.Progress, Widget),
-    ProgressWorkouts(BlockPage.Progress, Figure),
-    ProgressHeavy(BlockPage.Progress),
+    ProgressWorkouts(BlockPage.Progress, Widget),
+    ProgressHeavy(BlockPage.Progress, Widget, BlockSize.Wide),
     ProgressRecords(BlockPage.Progress, Widget),
     ProgressMuscles(BlockPage.Progress, Widget),
-    ProgressLifts(BlockPage.Progress),
-    ProgressHighlights(BlockPage.Progress),
-    ProgressCoach(BlockPage.Progress),
-    ProgressConsistency(BlockPage.Progress),
+    ProgressTime(BlockPage.Progress, Widget),
+    ProgressMonth(BlockPage.Progress, Widget),
+    ProgressNear(BlockPage.Progress, Widget, BlockSize.Wide),
+    ProgressLifts(BlockPage.Progress, Widget, BlockSize.Large),
+    ProgressHighlights(BlockPage.Progress, Widget, BlockSize.Large),
+    ProgressRest(BlockPage.Progress, Widget),
+    ProgressEffort(BlockPage.Progress, Widget),
+    ProgressCoach(BlockPage.Progress, Widget, BlockSize.Large),
+    ProgressConsistency(BlockPage.Progress, Widget, BlockSize.Large),
+    ProgressRun(BlockPage.Progress, Widget, placed = false),
     ProgressChallenges(BlockPage.Progress, Widget, BlockSize.Large),
-    ProgressSummary(BlockPage.Progress),
-    ProgressZones(BlockPage.Progress),
+    ProgressSummary(BlockPage.Progress, Widget, BlockSize.Large),
+    ProgressZones(BlockPage.Progress, Widget, BlockSize.Large),
     BodyWeight(BlockPage.Body),
     BodyGoal(BlockPage.Body),
     BodyChange(BlockPage.Body),
     BodyCoach(BlockPage.Body),
     // La grasa ya sale en lo que ha cambiado
-    BodyFat(BlockPage.Body, Figure, placed = false),
-    BodyWaist(BlockPage.Body, Figure),
-    BodyBmi(BlockPage.Body, Figure),
-    BodyMuscle(BlockPage.Body, Figure),
-    BodyWater(BlockPage.Body, Figure),
+    BodyFat(BlockPage.Body, Widget, placed = false),
+    BodyWaist(BlockPage.Body, Widget),
+    BodyBmi(BlockPage.Body, Widget),
+    BodyMuscle(BlockPage.Body, Widget),
+    BodyWater(BlockPage.Body, Widget),
     BodyTape(BlockPage.Body),
     BodyPerimeters(BlockPage.Body),
     BodySides(BlockPage.Body),
@@ -143,14 +154,47 @@ object BlockLayout {
     fun move(blocks: List<PlacedBlock>, block: Block, target: Block) =
         blocks.moved(blocks.indexOfFirst { it.block == block }, blocks.indexOfFirst { it.block == target })
 
-    /** Lo que ocupa cada uno. Uno pequeño que se queda sin pareja se estira a lo ancho: no se deja un hueco. */
-    fun sizes(blocks: List<PlacedBlock>): List<BlockSize> {
-        val sizes = blocks.map { it.size }.toMutableList()
+    /** Hasta dónde se busca pareja para uno pequeño: traer uno del final sería mover lo que la persona puso allí. */
+    private const val NEAR = 2
+
+    /** El orden en que se ven: si a uno pequeño le queda un hueco al lado, sube el siguiente pequeño que esté cerca. */
+    fun flow(blocks: List<PlacedBlock>): List<PlacedBlock> {
+        val left = blocks.toMutableList()
+        val shown = mutableListOf<PlacedBlock>()
+        while (left.isNotEmpty()) {
+            val one = left.removeAt(0)
+            shown += one
+            if (one.size != BlockSize.Small) continue
+            val pair = left.take(NEAR + 1).indexOfFirst { it.size == BlockSize.Small }
+            if (pair >= 0) shown += left.removeAt(pair)
+        }
+        return shown
+    }
+
+    /** [blocks] con los que se ven en el orden de [shown], para mover sobre lo que hay en pantalla. */
+    fun follow(blocks: List<PlacedBlock>, shown: List<PlacedBlock>): List<PlacedBlock> {
+        val seen = shown.iterator()
+        val names = shown.map { it.block }.toSet()
+        return blocks.map { if (it.block in names) seen.next() else it }
+    }
+
+    /**
+     * Lo que ocupa cada uno de los que se ven, ya en su orden. Cada cual, el tamaño que se le puso: estirar uno pequeño lo cambiaba por otro
+     * widget. Solo se estira el que se ha quedado solo porque su pareja aún no tiene nada que enseñar ([all] es la pantalla entera).
+     */
+    fun sizes(shown: List<PlacedBlock>, all: List<PlacedBlock> = shown): List<BlockSize> {
+        val paired = flow(all).let { flow -> alone(flow).let { alone -> flow.map { it.block } - alone.toSet() } }.toSet()
+        val lonely = alone(shown).toSet()
+        return shown.map { if (it.block in lonely && it.block in paired) BlockSize.Wide else it.size }
+    }
+
+    private fun alone(shown: List<PlacedBlock>): List<Block> {
+        val alone = mutableListOf<Block>()
         var index = 0
-        while (index < blocks.size) {
-            if (sizes[index] == BlockSize.Small) if (blocks.getOrNull(index + 1)?.size == BlockSize.Small) index++ else sizes[index] = BlockSize.Wide
+        while (index < shown.size) {
+            if (shown[index].size == BlockSize.Small) if (shown.getOrNull(index + 1)?.size == BlockSize.Small) index++ else alone += shown[index].block
             index++
         }
-        return sizes
+        return alone
     }
 }

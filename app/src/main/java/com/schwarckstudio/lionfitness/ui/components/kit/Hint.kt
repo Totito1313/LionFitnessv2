@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -55,16 +57,19 @@ val LocalHints = staticCompositionLocalOf { Hints(emptySet()) {} }
  * Enseña algo nuevo una sola vez, en un globo junto a lo que explica: al tocarlo se va y no vuelve. El pico queda a [tail] de su
  * ancho, arriba o, con [below] a false, abajo. [key] lo recuerda: no se cambia.
  *
- * Crece hacia abajo desde donde se pone o, con [rises], hacia arriba.
+ * Crece hacia abajo desde donde se pone o, con [rises], hacia arriba. Con [leavesSeen] basta con que haya salido: donde se abre y se cierra sin
+ * tocarlo, volvería cada vez.
  *
  * Flota: no ocupa sitio ni empuja a nadie, se pone por encima de lo que haya debajo (o encima) de donde se coloca. En una fila de una
  * lista tiene que ir dentro de lo que señala, no en una fila suya.
  */
 @Composable
-fun LionHint(key: String, title: String, text: String, modifier: Modifier = Modifier, tail: Float = 0.3f, below: Boolean = true, rises: Boolean = !below) {
+fun LionHint(key: String, title: String, text: String, modifier: Modifier = Modifier, tail: Float = 0.3f, below: Boolean = true, rises: Boolean = !below, leavesSeen: Boolean = false) {
     val hints = LocalHints.current
     val motion = LionTheme.tokens.motion
     var isGone by remember(key) { mutableStateOf(false) }
+    val latest by rememberUpdatedState(hints)
+    if (leavesSeen) DisposableEffect(key) { onDispose { if (latest.seen != null && key !in latest.seen.orEmpty()) latest.onSeen(key) } }
     val origin = TransformOrigin(tail, if (below) 0f else 1f)
     AnimatedVisibility(
         hints.seen != null && key !in hints.seen && !isGone, modifier.floating(!rises),

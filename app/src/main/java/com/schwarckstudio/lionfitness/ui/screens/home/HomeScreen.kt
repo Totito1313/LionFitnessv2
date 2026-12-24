@@ -49,20 +49,32 @@ import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import com.schwarckstudio.lionfitness.domain.logic.openCards
 import com.schwarckstudio.lionfitness.domain.logic.strengthChange
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.ui.components.blocks.ActivityWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.BalanceWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.ChallengesWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.EffortWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.HeavyWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.KilosWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.MonthWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.MusclesWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.NearWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.NextWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.RecentWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.RecordsWidget
-import com.schwarckstudio.lionfitness.ui.components.blocks.StreakWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.RestWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.RoutinesWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.RunWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.SetsWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.StrengthWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.TimeWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.Titled
+import com.schwarckstudio.lionfitness.ui.components.blocks.WeekWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.WeightWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.customizeTitle
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
+import com.schwarckstudio.lionfitness.ui.components.coach.CoachCell
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
@@ -127,10 +139,11 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
             // Hasta saber qué se ha cerrado ya, no se enseña: no aparece para irse
             Block.HomeRecap -> state.recap != null && hints.seen?.contains(state.recap?.key) == false
             Block.HomeStart -> state.steps.isNeeded
-            Block.HomeWeek -> state.week != null
             Block.HomeRoutines -> state.routines.isNotEmpty()
             Block.HomeMuscles -> state.recent.isNotEmpty()
             Block.HomeHeavy -> state.monthKilos > 0
+            Block.HomeRun, Block.HomeNear, Block.HomeTime, Block.HomeRest, Block.HomeMonth, Block.HomeEffort -> state.recent.isNotEmpty()
+            Block.HomeBalance -> state.muscles != null
             Block.HomeSets, Block.HomeStrength, Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeRecent, Block.HomeActivity -> state.recent.isNotEmpty()
             else -> true
         }
@@ -205,12 +218,13 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                 onHide = { blocks.remove(block) }
             )
             Block.HomeActions -> QuickActionsCard(
+                size,
                 onTrain = { navigator.navigate(Screen.ActiveTraining) },
                 onRoutine = { navigator.navigate(Screen.CreateRoutine()) },
                 onWeight = { isWeighing = true },
                 onExercises = { navigator.navigate(Screen.Exercises) }
             )
-            Block.HomeCoach -> Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Home, coached, coach::painIsGone) }
+            Block.HomeCoach -> if (size != BlockSize.Large) CoachCell(size, BlockPage.Home, coached) else Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Home, coached, coach::painIsGone) }
             Block.HomeStrength -> StrengthWidget(size, state.lifts.strengthChange(), state.strength, state.lifts, isChart = false, onClick = openProgress)
             Block.HomeVolume -> {
                 val isMonth = size == BlockSize.Large
@@ -219,18 +233,22 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                 )
             }
             Block.HomeWeight -> WeightWidget(size, state.weights, state.weightGoal, { isWeighing = true }) { navigator.replaceAll(Screen.BodyMeasurements) }
-            Block.HomeStreak -> StreakWidget(size, state.streakWeeks, state.week?.days ?: List(7) { false }, today.dayOfWeek.value - 1, state.plan?.days, state.plan?.completed.orEmpty(), state.monthDays) { navigator.replace(Screen.Workouts) }
+            Block.HomeStreak -> WeekWidget(size, state.week?.days ?: List(7) { false }, today.dayOfWeek.value - 1, state.plan?.days, state.plan?.completed.orEmpty(), state.monthDays) { navigator.replace(Screen.Workouts) }
+            Block.HomeRun -> RunWidget(size, state.insights) { navigator.replace(Screen.Workouts) }
+            Block.HomeNear -> NearWidget(size, state.insights.near) { navigator.navigate(Screen.ExerciseDetail(it)) }
+            Block.HomeTime -> TimeWidget(size, state.insights, state.volumeWeeks.map { it.dayOfMonth.toString() }, openProgress)
+            Block.HomeRest -> RestWidget(size, state.insights.resting) { navigator.replaceAll(Screen.Muscles) }
+            Block.HomeMonth -> MonthWidget(size, state.insights, openProgress)
+            Block.HomeEffort -> EffortWidget(size, state.insights.effort, openProgress)
+            Block.HomeBalance -> BalanceWidget(size, state.muscles?.work ?: BodyWork()) { navigator.replaceAll(Screen.Muscles) }
             Block.HomeRecords -> RecordsWidget(size, state.records, stringResource(R.string.home_records_unit), openProgress)
             Block.HomeChallenges -> ChallengesWidget(size, state.challenges, today) { navigator.navigate(Screen.Challenges) }
-            Block.HomeHeavy -> HeavyWidget(state.monthKilos, openProgress)
-            Block.HomeSets -> Titled(block, { SeeAll { navigator.replaceAll(Screen.Muscles) } }) {
+            Block.HomeHeavy -> HeavyWidget(size, state.monthKilos, openProgress)
+            Block.HomeSets -> if (size != BlockSize.Large) SetsWidget(size, state.sets) { navigator.replaceAll(Screen.Muscles) } else Titled(block, { SeeAll { navigator.replaceAll(Screen.Muscles) } }) {
                 SetsRow(state.sets, Modifier.bleed(LionSpace.x16)) { navigator.replaceAll(Screen.Muscles) }
             }
             Block.HomeMuscles -> MusclesWidget(size, state.sets, state.muscles?.work ?: BodyWork()) { navigator.replaceAll(Screen.Muscles) }
-            Block.HomeWeek -> state.week?.let {
-                WeekCard(it, onClick = { navigator.replace(Screen.Workouts) }, planned = state.plan?.days?.map { day -> day != null })
-            }
-            Block.HomeRoutines -> Titled(block, { SeeAll { navigator.replace(Screen.Routines) } }) {
+            Block.HomeRoutines -> if (size != BlockSize.Large) RoutinesWidget(size, state.routines, { navigator.navigate(Screen.ActiveWorkout(it)) }) { navigator.navigate(Screen.RoutineDetail(it)) } else Titled(block, { SeeAll { navigator.replace(Screen.Routines) } }) {
                 val row = rememberLazyListState()
                 LazyRow(Modifier.bleed(LionSpace.x16).fadingEdges(row, vertical = false), row, contentPadding = PaddingValues(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                     items(state.routines, key = { it.id }) { routine ->
@@ -242,12 +260,12 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                     }
                 }
             }
-            Block.HomeRecent -> Titled(block, { SeeAll { navigator.replace(Screen.Workouts) } }) {
+            Block.HomeRecent -> if (size != BlockSize.Large) RecentWidget(size, state.recent) { navigator.navigate(Screen.WorkoutDetail(it)) } else Titled(block, { SeeAll { navigator.replace(Screen.Workouts) } }) {
                 state.recent.forEach { workout ->
                     LionPill(onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) }) { WorkoutLine(workout, null) }
                 }
             }
-            Block.HomeActivity -> Titled(block) { ActivityCalendar(state.setsByDay, today) }
+            Block.HomeActivity -> if (size != BlockSize.Large) ActivityWidget(size, state.setsByDay, today, null) { navigator.replace(Screen.Workouts) } else Titled(block) { ActivityCalendar(state.setsByDay, today) }
             else -> Unit
         }
     }

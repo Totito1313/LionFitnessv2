@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -191,7 +190,7 @@ fun ExerciseTitle(exercise: ActiveWorkoutExercise, modifier: Modifier = Modifier
 
 /**
  * Las series del ejercicio, juntas en una pastilla que dice lo que son: las hechas, la que toca y las que faltan. Tocar una la trae al panel;
- * mantenerla cambia de qué tipo es o la quita. Al final, una menos o una más.
+ * mantenerla cambia de qué tipo es o la quita. Al final, añadir otra.
  */
 @Composable
 fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseActions, modifier: Modifier = Modifier) {
@@ -211,9 +210,6 @@ fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseAc
                     key(set.id) { SetChip(set, exercise.measure, index == current, exercise.sets.size > 1, { actions.onTypeChange(index, it) }, { actions.onDeleteSet(index) }) { actions.onSelectSet(set) } }
                 }
             }
-            // Solo se quita con un toque la última, y si está sin hacer
-            val last = exercise.sets.lastIndex
-            AnimatedVisibility(last > 0 && !exercise.sets[last].isCompleted) { PosterButton(UiIcons.Minus, stringResource(R.string.train_less_sets), { actions.onDeleteSet(last) }, size = LionSize.Medium) }
             PosterButton(UiIcons.Plus, stringResource(R.string.train_add_set), actions.onAddSet, size = LionSize.Medium)
         }
         ExerciseMenu(exercise, actions)

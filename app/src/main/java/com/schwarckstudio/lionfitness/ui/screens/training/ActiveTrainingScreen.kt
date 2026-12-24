@@ -7,10 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -138,6 +136,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -483,16 +482,20 @@ private const val RoomForPills = 740f
 @Composable
 private fun AllBelow(onClick: () -> Unit) {
     val ink = LionTheme.colors.OnDark
-    val sway by rememberInfiniteTransition(label = "below").animateFloat(0f, 1f, infiniteRepeatable(tween(SWAY_MILLIS), RepeatMode.Reverse), label = "sway")
+    val moves = LocalMotionEnabled.current
+    // Se asoma unas veces y se queda quieta: balancearse sin fin obliga a dibujar la pantalla entera todo el entreno
+    val sway = remember { Animatable(0f) }
+    LaunchedEffect(moves) { if (moves) repeat(SWAYS) { sway.animateTo(1f, tween(SWAY_MILLIS)); sway.animateTo(0f, tween(SWAY_MILLIS)) } }
     Row(
         Modifier.fillMaxWidth().pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).navigationBarsPadding().height(LionSize.Large), Arrangement.spacedBy(LionSpace.x8, Alignment.CenterHorizontally), Alignment.CenterVertically
     ) {
         Text(stringResource(R.string.train_whole), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
-        Icon(UiIcons.ChevronDown, null, tint = ink, modifier = Modifier.size(LionIcon.Small).graphicsLayer { translationY = sway * 4.dp.toPx() })
+        Icon(UiIcons.ChevronDown, null, tint = ink, modifier = Modifier.size(LionIcon.Small).graphicsLayer { translationY = sway.value * 4.dp.toPx() })
     }
 }
 
 private const val SWAY_MILLIS = 900
+private const val SWAYS = 3
 
 /** En una pantalla ancha, el panel no se estira de lado a lado. */
 private val PanelWidth = 560.dp

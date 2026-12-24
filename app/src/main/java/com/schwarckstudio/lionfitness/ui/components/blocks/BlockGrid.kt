@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
@@ -93,16 +95,15 @@ fun BlockGrid(
     val current by rememberUpdatedState(placed)
     var held by remember { mutableStateOf<Block?>(null) }
     var choosing by rememberSaveable { mutableStateOf<Block?>(null) }
-    var isDragging by remember { mutableStateOf(false) }
     val bounds = remember { mutableMapOf<Block, Rect>() }
     val gap = LionTheme.tokens.card.gap.dp
-    val shown = placed.filter { hasContent(it.block) }
-    // Mientras se arrastra nadie se estira: se ve el hueco que se va a llenar
-    val sizes = if (isDragging) shown.map { it.size } else BlockLayout.sizes(shown)
+    val shown = BlockLayout.flow(placed.filter { hasContent(it.block) })
+    val sizes = BlockLayout.sizes(shown, placed)
+    val seen by rememberUpdatedState(shown)
     val order = rememberReorderableLazyGridState(grid, contentPadding) { from, to ->
         val block = Block.entries.firstOrNull { it.name == from.key } ?: return@rememberReorderableLazyGridState
         val target = Block.entries.firstOrNull { it.name == to.key } ?: return@rememberReorderableLazyGridState
-        viewModel.set(page, BlockLayout.move(current, block, target))
+        viewModel.set(page, BlockLayout.move(BlockLayout.follow(current, seen), block, target))
         haptics.tick()
     }
 
@@ -110,11 +111,12 @@ fun BlockGrid(
         val index = shown.indexOfFirst { it.block == block }
         val at = bounds[block]
         if (index >= 0 && at != null) LionHeld(
-            at, { held = null }, hint = { LionHint("block_sizes", stringResource(R.string.blocks_hint_title), stringResource(R.string.blocks_hint_text), tail = 0.3f) },
+            at, { held = null }, hint = { LionHint("block_sizes", stringResource(R.string.blocks_hint_title), stringResource(R.string.blocks_hint_text), tail = 0.3f, leavesSeen = true) },
             toolbar = {
-                BlockTools(shown[index], shown.map { it.block }, placed, { viewModel.set(page, it) }, onOptions = { choosing = block }.takeIf { block in options }) { held = null }
+                BlockTools(shown[index].copy(size = sizes[index]), shown.map { it.block }, BlockLayout.follow(placed, shown), { viewModel.set(page, it) }, onOptions = { choosing = block }.takeIf { block in options }) { held = null }
             }
-        ) { content(block, sizes[index]) }
+            // Es el mismo que ya se estaba viendo: si sus gráficas se dibujaran otra vez desde cero, asomaría vacío
+        ) { CompositionLocalProvider(LocalMotionEnabled provides false) { content(block, sizes[index]) } }
     }
     choosing?.let { block -> options[block]?.let { more -> LionSheet({ choosing = null }, title = stringResource(block.title)) { more() } } }
     LazyVerticalGrid(
@@ -135,8 +137,7 @@ fun BlockGrid(
                         // Levantado tapa lo de debajo: las tarjetas dejan ver a través
                         .background(LionTheme.colors.Background.copy(alpha = lift), LionShapes.Card)
                         .draggableHandle(
-                            onDragStarted = { isDragging = true; haptics.threshold() },
-                            onDragStopped = { isDragging = false },
+                            onDragStarted = { haptics.threshold() },
                             dragGestureDetector = hold
                         )
                 ) { content(item.block, sizes[index]) }

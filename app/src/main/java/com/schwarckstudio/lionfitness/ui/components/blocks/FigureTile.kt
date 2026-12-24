@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -40,10 +41,11 @@ fun FigureTile(
     iconColor: Color = LionTheme.colors.TextSecondary,
     noteColor: Color = LionTheme.colors.TextSecondary,
     noteLines: Int = 2,
+    size: BlockSize = BlockSize.Small,
     onClick: (() -> Unit)? = null,
     visual: (@Composable () -> Unit)? = null
 ) {
-    LionCard(modifier.fillMaxWidth().heightIn(min = LionTheme.tokens.blocks.tile.dp), onClick = onClick) {
+    LionCard(modifier.fillMaxWidth().heightIn(min = size.height()), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             Icon(icon, null, tint = iconColor, modifier = Modifier.size(LionIcon.Small))
             Text(

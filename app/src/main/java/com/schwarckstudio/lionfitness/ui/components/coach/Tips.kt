@@ -12,10 +12,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.Advice
 import com.schwarckstudio.lionfitness.domain.logic.BalancePair
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.Tip
 import com.schwarckstudio.lionfitness.domain.logic.TipKind
+import com.schwarckstudio.lionfitness.ui.components.blocks.SaidWidget
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -109,4 +112,20 @@ fun Tip.text(): String = when (kind) {
     TipKind.Unbalanced -> pluralStringResource(R.plurals.tip_unbalanced, value.toInt(), value.toInt())
     TipKind.SideGap -> sides?.let { stringResource(R.string.tip_side, stringResource(if (it.difference > 0) R.string.side_right else R.string.side_left).lowercase(), value.localText(1)) }.orEmpty()
     TipKind.Protein -> stringResource(R.string.tip_protein, other.localText(1))
+}
+
+/** Lo primero que diría el entrenador, en un widget: tocarlo lleva a todo lo demás. */
+@Composable
+fun CoachCell(size: BlockSize, page: BlockPage, state: CoachUiState) {
+    val navigator = LocalNavigator.current
+    val (rests, tips) = state.shownIn(page)
+    val name = stringResource(R.string.widget_advice)
+    val open = { navigator.navigate(Screen.Coach) }
+    val pain = rests.firstNotNullOfOrNull { (it as? Advice.RestPain)?.pain ?: (it as? Advice.WatchPain)?.pain }
+    val tip = tips.firstOrNull()
+    when {
+        pain != null -> SaidWidget(size, name, UiIcons.Warning, LionTheme.colors.NegativeText, stringResource(R.string.advice_watch_title, pain.area.label), null, open)
+        tip != null -> SaidWidget(size, name, tip.kind.icon, tip.kind.color, tip.title(), tip.text(), open)
+        else -> SaidWidget(size, name, UiIcons.Bolt, LionTheme.colors.TextPrimary, stringResource(R.string.recommend_title), stringResource(R.string.recommend_note)) { navigator.navigate(Screen.Recommend()) }
+    }
 }

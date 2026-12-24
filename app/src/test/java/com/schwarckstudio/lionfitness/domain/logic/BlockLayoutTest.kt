@@ -67,13 +67,30 @@ class BlockLayoutTest {
     }
 
     @Test
-    fun `a small one without a pair takes the whole row`() {
+    fun `each one keeps the size it was given, with or without a pair`() {
         val (small, wide, large) = BlockSize.entries
-        fun sizes(vararg size: BlockSize) = BlockLayout.sizes(size.map { PlacedBlock(Block.HomeVolume, it) })
-        assertEquals(listOf(small, small), sizes(small, small))
-        assertEquals(listOf(small, small, wide), sizes(small, small, small))
-        assertEquals(listOf(wide, large, small, small), sizes(small, large, small, small))
-        assertEquals(emptyList<BlockSize>(), sizes())
+        val names = listOf(Block.HomeVolume, Block.HomeWeight, Block.HomeMuscles, Block.HomeStreak, Block.HomeRecords)
+        fun placed(vararg size: BlockSize) = size.mapIndexed { index, it -> PlacedBlock(names[index], it) }
+        assertEquals("the week made small is not swapped for another one", listOf(small, wide), BlockLayout.sizes(placed(small, wide)))
+        assertEquals(listOf(small, small, small), BlockLayout.sizes(placed(small, small, small)))
+        assertEquals(emptyList<BlockSize>(), BlockLayout.sizes(emptyList()))
+        // Its pair has nothing to show yet: then it does fill the gap
+        val all = placed(small, small, large)
+        assertEquals(listOf(wide, large), BlockLayout.sizes(all.drop(1), all))
+    }
+
+    @Test
+    fun `a gap is filled by a small one close by, never by one from far away`() {
+        val (small, wide, large) = BlockSize.entries
+        val names = listOf(Block.HomeVolume, Block.HomeWeight, Block.HomeMuscles, Block.HomeStreak, Block.HomeRecords)
+        fun placed(vararg size: BlockSize) = size.mapIndexed { index, it -> PlacedBlock(names[index], it) }
+        fun flow(vararg size: BlockSize) = BlockLayout.flow(placed(*size)).map { names.indexOf(it.block) }
+        assertEquals(listOf(0, 2, 1, 3), flow(small, large, small, wide))
+        assertEquals("too far", listOf(0, 1, 2, 3, 4), flow(small, large, wide, wide, small))
+        // What is dragged is moved over what is seen
+        val saved = placed(small, large, small, wide)
+        val seen = BlockLayout.follow(saved, BlockLayout.flow(saved))
+        assertEquals(listOf(Block.HomeVolume, Block.HomeMuscles, Block.HomeWeight, Block.HomeStreak), seen.map { it.block })
     }
 
     @Test
@@ -85,6 +102,6 @@ class BlockLayoutTest {
         }
         val old = BlockLayout.read(BlockPage.Home, "2,HomeVolume:whole,HomeWeight,HomeMuscles:half").associate { it.block to it.size }
         assertEquals(listOf(BlockSize.Wide, BlockSize.Small, BlockSize.Small), listOf(Block.HomeVolume, Block.HomeWeight, Block.HomeMuscles).map(old::get))
-        assertEquals("what it cannot be is not kept", BlockSize.Wide, BlockLayout.read(BlockPage.Home, "2,HomeRecent:large").first { it.block == Block.HomeRecent }.size)
+        assertEquals("what it cannot be is not kept", BlockSize.Wide, BlockLayout.read(BlockPage.Home, "2,HomeYear:large").first { it.block == Block.HomeYear }.size)
     }
 }

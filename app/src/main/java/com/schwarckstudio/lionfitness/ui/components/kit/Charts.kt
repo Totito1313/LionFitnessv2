@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -286,7 +287,7 @@ fun LionSparkline(
 @Composable
 fun LionArea(values: List<Double>, description: String, modifier: Modifier = Modifier, days: List<Long>? = null, color: Color = LionTheme.colors.Chart, stroke: Dp = 3.dp, least: Double = 0.0) {
     val reveal by rememberReveal()
-    Canvas(modifier.semantics { contentDescription = description }) {
+    Canvas(modifier.semantics { contentDescription = description }.drawnOnce()) {
         if (values.size < 2) return@Canvas
         val dot = stroke.toPx() * 1.7f
         val range = maxOf(values.max() - values.min(), least).takeIf { it > 0 } ?: 1.0
@@ -304,12 +305,17 @@ fun LionArea(values: List<Double>, description: String, modifier: Modifier = Mod
         val ground = Path().apply { addPath(line); lineTo(size.width, points.last().y); lineTo(size.width, size.height); lineTo(points.first().x, size.height); close() }
         // Se dibuja de izquierda a derecha y, al llegar, sale el punto
         clipRect(right = size.width * reveal) {
-            drawPath(ground, color.copy(alpha = 0.14f))
+            drawPath(ground, Brush.verticalGradient(listOf(color.copy(alpha = 0.3f), color.copy(alpha = 0f)), points.minOf { it.y }, size.height))
             drawPath(line, color, style = Stroke(stroke.toPx(), cap = StrokeCap.Round))
+            // Entra poco a poco por la izquierda: la gráfica no empieza de golpe en medio de la tarjeta
+            drawRect(Brush.horizontalGradient(listOf(Mask.copy(alpha = 0f), Mask), 0f, size.width * TrailIn), blendMode = BlendMode.DstIn)
         }
         drawCircle(color, dot * ((reveal - 0.8f) / 0.2f).coerceIn(0f, 1f), points.last())
     }
 }
+
+/** La parte de la izquierda en la que la línea aún se está encendiendo. */
+private const val TrailIn = 0.28f
 
 /** Lo que se deja debajo de la línea, para que el relleno se vea aunque baje del todo. */
 private val BASE = 4.dp

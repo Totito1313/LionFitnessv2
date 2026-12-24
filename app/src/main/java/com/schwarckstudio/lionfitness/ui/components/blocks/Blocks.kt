@@ -26,10 +26,16 @@ val Block.title: Int
         Block.HomeActions -> R.string.block_actions
         Block.HomeVolume -> R.string.report_volume
         Block.HomeWeight -> R.string.body_weight
-        Block.HomeStreak -> R.string.block_streak
+        Block.HomeStreak -> R.string.widget_your_week
+        Block.HomeRun, Block.ProgressRun -> R.string.block_streak
+        Block.HomeNear, Block.ProgressNear -> R.string.widget_near
+        Block.HomeTime, Block.ProgressTime -> R.string.widget_time_block
+        Block.HomeRest, Block.ProgressRest -> R.string.widget_rest
+        Block.HomeMonth, Block.ProgressMonth -> R.string.widget_month_block
+        Block.HomeEffort, Block.ProgressEffort -> R.string.widget_effort
+        Block.HomeBalance -> R.string.widget_balance
         Block.HomeRecords -> R.string.stats_records
         Block.HomeMuscles -> R.string.block_muscles
-        Block.HomeWeek -> R.string.block_week
         Block.HomeChallenges, Block.ProgressChallenges -> R.string.challenges_month
         Block.HomeRoutines -> R.string.home_your_routines
         Block.HomeRecent -> R.string.home_recent
@@ -79,10 +85,16 @@ val Block.icon: ImageVector
         Block.HomeActions -> UiIcons.Plus
         Block.HomeVolume -> UiIcons.Barbell
         Block.HomeWeight -> UiIcons.Scale
-        Block.HomeStreak -> UiIcons.Flame
+        Block.HomeStreak -> UiIcons.Calendar
+        Block.HomeRun, Block.ProgressRun -> UiIcons.Flame
+        Block.HomeNear, Block.ProgressNear -> UiIcons.Trophy
+        Block.HomeTime, Block.ProgressTime -> UiIcons.Clock
+        Block.HomeRest, Block.ProgressRest -> UiIcons.User
+        Block.HomeMonth, Block.ProgressMonth -> UiIcons.Calendar
+        Block.HomeEffort, Block.ProgressEffort -> UiIcons.Level
+        Block.HomeBalance -> UiIcons.Target
         Block.HomeRecords -> UiIcons.Trophy
         Block.HomeMuscles -> UiIcons.Target
-        Block.HomeWeek -> UiIcons.Calendar
         Block.HomeChallenges, Block.ProgressChallenges -> UiIcons.Trophy
         Block.HomeRoutines -> UiIcons.Layers
         Block.HomeRecent -> UiIcons.History
@@ -124,7 +136,7 @@ val Block.waitsForData: Boolean
         Block.HomeYear, Block.HomeRecap, Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeMuscles,
         Block.HomeRoutines, Block.HomeRecent, Block.HomeActivity, Block.ProgressHighlights, Block.ProgressMuscles,
         Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach,
-        Block.HomeHeavy, Block.HomeSets, Block.ProgressZones, Block.MusclesBalance, Block.MusclesCompare,
+        Block.HomeHeavy, Block.HomeSets, Block.HomeRun, Block.HomeNear, Block.HomeTime, Block.HomeRest, Block.HomeMonth, Block.HomeEffort, Block.HomeBalance, Block.ProgressZones, Block.MusclesBalance, Block.MusclesCompare,
         Block.BodyGoal, Block.BodyChange, Block.BodySides, Block.BodyRatios -> true
         else -> false
     }

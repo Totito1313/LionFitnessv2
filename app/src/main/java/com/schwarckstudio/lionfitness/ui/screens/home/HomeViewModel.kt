@@ -16,6 +16,7 @@ import com.schwarckstudio.lionfitness.domain.logic.FirstSteps
 import com.schwarckstudio.lionfitness.domain.logic.GlanceDay
 import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
 import com.schwarckstudio.lionfitness.domain.logic.HomeTop
+import com.schwarckstudio.lionfitness.domain.logic.Insights
 import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.SetGoals
 import com.schwarckstudio.lionfitness.domain.logic.WeekRecap
@@ -23,6 +24,7 @@ import com.schwarckstudio.lionfitness.domain.logic.YearRecap
 import com.schwarckstudio.lionfitness.domain.logic.asSeenInWeek
 import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
+import com.schwarckstudio.lionfitness.domain.logic.insightsOf
 import com.schwarckstudio.lionfitness.domain.logic.liftsOf
 import com.schwarckstudio.lionfitness.domain.logic.strengthCurve
 import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
@@ -101,6 +103,7 @@ data class HomeUiState(
     /** Los del último mes. */
     val records: List<LiftRecord> = emptyList(),
     val muscles: MuscleWeek? = null,
+    val insights: Insights = Insights(),
     val challenges: List<Challenge> = emptyList(),
     /** Las series de esta semana de cada músculo con meta. */
     val sets: List<GoalProgress> = emptyList(),
@@ -196,7 +199,7 @@ class HomeViewModel @Inject constructor(
             lifts = lifts, strength = strengthCurve(lifts, today.minusDays(STRENGTH_DAYS), today, STRENGTH_STEPS),
             monthDays = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.groupBy(day).mapValues { (_, same) -> same.maxBy { it.workingSets }.toLook() },
             muscles = reports.filter { day(it) > today.minusDays(7) }.muscleWeek(),
-            challenges = challengesOf(reports, YearMonth.from(today)),
+            challenges = challengesOf(reports, YearMonth.from(today)), insights = insightsOf(reports, today),
             sets = SetGoals.progress(reports.trainedIn(today.weekStart()), goals).asSeenInWeek(),
             monthKilos = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.sumOf { it.volumeKg },
             weights = weights,

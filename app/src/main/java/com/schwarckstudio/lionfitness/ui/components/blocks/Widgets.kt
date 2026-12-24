@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -106,24 +105,24 @@ import kotlin.math.abs
 
 /** Lo que mide de alto un bloque: una celda o dos. Con la letra grande crece, para que lo escrito quepa. */
 @Composable
-private fun BlockSize.height(): Dp {
+internal fun BlockSize.height(): Dp {
     val cell = LionTheme.tokens.blocks.tile.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)
     return if (this == BlockSize.Large) cell * 2 + LionTheme.tokens.card.gap.dp else cell
 }
 
 /** La tarjeta de un widget: siempre del alto de su tamaño, para que los de al lado casen. [content] puede llegar a los bordes. */
 @Composable
-private fun Widget(size: BlockSize, onClick: (() -> Unit)?, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
+internal fun Widget(size: BlockSize, onClick: (() -> Unit)?, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
     LionCard(modifier.fillMaxWidth().height(size.height()), contentPadding = PaddingValues(), onClick = onClick) { Box(Modifier.fillMaxSize(), content = content) }
 
-private val Inside @Composable get() = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x14)
+internal val Inside @Composable get() = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x14)
 
 @Composable
-private fun Name(text: String, modifier: Modifier = Modifier) = Text(text, modifier, LionTheme.colors.TextSecondary, style = LionType.secondary.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+internal fun Name(text: String, modifier: Modifier = Modifier) = Text(text, modifier, LionTheme.colors.TextSecondary, style = LionType.secondary.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 /** La cifra, que se encoge si no cabe: un millón de kilos no se corta. */
 @Composable
-private fun Big(text: String, size: BlockSize, modifier: Modifier = Modifier, unit: String? = null) = Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+internal fun Big(text: String, size: BlockSize, modifier: Modifier = Modifier, unit: String? = null) = Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
     val style = if (size == BlockSize.Small) LionType.figure else LionType.display
     BasicText(text, Modifier.alignByBaseline(), style.copy(color = LionTheme.colors.TextPrimary), maxLines = 1, autoSize = TextAutoSize.StepBased(LionType.section.fontSize, style.fontSize))
     if (unit != null) Text(unit, Modifier.alignByBaseline(), LionTheme.colors.TextSecondary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
@@ -131,20 +130,20 @@ private fun Big(text: String, size: BlockSize, modifier: Modifier = Modifier, un
 
 /** Un titular dentro de un widget: antes de cortarse, se encoge. */
 @Composable
-private fun Headline(text: String, modifier: Modifier = Modifier, color: Color = LionTheme.colors.TextPrimary, style: TextStyle = LionType.headline, lines: Int = 1) =
+internal fun Headline(text: String, modifier: Modifier = Modifier, color: Color = LionTheme.colors.TextPrimary, style: TextStyle = LionType.headline, lines: Int = 1) =
     BasicText(text, modifier, style.copy(color = color), maxLines = lines, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(LionType.section.fontSize, style.fontSize))
 
 /** Cuatro redondeles en fila, del tamaño que quepa. */
 @Composable
-private fun <T> Marks(items: List<T>, count: Int = MarksInCell, content: @Composable (T, Dp) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+internal fun <T> Marks(items: List<T>, count: Int = MarksInCell, content: @Composable (T, Dp) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     val size = ((maxWidth - LionSpace.x6 * (count - 1)) / count).coerceAtMost(LionSize.Small)
     Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) { items.take(count).forEach { content(it, size) } }
 }
 
-private const val MarksInCell = 4
+internal const val MarksInCell = 4
 
 @Composable
-private fun Note(text: String, modifier: Modifier = Modifier, color: Color = LionTheme.colors.TextPrimary, lines: Int = 1) =
+internal fun Note(text: String, modifier: Modifier = Modifier, color: Color = LionTheme.colors.TextPrimary, lines: Int = 1) =
     Text(text, modifier, color, style = LionType.secondary.copy(fontWeight = FontWeight.Bold), maxLines = lines, overflow = TextOverflow.Ellipsis)
 
 // La fuerza
@@ -191,13 +190,13 @@ fun StrengthWidget(size: BlockSize, change: Double?, curve: List<Double>, lifts:
     }
 }
 
-private val SmallChart = 50.dp
+internal val SmallChart = 50.dp
 private val BestWidth = 150.dp
 private val TagWidth = 190.dp
 private const val LiftsShown = 4
 
 @Composable
-private fun LiftLine(lift: Lift) = Row(Modifier.fillMaxWidth().heightIn(min = LineHeight), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+internal fun LiftLine(lift: Lift) = Row(Modifier.fillMaxWidth().heightIn(min = LineHeight), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
     ExerciseMark(lift.exercise.displayName(), lift.exercise.work, kindOf(listOf(lift.exercise.work to 1)).color, size = LionSize.Small)
     Column(Modifier.weight(1f)) {
         Text(lift.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -242,10 +241,27 @@ private fun HeavyThing.fit(size: BlockSize): Modifier {
     return if (drawingRatio > wide / tall) Modifier.width(wide) else Modifier.height(tall)
 }
 
-/** «Más que un tanque»: los kilos de un periodo, en algo que se sabe que pesa. */
+/** «Más que un tanque»: los kilos de un periodo, en algo que se sabe que pesa. Grande, también lo siguiente que se puede superar. */
 @Composable
-fun HeavyWidget(kilos: Double, onClick: () -> Unit) = Widget(BlockSize.Wide, onClick) {
+fun HeavyWidget(size: BlockSize, kilos: Double, onClick: () -> Unit) = Widget(size, onClick) {
     val heavy = moreThan(kilos)
+    if (size == BlockSize.Small) {
+        if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(Alignment.BottomCenter).padding(bottom = LionSpace.x14).then(if (heavy.first.drawingRatio > 2f) Modifier.fillMaxWidth(0.72f) else Modifier.height(SmallChart)))
+        Column(Modifier.padding(Inside)) { Name(stringResource(R.string.log_kilos, kilos.localText(0))); Headline(heavy?.second ?: stringResource(R.string.heavy_month), style = LionType.title, lines = 2) }
+        return@Widget
+    }
+    if (size == BlockSize.Large) {
+        val next = HeavyThing.entries.firstOrNull { it.kilos > kilos }
+        Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
+            Column { Name(stringResource(R.string.log_kilos, kilos.localText(0))); Headline(heavy?.second ?: stringResource(R.string.heavy_month), lines = 1) }
+            if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(Alignment.CenterHorizontally).then(heavy.first.fit(size)))
+            if (next != null) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+                LionProgressBar((kilos / next.kilos).toFloat(), color = LionTheme.colors.Chart, height = LionSpace.x8)
+                Note(stringResource(R.string.widget_heavy_next, next.label.lowercase(), (next.kilos - kilos).localText(0)), color = LionTheme.colors.TextSecondary)
+            }
+        }
+        return@Widget
+    }
     if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x14).then(heavy.first.fit(BlockSize.Wide)))
     else if (heavy != null) Icon(heavy.first.icon, null, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x24).size(LionSize.Tile), LionTheme.colors.TextPrimary)
     Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.Center) {
@@ -264,7 +280,14 @@ fun WorkoutsWidget(size: BlockSize, count: Int, seconds: Long, routines: List<Ro
         Name(stringResource(R.string.nav_workouts_short))
         Big(count.toString(), size, unit = durationText(seconds))
         Spacer(Modifier.weight(1f))
-        Marks(routines, if (size == BlockSize.Small) MarksInCell else MarksInCell * 2) { routine, side -> RoutineMedal(routine, size = side) }
+        if (size == BlockSize.Large) routines.distinctBy { it.name }.take(4).forEach { routine ->
+            Row(Modifier.fillMaxWidth().padding(top = LionSpace.x8), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+                RoutineMedal(routine, size = LionSize.Small)
+                Text(routine.name, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Note(routines.count { it.name == routine.name }.toString())
+            }
+        }
+        else Marks(routines, if (size == BlockSize.Small) MarksInCell else MarksInCell * 2) { routine, side -> RoutineMedal(routine, size = side) }
     }
 }
 
@@ -332,7 +355,7 @@ fun WeightWidget(size: BlockSize, weights: List<BodyMeasurementEntity>, goal: Do
 private const val WeightsShown = 12
 
 @Composable
-private fun Told(label: String, value: String, modifier: Modifier) = Column(modifier.clip(LionShapes.Tile).background(LionTheme.colors.Cell).padding(horizontal = LionSpace.x12, vertical = LionSpace.x8)) {
+internal fun Told(label: String, value: String, modifier: Modifier) = Column(modifier.clip(LionShapes.Tile).background(LionTheme.colors.Cell).padding(horizontal = LionSpace.x12, vertical = LionSpace.x8)) {
     Text(label, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1)
     Text(value, style = LionType.number, color = LionTheme.colors.TextPrimary, maxLines = 1)
 }
@@ -386,20 +409,26 @@ private fun GoalLine(progress: GoalProgress) = Column(Modifier.semantics(mergeDe
 
 // La constancia
 
-/** Las semanas seguidas; ancho, la semana con su plan; grande, el mes con lo que se hizo cada día. [plan] y [done], de lunes a domingo. */
+/** La semana con su plan; pequeña, cuántos van y qué días; grande, el mes con lo que se hizo cada uno. [plan] y [done], de lunes a domingo. */
 @Composable
-fun StreakWidget(size: BlockSize, streak: Int, week: List<Boolean>, today: Int, plan: List<RoutineLook?>?, done: List<Boolean>, month: Map<LocalDate, RoutineLook>, onClick: () -> Unit) = Widget(size, onClick) {
+fun WeekWidget(size: BlockSize, week: List<Boolean>, today: Int, plan: List<RoutineLook?>?, done: List<Boolean>, month: Map<LocalDate, RoutineLook>, onClick: () -> Unit) = Widget(size, onClick) {
     val colors = LionTheme.colors
     when (size) {
         BlockSize.Small -> Column(Modifier.fillMaxSize().padding(Inside)) {
-            Name(stringResource(R.string.block_streak))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-                Big(streak.toString(), size)
-                Note(pluralStringResource(R.plurals.widget_weeks_in_a_row, streak), lines = 2)
-            }
+            val asked = plan?.count { it != null } ?: 0
+            val made = week.count { it }
+            Name(stringResource(R.string.widget_your_week))
+            Big(if (asked > 0) stringResource(R.string.log_of, made, asked) else made.toString(), size, unit = if (asked > 0) null else pluralStringResource(R.plurals.workouts_unit, made))
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                week.forEachIndexed { day, trained -> Box(Modifier.weight(1f).height(LionSpace.x22).clip(RoundedCornerShape(8.dp)).background(if (trained) colors.SuccessFill else if (day == today) colors.TextPrimary else colors.Track)) }
+                week.forEachIndexed { day, trained ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+                        Text(dayLetter(day), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = if (day == today) colors.TextPrimary else colors.TextSecondary)
+                        // Con plan, lo que toca y aún no se ha hecho se distingue de un día libre
+                        val isAsked = plan?.getOrNull(day) != null
+                        Box(Modifier.fillMaxWidth().height(LionSpace.x14).clip(LionShapes.Pill).background(if (trained) colors.SuccessFill else if (day == today) colors.TextPrimary else if (isAsked) colors.TextTertiary.copy(alpha = 0.5f) else colors.Track))
+                    }
+                }
             }
         }
         BlockSize.Wide -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
@@ -488,12 +517,17 @@ fun ChallengesWidget(size: BlockSize, challenges: List<Challenge>, today: LocalD
 
 /** La rutina que toca, en pequeño: cuándo, cuál y empezarla. */
 @Composable
-fun NextWidget(size: BlockSize, routine: RoutineLook, daysAhead: Int, onStart: () -> Unit, onOpen: () -> Unit) {
+fun NextWidget(size: BlockSize, routine: RoutineLook, daysAhead: Int, onStart: () -> Unit, onOpen: () -> Unit) =
+    PosterCell(size, routine, listOfNotNull(daysAheadText(daysAhead), "${routine.minutes} min".takeIf { size != BlockSize.Small && routine.minutes > 0 }).joinToString(", "), onStart, onOpen)
+
+/** Una rutina en su cartel, del tamaño de un widget. [note] va encima del nombre. */
+@Composable
+internal fun PosterCell(size: BlockSize, routine: RoutineLook, note: String, onStart: () -> Unit, onOpen: () -> Unit) {
     val ink = LionTheme.colors.OnDark
     Box(Modifier.travels(routine, LionShapes.Card).fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
         BodyPoster(routine.shape, if (size == BlockSize.Small) 330.dp else 420.dp, kind = routine.kind, centerX = if (size == BlockSize.Small) 0.86f else 0.76f, focusY = 0.5f)
         Column(Modifier.padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)) {
-            Text(listOfNotNull(daysAheadText(daysAhead), "${routine.minutes} min".takeIf { size != BlockSize.Small && routine.minutes > 0 }).joinToString(", "), style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
+            Text(note, style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
             Headline(routine.name, Modifier.fillMaxWidth(if (size == BlockSize.Small) 0.68f else 0.6f), ink, if (size == BlockSize.Small) LionType.tile else LionType.figure)
         }
         val start = stringResource(R.string.plans_start)
