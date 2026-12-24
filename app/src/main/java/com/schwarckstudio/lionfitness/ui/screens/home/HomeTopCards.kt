@@ -29,8 +29,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -57,6 +60,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -296,34 +300,43 @@ private fun DayButton(state: DayState, routine: RoutineLook?, lastSession: Strin
 /** El mazo: la del día elegido delante y las dos que siguen asomando debajo, con su nombre. Tocar una la trae. */
 @Composable
 private fun Deck(plan: TodayPlan, front: Int, actions: DayActions, onDay: (Int) -> Unit) {
-    val motion = LionTheme.tokens.motion
-    val behind = deckOrder(front, WeekDays, 2)
+    val behind = deckOrder(front, WeekDays, DeckBehind)
     val height = cardHeight(DeckHeight, AroundCard)
+    Box(Modifier.fillMaxWidth().height(height + DeckStep * DeckBehind)) {
+        // Cada día es siempre la misma carta. Las que no asoman siguen ahí, sin dibujarse: quitarlas y ponerlas a mitad de una animación cerraba la app
+        for (day in 0 until WeekDays) key(day) { DeckCard(plan, day, if (day == front) 0 else behind.indexOf(day) + 1, day == front, height, actions, onDay) }
+    }
+}
+
+/** Una carta del mazo: [place] es cuántas tiene delante, y 0 en una que no es la de delante ([isFront]), que espera escondida detrás de la última. */
+@Composable
+private fun DeckCard(plan: TodayPlan, day: Int, place: Int, isFront: Boolean, height: Dp, actions: DayActions, onDay: (Int) -> Unit) {
+    val motion = LionTheme.tokens.motion
     val shape = RoundedCornerShape(LionTheme.tokens.poster.radius.dp)
-    Box(Modifier.fillMaxWidth().height(height + DeckStep * 2)) {
-        // Las que no se ven esperan justo detrás de la última: al traerlas suben desde ahí
-        (0 until WeekDays).forEach { day ->
-            val place = if (day == front) 0 else behind.indexOf(day) + 1
-            val isShown = day == front || place > 0
-            val y by animateDpAsState(if (day == front) 0.dp else if (place > 0) DeckStep * place else DeckStep * 2, spring(motion.slideDamping, motion.slideStiffness), label = "deck")
-            val open by animateFloatAsState(if (day == front) 1f else 0f, tween(motion.short), label = "deckOpen")
-            if (!isShown && open == 0f && y == DeckStep * 2) return@forEach
-            val color = plan.colorOf(day)
-            val name = plan.days[day]?.name ?: stringResource(R.string.home_rest_day)
-            Box(Modifier.offset(y = y).zIndex(if (day == front) WeekDays.toFloat() else (WeekDays - (if (place > 0) place else WeekDays - 1)).toFloat()).fillMaxWidth().height(height).shadow(LionSpace.x8, shape, clip = false).clip(shape).background(color)) {
-                if (open > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = open }) { DayCard(plan, day, actions, Modifier.fillMaxSize(), isChosen = true) }
-                if (day != front) Row(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(DeckStep).pressable({ onDay(day) }, scaleDown = motion.pressWide).semantics(mergeDescendants = true) { role = Role.Button }.padding(horizontal = LionSpace.x22),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val style = LionType.title.copy(fontWeight = FontWeight.Bold)
-                    Text(name, Modifier.weight(1f), LionTheme.colors.OnDark, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(weekDayName(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.OnDark)
-                }
-            }
+    val isShown = isFront || place > 0
+    val step = if (isShown) place else DeckBehind
+    val y by animateDpAsState(DeckStep * step, spring(motion.slideDamping, motion.slideStiffness), label = "deck")
+    val open = animateFloatAsState(if (isFront) 1f else 0f, tween(motion.short), label = "deckOpen")
+    val isMoving by remember { derivedStateOf { open.value > 0f } }
+    val depth = if (isFront) WeekDays else WeekDays - 1 - step - (if (isShown) 0 else 1)
+    Box(
+        Modifier.offset { IntOffset(0, y.roundToPx()) }.zIndex(depth.toFloat()).fillMaxWidth().height(height)
+            .then(if (isShown || isMoving) Modifier.shadow(LionSpace.x8, shape, clip = false).clip(shape).background(plan.colorOf(day)) else Modifier)
+    ) {
+        if (isFront || isMoving) Box(Modifier.fillMaxSize().graphicsLayer { alpha = open.value }) { DayCard(plan, day, actions, Modifier.fillMaxSize(), isChosen = isFront) }
+        if (!isFront && isShown) Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(DeckStep).pressable({ onDay(day) }, scaleDown = motion.pressWide).semantics(mergeDescendants = true) { role = Role.Button }.padding(horizontal = LionSpace.x22),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val style = LionType.title.copy(fontWeight = FontWeight.Bold)
+            Text(plan.days[day]?.name ?: stringResource(R.string.home_rest_day), Modifier.weight(1f), LionTheme.colors.OnDark, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(weekDayName(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.OnDark)
         }
     }
 }
+
+/** Cuántas asoman detrás de la de delante. */
+private const val DeckBehind = 2
 
 private val PosterHeight = 452.dp
 private val IslandRoom = 100.dp
