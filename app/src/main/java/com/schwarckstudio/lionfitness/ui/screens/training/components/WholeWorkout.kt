@@ -244,7 +244,7 @@ private fun BoxScope.LiveBar(state: ActiveWorkoutState, current: ActiveWorkoutEx
                             LionIconButton(
                                 UiIcons.Check, stringResource(R.string.train_complete_set), {
                                     val mark = set?.toLog(current.measure)
-                                    if (mark == null || mark.isEmpty) haptics.reject() else { haptics.confirm(); actions.onToggleSet(shownSet!!, mark) }
+                                    if (mark == null || mark.isEmpty) haptics.reject() else actions.onToggleSet(shownSet!!, mark)
                                 }, size = LionSize.Tile + LionSpace.x12, background = colors.SuccessFill, tint = ink
                             )
                             LionIconButton(UiIcons.Timer, stringResource(R.string.train_start_rest), workout.onStartRest, size = LionSize.Thumb, background = colors.Cell)

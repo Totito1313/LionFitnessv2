@@ -2446,4 +2446,25 @@
     <string name="blocks_size_now">%1$s, tamaño %2$s. Cambiarlo</string>
     <string name="home_top_note">se ve al momento</string>
     <string name="home_customize_all">Personalizar todo</string>
+    <string name="warmup_try">Calienta antes</string>
+    <string name="warmup_put">Poner</string>
+    <string name="warmup_add">Poner el calentamiento</string>
+    <string name="warmup_dismiss">No calentar en este</string>
+    <string name="record_with_this">Con esto haces récord</string>
+    <string name="record_new">Nuevo récord</string>
+    <string name="big_rest_next">Luego</string>
+    <string name="rest_more_why">30 s más: no te quedaba ninguna</string>
+    <string name="rest_less_why">30 s menos: te sobraban</string>
+    <string name="settings_rest_adapts">Descanso a tu medida</string>
+    <string name="settings_rest_adapts_note">Medio minuto más si llegas al límite, medio menos si te sobró</string>
+    <string name="settings_big_clock">Reloj grande en el banco</string>
+    <string name="settings_big_clock_note">Deja el teléfono quieto y el descanso llena la pantalla</string>
+    <string name="settings_warmup">Proponer calentamiento</string>
+    <string name="settings_warmup_note">Las series para llegar a tu peso, con tus discos</string>
+    <string name="find_warmup">aproximación calentar series</string>
+    <plurals name="record_near">
+        <item quantity="one">A %d repetición de tu marca</item>
+        <item quantity="many">A %d repeticiones de tu marca</item>
+        <item quantity="other">A %d repeticiones de tu marca</item>
+    </plurals>
 </resources>

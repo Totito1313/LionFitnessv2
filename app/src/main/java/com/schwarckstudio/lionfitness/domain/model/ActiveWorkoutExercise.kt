@@ -27,7 +27,11 @@ data class ActiveWorkoutExercise(
     /** Qué peso probar hoy, hasta que se usa o se descarta. */
     val nextLoad: NextLoad? = null,
     /** Cuándo fue la vez de la que salen los `previous` de sus series. */
-    val previousAt: Long? = null
+    val previousAt: Long? = null,
+    /** Con qué se hace, como lo dice el catálogo. */
+    val equipment: String? = null,
+    /** Lo que hay que batir para que una serie sea récord. */
+    val toBeat: List<RecordLine> = emptyList()
 ) {
     val work: BodyWork get() = bodyWork(target, parts = parts)
     val completedSets: Int get() = sets.count { it.isCompleted }

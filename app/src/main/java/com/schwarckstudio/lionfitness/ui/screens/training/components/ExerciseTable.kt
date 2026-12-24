@@ -197,7 +197,6 @@ private fun ActiveRow(set: ActiveWorkoutSet, index: Int, measure: Measure, actio
                         haptics.reject()
                     } else {
                         focus.clearFocus()
-                        if (set.isCompleted) haptics.tick() else haptics.confirm()
                         actions.onToggleSet(index, mark)
                     }
                 }.semantics { contentDescription = name },

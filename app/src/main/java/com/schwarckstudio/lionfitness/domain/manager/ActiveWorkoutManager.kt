@@ -4,7 +4,10 @@ import android.os.SystemClock
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
+import com.schwarckstudio.lionfitness.domain.logic.adaptedRest
+import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
@@ -143,6 +146,7 @@ class ActiveWorkoutManager @Inject constructor(
             .sortedBy { it.setNumber }
         return exercise.copy(
             previousAt = lastSession.session.startTime,
+            toBeat = Records.toBeat(workoutRepository.getWorkingSets(exercise.exerciseId).map { it.mark }),
             sets = exercise.sets.mapIndexed { index, set ->
                 val last = lastSets.getOrNull(index)
                 set.copy(
@@ -228,7 +232,9 @@ class ActiveWorkoutManager @Inject constructor(
                     target = exercise.target,
                     parts = exercise.parts,
                     measure = exercise.measure,
+                    equipment = exercise.equipment,
                     previousAt = sessionWithSets.session.startTime,
+                    toBeat = Records.toBeat(workoutRepository.getWorkingSets(exercise.id).map { it.mark }),
                     sets = sets
                 ).withNextLoad()
             }
@@ -267,6 +273,7 @@ class ActiveWorkoutManager @Inject constructor(
                     target = exercise.target,
                     parts = exercise.parts,
                     measure = exercise.measure,
+                    equipment = exercise.equipment,
                     sets = List(if (lastSetCount > 0) lastSetCount else exercise.measure.usualSets) { index ->
                         ActiveWorkoutSet(
                             exerciseId = exercise.id,
@@ -308,6 +315,7 @@ class ActiveWorkoutManager @Inject constructor(
                     target = exercise.target,
                     parts = exercise.parts,
                     measure = exercise.measure,
+                    equipment = exercise.equipment,
                     // El peso no se hereda: era el del otro ejercicio
                     sets = pending.mapIndexed { index, set ->
                         ActiveWorkoutSet(
@@ -404,7 +412,11 @@ class ActiveWorkoutManager @Inject constructor(
         val state = _state.value
         val completed = state.exercises.find { it.exerciseId == exerciseId }?.sets?.getOrNull(setIndex)
         if (completed?.isCompleted == true && WorkoutOrder.restsAfter(state.exercises, exerciseId, setIndex)) {
-            scope.launch { startRestTimer(completed.restSeconds ?: settingsRepository.restTimerDuration.first()) }
+            scope.launch {
+                val planned = completed.restSeconds ?: settingsRepository.restTimerDuration.first()
+                val isAdapted = completed.type != SetType.WARMUP && settingsRepository.restAdapts.first()
+                startRestTimer(if (isAdapted) adaptedRest(planned, completed.rpe) else planned)
+            }
         } else {
             cancelRestTimer()
         }
@@ -424,6 +436,7 @@ class ActiveWorkoutManager @Inject constructor(
      * A completed set always keeps a value: clearing the field leaves the last one logged.
      */
     fun updateSetValues(exerciseId: String, setIndex: Int, input: SetInput) {
+        val before = _state.value.exercises.find { it.exerciseId == exerciseId }?.sets?.getOrNull(setIndex)
         _state.update { currentState ->
             currentState.copy(
                 exercises = currentState.exercises.map { exercise ->
@@ -446,6 +459,23 @@ class ActiveWorkoutManager @Inject constructor(
         }
         recalculateStats()
         refreshRecord(exerciseId)
+        // Se dijo cuánto costó mientras se descansa de ella: el reloj se ajusta en el momento
+        val isLast = before != null && _state.value.lastDone?.let { it.exercise.sets[it.index].id } == before.id
+        if (isLast && _state.value.isRestTimerRunning && before.type != SetType.WARMUP && before.rpe != input.rpe) scope.launch {
+            if (!settingsRepository.restAdapts.first()) return@launch
+            val planned = before.restSeconds ?: settingsRepository.restTimerDuration.first()
+            addRestTime(adaptedRest(planned, input.rpe) - adaptedRest(planned, before.rpe))
+        }
+    }
+
+    /** Pone las series de calentamiento delante. Si ya lleva alguna, no las dobla. */
+    fun addWarmup(exerciseId: String, steps: List<WarmupStep>) {
+        updateExercise(exerciseId) { exercise ->
+            if (steps.isEmpty() || exercise.completedSets > 0 || exercise.sets.any { it.type == SetType.WARMUP }) return@updateExercise exercise
+            val warmup = steps.map { ActiveWorkoutSet(exerciseId = exerciseId, setNumber = 0, type = SetType.WARMUP, weight = it.kilos, reps = it.reps, restSeconds = WARMUP_REST) }
+            exercise.copy(sets = (warmup + exercise.sets).mapIndexed { index, set -> set.copy(setNumber = index + 1) })
+        }
+        recalculateStats()
     }
 
     /** Marca la serie que supera todo lo anterior, si hay una: ver [Records]. */
@@ -665,5 +695,10 @@ class ActiveWorkoutManager @Inject constructor(
                 )
             ) 
         }
+    }
+
+    private companion object {
+        /** Lo que se tarda en cambiar los discos. */
+        const val WARMUP_REST = 45
     }
 }

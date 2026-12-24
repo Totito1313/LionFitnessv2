@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.model.Measure
+import kotlinx.serialization.Serializable
 
 /** Lo que se hizo en una serie. Según el ejercicio cuentan unas cifras u otras; las demás quedan vacías. */
 data class Mark(val weight: Double = 0.0, val reps: Int = 0, val seconds: Int? = null, val meters: Double? = null) {
@@ -42,4 +43,25 @@ object Records {
             else (mark.seconds ?: 0) > (before.maxOfOrNull { it.seconds ?: 0 } ?: 0)
         }
     }
+
+    /** Las marcas que hay que batir: las que ninguna otra iguala a la vez en kilos y en repeticiones. */
+    fun toBeat(before: List<Mark>): List<RecordLine> = before.filter { it.reps > 0 }.map { RecordLine(it.weight, it.reps) }.distinct()
+        .let { all -> all.filter { one -> all.none { it != one && it.weight >= one.weight && it.reps >= one.reps } } }.sortedByDescending { it.weight }
+
+    /**
+     * Cuántas repeticiones hacen falta con [weight] para que sea récord, o null si con ese peso no puede serlo o no hay qué batir. Es lo
+     * mismo que cuenta [find], al revés.
+     */
+    fun repsNeeded(measure: Measure, weight: Double, toBeat: List<RecordLine>): Int? {
+        if (toBeat.isEmpty()) return null
+        return when (measure) {
+            Measure.WEIGHT -> toBeat.maxOf { it.weight }.let { top -> if (weight > top) 1 else if (weight < top) null else toBeat.filter { it.weight == top }.maxOf { it.reps } + 1 }
+            Measure.BODYWEIGHT -> (toBeat.filter { it.weight >= weight }.maxOfOrNull { it.reps } ?: 0) + 1
+            else -> null
+        }
+    }
 }
+
+/** Una marca guardada con lo justo para saber si se bate. */
+@Serializable
+data class RecordLine(val weight: Double, val reps: Int)

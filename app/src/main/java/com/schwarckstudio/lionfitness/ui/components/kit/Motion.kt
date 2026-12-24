@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.domain.logic.ROAR_STEP
+import com.schwarckstudio.lionfitness.domain.logic.roarWave
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
@@ -86,6 +88,37 @@ class LionHaptics internal constructor(private val view: View, private val enabl
     /** Algo quedó hecho: una serie, un entrenamiento. */
     fun confirm() = play(HapticFeedbackConstants.CONFIRM)
 
+    /** Una serie hecha: dos golpes secos, que se notan con la mano cansada. */
+    fun setDone() {
+        if (enabled && !effect(VibrationEffect.Composition.PRIMITIVE_CLICK to 0.9f, VibrationEffect.Composition.PRIMITIVE_TICK to 0.7f)) confirm()
+    }
+
+    /** El ejercicio entero: tres que suben. */
+    fun exerciseDone() {
+        if (!enabled) return
+        val done = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && effect(
+            VibrationEffect.Composition.PRIMITIVE_TICK to 0.5f, VibrationEffect.Composition.PRIMITIVE_CLICK to 0.8f, VibrationEffect.Composition.PRIMITIVE_THUD to 1f
+        )
+        if (!done) waves(longArrayOf(0, 25, 60, 35, 60, 60), intArrayOf(0, 90, 0, 160, 0, 255))
+    }
+
+    /** El entreno terminado: toma carrera, golpea y se apaga. */
+    fun workoutDone() {
+        if (!enabled) return
+        val done = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && effect(
+            VibrationEffect.Composition.PRIMITIVE_QUICK_RISE to 0.8f, VibrationEffect.Composition.PRIMITIVE_THUD to 1f, VibrationEffect.Composition.PRIMITIVE_CLICK to 0.7f, VibrationEffect.Composition.PRIMITIVE_TICK to 0.4f
+        )
+        if (!done) waves(longArrayOf(0, 70, 30, 90, 80, 40, 80, 25), intArrayOf(0, 120, 0, 255, 0, 150, 0, 80))
+    }
+
+    /** Un récord: ruge. Es la única vibración larga de la app. */
+    fun roar() {
+        if (!enabled) return
+        val wave = roarWave()
+        if (vibrator?.hasAmplitudeControl() == true) vibrate(VibrationEffect.createWaveform(LongArray(wave.size) { ROAR_STEP }, wave, -1))
+        else waves(longArrayOf(0, 60, 40, 90, 30, 260, 50, 120), intArrayOf(0, 255, 0, 255, 0, 255, 0, 255))
+    }
+
     /** Algo no se pudo: falta un dato. */
     fun reject() = play(HapticFeedbackConstants.REJECT)
 
@@ -106,6 +139,12 @@ class LionHaptics internal constructor(private val view: View, private val enabl
             if (vibrator.hasAmplitudeControl()) VibrationEffect.createWaveform(longArrayOf(0, 45, 55, 70, 40, 30), intArrayOf(0, 255, 0, 170, 0, 80), -1)
             else VibrationEffect.createWaveform(longArrayOf(0, 60, 60, 90), -1)
         )
+    }
+
+    /** Golpes con su fuerza, para los teléfonos que no conocen los de fábrica. Sin control de fuerza, al menos el ritmo. */
+    private fun waves(timings: LongArray, strengths: IntArray) {
+        val vibrator = vibrator ?: return confirm()
+        vibrate(if (vibrator.hasAmplitudeControl()) VibrationEffect.createWaveform(timings, strengths, -1) else VibrationEffect.createWaveform(timings, -1))
     }
 
     private val vibrator by lazy { view.context.getSystemService(Vibrator::class.java)?.takeIf { it.hasVibrator() } }

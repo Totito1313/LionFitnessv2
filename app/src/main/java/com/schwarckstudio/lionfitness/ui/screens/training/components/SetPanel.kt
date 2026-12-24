@@ -1,7 +1,14 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,8 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,8 +49,10 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.Records
 import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -117,7 +128,6 @@ fun SetPanel(
             } else {
                 focus.clearFocus()
                 stopwatch?.stop()
-                if (set.isCompleted) haptics.tick() else haptics.confirm()
                 onToggleCompleted(mark)
             }
         }
@@ -131,12 +141,32 @@ fun SetPanel(
     }
 }
 
-/** Lo que se busca en esta serie y, a la derecha, cuánto costó. */
+/** Desde cuántas repeticiones se avisa de que la marca está cerca: más lejos solo agobia. */
+private const val NEAR = 3
+
+/** Las repeticiones que faltan, con lo que hay puesto, para que la serie sea récord: 0 si ya lo sería. Null si queda lejos o no puede serlo. */
+fun ActiveWorkoutExercise.repsToRecord(set: ActiveWorkoutSet): Int? {
+    if (set.type == SetType.WARMUP || set.isCompleted || set.repsToLog <= 0) return null
+    // Lo hecho hoy también hay que batirlo
+    val today = Records.toBeat(sets.filter { it.isCompleted && it.type != SetType.WARMUP }.map { it.toLog(measure) })
+    val needed = Records.repsNeeded(measure, set.weightToLog, if (toBeat.isEmpty()) emptyList() else toBeat + today) ?: return null
+    return (needed - set.repsToLog).coerceAtLeast(0).takeIf { it <= NEAR }
+}
+
+/** Lo que se busca en esta serie o, si está cerca, lo que falta para el récord; y a la derecha, cuánto costó. */
 @Composable
-fun SetReferences(set: ActiveWorkoutSet, measure: Measure, onEffort: () -> Unit, modifier: Modifier = Modifier) {
-    val target = setText(appLocale, null, set.targetReps.takeIf { measure.hasReps }, set.targetSeconds, set.targetMeters)
+fun SetReferences(set: ActiveWorkoutSet, exercise: ActiveWorkoutExercise, onEffort: () -> Unit, modifier: Modifier = Modifier) {
+    val target = setText(appLocale, null, set.targetReps.takeIf { exercise.measure.hasReps }, set.targetSeconds, set.targetMeters)
+    val missing = exercise.repsToRecord(set)
+    val motion = LionTheme.tokens.motion
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        Text(if (target.isEmpty()) "" else stringResource(R.string.train_target) + " " + target, Modifier.weight(1f), LionTheme.colors.TextSecondary, style = LionType.secondary)
+        AnimatedContent(missing, Modifier.weight(1f), transitionSpec = { (fadeIn(tween(motion.short)) + scaleIn(spring(motion.popDamping, motion.popStiffness), 0.86f, TransformOrigin(0f, 0.5f))) togetherWith fadeOut(tween(motion.quick)) }, label = "record") { left ->
+            if (left == null) Text(if (target.isEmpty()) "" else stringResource(R.string.train_target) + " " + target, color = LionTheme.colors.TextSecondary, style = LionType.secondary)
+            else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+                Icon(UiIcons.Trophy, null, tint = LionTheme.colors.GoldText, modifier = Modifier.size(LionIcon.Medium))
+                Text(if (left == 0) stringResource(R.string.record_with_this) else pluralStringResource(R.plurals.record_near, left, left), color = LionTheme.colors.GoldText, style = LionType.control.copy(fontWeight = FontWeight.Bold))
+            }
+        }
         PanelPill(
             text = set.rpe?.let { effortText(it) } ?: stringResource(R.string.train_effort), icon = if (set.rpe == null) UiIcons.Plus else null,
             color = set.rpe?.let { effortColor(it) } ?: LionTheme.colors.TextPrimary, onClick = onEffort

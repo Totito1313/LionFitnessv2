@@ -2356,4 +2356,24 @@
     <string name="blocks_size_now">%1$s, size %2$s. Change it</string>
     <string name="home_top_note">you see it right away</string>
     <string name="home_customize_all">Customise everything</string>
+    <string name="warmup_try">Warm up first</string>
+    <string name="warmup_put">Add</string>
+    <string name="warmup_add">Add the warm-up</string>
+    <string name="warmup_dismiss">Not on this one</string>
+    <string name="record_with_this">This would be a record</string>
+    <string name="record_new">New record</string>
+    <string name="big_rest_next">Next</string>
+    <string name="rest_more_why">30 s more: you had none left</string>
+    <string name="rest_less_why">30 s less: you had some to spare</string>
+    <string name="settings_rest_adapts">Rest that adapts</string>
+    <string name="settings_rest_adapts_note">Half a minute more if you hit the limit, half less if you had plenty left</string>
+    <string name="settings_big_clock">Big clock on the bench</string>
+    <string name="settings_big_clock_note">Leave the phone still and the rest fills the screen</string>
+    <string name="settings_warmup">Suggest a warm-up</string>
+    <string name="settings_warmup_note">The sets to reach your weight, with your plates</string>
+    <string name="find_warmup">ramp warm up sets</string>
+    <plurals name="record_near">
+        <item quantity="one">%d rep from your record</item>
+        <item quantity="other">%d reps from your record</item>
+    </plurals>
 </resources>

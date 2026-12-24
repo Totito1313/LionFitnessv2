@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
+import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import android.app.Application
 import android.content.Context
 import android.os.Looper
@@ -264,6 +265,39 @@ class ActiveWorkoutRulesTest {
         val exercise = Json { ignoreUnknownKeys = true }.decodeFromString<ActiveWorkoutExercise>(old)
         assertEquals(Measure.WEIGHT, exercise.measure)
         assertEquals(Mark(60.0, 10), exercise.sets.single().toLog(exercise.measure))
+    }
+
+    @Test
+    fun theRestFollowsHowHardTheSetWas() {
+        start(sets = 3, restSeconds = 90)
+        manager.completeSet(press.id, 0, Mark(60.0, 10), 10f)
+        waitFor { manager.state.value.isRestTimerRunning }
+        assertEquals("nothing left: half a minute more", 120, manager.state.value.restTimeTotal)
+
+        // Se corrige mientras se descansa: sobraban cuatro
+        manager.updateSetValues(press.id, 0, SetInput(60.0, 10, rpe = 6f))
+        waitFor { manager.state.value.restTimeRemaining <= 60 }
+        assertTrue(manager.state.value.isRestTimerRunning)
+
+        runBlocking { SettingsRepositoryImpl(context).setRestAdapts(false) }
+        manager.completeSet(press.id, 1, Mark(60.0, 10), 10f)
+        waitFor { manager.state.value.restTimeTotal == 90 }
+        runBlocking { SettingsRepositoryImpl(context).setRestAdapts(true) }
+    }
+
+    @Test
+    fun theWarmupGoesFirstAndIsNeverDoubled() {
+        start(sets = 2)
+        val steps = listOf(WarmupStep(20.0, 10), WarmupStep(40.0, 5))
+        manager.addWarmup(press.id, steps)
+        manager.addWarmup(press.id, steps)
+        val sets = manager.state.value.exercises.single().sets
+        assertEquals(listOf(SetType.WARMUP, SetType.WARMUP, SetType.NORMAL, SetType.NORMAL), sets.map { it.type })
+        assertEquals(listOf(1, 2, 3, 4), sets.map { it.setNumber })
+        assertEquals(Mark(20.0, 10), sets.first().toLog(Measure.WEIGHT))
+
+        manager.completeSet(press.id, 0, Mark(20.0, 10), null)
+        assertEquals("warming up does not add volume", 0.0, manager.state.value.liveStats.totalVolumeKg, 0.0)
     }
 
     private fun startOne(exercise: ExerciseEntity, measure: Measure) {

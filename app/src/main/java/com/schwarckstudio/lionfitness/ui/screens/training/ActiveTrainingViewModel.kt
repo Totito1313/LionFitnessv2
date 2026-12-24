@@ -1,30 +1,31 @@
 package com.schwarckstudio.lionfitness.ui.screens.training
 
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.combine
-import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
+import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
+import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import javax.inject.Inject
-import com.schwarckstudio.lionfitness.domain.model.Mark
-import com.schwarckstudio.lionfitness.domain.model.SetInput
 
 @HiltViewModel
 class ActiveTrainingViewModel @Inject constructor(
@@ -49,6 +50,10 @@ class ActiveTrainingViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlateCalculator.BARS.first())
     val availablePlates: StateFlow<Set<Double>> = settingsRepository.availablePlates
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlateCalculator.PLATES.toSet())
+
+    /** Lo que ayuda mientras se entrena y se puede apagar en Ajustes. */
+    val help: StateFlow<TrainingHelp> = combine(settingsRepository.barWeight, settingsRepository.availablePlates, settingsRepository.offersWarmup, settingsRepository.bigClock, settingsRepository.restAdapts, ::TrainingHelp)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TrainingHelp())
 
     fun setBarWeight(weight: Double) {
         viewModelScope.launch { settingsRepository.setBarWeight(weight) }
@@ -118,6 +123,7 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.UpdateSetValues -> activeWorkoutManager.updateSetValues(event.exerciseId, event.setIndex, event.input)
             is ActiveTrainingEvent.UseNextLoad -> activeWorkoutManager.useNextLoad(event.exerciseId)
             is ActiveTrainingEvent.ForgetNextLoad -> activeWorkoutManager.forgetNextLoad(event.exerciseId)
+            is ActiveTrainingEvent.AddWarmup -> activeWorkoutManager.addWarmup(event.exerciseId, event.steps)
             is ActiveTrainingEvent.CompleteSet -> activeWorkoutManager.completeSet(event.exerciseId, event.setIndex, event.mark, event.rpe)
             is ActiveTrainingEvent.AddNewExercise -> activeWorkoutManager.addExercise(event.exerciseId)
             is ActiveTrainingEvent.RemoveExercise -> activeWorkoutManager.removeExercise(event.exerciseId)
@@ -151,6 +157,9 @@ class ActiveTrainingViewModel @Inject constructor(
     }
 }
 
+/** Con qué barra y discos se cuenta, y qué ayudas están encendidas. */
+data class TrainingHelp(val bar: Double = PlateCalculator.BARS.first(), val plates: Set<Double> = PlateCalculator.PLATES.toSet(), val offersWarmup: Boolean = false, val bigClock: Boolean = false, val restAdapts: Boolean = false)
+
 sealed class ActiveTrainingEvent {
     data object PauseWorkout : ActiveTrainingEvent()
     data class UseNextLoad(val exerciseId: String) : ActiveTrainingEvent()
@@ -159,6 +168,7 @@ sealed class ActiveTrainingEvent {
     data object FinishWorkout : ActiveTrainingEvent()
     data object CancelWorkout : ActiveTrainingEvent()
     
+    data class AddWarmup(val exerciseId: String, val steps: List<WarmupStep>) : ActiveTrainingEvent()
     data class AddSet(val exerciseId: String, val type: SetType = SetType.NORMAL) : ActiveTrainingEvent()
     data class RemoveSet(val exerciseId: String, val setIndex: Int) : ActiveTrainingEvent()
     data object CancelRestTimer : ActiveTrainingEvent()

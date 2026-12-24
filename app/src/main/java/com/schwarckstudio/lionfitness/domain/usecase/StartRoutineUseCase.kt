@@ -85,6 +85,7 @@ class StartRoutineUseCase @Inject constructor(
                 target = detail.exercise.target,
                 parts = detail.exercise.parts,
                 measure = detail.exercise.howMeasured,
+                equipment = detail.exercise.equipment,
                 sets = activeSets,
                 supersetId = detail.supersetGroupId,
                 note = detail.exercise.userNotes

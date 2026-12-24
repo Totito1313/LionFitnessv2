@@ -60,4 +60,21 @@ class MeasureRulesTest {
     fun anEmptySetIsNeverARecord() {
         assertNull(Records.find(Measure.WEIGHT, listOf(Mark(100.0, 0)), listOf(Mark(60.0, 10))))
     }
+
+    @Test
+    fun `it says how many reps are missing for a record, the same way it counts one`() {
+        val before = listOf(Mark(80.0, 5), Mark(80.0, 4), Mark(60.0, 12), Mark(70.0, 4))
+        val toBeat = Records.toBeat(before)
+        assertEquals("what another one beats in both does not count", listOf(80.0 to 5, 60.0 to 12), toBeat.map { it.weight to it.reps })
+        assertEquals(6, Records.repsNeeded(Measure.WEIGHT, 80.0, toBeat))
+        assertEquals("more kilos than ever is a record with one", 1, Records.repsNeeded(Measure.WEIGHT, 82.5, toBeat))
+        assertNull("with less it cannot be", Records.repsNeeded(Measure.WEIGHT, 70.0, toBeat))
+        assertNull("the first time there is nothing to beat", Records.repsNeeded(Measure.WEIGHT, 80.0, emptyList()))
+        // Lo que dice que falta, hecho, es un récord; una menos, no
+        listOf(Measure.WEIGHT to 80.0, Measure.WEIGHT to 82.5, Measure.BODYWEIGHT to 70.0, Measure.BODYWEIGHT to 0.0).forEach { (measure, weight) ->
+            val reps = Records.repsNeeded(measure, weight, toBeat)!!
+            assertEquals("$measure $weight", 0, Records.find(measure, listOf(Mark(weight, reps)), before))
+            if (reps > 1) assertNull("$measure $weight", Records.find(measure, listOf(Mark(weight, reps - 1)), before))
+        }
+    }
 }

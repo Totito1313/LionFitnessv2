@@ -61,7 +61,10 @@ data class SettingsUiState(
     val inTrash: Int = 0,
     val lastBackup: Long? = null,
     /** A qué hora se recuerda el entreno del día, en minutos; null, apagado. */
-    val reminder: Int? = null
+    val reminder: Int? = null,
+    val restAdapts: Boolean = true,
+    val offersWarmup: Boolean = true,
+    val bigClock: Boolean = true
 )
 
 /** Las imágenes de los ejercicios que faltan por bajar. */
@@ -99,6 +102,7 @@ class SettingsViewModel @Inject constructor(
         .combine(settings.bodyForm) { state, form -> state.copy(bodyForm = BodyForm.entries.find { it.name == form }) }
         .combine(combine(settings.barWeight, settings.availablePlates, settings.coachWish, ::Triple)) { state, (bar, plates, wish) -> state.copy(bar = bar, plates = plates, gear = wish.gear) }
         .combine(combine(BlockPage.entries.map { page -> settings.blocks(page).map { page to BlockLayout.read(page, it).size } }) { it.toMap() }) { state, blocks -> state.copy(blocks = blocks) }
+        .combine(combine(settings.restAdapts, settings.offersWarmup, settings.bigClock, ::Triple)) { state, (rest, warmup, clock) -> state.copy(restAdapts = rest, offersWarmup = warmup, bigClock = clock) }
         .combine(combine(settings.island, settings.lastBackup, settings.reminder, ::Triple)) { state, (island, backup, reminder) ->
             state.copy(sections = IslandLayout.read(island).size, lastBackup = backup, reminder = reminder)
         }
@@ -123,6 +127,9 @@ class SettingsViewModel @Inject constructor(
     fun setBackdropTrains(on: Boolean) = change { setBackdropTrains(on) }
     fun setBodyForm(form: BodyForm?) = change { setBodyForm(form?.name) }
     fun setFrost(on: Boolean) = change { setFrost(on) }
+    fun setRestAdapts(on: Boolean) = change { setRestAdapts(on) }
+    fun setOffersWarmup(on: Boolean) = change { setOffersWarmup(on) }
+    fun setBigClock(on: Boolean) = change { setBigClock(on) }
     fun setLessMotion(on: Boolean) = change { setLessMotion(on) }
     fun setBar(kilos: Double) = change { setBarWeight(kilos) }
     fun setPlates(plates: Set<Double>) = change { setAvailablePlates(plates) }

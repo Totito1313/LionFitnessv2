@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -282,7 +282,7 @@ fun FoldedSet(exercise: ActiveWorkoutExercise, index: Int, actions: ExerciseActi
         LionIconButton(UiIcons.ArrowUp, stringResource(R.string.train_unfold), onUnfold, size = LionSize.Thumb, background = LionTheme.colors.Cell)
         val label = stringResource(if (set.isCompleted) R.string.train_set_completed else R.string.train_complete_set)
         Box(
-            Modifier.pressable({ if (mark.isEmpty && !set.isCompleted) { haptics.reject(); onUnfold() } else { haptics.confirm(); actions.onToggleSet(index, mark) } }).height(LionTheme.tokens.button.complete.dp).width(LionSize.Tile + LionSpace.x20)
+            Modifier.pressable({ if (mark.isEmpty && !set.isCompleted) { haptics.reject(); onUnfold() } else actions.onToggleSet(index, mark) }).height(LionTheme.tokens.button.complete.dp).width(LionSize.Tile + LionSpace.x20)
                 .clip(LionShapes.Pill).background(LionTheme.colors.SuccessFill).semantics { contentDescription = label },
             contentAlignment = Alignment.Center
         ) { Icon(if (set.isCompleted) UiIcons.Undo else UiIcons.Check, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Large)) }

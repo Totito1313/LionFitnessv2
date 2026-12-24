@@ -72,8 +72,16 @@ fun SettingsPageScreen(section: SettingsSection, viewModel: SettingsViewModel = 
 
 @Composable
 private fun TrainingPage(state: SettingsUiState, viewModel: SettingsViewModel) {
-    LionGroup(stringResource(R.string.training_between_sets)) { RestRow(state.restSeconds, viewModel::setRest) }
+    LionGroup(stringResource(R.string.training_between_sets)) {
+        RestRow(state.restSeconds, viewModel::setRest)
+        RowDivider()
+        LionSwitchRow(stringResource(R.string.settings_rest_adapts), state.restAdapts, viewModel::setRestAdapts, icon = UiIcons.Level, subtitle = stringResource(R.string.settings_rest_adapts_note))
+        RowDivider()
+        LionSwitchRow(stringResource(R.string.settings_big_clock), state.bigClock, viewModel::setBigClock, icon = UiIcons.Expand, subtitle = stringResource(R.string.settings_big_clock_note))
+    }
     LionGroup(stringResource(R.string.training_your_sets)) {
+        LionSwitchRow(stringResource(R.string.settings_warmup), state.offersWarmup, viewModel::setOffersWarmup, icon = UiIcons.Flame, subtitle = stringResource(R.string.settings_warmup_note))
+        RowDivider()
         LionSwitchRow(stringResource(R.string.settings_rir), state.effortAsRir, viewModel::setEffortAsRir, icon = UiIcons.Bolt, subtitle = stringResource(R.string.settings_rir_note))
         RowDivider()
         LionSwitchRow(stringResource(R.string.settings_previous), state.previousFromSameRoutine, viewModel::setPreviousFromSameRoutine, icon = UiIcons.History, subtitle = stringResource(R.string.settings_previous_note))

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
+import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.Mark
@@ -55,6 +56,9 @@ class ExerciseActions(
     val onHistory: () -> Unit,
     val onUseLoad: () -> Unit,
     val onForgetLoad: () -> Unit,
+    /** Las series de calentamiento que le irían bien y ponerlas; vacío si no hacen falta. */
+    val warmup: List<WarmupStep>,
+    val onWarmup: () -> Unit,
     val onPlates: (weight: Double) -> Unit,
     val onNote: () -> Unit,
     val onReplace: () -> Unit,
@@ -80,6 +84,21 @@ fun TryLoad(load: NextLoad, onUse: () -> Unit, onDismiss: () -> Unit, modifier: 
     }
 }
 
+/** Con qué calentar, ya calculado para el peso de hoy. Se pone o se quita. */
+@Composable
+fun TryWarmup(steps: List<WarmupStep>, onAdd: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        Icon(UiIcons.Barbell, null, tint = LionTheme.colors.WarningText, modifier = Modifier.size(LionIcon.Row))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.warmup_try), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
+            Text(steps.map { "${it.kilos.localText(2)} × ${it.reps}" }.joinToString(", "), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        val description = stringResource(R.string.warmup_add)
+        LionButton(stringResource(R.string.warmup_put), onAdd, Modifier.semantics { contentDescription = description }, LionButtonStyle.Secondary, LionButtonSize.Small)
+        LionIconButton(UiIcons.Close, stringResource(R.string.warmup_dismiss), onDismiss, size = LionSize.Small)
+    }
+}
+
 /** Las opciones del ejercicio, desde el cartel o, sin [onPoster], desde su tarjeta. */
 @Composable
 fun ExerciseMenu(exercise: ActiveWorkoutExercise, actions: ExerciseActions, modifier: Modifier = Modifier, onPoster: Boolean = true) {
@@ -96,6 +115,7 @@ fun ExerciseMenu(exercise: ActiveWorkoutExercise, actions: ExerciseActions, modi
                 icon = UiIcons.Note
             )
             LionDropdownMenuItem(stringResource(R.string.train_replace), { choose(actions.onReplace) }, icon = UiIcons.Repeat)
+            if (actions.warmup.isNotEmpty()) LionDropdownMenuItem(stringResource(R.string.warmup_add), { choose(actions.onWarmup) }, icon = UiIcons.Flame)
             actions.onLink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_link), { choose(it) }, icon = UiIcons.Link) }
             actions.onUnlink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_unlink), { choose(it) }, icon = UiIcons.Undo) }
             actions.onPostpone?.let { LionDropdownMenuItem(stringResource(R.string.train_later), { choose(it) }, icon = UiIcons.Skip) }

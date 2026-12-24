@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -71,9 +72,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.kind
+import com.schwarckstudio.lionfitness.domain.logic.wantsWarmup
+import com.schwarckstudio.lionfitness.domain.logic.warmupFor
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
@@ -91,11 +97,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.SlideState
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.swipeTabs
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.training.components.BigRest
 import com.schwarckstudio.lionfitness.ui.screens.training.components.BodyPins
 import com.schwarckstudio.lionfitness.ui.screens.training.components.DonePanel
 import com.schwarckstudio.lionfitness.ui.screens.training.components.EffortSheet
@@ -103,9 +111,11 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseAct
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseTitle
 import com.schwarckstudio.lionfitness.ui.screens.training.components.FoldedSet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.HistorySheet
+import com.schwarckstudio.lionfitness.ui.screens.training.components.NewRecord
 import com.schwarckstudio.lionfitness.ui.screens.training.components.OrderPill
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PanelHandle
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PlateCalculatorSheet
+import com.schwarckstudio.lionfitness.ui.screens.training.components.RecordRoar
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestClock
 import com.schwarckstudio.lionfitness.ui.screens.training.components.RestPanel
 import com.schwarckstudio.lionfitness.ui.screens.training.components.SetChips
@@ -114,9 +124,11 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.SetReferenc
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPanel
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPoster
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TryLoad
+import com.schwarckstudio.lionfitness.ui.screens.training.components.TryWarmup
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WholeWorkout
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutActions
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
+import com.schwarckstudio.lionfitness.ui.screens.training.components.rememberStillness
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -153,6 +165,7 @@ fun ActiveTrainingScreen(
     val otherInProgress by viewModel.otherInProgress.collectAsStateWithLifecycle()
     val keepScreenOn by viewModel.keepScreenOn.collectAsStateWithLifecycle()
     val ownColor by viewModel.ownColor.collectAsStateWithLifecycle()
+    val help by viewModel.help.collectAsStateWithLifecycle()
     val openSummary by rememberUpdatedState(onNavigateToSummary)
     val navigator = LocalNavigator.current
 
@@ -183,7 +196,7 @@ fun ActiveTrainingScreen(
     }
 
     when {
-        state.isActive || state.isFinished -> TrainingContent(state, ownColor, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onClose ->
+        state.isActive || state.isFinished -> TrainingContent(state, ownColor, help, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onClose ->
             val bar by viewModel.barWeight.collectAsStateWithLifecycle()
             val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
             PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose)
@@ -229,6 +242,7 @@ private fun CenteredMessage(content: @Composable () -> Unit) {
 private fun TrainingContent(
     state: ActiveWorkoutState,
     ownColor: String?,
+    help: TrainingHelp,
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
     onFinished: () -> Unit,
@@ -236,6 +250,15 @@ private fun TrainingContent(
 ) {
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberLionHaptics()
+    // Los ejercicios en los que ya se dijo que no al calentamiento
+    var coldOnes by rememberSaveable(stateSaver = listSaver({ it.toList() }, { it.toSet() })) { mutableStateOf(emptySet<String>()) }
+    val moments = remember(state.sessionId) { WorkoutMoments() }
+    var record by remember { mutableStateOf<NewRecord?>(null) }
+    LaunchedEffect(state.sessionId, state.exercises) {
+        if (moments.next(state) == WorkoutMoment.Record) state.exercises.flatMap { exercise -> exercise.sets.filter { it.isPersonalRecord }.map { exercise to it } }.maxByOrNull { it.second.completedAt ?: 0 }
+            ?.let { (exercise, set) -> record = NewRecord(exercise.exerciseName, set.toLog(exercise.measure)) }
+    }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedSetId by rememberSaveable { mutableStateOf<String?>(null) }
     // Descansando se puede ir a ver o corregir las series sin que el descanso se pare
@@ -326,7 +349,7 @@ private fun TrainingContent(
         val shownSet = current?.let { exercise -> exercise.sets.indexOfFirst { it.id == selectedSetId }.takeIf { it >= 0 } ?: exercise.nextSetIndex }
         val actions = current?.let { exercise ->
             exerciseActions(
-                exercise, exercises, onEvent, onSheet = { sheet = it }, onSelectSet = { selectedSetId = it.id },
+                exercise, exercises, help, onEvent, onSheet = { sheet = it }, onSelectSet = { selectedSetId = it.id },
                 onReplace = {
                     replacing = exercise.exerciseId
                     navigator.navigate(Screen.ExerciseSelection(replacing = exercise.exerciseId, exclude = exercises.map { it.exerciseId }))
@@ -334,6 +357,9 @@ private fun TrainingContent(
                 onToggled = { index ->
                     val set = exercise.sets[index]
                     selectedSetId = null
+                    // Cada cosa que se termina se nota distinta en la mano
+                    val after = exercises.withSetDone(exercise.exerciseId, index)
+                    if (set.isCompleted) haptics.tick() else if (after.all { it.isCompleted }) haptics.workoutDone() else if (after.first { it.exerciseId == exercise.exerciseId }.isCompleted) haptics.exerciseDone() else haptics.setDone()
                     // La que se acaba de hacer trae su propio descanso
                     if (!set.isCompleted) peeking = false
                     // Si lo que sigue es otro ejercicio (se acabó este, o toca el otro de la superserie) se pasa a él, tras dejar ver la marca
@@ -396,7 +422,7 @@ private fun TrainingContent(
                                         stringResource(R.string.train_add_exercise), addExercise, Modifier.fillMaxWidth().height(LionTheme.tokens.button.complete.dp), icon = UiIcons.Plus, tone = LionTheme.colors.Cta
                                     )
                                     TrainingStage.Rest -> RestPanel(
-                                        state, color,
+                                        state, color, help.restAdapts,
                                         onEffort = { exerciseId, index, rpe ->
                                             state.exercises.find { it.exerciseId == exerciseId }?.sets?.getOrNull(index)?.let { onEvent(ActiveTrainingEvent.UpdateSetValues(exerciseId, index, it.input.copy(rpe = rpe))) }
                                         },
@@ -404,7 +430,7 @@ private fun TrainingContent(
                                     )
                                     TrainingStage.Done -> DonePanel(state.completedSets, finish, addExercise, { selectedSetId = current?.sets?.lastOrNull()?.id })
                                     TrainingStage.Set -> if (current != null && actions != null) {
-                                        if (shownSet != null) key(current.exerciseId) { if (isFolded) FoldedSet(current, shownSet, actions) { folded = false } else SetPanelFor(current, shownSet, actions) }
+                                        if (shownSet != null) key(current.exerciseId) { if (isFolded) FoldedSet(current, shownSet, actions) { folded = false } else SetPanelFor(current, shownSet, actions, help.offersWarmup && current.exerciseId !in coldOnes && wantsWarmup(exercises, current)) { coldOnes = coldOnes + current.exerciseId } }
                                         else ExerciseDone(exercises.firstOrNull { !it.isCompleted }) { open(it) }
                                     }
                                 }
@@ -416,6 +442,11 @@ private fun TrainingContent(
         }
     }
 
+    // Con el teléfono en el banco, el descanso se lee desde lejos. Tocarlo lo quita hasta el siguiente
+    var isAway by remember(state.restsFinished, state.completedSets) { mutableStateOf(false) }
+    val isStill by rememberStillness(help.bigClock && state.isRestTimerRunning && !typing && sheet == null)
+    BigRest(isStill && state.isRestTimerRunning && !isAway, state, color) { isAway = true }
+    Box(Modifier.fillMaxSize()) { RecordRoar(record) { record = null } }
     TrainingSheets(sheet, state, onEvent, onNavigateBack, platesSheet) { sheet = null }
 }
 
@@ -458,12 +489,14 @@ private fun PosterWords(title: String, text: String?) {
 
 /** Todo lo que se puede hacer con el ejercicio abierto. [onToggled] llega después de marcar o desmarcar una serie. */
 private fun exerciseActions(
-    exercise: ActiveWorkoutExercise, exercises: List<ActiveWorkoutExercise>, onEvent: (ActiveTrainingEvent) -> Unit, onSheet: (TrainingSheet) -> Unit,
+    exercise: ActiveWorkoutExercise, exercises: List<ActiveWorkoutExercise>, help: TrainingHelp, onEvent: (ActiveTrainingEvent) -> Unit, onSheet: (TrainingSheet) -> Unit,
     onSelectSet: (ActiveWorkoutSet) -> Unit, onReplace: () -> Unit, onToggled: (index: Int) -> Unit
 ): ExerciseActions {
     val id = exercise.exerciseId
     val below = exercises.getOrNull(exercises.indexOf(exercise) + 1)
     val inSuperset = exercise.supersetId != null
+    val canWarmUp = exercise.completedSets == 0 && !inSuperset && exercise.measure == Measure.WEIGHT && exercise.sets.none { it.type == SetType.WARMUP }
+    val warmup = if (canWarmUp) warmupFor(exercise.sets.maxOfOrNull { it.weightToLog } ?: 0.0, exercise.equipment, help.bar, help.plates) else emptyList()
     return ExerciseActions(
         onSelectSet = onSelectSet,
         onValuesChange = { index, input -> onEvent(ActiveTrainingEvent.UpdateSetValues(id, index, input)) },
@@ -478,6 +511,8 @@ private fun exerciseActions(
         onHistory = { onSheet(TrainingSheet.History(exercise)) },
         onUseLoad = { onEvent(ActiveTrainingEvent.UseNextLoad(id)) },
         onForgetLoad = { onEvent(ActiveTrainingEvent.ForgetNextLoad(id)) },
+        warmup = warmup,
+        onWarmup = { onEvent(ActiveTrainingEvent.AddWarmup(id, warmup)) },
         onPlates = { weight -> onSheet(TrainingSheet.Plates(weight)) },
         onNote = { onSheet(TrainingSheet.Note(exercise)) },
         onReplace = onReplace,
@@ -490,7 +525,7 @@ private fun exerciseActions(
 
 /** La serie [index] con lo que la acompaña: qué peso probar, lo que se anotó del ejercicio y lo de la última vez. */
 @Composable
-private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: ExerciseActions) {
+private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: ExerciseActions, offersWarmup: Boolean, onNoWarmup: () -> Unit) {
     val set = exercise.sets[index]
     SetPanel(
         set = set, total = exercise.sets.size, measure = exercise.measure, canDelete = exercise.sets.size > 1,
@@ -500,7 +535,9 @@ private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: Ex
     ) {
         Column(Modifier.padding(start = LionSpace.x4, end = LionSpace.x4, bottom = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             if (exercise.nextLoad != null && exercise.completedSets == 0) TryLoad(exercise.nextLoad, actions.onUseLoad, actions.onForgetLoad)
-            SetReferences(set, exercise.measure, { actions.onEffort(index) })
+            // De una en una: primero con cuánto se va a trabajar y luego cómo llegar a ello
+            else if (offersWarmup && actions.warmup.isNotEmpty()) TryWarmup(actions.warmup, actions.onWarmup, onNoWarmup)
+            SetReferences(set, exercise, { actions.onEffort(index) })
             if (!exercise.note.isNullOrBlank()) Row(
                 Modifier.fillMaxWidth().pressable(actions.onNote, scaleDown = LionTheme.tokens.motion.pressWide).padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
             ) {

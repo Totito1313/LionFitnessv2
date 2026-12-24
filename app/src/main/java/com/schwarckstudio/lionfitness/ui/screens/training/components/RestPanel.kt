@@ -1,11 +1,11 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -31,9 +32,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.logic.LoadChange
 import com.schwarckstudio.lionfitness.domain.logic.REPS_LEFT
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
+import com.schwarckstudio.lionfitness.domain.logic.extraRest
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.logic.loadChange
 import com.schwarckstudio.lionfitness.domain.logic.repsLeft
@@ -80,7 +83,7 @@ fun RestClock(secondsLeft: Int, onAddSeconds: (Int) -> Unit, modifier: Modifier 
 
 /** Mientras se descansa: cuánto costó la que se acaba de hacer, qué viene y seguir sin esperar. */
 @Composable
-fun RestPanel(state: ActiveWorkoutState, color: Color, onEffort: (exerciseId: String, setIndex: Int, rpe: Float?) -> Unit, onSeeSets: () -> Unit, onSkip: () -> Unit) {
+fun RestPanel(state: ActiveWorkoutState, color: Color, adapts: Boolean, onEffort: (exerciseId: String, setIndex: Int, rpe: Float?) -> Unit, onSeeSets: () -> Unit, onSkip: () -> Unit) {
     val last = state.lastDone
     val next = remember(state.exercises) { WorkoutOrder.next(state.exercises) }
     Column {
@@ -89,6 +92,10 @@ fun RestPanel(state: ActiveWorkoutState, color: Color, onEffort: (exerciseId: St
             val rpe = last.exercise.sets[last.index].rpe
             Text(stringResource(R.string.train_left_question), Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x10), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
             RepsLeft(repsLeft(rpe)) { left -> onEffort(last.exercise.exerciseId, last.index, left?.let(::rpeWith)) }
+            val extra = extraRest(rpe).takeIf { adapts && last.exercise.sets[last.index].type != SetType.WARMUP } ?: 0
+            AnimatedVisibility(extra != 0) {
+                Text(stringResource(if (extra > 0) R.string.rest_more_why else R.string.rest_less_why), Modifier.padding(start = LionSpace.x4, top = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.secondary)
+            }
             Spacer(Modifier.height(LionSpace.x14))
         }
         if (next != null) {

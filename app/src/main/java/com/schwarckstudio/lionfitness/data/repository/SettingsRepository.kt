@@ -64,6 +64,15 @@ interface SettingsRepository {
     /** Sin rebotes ni olas, aunque el teléfono sí tenga animaciones. */
     val lessMotion: Flow<Boolean>
     suspend fun setLessMotion(enabled: Boolean)
+    /** El descanso se alarga o se acorta según lo que costó la serie. */
+    val restAdapts: Flow<Boolean>
+    suspend fun setRestAdapts(enabled: Boolean)
+    /** Al empezar un ejercicio, proponer sus series de calentamiento. */
+    val offersWarmup: Flow<Boolean>
+    suspend fun setOffersWarmup(enabled: Boolean)
+    /** Con el teléfono quieto, el descanso ocupa la pantalla entera. */
+    val bigClock: Flow<Boolean>
+    suspend fun setBigClock(enabled: Boolean)
     /** A qué hora se recuerda el entreno del día, en minutos desde medianoche; null, no se recuerda. */
     val reminder: Flow<Int?>
     suspend fun setReminder(minutes: Int?)
@@ -189,6 +198,9 @@ class SettingsRepositoryImpl @Inject constructor(
         val BACKDROP_TRAINS = booleanPreferencesKey("backdrop_trains")
         val LESS_MOTION = booleanPreferencesKey("less_motion")
         val REMINDER = intPreferencesKey("reminder")
+        val REST_ADAPTS = booleanPreferencesKey("rest_adapts")
+        val OFFERS_WARMUP = booleanPreferencesKey("offers_warmup")
+        val BIG_CLOCK = booleanPreferencesKey("big_clock")
         val BODY_FORM = stringPreferencesKey("body_form")
         val SET_GOALS = stringPreferencesKey("set_goals")
         val WEIGHT_GOAL = doublePreferencesKey("weight_goal")
@@ -321,6 +333,22 @@ class SettingsRepositoryImpl @Inject constructor(
     override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
     override val lessMotion: Flow<Boolean> = dataStore.data.map { it[Keys.LESS_MOTION] ?: false }
     override val reminder: Flow<Int?> = dataStore.data.map { it[Keys.REMINDER] }.distinctUntilChanged()
+
+    override val restAdapts: Flow<Boolean> = dataStore.data.map { it[Keys.REST_ADAPTS] ?: true }.distinctUntilChanged()
+    override val offersWarmup: Flow<Boolean> = dataStore.data.map { it[Keys.OFFERS_WARMUP] ?: true }.distinctUntilChanged()
+    override val bigClock: Flow<Boolean> = dataStore.data.map { it[Keys.BIG_CLOCK] ?: true }.distinctUntilChanged()
+
+    override suspend fun setRestAdapts(enabled: Boolean) {
+        dataStore.edit { it[Keys.REST_ADAPTS] = enabled }
+    }
+
+    override suspend fun setOffersWarmup(enabled: Boolean) {
+        dataStore.edit { it[Keys.OFFERS_WARMUP] = enabled }
+    }
+
+    override suspend fun setBigClock(enabled: Boolean) {
+        dataStore.edit { it[Keys.BIG_CLOCK] = enabled }
+    }
 
     override suspend fun setLessMotion(enabled: Boolean) {
         dataStore.edit { it[Keys.LESS_MOTION] = enabled }
