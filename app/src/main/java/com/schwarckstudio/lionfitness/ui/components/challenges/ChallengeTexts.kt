@@ -52,11 +52,11 @@ val BadgeKind.icon: ImageVector
     get() = when (this) {
         BadgeKind.Workouts -> UiIcons.Barbell
         BadgeKind.Streak -> UiIcons.Flame
-        BadgeKind.Tonnes -> UiIcons.Weight
+        BadgeKind.Tonnes -> UiIcons.Bolt
         BadgeKind.Records -> UiIcons.Trophy
-        BadgeKind.Exercises -> UiIcons.Sparkle
-        BadgeKind.WholeBody -> UiIcons.User
-        BadgeKind.Hours -> UiIcons.Clock
+        BadgeKind.Exercises -> UiIcons.Star
+        BadgeKind.WholeBody -> UiIcons.Scale
+        BadgeKind.Hours -> UiIcons.ClockFilled
     }
 
 val ChallengeKind.label: String
@@ -72,7 +72,7 @@ val ChallengeKind.icon: ImageVector
         ChallengeKind.Days -> UiIcons.Calendar
         ChallengeKind.Kilos -> UiIcons.Weight
         ChallengeKind.Records -> UiIcons.Trophy
-        ChallengeKind.WholeBody -> UiIcons.User
+        ChallengeKind.WholeBody -> UiIcons.Scale
     }
 
 /** «7 de 12». */

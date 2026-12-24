@@ -28,6 +28,9 @@ val RoutineKind.face: Set<Muscle>
         else -> sides.find { it.first == this }?.second ?: Muscle.entries.toSet()
     }
 
+/** De qué lado es un músculo suelto, para darle su color. */
+fun kindOf(muscle: Muscle): RoutineKind = sides.find { muscle in it.second }?.first ?: RoutineKind.Other
+
 /** Desde qué parte de las series, sin contar el abdomen, tienen las piernas y el torso su sitio propio en la rutina. */
 private const val BOTH_HALVES = 0.3f
 

@@ -24,11 +24,13 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.BlockSize
+import com.schwarckstudio.lionfitness.domain.logic.PlacedBlock
 import com.schwarckstudio.lionfitness.domain.logic.moved
-import com.schwarckstudio.lionfitness.ui.components.blocks.BlockSheet
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.customizeTitle
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
+import com.schwarckstudio.lionfitness.ui.components.blocks.label
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
 import com.schwarckstudio.lionfitness.ui.components.blocks.waitsForData
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
@@ -37,8 +39,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionOrderRows
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRadioRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -62,7 +66,7 @@ fun CustomizeScreen(page: BlockPage, viewModel: BlocksViewModel = hiltViewModel(
 
     val blocks = placed.map { it.block }
     held?.let { block ->
-        placed.firstOrNull { it.block == block }?.let { BlockSheet(it, placed, blocks, { viewModel.set(page, it) }) { held = null } }
+        placed.firstOrNull { it.block == block }?.let { item -> SizeSheet(item, { viewModel.set(page, BlockLayout.resize(placed, block, it)) }) { held = null } }
     }
     if (isResetting) LionConfirmSheet(
         stringResource(R.string.blocks_reset), stringResource(R.string.blocks_reset_message), stringResource(R.string.blocks_reset),
@@ -75,8 +79,8 @@ fun CustomizeScreen(page: BlockPage, viewModel: BlocksViewModel = hiltViewModel(
         Text(stringResource(R.string.blocks_hint), Modifier.padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         if (placed.isNotEmpty()) LionRowGroup(stringResource(R.string.blocks_shown)) {
             LionOrderRows(blocks, { from, to -> viewModel.set(page, placed.moved(from, to)) }) { block, handle ->
-                val half = placed.any { it.block == block && it.half }
-                BlockRow(block, if (half) stringResource(R.string.blocks_half) else waitingNote(block), { held = block }) {
+                val size = placed.first { it.block == block }.size
+                BlockRow(block, waitingNote(block) ?: stringResource(size.label).takeIf { block.sizes.size > 1 }, { held = block }.takeIf { block.sizes.size > 1 }) {
                     LionIconButton(
                         UiIcons.Minus, stringResource(R.string.blocks_remove, stringResource(block.title)),
                         { viewModel.set(page, BlockLayout.remove(placed, block)) }, size = ButtonSize, tint = LionTheme.colors.NegativeText
@@ -118,6 +122,12 @@ private fun HomeTopSection(viewModel: HomeViewModel = hiltViewModel()) {
 }
 
 private val ButtonSize = 40.dp
+
+/** De qué tamaño se pone un widget. */
+@Composable
+private fun SizeSheet(item: PlacedBlock, onSize: (BlockSize) -> Unit, onDismiss: () -> Unit) = LionSheet(onDismiss, title = stringResource(item.block.title), subtitle = stringResource(R.string.blocks_size_text)) {
+    item.block.sizes.forEach { size -> LionRadioRow(stringResource(size.label), size == item.size, { onSize(size); onDismiss() }) }
+}
 
 @Composable
 private fun waitingNote(block: Block): String? = if (block.waitsForData) stringResource(R.string.block_with_data) else null

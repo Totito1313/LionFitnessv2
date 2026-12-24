@@ -82,6 +82,12 @@ abstract class Tour(private val dark: Boolean) {
     var pause = 12
 
     fun go(screen: Screen) = compose.runOnUiThread { nav.replaceAll(screen) }
+    /** Los bloques de una pantalla, como se guardan: «HomeVolume:half,HomeWeight:large». Lo que no se nombra, fuera. */
+    fun blocks(page: com.schwarckstudio.lionfitness.domain.logic.BlockPage, text: String) = runBlocking {
+        val named = text.split(',').map { it.substringBefore(':') }
+        val out = com.schwarckstudio.lionfitness.domain.logic.Block.entries.filter { it.page == page && it.name !in named }.map { "-${it.name}" }
+        compose.activity.settingsRepository.setBlocks(page, (listOf("2", text) + out).joinToString(","))
+    }
     fun drag(dy: Float, from: Float = 0.75f) {
         compose.onAllNodes(isRoot())[0].performTouchInput {
             down(Offset(width / 2f, height * from)); repeat(20) { moveBy(Offset(0f, -dy / 20), 16) }; advanceEventTime(200); up()

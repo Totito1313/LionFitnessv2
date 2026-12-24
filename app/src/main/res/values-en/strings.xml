@@ -2224,4 +2224,78 @@
     <string name="log_open_exercise">See the exercise</string>
     <string name="log_edit_title">Fix workout</string>
     <string name="log_when">When it was</string>
+    <string name="blocks_small">Small</string>
+    <string name="blocks_wide">Wide</string>
+    <string name="blocks_large">Large</string>
+    <string name="blocks_more_options">More options for this block</string>
+    <string name="blocks_hint_title">New: each one, any size you like</string>
+    <string name="blocks_hint_text">The bigger it is, the more it tells. Drag it to move it.</string>
+    <string name="widget_strength_none">Nothing to compare yet</string>
+    <string name="widget_best">Best: %1$s</string>
+    <string name="widget_kilos">kilos</string>
+    <string name="widget_kilos_like">kilos, %1$s</string>
+    <string name="widget_last_marks">Your latest records</string>
+    <string name="widget_before">Before, %1$s</string>
+    <string name="widget_goal">Goal</string>
+    <string name="widget_each_week">Each week</string>
+    <string name="widget_at_goal">at their goal</string>
+    <string name="widget_all_done">All at their goal</string>
+    <string name="widget_left_to_do">Left to do</string>
+    <string name="widget_your_week">Your week</string>
+    <string name="widget_challenges">Challenges</string>
+    <string name="widget_challenges_of">%1$s challenges</string>
+    <string name="widget_done">Done</string>
+    <string name="block_muscles_short">Muscles</string>
+    <plurals name="widget_strength_of">
+        <item quantity="one">on average in %d exercise</item>
+        <item quantity="other">on average in %d exercises</item>
+    </plurals>
+    <plurals name="widget_weeks_in_a_row">
+        <item quantity="one">week in a row</item>
+        <item quantity="other">weeks in a row</item>
+    </plurals>
+    <plurals name="widget_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="widget_challenges_done">
+        <item quantity="one">of %d done</item>
+        <item quantity="other">of %d done</item>
+    </plurals>
+    <plurals name="share_total_workouts_short">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <string name="challenge_done">Done</string>
+    <string name="badge_all">All</string>
+    <string name="badge_nearest">The closest</string>
+    <string name="badge_missing">%1$s more</string>
+    <string name="badge_goes_up">and %1$s goes up to level %2$d</string>
+    <string name="stats_all">All</string>
+    <string name="stats_in">in %1$s</string>
+    <string name="history_hint_title">New: your whole history</string>
+    <string name="history_hint_text">From the first workout. You can swipe too.</string>
+    <string name="history_story">Your story</string>
+    <string name="history_since">Since %1$s</string>
+    <string name="history_time">%1$s training</string>
+    <string name="history_each_month">Each month</string>
+    <string name="history_now">now</string>
+    <string name="history_first">Your first workout</string>
+    <string name="history_with">With %1$s</string>
+    <string name="history_last_record">Your latest record</string>
+    <string name="history_lifted">%1$s at %2$s kg</string>
+    <string name="history_started_with">You started at %1$s, estimated max</string>
+    <string name="history_streak">Your longest streak</string>
+    <plurals name="history_weeks_now">
+        <item quantity="one">%d week and counting</item>
+        <item quantity="other">%d weeks and counting</item>
+    </plurals>
+    <plurals name="history_weeks">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
+    </plurals>
+    <string name="widget_weighs">Weighs %1$s kg</string>
+    <string name="widget_each_weighs">%1$s kg each</string>
+    <string name="history_since_start">since you started</string>
+    <string name="blocks_size_text">The bigger it is, the more it tells.</string>
 </resources>

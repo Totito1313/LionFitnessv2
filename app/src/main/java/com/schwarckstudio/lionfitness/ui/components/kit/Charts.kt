@@ -3,23 +3,29 @@ package com.schwarckstudio.lionfitness.ui.components.kit
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -272,5 +278,50 @@ fun LionSparkline(
         drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawCircle(surface, 6.dp.toPx(), points.last())
         drawCircle(color, 4.dp.toPx(), points.last())
+    }
+}
+
+/** Hacia dónde va algo, con su terreno relleno hasta abajo y un punto en lo último. Pensada para llegar a los bordes de una tarjeta. */
+@Composable
+fun LionArea(values: List<Double>, description: String, modifier: Modifier = Modifier, days: List<Long>? = null, color: Color = LionTheme.colors.Chart, stroke: Dp = 3.dp, least: Double = 0.0) {
+    Canvas(modifier.semantics { contentDescription = description }) {
+        if (values.size < 2) return@Canvas
+        val dot = stroke.toPx() * 1.7f
+        val range = maxOf(values.max() - values.min(), least).takeIf { it > 0 } ?: 1.0
+        val low = values.min()
+        val span = days?.let { it.last() - it.first() }?.takeIf { it > 0 }
+        val points = values.mapIndexed { index, value ->
+            val along = if (span != null && days != null) (days[index] - days.first()) / span.toFloat() else index / (values.size - 1f)
+            Offset(along * (size.width - dot), dot + (1 - ((value - low) / range).toFloat()) * (size.height - dot * 2 - BASE.toPx()))
+        }
+        val line = Path().apply {
+            moveTo(points.first().x, points.first().y)
+            points.zipWithNext { a, b -> ((a.x + b.x) / 2).let { middle -> cubicTo(middle, a.y, middle, b.y, b.x, b.y) } }
+        }
+        val ground = Path().apply { addPath(line); lineTo(points.last().x, size.height); lineTo(points.first().x, size.height); close() }
+        drawPath(ground, color.copy(alpha = 0.14f))
+        drawPath(line, color, style = Stroke(stroke.toPx(), cap = StrokeCap.Round))
+        drawCircle(color, dot, points.last())
+    }
+}
+
+/** Lo que se deja debajo de la línea, para que el relleno se vea aunque baje del todo. */
+private val BASE = 4.dp
+
+/** Lo de cada semana o cada mes en bloques, con lo de ahora encendido. Con [labels], qué es cada uno. */
+@Composable
+fun LionBlocks(values: List<Double>, description: String, modifier: Modifier = Modifier, labels: List<String> = emptyList(), color: Color = LionTheme.colors.Chart) {
+    val rest = LionTheme.colors.Track
+    val most = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(if (values.size > 7) LionSpace.x2 else LionSpace.x6), verticalAlignment = Alignment.Bottom) {
+        values.forEachIndexed { index, value ->
+            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4, Alignment.Bottom)) {
+                // Nadie se queda en nada: lo poco también se tiene que ver
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                    Box(Modifier.fillMaxWidth().fillMaxHeight(if (value <= 0) 0.08f else (0.24f + 0.76f * (value / most).toFloat())).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) color else rest))
+                }
+                labels.getOrNull(index)?.let { Text(it, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1) }
+            }
+        }
     }
 }

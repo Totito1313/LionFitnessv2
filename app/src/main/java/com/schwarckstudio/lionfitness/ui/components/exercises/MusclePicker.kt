@@ -1,8 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,12 +43,15 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.parts
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
+import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import kotlin.math.roundToInt
 
 /** Dónde se señala un músculo: por qué lado del cuerpo y, si va a los dos lados del eje, en cuál. */
@@ -105,16 +108,17 @@ fun MusclePicker(work: BodyWork, counts: Map<Muscle, Int>, color: Color, onPick:
     }
 }
 
-/** El cuerpo por los dos lados con lo que trabaja teñido de [color]. Dale altura en [modifier]. */
+/** El cuerpo por los dos lados con lo que trabaja teñido de [color]; sin él, cada músculo del color de su lado. Dale altura en [modifier]. */
 @Composable
-fun BothSides(work: BodyWork, color: Color, modifier: Modifier = Modifier) {
+fun BothSides(work: BodyWork, color: Color?, modifier: Modifier = Modifier) {
     val form = LocalBodyForm.current
-    val colors = bodyColors(color)
+    val colors = bodyColors(color ?: LionTheme.colors.Chart)
+    val kinds = RoutineKind.entries.associateWith { it.color.readableOn(LionTheme.colors.CardBackground, 3f) }
     val helper = LionTheme.tokens.poster.helper
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
         listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { side ->
             Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-                drawBody(side, side.whole, colors, fibers = false) { work.strength(it, helper) }
+                drawBody(side, side.whole, colors, fibers = false, tint = { if (color != null) color else kinds.getValue(kindOf(it.muscle)) }) { work.strength(it, helper) }
             }
         }
     }

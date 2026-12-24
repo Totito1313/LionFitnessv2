@@ -32,7 +32,11 @@ val Block.title: Int
         Block.HomeRoutines -> R.string.home_your_routines
         Block.HomeRecent -> R.string.home_recent
         Block.HomeActivity -> R.string.home_activity
-        Block.ProgressStrength -> R.string.block_strength
+        Block.HomeStrength, Block.ProgressStrength -> R.string.stats_strength
+        Block.ProgressLifts -> R.string.block_strength
+        Block.ProgressVolume -> R.string.report_volume
+        Block.ProgressWorkouts -> R.string.nav_workouts_short
+        Block.ProgressHeavy -> R.string.block_heavy
         Block.ProgressHighlights -> R.string.block_highlights
         Block.ProgressConsistency -> R.string.block_consistency
         Block.ProgressSummary -> R.string.block_summary
@@ -79,7 +83,9 @@ val Block.icon: ImageVector
         Block.HomeRoutines -> UiIcons.Layers
         Block.HomeRecent -> UiIcons.History
         Block.HomeActivity -> UiIcons.Trend
-        Block.ProgressStrength -> UiIcons.Barbell
+        Block.HomeStrength, Block.ProgressStrength, Block.ProgressLifts -> UiIcons.Trend
+        Block.ProgressVolume, Block.ProgressHeavy -> UiIcons.Weight
+        Block.ProgressWorkouts -> UiIcons.Barbell
         Block.ProgressHighlights -> UiIcons.Sparkle
         Block.ProgressConsistency -> UiIcons.Flame
         Block.ProgressSummary -> UiIcons.Trend

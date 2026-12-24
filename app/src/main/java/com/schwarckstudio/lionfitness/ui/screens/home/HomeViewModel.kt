@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
-import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
@@ -15,16 +14,21 @@ import com.schwarckstudio.lionfitness.domain.logic.Challenge
 import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
 import com.schwarckstudio.lionfitness.domain.logic.FirstSteps
 import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
+import com.schwarckstudio.lionfitness.domain.logic.HomeTop
+import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.SetGoals
 import com.schwarckstudio.lionfitness.domain.logic.asSeenInWeek
 import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
+import com.schwarckstudio.lionfitness.domain.logic.liftsOf
+import com.schwarckstudio.lionfitness.domain.logic.strengthCurve
 import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
 import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.logic.trainedIn
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.model.toLook
 import com.schwarckstudio.lionfitness.domain.usecase.GetRoutineLooksUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
@@ -94,6 +98,14 @@ data class HomeUiState(
     val sets: List<GoalProgress> = emptyList(),
     /** Los kilos de este mes. */
     val monthKilos: Double = 0.0,
+    /** El lunes de cada semana de [volume]. */
+    val volumeWeeks: List<LocalDate> = emptyList(),
+    /** La fuerza del último mes: cuánto cambió, cómo ha ido y con qué ejercicios. */
+    val lifts: List<Lift> = emptyList(),
+    val strength: List<Double> = emptyList(),
+    /** Lo que se hizo cada día de este mes. */
+    val monthDays: Map<LocalDate, RoutineLook> = emptyMap(),
+    val weightGoal: Double? = null,
     val weights: List<BodyMeasurementEntity> = emptyList(),
     /** Cómo se ve lo de arriba. */
     val top: HomeTop = HomeTop.Slide
@@ -104,6 +116,7 @@ data class MuscleWeek(val groups: List<Pair<MuscleGroup, Int>>, val work: BodyWo
 
 private const val VOLUME_WEEKS = 6
 private const val STREAK_WEEKS = 8
+private const val STRENGTH_DAYS = 30L
 
 private class Plans(val plan: PlanDays?, val routines: List<RoutineLook>, val weeklyPlans: Int)
 private class PlanDays(val name: String, val days: List<RoutineLook?>)
@@ -147,6 +160,7 @@ class HomeViewModel @Inject constructor(
         val setsByDay = reports.groupBy { it.startTime.toLocalDate() }.mapValues { (_, day) -> day.sumOf { it.workingSets } }
         val weights = body.filter { it.metric == BodyMetric.WEIGHT }
         val day = { report: WorkoutReport -> report.startTime.toLocalDate() }
+        val lifts = liftsOf(reports, today.minusDays(STRENGTH_DAYS), today)
         HomeUiState(
             isLoading = false,
             userName = name?.trim()?.substringBefore(' ')?.takeIf { it.isNotBlank() },
@@ -163,14 +177,17 @@ class HomeViewModel @Inject constructor(
             volume = reports.sumByWeek(today, VOLUME_WEEKS, day) { it.volumeKg },
             volumeBefore = reports.sumLastWeekSoFar(today, day) { it.volumeKg },
             weeksTrained = reports.sumByWeek(today, STREAK_WEEKS, day) { 1.0 }.map { it > 0 },
-            records = recordsOf(reports.filter { day(it) > today.minusDays(30) }),
+            records = recordsOf(reports.filter { day(it) > today.minusDays(30) }, reports),
+            volumeWeeks = (VOLUME_WEEKS - 1L downTo 0L).map { today.weekStart().minusWeeks(it) },
+            lifts = lifts, strength = strengthCurve(lifts, today.minusDays(STRENGTH_DAYS), today),
+            monthDays = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.groupBy(day).mapValues { (_, same) -> same.maxBy { it.workingSets }.toLook() },
             muscles = reports.filter { day(it) > today.minusDays(7) }.muscleWeek(),
             challenges = challengesOf(reports, YearMonth.from(today)),
             sets = SetGoals.progress(reports.trainedIn(today.weekStart()), goals).asSeenInWeek(),
             monthKilos = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.sumOf { it.volumeKg },
             weights = weights
         )
-    }.combine(settings.homeTop) { state, top -> state.copy(top = HomeTop.read(top)) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
+    }.combine(settings.homeTop) { state, top -> state.copy(top = HomeTop.read(top)) }.combine(settings.weightGoal) { state, goal -> state.copy(weightGoal = goal) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 
     fun setTop(top: HomeTop) {
         viewModelScope.launch { settings.setHomeTop(top.name) }

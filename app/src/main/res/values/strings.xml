@@ -2303,4 +2303,85 @@
     <string name="log_open_exercise">Ver el ejercicio</string>
     <string name="log_edit_title">Corregir entreno</string>
     <string name="log_when">Cuándo fue</string>
+    <string name="blocks_small">Pequeño</string>
+    <string name="blocks_wide">Ancho</string>
+    <string name="blocks_large">Grande</string>
+    <string name="blocks_more_options">Más opciones de este bloque</string>
+    <string name="blocks_hint_title">Nuevo: cada uno, del tamaño que quieras</string>
+    <string name="blocks_hint_text">Cuanto más grande, más cuenta. Arrástralo para cambiarlo de sitio.</string>
+    <string name="widget_strength_none">Aún no hay con qué comparar</string>
+    <string name="widget_best">Mejor: %1$s</string>
+    <string name="widget_kilos">kilos</string>
+    <string name="widget_kilos_like">kilos, %1$s</string>
+    <string name="widget_last_marks">Tus últimas marcas</string>
+    <string name="widget_before">Antes, %1$s</string>
+    <string name="widget_goal">Meta</string>
+    <string name="widget_each_week">Cada semana</string>
+    <string name="widget_at_goal">en su meta</string>
+    <string name="widget_all_done">Todos en su meta</string>
+    <string name="widget_left_to_do">Te falta por hacer</string>
+    <string name="widget_your_week">Tu semana</string>
+    <string name="widget_challenges">Retos</string>
+    <string name="widget_challenges_of">Retos de %1$s</string>
+    <string name="widget_done">Hecho</string>
+    <string name="block_muscles_short">Músculos</string>
+    <plurals name="widget_strength_of">
+        <item quantity="one">de media en %d ejercicio</item>
+        <item quantity="many">de media en %d ejercicios</item>
+        <item quantity="other">de media en %d ejercicios</item>
+    </plurals>
+    <plurals name="widget_weeks_in_a_row">
+        <item quantity="one">semana seguida</item>
+        <item quantity="many">semanas seguidas</item>
+        <item quantity="other">semanas seguidas</item>
+    </plurals>
+    <plurals name="widget_days_left">
+        <item quantity="one">Queda %d día</item>
+        <item quantity="many">Quedan %d días</item>
+        <item quantity="other">Quedan %d días</item>
+    </plurals>
+    <plurals name="widget_challenges_done">
+        <item quantity="one">de %d cumplido</item>
+        <item quantity="many">de %d cumplidos</item>
+        <item quantity="other">de %d cumplidos</item>
+    </plurals>
+    <plurals name="share_total_workouts_short">
+        <item quantity="one">%d entreno</item>
+        <item quantity="many">%d entrenos</item>
+        <item quantity="other">%d entrenos</item>
+    </plurals>
+    <string name="challenge_done">Cumplido</string>
+    <string name="badge_all">Todas</string>
+    <string name="badge_nearest">Lo más cerca</string>
+    <string name="badge_missing">%1$s más</string>
+    <string name="badge_goes_up">y %1$s sube al nivel %2$d</string>
+    <string name="stats_all">Todo</string>
+    <string name="stats_in">en %1$s</string>
+    <string name="history_hint_title">Nuevo: todo tu historial</string>
+    <string name="history_hint_text">Desde el primer entreno. También puedes deslizar.</string>
+    <string name="history_story">Tu historia</string>
+    <string name="history_since">Desde el %1$s</string>
+    <string name="history_time">%1$s entrenando</string>
+    <string name="history_each_month">Cada mes</string>
+    <string name="history_now">ahora</string>
+    <string name="history_first">Tu primer entreno</string>
+    <string name="history_with">Con %1$s</string>
+    <string name="history_last_record">Tu último récord</string>
+    <string name="history_lifted">%1$s de %2$s kg</string>
+    <string name="history_started_with">Empezaste con %1$s, de máximo estimado</string>
+    <string name="history_streak">Tu racha más larga</string>
+    <plurals name="history_weeks_now">
+        <item quantity="one">%d semana, y sigue</item>
+        <item quantity="many">%d semanas, y sigue</item>
+        <item quantity="other">%d semanas, y sigue</item>
+    </plurals>
+    <plurals name="history_weeks">
+        <item quantity="one">%d semana seguida</item>
+        <item quantity="many">%d semanas seguidas</item>
+        <item quantity="other">%d semanas seguidas</item>
+    </plurals>
+    <string name="widget_weighs">Pesa %1$s kg</string>
+    <string name="widget_each_weighs">Cada uno, %1$s kg</string>
+    <string name="history_since_start">desde que empezaste</string>
+    <string name="blocks_size_text">Cuanto más grande, más cuenta.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.blocks
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +27,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +44,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.PlacedBlock
 import com.schwarckstudio.lionfitness.ui.components.kit.HoldToDrag
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -42,14 +52,17 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
-import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionHeld
+import com.schwarckstudio.lionfitness.ui.components.kit.LionHint
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
-import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbarDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -57,8 +70,9 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 
 /**
- * Una pantalla hecha de bloques. Mantener pulsado levanta un bloque y arrastrarlo lo cambia de sitio; soltarlo sin
- * moverlo abre sus opciones. [hasContent] deja fuera, sin quitarlos, los que ahora no tienen nada que mostrar.
+ * Una pantalla hecha de bloques, sobre una rejilla de dos columnas. Mantener pulsado levanta un bloque y arrastrarlo lo cambia de sitio;
+ * soltarlo sin moverlo saca lo que se le puede hacer: su tamaño, moverlo o quitarlo. [hasContent] deja fuera, sin quitarlos, los que
+ * ahora no tienen nada que mostrar. [content] recibe el tamaño con el que hay que dibujarlo.
  */
 @Composable
 fun BlockGrid(
@@ -69,20 +83,22 @@ fun BlockGrid(
     enter: @Composable () -> Modifier = { Modifier },
     viewModel: BlocksViewModel = hiltViewModel(),
     grid: LazyGridState = rememberLazyGridState(),
-    /** Lo que un bloque añade a sus opciones. */
-    options: @Composable ColumnScope.(Block) -> Unit = {},
-    content: @Composable (block: Block, half: Boolean) -> Unit
+    /** Los bloques que tienen algo más que elegir, y qué. */
+    options: Map<Block, @Composable ColumnScope.() -> Unit> = emptyMap(),
+    content: @Composable (block: Block, size: BlockSize) -> Unit
 ) {
     val placed = viewModel.placed(page).collectAsStateWithLifecycle().value ?: return
     val navigator = LocalNavigator.current
     val haptics = rememberLionHaptics()
     val current by rememberUpdatedState(placed)
-    var held by rememberSaveable { mutableStateOf<Block?>(null) }
+    var held by remember { mutableStateOf<Block?>(null) }
+    var choosing by rememberSaveable { mutableStateOf<Block?>(null) }
     var isDragging by remember { mutableStateOf(false) }
+    val bounds = remember { mutableMapOf<Block, Rect>() }
     val gap = LionTheme.tokens.card.gap.dp
     val shown = placed.filter { hasContent(it.block) }
     // Mientras se arrastra nadie se estira: se ve el hueco que se va a llenar
-    val halves = if (isDragging) shown.map { it.half } else BlockLayout.halves(shown)
+    val sizes = if (isDragging) shown.map { it.size } else BlockLayout.sizes(shown)
     val order = rememberReorderableLazyGridState(grid, contentPadding) { from, to ->
         val block = Block.entries.firstOrNull { it.name == from.key } ?: return@rememberReorderableLazyGridState
         val target = Block.entries.firstOrNull { it.name == to.key } ?: return@rememberReorderableLazyGridState
@@ -91,18 +107,27 @@ fun BlockGrid(
     }
 
     held?.let { block ->
-        placed.firstOrNull { it.block == block }?.let { BlockSheet(it, placed, shown.map { it.block }, { viewModel.set(page, it) }, options) { held = null } }
+        val index = shown.indexOfFirst { it.block == block }
+        val at = bounds[block]
+        if (index >= 0 && at != null) LionHeld(
+            at, { held = null }, hint = { LionHint("block_sizes", stringResource(R.string.blocks_hint_title), stringResource(R.string.blocks_hint_text), tail = 0.3f) },
+            toolbar = {
+                BlockTools(shown[index], shown.map { it.block }, placed, { viewModel.set(page, it) }, onOptions = { choosing = block }.takeIf { block in options }) { held = null }
+            }
+        ) { content(block, sizes[index]) }
     }
+    choosing?.let { block -> options[block]?.let { more -> LionSheet({ choosing = null }, title = stringResource(block.title)) { more() } } }
     LazyVerticalGrid(
         GridCells.Fixed(2), modifier.fillMaxSize(), grid, contentPadding,
         verticalArrangement = Arrangement.spacedBy(gap), horizontalArrangement = Arrangement.spacedBy(gap)
     ) {
-        itemsIndexed(shown, key = { _, it -> it.block.name }, span = { index, _ -> GridItemSpan(if (halves[index]) 1 else 2) }) { index, item ->
+        itemsIndexed(shown, key = { _, it -> it.block.name }, span = { index, _ -> GridItemSpan(if (sizes[index] == BlockSize.Small) 1 else 2) }) { index, item ->
             ReorderableItem(order, item.block.name) { isLifted ->
                 val lift by animateFloatAsState(if (isLifted) 1f else 0f, label = "lift")
                 val hold = remember(item.block) { HoldToDrag { held = item.block } }
                 Box(
                     enter()
+                        .onGloballyPositioned { bounds[item.block] = it.boundsInWindow() }
                         .graphicsLayer {
                             scaleX = 1f + 0.03f * lift
                             scaleY = scaleX
@@ -114,7 +139,7 @@ fun BlockGrid(
                             onDragStopped = { isDragging = false },
                             dragGestureDetector = hold
                         )
-                ) { content(item.block, halves[index]) }
+                ) { content(item.block, sizes[index]) }
             }
         }
         item(key = "customize", span = { GridItemSpan(2) }) {
@@ -143,24 +168,28 @@ fun Titled(block: Block, trailing: @Composable (RowScope.() -> Unit)? = null, co
     }
 }
 
-/** Lo que se puede hacer con un bloque: su ancho, moverlo de uno en uno entre los que se ven ([shown]) y quitarlo. */
+/** Lo que se puede hacer con un bloque, en una barra: ponerlo en otro tamaño, moverlo de uno en uno entre los que se ven ([shown]) y quitarlo. */
 @Composable
-internal fun BlockSheet(
-    item: PlacedBlock, placed: List<PlacedBlock>, shown: List<Block>, onChange: (List<PlacedBlock>) -> Unit, options: @Composable ColumnScope.(Block) -> Unit = {}, onDismiss: () -> Unit
-) {
+internal fun RowScope.BlockTools(item: PlacedBlock, shown: List<Block>, placed: List<PlacedBlock>, onChange: (List<PlacedBlock>) -> Unit, onOptions: (() -> Unit)? = null, onDone: () -> Unit) {
     val index = shown.indexOf(item.block)
-    fun moveTo(target: Block) = onChange(BlockLayout.move(placed, item.block, target))
-    LionSheet(onDismiss, title = stringResource(item.block.title), subtitle = stringResource(R.string.blocks_options_note)) {
-        options(item.block)
-        if (item.block.canBeHalf) LionTabs(
-            listOf(stringResource(R.string.blocks_half), stringResource(R.string.blocks_whole)), if (item.half) 0 else 1,
-            { onChange(BlockLayout.resize(placed, item.block, it == 0)) }, Modifier.padding(bottom = LionSpace.x8)
-        )
-        if (index > 0) LionRow(stringResource(R.string.order_up), icon = UiIcons.ArrowUp, onClick = { moveTo(shown[index - 1]) }) {}
-        if (index in 0 until shown.lastIndex) LionRow(stringResource(R.string.order_down), icon = UiIcons.ArrowDown, onClick = { moveTo(shown[index + 1]) }) {}
-        LionRow(
-            stringResource(R.string.blocks_take_away), icon = UiIcons.Minus, color = LionTheme.colors.NegativeText,
-            onClick = { onChange(BlockLayout.remove(placed, item.block)); onDismiss() }
-        ) {}
+    val block = item.block
+    fun moveTo(target: Block) = onChange(BlockLayout.move(placed, block, target))
+    @Composable
+    fun Tool(icon: ImageVector, label: Int, isOn: Boolean = false, tint: Color = LionTheme.colors.TextPrimary, onClick: () -> Unit) = LionIconButton(
+        icon, stringResource(label), { onDone(); onClick() }, Modifier.semantics { selected = isOn }, size = LionSize.Large, background = if (isOn) LionTheme.colors.Primary.copy(alpha = 0.25f) else Color.Transparent, tint = if (isOn) LionTheme.colors.AccentText else tint
+    )
+    if (block.sizes.size > 1) {
+        block.sizes.forEach { size -> Tool(size.icon, size.label, isOn = size == item.size) { onChange(BlockLayout.resize(placed, block, size)) } }
+        LionToolbarDivider()
     }
+    if (index > 0) Tool(UiIcons.ArrowUp, R.string.order_up) { moveTo(shown[index - 1]) }
+    if (index in 0 until shown.lastIndex) Tool(UiIcons.ArrowDown, R.string.order_down) { moveTo(shown[index + 1]) }
+    if (onOptions != null) Tool(UiIcons.Settings, R.string.blocks_more_options, onClick = onOptions)
+    LionToolbarDivider()
+    Tool(UiIcons.Trash, R.string.blocks_take_away, tint = LionTheme.colors.NegativeText) { onChange(BlockLayout.remove(placed, block)) }
 }
+
+val BlockSize.icon: ImageVector get() = when (this) { BlockSize.Small -> UiIcons.SizeSmall; BlockSize.Wide -> UiIcons.SizeWide; BlockSize.Large -> UiIcons.SizeLarge }
+
+@get:StringRes
+val BlockSize.label: Int get() = when (this) { BlockSize.Small -> R.string.blocks_small; BlockSize.Wide -> R.string.blocks_wide; BlockSize.Large -> R.string.blocks_large }

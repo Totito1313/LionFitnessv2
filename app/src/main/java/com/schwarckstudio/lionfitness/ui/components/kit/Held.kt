@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.components.kit
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +72,8 @@ fun LionHeld(anchor: Rect, onDismiss: () -> Unit, hint: (@Composable () -> Unit)
                     scaleX = size
                     scaleY = size
                 }.shadow(20.dp, LionShapes.RowPill)
+                    // Las tarjetas dejan ver a través, y detrás ahora está lo oscurecido
+                    .background(LionTheme.colors.Background, LionShapes.RowPill)
             ) { content() }
             Column(
                 Modifier.fillMaxWidth().then(if (isBelow) Modifier.offset(y = bottom + BarGap) else Modifier.align(Alignment.TopCenter).offset(y = (top - BarHeight - BarGap).coerceAtLeast(BarHeight))).graphicsLayer {

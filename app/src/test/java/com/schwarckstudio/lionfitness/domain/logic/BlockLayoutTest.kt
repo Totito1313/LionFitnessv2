@@ -19,7 +19,7 @@ class BlockLayoutTest {
 
     @Test
     fun `an arrangement comes back as it was`() {
-        val mine = BlockLayout.resize(BlockLayout.move(BlockLayout.remove(body, Block.BodyWater), Block.BodyPerimeters, Block.BodyWeight), Block.BodyMuscle, false)
+        val mine = BlockLayout.resize(BlockLayout.move(BlockLayout.remove(body, Block.BodyWater), Block.BodyPerimeters, Block.BodyWeight), Block.BodyMuscle, BlockSize.Wide)
         assertEquals(mine, BlockLayout.read(BlockPage.Body, BlockLayout.write(BlockPage.Body, mine)))
         assertEquals(emptyList<PlacedBlock>(), BlockLayout.read(BlockPage.Body, BlockLayout.write(BlockPage.Body, emptyList())))
     }
@@ -63,15 +63,28 @@ class BlockLayoutTest {
 
     @Test
     fun `only what fits in half a row can be half`() {
-        assertEquals(body, BlockLayout.resize(body, Block.BodyWeight, true))
+        assertEquals(body, BlockLayout.resize(body, Block.BodyWeight, BlockSize.Small))
     }
 
     @Test
-    fun `a half without a pair takes the whole row`() {
-        fun halves(vararg half: Boolean) = BlockLayout.halves(half.map { PlacedBlock(Block.BodyFat, it) })
-        assertEquals(listOf(true, true), halves(true, true))
-        assertEquals(listOf(true, true, false), halves(true, true, true))
-        assertEquals(listOf(false, false, true, true), halves(true, false, true, true))
-        assertEquals(emptyList<Boolean>(), halves())
+    fun `a small one without a pair takes the whole row`() {
+        val (small, wide, large) = BlockSize.entries
+        fun sizes(vararg size: BlockSize) = BlockLayout.sizes(size.map { PlacedBlock(Block.HomeVolume, it) })
+        assertEquals(listOf(small, small), sizes(small, small))
+        assertEquals(listOf(small, small, wide), sizes(small, small, small))
+        assertEquals(listOf(wide, large, small, small), sizes(small, large, small, small))
+        assertEquals(emptyList<BlockSize>(), sizes())
+    }
+
+    @Test
+    fun `every size comes back and so does what was saved with halves`() {
+        val home = BlockLayout.default(BlockPage.Home)
+        BlockSize.entries.forEach { size ->
+            val mine = BlockLayout.resize(home, Block.HomeWeight, size)
+            assertEquals(size, BlockLayout.read(BlockPage.Home, BlockLayout.write(BlockPage.Home, mine)).first { it.block == Block.HomeWeight }.size)
+        }
+        val old = BlockLayout.read(BlockPage.Home, "2,HomeVolume:whole,HomeWeight,HomeMuscles:half").associate { it.block to it.size }
+        assertEquals(listOf(BlockSize.Wide, BlockSize.Small, BlockSize.Small), listOf(Block.HomeVolume, Block.HomeWeight, Block.HomeMuscles).map(old::get))
+        assertEquals("what it cannot be is not kept", BlockSize.Wide, BlockLayout.read(BlockPage.Home, "2,HomeRecent:large").first { it.block == Block.HomeRecent }.size)
     }
 }
