@@ -2713,7 +2713,7 @@
     <string name="live_muscle_note">Lo que trabajas, dibujado a un lado, y qué viene después</string>
     <string name="live_try">Probar</string>
     <string name="live_stop">Parar</string>
-    <string name="live_blocked">Tu teléfono no deja ponerla arriba ni en la pantalla de bloqueo.</string>
-    <string name="live_allow">Permitir</string>
+    <string name="live_blocked">Tu teléfono la deja solo dentro de la barra. Enciende sus notificaciones en vivo y saldrá también arriba y en la pantalla de bloqueo.</string>
+    <string name="live_allow">Encender</string>
     <string name="exercises_filter">Filtrar</string>
 </resources>

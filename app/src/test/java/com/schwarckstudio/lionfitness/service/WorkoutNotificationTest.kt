@@ -92,6 +92,7 @@ class WorkoutNotificationTest {
                 val shown = notification.build(state, look)
                 // Lo que Android pide para ponerla arriba; en estas pruebas no sabe decirlo él
                 assertTrue("$look asks for it", shown.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING) && shown.flags and Notification.FLAG_ONGOING_EVENT != 0)
+                assertTrue("$look asks a Samsung too", shown.extras.getBoolean(WorkoutNotification.SAMSUNG_LIVE))
                 assertTrue("$look has a title and nothing drawn by hand", !shown.text(Notification.EXTRA_TITLE).isNullOrBlank() && shown.contentView == null && shown.bigContentView == null)
                 assertTrue("$look keeps its buttons", shown.buttons().isNotEmpty())
             }

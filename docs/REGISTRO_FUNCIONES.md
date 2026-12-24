@@ -29,7 +29,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 |---|---|---|---|---|
 | LF-100 | Registrar peso, reps y RPE; tipos de serie; marcas anteriores a la vista | ✅ | App, Docs | |
 | LF-101 | El entrenamiento sobrevive al cierre de la app | ✅ | Docs | Borrador en cada cambio y retomar al abrir |
-| LF-102 | Notificación en vivo con serie, descanso y botones, en cinco formas | 🟡 | Docs, Pedido | `LiveLook`: reloj, por tramos, descanso que se llena, tres cifras (Android 17) y músculo. Vistas en un S24 Ultra con Android 17. Falta que la persona elija la de fábrica |
+| LF-102 | Notificación en vivo con serie, descanso y botones, en cinco formas | 🟡 | Docs, Pedido | `LiveLook`: reloj, por tramos, descanso que se llena, tres cifras (Android 17) y músculo. Vistas en un S24 Ultra con Android 17, con su chip arriba: One UI solo enseña ahí las apps de su lista, salvo que la notificación se lo pida con `SAMSUNG_LIVE`, que no está documentado. Falta que la persona elija la de fábrica y mirar la pantalla de bloqueo |
 | LF-103 | Aviso al acabar el descanso, con sonido opcional | 🟡 | Docs | Falta oírlo con música puesta |
 | LF-104 | "La última vez" de la misma rutina o de cualquiera; RPE o RIR; discos que recuerda | ✅ | Docs | |
 | LF-105 | Cambiar un ejercicio o dejarlo para el final | ✅ | Docs, V1 | Primero salen los del mismo músculo |

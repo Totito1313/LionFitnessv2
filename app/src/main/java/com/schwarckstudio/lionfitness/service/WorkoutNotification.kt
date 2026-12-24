@@ -57,7 +57,12 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSubText(state.routineName.ifBlank { null })
-            .addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+            .addExtras(Bundle().apply {
+                putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
+                // En un Samsung, lo que sale arriba y en la pantalla de bloqueo lo decide One UI con su propia lista. No está documentado:
+                // si un día deja de leerlo, se queda dentro de la barra, como en los demás
+                putBoolean(SAMSUNG_LIVE, true)
+            })
         when {
             state.isPaused -> builder
                 .setContentTitle(context.getString(R.string.notif_paused))
@@ -181,6 +186,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
     )
 
     companion object {
+        internal const val SAMSUNG_LIVE = "android.ongoingActivityNoti.automation"
         const val ID = 101
 
         /** Lo que mide una serie en la barra: con más, el dibujo que corre por ella no va a saltos. */

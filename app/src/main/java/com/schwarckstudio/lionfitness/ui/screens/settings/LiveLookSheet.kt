@@ -14,20 +14,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadio
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -57,6 +63,16 @@ internal fun LiveLookSheet(viewModel: SettingsViewModel, onClose: () -> Unit) {
     val context = LocalContext.current
     LionSheet({ viewModel.tryLook(null); onClose() }, title = stringResource(R.string.settings_live), subtitle = stringResource(R.string.live_how)) {
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            // Lo primero: sin ese permiso solo se ve al bajar la barra, y nadie adivina que falta
+            var allowed by remember { mutableStateOf(context.canPromote()) }
+            LifecycleResumeEffect(Unit) { allowed = context.canPromote(); onPauseOrDispose { } }
+            if (!allowed) LionCell(Modifier.fillMaxWidth(), shape = LionShapes.Card) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+                    IconCircle(UiIcons.Bell, color = LionTheme.colors.WarningText)
+                    Text(stringResource(R.string.live_blocked), Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.secondary)
+                    LionButton(stringResource(R.string.live_allow), { context.openPromotion() }, size = LionButtonSize.Small)
+                }
+            }
             liveLooks().forEach { look ->
                 LionPill(onClick = { viewModel.setLiveLook(look) }) {
                     LionRadio(look == chosen, Modifier.padding(start = LionSpace.x4))
@@ -68,10 +84,6 @@ internal fun LiveLookSheet(viewModel: SettingsViewModel, onClose: () -> Unit) {
                         stringResource(if (playing == look) R.string.live_stop else R.string.live_try), { viewModel.tryLook(look.takeIf { playing != look }) }, style = if (playing == look) LionButtonStyle.Primary else LionButtonStyle.Secondary, size = LionButtonSize.Small
                     )
                 }
-            }
-            if (!remember { context.canPromote() }) Row(Modifier.fillMaxWidth().padding(top = LionSpace.x8), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-                Text(stringResource(R.string.live_blocked), Modifier.weight(1f), LionTheme.colors.TextSecondary, style = LionType.secondary)
-                LionButton(stringResource(R.string.live_allow), { context.openPromotion() }, style = LionButtonStyle.Secondary, size = LionButtonSize.Small, icon = UiIcons.Settings)
             }
         }
     }

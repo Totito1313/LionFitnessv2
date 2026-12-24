@@ -25,6 +25,10 @@ de la persona. Varios fallos solo existían ahí: el lienzo de compartir era peq
 - Notificación en vivo en cinco formas, para elegir (LF-102). Menú de la barra que se arma (LF-937). Todo widget en tres tamaños y siete más (LF-936). Cinco
   widgets más en el teléfono (LF-702). «Tu año» cuando se quiera (LF-433). Detalle de ejercicio completo (LF-309). Discos a mano (LF-114). Ruedas con inercia,
   series en su píldora y encabezado de Ejercicios que se recoge. El calendario de programas se mira por semanas si son cortos.
+- **El chip de la notificación en un Samsung**: Android la marcaba como promovida (`PROMOTED_ONGOING` en `dumpsys notification`) y aun así One UI no la sacaba arriba, porque
+  lleva su propia lista de apps. La abre el extra `android.ongoingActivityNoti.automation`, sin poner nunca `…style`, que la manda por otro camino. Lo cuentan
+  [tigerduck-app-android 126](https://github.com/tigerduck-app/tigerduck-app-android/pull/126) y [tafra 364](https://github.com/UsefGamal/tafra/pull/364). `canPostPromotedNotifications()`
+  no sirve para saber si se verá.
 - **Semanales**: guardar un plan o un programa eran muchas escrituras sueltas; ahora es una transacción. El editor dejaba poner dos rutinas en un día aunque el
   resto de la app solo cuenta la primera: ahora la nueva ocupa su sitio, y llevar una sobre otra las cambia.
 - Escribir 99.999.999 kg era posible: las cifras tienen tope (`fitsFigure`) y un margen al revés se ordena solo.
