@@ -25,7 +25,9 @@ data class ActiveWorkoutExercise(
     /** Los ejercicios seguidos con el mismo grupo se hacen en superserie: una serie de cada uno y luego el descanso. */
     val supersetId: String? = null,
     /** Qué peso probar hoy, hasta que se usa o se descarta. */
-    val nextLoad: NextLoad? = null
+    val nextLoad: NextLoad? = null,
+    /** Cuándo fue la vez de la que salen los `previous` de sus series. */
+    val previousAt: Long? = null
 ) {
     val work: BodyWork get() = bodyWork(target, parts = parts)
     val completedSets: Int get() = sets.count { it.isCompleted }

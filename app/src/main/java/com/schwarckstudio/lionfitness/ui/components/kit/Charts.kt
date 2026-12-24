@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -284,6 +285,7 @@ fun LionSparkline(
 /** Hacia dónde va algo, con su terreno relleno hasta abajo y un punto en lo último. Pensada para llegar a los bordes de una tarjeta. */
 @Composable
 fun LionArea(values: List<Double>, description: String, modifier: Modifier = Modifier, days: List<Long>? = null, color: Color = LionTheme.colors.Chart, stroke: Dp = 3.dp, least: Double = 0.0) {
+    val reveal by rememberReveal()
     Canvas(modifier.semantics { contentDescription = description }) {
         if (values.size < 2) return@Canvas
         val dot = stroke.toPx() * 1.7f
@@ -299,26 +301,35 @@ fun LionArea(values: List<Double>, description: String, modifier: Modifier = Mod
             points.zipWithNext { a, b -> ((a.x + b.x) / 2).let { middle -> cubicTo(middle, a.y, middle, b.y, b.x, b.y) } }
         }
         val ground = Path().apply { addPath(line); lineTo(points.last().x, size.height); lineTo(points.first().x, size.height); close() }
-        drawPath(ground, color.copy(alpha = 0.14f))
-        drawPath(line, color, style = Stroke(stroke.toPx(), cap = StrokeCap.Round))
-        drawCircle(color, dot, points.last())
+        // Se dibuja de izquierda a derecha y, al llegar, sale el punto
+        clipRect(right = size.width * reveal) {
+            drawPath(ground, color.copy(alpha = 0.14f))
+            drawPath(line, color, style = Stroke(stroke.toPx(), cap = StrokeCap.Round))
+        }
+        drawCircle(color, dot * ((reveal - 0.8f) / 0.2f).coerceIn(0f, 1f), points.last())
     }
 }
 
 /** Lo que se deja debajo de la línea, para que el relleno se vea aunque baje del todo. */
 private val BASE = 4.dp
 
+/** Cuántos bloques están subiendo a la vez. */
+private const val BEHIND = 3f
+
 /** Lo de cada semana o cada mes en bloques, con lo de ahora encendido. Con [labels], qué es cada uno. */
 @Composable
 fun LionBlocks(values: List<Double>, description: String, modifier: Modifier = Modifier, labels: List<String> = emptyList(), color: Color = LionTheme.colors.Chart) {
     val rest = LionTheme.colors.Track
     val most = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    val reveal by rememberReveal()
     Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(if (values.size > 7) LionSpace.x2 else LionSpace.x6), verticalAlignment = Alignment.Bottom) {
         values.forEachIndexed { index, value ->
+            // Suben uno detrás de otro
+            val risen = (reveal * (values.size + BEHIND) - index).div(BEHIND).coerceIn(0f, 1f)
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4, Alignment.Bottom)) {
                 // Nadie se queda en nada: lo poco también se tiene que ver
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                    Box(Modifier.fillMaxWidth().fillMaxHeight(if (value <= 0) 0.08f else (0.24f + 0.76f * (value / most).toFloat())).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) color else rest))
+                    Box(Modifier.fillMaxWidth().fillMaxHeight(if (value <= 0) 0.08f else 0.08f + (0.16f + 0.76f * (value / most).toFloat()) * risen).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) color else rest))
                 }
                 labels.getOrNull(index)?.let { Text(it, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1) }
             }

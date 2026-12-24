@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.detail
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +40,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
@@ -62,7 +60,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalCardDepth
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.PosterBar
@@ -278,7 +278,7 @@ fun BottomAction(modifier: Modifier = Modifier, background: Color = LionTheme.co
 
 @Composable
 private fun ShareResult(state: ShareState?, onDismiss: () -> Unit) {
-    val context = LocalContext.current
+    val toasts = LocalToasts.current
     val navigator = LocalNavigator.current
     when (state) {
         ShareState.Creating, is ShareState.Ready -> QrCodeDialog((state as? ShareState.Ready)?.qr, onDismiss)
@@ -293,7 +293,7 @@ private fun ShareResult(state: ShareState?, onDismiss: () -> Unit) {
         ShareState.Failed -> {
             val message = stringResource(R.string.detail_share_error)
             LaunchedEffect(Unit) {
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                toasts.show(message, LionTone.Warning)
                 onDismiss()
             }
         }

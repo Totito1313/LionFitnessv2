@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness
 
+import com.schwarckstudio.lionfitness.service.TrainingReminder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.model.BodyForm
@@ -37,6 +38,7 @@ class MainViewModel @Inject constructor(
     private val workoutManager: com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager,
     private val catalog: com.schwarckstudio.lionfitness.data.local.BundledCatalog,
     private val routines: RoutinesRepository,
+    private val reminder: TrainingReminder,
     userRepository: UserRepository
 ) : ViewModel() {
 
@@ -102,6 +104,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             if (workoutManager.restore()) _openWorkout.value = true
         }
+        viewModelScope.launch { settingsRepository.reminder.collect { reminder.schedule() } }
         // Los ejercicios que vienen con la app, en su idioma; si ya están puestos no toca nada
         viewModelScope.launch {
             settingsRepository.language.distinctUntilChanged().collect { catalog.install(it) }

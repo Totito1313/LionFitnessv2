@@ -62,6 +62,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.setText
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.toLocalDate
 
 private val NumberColumn = 26.dp
 private val FigureColumn = 66.dp
@@ -71,25 +73,29 @@ private val FigureColumn = 66.dp
 fun ExerciseTable(exercise: ActiveWorkoutExercise, current: Int?, color: Color, asksEffort: Int?, actions: ExerciseActions, onRepsLeft: (index: Int, rpe: Float?) -> Unit, modifier: Modifier = Modifier) {
     val colors = LionTheme.colors
     PosterCard(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BodyMedal(exercise.work, color, size = LionSize.Row)
-            Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
-                Text(exercise.exerciseName, Modifier.semantics { heading() }, colors.TextPrimary, style = LionType.section, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val muscles = exercise.work.muscles.entries.sortedByDescending { it.value }.take(2).joinToString(", ") { it.key.label.lowercase() }.replaceFirstChar { it.uppercase() }
-                val asked = exercise.sets.firstOrNull { it.type != SetType.WARMUP }?.targetReps?.takeIf { exercise.measure.hasReps }?.let { stringResource(R.string.train_reps_asked, it) }
-                Text(listOfNotNull(muscles.ifEmpty { null }, asked).joinToString(" · "), style = LionType.secondary, color = colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            ExerciseMenu(exercise, actions, onPoster = false)
-        }
         val shown = exercise.sets.getOrNull(current ?: -1)
-        LionButtonGroup(
-            listOfNotNull(
-                GroupPiece(actions.onHistory, icon = UiIcons.History, description = stringResource(R.string.train_history)),
-                GroupPiece({ actions.onPlates((shown ?: exercise.sets.last()).weightToLog) }, icon = UiIcons.Plates, description = stringResource(R.string.train_plates)).takeIf { exercise.measure == Measure.WEIGHT && exercise.sets.isNotEmpty() },
-                GroupPiece(actions.onNote, icon = UiIcons.Note, description = stringResource(if (exercise.note.isNullOrBlank()) R.string.train_note_add else R.string.train_note_edit), active = !exercise.note.isNullOrBlank()),
-                GroupPiece(actions.onReplace, icon = UiIcons.Turn, description = stringResource(R.string.train_replace))
-            ), Modifier.padding(top = LionSpace.x10, bottom = LionSpace.x4), fill = true
-        )
+        Row(Modifier.padding(bottom = LionSpace.x4)) {
+            BodyMedal(exercise.work, color, size = LionSize.Tile * 1.5f, shape = LionShapes.Tile)
+            Column(Modifier.weight(1f).padding(start = LionSpace.x12)) {
+                Row {
+                    Column(Modifier.weight(1f)) {
+                        Text(exercise.exerciseName, Modifier.semantics { heading() }, colors.TextPrimary, style = LionType.section, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        val muscles = exercise.work.muscles.entries.sortedByDescending { it.value }.take(2).joinToString(", ") { it.key.label.lowercase() }.replaceFirstChar { it.uppercase() }
+                        val asked = exercise.sets.firstOrNull { it.type != SetType.WARMUP }?.targetReps?.takeIf { exercise.measure.hasReps }?.let { stringResource(R.string.train_reps_asked, it) }
+                        Text(listOfNotNull(muscles.ifEmpty { null }, asked).joinToString(", "), style = LionType.secondary, color = colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    ExerciseMenu(exercise, actions, onPoster = false)
+                }
+                LionButtonGroup(
+                    listOfNotNull(
+                        GroupPiece(actions.onHistory, icon = UiIcons.History, description = stringResource(R.string.train_history)),
+                        GroupPiece({ actions.onPlates((shown ?: exercise.sets.last()).weightToLog) }, icon = UiIcons.Plates, description = stringResource(R.string.train_plates)).takeIf { exercise.measure == Measure.WEIGHT && exercise.sets.isNotEmpty() },
+                        GroupPiece(actions.onNote, icon = UiIcons.Note, description = stringResource(if (exercise.note.isNullOrBlank()) R.string.train_note_add else R.string.train_note_edit), active = !exercise.note.isNullOrBlank()),
+                        GroupPiece(actions.onReplace, icon = UiIcons.Turn, description = stringResource(R.string.train_replace))
+                    ), Modifier.padding(top = LionSpace.x8), fill = true
+                )
+            }
+        }
         if (!exercise.note.isNullOrBlank()) Text(exercise.note, Modifier.padding(LionSpace.x6), colors.TextSecondary, style = LionType.secondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         TableHead(exercise)
         exercise.sets.forEachIndexed { index, set ->
@@ -114,11 +120,15 @@ private fun TableHead(exercise: ActiveWorkoutExercise) {
     Row(Modifier.fillMaxWidth().clearAndSetSemantics { }.padding(horizontal = LionSpace.x6, vertical = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(NumberColumn))
         val before = exercise.sets.any { it.previousReps != null || it.previousSeconds != null || it.previousMeters != null }
-        Text(if (before) stringResource(R.string.train_previous) else "", Modifier.weight(1f), LionTheme.colors.TextSecondary, style = style, maxLines = 1)
+        Text(if (before) exercise.previousDay() else "", Modifier.weight(1f), LionTheme.colors.TextSecondary, style = style, maxLines = 1)
         names.forEach { Text(it, Modifier.width(FigureColumn), LionTheme.colors.TextSecondary, style = style, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Box(Modifier.width(LionSpace.touch))
     }
 }
+
+/** «Lunes 14»: con el día, lo de la última vez se recuerda. */
+@Composable
+internal fun ActiveWorkoutExercise.previousDay(): String = previousAt?.toLocalDate()?.text("EEEEd", appLocale)?.replaceFirstChar { it.uppercase() } ?: stringResource(R.string.train_previous)
 
 /** «C» si es de calentamiento; si no, su número. */
 @Composable

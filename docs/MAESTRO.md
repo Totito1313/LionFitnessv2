@@ -172,6 +172,16 @@ registro. Aquí no se borra nada sin decir en qué quedó.
 | 2026-12-23 | Decir si una semana está bien compuesta: músculos que llegan a su meta, qué añadir y con qué tener cuidado | Arreglar el plan antes de hacerlo | Dibujado dentro de LF-216 |
 | 2026-12-23 | Calendario de los programas, arrastrándolos para ponerles fecha | Encadenar varios sin acordarse | Dibujado dentro de LF-216 |
 | 2026-12-22 | Un vídeo corto para reel, además de la imagen | Compartir con movimiento | Sin decidir |
+| 2026-12-23 | Calentamiento solo: a partir del peso de hoy, las series de calentamiento con sus discos (barra, 50 %, 70 %, 85 %) | No calcular nada antes de la primera serie | Propuesta, **sin aprobar** |
+| 2026-12-23 | Tu año en LionFitness: diez páginas que se deslizan con lo que hiciste en el año, y cada una se comparte | Celebrar lo hecho. Sale en diciembre y luego queda en Progreso | Propuesta, **sin aprobar** |
+| 2026-12-23 | Domingo de resumen: la semana en una tarjeta al abrir la app, con una sola cosa que mejorar | Cerrar la semana sin buscar cifras | Propuesta, **sin aprobar** |
+| 2026-12-23 | El descanso se ajusta solo: si te quedaban 0 repeticiones, 30 s más; si te sobraban 4, 30 s menos | Descansar lo que hace falta. Se puede apagar | Propuesta, **sin aprobar** |
+| 2026-12-23 | La tarjeta que se toca se convierte en el cartel: el cuerpo y el color viajan de la lista al detalle | Que la app se sienta de una pieza | Propuesta, **sin aprobar** |
+| 2026-12-23 | Vibraciones con carácter: la serie, el ejercicio y el entreno terminados se notan distintos, y el récord ruge | Saber qué pasó sin mirar | Propuesta, **sin aprobar** |
+| 2026-12-23 | Atajos al mantener el ícono de la app: empezar lo de hoy, entreno libre y anotar peso | Un toque menos cada día | Propuesta, **sin aprobar** |
+| 2026-12-23 | Los widgets de Inicio, también en la pantalla de inicio del teléfono: lo que toca y la racha (amplía LF-702) | Ver qué toca sin abrir la app | Propuesta, **sin aprobar** |
+| 2026-12-23 | Reloj de descanso a pantalla entera cuando el teléfono queda quieto en el banco | Leerlo desde lejos | Propuesta, **sin aprobar** |
+| 2026-12-23 | Récord a la vista antes de la serie: «a 1 repetición de tu marca» | Una razón para esa repetición | Propuesta, **sin aprobar** |
 
 ### Descanso y vuelta
 

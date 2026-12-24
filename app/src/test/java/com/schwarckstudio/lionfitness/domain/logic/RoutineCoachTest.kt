@@ -5,6 +5,7 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.Gear
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.model.PainArea
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
@@ -134,5 +135,15 @@ class RoutineCoachTest {
     fun `effective reps count the ones near failure`() {
         val draft = RoutineDraft("", listOf(DraftExercise(bench, 3, 6..10, rpe = 8f), DraftExercise(crunch, 2, 15..20, rpe = 10f), DraftExercise(curl, 3, 10..15, rpe = 5f)))
         assertEquals(3 * 3 + 2 * 5, draft.effectiveReps())
+    }
+
+    @Test
+    fun `it says how long what it trains has been resting, only when that is a reason`() {
+        fun chest(day: Long) = workoutOn(TODAY.minusDays(day), lifted("bench", 60.0, 8, 3, "CHEST_MIDDLE ~DELT_FRONT ~TRICEPS_LATERAL"))
+        val draft = RoutineDraft("Pecho", listOf(DraftExercise(bench, 4, 6..8), DraftExercise(curl, 2, 8..12)))
+        assertEquals(MuscleGroup.CHEST to 13, restedGroup(draft, listOf(chest(13)), TODAY))
+        assertNull("two days are a normal rest", restedGroup(draft, listOf(chest(13), chest(2)), TODAY))
+        assertNull("nothing to count from", restedGroup(draft, emptyList(), TODAY))
+        assertNull("helping is not training it", idleDays(listOf(chest(13)), MuscleGroup.TRICEPS, TODAY))
     }
 }

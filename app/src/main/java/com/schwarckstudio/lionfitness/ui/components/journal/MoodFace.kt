@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.journal
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,10 +24,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -52,7 +53,7 @@ fun MoodFace(level: Int, modifier: Modifier = Modifier, size: Dp = LionSize.Larg
         val side = this.size.minDimension
         val line = side * 0.06f
         val ink = if (filled) paper else color
-        if (filled) drawCircle(color) else drawCircle(color.copy(alpha = 0.14f))
+        if (filled) drawCircle(color) else drawCircle(color, side / 2 - line / 2, style = Stroke(line))
         listOf(0.36f, 0.64f).forEach { x -> drawCircle(ink, side * 0.05f, Offset(side * x, side * 0.41f)) }
         // La boca baja en el centro cuanto mejor: del 1 al 5, de triste a sonrisa
         val curve = (level - 3) / 2f * 0.2f
@@ -65,7 +66,7 @@ fun MoodFace(level: Int, modifier: Modifier = Modifier, size: Dp = LionSize.Larg
     }
 }
 
-/** Las cinco caras, para elegir una. */
+/** Las cinco caras, para elegir una. Sin color hasta que se elige: cinco colores a la vez gritan más que la pregunta. */
 @Composable
 fun MoodPicker(selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, nameOf: (Int) -> Int = ::moodName) {
     val motion = LionTheme.tokens.motion
@@ -81,8 +82,8 @@ fun MoodPicker(selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier = Mod
                 },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x6)
             ) {
-                MoodFace(level, size = LionSize.Large * (0.92f + 0.12f * grown), filled = chosen || selected == null, color = moodColor(level).let { if (chosen || selected == null) it else LionTheme.colors.TextSecondary })
-                Text(name, style = LionType.caption, color = if (chosen) moodColor(level) else LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                MoodFace(level, size = LionSize.Large * (0.92f + 0.12f * grown), filled = chosen, color = if (chosen) LionTheme.colors.Cta else LionTheme.colors.TextSecondary)
+                Text(name, style = if (chosen) LionType.caption.copy(fontWeight = FontWeight.Bold) else LionType.caption, color = if (chosen) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

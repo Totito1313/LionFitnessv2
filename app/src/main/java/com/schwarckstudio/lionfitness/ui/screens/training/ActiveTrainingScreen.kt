@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.training
 
-import androidx.compose.ui.platform.LocalConfiguration
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -55,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -495,12 +495,12 @@ private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: Ex
     SetPanel(
         set = set, total = exercise.sets.size, measure = exercise.measure, canDelete = exercise.sets.size > 1,
         onValuesChange = { actions.onValuesChange(index, it) }, onTypeChange = { actions.onTypeChange(index, it) }, onToggleCompleted = { actions.onToggleSet(index, it) },
-        onDelete = { actions.onDeleteSet(index) }, onEffortClick = { actions.onEffort(index) },
+        onDelete = { actions.onDeleteSet(index) }, onHistory = actions.onHistory,
         onPlates = { actions.onPlates(set.weightToLog) }.takeIf { exercise.measure == Measure.WEIGHT }
     ) {
         Column(Modifier.padding(start = LionSpace.x4, end = LionSpace.x4, bottom = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             if (exercise.nextLoad != null && exercise.completedSets == 0) TryLoad(exercise.nextLoad, actions.onUseLoad, actions.onForgetLoad)
-            else SetReferences(set, exercise.measure, actions.onHistory)
+            SetReferences(set, exercise.measure, { actions.onEffort(index) })
             if (!exercise.note.isNullOrBlank()) Row(
                 Modifier.fillMaxWidth().pressable(actions.onNote, scaleDown = LionTheme.tokens.motion.pressWide).padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
             ) {

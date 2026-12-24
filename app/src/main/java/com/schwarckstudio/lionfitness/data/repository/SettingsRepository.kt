@@ -61,6 +61,12 @@ interface SettingsRepository {
     /** Si el fondo acompaña al entrenamiento: las series, el descanso y los récords. */
     val backdropTrains: Flow<Boolean>
     val frost: Flow<Boolean>
+    /** Sin rebotes ni olas, aunque el teléfono sí tenga animaciones. */
+    val lessMotion: Flow<Boolean>
+    suspend fun setLessMotion(enabled: Boolean)
+    /** A qué hora se recuerda el entreno del día, en minutos desde medianoche; null, no se recuerda. */
+    val reminder: Flow<Int?>
+    suspend fun setReminder(minutes: Int?)
     /** Cómo se ve el borde de lo que se desplaza (null, el de fábrica). */
     val edgeStyle: Flow<String?>
     /** Lo cambiado en Administración, tal como lo escribe el tema (null, nada). */
@@ -181,6 +187,8 @@ class SettingsRepositoryImpl @Inject constructor(
         val BACKDROP_MOVES = booleanPreferencesKey("backdrop_moves")
         val FROST = booleanPreferencesKey("frost")
         val BACKDROP_TRAINS = booleanPreferencesKey("backdrop_trains")
+        val LESS_MOTION = booleanPreferencesKey("less_motion")
+        val REMINDER = intPreferencesKey("reminder")
         val BODY_FORM = stringPreferencesKey("body_form")
         val SET_GOALS = stringPreferencesKey("set_goals")
         val WEIGHT_GOAL = doublePreferencesKey("weight_goal")
@@ -311,6 +319,17 @@ class SettingsRepositoryImpl @Inject constructor(
     override val setGoals: Flow<String?> = dataStore.data.map { it[Keys.SET_GOALS] }
     override val weightGoal: Flow<Double?> = dataStore.data.map { it[Keys.WEIGHT_GOAL] }
     override val frost: Flow<Boolean> = dataStore.data.map { it[Keys.FROST] ?: true }
+    override val lessMotion: Flow<Boolean> = dataStore.data.map { it[Keys.LESS_MOTION] ?: false }
+    override val reminder: Flow<Int?> = dataStore.data.map { it[Keys.REMINDER] }.distinctUntilChanged()
+
+    override suspend fun setLessMotion(enabled: Boolean) {
+        dataStore.edit { it[Keys.LESS_MOTION] = enabled }
+    }
+
+    override suspend fun setReminder(minutes: Int?) {
+        dataStore.edit { if (minutes == null) it.remove(Keys.REMINDER) else it[Keys.REMINDER] = minutes }
+    }
+
     override val edgeStyle: Flow<String?> = dataStore.data.map { it[Keys.EDGE_STYLE] }
     override val designJson: Flow<String?> = dataStore.data.map { it[Keys.DESIGN] }
 

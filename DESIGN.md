@@ -61,8 +61,8 @@ listas, hojas y menús, movimiento— y todas funcionan. Se busca por nombre o p
 arrastrando un punto (`LionColorPicker`). `withAccent` pone encima negro o blanco, el que se lea mejor, y oscurece o aclara
 `AccentText` lo justo; el propio, además, se ajusta en cada tema para que se vea. Nunca se pinta texto con `Primary`.
 
-También se elige **hasta dónde llega** (`AccentReach`). *Selección*, la de fábrica: botones, lo elegido, enlaces, isla y fondos; los
-datos llevan sus colores. *Forzar acento*: `withAccentEverywhere` tiñe además gráficas, calendario, cuerpo, degradados e insignias con
+También se elige **hasta dónde llega** (`AccentReach`). *Solo donde hay que tocar*, la de fábrica: botones, lo elegido, enlaces, isla y fondos; los
+datos llevan sus colores. *En todo*: `withAccentEverywhere` tiñe además gráficas, calendario, cuerpo, degradados e insignias con
 tonos vecinos. Nunca cambia lo que se entiende por su color: bien, mal, aviso, récord, serie hecha, borrar y discos. Una pantalla no
 pregunta por esto: usa `Chart`, `InfoText`… y le llega ya resuelto.
 
@@ -126,10 +126,13 @@ Frases con mayúscula solo al principio.
 | `RoutineStrip` | Lo que encabeza una rutina abierta en una lista, en lugar de su fila (`cover` de `LionPill`): su color, el cuerpo de cerca y su nombre. Más alta en la que toca |
 | `StoryPage`, `StoryEditor` | El lienzo de compartir, de 360 dp de ancho y con sus propios colores: lo mismo sale igual en claro y en oscuro. Lo que se pone va en partes del lienzo (`StoryItem`) y se coloca con `StoryLayout`. Lo que ayuda a editar (marco, guías, papelera) va encima, fuera de lo que se captura |
 | `VehicleDrawing` | Un vehículo de lado, por partes (carrocería, sombra, cristal y rueda), dibujado para la app. `vehicleColorsOn` para un cartel y `vehicleColors` para una tarjeta. No se importan dibujos de fuera |
-| `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando y datos en columnas que se ordenan por su título |
+| `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando (con un punto o con su dibujo, `mark`) y datos en columnas que se ordenan por su título |
+| `LionHint` | Un globo que enseña algo nuevo una sola vez, junto a lo que explica. Su clave no se cambia |
+| `LionHeld` | Lo que se mantiene pulsado: se levanta donde está, lo demás se oscurece y a su lado sale una `LionToolbar` |
 | `LionCalendar`, `LionWheel`, `LionTimeWheel` | Un día del mes, y elegir girando |
 | `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
+| `LionGroup`, `RowDivider` | Varios grupos seguidos, como en Ajustes: el nombre en pequeño y la raya desde donde empieza el texto. El subtítulo de una fila dice cómo está, no qué es |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 28 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
 | `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen y se quedan, como mucho, en tres cuartos de la pantalla: **ninguna la ocupa entera**. Lo que no quepa se desplaza solo, con su sombra; con `scrolls = false` lo hace el contenido (una lista larga, un botón fijo abajo). Borrar se confirma en una, con los dos botones lado a lado si caben |
 | `LionDialog` | Corta lo que se estaba haciendo y hay que contestar. Para lo demás, una hoja |
@@ -138,12 +141,13 @@ Frases con mayúscula solo al principio.
 | `LionRadar` | Seis zonas alrededor de un centro. El borde significa algo y se dice debajo; lo de comparar va de puntos, encima |
 | `LionGoalBar` | Cuánto se lleva frente a un tramo con principio y fin: gris el tramo, dos marcas en sus bordes y, si se pasa, en color de aviso |
 | `LionSplitBar` | Un total partido en dos: masa magra y grasa, empuje y tirón. Con `middle` marca la mitad, para cuando lo que importa es que vayan parejas |
-| `MoodFace`, `MoodPicker` (`ui/components/journal`) | Cinco caras, de muy mal a genial. La misma para decir cómo se ve un músculo, con otros nombres |
+| `MoodFace`, `MoodPicker` (`ui/components/journal`) | Cinco caras, de muy mal a genial. La misma para decir cómo se ve un músculo, con otros nombres. Para elegir van sin color, y solo se rellena la elegida |
 | `TipCard`, `SourceLink` (`ui/components/coach`) | Un consejo: qué, por qué y la fuente, que se abre. Con un botón si se puede hacer algo |
 | `PhotoCurtain`, `ProgressPhoto` (`ui/components/photos`) | Dos fotos en el mismo sitio con una cortina que se arrastra |
-| `BadgeMedal` (`ui/components/challenges`), tarjetas de `ui/components/share` | Una insignia con su nivel, y la imagen que se comparte |
+| `BadgePill`, `BadgeMark`, `NearestBadge` (`ui/components/challenges`), tarjetas de `ui/components/share` | Una insignia en su píldora con su nivel en un globo, la que está más cerca en cartel, y la imagen que se comparte |
 | `RankMedal` (`ui/components/muscles`) | El rango: un galón más por cada uno y, en León, la melena |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
+| `LionArea`, `LionBlocks` | Las de un widget, que llegan al borde de su tarjeta. Se dibujan solas la primera vez que se ven |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
 | `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
@@ -160,10 +164,11 @@ una y otra; un cuadro pequeño (`LionShapes.Tile`), 18,7. No tienen borde ni som
 
 ## Bloques (`ui/components/blocks`)
 
-Inicio, Progreso, Cuerpo y Composición están hechos de bloques (`Block`) que cada persona ordena, quita o pone a media fila.
+Inicio, Progreso, Cuerpo y Composición están hechos de bloques (`Block`) que cada persona ordena, quita o pone en otro tamaño: una celda,
+dos de ancho o cuatro (`BlockSize`). **Cuanto más grande, más cuenta: no es lo mismo estirado** (`Widgets.kt`).
 
-- **Mantener pulsado** un bloque lo levanta y se arrastra con los demás apartándose. Soltarlo sin moverlo abre sus opciones: media fila
-  o entera, y quitarlo. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
+- **Mantener pulsado** un bloque lo levanta y se arrastra con los demás apartándose. Soltarlo sin moverlo saca una barra con sus
+  tamaños, subirlo, bajarlo y quitarlo. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
 - Un bloque sin nada que contar no sale: `hasContent` lo decide la pantalla. En «Personalizar» se dice que saldrá cuando haya datos.
 - `FigureTile` es el bloque de una sola cifra: nombre, cifra, una nota y, si ayuda, una gráfica pequeña. Dos vecinos miden igual.
 - Un bloque que llega con una versión nueva se pone solo en su sitio aunque la persona haya ordenado los suyos; el que ella quitó no vuelve.
@@ -176,9 +181,9 @@ Sin plan, la semana va en grande en la barra y debajo, qué hacer. Después: las
 empieza le sale «Primeros pasos»: cuatro cosas que hacer, con la siguiente en el color de acento. Se va sola al completarla o tras cinco
 entrenos, y se puede quitar antes. Sin datos no hay cifras en cero: hay qué hacer para que aparezcan.
 
-**Progreso** contesta si se está mejorando. Primero la fuerza: cada ejercicio con su máximo estimado, su tendencia y una palabra (sube,
-sigue igual, parado). Después, lo que ha pasado en frases; la constancia, con racha y calendario; el resumen del periodo, con el volumen
-comparado con algo real; y los récords.
+**Progreso** contesta si se está mejorando. Cuatro periodos en pestañas fijas que también se pasan deslizando. En los tres primeros, los
+widgets que se quieran, con la fuerza delante; en «Todo», lo entrenado desde el primer día: cuánto, cada mes en calor y la historia con
+su línea de tiempo.
 
 **Composición** contesta de qué está hecho el peso y si va hacia donde se quiere. El peso con su meta en la gráfica; la meta, con el ritmo por
 semana frente al recomendado; qué parte del cambio fue grasa; cintura entre altura, IMC, músculo y agua; la grasa con cinta, que se dice
@@ -192,6 +197,8 @@ su fuente; lo que toca a la salud dice cuándo ir a un médico. La **rutina reco
 Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti. **Todo se va más rápido de lo que llega.**
 
 - **Tocar**: lo que se presiona se encoge al 93 % y vuelve con un rebote; una tarjeta, al 95 %. El ícono hace un gesto según lo que significa.
+- **Gráficas y barras** (`rememberReveal`): la primera vez que se ven se dibujan solas; al volver ya están hechas.
+- **Menos animaciones** (Ajustes › Aspecto): `MotionTokens.calm` quita rebotes, giros y corrimientos, y `LocalMotionEnabled` para los fondos.
 - **Entrar**: las filas de una lista caen en cascada (420 ms, 40 entre una y otra) al cargar y al cambiar un filtro. En
   Inicio suben las tarjetas, solo al abrir la app. Lo que aparece al desplazarse ya está en su sitio (`staggerIn`).
 - **Cifras** (`RollingFigure`): la de un encabezado y la del resumen giran como un rodillo; dan la vuelta entera solo la
@@ -219,9 +226,9 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   barra. Lo llevan Inicio, Progreso, Entrenos, Cuerpo y Composición. Puede llevar un dibujo a la izquierda de la cifra, que se encoge con ella. Si se suelta a medias, termina solo hacia el lado más cercano. El título y los
   botones se van a medida que llega. Lo dibuja la barra, no la pantalla: al pasar de una sección a otra, una cifra se convierte en la
   otra.
-- **Barra de navegación**: isla de vidrio que se encoge al bajar. En Ajustes › Isla de navegación se elige qué secciones lleva, en qué orden y
+- **Barra de navegación**: isla de vidrio que se encoge al bajar. En Ajustes › Inicio y barra se elige qué secciones lleva, en qué orden y
   si enseña sus nombres; lo que se saca queda en el menú. Los nombres se ocultan solos si no caben. Al entrar en una sección con dos
-  caras (Entrenos y Rutinas, Músculos y Composición) hay tres maneras de alternar, a elegir en Administración › Isla de navegación:
+  caras (Entrenos y Rutinas, Músculos y Composición) hay tres maneras de alternar, a elegir en Administración › Barra de navegación:
   - **Encima**: la píldora de las dos caras y el botón de la acción, en una fila sobre la isla.
   - **Píldora dentro de píldora** (de fábrica, ancha): la sección se abre dentro de la propia isla y las caras nacen de su ícono. Ancha o delgada; la acción va en un círculo encima.
   - **Mitosis**: la sección se separa de la isla como una célula que se divide, y vuelve a unirse al salir.

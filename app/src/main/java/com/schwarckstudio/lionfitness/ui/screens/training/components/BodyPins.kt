@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.selected
@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.data.model.MusclePart
+import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyShapes
 import com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm
@@ -109,14 +110,15 @@ fun BodyPins(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExerc
                     drawCircle(color, 3.dp.toPx(), to)
                 }
             }
-            pins.forEach { pin -> PinLabel(pin, pin.exercise.exerciseId == current.exerciseId) { onOpen(pin.exercise) } }
+            val names = shortNames(pins.map { it.exercise.exerciseName })
+            pins.forEach { pin -> PinLabel(pin, names.getValue(pin.exercise.exerciseName), pin.exercise.exerciseId == current.exerciseId) { onOpen(pin.exercise) } }
         }, modifier = modifier
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val whole = Constraints.fixed(width, height)
         val back = measurables.take(2).map { it.measure(whole) }
-        val labels = measurables.drop(2).map { it.measure(Constraints(maxWidth = (width * 0.4f).toInt())) }
+        val labels = measurables.drop(2).map { it.measure(Constraints(maxWidth = (width * 0.5f).toInt())) }
         val rows = pinRows(pins, height.toFloat(), originOf(Size(width.toFloat(), height.toFloat())), scaleOf(Size(width.toFloat(), height.toFloat())), PinHeight.toPx())
         layout(width, height) {
             back.forEach { it.place(0, 0) }
@@ -152,7 +154,7 @@ private const val AboveFirst = 2.6f
 private const val BelowLast = 1.5f
 
 @Composable
-private fun PinLabel(pin: Pin, isCurrent: Boolean, onClick: () -> Unit) {
+private fun PinLabel(pin: Pin, name: String, isCurrent: Boolean, onClick: () -> Unit) {
     val colors = LionTheme.colors
     val ink = if (isCurrent) colors.Ink else colors.OnDark
     Row(
@@ -161,6 +163,6 @@ private fun PinLabel(pin: Pin, isCurrent: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
         Text(pin.number.toString(), style = LionType.number.copy(fontWeight = FontWeight.Bold), color = ink)
-        Text(pin.exercise.exerciseName, Modifier.widthIn(max = LionSize.Tile * 2.4f), ink, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, Modifier.widthIn(max = LionSize.Tile * 2.8f), ink, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

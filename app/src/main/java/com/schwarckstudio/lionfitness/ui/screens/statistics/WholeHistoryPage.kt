@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,14 +21,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockSize
@@ -44,7 +42,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionHint
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
-import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTimeline
+import com.schwarckstudio.lionfitness.ui.components.kit.TimelineEntry
 import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
 import com.schwarckstudio.lionfitness.ui.components.workouts.countText
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
@@ -79,7 +78,7 @@ internal fun WholeHistoryPage(history: WholeHistory, state: StatisticsUiState, p
         item(key = "story") {
             LionCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.history_story), Modifier.padding(bottom = LionSpace.x4), LionTheme.colors.TextPrimary, style = LionType.title)
-                history.milestones.forEachIndexed { index, one -> Step(one, isLast = index == history.milestones.lastIndex) { navigator.navigate(it) } }
+                LionTimeline(history.milestones.map { it.entry(navigator::navigate) })
             }
         }
     }
@@ -137,43 +136,34 @@ private const val MostYears = 6
 private val YearWidth = 42.dp
 private val MonthHeight = 30.dp
 
-/** Una de las cosas que pasaron, unida a la de antes. */
+/** Una de las cosas que pasaron, con lo que la enseña entera si la hay. */
 @Composable
-private fun Step(milestone: Milestone, isLast: Boolean, onOpen: (Screen) -> Unit) {
-    val colors = LionTheme.colors
-    val line = colors.Hairline
-    val told = milestone.told()
-    val open = when (milestone) {
-        is Milestone.First -> Screen.WorkoutDetail(milestone.report.id)
-        is Milestone.Record -> Screen.ExerciseDetail(milestone.exercise.exerciseId)
-        is Milestone.Lifted -> Screen.ExerciseDetail(milestone.lift.exercise.exerciseId)
+private fun Milestone.entry(onOpen: (Screen) -> Unit): TimelineEntry {
+    val (title, note) = told()
+    val screen = when (this) {
+        is Milestone.First -> Screen.WorkoutDetail(report.id)
+        is Milestone.Record -> Screen.ExerciseDetail(exercise.exerciseId)
+        is Milestone.Lifted -> Screen.ExerciseDetail(lift.exercise.exerciseId)
         else -> null
     }
-    Row(
-        (if (open != null) Modifier.pressable({ onOpen(open) }, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier).fillMaxWidth().heightIn(min = StepHeight)
-            .drawBehind { if (!isLast) (LineAt.toPx()).let { x -> drawLine(line, Offset(x, size.height / 2), Offset(x, size.height * 1.5f), 2.dp.toPx()) } }.semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
-    ) {
-        when (milestone) {
-            is Milestone.Record -> ExerciseMark(milestone.exercise.displayName(), milestone.exercise.work, colors.RoutineOchre)
-            is Milestone.Lifted -> ExerciseMark(milestone.lift.exercise.displayName(), milestone.lift.exercise.work, colors.RoutinePush)
-            is Milestone.Streak -> IconCircle(UiIcons.Flame, color = colors.OnDark, size = LionSize.Large, background = colors.RoutineLegs)
-            is Milestone.Kilos -> IconCircle(UiIcons.Weight, color = colors.OnDark, size = LionSize.Large, background = colors.RoutineCore)
-            is Milestone.Workouts -> IconCircle(UiIcons.Trophy, color = colors.OnDark, size = LionSize.Large, background = colors.RoutineOchre)
-            is Milestone.First -> IconCircle(UiIcons.Barbell, color = colors.OnDark, size = LionSize.Large, background = colors.RoutinePush)
-        }
-        Column(Modifier.weight(1f)) {
-            Text(told.first, style = LionType.title, color = colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(told.second, style = LionType.secondary, color = colors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-        Text(
-            if (milestone is Milestone.Streak && milestone.isNow) stringResource(R.string.history_now) else milestone.day.text("dMMMy", appLocale).replace(".", ""), style = LionType.control.copy(fontWeight = FontWeight.SemiBold), color = colors.TextSecondary
-        )
-    }
+    val date = if (this is Milestone.Streak && isNow) stringResource(R.string.history_now) else day.text("dMMMy", appLocale).replace(".", "")
+    return TimelineEntry(title, date, note, onClick = screen?.let { { onOpen(it) } }, mark = { MilestoneMark(this) })
 }
 
-private val StepHeight = 66.dp
-private val LineAt = 22.dp
+@Composable
+private fun MilestoneMark(milestone: Milestone) {
+    val colors = LionTheme.colors
+    @Composable
+    fun Circle(icon: ImageVector, color: Color) = IconCircle(icon, color = colors.OnDark, size = LionSize.Large, background = color)
+    when (milestone) {
+        is Milestone.Record -> ExerciseMark(milestone.exercise.displayName(), milestone.exercise.work, colors.RoutineOchre)
+        is Milestone.Lifted -> ExerciseMark(milestone.lift.exercise.displayName(), milestone.lift.exercise.work, colors.RoutinePush)
+        is Milestone.Streak -> Circle(UiIcons.Flame, colors.RoutineLegs)
+        is Milestone.Kilos -> Circle(UiIcons.Weight, colors.RoutineCore)
+        is Milestone.Workouts -> Circle(UiIcons.Trophy, colors.RoutineOchre)
+        is Milestone.First -> Circle(UiIcons.Barbell, colors.RoutinePush)
+    }
+}
 
 @Composable
 private fun Milestone.told(): Pair<String, String> = when (this) {

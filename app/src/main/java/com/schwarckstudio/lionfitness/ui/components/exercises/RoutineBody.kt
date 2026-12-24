@@ -1,26 +1,15 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
-import com.schwarckstudio.lionfitness.ui.theme.LionSpace
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.geometry.Size
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
-import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
-import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -28,31 +17,43 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.face
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 
 /** El color de una rutina, para rellenos con [LionColors.OnDark] encima. */
@@ -114,14 +115,14 @@ private fun rememberSide(work: BodyWork, focus: Set<MusclePart>): BodyShapes {
  * Lo que dice lo cuenta el texto que lleva al lado.
  */
 @Composable
-fun BodyMedal(work: BodyWork, color: Color, modifier: Modifier = Modifier, size: Dp = LionSize.Thumb, resting: Boolean = false, kind: RoutineKind = RoutineKind.Full) {
+fun BodyMedal(work: BodyWork, color: Color, modifier: Modifier = Modifier, size: Dp = LionSize.Thumb, resting: Boolean = false, kind: RoutineKind = RoutineKind.Full, shape: Shape = CircleShape) {
     val focus = rememberFocus(work, kind)
     val side = rememberSide(work, focus)
     val window = remember(side, focus) { side.windowOn(focus) }
     val ink = if (resting) restingColors() else posterColors()
     val helper = LionTheme.tokens.poster.helper
     // Con capa propia no se vuelven a trazar los músculos al desplazar una lista
-    Canvas(modifier.size(size).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(CircleShape).background(if (resting) LionTheme.colors.Cell else color)) {
+    Canvas(modifier.size(size).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(shape).background(if (resting) LionTheme.colors.Cell else color)) {
         drawBody(side, window, ink, fibers = false) { work.strength(it, helper) }
     }
 }

@@ -95,6 +95,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColorsOn
 import com.schwarckstudio.lionfitness.ui.components.workouts.weightText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.photos.AddPhotoSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterCard
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPanel
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsViewModel
@@ -108,6 +109,7 @@ import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.toLocalDate
 import kotlinx.coroutines.launch
 
 /** Con más, dejan de contarse de un vistazo: se dice cuántas son y ya está. */
@@ -162,7 +164,12 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
         // Desde la segunda página hay más que leer: el cuerpo se queda en el fondo
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, 1f) * 0.72f }.background(color))
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = LionSpace.x10)) {
-            PosterButton(UiIcons.Close, stringResource(R.string.content_desc_close), onDone, Modifier.padding(horizontal = LionSpace.x14, vertical = LionSpace.x4))
+            var addingPhoto by rememberSaveable { mutableStateOf(false) }
+            if (addingPhoto) AddPhotoSheet(null, null, hiltViewModel(), onDay = report.startTime.toLocalDate()) { addingPhoto = false }
+            Row(Modifier.fillMaxWidth().padding(horizontal = LionSpace.x14, vertical = LionSpace.x4), horizontalArrangement = Arrangement.SpaceBetween) {
+                PosterButton(UiIcons.Close, stringResource(R.string.content_desc_close), onDone)
+                PosterButton(UiIcons.Camera, stringResource(R.string.log_photo), { addingPhoto = true })
+            }
             HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top) { index ->
                 Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(horizontal = LionSpace.x20, vertical = LionSpace.x10)) {
                     when (pages[index]) {

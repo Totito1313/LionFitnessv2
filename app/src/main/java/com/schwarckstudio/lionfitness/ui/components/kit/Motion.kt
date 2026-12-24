@@ -1,10 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
 import android.os.Build
+import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.animation.core.Animatable
@@ -24,8 +24,12 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -45,6 +49,18 @@ import kotlinx.coroutines.launch
 
 /** La curva de la app: sale rápido y frena suave. */
 val LionEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+/**
+ * De 0 a 1 la primera vez que algo aparece, para que una gráfica se dibuje sola. Solo esa vez: al volver a la pantalla o al bajar por
+ * una lista ya está hecha. Sin animaciones, entera desde el principio.
+ */
+@Composable
+fun rememberReveal(): State<Float> {
+    val moves = LocalMotionEnabled.current
+    var isShown by rememberSaveable { mutableStateOf(!moves) }
+    LaunchedEffect(Unit) { isShown = true }
+    return animateFloatAsState(if (isShown) 1f else 0f, tween(if (moves) LionTheme.tokens.motion.roll else 0, easing = LionEasing), label = "reveal")
+}
 
 /** Cada vibración tiene el nombre de lo que cuenta, no el de cómo suena. Con la vibración apagada en Ajustes, ninguna. */
 class LionHaptics internal constructor(private val view: View, private val enabled: Boolean) {

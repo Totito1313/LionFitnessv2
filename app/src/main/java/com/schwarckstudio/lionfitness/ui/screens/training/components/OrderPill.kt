@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
 import com.schwarckstudio.lionfitness.ui.components.exercises.exerciseFigure
@@ -66,7 +67,7 @@ fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExer
                 Column(Modifier.padding(start = LionSpace.x10)) {
                     Text(stringResource(R.string.train_order_of, position + 1, exercises.size), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
                     Text(
-                        if (next == null) stringResource(R.string.train_order_last) else stringResource(R.string.train_order_next, next.exerciseName), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
+                        if (next == null) stringResource(R.string.train_order_last) else stringResource(R.string.train_order_next, shortNames(exercises.map { it.exerciseName }).getValue(next.exerciseName)), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

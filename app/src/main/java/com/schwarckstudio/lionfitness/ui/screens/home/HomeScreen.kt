@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -149,7 +150,10 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     BlockGrid(
         BlockPage.Home, padding, if (week != null && !hasCards) Modifier.morphingContent(header) else Modifier, hasContent = hasContent,
         enter = { Modifier.staggerIn(entrance, offsetY = 20.dp) }, viewModel = blocks, grid = grid,
-        options = if (state.plan == null) emptyMap() else mapOf(Block.HomeToday to { HomeTopPicker(state.top, viewModel::setTop) })
+        options = if (state.plan == null) emptyMap() else mapOf(Block.HomeToday to {
+            HomeTopPicker(state.top, viewModel::setTop)
+            LionButton(stringResource(R.string.home_customize_all), { navigator.navigate(Screen.Customize(BlockPage.Home)) }, Modifier.fillMaxWidth().padding(top = LionSpace.x14), LionButtonStyle.Secondary, icon = UiIcons.Widgets)
+        })
     ) { block, size ->
         when (block) {
             Block.HomeToday -> state.plan?.let { plan ->

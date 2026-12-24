@@ -7,7 +7,6 @@
     <string name="common_delete">Eliminar</string>
     <string name="common_edit">Editar</string>
     <string name="common_share">Compartir</string>
-    <string name="common_selected">Seleccionado</string>
     <string name="common_back">Atrás</string>
     <string name="common_continue">Continuar</string>
     
@@ -16,10 +15,9 @@
     <string name="nav_routines">Rutinas</string>
     <string name="nav_community">Comunidad</string>
     <string name="nav_exercises">Ejercicios</string>
-    <string name="nav_workouts">Entrenamientos</string>
     <string name="nav_settings">Ajustes</string>
     <string name="nav_profile">Perfil</string>
-    <string name="nav_news">Noticias</string>
+    <string name="nav_news">Novedades</string>
     
     <!-- ========== DIFICULTAD (Enum) ========== -->
     
@@ -28,8 +26,6 @@
     <!-- ========== ENFOQUE DE FASE (Enum) ========== -->
     
     <!-- ========== PANTALLA DE PROGRAMAS ========== -->
-    <string name="program_duration_label">Duración</string>
-    <string name="program_phases_label">Fases</string>
     <string name="program_no_phases">No hay fases configuradas en este programa</string>
     <string name="program_start_button">Iniciar programa</string>
     <string name="program_week_single">Semana %d</string>
@@ -37,11 +33,9 @@
     <!-- ========== PANTALLA DE RUTINAS ========== -->
     <string name="routine_history_tab">Registro</string>
     <string name="routine_duration_label">Duración</string>
-    <string name="routine_exercises_label">Ejercicios</string>
     <string name="routine_no_exercises">No hay ejercicios en esta rutina</string>
     
     <!-- ========== PANTALLA DE RUTINA SEMANAL ========== -->
-    <string name="weekly_routine_days_label">Días</string>
     <string name="weekly_routine_rest_day">Descanso</string>
     
     <!-- ========== DÍAS DE LA SEMANA ========== -->
@@ -73,13 +67,10 @@
     <string name="routines_programs_tab">Programas</string>
     
     <!-- ========== CREAR RUTINA ========== -->
-    <string name="create_routine_title">Crear rutina</string>
     
     <!-- ========== CREAR RUTINA SEMANAL ========== -->
     
     <!-- ========== CREAR PROGRAMA ========== -->
-    <string name="create_program_title">Crear Programa</string>
-    <string name="create_program_add_phase">Añadir fase</string>
     <string name="create_program_phase_focus">Enfoque</string>
     <string name="create_program_weeks">Semanas</string>
     
@@ -154,7 +145,6 @@
     
     <!-- ========== AJUSTES ========== -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_appearance">Apariencia</string>
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_theme_system">Sistema</string>
@@ -275,7 +265,6 @@
     <string name="train_uncheck_hint">Toca para desmarcarla</string>
     <string name="train_previous">Anterior</string>
     <string name="train_target">Objetivo</string>
-    <string name="train_reps_target">%s reps</string>
     <string name="train_weight_label">Kg</string>
     <string name="train_reps_label">Reps</string>
     <string name="train_weight_less">Menos peso</string>
@@ -355,8 +344,6 @@
     <string name="plan_reorder">Cambiar de lugar</string>
     <string name="plan_expand">Ver series</string>
     <string name="plan_collapse">Ocultar</string>
-    <string name="plan_set">Serie</string>
-    <string name="plan_reps_range">Reps · de – a</string>
     <string name="plan_weight_of">Peso de la serie %d</string>
     <string name="plan_reps_min_of">Repeticiones de la serie %d</string>
     <string name="plan_reps_max_of">Máximo de repeticiones de la serie %d</string>
@@ -372,10 +359,8 @@
     <string name="detail_share_error">No se pudo crear el enlace. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="detail_start_workout">Entrenar</string>
     <string name="detail_start_today">Entrenar %s</string>
-    <string name="detail_sets">Series</string>
     <string name="detail_calories">Calorías</string>
     <string name="detail_diet">Dieta</string>
-    <string name="detail_time_per_week">Por semana</string>
     <string name="detail_used_in">La usas en</string>
     <string name="detail_today">hoy</string>
     <string name="detail_week_of">Semana %1$d de %2$d</string>
@@ -396,37 +381,25 @@
         <item quantity="other">%d ejercicios</item>
     </plurals>
     <string name="editor_routine_edit">Editar rutina</string>
-    <string name="editor_routine_save">Guardar rutina</string>
     <string name="editor_routine_name_hint">Nombre de la rutina</string>
-    <string name="editor_routine_empty_title">Arma tu rutina</string>
-    <string name="editor_routine_empty_message">Elige los ejercicios y luego pon las series, el peso y las repeticiones a las que apuntas.</string>
-    <string name="editor_save_changes">Guardar cambios</string>
     <string name="editor_missing_name">Ponle un nombre</string>
-    <string name="editor_missing_exercises">Añade al menos un ejercicio</string>
     <string name="editor_missing_days">Pon una rutina en algún día</string>
     <string name="editor_missing_weeks">Añade al menos una semana</string>
     <string name="editor_change_icon">Cambiar ícono</string>
     <string name="editor_icon_title">Elige un ícono</string>
-    <string name="editor_weekly_new">Nuevo plan semanal</string>
     <string name="editor_weekly_edit">Editar plan semanal</string>
-    <string name="editor_weekly_save">Guardar plan</string>
-    <string name="editor_weekly_name_hint">Nombre del plan</string>
     <string name="editor_day_subtitle">¿Qué rutina toca este día?</string>
     <string name="editor_no_routines">Todavía no tienes rutinas. Crea la primera y quedará puesta en este día.</string>
     <string name="editor_new_routine">Crear rutina nueva</string>
     <string name="editor_add_to_day">Añadir rutina al %s</string>
     <string name="editor_remove_item">Quitar %s</string>
     <string name="editor_program_edit">Editar programa</string>
-    <string name="editor_program_save">Guardar programa</string>
-    <string name="editor_program_name_hint">Nombre del programa</string>
     <string name="editor_week_title">Añadir semana</string>
     <string name="editor_week_subtitle">Cada plan que añadas es una semana de la fase</string>
     <string name="editor_no_weeklies">Todavía no tienes planes semanales. Crea el primero y quedará puesto en esta fase.</string>
     <string name="editor_new_weekly">Crear plan semanal</string>
-    <string name="editor_phase">Fase %d</string>
     <string name="editor_phase_name_hint">Nombre de la fase</string>
     <string name="editor_phase_no_weeks">Aún no tiene semanas.</string>
-    <string name="editor_add_week">Añadir semana</string>
     <string name="editor_phase_extras">Notas y nutrición</string>
     <string name="editor_phase_duplicate">Duplicar fase</string>
     <string name="editor_phase_delete">Eliminar fase</string>
@@ -467,16 +440,11 @@
     <string name="report_sets">Series</string>
     <string name="report_record">Récord</string>
     <string name="report_unknown_exercise">Ejercicio eliminado</string>
-    <string name="report_more_volume">%s kg más que la última vez</string>
-    <string name="report_less_volume">%s kg menos que la última vez</string>
     <string name="report_same_volume">El mismo volumen que la última vez</string>
-    <string name="report_previous">Antes: %1$s kg en %2$d series</string>
-    <string name="report_to_routine">Crear una rutina con esto</string>
     <string name="report_delete_title">¿Eliminar este entrenamiento?</string>
     <string name="report_delete_message">Se borran sus series y deja de contar en tu progreso. No se puede deshacer.</string>
     <string name="report_missing_message">Este entrenamiento ya no está en tu historial.</string>
     <string name="summary_done">Listo</string>
-    <string name="workouts_repeat">Repetir entrenamiento</string>
     <plurals name="workouts_days_trained">
         <item quantity="one">Entrenaste %d día esta semana</item>
         <item quantity="many">Entrenaste %d días esta semana</item>
@@ -511,11 +479,6 @@
     <string name="detail_use_weekly_title">¿Usar este plan?</string>
     <string name="detail_use_weekly_message">En Inicio verás qué toca cada día. Si seguías otro plan, este lo reemplaza.</string>
     <string name="detail_delete_used_message">La usas en: %s. Al borrarla, esos días quedan libres. Podrás recuperarla desde la papelera.</string>
-    <plurals name="home_streak">
-        <item quantity="one">%d semana seguida</item>
-        <item quantity="many">%d semanas seguidas</item>
-        <item quantity="other">%d semanas seguidas</item>
-    </plurals>
     <string name="activity_less">Menos</string>
     <string name="activity_more">Más</string>
     <string name="activity_no_training">Sin entrenar</string>
@@ -541,9 +504,7 @@
     <string name="stats_quarter">3 meses</string>
     <string name="stats_year">12 meses</string>
     <string name="stats_muscles">Series por músculo</string>
-    <string name="stats_missing_muscles">Sin trabajar: %s</string>
     <string name="stats_records">Récords</string>
-    <string name="stats_no_records">Sin récords nuevos en este tiempo. Prueba un periodo más largo.</string>
     <string name="stats_week_of">Semana del %s</string>
     <string name="stats_vs_before">que antes</string>
     <string name="stats_chart_weeks">%1$s por semana, con una media de %2$s %3$s</string>
@@ -639,9 +600,6 @@
         <item quantity="many">Añadir %d ejercicios</item>
         <item quantity="other">Añadir %d ejercicios</item>
     </plurals>
-    <string name="settings_training">Entrenamiento</string>
-    <string name="settings_data">Datos</string>
-    <string name="settings_more">Más</string>
     <string name="settings_rest">Descanso entre series</string>
     <string name="settings_rest_note">Si la rutina no dice otro</string>
     <string name="settings_keep_screen_note">Mientras entrenas</string>
@@ -672,8 +630,6 @@
     <string name="community_soon_title">La comunidad está en camino</string>
     <string name="community_soon_message">Por ahora puedes pasarle tus rutinas a otra persona con un código QR, desde el menú de cada una.</string>
     <string name="community_soon_action">Ver mis rutinas</string>
-    <string name="news_soon_title">Sin noticias por ahora</string>
-    <string name="news_soon_message">Aquí aparecerán las novedades de LionFitness.</string>
     <string name="composition_lean">Masa magra</string>
     <string name="composition_fat">Grasa</string>
     <string name="composition_note">La masa magra es todo lo que no es grasa: músculo, hueso, agua y órganos. Se calcula con tu peso y tu porcentaje de grasa medidos con pocos días de diferencia.</string>
@@ -737,14 +693,12 @@
     <string name="ai_plan_unreadable">No encuentro ninguna rutina ahí. Pídele que termine con el bloque JSON de la guía.</string>
     <string name="ai_plan_saved">Guardado en tus rutinas</string>
     <string name="ai_plan_other">Pegar otra</string>
-    <string name="challenges_title">Retos e insignias</string>
     <string name="challenges_month">Retos del mes</string>
     <string name="challenges_badges">Insignias</string>
     <string name="challenges_past">Meses anteriores</string>
     <string name="challenges_of">%1$d de %2$d</string>
     <string name="challenges_note">Cada reto sale de lo que hiciste los tres meses anteriores, con un poco más. No cambia hasta el mes que viene.</string>
     <string name="challenges_last_day">hoy es el último día</string>
-    <string name="challenges_profile_note">Los de este mes y lo que has ganado</string>
     <string name="study_source">Fuente: %1$s, %2$d</string>
     <string name="advice_pain_gone">Ya no me molesta</string>
     <string name="advice_pain_day">El %1$s lo apuntaste.</string>
@@ -978,7 +932,6 @@
     <string name="recommend_gear">Con qué entrenas</string>
     <string name="recommend_gear_note">Solo salen ejercicios que puedas hacer</string>
     <string name="recommend_gear_all">Con todo</string>
-    <string name="recommend_effective">Efectivas</string>
     <string name="recommend_effective_note">Las repeticiones efectivas son las que quedan cerca del fallo, hasta cinco por serie. Sirven para comparar rutinas, no son una medida exacta.</string>
     <string name="recommend_reps_from">Repeticiones, desde</string>
     <string name="recommend_reps_to">Repeticiones, hasta</string>
@@ -987,8 +940,6 @@
     <string name="recommend_week">Cómo queda tu semana</string>
     <string name="recommend_week_note">Las series de los últimos siete días más las de esta rutina, frente a tu meta. Los músculos que acompañan cuentan media.</string>
     <string name="recommend_sources">Se reparte por series semanales, sin pedir llegar al fallo y cambiando ejercicios con orden, según:</string>
-    <string name="recommend_save">Guardar</string>
-    <string name="recommend_train">Entrenar</string>
     <string name="recommend_saved">Rutina guardada</string>
     <string name="recommend_none_title">Con eso no sale ninguna</string>
     <string name="recommend_none_message">Prueba con más equipo, con otros ejercicios o con otra parte del cuerpo.</string>
@@ -1056,10 +1007,6 @@
     <string name="comfort_unknown">Todavía no has contado cómo te sienta. Si algún día molesta, apúntalo y lo tendré en cuenta.</string>
     <string name="comfort_last">La última, el %1$s.</string>
     <string name="comfort_last_area">La última, el %1$s: %2$s.</string>
-    <string name="home_challenges_unit">de %1$d</string>
-    <string name="home_challenges_all">Todos cumplidos</string>
-    <string name="badge_level">Nivel %1$d</string>
-    <string name="badge_none">Sin ganar</string>
     <string name="badge_new">Insignia nueva</string>
     <string name="badge_level_of">%1$s · nivel %2$d</string>
     <string name="badge_so_far">Llevas %1$s</string>
@@ -1103,18 +1050,11 @@
     <string name="welcome_back">Hola otra vez</string>
     <string name="welcome_continue">Ir a Inicio</string>
     <string name="profile_no_name">Sin nombre</string>
-    <string name="profile_guest">Sin cuenta</string>
-    <string name="profile_workouts">Entrenos</string>
-    <string name="profile_time">Tiempo</string>
-    <string name="profile_streak">Racha</string>
-    <string name="profile_streak_unit">sem</string>
-    <string name="profile_data">Tus datos</string>
     <string name="profile_goal">Objetivo</string>
     <string name="profile_age">Edad</string>
     <string name="profile_years">%d años</string>
     <string name="profile_years_unit">años</string>
     <string name="profile_gender">Género</string>
-    <string name="profile_body">Peso y medidas</string>
     <string name="profile_body_note">Se llevan en Cuerpo</string>
     <string name="share_account_title">Compartir necesita una cuenta</string>
     <string name="share_account_message">El plan se sube a la nube para que el otro teléfono pueda leerlo. Lo que ya tienes aquí se queda.</string>
@@ -1248,35 +1188,29 @@
     <!-- La isla de navegación y las listas que se ordenan -->
     <string name="order_up">Subir</string>
     <string name="order_down">Bajar</string>
-    <string name="island_title">Isla de navegación</string>
+    <string name="island_title">Barra de navegación</string>
     <string name="island_row_note">Qué secciones lleva y en qué orden</string>
     <string name="island_hint">Arrastra cada sección para cambiarla de sitio. Lo que no pongas aquí se abre desde el menú.</string>
-    <string name="island_inside">En la isla</string>
+    <string name="island_inside">En la barra</string>
     <string name="island_in_menu">En el menú</string>
     <string name="island_menu_note">Siempre al final</string>
     <string name="island_home_note">Siempre está</string>
-    <string name="island_add">Poner %1$s en la isla</string>
-    <string name="island_remove">Quitar %1$s de la isla</string>
-    <string name="island_full">La isla está completa. Quita una sección para poner otra.</string>
+    <string name="island_add">Poner %1$s en la barra</string>
+    <string name="island_remove">Quitar %1$s de la barra</string>
+    <string name="island_full">La barra está completa. Quita una sección para poner otra.</string>
     <string name="island_reset">Dejarla como venía</string>
 
     <!-- Los bloques de Inicio, Progreso y Cuerpo -->
     <string name="blocks_customize_home">Personalizar Inicio</string>
     <string name="blocks_customize_progress">Personalizar Progreso</string>
     <string name="blocks_customize_body">Personalizar Composición</string>
-    <string name="blocks_hint">Arrastra cada bloque para cambiarlo de sitio y tócalo para ver sus opciones. En la pantalla también puedes: mantén pulsado un bloque y muévelo.</string>
-    <string name="blocks_shown">En la pantalla</string>
+    <string name="blocks_hint">En la pantalla también puedes: mantén pulsado un bloque y muévelo o cambia su tamaño.</string>
     <string name="blocks_hidden">Para agregar</string>
-    <string name="blocks_all_shown">Ya están todos puestos.</string>
     <string name="blocks_none">Nada por aquí</string>
     <string name="blocks_none_message">Quitaste todos los bloques. Agrega los que quieras ver.</string>
     <string name="blocks_add">Agregar %1$s</string>
     <string name="blocks_remove">Quitar %1$s</string>
     <string name="blocks_take_away">Quitar de la pantalla</string>
-    <string name="blocks_width">Ancho</string>
-    <string name="blocks_half">Media fila</string>
-    <string name="blocks_whole">Fila entera</string>
-    <string name="blocks_options_note">Mantén pulsado y arrastra para cambiarlo de sitio.</string>
     <string name="blocks_reset">Dejarlos como venían</string>
     <string name="blocks_reset_message">Vuelven todos los bloques, en el orden y el ancho de fábrica. Tus datos no cambian.</string>
     <string name="block_today">Hoy</string>
@@ -1289,13 +1223,13 @@
     <string name="quick_new">Nuevo</string>
     <string name="island_kind">Tipo de barra</string>
     <string name="island_kind_names">Con nombres</string>
-    <string name="island_kind_names_note">Entrenos y Rutinas se alternan en una píldora encima de la isla</string>
+    <string name="island_kind_names_note">Entrenos y Rutinas se alternan en una píldora encima de la barra</string>
     <string name="island_kind_plain">Sin nombres</string>
     <string name="island_kind_plain_note">Más baja, solo íconos, con el botón de agregar redondo a la derecha</string>
     <string name="island_kind_nested">Píldora dentro de píldora</string>
-    <string name="island_kind_nested_note">La sección se abre dentro de la isla y Rutinas nace de Entrenos</string>
+    <string name="island_kind_nested_note">La sección se abre dentro de la barra y Rutinas nace de Entrenos</string>
     <string name="island_kind_mitosis">Mitosis</string>
-    <string name="island_kind_mitosis_note">La isla se estrecha, se corta y la píldora se separa a la derecha</string>
+    <string name="island_kind_mitosis_note">La barra se estrecha, se corta y la píldora se separa a la derecha</string>
     <string name="island_wide">Píldora ancha</string>
     <string name="island_wide_note">Apagado, la delgada</string>
 
@@ -1333,16 +1267,11 @@
     <string name="home_action_routine">Rutina nueva</string>
     <string name="home_action_weight">Anotar peso</string>
     <string name="home_action_exercises">Ejercicios</string>
-    <string name="home_volume_change">%1$s %% vs. la pasada</string>
-    <string name="home_volume_same">Igual que la pasada</string>
     <string name="home_volume_chart">Volumen de las últimas %1$d semanas. Esta: %2$s kg</string>
     <plurals name="home_streak_unit">
         <item quantity="one">semana</item>
         <item quantity="other">semanas</item>
     </plurals>
-    <string name="home_streak_kept">Esta semana ya cuenta</string>
-    <string name="home_streak_pending">Falta esta semana</string>
-    <string name="home_streak_chart">Entrenaste en %1$d de las últimas %2$d semanas</string>
     <string name="home_records_unit">en 30 días</string>
     <string name="home_records_none">Supera tu mejor marca</string>
     <plurals name="home_weight_change">
@@ -1351,7 +1280,6 @@
     </plurals>
     <string name="home_weight_same">Sin cambios</string>
     <string name="home_weight_none">Aún sin anotar</string>
-    <string name="home_last_days">Últimos 7 días</string>
     <string name="muscles_title">Músculos</string>
     <string name="muscles_level_zones">Grupos</string>
     <string name="muscles_level_muscles">Músculos</string>
@@ -1423,17 +1351,11 @@
     <string name="settings_backdrop_trains">Acompaña el entreno</string>
     <string name="settings_backdrop_trains_note">Cambia con las series, el descanso y los récords</string>
     <string name="settings_body_form">Figura del cuerpo</string>
-    <string name="settings_body_form_note">La del mapa de músculos</string>
     <string name="settings_body_form_profile">La de mi perfil</string>
     <string name="block_strength">Tu fuerza</string>
     <string name="block_highlights">Lo que ha pasado</string>
     <string name="block_consistency">Constancia</string>
     <string name="stats_strength">Fuerza</string>
-    <plurals name="stats_strength_of">
-        <item quantity="one">En %d ejercicio con peso</item>
-        <item quantity="many">De media en %d ejercicios con peso</item>
-        <item quantity="other">De media en %d ejercicios con peso</item>
-    </plurals>
     <string name="lift_rising">Sube un %1$s %%</string>
     <string name="lift_falling">Baja un %1$s %%</string>
     <string name="lift_steady">Sigue igual</string>
@@ -1714,14 +1636,6 @@
     <plurals name="load_why_back">
         <item quantity="one">Hace %1$d día que no lo haces: vuelve con algo menos de %2$s kg y sube cuando vaya bien.</item>
         <item quantity="other">Hace %1$d días que no lo haces: vuelve con algo menos de %2$s kg y sube cuando vaya bien.</item>
-    </plurals>
-    <plurals name="challenges_done">
-        <item quantity="one">%1$d de %2$d cumplido</item>
-        <item quantity="other">%1$d de %2$d cumplidos</item>
-    </plurals>
-    <plurals name="challenges_left">
-        <item quantity="one">queda %1$d día</item>
-        <item quantity="other">quedan %1$d días</item>
     </plurals>
     <plurals name="comfort_fine">
         <item quantity="one">Sin molestias la vez que lo contaste.</item>
@@ -2383,5 +2297,153 @@
     <string name="widget_weighs">Pesa %1$s kg</string>
     <string name="widget_each_weighs">Cada uno, %1$s kg</string>
     <string name="history_since_start">desde que empezaste</string>
-    <string name="blocks_size_text">Cuanto más grande, más cuenta.</string>
+    <string name="recommend_ask">Cómo la quieres</string>
+    <string name="recommend_ask_note">Se rehace al momento con lo que elijas</string>
+    <string name="recommend_ask_what">Qué entrenar</string>
+    <string name="recommend_ask_from">Con qué ejercicios</string>
+    <string name="recommend_today">Para hoy</string>
+    <string name="recommend_rested_note">Descansado de sobra</string>
+    <string name="recommend_reaches">Con esto llegas a tu meta</string>
+    <string name="recommend_stays">Con esto te quedas en %1$s</string>
+    <string name="recommend_missing">%1$s, te faltan %2$s</string>
+    <string name="recommend_two">%1$s y %2$s</string>
+    <string name="recommend_change">Cambiar %1$s</string>
+    <string name="recommend_add">Añadir ejercicio</string>
+    <string name="recommend_effective_count">%1$d efectivas</string>
+    <plurals name="recommend_rested">
+        <item quantity="one">%1$s, %2$d día sin entrenar</item>
+        <item quantity="many">%1$s, %2$d días sin entrenar</item>
+        <item quantity="other">%1$s, %2$d días sin entrenar</item>
+    </plurals>
+    <string name="settings_look">Aspecto</string>
+    <string name="settings_when_training">Al entrenar</string>
+    <string name="settings_layout">Inicio y barra</string>
+    <string name="settings_alerts">Avisos</string>
+    <string name="settings_your_data">Tus datos</string>
+    <string name="settings_your_gym">Tu gimnasio</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_search">Buscar en Ajustes</string>
+    <string name="settings_profile_note">Insignias, medidas y fotos</string>
+    <string name="settings_not_found">Nada con «%1$s»</string>
+    <string name="settings_not_found_note">Prueba con otra palabra, como «sonido», «letra» o «discos».</string>
+    <string name="settings_training_now">Descanso de %1$s y esfuerzo en %2$s</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_font">Letra</string>
+    <string name="settings_font_note">Cada una, escrita con la suya</string>
+    <string name="settings_less_motion">Menos animaciones</string>
+    <string name="settings_less_motion_note">Quita los rebotes, las olas y los giros</string>
+    <string name="settings_haptics_note">Al completar una serie y al arrastrar</string>
+    <string name="settings_ai">Contárselo a tu IA</string>
+    <string name="settings_ai_note">Tus entrenos en un texto listo para pegar</string>
+    <string name="look_reading">Lectura y movimiento</string>
+    <string name="training_between_sets">Entre series</string>
+    <string name="training_your_sets">Tus series</string>
+    <string name="training_screen">La pantalla</string>
+    <string name="layout_pages">Qué lleva cada pantalla</string>
+    <string name="data_more">Más</string>
+    <string name="alerts_when_training">Mientras entrenas</string>
+    <string name="alerts_training_days">Los días que toca</string>
+    <string name="alerts_rest">fin del descanso</string>
+    <string name="alerts_days">entrenos a las %1$s</string>
+    <string name="alerts_none">Ninguno encendido</string>
+    <string name="reminder_title">Recordarme el entreno</string>
+    <string name="reminder_note">Solo si tu plan pone algo ese día y aún no lo has hecho</string>
+    <string name="reminder_denied">Permite las notificaciones de LionFitness en los ajustes del teléfono</string>
+    <string name="reminder_channel">Días de entreno</string>
+    <string name="reminder_today">Hoy toca %1$s</string>
+    <string name="backup_never">Aún no has guardado ninguna copia</string>
+    <string name="trash_is_empty">Vacía</string>
+    <string name="gym_plates">Discos y barras</string>
+    <string name="gym_plates_note">Con esto se calcula qué poner en la barra y qué peso probar</string>
+    <string name="gym_plates_now">Barra de %1$s, discos hasta %2$s</string>
+    <string name="news_note">Lo nuevo de esta versión</string>
+    <string name="news_version">En la versión %1$s</string>
+    <string name="news_story">Comparte como una historia</string>
+    <string name="news_story_text">Mueve, gira y agranda cada pieza, pon tu foto y escribe encima</string>
+    <string name="news_create">Crea tocando el cuerpo</string>
+    <string name="news_create_text">Toca un músculo y añade sus ejercicios. Los planes, arrastrando</string>
+    <string name="news_widgets">Widgets en tres tamaños</string>
+    <string name="news_widgets_text">Mantén pulsado uno en Inicio para agrandarlo o moverlo</string>
+    <string name="news_history">Todo tu historial</string>
+    <string name="news_history_text">En Progreso, desliza hasta «Todo»: desde tu primer entreno</string>
+    <string name="news_heat">El mes, en calor</string>
+    <string name="news_heat_text">En Entrenos: qué días diste más, por kilos o por esfuerzo</string>
+    <string name="news_recommend">Una rutina para hoy</string>
+    <string name="news_recommend_text">Hecha para lo que te falta, con el tiempo que tengas</string>
+    <string name="profile_account">Cuenta</string>
+    <string name="profile_create_account">Crear cuenta o entrar</string>
+    <string name="profile_wants">Quieres %1$s</string>
+    <string name="profile_tell">Cuéntanos de ti</string>
+    <string name="profile_week_body">Lo que has entrenado esta semana. Ver tu cuerpo</string>
+    <string name="profile_photo_change">Cambiar tu foto</string>
+    <string name="profile_photo_other">Elegir otra</string>
+    <string name="profile_photo_remove">Quitar la foto</string>
+    <string name="profile_photo_failed">Esa foto no se pudo leer</string>
+    <string name="profile_felt">%1$s te fue %2$s</string>
+    <string name="past_on">El %1$s</string>
+    <string name="profile_challenges_now">%1$d de %2$d este mes</string>
+    <string name="profile_last_photo">La última, el %1$s</string>
+    <string name="profile_weight_change">%1$s kg desde el %2$s</string>
+    <string name="find_theme">oscuro claro noche negro modo</string>
+    <string name="find_accent">color tinte cian azul morado</string>
+    <string name="find_backdrop">olas marea aurora ondas fondo de pantalla</string>
+    <string name="find_motion">movimiento animaciones rebotes olas mareo accesibilidad</string>
+    <string name="find_language">español inglés traducir</string>
+    <string name="find_font">tipografía fuente texto títulos anton quicksand</string>
+    <string name="find_body">hombre mujer músculos mapa muñeco</string>
+    <string name="find_edges">sombra desenfoque lista</string>
+    <string name="find_frost">cristal transparente desenfoque vidrio</string>
+    <string name="find_haptics">vibrar háptica</string>
+    <string name="find_rest">temporizador cronómetro minutos segundos</string>
+    <string name="find_effort">rpe reserva intensidad</string>
+    <string name="find_previous">anterior comparar historial</string>
+    <string name="find_screen">apagar brillo bloqueo</string>
+    <string name="find_blocks">widgets tarjetas ordenar tamaño</string>
+    <string name="find_bar">menú navegación secciones abajo</string>
+    <string name="find_sound">timbre alarma ruido volumen música</string>
+    <string name="find_reminder">notificación alarma hora días</string>
+    <string name="find_backup">guardar restaurar exportar csv excel archivo</string>
+    <string name="find_images">gif fotos sin conexión descargar</string>
+    <string name="find_ai">chatgpt claude gemini inteligencia artificial</string>
+    <string name="find_plates">pesas kilos barra olímpica calculadora</string>
+    <string name="find_gear">equipo mancuernas máquinas casa</string>
+    <string name="find_trash">borrar recuperar eliminadas</string>
+    <string name="find_account">sesión entrar salir correo google nombre foto</string>
+    <string name="find_news">cambios actualización nuevo</string>
+    <string name="find_about">versión licencia contacto ayuda correo</string>
+    <plurals name="layout_widgets">
+        <item quantity="one">%d widget</item>
+        <item quantity="many">%d widgets</item>
+        <item quantity="other">%d widgets</item>
+    </plurals>
+    <plurals name="layout_blocks">
+        <item quantity="one">%d bloque</item>
+        <item quantity="many">%d bloques</item>
+        <item quantity="other">%d bloques</item>
+    </plurals>
+    <plurals name="layout_sections">
+        <item quantity="one">%d sección</item>
+        <item quantity="many">%d secciones</item>
+        <item quantity="other">%d secciones</item>
+    </plurals>
+    <plurals name="trash_count">
+        <item quantity="one">%d cosa que puedes recuperar</item>
+        <item quantity="many">%d cosas que puedes recuperar</item>
+        <item quantity="other">%d cosas que puedes recuperar</item>
+    </plurals>
+    <plurals name="profile_records">
+        <item quantity="one">%d récord</item>
+        <item quantity="many">%d récords</item>
+        <item quantity="other">%d récords</item>
+    </plurals>
+    <string name="home_quick_free">Libre</string>
+    <string name="home_quick_routine">Rutina</string>
+    <string name="home_quick_weight">Peso</string>
+    <string name="home_quick_search">Buscar</string>
+    <string name="blocks_order">En qué orden</string>
+    <string name="blocks_order_note">arrastra para mover</string>
+    <string name="blocks_size_now">%1$s, tamaño %2$s. Cambiarlo</string>
+    <string name="home_top_note">se ve al momento</string>
+    <string name="home_customize_all">Personalizar todo</string>
 </resources>

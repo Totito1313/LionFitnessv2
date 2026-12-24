@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Solo durante un descanso: con la pantalla apagada, el aviso llegaría tarde -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Al reiniciar el teléfono se pierden las alarmas: el aviso de los días de entreno se vuelve a poner -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".LionFitnessApp"
@@ -40,6 +42,17 @@
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/command" />
             </intent-filter>
         </service>
+
+        <receiver
+            android:name=".service.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <activity
             android:name=".MainActivity"

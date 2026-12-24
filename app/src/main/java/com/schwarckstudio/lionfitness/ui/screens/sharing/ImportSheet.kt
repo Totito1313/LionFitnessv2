@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.sharing
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -24,6 +22,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -34,14 +34,14 @@ import kotlinx.coroutines.flow.Flow
 @Composable
 fun ImportSheet(sharedIds: Flow<String>, viewModel: ImportViewModel = hiltViewModel()) {
     val state by viewModel.importState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val toasts = LocalToasts.current
     LaunchedEffect(sharedIds) { sharedIds.collect(viewModel::fetchSharedContent) }
 
     val current = state ?: return
     if (current is Resource.Error) {
         val message = stringResource(R.string.import_error)
         LaunchedEffect(current) {
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            toasts.show(message, LionTone.Warning)
             viewModel.dismiss()
         }
         return

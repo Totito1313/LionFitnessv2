@@ -67,6 +67,9 @@ sealed interface Screen {
     // Settings & Profile
     @Serializable data object Profile : Screen
     @Serializable data object Settings : Screen
+
+    /** Una de las páginas de Ajustes. */
+    @Serializable data class SettingsPage(val section: SettingsSection) : Screen
     @Serializable data object License : Screen
     @Serializable data object TrashBin : Screen
 
@@ -148,6 +151,9 @@ sealed interface Screen {
         // We can check types directly now: screen is Screen.Home
     }
 }
+
+/** Las páginas de Ajustes. */
+enum class SettingsSection { Look, Training, Layout, Alerts, Data }
 
 /** Lo que se quiere hacer con un programa al abrirlo. */
 enum class ProgramAsk { ChangeWeek, Times }

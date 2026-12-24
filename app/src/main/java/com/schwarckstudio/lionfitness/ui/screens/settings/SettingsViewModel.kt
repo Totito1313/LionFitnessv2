@@ -3,12 +3,17 @@ package com.schwarckstudio.lionfitness.ui.screens.settings
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
+import com.schwarckstudio.lionfitness.data.model.BodyForm
+import com.schwarckstudio.lionfitness.data.model.Gear
 import com.schwarckstudio.lionfitness.data.repository.AuthRepository
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
+import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
@@ -45,7 +50,18 @@ data class SettingsUiState(
     val profile: UserEntity? = null,
     /** El cuerpo que se eligió dibujar; null es el del perfil. */
     val bodyForm: BodyForm? = null,
-    val download: Download? = null
+    val download: Download? = null,
+    /** Lo que hay en su gimnasio. */
+    val bar: Double = 20.0,
+    val plates: Set<Double> = emptySet(),
+    val gear: Set<Gear> = Gear.entries.toSet(),
+    /** Cuántos bloques lleva puestos cada pantalla, y cuántas secciones la barra. */
+    val blocks: Map<BlockPage, Int> = emptyMap(),
+    val sections: Int = 0,
+    val inTrash: Int = 0,
+    val lastBackup: Long? = null,
+    /** A qué hora se recuerda el entreno del día, en minutos; null, apagado. */
+    val reminder: Int? = null
 )
 
 /** Las imágenes de los ejercicios que faltan por bajar. */
@@ -67,6 +83,7 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val authRepository: AuthRepository,
     private val exerciseRepository: ExerciseRepository,
+    routines: RoutinesRepository,
     userRepository: UserRepository
 ) : ViewModel() {
 
@@ -80,6 +97,12 @@ class SettingsViewModel @Inject constructor(
         state.copy(sounds = sounds, previousFromSameRoutine = previous, effortAsRir = rir)
     }.combine(settings.appearance) { state, appearance -> state.copy(appearance = appearance) }
         .combine(settings.bodyForm) { state, form -> state.copy(bodyForm = BodyForm.entries.find { it.name == form }) }
+        .combine(combine(settings.barWeight, settings.availablePlates, settings.coachWish, ::Triple)) { state, (bar, plates, wish) -> state.copy(bar = bar, plates = plates, gear = wish.gear) }
+        .combine(combine(BlockPage.entries.map { page -> settings.blocks(page).map { page to BlockLayout.read(page, it).size } }) { it.toMap() }) { state, blocks -> state.copy(blocks = blocks) }
+        .combine(combine(settings.island, settings.lastBackup, settings.reminder, ::Triple)) { state, (island, backup, reminder) ->
+            state.copy(sections = IslandLayout.read(island).size, lastBackup = backup, reminder = reminder)
+        }
+        .combine(combine(routines.getDeletedRoutines(), routines.getDeletedWeeklyRoutines(), routines.getDeletedPrograms()) { one, two, three -> one.size + two.size + three.size }) { state, count -> state.copy(inTrash = count) }
 
     val uiState: StateFlow<SettingsUiState> = combine(
         state, userRepository.profile, authRepository.currentUser.map { it == null }, download
@@ -100,6 +123,11 @@ class SettingsViewModel @Inject constructor(
     fun setBackdropTrains(on: Boolean) = change { setBackdropTrains(on) }
     fun setBodyForm(form: BodyForm?) = change { setBodyForm(form?.name) }
     fun setFrost(on: Boolean) = change { setFrost(on) }
+    fun setLessMotion(on: Boolean) = change { setLessMotion(on) }
+    fun setBar(kilos: Double) = change { setBarWeight(kilos) }
+    fun setPlates(plates: Set<Double>) = change { setAvailablePlates(plates) }
+    fun setGear(gear: Set<Gear>) = change { setCoachWish(coachWish.first().copy(gear = gear)) }
+    fun setReminder(minutes: Int?) = change { setReminder(minutes) }
     fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }
     fun setHaptics(on: Boolean) = change { setHapticFeedback(on) }
     fun setSounds(on: Boolean) = change { setSoundEffects(on) }
@@ -120,15 +148,6 @@ class SettingsViewModel @Inject constructor(
             } finally {
                 download.value = download.value?.copy(isFinished = true)
             }
-        }
-    }
-
-    /** Lo entrenado se queda en el teléfono; solo se cierra la cuenta. */
-    fun leave(onDone: () -> Unit) {
-        viewModelScope.launch {
-            settings.setGuest(false)
-            authRepository.signOut()
-            onDone()
         }
     }
 }

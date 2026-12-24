@@ -94,7 +94,6 @@ fun PlateCalculatorSheet(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlateCalculator(
     initialWeight: Double,
@@ -130,11 +129,7 @@ private fun PlateCalculator(
     Spacer(Modifier.height(LionSpace.x16))
     Eyebrow(stringResource(R.string.plates_bar), Modifier.padding(start = LionSpace.x4))
     Spacer(Modifier.height(LionSpace.x8))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        BAR_NAMES.forEach { (weight, name) ->
-            LionChip("${stringResource(name)} · ${weight.localText()} kg", selected = bar == weight, onClick = { onBarChange(weight) })
-        }
-    }
+    BarChips(bar, onBarChange)
     Spacer(Modifier.height(LionSpace.x16))
     LionCell(Modifier.fillMaxWidth()) {
         Barbell(plates)
@@ -164,14 +159,35 @@ private fun PlateCalculator(
     Spacer(Modifier.height(LionSpace.x16))
     Eyebrow(stringResource(R.string.plates_available), Modifier.padding(start = LionSpace.x4))
     Spacer(Modifier.height(LionSpace.x8))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        PlateCalculator.PLATES.forEach { weight ->
-            val has = weight in available
-            // Sin ningún disco no hay nada que calcular: el último no se puede quitar
-            LionChip(weight.localText(), selected = has, onClick = { if (!has) onAvailableChange(available + weight) else if (available.size > 1) onAvailableChange(available - weight) })
-        }
+    PlateChips(available, onAvailableChange)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BarChips(bar: Double, onChange: (Double) -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+    BAR_NAMES.forEach { (weight, name) -> LionChip("${stringResource(name)} · ${weight.localText()} kg", selected = bar == weight, onClick = { onChange(weight) }) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlateChips(available: Set<Double>, onChange: (Set<Double>) -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+    PlateCalculator.PLATES.forEach { weight ->
+        val has = weight in available
+        // Sin ningún disco no hay nada que calcular: el último no se puede quitar
+        LionChip(weight.localText(), selected = has, onClick = { if (!has) onChange(available + weight) else if (available.size > 1) onChange(available - weight) })
     }
 }
+
+/** Lo que hay en el gimnasio de cada quien, sin nada que calcular. La barra de arriba lleva puesto uno de cada disco que se tiene. */
+@Composable
+fun GymPlatesSheet(bar: Double, available: Set<Double>, onBarChange: (Double) -> Unit, onAvailableChange: (Set<Double>) -> Unit, onDismiss: () -> Unit) =
+    LionSheet(onDismiss, title = stringResource(R.string.gym_plates), subtitle = stringResource(R.string.gym_plates_note)) {
+        LionCell(Modifier.fillMaxWidth()) { Barbell(available.sortedDescending()) }
+        Eyebrow(stringResource(R.string.plates_bar), Modifier.padding(start = LionSpace.x4, top = LionSpace.x16, bottom = LionSpace.x8))
+        BarChips(bar, onBarChange)
+        Eyebrow(stringResource(R.string.plates_available), Modifier.padding(start = LionSpace.x4, top = LionSpace.x16, bottom = LionSpace.x8))
+        PlateChips(available, onAvailableChange)
+    }
 
 /** Media barra: el eje, el tope y los discos, del más pesado al más ligero. */
 @Composable

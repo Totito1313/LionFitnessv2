@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.onboarding
 
+import com.schwarckstudio.lionfitness.ui.screens.news.News
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
@@ -15,6 +16,8 @@ class GetStartedViewModel @Inject constructor(
     fun completeGetStarted(onCompleted: () -> Unit) {
         viewModelScope.launch {
             settingsRepository.setFirstRunCompleted()
+            // Para quien empieza ahora nada de esto es nuevo: es la app
+            News.entries.forEach { settingsRepository.setHintSeen(it.key) }
             onCompleted()
         }
     }

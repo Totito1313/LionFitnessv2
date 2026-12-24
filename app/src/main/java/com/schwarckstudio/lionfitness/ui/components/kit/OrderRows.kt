@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -16,9 +17,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import sh.calvin.reorderable.ReorderableColumn
@@ -32,6 +35,8 @@ fun <T : Any> LionOrderRows(
     items: List<T>,
     onMove: (from: Int, to: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Cada fila en su propia píldora, en vez de separadas por una raya. */
+    pills: Boolean = false,
     row: @Composable (item: T, handle: @Composable () -> Unit) -> Unit
 ) {
     val haptics = rememberLionHaptics()
@@ -45,11 +50,12 @@ fun <T : Any> LionOrderRows(
                             scaleX = 1f + 0.02f * lift
                             scaleY = scaleX
                         }
-                        .background(LionTheme.colors.Cell.copy(alpha = LionTheme.colors.Cell.alpha * lift), LionShapes.Cell)
+                        .padding(top = if (pills && index > 0) LionSpace.x6 else 0.dp)
+                        .background(LionTheme.colors.Cell.copy(alpha = LionTheme.colors.Cell.alpha * if (pills) 1f + lift else lift), if (pills) LionShapes.RowPill else LionShapes.Cell)
                         .semantics(mergeDescendants = true) {}
                         .orderActions(index, items.lastIndex) { onMove(index, it) }
                 ) {
-                    if (index > 0) Hairline()
+                    if (index > 0 && !pills) Hairline()
                     row(item) {
                         Box(Modifier.size(LionSize.Small).draggableHandle(onDragStarted = { haptics.tap() }), contentAlignment = Alignment.Center) {
                             Icon(UiIcons.Drag, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Row))

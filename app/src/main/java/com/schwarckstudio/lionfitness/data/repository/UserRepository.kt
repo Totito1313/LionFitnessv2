@@ -13,6 +13,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -23,7 +24,8 @@ import kotlinx.serialization.json.contentOrNull
 class UserRepository @Inject constructor(
     private val userDao: UserDao,
     private val supabaseSource: SupabaseSource,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val avatar: AvatarStore
 ) {
 
     /**
@@ -72,7 +74,7 @@ class UserRepository @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     val profile: Flow<UserEntity> = authRepository.currentUser.flatMapLatest { account ->
         getUserProfile(account?.id ?: GUEST_ID).map { it ?: blankProfile(account) }
-    }
+    }.combine(avatar.uri) { profile, own -> if (own == null) profile else profile.copy(photoUrl = own) }
 
     /** Guarda en el teléfono y, si hay cuenta, también en el servidor. */
     suspend fun updateProfile(change: UserEntity.() -> UserEntity) {

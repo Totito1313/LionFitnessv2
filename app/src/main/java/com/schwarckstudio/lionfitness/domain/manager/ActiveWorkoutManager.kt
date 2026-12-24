@@ -142,6 +142,7 @@ class ActiveWorkoutManager @Inject constructor(
             .filter { it.exerciseId == exercise.exerciseId }
             .sortedBy { it.setNumber }
         return exercise.copy(
+            previousAt = lastSession.session.startTime,
             sets = exercise.sets.mapIndexed { index, set ->
                 val last = lastSets.getOrNull(index)
                 set.copy(
@@ -227,6 +228,7 @@ class ActiveWorkoutManager @Inject constructor(
                     target = exercise.target,
                     parts = exercise.parts,
                     measure = exercise.measure,
+                    previousAt = sessionWithSets.session.startTime,
                     sets = sets
                 ).withNextLoad()
             }

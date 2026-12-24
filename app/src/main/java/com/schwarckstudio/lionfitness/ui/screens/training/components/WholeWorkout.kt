@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
@@ -52,6 +52,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
+import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -98,6 +99,7 @@ fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, show
     val exercises = state.exercises
     val pending = exercises.filter { !it.isCompleted && it.exerciseId != current.exerciseId }
     val done = exercises.filter { it.isCompleted && it.exerciseId != current.exerciseId }
+    val names = remember(exercises) { shortNames(exercises.map { it.exerciseName }) }
     val order = rememberReorderableLazyListState(list) { from, to ->
         workout.onMove(from.key as String, to.key as String)
         haptics.tick()
@@ -117,13 +119,13 @@ fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, show
                 ReorderableItem(order, key = exercise.exerciseId) { isDragging ->
                     val lift by animateFloatAsState(if (isDragging) 1.03f else 1f, label = "lift")
                     NextRow(
-                        exercise, color, isNext = index == 0, onOpen = { workout.onOpen(exercise) },
+                        exercise, names.getValue(exercise.exerciseName), color, isNext = index == 0, onOpen = { workout.onOpen(exercise) },
                         Modifier.graphicsLayer { scaleX = lift; scaleY = lift }.longPressDraggableHandle(onDragStarted = { haptics.tap() }).orderActions(index, pending.lastIndex) { workout.onMove(exercise.exerciseId, pending[it].exerciseId) }
                     )
                 }
             }
             if (done.isNotEmpty()) item(key = "done") { PosterLabel(stringResource(R.string.train_already_done), done.size.toString()) }
-            itemsIndexed(done, key = { _, it -> it.exerciseId }) { _, exercise -> NextRow(exercise, color, isNext = false, onOpen = { workout.onOpen(exercise) }) }
+            itemsIndexed(done, key = { _, it -> it.exerciseId }) { _, exercise -> NextRow(exercise, names.getValue(exercise.exerciseName), color, isNext = false, onOpen = { workout.onOpen(exercise) }) }
             item(key = "add") {
                 PosterPill(workout.onAdd, Modifier.fillMaxWidth(), height = LionSpace.touch) { ink ->
                     Icon(UiIcons.Plus, null, tint = ink, modifier = Modifier.size(LionIcon.Row))
@@ -186,13 +188,13 @@ private fun SoFar(state: ActiveWorkoutState, current: ActiveWorkoutExercise, sho
 
 /** Uno de los que siguen, o ya hecho: qué es, qué pide y su asa. */
 @Composable
-private fun NextRow(exercise: ActiveWorkoutExercise, color: Color, isNext: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+private fun NextRow(exercise: ActiveWorkoutExercise, name: String, color: Color, isNext: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LionTheme.colors
     PosterCard(modifier, PaddingValues(LionSpace.x8), onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BodyMedal(exercise.work, color, size = LionSize.Large)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
-                Text(exercise.exerciseName, style = LionType.title, color = colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, style = LionType.title, color = colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     when {
                         exercise.isCompleted -> stringResource(R.string.train_all_sets_done)

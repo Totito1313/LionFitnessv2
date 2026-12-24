@@ -122,8 +122,9 @@ fun AddExercises(
     }
 }
 
+/** Buscar en el catálogo y añadir uno o varios. Mientras no se escribe, lo último que se hizo. */
 @Composable
-private fun Finder(look: RoutineLook, facts: CoachFacts?, onAdd: (List<Exercise>) -> Unit, onSeeAll: () -> Unit) {
+internal fun Finder(look: RoutineLook, facts: CoachFacts?, onAdd: (List<Exercise>) -> Unit, onSeeAll: (() -> Unit)? = null) {
     var query by rememberSaveable { mutableStateOf("") }
     var chosen by remember { mutableStateOf(emptyList<Exercise>()) }
     val found by produceState(emptyList<ExerciseChoice>(), query, facts) {
@@ -140,8 +141,8 @@ private fun Finder(look: RoutineLook, facts: CoachFacts?, onAdd: (List<Exercise>
                 ChoiceLine(choice, choice.exercise.color, isOn) { chosen = if (isOn) chosen.filter { it.id != choice.exercise.id } else chosen + choice.exercise }
             }
         }
-        if (chosen.isEmpty()) LionButton(stringResource(R.string.create_see_all), onSeeAll, Modifier.fillMaxWidth(), LionButtonStyle.Secondary, LionButtonSize.Medium)
-        else LionButton(pluralStringResource(R.plurals.create_add_some, chosen.size, chosen.size), { onAdd(chosen); chosen = emptyList(); query = "" }, Modifier.fillMaxWidth(), size = LionButtonSize.Medium, icon = UiIcons.Plus)
+        if (chosen.isEmpty() && onSeeAll != null) LionButton(stringResource(R.string.create_see_all), onSeeAll, Modifier.fillMaxWidth(), LionButtonStyle.Secondary, LionButtonSize.Medium)
+        else if (chosen.isNotEmpty()) LionButton(pluralStringResource(R.plurals.create_add_some, chosen.size, chosen.size), { onAdd(chosen); chosen = emptyList(); query = "" }, Modifier.fillMaxWidth(), size = LionButtonSize.Medium, icon = UiIcons.Plus)
     }
 }
 

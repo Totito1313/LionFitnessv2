@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -124,6 +123,7 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.scanSharedPlan
 import com.schwarckstudio.lionfitness.ui.screens.settings.CustomizeScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.IslandScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen
+import com.schwarckstudio.lionfitness.ui.screens.settings.SettingsPageScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.SettingsScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.TrashBinScreen
 import com.schwarckstudio.lionfitness.ui.screens.share.AiScreen
@@ -170,7 +170,7 @@ private val Screen.aura: Aura
         is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
         Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
         Screen.Muscles, Screen.BodyMeasurements -> Aura.Body
-        Screen.Settings, Screen.Profile, Screen.License, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
+        Screen.Settings, is Screen.SettingsPage, Screen.Profile, Screen.News, Screen.License, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
         is Screen.Customize -> when (page) {
             BlockPage.Home -> Aura.Home
             BlockPage.Progress -> Aura.Statistics
@@ -318,13 +318,14 @@ private fun rememberSwapFrom(depth: Int, screen: Screen): SwapFrom {
 private fun BackToHomeThenExit(navigator: LionNavigator, activity: ComponentActivity) {
     var lastPress by remember { mutableLongStateOf(0L) }
     val hint = stringResource(R.string.nav_exit_hint)
+    val toasts = LocalToasts.current
     BackHandler {
         when {
             navigator.back() -> Unit
             System.currentTimeMillis() - lastPress < 2000 -> activity.finish()
             else -> {
                 lastPress = System.currentTimeMillis()
-                Toast.makeText(activity, hint, Toast.LENGTH_SHORT).show()
+                toasts.show(hint)
             }
         }
     }
@@ -455,6 +456,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.Community -> CommunityScreen()
         Screen.News -> NewsScreen()
         Screen.Settings -> SettingsScreen()
+        is Screen.SettingsPage -> SettingsPageScreen(screen.section)
         Screen.License -> LicenseScreen()
         Screen.TrashBin -> TrashBinScreen()
         Screen.Island -> IslandScreen()

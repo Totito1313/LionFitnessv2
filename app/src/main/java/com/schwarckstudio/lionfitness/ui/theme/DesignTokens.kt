@@ -538,7 +538,10 @@ data class MotionTokens(
     val leavePull: Float = 40f,
     val leaveShift: Float = 18f,
     val iconGestures: Boolean = true
-)
+) {
+    /** Los mismos cambios sin que nada rebote, gire ni se corra de sitio: se sigue viendo qué cambió. */
+    fun calm(): MotionTokens = copy(pressScale = 1f, pressWide = 1f, pressDamping = 1f, slideDamping = 1f, popDamping = 1f, stagger = 0, enter = short, roll = 0, screenShift = 0f, iconGestures = false)
+}
 
 /** El tamaño de cada papel de la letra. */
 @Immutable

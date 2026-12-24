@@ -37,6 +37,17 @@ fun LionRowGroup(title: String?, modifier: Modifier = Modifier, content: @Compos
     }
 }
 
+/** Lo mismo con el nombre en pequeño, para las páginas que son varios grupos seguidos. [note], algo corto a su derecha. */
+@Composable
+fun LionGroup(title: String, modifier: Modifier = Modifier, note: String? = null, content: @Composable ColumnScope.() -> Unit) = Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+    ListLabel(title, note = note)
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6), content = content)
+}
+
+/** La raya entre dos filas con ícono: empieza donde el texto, así los círculos quedan sueltos. */
+@Composable
+fun RowDivider() = Hairline(Modifier.padding(start = LionSize.Medium + LionSpace.x12))
+
 /** Una fila de ajustes: ícono en su círculo (o [leading], otro dibujo), qué es, y a la derecha su valor o una flecha. */
 @Composable
 fun LionRow(

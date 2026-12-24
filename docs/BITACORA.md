@@ -3,6 +3,37 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 23 de diciembre de 2026, en el computador (undécima tanda)
+
+**Hecho y compilado**
+
+- Compartir arreglado (LF-428), íconos en toda la app (LF-922), crear tocando el cuerpo (LF-217), Entrenos con calendario de calor (LF-429), widgets en tres tamaños (LF-426), Progreso deslizable con todo el historial (LF-427) y Retos (LF-431).
+- La recomendada en cartel (LF-222): compila; sus pruebas dieron dos fallos que se corrigieron después, sin volver a pasarlas.
+
+**Escrito sin compilar**, porque la persona estaba jugando y pidió dejar la compilación completa para el final
+
+- Perfil, Ajustes con buscador y páginas, Aspecto, Novedades, recordatorio de los días de entreno y menos animaciones (LF-925); avisos propios en toda la app (LF-919).
+- La comparación tablero a tablero con «0. Esta ronda»: al entrenar, nombres cortos sobre el cuerpo, la tarjeta del ejercicio con su cuadro, «Lunes 14» en vez de «Anterior», las caras sin color hasta elegir y foto al terminar; en Inicio, los accesos en una píldora y «Personalizar» con el tamaño a un toque.
+- Las gráficas de los widgets se dibujan solas la primera vez (`rememberReveal`), y las piezas nuevas están en el catálogo.
+
+**Decisiones que conviene recordar**
+
+- La foto del perfil vive en `AvatarStore`, manda sobre la de la cuenta y no se sube ni va a la copia de Google.
+- El recordatorio no exige la hora exacta: así no hay que pedir otro permiso. Pide el de notificaciones al encenderlo, no antes.
+- `shortName` quita con qué se hace el ejercicio; si dos quedan iguales, van enteros.
+- Lo que ya se vio de una novedad se guarda con los globos (`seenHints`). Quien empieza de cero no ve ninguna.
+
+**Sin comprobar**
+
+- Todo lo escrito sin compilar: puede no compilar a la primera. Se revisaron a mano las importaciones y, con un guion, las reglas de `ProjectRulesTest`.
+- Capturas de la recomendada, Perfil y Ajustes; y de toda la tanda en inglés y en teléfono pequeño con letra grande.
+- El recordatorio en un teléfono de verdad: que suene, que sobreviva a reiniciar y que calle los días libres.
+
+**Por dónde seguir**
+
+1. Que se aprueben o descarten las ideas del buzón de `MAESTRO.md`.
+2. Compilar, pasar la suite entera, capturas en claro, oscuro, inglés y teléfono pequeño, y APK de prueba.
+
 ## 23 de diciembre de 2026, en el computador (décima tanda)
 
 **Hecho**

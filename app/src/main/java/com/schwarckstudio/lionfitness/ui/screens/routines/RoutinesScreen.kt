@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines
 
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -273,6 +272,7 @@ private fun PlanList(
 internal fun scanSharedPlan(): () -> Unit {
     val context = LocalContext.current
     val mainViewModel = hiltViewModel<MainViewModel>(context as ComponentActivity)
+    val toasts = LocalToasts.current
     val notOurs = stringResource(R.string.plans_scan_invalid)
     val failed = stringResource(R.string.plans_scan_failed)
     return {
@@ -280,8 +280,8 @@ internal fun scanSharedPlan(): () -> Unit {
             .addOnSuccessListener { code ->
                 val link = code.rawValue.orEmpty()
                 if (link.startsWith(SHARE_LINK)) mainViewModel.handleShareDeepLink(link.removePrefix(SHARE_LINK))
-                else Toast.makeText(context, notOurs, Toast.LENGTH_LONG).show()
+                else toasts.show(notOurs, LionTone.Warning)
             }
-            .addOnFailureListener { Toast.makeText(context, failed, Toast.LENGTH_LONG).show() }
+            .addOnFailureListener { toasts.show(failed, LionTone.Warning) }
     }
 }

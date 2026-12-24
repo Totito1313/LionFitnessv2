@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,7 +52,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
-import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -86,7 +86,7 @@ fun SetPanel(
     onTypeChange: (SetType) -> Unit,
     onToggleCompleted: (Mark) -> Unit,
     onDelete: () -> Unit,
-    onEffortClick: () -> Unit,
+    onHistory: () -> Unit,
     onPlates: (() -> Unit)?,
     modifier: Modifier = Modifier,
     extra: @Composable () -> Unit
@@ -101,12 +101,8 @@ fun SetPanel(
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SetTypePicker(set, total, canDelete, onTypeChange, onDelete) }
-            PanelPill(
-                text = set.rpe?.let { effortText(it) } ?: stringResource(R.string.train_effort),
-                icon = if (set.rpe == null) UiIcons.Plus else null,
-                color = set.rpe?.let { effortColor(it) } ?: LionTheme.colors.TextPrimary,
-                onClick = onEffortClick
-            )
+            val previous = setText(appLocale, set.previousWeight, set.previousReps?.toString(), set.previousSeconds, set.previousMeters)
+            if (previous.isNotEmpty()) PanelPill(previous, onHistory, icon = UiIcons.History, onClickLabel = stringResource(R.string.train_history), description = stringResource(R.string.train_previous) + " " + previous)
         }
         Row(Modifier.padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             setFigures(set, measure, onValuesChange, running = stopwatch?.seconds, error = nothingYet).forEach { WheelInput(it, Modifier.weight(1f)) }
@@ -135,19 +131,16 @@ fun SetPanel(
     }
 }
 
-/** Lo que se hizo la vez anterior y lo que se busca hoy. Tocarlo abre el historial. */
+/** Lo que se busca en esta serie y, a la derecha, cuánto costó. */
 @Composable
-fun SetReferences(set: ActiveWorkoutSet, measure: Measure, onHistory: () -> Unit, modifier: Modifier = Modifier) {
-    val previous = setText(appLocale, set.previousWeight, set.previousReps?.toString(), set.previousSeconds, set.previousMeters)
+fun SetReferences(set: ActiveWorkoutSet, measure: Measure, onEffort: () -> Unit, modifier: Modifier = Modifier) {
     val target = setText(appLocale, null, set.targetReps.takeIf { measure.hasReps }, set.targetSeconds, set.targetMeters)
-    val references = listOf(R.string.train_previous to previous, R.string.train_target to target).filter { it.second.isNotEmpty() }
-    if (references.isEmpty()) return
-    Row(
-        modifier.fillMaxWidth().pressable(onHistory, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_history)).heightIn(min = LionSize.Small),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
-    ) {
-        Icon(UiIcons.History, null, tint = LionTheme.colors.TextSecondary, modifier = Modifier.size(LionIcon.Small))
-        Text(references.map { (label, text) -> stringResource(label) + " " + text }.joinToString("  ·  "), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        Text(if (target.isEmpty()) "" else stringResource(R.string.train_target) + " " + target, Modifier.weight(1f), LionTheme.colors.TextSecondary, style = LionType.secondary)
+        PanelPill(
+            text = set.rpe?.let { effortText(it) } ?: stringResource(R.string.train_effort), icon = if (set.rpe == null) UiIcons.Plus else null,
+            color = set.rpe?.let { effortColor(it) } ?: LionTheme.colors.TextPrimary, onClick = onEffort
+        )
     }
 }
 
@@ -283,11 +276,15 @@ private fun PanelPill(
     onClick: () -> Unit,
     color: Color = LionTheme.colors.TextPrimary,
     icon: ImageVector? = null,
-    trailingIcon: ImageVector? = null
+    trailingIcon: ImageVector? = null,
+    onClickLabel: String? = null,
+    /** Lo que dice el lector, si con lo escrito no basta. */
+    description: String? = null
 ) {
     Row(
         modifier = Modifier
-            .pressable(onClick)
+            .pressable(onClick, onClickLabel = onClickLabel)
+            .then(if (description != null) Modifier.clearAndSetSemantics { contentDescription = description } else Modifier)
             .heightIn(min = 40.dp)
             .clip(LionShapes.Pill)
             .background(LionTheme.colors.Cell)

@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,9 +31,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
-import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
+import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -53,6 +54,7 @@ import kotlinx.coroutines.delay
 fun LicenseScreen() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
+    val toasts = LocalToasts.current
     ConfigureTopBar(stringResource(R.string.settings_about_app), onBackClick = { navigator.back() })
 
     Column(
@@ -62,18 +64,18 @@ fun LicenseScreen() {
         AboutHeader(onAdmin = { navigator.navigate(Screen.Admin()) })
         Spacer(Modifier.height(LionSpace.x28))
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x22)) {
-            LionRowGroup(stringResource(R.string.license_developed_by)) {
+            LionGroup(stringResource(R.string.license_developed_by)) {
                 LionRow("Schwarck Studio", icon = UiIcons.Sparkle, subtitle = "Alan Schwarck")
             }
-            LionRowGroup(stringResource(R.string.license_contact)) {
+            LionGroup(stringResource(R.string.license_contact)) {
                 val subject = stringResource(R.string.license_contact_subject)
                 val noMail = stringResource(R.string.license_error_no_email_app)
                 val noBrowser = stringResource(R.string.license_error_link)
                 LionRow(stringResource(R.string.license_email), icon = UiIcons.Mail, onClick = {
-                    context.open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$CONTACT_EMAIL")).putExtra(Intent.EXTRA_SUBJECT, subject), noMail)
+                    context.open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$CONTACT_EMAIL")).putExtra(Intent.EXTRA_SUBJECT, subject)) { toasts.show(noMail, LionTone.Warning) }
                 })
-                Hairline()
-                LionRow(stringResource(R.string.license_telegram), icon = UiIcons.Users, onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM)), noBrowser) })
+                RowDivider()
+                LionRow(stringResource(R.string.license_telegram), icon = UiIcons.Users, onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM))) { toasts.show(noBrowser, LionTone.Warning) } })
             }
         }
         Spacer(Modifier.height(LionSpace.x28))
@@ -112,8 +114,8 @@ private const val TAP_PAUSE = 800L
 private const val CONTACT_EMAIL = "alanleones2013@gmail.com"
 private const val TELEGRAM = "https://t.me/+gEx5B3jPHu4zM2Ux"
 
-private fun Context.open(intent: Intent, error: String) = try {
+private fun Context.open(intent: Intent, onNoApp: () -> Unit) = try {
     startActivity(intent)
 } catch (e: ActivityNotFoundException) {
-    Toast.makeText(this, error, Toast.LENGTH_SHORT).show()
+    onNoApp()
 }

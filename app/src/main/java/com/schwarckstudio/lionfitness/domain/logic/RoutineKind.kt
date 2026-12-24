@@ -32,7 +32,7 @@ val RoutineKind.face: Set<Muscle>
 fun kindOf(muscle: Muscle): RoutineKind = sides.find { muscle in it.second }?.first ?: RoutineKind.Other
 
 /** Desde qué parte de las series, sin contar el abdomen, tienen las piernas y el torso su sitio propio en la rutina. */
-private const val BOTH_HALVES = 0.3f
+private const val BOTH_HALVES = 0.28f
 
 /** De qué va una rutina con estos ejercicios, cada uno con sus series. A una serie le cuenta su músculo más trabajado de cada lado. */
 fun kindOf(exercises: Iterable<Pair<BodyWork, Int>>): RoutineKind {

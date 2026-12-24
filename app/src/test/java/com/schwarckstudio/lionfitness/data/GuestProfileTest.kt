@@ -8,6 +8,7 @@ import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.remote.SupabaseSource
 import com.schwarckstudio.lionfitness.data.repository.AuthRepository
+import com.schwarckstudio.lionfitness.data.repository.AvatarStore
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserInfo
@@ -44,7 +45,7 @@ class GuestProfileTest {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LionDatabase::class.java).allowMainThreadQueries().build()
         // No hay nadie escuchando ahí: todo lo que vaya al servidor falla, como sin conexión
         val offline = createSupabaseClient("http://localhost:1", "test") { install(Postgrest) }
-        users = UserRepository(db.userDao(), SupabaseSource(offline), FakeAuth(account))
+        users = UserRepository(db.userDao(), SupabaseSource(offline), FakeAuth(account), AvatarStore(ApplicationProvider.getApplicationContext()))
     }
 
     @After

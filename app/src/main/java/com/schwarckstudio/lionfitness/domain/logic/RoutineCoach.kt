@@ -337,7 +337,7 @@ fun recommendRoutine(facts: CoachFacts, wish: CoachWish, rules: CoachRules = Coa
 }
 
 /** El que da nombre al ejercicio: el primero de los que trabaja a fondo. */
-private val Exercise.mainMuscle: Muscle? get() = work.muscles.entries.firstOrNull { it.value >= 1f }?.key
+internal val Exercise.mainMuscle: Muscle? get() = work.muscles.entries.firstOrNull { it.value >= 1f }?.key
 
 private val Muscle.isCore: Boolean get() = this == Muscle.ABDOMINALS || this == Muscle.OBLIQUES
 

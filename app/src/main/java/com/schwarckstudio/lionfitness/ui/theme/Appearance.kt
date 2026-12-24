@@ -34,16 +34,15 @@ enum class Accent(private val es: String, private val en: String, val light: Col
 enum class AccentReach(private val es: String, private val en: String, private val esNote: String, private val enNote: String) {
     /** Lo que se elige, los botones, los enlaces, la isla y los fondos; gráficas, calendario y degradados llevan sus colores. */
     Selection(
-        "Selección", "Selection",
-        "LionFitness pone el acento en los botones, lo que eliges, los enlaces y los fondos. Las gráficas, el calendario y las tarjetas grandes llevan sus colores.",
-        "LionFitness puts the accent on buttons, what you choose, links and backdrops. Charts, the calendar and the big cards keep their colours."
+        "Solo donde hay que tocar", "Only where you tap",
+        "Botones, enlaces, fondos y lo que está elegido", "Buttons, links, backdrops and what is chosen"
     ),
 
     /** También esos: [withAccentEverywhere]. */
     Everywhere(
-        "Forzar acento", "Force accent",
-        "Toda la app se tiñe con tu acento: también las gráficas, el calendario, el cuerpo y las tarjetas grandes. Récords, avisos, errores y discos no cambian.",
-        "The whole app takes your accent: charts, the calendar, the body and the big cards too. Records, warnings, errors and plates do not change."
+        "En todo", "Everywhere",
+        "También gráficas, calendario, cuerpo y tarjetas grandes. Récords, avisos y discos no cambian",
+        "Charts, the calendar, the body and the big cards too. Records, warnings and plates do not change"
     );
 
     val label: String get() = inLanguage(es, en)
@@ -105,7 +104,9 @@ data class Appearance(
     val ownAccent: Color? = null,
     val accentReach: AccentReach = AccentReach.Selection,
     /** El fondo acompaña al entrenamiento en curso. */
-    val backdropTrains: Boolean = true
+    val backdropTrains: Boolean = true,
+    /** Nada rebota, entra ni ondea: lo mismo que quitar las animaciones del teléfono, solo en la app. */
+    val lessMotion: Boolean = false
 ) {
     val accentLabel: String get() = if (ownAccent == null) accent.label else inLanguage("Propio", "Your own")
 
@@ -124,7 +125,7 @@ val SettingsRepository.appearance: Flow<Appearance>
         look.copy(edges = EdgeStyle.from(edges), titleFont = TitleFont.from(title), bodyFont = BodyFont.from(body))
     }.combine(combine(ownAccent, accentReach, backdropTrains, ::Triple)) { look, (own, reach, trains) ->
         look.copy(ownAccent = own?.let(::parseHexColor), accentReach = AccentReach.from(reach), backdropTrains = trains)
-    }
+    }.combine(lessMotion) { look, less -> look.copy(lessMotion = less) }
 
 val LocalAppearance = compositionLocalOf { Appearance() }
 

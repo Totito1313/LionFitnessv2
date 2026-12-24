@@ -1,22 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.admin
 
-import com.schwarckstudio.lionfitness.ui.components.routines.RoutineStrip
-import com.schwarckstudio.lionfitness.ui.components.exercises.rememberSideOf
-import com.schwarckstudio.lionfitness.ui.components.exercises.TouchPoster
-import com.schwarckstudio.lionfitness.ui.components.exercises.BodyTouch
-import com.schwarckstudio.lionfitness.domain.model.RoutineLook
-import com.schwarckstudio.lionfitness.domain.model.PlannedLine
-import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
-import com.schwarckstudio.lionfitness.data.model.Measure
-import androidx.compose.ui.unit.dp
-import com.schwarckstudio.lionfitness.domain.logic.bodyWork
-import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
-import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
-import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
-import com.schwarckstudio.lionfitness.ui.components.exercises.color
-import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
-import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
-import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -43,28 +27,47 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.dp
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.model.BodyZone
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Rank
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.Study
 import com.schwarckstudio.lionfitness.domain.logic.TableSort
+import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 import com.schwarckstudio.lionfitness.domain.logic.toggled
+import com.schwarckstudio.lionfitness.domain.model.PlannedLine
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.coach.TipCard
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyAtlas
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyTouch
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.exercises.MiniBody
+import com.schwarckstudio.lionfitness.ui.components.exercises.TouchPoster
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.exercises.rememberSideOf
 import com.schwarckstudio.lionfitness.ui.components.journal.MoodPicker
 import com.schwarckstudio.lionfitness.ui.components.kit.AccordionItem
 import com.schwarckstudio.lionfitness.ui.components.kit.DockAction
 import com.schwarckstudio.lionfitness.ui.components.kit.DonutPart
 import com.schwarckstudio.lionfitness.ui.components.kit.GroupPiece
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.Hints
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAccordion
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAction
@@ -72,8 +75,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionActionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionActionDock
 import com.schwarckstudio.lionfitness.ui.components.kit.LionActionMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAlert
+import com.schwarckstudio.lionfitness.ui.components.kit.LionArea
 import com.schwarckstudio.lionfitness.ui.components.kit.LionBadge
 import com.schwarckstudio.lionfitness.ui.components.kit.LionBarChart
+import com.schwarckstudio.lionfitness.ui.components.kit.LionBlocks
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
@@ -93,6 +98,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGoalBar
+import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionHeld
+import com.schwarckstudio.lionfitness.ui.components.kit.LionHint
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
 import com.schwarckstudio.lionfitness.ui.components.kit.LionMeter
@@ -101,6 +109,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionOrderRows
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPageDots
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPhrase
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPickerField
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPopover
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
@@ -133,9 +142,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbarDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTooltip
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PhrasePart
+import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
+import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
+import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.TableColumn
 import com.schwarckstudio.lionfitness.ui.components.kit.TimelineEntry
 import com.schwarckstudio.lionfitness.ui.components.kit.ToggleOption
@@ -143,6 +156,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.swipeTabs
 import com.schwarckstudio.lionfitness.ui.components.muscles.RankMedal
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickActionButton
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineStrip
 import com.schwarckstudio.lionfitness.ui.screens.body.label
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -496,6 +510,10 @@ private val noticePieces = listOf(
             }
         }
     },
+    CatalogPiece("LionHint", "Enseña algo nuevo una sola vez. Aquí sale siempre, para verlo.", "Teaches something new just once. Here it always shows, so you can see it.") {
+        CompositionLocalProvider(LocalHints provides Hints(emptySet()) {}) { LionHint("catalog", AdminTexts.sample, AdminTexts.sampleText) }
+    },
+    CatalogPiece("LionHeld", "Lo que se mantiene pulsado se levanta, con una barra de lo que se le puede hacer.", "What you hold lifts up, with a bar of what you can do to it.") { HeldSample() },
     CatalogPiece("LionSkeleton", "El hueco de lo que está cargando, con la forma de lo que va a salir.", "The space of what is loading, shaped like what is coming.") {
         repeat(2) { LionSkeletonRow() }
         LionSkeleton(Modifier.fillMaxWidth().height(LionSpace.x40 * 2), LionShapes.Cell)
@@ -584,6 +602,18 @@ private fun TimelineSample() = LionTimeline(
     )
 )
 
+/** La misma con dibujos en vez de puntos. */
+@Composable
+private fun MarkedTimelineSample() {
+    val colors = LionTheme.colors
+    LionTimeline(
+        listOf(
+            TimelineEntry(inLanguage("Tu racha más larga", "Your longest streak"), inLanguage("ahora", "now"), inLanguage("12 semanas", "12 weeks"), mark = { IconCircle(UiIcons.Flame, color = colors.OnDark, size = LionSize.Large, background = colors.RoutineLegs) }),
+            TimelineEntry(inLanguage("Tu primer entreno", "Your first workout"), inLanguage("3 mar", "Mar 3"), "45 min", mark = { IconCircle(UiIcons.Barbell, color = colors.OnDark, size = LionSize.Large, background = colors.RoutinePush) })
+        )
+    )
+}
+
 @Composable
 private fun DotsSample() {
     var page by remember { mutableIntStateOf(1) }
@@ -591,6 +621,22 @@ private fun DotsSample() {
         LionIconButton(UiIcons.Back, inLanguage("Anterior", "Previous"), { page-- }, enabled = page > 0)
         Box(Modifier.weight(1f), Alignment.Center) { LionPageDots(5, page) }
         LionIconButton(UiIcons.ChevronRight, inLanguage("Siguiente", "Next"), { page++ }, enabled = page < 4)
+    }
+}
+
+@Composable
+private fun HeldSample() {
+    var at by remember { mutableStateOf<Rect?>(null) }
+    var isHeld by remember { mutableStateOf(false) }
+    @Composable
+    fun Sample() = LionPill(false, { isHeld = true }, onHold = { isHeld = true }, header = { PillTitle(inLanguage("Mantenme pulsada", "Hold me"), Modifier.padding(start = LionSpace.x10)) }) {}
+    Box(Modifier.fillMaxWidth().onGloballyPositioned { at = it.boundsInWindow() }) { Sample() }
+    at?.takeIf { isHeld }?.let { place ->
+        LionHeld(place, { isHeld = false }, toolbar = {
+            LionIconButton(UiIcons.Edit, inLanguage("Editar", "Edit"), { isHeld = false }, background = Color.Transparent)
+            LionToolbarDivider()
+            LionIconButton(UiIcons.Trash, inLanguage("Borrar", "Delete"), { isHeld = false }, background = Color.Transparent, tint = LionTheme.colors.NegativeText)
+        }) { Sample() }
     }
 }
 
@@ -614,7 +660,10 @@ private val dataPieces = listOf(
         }
         LionTable(columns, lifts, initial = TableSort(1, descending = true), striped = true)
     },
-    CatalogPiece("LionTimeline", "Lo que fue pasando, y lo que falta.", "What has happened, and what is left.") { TimelineSample() },
+    CatalogPiece("LionTimeline", "Lo que fue pasando, y lo que falta.", "What has happened, and what is left.") {
+        TimelineSample()
+        MarkedTimelineSample()
+    },
     CatalogPiece("LionMeter", "Cuánto va de algo que tiene un tope. La raya es la meta.", "How much of something with a limit. The line is the goal.") {
         LionMeter(inLanguage("Pecho", "Chest"), 0.7f, inLanguage("14 de 20 series", "14 of 20 sets"), mark = 0.6f)
         LionMeter(inLanguage("Piernas", "Legs"), 0.35f, inLanguage("7 de 20 series", "7 of 20 sets"), color = LionTheme.colors.WarningText, mark = 0.6f)
@@ -642,6 +691,10 @@ private val dataPieces = listOf(
             LionSparkline(listOf(60.0, 62.5, 61.0, 67.5, 70.0, 72.5), AdminTexts.sample, Modifier.weight(1f).height(LionSpace.x40))
             LionMiniBars(listOf(3.0, 4.0, 0.0, 5.0, 2.0, 4.0), AdminTexts.sample, Modifier.weight(1f).height(LionSpace.x40))
         }
+    },
+    CatalogPiece("LionArea · LionBlocks", "Las de un widget: hacia dónde va algo y cuánto se hizo cada vez. Se dibujan solas al aparecer.", "The ones in a widget: where something is heading and how much was done each time. They draw themselves on arrival.") {
+        LionArea(listOf(60.0, 61.0, 62.5, 62.5, 66.0, 70.0, 72.5), AdminTexts.sample, Modifier.fillMaxWidth().height(LionSpace.x40 * 2))
+        LionBlocks(listOf(8.0, 12.0, 9.0, 15.0, 11.0, 13.0), AdminTexts.sample, Modifier.fillMaxWidth().height(LionSpace.x40 * 2), List(6) { "${it + 1}" })
     },
     CatalogPiece("LionProgressBar · LionSegments · LionRing", "Cuánto falta: en línea, por tramos o en círculo.", "How much is left: a line, in stretches or a circle.") {
         LionProgressBar(0.6f)
@@ -704,6 +757,13 @@ private val listPieces = listOf(
         LionRow(inLanguage("Recordatorios", "Reminders"), icon = UiIcons.Calendar, value = "3", onClick = {})
         Hairline()
         LionRow(inLanguage("Eliminar", "Delete"), icon = UiIcons.Trash, color = LionTheme.colors.NegativeText, onClick = {})
+    },
+    CatalogPiece("LionGroup · RowDivider", "Varias filas con su nombre en pequeño. La raya empieza donde el texto.", "Several rows under a small name. The line starts where the text does.", bare = true) {
+        LionGroup(inLanguage("Tu gimnasio", "Your gym"), note = "2") {
+            LionRow(inLanguage("Discos y barras", "Plates and bars"), icon = UiIcons.Plates, subtitle = inLanguage("Barra de 20", "20 bar"), onClick = {})
+            RowDivider()
+            LionRow(inLanguage("Papelera", "Trash"), icon = UiIcons.Trash, subtitle = inLanguage("Vacía", "Empty"), onClick = {})
+        }
     },
     CatalogPiece("LionPill · PillHeader", "Una fila de lista en píldora. Al tocarla se abre y enseña lo suyo sin salir de ahí.", "A list row as a pill. Tapping it opens it and shows what it holds, without leaving.", bare = true) { PillSample() },
     CatalogPiece("LionAccordion", "Filas que se abren para enseñar lo suyo.", "Rows that open to show what they hold.") {

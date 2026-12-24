@@ -1,9 +1,13 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.model.Gear
+import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 /** Un ejercicio de una prearmada: el del catálogo incluido, cuántas series y cuánto de cada una. */
 data class ReadyLine(val exerciseId: String, val sets: Int, val reps: IntRange? = null, val seconds: Int? = null, val rest: Int = DraftExercise.USUAL_REST)
@@ -103,3 +107,16 @@ data class Gap(val need: MuscleNeed, val after: Float) {
 /** Los músculos que van por debajo de su meta y esta rutina trabaja, del que más le falta al que menos. */
 val CoachPlan.gaps: List<Gap>
     get() = needs.filter { it.done < it.goal.from }.map { Gap(it, it.done + added(it.muscle)) }.filter { it.after > it.need.done }.sortedByDescending { it.need.goal.from - it.need.done }
+
+/** Cuántos días hace que no se trabaja a fondo nada de [group]; null si nunca. */
+fun idleDays(reports: List<WorkoutReport>, group: MuscleGroup, today: LocalDate): Int? =
+    reports.filter { report -> report.exercises.any { one -> one.workingSets.isNotEmpty() && one.work.muscles.any { (muscle, share) -> muscle.group == group && share >= 1f } } }.maxOfOrNull { it.startTime.toLocalDate() }?.let { ChronoUnit.DAYS.between(it, today).toInt() }
+
+/** Lo que más trabaja una rutina, si lleva sin tocarse más que un descanso normal: por eso toca hoy. */
+fun restedGroup(draft: RoutineDraft, reports: List<WorkoutReport>, today: LocalDate): Pair<MuscleGroup, Int>? {
+    val sets = draft.exercises.flatMap { one -> one.exercise.work.muscles.filterValues { it >= 1f }.keys.map { it.group }.distinct().map { it to one.sets } }.groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }
+    val group = sets.maxByOrNull { it.value }?.key ?: return null
+    return idleDays(reports, group, today)?.takeIf { it >= LONG_REST }?.let { group to it }
+}
+
+private const val LONG_REST = 4

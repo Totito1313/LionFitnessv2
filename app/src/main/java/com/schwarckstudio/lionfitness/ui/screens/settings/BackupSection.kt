@@ -1,7 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
 import android.content.ActivityNotFoundException
-import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
@@ -9,17 +8,18 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.backup.BackupContents
-import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
-import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
+import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.dayText
@@ -29,7 +29,7 @@ import java.time.LocalDate
 @Composable
 fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val toasts = LocalToasts.current
     val locale = appLocale
     val save = rememberLauncherForActivityResult(CreateDocument("application/zip")) { uri -> uri?.let(viewModel::save) }
     val export = rememberLauncherForActivityResult(CreateDocument("text/csv")) { uri -> uri?.let(viewModel::export) }
@@ -38,13 +38,13 @@ fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
     fun <T> pick(launcher: ManagedActivityResultLauncher<T, *>, input: T) = try {
         launcher.launch(input)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, noFiles, Toast.LENGTH_LONG).show()
+        toasts.show(noFiles, LionTone.Warning)
     }
 
     val message = state.message?.let { stringResource(it) }
     LaunchedEffect(message) {
         if (message != null) {
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            toasts.show(message, if (state.message in Done) LionTone.Success else LionTone.Warning)
             viewModel.messageShown()
         }
     }
@@ -59,7 +59,7 @@ fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
     }
 
     val idle = state.running == null
-    LionRowGroup(stringResource(R.string.backup_title)) {
+    LionGroup(stringResource(R.string.backup_title)) {
         LionRow(
             stringResource(R.string.backup_save), icon = UiIcons.Save,
             subtitle = when {
@@ -68,7 +68,7 @@ fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
             },
             onClick = { pick(save, "LionFitness ${LocalDate.now()}.zip") }.takeIf { idle }
         )
-        Hairline()
+        RowDivider()
         LionRow(
             stringResource(R.string.backup_restore), icon = UiIcons.History,
             subtitle = stringResource(if (state.running == BackupTask.Restore) R.string.backup_working else R.string.backup_restore_note),
@@ -76,13 +76,13 @@ fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
             onClick = { pick(open, arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }.takeIf { idle }
         )
         state.previousDate?.let { date ->
-            Hairline()
+            RowDivider()
             LionRow(
                 stringResource(R.string.backup_undo), icon = UiIcons.Undo, subtitle = stringResource(R.string.backup_undo_note, dayText(date, locale)),
                 onClick = viewModel::openPrevious.takeIf { idle }
             )
         }
-        Hairline()
+        RowDivider()
         LionRow(
             stringResource(R.string.backup_export), icon = UiIcons.Share,
             subtitle = stringResource(if (state.running == BackupTask.Export) R.string.backup_working else R.string.backup_export_note),
@@ -90,6 +90,9 @@ fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
         )
     }
 }
+
+/** Lo que salió bien; lo demás que se dice es que algo no se pudo. */
+private val Done = setOf(R.string.backup_saved, R.string.backup_exported, R.string.backup_restored)
 
 /** "48 entrenamientos y 6 rutinas". */
 @Composable

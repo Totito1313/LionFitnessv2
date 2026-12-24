@@ -47,12 +47,12 @@ fun LionFitnessTheme(
     }
     CompositionLocalProvider(
         LocalLionColors provides colors,
-        LocalDesignTokens provides tokens,
+        LocalDesignTokens provides remember(tokens, appearance.lessMotion) { if (appearance.lessMotion) tokens.copy(motion = tokens.motion.calm()) else tokens },
         LocalAppearance provides appearance,
         LocalEdgeColor provides Color.Unspecified,
         // Antes de Android 12 el teléfono no sabe desenfocar
         LocalBlurEnabled provides (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S),
-        LocalMotionEnabled provides systemAllowsMotion()
+        LocalMotionEnabled provides (systemAllowsMotion() && !appearance.lessMotion)
     ) {
         MaterialTheme(remember(colors, darkTheme) { colors.toMaterialScheme(darkTheme) }, typography = materialTypography(), content = content)
     }
