@@ -14,7 +14,8 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - Widgets en la pantalla de inicio del teléfono (LF-702) y accesos al mantener pulsado el ícono (LF-929).
 - La tanda once ya compila y pasa las pruebas. De ella se vieron además, en oscuro, Perfil, Ajustes, la recomendada, Entrenos y el editor de compartir.
 
-**Comprobado:** la suite entera, y capturas de lo nuevo en claro, en oscuro, en inglés y en un teléfono pequeño con la letra grande.
+**Comprobado:** la suite entera (480 pruebas); el recorrido completo de la app en claro (472 pantallas, ninguna rota); lo nuevo, además, en oscuro, en inglés y en
+un teléfono pequeño con la letra grande. Los dos widgets se pusieron en el lanzador simulado de Robolectric y los tres accesos salen en su orden.
 
 **Lo que salió al mirar y al probar**
 
@@ -32,6 +33,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 
 **Sin comprobar**
 
+- El recorrido completo no se repitió entero en oscuro.
 - Nada de esto se ha usado en un teléfono de verdad: las vibraciones, el acelerómetro en un banco, los widgets y accesos en un lanzador real, y el
   recordatorio de los días de entreno.
 - El resumen del domingo se vio en una prueba, no en la app: solo sale domingo y lunes.

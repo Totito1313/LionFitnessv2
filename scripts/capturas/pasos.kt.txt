@@ -49,13 +49,29 @@
 "TG7_ano_records" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(20) },
 "TG8_ano_final" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(20) },
 //--
-"U0_accesos" to { go(Screen.Home); settle(90); println("ACCESOS " + compose.activity.getSystemService(android.content.pm.ShortcutManager::class.java).dynamicShortcuts.map { it.id + "=" + it.shortLabel }) },
+"TH_ano_compartido" to { go(Screen.Year(2026)); settle(12); export("TH_ano_compartido") },
+//--
+"U0_accesos" to { go(Screen.Home); settle(60); val found = compose.activity.getSystemService(android.content.pm.ShortcutManager::class.java).dynamicShortcuts.sortedBy { it.rank }; check(found.map { it.id } == listOf("next", "free", "weight")) { "accesos: ${found.map { it.id }}" }; check(found.first().shortLabel == "Pierna A") { "toca ${found.first().shortLabel}" } },
 "U1_puerta_peso" to { compose.runOnUiThread { androidx.lifecycle.ViewModelProvider(compose.activity)[com.schwarckstudio.lionfitness.MainViewModel::class.java].knock(com.schwarckstudio.lionfitness.service.Knock(com.schwarckstudio.lionfitness.service.Door.Weight)) }; settle(24) },
 "U2_puerta_semana" to { go(Screen.Home); settle(); compose.runOnUiThread { androidx.lifecycle.ViewModelProvider(compose.activity)[com.schwarckstudio.lionfitness.MainViewModel::class.java].knock(com.schwarckstudio.lionfitness.service.Knock(com.schwarckstudio.lionfitness.service.Door.Week)) }; settle(24) },
 "U3_ajustes_telefono" to { shadowOf(android.appwidget.AppWidgetManager.getInstance(compose.activity)).setRequestPinAppWidgetSupported(true); go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Layout)); settle(24) },
 "U4_novedades" to { go(Screen.News); settle(24) },
 "U5_personalizar" to { go(Screen.Customize(com.schwarckstudio.lionfitness.domain.logic.BlockPage.Home)); settle(24) },
 "U6_progreso_todo" to { go(Screen.Statistics); settle(24); tap("Todo"); settle(24) },
+"U9W_widgets" to {
+    val phone = shadowOf(android.appwidget.AppWidgetManager.getInstance(compose.activity))
+    val next = phone.createWidget(com.schwarckstudio.lionfitness.service.NextWorkoutWidget::class.java, com.schwarckstudio.lionfitness.R.layout.widget_next)
+    val week = phone.createWidget(com.schwarckstudio.lionfitness.service.TrainingWeekWidget::class.java, com.schwarckstudio.lionfitness.R.layout.widget_week)
+    go(Screen.Home); settle(60); go(Screen.Workouts); settle(40)
+    listOf(next to "next", week to "week").forEach { (id, name) ->
+        val view = phone.getViewFor(id)
+        val picture = view.findViewById<android.widget.ImageView>(com.schwarckstudio.lionfitness.R.id.widget_picture)
+        println("WIDGET $name ${picture.contentDescription} ${picture.drawable?.intrinsicWidth}x${picture.drawable?.intrinsicHeight}")
+        check(picture.drawable != null) { "$name sin imagen" }
+        check(picture.hasOnClickListeners()) { "$name no se toca" }
+    }
+    check(phone.getViewFor(next).findViewById<android.widget.ImageView>(com.schwarckstudio.lionfitness.R.id.widget_picture).contentDescription.toString().contains("Pierna A")) { "no dice lo que toca" }
+},
 "U7_puerta_libre" to { go(Screen.Home); settle(); compose.runOnUiThread { androidx.lifecycle.ViewModelProvider(compose.activity)[com.schwarckstudio.lionfitness.MainViewModel::class.java].knock(com.schwarckstudio.lionfitness.service.Knock(com.schwarckstudio.lionfitness.service.Door.Free)) }; settle(24) },
 //--
 "D1_rutinas" to { go(Screen.Routines); settle() },
@@ -132,7 +148,8 @@
 "G4_ejercicio_registro" to { tap("Tu registro"); settle(16) },
 "G8_favorito" to { go(Screen.Home); settle(); go(Screen.ExerciseDetail("lf_barbell_squat")); settle(16); tap("Añadir a favoritos"); settle(8) },
 "G9_favoritos" to { go(Screen.Exercises); settle(24); type("Buscar", ""); tap("Favoritos"); settle(16) },
-"G5_elegir" to { go(Screen.ExerciseSelection()); settle(24); type("Buscar", "press de banca con barra"); settle(30); tap("Press de banca con barra", last = true); settle() },
+"G5_elegir_buscando" to { go(Screen.ExerciseSelection()); settle(24); type("Buscar", "press de banca con barra"); settle(30) },
+"G5_elegir" to { tap("Press de banca con barra", last = true); settle() },
 "G6_crear_ejercicio" to { go(Screen.CreateCustomExercise); settle() },
 "H1_entrenos" to { go(Screen.Workouts); settle(20) },
 "H1b_musculos" to { tap("Los músculos"); settle(20) },
@@ -234,7 +251,7 @@
 //--
 "J1_perfil" to { go(Screen.Profile); settle(16) },
 "J2_ajustes" to { go(Screen.Settings); settle() },
-"J5_fondo" to { tap("Fondo"); settle() },
+"J5_fondo" to { go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Look)); settle(16); reach("Brisa"); settle(12) },
 "J3_ajustes_medio" to { go(Screen.Home); settle(); go(Screen.Settings); settle(); drag(1000f) },
 //--
 "J3a_buscar" to { go(Screen.Home); settle(); go(Screen.Settings); settle(); type("Buscar en Ajustes", "movim"); settle(12) },
@@ -264,7 +281,7 @@
 "JE_rutina_forzado" to { go(Screen.RoutineDetail("r1")); settle(16) },
 //--
 "JF_fondos" to { go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Look)); settle(16) },
-"JG_aurora" to { tap("Aurora"); go(Screen.Home); settle(40) },
+"JG_aurora" to { go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Look)); settle(40); reach("Aurora"); go(Screen.Home); settle(40) },
 "JH_nebulosa" to { go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Look)); settle(16); reach("Nebulosa"); go(Screen.Workouts); settle(40) },
 "JI_malla" to { go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Look)); settle(16); reach("Malla"); go(Screen.BodyMeasurements); settle(40) },
 "JJ_relieve" to { go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Look)); settle(16); reach("Relieve"); go(Screen.Routines); settle(40) },
@@ -285,7 +302,7 @@
 //--
 "L1_editar_perfil" to { go(Screen.Profile); settle(16); tap("Editar perfil"); settle() },
 "L2_elegir_dia" to { go(Screen.CreateWeeklyRoutine("w1", true)); settle(16); tap("Añadir rutina al Miércoles"); settle() },
-"L3_elegir_icono" to { go(Screen.CreateRoutine("r1", true)); settle(16); tap("Cambiar ícono"); settle() },
+"L3_elegir_icono" to { go(Screen.CreateRoutine("r1", true)); settle(16); tap("Color y figura"); settle() },
 "L4_nota" to { go(Screen.ActiveWorkout("r1")); settle(20); tap("Opciones de Press de banca con barra"); tap("Añadir nota"); settle() },
 "L5_idioma" to { go(Screen.Home); settle(); go(Screen.SettingsPage(com.schwarckstudio.lionfitness.ui.navigation.SettingsSection.Look)); settle(16); drag(700f); tap("Idioma"); settle() },
 "L6_cambiar_ejercicio" to { go(Screen.ExerciseSelection(replacing = "lf_barbell_bench_press_medium_grip")); settle(24) },
@@ -314,7 +331,7 @@
 //--
 "N1_isla" to { go(Screen.Island); settle(16) },
 "N2_isla_arrastrando" to { pull("Entrenos", dy = -70f, grab = 236f, release = false) },
-"N3_isla_editada" to { drop(); go(Screen.Home); settle(); go(Screen.Island); settle(16); tap("Quitar Cuerpo de la barra"); tap("Poner Ejercicios en la barra"); tap("Poner Ajustes en la isla"); settle(16) },
+"N3_isla_editada" to { drop(); go(Screen.Home); settle(); go(Screen.Island); settle(16); tap("Quitar Cuerpo de la barra"); tap("Poner Ejercicios en la barra"); tap("Poner Ajustes en la barra"); settle(16) },
 "N4_isla_ordenada" to { pull("Entrenos", dy = -70f, grab = 236f); settle(16) },
 "N5_isla_abajo" to { drag(1400f) },
 "N6_inicio_con_otra_isla" to { go(Screen.Home); settle(16) },
@@ -326,7 +343,7 @@
 "O2_bloque_levantado" to { pull("IMC", dx = 60f, dy = 130f, hold = true, release = false); settle(6) },
 "O3_bloque_soltado" to { drop(); settle(16) },
 "O4_opciones_de_un_bloque" to { pull("IMC", hold = true); settle(16) },
-"O5_bloque_entero" to { settle(4); tap("Fila entera"); settle(16) },
+"O5_bloque_entero" to { settle(4); tap("Ancho"); settle(16) },
 "O6_cuerpo_otro_orden" to { go(Screen.BodyMeasurements); settle(16) },
 "O7_personalizar_cuerpo" to { go(Screen.Customize(com.schwarckstudio.lionfitness.domain.logic.BlockPage.Body)); settle(); tap("Quitar Agua"); settle(16) },
 "O8_personalizar_abajo" to { drag(1400f) },

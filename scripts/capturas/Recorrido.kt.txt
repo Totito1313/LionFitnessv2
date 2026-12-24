@@ -117,7 +117,13 @@ abstract class Tour(private val dark: Boolean) {
     /** Lo que puede estar fuera de la vista en una fila que se desliza: la corre hasta encontrarlo y lo toca. */
     fun reach(text: String) {
         compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction()).let { rows ->
-            repeat(rows.fetchSemanticsNodes().size) { runCatching { rows[it].performScrollToNode(hasText(text)) } }
+            // De uno en uno y con tope: las ruedas de kilos tienen miles de valores
+            repeat(rows.fetchSemanticsNodes().size) { row ->
+                for (index in 0 until 40) {
+                    if (compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()) return@repeat
+                    if (runCatching { rows[row].performScrollToIndex(index) }.isFailure) return@repeat
+                }
+            }
         }
         settle(4)
         tap(text)

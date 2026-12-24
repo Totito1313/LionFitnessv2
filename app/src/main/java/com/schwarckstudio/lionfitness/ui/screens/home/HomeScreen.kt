@@ -73,6 +73,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
+import com.schwarckstudio.lionfitness.ui.components.navigation.KeepPoster
 import com.schwarckstudio.lionfitness.ui.components.navigation.PosterBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
@@ -274,6 +275,7 @@ private fun SeeAll(onClick: () -> Unit) =
 /** Una rutina para empezarla sin salir de Inicio. */
 @Composable
 private fun RoutineTile(routine: RoutineLook, onClick: () -> Unit, onStart: () -> Unit) {
+    KeepPoster(routine)
     LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RoutineMedal(routine)

@@ -54,6 +54,13 @@ fun Modifier.travels(look: RoutineLook?, shape: Shape): Modifier {
     }
 }
 
+/** Una rutina que se puede abrir desde aquí sin que su tarjeta viaje: su cartel sale entero al momento, sin pasar por la carga. */
+@Composable
+fun KeepPoster(look: RoutineLook) {
+    val travel = LocalPosterTravel.current ?: return
+    SideEffect { travel.remember(look) }
+}
+
 /** Lo que va escrito en el cartel o lo tapa: mientras viaja queda por encima de él, y aparece cuando ya casi ha llegado. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable

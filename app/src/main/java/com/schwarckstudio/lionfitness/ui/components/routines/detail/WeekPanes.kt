@@ -36,6 +36,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.navigation.KeepPoster
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAheadText
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -56,6 +57,7 @@ fun WeekPanes(week: PlanWeek, isActive: Boolean, onOpen: (routineId: String) -> 
     Row(modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         week.days.forEachIndexed { day, routine ->
             val isNow = isActive && day == today
+            routine?.let { KeepPoster(it) }
             val label = listOfNotNull(weekDayName(day), routine?.name ?: stringResource(R.string.plans_free_day), stringResource(R.string.plans_done).takeIf { week.done[day] }).joinToString(", ")
             Box(
                 Modifier.weight(if (routine != null) 1f else RestWidth).fillMaxHeight()
@@ -88,6 +90,7 @@ fun WeekRows(week: PlanWeek, isNow: Boolean, onOpen: (routineId: String) -> Unit
     Column(modifier) {
         week.days.forEachIndexed { day, routine ->
             if (routine == null && !showRest) return@forEachIndexed
+            routine?.let { KeepPoster(it) }
             val isToday = isNow && day == today
             Row(
                 Modifier.fillMaxWidth().then(if (routine != null) Modifier.pressable({ onOpen(routine.id) }, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier)

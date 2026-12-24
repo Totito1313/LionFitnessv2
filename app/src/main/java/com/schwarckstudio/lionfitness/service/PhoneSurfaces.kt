@@ -11,6 +11,7 @@ import android.content.pm.ShortcutManager
 import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.util.Log
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
@@ -42,6 +43,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -103,8 +105,15 @@ class PhoneSurfaces @Inject constructor(
         val words = AppLanguage.wrap(context)
         fun art(dark: Boolean) = PhoneArt(words, lionColors(dark, face.look, face.tokens.colors), face.look, face.tokens, face.form)
         val light = art(dark = false)
-        shortcuts(words, face.glance, light)
-        widgets(words, face.glance, light, art(dark = true))
+        try {
+            shortcuts(words, face.glance, light)
+            widgets(words, face.glance, light, art(dark = true))
+        } catch (stopped: CancellationException) {
+            throw stopped
+        } catch (problem: Exception) {
+            // Cada marca de teléfono pone sus límites: lo de fuera puede quedarse viejo, pero la app no se cae por ello
+            Log.w("PhoneSurfaces", "No se pudo actualizar lo de fuera de la app: ${problem.javaClass.simpleName}")
+        }
     }
 
     private fun shortcuts(words: Context, glance: PhoneGlance, art: PhoneArt) {
@@ -112,7 +121,7 @@ class PhoneSurfaces @Inject constructor(
         fun shortcut(id: String, short: String, long: String, icon: ImageBitmap, intent: Intent) =
             ShortcutInfo.Builder(context, id).setShortLabel(short).setLongLabel(long).setIcon(Icon.createWithAdaptiveBitmap(icon.asAndroidBitmap())).setIntent(intent)
         val all = listOfNotNull(
-            glance.next?.what?.let { shortcut("next", it.name, words.getString(R.string.phone_start, it.name), art.shortcut(it), intent(Door.Train, it.id)) },
+            glance.next?.what?.takeIf { it.name.isNotBlank() }?.let { shortcut("next", it.name, words.getString(R.string.phone_start, it.name), art.shortcut(it), intent(Door.Train, it.id)) },
             shortcut("free", words.getString(R.string.train_empty_title), words.getString(R.string.train_empty_title), art.shortcut(UiIcons.Barbell), intent(Door.Free)),
             shortcut("weight", words.getString(R.string.home_action_weight), words.getString(R.string.home_action_weight), art.shortcut(UiIcons.Scale), intent(Door.Weight))
         )
@@ -127,8 +136,8 @@ class PhoneSurfaces @Inject constructor(
         val manager = AppWidgetManager.getInstance(context) ?: return
         val next = manager.getAppWidgetIds(ComponentName(context, NextWorkoutWidget::class.java))
         val week = manager.getAppWidgetIds(ComponentName(context, TrainingWeekWidget::class.java))
-        next.forEach { id -> manager.updateAppWidget(id, inEverySize(manager, id) { nextViews(words, glance, light, it) }) }
-        week.forEach { id -> manager.updateAppWidget(id, inEverySize(manager, id) { weekViews(words, glance, light, dark, it) }) }
+        next.forEach { id -> manager.put(id) { nextViews(words, glance, light, it) } }
+        week.forEach { id -> manager.put(id) { weekViews(words, glance, light, dark, it) } }
         if (next.isNotEmpty() || week.isNotEmpty()) wakeAtMidnight()
     }
 
@@ -161,20 +170,24 @@ class PhoneSurfaces @Inject constructor(
     }
 
     /** Desde Android 12 el teléfono dice en qué tamaños puede enseñarlo y se queda con uno por cada uno; antes, solo el de ahora. */
-    private fun inEverySize(manager: AppWidgetManager, id: Int, views: (DpSize) -> RemoteViews): RemoteViews {
-        val options = manager.getAppWidgetOptions(id)
+    private fun AppWidgetManager.put(id: Int, views: (DpSize) -> RemoteViews) {
+        val options = getAppWidgetOptions(id)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             @Suppress("DEPRECATION")
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty().distinct().take(MOST_SIZES)
-            if (sizes.isNotEmpty()) return RemoteViews(sizes.associateWith { views(DpSize(it.width.dp, it.height.dp)) })
+            try {
+                if (sizes.isNotEmpty()) return updateAppWidget(id, RemoteViews(sizes.associateWith { views(DpSize(it.width.dp, it.height.dp)) }))
+            } catch (_: IllegalArgumentException) {
+                // Todas las imágenes juntas pesan más de lo que admite: con la de ahora basta
+            }
         }
         val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 320
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 160
-        return views(DpSize(width.dp, height.dp))
+        updateAppWidget(id, views(DpSize(width.dp, height.dp)))
     }
 
     private fun intent(door: Door, routineId: String? = null) =
-        Intent(context, MainActivity::class.java).setAction(door.action).putExtra(Door.ROUTINE, routineId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        Intent(context, MainActivity::class.java).setAction(door.action).apply { if (routineId != null) putExtra(Door.ROUTINE, routineId) }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     private fun open(door: Door, routineId: String? = null): PendingIntent =
         PendingIntent.getActivity(context, FIRST_DOOR + door.ordinal, intent(door, routineId), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
