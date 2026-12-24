@@ -98,6 +98,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.position
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.components.navigation.travelsName
+import com.schwarckstudio.lionfitness.ui.components.routines.LocalDoing
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -119,9 +120,7 @@ import kotlin.math.abs
 class DayActions(
     val onStart: (routineId: String) -> Unit, val onRepeat: (sessionId: String) -> Unit, val onOpenRoutine: (id: String) -> Unit, val onOpenWorkout: (sessionId: String) -> Unit, val onFree: () -> Unit,
     /** Null si la app no hace rutinas. */
-    val onRecommend: (() -> Unit)?,
-    /** La rutina que se está entrenando ahora: su botón vuelve a ella en vez de prometer otra. */
-    val doing: String? = null
+    val onRecommend: (() -> Unit)?
 )
 
 private const val WeekDays = 7
@@ -314,7 +313,7 @@ private fun TodayPlan.after(day: Int): String? {
 
 @Composable
 private fun DayButton(state: DayState, routine: RoutineLook?, lastSession: String?, actions: DayActions, modifier: Modifier) {
-    val isDoing = routine != null && routine.id == actions.doing
+    val isDoing = routine != null && routine.id == LocalDoing.current
     val text = if (isDoing) stringResource(R.string.train_keep_going) else stringResource(
         when (state) {
             DayState.Rest -> R.string.train_empty_title

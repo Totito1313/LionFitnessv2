@@ -50,7 +50,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Stillness
-import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.shortName
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
@@ -126,7 +125,7 @@ fun BigRest(isShown: Boolean, state: ActiveWorkoutState, color: Color, onLeave: 
                 clock, Modifier.fillMaxWidth().graphicsLayer { scaleX = beat.value; scaleY = beat.value }.clearAndSetSemantics { }, LionType.clock.copy(color = ink, textAlign = TextAlign.Center, lineHeight = TextUnit.Unspecified), maxLines = 1,
                 autoSize = TextAutoSize.StepBased(LionType.clock.fontSize, LionType.clock.fontSize * 2.6f)
             )
-            val next = remember(state.exercises) { WorkoutOrder.next(state.exercises) }
+            val next = remember(state.exercises, state.openId) { state.next }
             if (next != null) Column(Modifier.align(Alignment.BottomStart)) {
                 Text(stringResource(R.string.big_rest_next), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
                 Text(shortName(next.exercise.exerciseName), style = LionType.hero, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)

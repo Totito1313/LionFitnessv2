@@ -3,6 +3,40 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 24 de diciembre de 2026, la app entera como la usaría alguien (decimoquinta tanda)
+
+**Qué pasó:** con seis meses de datos en el teléfono, se recorrió todo: entrenar dos veces de principio a fin, crear una rutina, una semanal y un programa y llevarlos
+a cabo, medidas, fotos, diario, herramientas, compartir y ajustes. Lo que salió se arregló en el momento.
+
+**Fallos que importaban**
+
+- **La notificación marcaba la serie de otro ejercicio.** Si se abría uno fuera de orden (la máquina ocupada), «Serie hecha» seguía yendo al que tocaba en la lista, y
+  al salir de la pantalla se olvidaba el elegido. Lo elegido solo lo sabía la pantalla; ahora vive en el entreno (`openId`), se guarda con el borrador y hay una sola
+  cuenta de lo que toca (`ActiveWorkoutState.next`) para la pantalla, el descanso y la notificación. Pruebas en `WorkoutOrderTest` y `ActiveWorkoutRulesTest`.
+- **«Dejar para el final»** en un ejercicio con series hechas volvía a proponerlo en la notificación.
+- **«Gemini Intelligence» en la notificación** era culpa nuestra: el extra `android.ongoingActivityNoti.automation`, que abre el chip en un Samsung, hace que el
+  sistema firme con ese nombre. Ahora es un interruptor, apagado de fábrica, que lo dice. Las otras puertas: estar en la lista de Samsung o el ajuste «Notificaciones en
+  tiempo real» de Opciones para desarrolladores. Conceder `POST_PROMOTED_NOTIFICATIONS` no basta. LiveBridge lo logra haciéndose pasar por el paquete de otra app: no se copia.
+- **Bordes negros al abrir**: las tarjetas entraban transparentes y una capa así se recorta a su tamaño (`airy`); además la pantalla de carga se quitaba antes de tiempo.
+- **Las hojas quedaban detrás del teclado**: con el Compose de diciembre de 2026, la hoja de Material ya no sube sola.
+
+**Hecho además**
+
+- La notificación cambia de forma con cada momento (`LivePlan`): músculo con las series que faltan, y al descansar, el descanso que se llena.
+- Al entrenar, un solo material en toda la pantalla y en sus hojas, y la pastilla de series del alto de su botón.
+- La configuración entera se exporta en Administración y puede ser la de fábrica (`assets/factory.json`).
+- La rutina en marcha se dice en todas partes: su botón es «Seguir entrenando» y la pastilla flotante lleva su color, en vez de azul siempre.
+- Opacidades con nombre (`LionVeil`), y los tiempos del deslizador, la rueda de espera y el récord, a los tokens.
+- Los minutos se redondean igual en todas las pantallas; crear un ejercicio abre su ficha; lo que nace arriba de una lista se ve.
+
+**Comprobado:** las cifras se recalcularon aparte desde la base de datos (semanas, mes, racha, fuerza, récords, resúmenes, IMC, grasa y proporciones) y coinciden todas. En
+el registro del teléfono, ningún cierre ni error de la app.
+
+**Sin comprobar:** el chip con el ajuste de desarrollador de Samsung y la pantalla de bloqueo. Hay dos avisos de «A resource failed to call close» al cargar imágenes, de la librería.
+
+**Por dónde seguir:** la configuración que la persona exporte desde Administración va en `app/src/main/assets/factory.json`. Animación de apertura con el logo, primero en un
+artefacto. Quedan unas 190 medidas sueltas en `dp`, casi todas trazos y dibujos.
+
 ## 24 de diciembre de 2026, con el teléfono delante (decimocuarta tanda)
 
 **Qué pasó:** la primera tanda probada en un teléfono de verdad (Galaxy S24 Ultra, Android 17, 1440 puntos de ancho, 120 Hz), con una copia de la app aparte de la
@@ -26,7 +60,7 @@ de la persona. Varios fallos solo existían ahí: el lienzo de compartir era peq
   widgets más en el teléfono (LF-702). «Tu año» cuando se quiera (LF-433). Detalle de ejercicio completo (LF-309). Discos a mano (LF-114). Ruedas con inercia,
   series en su píldora y encabezado de Ejercicios que se recoge. El calendario de programas se mira por semanas si son cortos.
 - **El chip de la notificación en un Samsung**: Android la marcaba como promovida (`PROMOTED_ONGOING` en `dumpsys notification`) y aun así One UI no la sacaba arriba, porque
-  lleva su propia lista de apps. La abre el extra `android.ongoingActivityNoti.automation`, sin poner nunca `…style`, que la manda por otro camino. Lo cuentan
+  lleva su propia lista de apps. La abre el extra `android.ongoingActivityNoti.automation` (pero la firma como «Gemini Intelligence»: ver la tanda siguiente). Lo cuentan
   [tigerduck-app-android 126](https://github.com/tigerduck-app/tigerduck-app-android/pull/126) y [tafra 364](https://github.com/UsefGamal/tafra/pull/364). `canPostPromotedNotifications()`
   no sirve para saber si se verá.
 - **Semanales**: guardar un plan o un programa eran muchas escrituras sueltas; ahora es una transacción. El editor dejaba poner dos rutinas en un día aunque el

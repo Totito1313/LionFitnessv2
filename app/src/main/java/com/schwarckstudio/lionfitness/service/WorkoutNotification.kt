@@ -50,7 +50,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
     fun show(state: ActiveWorkoutState, plan: LivePlan = LivePlan(), own: String? = null, id: Int = ID) = manager.notify(id, build(state, plan, own))
 
     fun build(state: ActiveWorkoutState, plan: LivePlan = LivePlan(), own: String? = null): Notification {
-        val next = WorkoutOrder.next(state.exercises)
+        val next = state.next
         val nextText = next?.let(::describe)
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_workout)
@@ -210,7 +210,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
         private const val CHANNEL = "active_workout_channel"
 
         fun key(state: ActiveWorkoutState): Key {
-            val next = WorkoutOrder.next(state.exercises)
+            val next = state.next
             return Key(
                 state.isActive, state.isPaused, state.restEndsAt.takeIf { state.isRestTimerRunning }, state.routineName,
                 next?.exercise?.exerciseName, next?.index, next?.exercise?.sets?.size, next?.mark, next?.set?.targetReps

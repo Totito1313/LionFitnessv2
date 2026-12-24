@@ -29,7 +29,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 |---|---|---|---|---|
 | LF-100 | Registrar peso, reps y RPE; tipos de serie; marcas anteriores a la vista | ✅ | App, Docs | |
 | LF-101 | El entrenamiento sobrevive al cierre de la app | ✅ | Docs | Borrador en cada cambio y retomar al abrir |
-| LF-102 | Notificación en vivo con serie, descanso y botones, en cinco formas | 🟡 | Docs, Pedido | `LiveLook`: reloj, por tramos, descanso que se llena, tres cifras (Android 17) y músculo. Vistas en un S24 Ultra con Android 17, con su chip arriba: One UI solo enseña ahí las apps de su lista, salvo que la notificación se lo pida con `SAMSUNG_LIVE`, que no está documentado. Falta que la persona elija la de fábrica y mirar la pantalla de bloqueo |
+| LF-102 | Notificación en vivo con serie, descanso y botones, que cambia de forma con cada momento | 🟡 | Docs, Pedido | `LivePlan`: una forma al entrenar (músculo con las series que faltan, de fábrica; o tres cifras) y otra al descansar (descanso que se llena, por tramos o reloj). Se eligen en Ajustes › Al entrenar. El chip de arriba en un Samsung es un interruptor, apagado de fábrica: One UI solo se lo da a las apps de su lista o a lo que se marca como automatización, y eso lo firma como «Gemini Intelligence». Con el ajuste de desarrollador de Samsung saldría a su nombre; sin comprobar. Falta mirar la pantalla de bloqueo |
 | LF-103 | Aviso al acabar el descanso, con sonido opcional | 🟡 | Docs | Falta oírlo con música puesta |
 | LF-104 | "La última vez" de la misma rutina o de cualquiera; RPE o RIR; discos que recuerda | ✅ | Docs | |
 | LF-105 | Cambiar un ejercicio o dejarlo para el final | ✅ | Docs, V1 | Primero salen los del mismo músculo |
@@ -190,7 +190,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-904 | Corregir flujo, distribución y diseño de las pantallas | 🟡 | Pedido | Las 79 están capturadas en claro y oscuro; faltan las correcciones |
 | LF-905 | Que cada componente sea igual al de CeroFiao: tamaños, opacidades, variantes y movimiento | ✅ | Pedido | |
 | LF-906 | Barra de arriba, desenfoque progresivo y encabezados como en CeroFiao, cambiando entre sí | 🟡 | Pedido | Falta medir su fluidez en un teléfono |
-| LF-907 | Administración de todos los componentes, desde Acerca de | ✅ | Pedido | Colores, letra, piezas, barras y movimiento, en vivo; se copia y se pega |
+| LF-907 | Administración de todos los componentes, desde Acerca de | ✅ | Pedido | Colores, letra, piezas, barras y movimiento, en vivo. La configuración entera, también los ajustes generales, se exporta a un archivo y se abre; ese mismo archivo, en `assets/factory.json`, pasa a ser la de fábrica (sin idioma, unidades, cuerpo ni metas, que son de cada quien) |
 | LF-908 | Isla de navegación configurable: qué lleva, en qué orden y con o sin nombres | ✅ | Pedido | |
 | LF-909 | Todo con tokens propios: color, letra, formas, separaciones, tamaños, tiempos y resortes | ✅ | Pedido | Lo vigilan `ProjectRulesTest` y `AdminTest`. Los dibujos llevan sus medidas |
 | LF-910 | Tres maneras de alternar entre las caras de una sección: encima, píldora dentro de píldora y mitosis | ✅ | Pedido | Elegida: píldora dentro de píldora, ancha y sin nombres. Las otras dos siguen en Administración |

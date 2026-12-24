@@ -33,14 +33,27 @@ object WorkoutOrder {
         return nextInGroup(group(exercises, next.exerciseId))
     }
 
-    /** Lo que toca ahora, según la última serie que se marcó. */
-    fun next(exercises: List<ActiveWorkoutExercise>): NextSet? {
-        val last = exercises
-            .mapNotNull { exercise -> exercise.sets.mapNotNull { it.completedAt }.maxOrNull()?.let { exercise.exerciseId to it } }
-            .maxByOrNull { it.second }?.first
-            ?: exercises.firstOrNull()?.exerciseId ?: return null
-        return after(exercises, last)
+    /** Lo que toca ahora: lo del ejercicio que se abrió, [openId], y si no se eligió ninguno o ya está hecho, lo que sigue a la última serie que se marcó. */
+    fun next(exercises: List<ActiveWorkoutExercise>, openId: String? = null): NextSet? {
+        val open = exercises.find { it.exerciseId == openId }
+        open?.nextSetIndex?.let { return NextSet(open, it) }
+        val last = lastDone(exercises) ?: exercises.firstOrNull() ?: return null
+        return after(exercises, last.exerciseId)
     }
+
+    /** El ejercicio que se está viendo: el que se abrió, el que toca o, con todo hecho, el último que se hizo. */
+    fun current(exercises: List<ActiveWorkoutExercise>, openId: String?): ActiveWorkoutExercise? =
+        exercises.find { it.exerciseId == openId } ?: next(exercises)?.exercise ?: lastDone(exercises) ?: exercises.lastOrNull()
+
+    /** Por cuál se sigue al dejar [exerciseId] para el final: el primero sin acabar de los que venían detrás. */
+    fun insteadOf(exercises: List<ActiveWorkoutExercise>, exerciseId: String): ActiveWorkoutExercise? {
+        val group = group(exercises, exerciseId)
+        val at = exercises.indexOf(group.lastOrNull()) + 1
+        return (exercises.drop(at) + exercises.take(at)).firstOrNull { !it.isCompleted && it !in group }
+    }
+
+    private fun lastDone(exercises: List<ActiveWorkoutExercise>): ActiveWorkoutExercise? =
+        exercises.filter { exercise -> exercise.sets.any { it.completedAt != null } }.maxByOrNull { exercise -> exercise.sets.maxOf { it.completedAt ?: 0 } }
 
     /** En una superserie no se descansa hasta que todos hicieron su serie de la ronda [setIndex]. */
     fun restsAfter(exercises: List<ActiveWorkoutExercise>, exerciseId: String, setIndex: Int): Boolean {

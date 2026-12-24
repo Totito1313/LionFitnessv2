@@ -63,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.detail.WeekPanes
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.WeekRows
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.leftBehind
 import com.schwarckstudio.lionfitness.ui.components.routines.planSubtitle
+import com.schwarckstudio.lionfitness.ui.components.routines.startText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -160,7 +161,7 @@ fun WeeklyRoutineDetailScreen(weeklyRoutineId: String, viewModel: WeeklyRoutineD
 @Composable
 fun StartNext(next: Upcoming<RoutineLook>, week: PlanWeek, onStart: (routineId: String) -> Unit) {
     val others = week.days.filterNotNull().distinctBy { it.id }.filter { it.id != next.what.id }
-    val text = stringResource(if (next.daysAhead > 0) R.string.week_start_early else R.string.detail_start_today, next.what.name)
+    val text = startText(next.what.id, stringResource(if (next.daysAhead > 0) R.string.week_start_early else R.string.detail_start_today, next.what.name))
     val tone = next.what.color
     if (others.isEmpty()) LionButton(text, { onStart(next.what.id) }, Modifier.fillMaxWidth(), icon = UiIcons.Play, tone = tone)
     else LionSplitButton(text, { onStart(next.what.id) }, stringResource(R.string.program_more), Modifier.fillMaxWidth(), UiIcons.Play, fill = true, tone = tone) { close ->

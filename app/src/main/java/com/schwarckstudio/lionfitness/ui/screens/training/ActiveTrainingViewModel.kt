@@ -39,6 +39,8 @@ class ActiveTrainingViewModel @Inject constructor(
     // The manager's own flow: a copy of it would replay the previous workout when reopening the screen
     val state: StateFlow<ActiveWorkoutState> = activeWorkoutManager.state
 
+    val isActive: StateFlow<Boolean> = state.map { it.isActive }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     /** La rutina que se está entrenando, para quien no necesita enterarse de cada segundo que pasa. */
     val doing: StateFlow<String?> = state.map { it.routineId.takeIf { _ -> it.isActive } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -138,6 +140,7 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.AddNewExercise -> activeWorkoutManager.addExercise(event.exerciseId)
             is ActiveTrainingEvent.RemoveExercise -> activeWorkoutManager.removeExercise(event.exerciseId)
             is ActiveTrainingEvent.ReplaceExercise -> activeWorkoutManager.replaceExercise(event.exerciseId, event.newExerciseId)
+            is ActiveTrainingEvent.OpenExercise -> activeWorkoutManager.openExercise(event.exerciseId)
             is ActiveTrainingEvent.PostponeExercise -> activeWorkoutManager.postponeExercise(event.exerciseId)
             is ActiveTrainingEvent.MoveExercise -> activeWorkoutManager.moveExercise(event.exerciseId, event.toId, event.currentId)
             is ActiveTrainingEvent.StartRest -> activeWorkoutManager.startRest()
@@ -191,6 +194,7 @@ sealed class ActiveTrainingEvent {
     data class AddNewExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class RemoveExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class ReplaceExercise(val exerciseId: String, val newExerciseId: String) : ActiveTrainingEvent()
+    data class OpenExercise(val exerciseId: String?) : ActiveTrainingEvent()
     data class PostponeExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class MoveExercise(val exerciseId: String, val toId: String, val currentId: String?) : ActiveTrainingEvent()
     data object StartRest : ActiveTrainingEvent()

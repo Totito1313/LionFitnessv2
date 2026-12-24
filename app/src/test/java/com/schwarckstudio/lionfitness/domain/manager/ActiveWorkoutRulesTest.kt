@@ -100,6 +100,26 @@ class ActiveWorkoutRulesTest {
     }
 
     @Test
+    fun theSetDoneFromTheNotificationIsOfTheOpenedExercise() {
+        val sets = { id: String -> List(2) { ActiveWorkoutSet("$id$it", id, it + 1, SetType.NORMAL, 60.0, 10) } }
+        manager.startWorkout("Day", listOf(ActiveWorkoutExercise(press.id, "Press", sets = sets(press.id)), ActiveWorkoutExercise(row.id, "Row", sets = sets(row.id))))
+        waitFor { manager.state.value.isActive }
+        manager.openExercise(row.id)
+        // Closed by Android halfway: it comes back on the same one
+        waitFor { runBlocking { drafts.load() }?.openId == row.id }
+
+        manager.completeNextSet()
+        fun done(id: String) = manager.state.value.exercises.single { it.exerciseId == id }.completedSets
+        assertEquals(1, done(row.id))
+        assertEquals(0, done(press.id))
+        assertNull("after a set, the order rules again", manager.state.value.openId)
+        assertEquals(row.id, manager.state.value.next?.exercise?.exerciseId)
+
+        manager.postponeExercise(row.id)
+        assertEquals(press.id, manager.state.value.next?.exercise?.exerciseId)
+    }
+
+    @Test
     fun theRestIsTheOneInThePlan() {
         start(sets = 2, restSeconds = 37)
         manager.completeSet(press.id, 0, Mark(60.0, 10), null)

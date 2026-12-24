@@ -70,7 +70,7 @@ fun RoutineCard(routine: RoutineLook, open: Boolean, onToggle: () -> Unit, actio
         PlanButtons(
             main = {
                 LionSplitButton(
-                    stringResource(if (day != null && day > 0) R.string.plans_start_early else R.string.plans_start), actions.onStart, stringResource(R.string.program_more), it, UiIcons.Play,
+                    startText(routine.id, stringResource(if (day != null && day > 0) R.string.plans_start_early else R.string.plans_start)), actions.onStart, stringResource(R.string.program_more), it, UiIcons.Play,
                     fill = true, enabled = routine.exercises.isNotEmpty(), tone = routine.color
                 ) { close ->
                     val last = routine.last

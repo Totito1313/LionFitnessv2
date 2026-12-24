@@ -2720,9 +2720,9 @@
     <string name="live_stop">Parar</string>
     <string name="live_blocked">Si no sale arriba ni en la pantalla de bloqueo, enciende sus notificaciones en vivo.</string>
     <string name="live_chip">Chip arriba en Samsung</string>
-    <string name="live_chip_note">Samsung solo lo enseña en las apps de su lista. Con esto sale, pero firmado como «Gemini Intelligence». Tocarla sigue abriendo LionFitness.</string>
-    <string name="live_samsung">Otra manera, y con el nombre de LionFitness: enciende «Notificaciones en tiempo real» (o «Notificaciones para todas las apps») en Opciones para desarrolladores.</string>
-    <string name="live_samsung_hidden">Otra manera, y con el nombre de LionFitness, está en Opciones para desarrolladores. Para verlas: en Información de software, toca siete veces Número de compilación y vuelve aquí.</string>
+    <string name="live_chip_note">Sale firmado como «Gemini Intelligence». Tocarlo abre LionFitness.</string>
+    <string name="live_samsung">Para que salga con su nombre: Opciones para desarrolladores › «Notificaciones en tiempo real» o «Notificaciones para todas las apps».</string>
+    <string name="live_samsung_hidden">Con su nombre, se enciende en Opciones para desarrolladores. Para verlas, toca siete veces Número de compilación en Información de software.</string>
     <string name="live_allow">Abrir</string>
     <string name="exercises_filter">Filtrar</string>
 </resources>

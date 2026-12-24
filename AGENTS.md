@@ -22,7 +22,7 @@ lo que no quede escrito aquí se pierde.
 
 **Interfaz** (detalle en `DESIGN.md`)
 - Todo color sale de `LionTheme.colors`, todo tamaño de letra de `LionType`, todo texto de `strings.xml` en español **y** en inglés.
-- Nada lleva números propios: separaciones de `LionSpace`, tamaños de `LionSize` y `LionIcon`, tiempos y resortes de `LionTheme.tokens`. Un
+- Nada lleva números propios: separaciones de `LionSpace`, tamaños de `LionSize` y `LionIcon`, opacidades de `LionVeil`, tiempos y resortes de `LionTheme.tokens`. Un
   token nuevo lleva su mando en Administración.
 - Cada cambio se mira en claro y en oscuro.
 - Una sola barra superior (`ConfigureTopBar`) y una sola barra de navegación. La barra de navegación no se toca salvo que se pida.

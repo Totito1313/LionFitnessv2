@@ -15,7 +15,8 @@ data class WorkoutDraft(
     val isPaused: Boolean,
     val restEndsAt: Long?,
     val restTotal: Int,
-    val savedAt: Long
+    val savedAt: Long,
+    val openId: String? = null
 ) {
     /**
      * Cómo queda al volver a [now]. El reloj siguió corriendo con la app cerrada, así que ese rato

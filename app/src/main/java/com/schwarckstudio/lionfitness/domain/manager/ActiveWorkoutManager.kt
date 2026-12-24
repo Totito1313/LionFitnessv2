@@ -58,14 +58,14 @@ class ActiveWorkoutManager @Inject constructor(
     init {
         // Cada cambio se guarda al momento. La duración no hace falta: se guarda con su hora.
         scope.launch {
-            state.map { DraftKey(it.sessionId.takeIf { _ -> it.isActive }, it.routineName, it.exercises, it.isPaused, it.isRestTimerRunning, it.restEndsAt) }
+            state.map { DraftKey(it.sessionId.takeIf { _ -> it.isActive }, it.routineName, it.exercises, it.openId, it.isPaused, it.isRestTimerRunning, it.restEndsAt) }
                 .distinctUntilChanged()
                 .collectLatest { if (it.sessionId != null) draft()?.let { draft -> draftStore.save(draft) } }
         }
     }
 
     private data class DraftKey(
-        val sessionId: String?, val name: String, val exercises: List<ActiveWorkoutExercise>,
+        val sessionId: String?, val name: String, val exercises: List<ActiveWorkoutExercise>, val openId: String?,
         val isPaused: Boolean, val isResting: Boolean, val restEndsAt: Long
     )
 
@@ -82,7 +82,8 @@ class ActiveWorkoutManager @Inject constructor(
             isPaused = s.isPaused,
             restEndsAt = s.restEndsAt.takeIf { s.isRestTimerRunning },
             restTotal = s.restTimeTotal,
-            savedAt = now
+            savedAt = now,
+            openId = s.openId
         )
     }
 
@@ -105,6 +106,7 @@ class ActiveWorkoutManager @Inject constructor(
                 routineName = draft.routineName,
                 startTime = draft.startTime,
                 exercises = draft.exercises,
+                openId = draft.openId,
                 isPaused = draft.isPaused,
                 liveStats = LiveWorkoutStats(durationSeconds = draft.durationSeconds),
                 wasRestored = true
@@ -362,8 +364,11 @@ class ActiveWorkoutManager @Inject constructor(
     /** Lo deja para el final (la máquina está ocupada). Una superserie se mueve entera. */
     fun postponeExercise(exerciseId: String) = _state.update { state ->
         val group = WorkoutOrder.group(state.exercises, exerciseId)
-        state.copy(exercises = (state.exercises - group.toSet()) + group)
+        state.copy(exercises = (state.exercises - group.toSet()) + group, openId = WorkoutOrder.insteadOf(state.exercises, exerciseId)?.exerciseId)
     }
+
+    /** Se pasa a otro ejercicio, o con null al que toca. */
+    fun openExercise(exerciseId: String?) = _state.update { it.copy(openId = exerciseId) }
     
     /** Lo pone en el sitio de otro. [currentId] es por cuál se va: el orden es el que se ve. */
     fun moveExercise(exerciseId: String, toId: String, currentId: String? = null) = _state.update { it.copy(exercises = WorkoutOrder.move(WorkoutOrder.arranged(it.exercises, currentId), exerciseId, toId)) }
@@ -412,7 +417,9 @@ class ActiveWorkoutManager @Inject constructor(
                     exercise
                 }
             }
-            currentState.copy(exercises = updatedExercises)
+            // Hecha, manda el orden; si se quita la marca, es que se quiere repetir esa
+            val isDone = updatedExercises.find { it.exerciseId == exerciseId }?.sets?.getOrNull(setIndex)?.isCompleted == true
+            currentState.copy(exercises = updatedExercises, openId = exerciseId.takeIf { !isDone })
         }
         
         recalculateStats()
@@ -436,7 +443,7 @@ class ActiveWorkoutManager @Inject constructor(
 
     /** Da por hecha la serie que toca con lo que ya tiene puesto: es lo que hace el botón de la notificación. */
     fun completeNextSet() {
-        val next = WorkoutOrder.next(_state.value.exercises)?.takeIf { !it.mark.isEmpty } ?: return
+        val next = _state.value.next?.takeIf { !it.mark.isEmpty } ?: return
         completeSet(next.exercise.exerciseId, next.index, next.mark, next.set.rpe)
     }
 
@@ -640,7 +647,7 @@ class ActiveWorkoutManager @Inject constructor(
     
     /** Un descanso porque sí, del largo que pide lo que se está haciendo. */
     fun startRest() {
-        val planned = WorkoutOrder.next(_state.value.exercises)?.set?.restSeconds
+        val planned = _state.value.next?.set?.restSeconds
         scope.launch { startRestTimer(planned ?: settingsRepository.restTimerDuration.first()) }
     }
 

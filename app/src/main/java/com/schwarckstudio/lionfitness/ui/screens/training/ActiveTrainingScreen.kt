@@ -270,7 +270,8 @@ private fun TrainingContent(
         if (moments.next(state) == WorkoutMoment.Record) state.exercises.flatMap { exercise -> exercise.sets.filter { it.isPersonalRecord }.map { exercise to it } }.maxByOrNull { it.second.completedAt ?: 0 }
             ?.let { (exercise, set) -> record = NewRecord(exercise.exerciseName, set.toLog(exercise.measure)) }
     }
-    var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    // El de la serie recién marcada, mientras se deja ver la marca
+    var marked by remember { mutableStateOf<String?>(null) }
     var selectedSetId by rememberSaveable { mutableStateOf<String?>(null) }
     // Descansando se puede ir a ver o corregir las series sin que el descanso se pare
     var peeking by rememberSaveable { mutableStateOf(false) }
@@ -282,12 +283,12 @@ private fun TrainingContent(
     val goTo = { page: Int -> scope.launch { pager.animateScrollToPage(page) }; Unit }
 
     val exercises = state.exercises
-    val current = exercises.find { it.exerciseId == openId }
-        ?: exercises.firstOrNull { !it.isCompleted }
-        ?: exercises.lastOrNull()
+    val current = remember(exercises, state.openId, marked) { WorkoutOrder.current(exercises, marked ?: state.openId) }
+    // Al volver a la pantalla se sigue por lo que toca, no por uno ya hecho que se estaba mirando
+    LaunchedEffect(state.sessionId) { if (exercises.find { it.exerciseId == state.openId }?.isCompleted == true) onEvent(ActiveTrainingEvent.OpenExercise(null)) }
 
     fun open(exercise: ActiveWorkoutExercise) {
-        openId = exercise.exerciseId
+        onEvent(ActiveTrainingEvent.OpenExercise(exercise.exerciseId))
         // Con todo hecho no hay serie que toque: sin elegir una, saldría el final en lugar del ejercicio
         selectedSetId = exercise.sets.lastOrNull()?.id.takeIf { state.pendingSets == 0 }
     }
@@ -298,12 +299,12 @@ private fun TrainingContent(
         val replaced = replacing.also { replacing = null }
         if (replaced != null) {
             onEvent(ActiveTrainingEvent.ReplaceExercise(replaced, ids.first()))
-            openId = ids.first()
+            onEvent(ActiveTrainingEvent.OpenExercise(ids.first()))
             return@OnExercisesPicked
         }
         ids.forEach { onEvent(ActiveTrainingEvent.AddNewExercise(it)) }
         // Con un ejercicio a medias se sigue en él; si no queda nada pendiente, se abre el nuevo
-        if (state.pendingSets == 0) openId = ids.first()
+        if (state.pendingSets == 0) onEvent(ActiveTrainingEvent.OpenExercise(ids.first()))
     }
 
     LaunchedEffect(state.isFinished) {
@@ -364,8 +365,7 @@ private fun TrainingContent(
         val actions = current?.let { exercise ->
             exerciseActions(
                 exercise, exercises, help, onEvent, onSheet = { sheet = it }, onSelectSet = { selectedSetId = it.id },
-                // Lo que se deja para el final ya no es lo de ahora: se pasa a lo que sigue
-                onPostponed = { openId = null; selectedSetId = null },
+                onPostponed = { selectedSetId = null },
                 onReplace = {
                     replacing = exercise.exerciseId
                     navigator.navigate(Screen.ExerciseSelection(replacing = exercise.exerciseId, exclude = exercises.map { it.exerciseId }))
@@ -379,12 +379,11 @@ private fun TrainingContent(
                     // La que se acaba de hacer trae su propio descanso
                     if (!set.isCompleted) peeking = false
                     // Si lo que sigue es otro ejercicio (se acabó este, o toca el otro de la superserie) se pasa a él, tras dejar ver la marca
-                    val next = exercises.takeIf { !set.isCompleted }?.withSetDone(exercise.exerciseId, index)?.let { WorkoutOrder.after(it, exercise.exerciseId) }?.exercise
-                    if (next != null && next.exerciseId != exercise.exerciseId) {
-                        openId = exercise.exerciseId
+                    if (!set.isCompleted) {
+                        marked = exercise.exerciseId
                         scope.launch {
                             delay(CHECK_MILLIS)
-                            open(next)
+                            marked = null
                         }
                     }
                 }

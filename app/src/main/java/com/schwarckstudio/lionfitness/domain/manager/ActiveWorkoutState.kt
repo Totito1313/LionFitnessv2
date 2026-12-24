@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
+import com.schwarckstudio.lionfitness.domain.logic.NextSet
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
 
@@ -15,6 +17,8 @@ data class ActiveWorkoutState(
     // Live Stats
     val liveStats: LiveWorkoutStats = LiveWorkoutStats(),
     val exercises: List<ActiveWorkoutExercise> = emptyList(),
+    /** El ejercicio que se eligió fuera de orden (la máquina estaba ocupada). Null: el que toca. Al hacerle una serie se vuelve al orden. */
+    val openId: String? = null,
 
     // Timer State
     val isRestTimerRunning: Boolean = false,
@@ -37,4 +41,7 @@ data class ActiveWorkoutState(
 ) {
     val completedSets: Int get() = exercises.sumOf { it.completedSets }
     val pendingSets: Int get() = exercises.sumOf { it.sets.size - it.completedSets }
+
+    /** La serie que toca: es la misma en la pantalla, en el descanso y en la notificación. */
+    val next: NextSet? get() = WorkoutOrder.next(exercises, openId)
 }

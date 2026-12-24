@@ -100,6 +100,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TrainingActivePil
 import com.schwarckstudio.lionfitness.ui.components.navigation.destination
 import com.schwarckstudio.lionfitness.ui.components.navigation.faces
 import com.schwarckstudio.lionfitness.ui.components.navigation.screen
+import com.schwarckstudio.lionfitness.ui.components.routines.LocalDoing
 import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen
@@ -279,11 +280,12 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     val facePagers = remember { mutableStateMapOf<Destination, PagerState>() }
     val backdrop = rememberBackdropState(allowed = currentScreen.backdropMoves) { scrolled[currentKey] ?: 0f }
     LaunchedEffect(backdrop) { mainViewModel.workout.collect { (pulse, moment) -> backdrop.follow(pulse, moment) } }
+    val doing by hiltViewModel<ActiveTrainingViewModel>().doing.collectAsStateWithLifecycle()
     val aura by animateColorAsState(currentScreen.aura.color(accent), tween(motion.long), label = "aura")
     CompositionLocalProvider(
         LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState,
         LocalBackdrop provides backdrop, LocalScreenReady provides mainViewModel::firstScreenReady,
-        LocalPlansTab provides { routinesTab = it }
+        LocalPlansTab provides { routinesTab = it }, LocalDoing provides doing
     ) {
         Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
@@ -410,6 +412,14 @@ private class ScrollWatcher(private val onChange: (Boolean) -> Unit, private val
     }
 }
 
+/** Lee el entreno aquí dentro: el reloj cambia cada segundo y así no se rehace toda la barra. */
+@Composable
+private fun ActivePill(training: ActiveTrainingViewModel, onClick: () -> Unit) {
+    val workout by training.state.collectAsStateWithLifecycle()
+    val ownColor by training.ownColor.collectAsStateWithLifecycle()
+    TrainingActivePill(workout, ownColor, onClick)
+}
+
 /** La isla de navegación y, encima, lo que cambia con la sección: acción principal, entreno en marcha y píldora. */
 @Composable
 private fun BottomBars(navigator: LionNavigator, items: List<Destination>, menuItems: List<Destination>, action: QuickAction?, facePager: PagerState?, hazeState: HazeState, scrollingDown: Boolean) {
@@ -419,7 +429,8 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, menuI
     LaunchedEffect(screen) { menuOpen = false }
     BackHandler(menuOpen) { menuOpen = false }
 
-    val workout by hiltViewModel<ActiveTrainingViewModel>().state.collectAsStateWithLifecycle()
+    val training = hiltViewModel<ActiveTrainingViewModel>()
+    val isTraining by training.isActive.collectAsStateWithLifecycle()
     val island = LionTheme.tokens.island
     val fade = LionTheme.tokens.bottomFade
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -447,7 +458,7 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, menuI
             onFace = { navigator.replace(faces[it].screen) },
             facePosition = facePager?.let { { it.facePosition } },
             action = action,
-            workout = if (workout.isActive) { { TrainingActivePill(workout, { navigator.navigate(Screen.ActiveTraining) }) } } else null,
+            workout = if (isTraining) { { ActivePill(training) { navigator.navigate(Screen.ActiveTraining) } } } else null,
             compact = scrollingDown
         )
         // Nace del botón que lo abre, en la esquina de la isla

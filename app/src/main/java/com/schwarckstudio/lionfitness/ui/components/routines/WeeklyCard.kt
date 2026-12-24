@@ -85,7 +85,7 @@ fun WeeklyCard(weekly: WeeklyItem, open: Boolean, onToggle: () -> Unit, actions:
                 main = { size ->
                     if (weekly.next == null) LionButton(stringResource(R.string.plans_see_week), actions.onOpen, size)
                     else LionSplitButton(
-                        stringResource(if (weekly.next.daysAhead > 0) R.string.plans_start_early else R.string.plans_start), { actions.onStart(weekly.next.what.id) },
+                        startText(weekly.next.what.id, stringResource(if (weekly.next.daysAhead > 0) R.string.plans_start_early else R.string.plans_start)), { actions.onStart(weekly.next.what.id) },
                         stringResource(R.string.program_more), size, UiIcons.Play, fill = true
                     ) { close ->
                         // Cualquier otra de la semana: el plan sugiere, no obliga

@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
+import com.schwarckstudio.lionfitness.ui.components.routines.startText
 import com.schwarckstudio.lionfitness.ui.components.workouts.WeekMedals
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -95,7 +96,7 @@ private fun Poster(card: OpenCard, actions: OpenActions, modifier: Modifier) {
             OpenPoster(
                 routine, listOfNotNull(stringResource(R.string.home_your_routine), minutes(routine)).joinToString(", "), routine.name,
                 when { ago == null -> stringResource(R.string.home_first_time); ago <= 0 -> stringResource(R.string.plans_done); else -> pluralStringResource(R.plurals.home_days_since, ago, ago) },
-                stringResource(R.string.plans_start), { actions.onStart(routine.id) }, modifier, travels = true
+                startText(routine.id, stringResource(R.string.plans_start)), { actions.onStart(routine.id) }, modifier, travels = true
             ) { close ->
                 LionDropdownMenuItem(see, { close(); actions.onOpen(routine.id) }, icon = UiIcons.Barbell)
                 routine.last?.let { LionDropdownMenuItem(stringResource(R.string.plans_repeat_last), { close(); actions.onRepeat(it.sessionId) }, icon = UiIcons.Repeat) }

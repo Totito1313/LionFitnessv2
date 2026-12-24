@@ -50,6 +50,26 @@ class WorkoutOrderTest {
         assertEquals("a superset stays together", "abc", WorkoutOrder.arranged(listOf(exercise("a", "..", "s"), exercise("b", "..", "s"), exercise("c", "..")), "b").ids())
     }
 
+    /** The machine was taken and another exercise was opened: the notification kept offering, and marking, the one that was next in the list. */
+    @Test
+    fun theOpenedExerciseIsTheOneThatComesNext() {
+        val day = listOf(exercise("a", "1.."), exercise("b", ".."), exercise("c", ".."))
+        assertEquals("a2", WorkoutOrder.next(day).text())
+        assertEquals("c1", WorkoutOrder.next(day, "c").text())
+        assertEquals("a finished one is only being looked at", "b1", WorkoutOrder.next(listOf(exercise("a", "12"), exercise("b", "..")), "a").text())
+        assertEquals("a", WorkoutOrder.current(listOf(exercise("a", "12"), exercise("b", "..")), "a")?.exerciseId)
+        assertEquals("one that was taken out", "a2", WorkoutOrder.next(day, "gone").text())
+        assertEquals("with everything done, the last one", "a", WorkoutOrder.current(listOf(exercise("a", "4"), exercise("b", "3")), null)?.exerciseId)
+    }
+
+    @Test
+    fun leavingOneForTheEndGoesToWhatCameAfterIt() {
+        val day = listOf(exercise("a", ".."), exercise("b", "1.", "s"), exercise("c", "..", "s"), exercise("d", "23"), exercise("e", ".."))
+        assertEquals("e", WorkoutOrder.insteadOf(day, "b")?.exerciseId)
+        assertEquals("a", WorkoutOrder.insteadOf(day, "e")?.exerciseId)
+        assertNull(WorkoutOrder.insteadOf(listOf(exercise("a", "..")), "a"))
+    }
+
     @Test
     fun aSupersetAlternates() {
         val round = { a: String, b: String -> listOf(exercise("a", a, "s"), exercise("b", b, "s"), exercise("c", "..")) }

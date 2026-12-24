@@ -2620,9 +2620,9 @@
     <string name="live_stop">Stop</string>
     <string name="live_blocked">If it does not show at the top or on the lock screen, turn on its live notifications.</string>
     <string name="live_chip">Chip at the top on Samsung</string>
-    <string name="live_chip_note">Samsung only shows it for the apps on its own list. This makes it show, but signed as “Gemini Intelligence”. Tapping it still opens LionFitness.</string>
-    <string name="live_samsung">Another way, under LionFitness’s own name: turn on “Live notifications for all apps” in Developer options.</string>
-    <string name="live_samsung_hidden">Another way, under LionFitness’s own name, is in Developer options. To see them: in Software information, tap Build number seven times and come back here.</string>
+    <string name="live_chip_note">It shows signed as “Gemini Intelligence”. Tapping it opens LionFitness.</string>
+    <string name="live_samsung">To show it under its own name: Developer options › “Live notifications for all apps”.</string>
+    <string name="live_samsung_hidden">Under its own name, it turns on in Developer options. To see them, tap Build number seven times in Software information.</string>
     <string name="live_allow">Open</string>
     <string name="exercises_filter">Filter</string>
 </resources>

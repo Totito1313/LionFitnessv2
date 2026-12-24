@@ -35,7 +35,6 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.logic.LoadChange
 import com.schwarckstudio.lionfitness.domain.logic.REPS_LEFT
-import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.extraRest
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.logic.loadChange
@@ -85,7 +84,7 @@ fun RestClock(secondsLeft: Int, onAddSeconds: (Int) -> Unit, modifier: Modifier 
 @Composable
 fun RestPanel(state: ActiveWorkoutState, color: Color, adapts: Boolean, onEffort: (exerciseId: String, setIndex: Int, rpe: Float?) -> Unit, onSeeSets: () -> Unit, onSkip: () -> Unit) {
     val last = state.lastDone
-    val next = remember(state.exercises) { WorkoutOrder.next(state.exercises) }
+    val next = remember(state.exercises, state.openId) { state.next }
     Column {
         // En lo que se hace por tiempo o distancia no hay repeticiones que dejar
         if (last != null && last.exercise.measure.hasReps) {

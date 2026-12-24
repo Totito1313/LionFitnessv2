@@ -90,7 +90,8 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
 - **Frost** (`FrostLevel`): **un solo material**, el de las tarjetas (`frostFill`): su color al 78 %. Lo llevan las tarjetas, los controles
   sueltos (`frostControl`) y todo lo que flota (`frostFloating`): menús, avisos y botones de la barra, que además desenfocan 20 dp lo que
   tapan. Lo gradúa un solo mando, el tinte (0,6). **Una hoja es una tarjeta que flota** (`frostPanel`): el mismo relleno, y desenfoca lo que tapa. Quien la
-  pone sobre algo suyo (el cartel de entrenar, el lienzo de compartir) le dice qué hay detrás (`behind`); sin saberlo va casi opaca, nunca cristalina.
+  pone sobre algo suyo (el cartel de entrenar, el lienzo de compartir) le dice qué hay detrás (`behind`, o `LocalPosterSource` para toda la pantalla); sin
+  saberlo va casi opaca, nunca cristalina.
   Dentro de una tarjeta, un control es un velo. El desenfoque cuesta: no se pone uno dentro de otro, y el fondo se pinta a un tercio y a 30 fotogramas.
   **Todo menú se hace con `FrostMenu`**: lleva un filo de medio punto, que lo separa cuando cae sobre una tarjeta, y sus textos de color se
   ajustan solos para leerse sobre un degradado (`onMenu`).
@@ -136,7 +137,7 @@ Frases con mayúscula solo al principio.
 | `LionRow`, `LionRowGroup`, `LionSwitchRow`, `IconCircle` | Listas de opciones; los iconos van sobre un círculo |
 | `LionGroup`, `RowDivider` | Varios grupos seguidos, como en Ajustes: el nombre en pequeño y la raya desde donde empieza el texto. El subtítulo de una fila dice cómo está, no qué es |
 | `LionTextField`, `LionPickerField` | Entrada de texto y elección en una hoja. 52 dp y radio de 28 (el buscador, en píldora), filo del acento al enfocar; la unidad va en `suffix` y el error, debajo |
-| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen y se quedan, como mucho, en tres cuartos de la pantalla: **ninguna la ocupa entera**. Lo que no quepa se desplaza solo, con su sombra; con `scrolls = false` lo hace el contenido (una lista larga, un botón fijo abajo). Borrar se confirma en una, con los dos botones lado a lado si caben |
+| `LionSheet`, `LionSheetCard`, `LionConfirmSheet` | Hojas que flotan con 12 dp de margen y se quedan, como mucho, en tres cuartos de la pantalla: **ninguna la ocupa entera**. Con el teclado suben por encima de él (`sheetBottom`), sin pasar de la barra de estado. Lo que no quepa se desplaza solo, con su sombra; con `scrolls = false` lo hace el contenido (una lista larga, un botón fijo abajo). Borrar se confirma en una, con los dos botones lado a lado si caben |
 | `LionDialog` | Corta lo que se estaba haciendo y hay que contestar. Para lo demás, una hoja |
 | `LionBarChart`, `LionLineChart`, `LionProgressBar`, `LionRing` | Gráficas en Canvas, sin librerías. La de línea puede llevar una meta, punteada y con su rótulo |
 | `LionDonut`, `LionMeter`, `LionPageDots` | De qué se compone un total, cuánto va de algo con tope y por qué página se va |
@@ -209,7 +210,11 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 - **Gráficas y barras** (`rememberReveal`): la primera vez que se ven se dibujan solas; al volver ya están hechas.
 - **Menos animaciones** (Ajustes › Aspecto): `MotionTokens.calm` quita rebotes, giros y corrimientos, y `LocalMotionEnabled` para los fondos.
 - **Entrar**: las filas de una lista caen en cascada (420 ms, 40 entre una y otra) al cargar y al cambiar un filtro. En
-  Inicio suben las tarjetas, solo al abrir la app. Lo que aparece al desplazarse ya está en su sitio (`staggerIn`).
+  Inicio suben las tarjetas, solo al abrir la app. Lo que aparece al desplazarse ya está en su sitio (`staggerIn`). La cuenta empieza cuando la
+  pantalla ya se pintó, y al abrir la app la de carga no se quita hasta entonces (`LocalScreenReady`).
+- **Una capa transparente recorta**: por debajo de opacidad 1, Compose dibuja la pieza en un papel de su tamaño y se come lo que sobresale (sombras,
+  carteles que sangran). Quien se funda y sobresalga lleva `Modifier.airy`.
+- **Lo que nace arriba se ve** (`rememberTopList`): una lista se agarra a lo que ya estaba en pantalla, así que lo nuevo quedaba escondido encima.
 - **Cifras** (`RollingFigure`): la de un encabezado y la del resumen giran como un rodillo; dan la vuelta entera solo la
   primera vez. Es para una cifra por pantalla, no para las de una tabla.
 - **Cambiar de contenido en el mismo sitio** (`LionSwap`): lo viejo se va en 150 ms y lo nuevo entra por partes, corrido 12 dp y algo
@@ -319,8 +324,9 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
   (`TrainingPanel`) con lo que toca ahora; las series van en fichas y los demás ejercicios, en la pastilla de arriba (`OrderPill`).
 - El panel tiene un asa: plegado es una pastilla con la serie y su botón, y el cuerpo entero señala dónde da cada ejercicio (`BodyPins`).
 - Debajo del cartel está todo el entreno (`WholeWorkout`): el cuerpo encogido con lo que se lleva, la tabla del ejercicio (`ExerciseTable`)
-  y los que siguen, que se mueven manteniéndolos. Su barra marca la serie y, al descansar, es el reloj. Ahí las tarjetas son `PosterCard`,
-  enteras: sobre un color vivo, dejar pasar el fondo no se leería.
+  y los que siguen, que se mueven manteniéndolos. Su barra marca la serie y, al descansar, es el reloj.
+- **Un solo material en toda la pantalla**: la barra de arriba, la pastilla de ejercicios, la de series, el panel, las tarjetas y las hojas son el
+  mismo Frost, que desenfoca el cartel que tiene detrás. La pastilla de series mide lo mismo que su botón ⋮.
 - Los discos (`PlateCalculatorSheet`): la barra dibujada, con los que entran y salen al girar la rueda. Tocar uno lo pone, tocar uno de la barra lo quita, y lo que
   haya se lleva a la serie. Lo que hay en el gimnasio va plegado: se dice una vez.
 - En un teléfono bajo o con la letra grande quedan el nombre, las series y el reloj; lo demás está deslizando.
