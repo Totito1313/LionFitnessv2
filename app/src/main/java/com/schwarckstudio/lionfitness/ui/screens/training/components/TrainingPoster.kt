@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -25,21 +26,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -67,11 +71,14 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.exerciseFigure
+import com.schwarckstudio.lionfitness.ui.components.kit.FrostInside
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
-import com.schwarckstudio.lionfitness.ui.components.kit.LocalCardDepth
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
+import com.schwarckstudio.lionfitness.ui.components.kit.frostPanel
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.trainingWaves
@@ -81,11 +88,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
-import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.planText
 import com.schwarckstudio.lionfitness.util.text
+import dev.chrisbanes.haze.HazeState
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Hasta dónde llega el velo que separa los títulos del cuerpo. */
 private val TitleReach = 250.dp
@@ -180,14 +189,31 @@ fun ExerciseTitle(exercise: ActiveWorkoutExercise, modifier: Modifier = Modifier
     }
 }
 
-/** Las series del ejercicio en fichas: las hechas, la que toca y las que faltan. Tocar una la trae al panel. Al final, añadir otra. */
+/**
+ * Las series del ejercicio, juntas en una pastilla que dice lo que son: las hechas, la que toca y las que faltan. Tocar una la trae al panel;
+ * mantenerla cambia de qué tipo es o la quita. Al final, una menos o una más.
+ */
 @Composable
 fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseActions, modifier: Modifier = Modifier) {
+    val ink = LionTheme.colors.OnDark
+    val row = rememberScrollState()
+    // La que toca se ve siempre, también con ocho series
+    LaunchedEffect(current, exercise.sets.size) { if (current != null) row.animateScrollTo((row.maxValue * current / exercise.sets.lastIndex.coerceAtLeast(1).toFloat()).roundToInt()) }
     Row(
         modifier.fillMaxWidth().padding(horizontal = LionSpace.x14, vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
-        Row(Modifier.weight(1f).fadingHorizontalScroll(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            exercise.sets.forEachIndexed { index, set -> SetChip(set, exercise.measure, index == current) { actions.onSelectSet(set) } }
+        Row(
+            Modifier.weight(1f).clip(LionShapes.Pill).background(LionTheme.colors.Ink.copy(alpha = LionTheme.tokens.poster.silhouette * 0.7f)).padding(LionSpace.x6), Arrangement.spacedBy(LionSpace.x6), Alignment.CenterVertically
+        ) {
+            Text(stringResource(R.string.train_sets_label), Modifier.padding(start = LionSpace.x10, end = LionSpace.x4), ink, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+            Row(Modifier.weight(1f).fadingHorizontalScroll(row), horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+                exercise.sets.forEachIndexed { index, set ->
+                    key(set.id) { SetChip(set, exercise.measure, index == current, exercise.sets.size > 1, { actions.onTypeChange(index, it) }, { actions.onDeleteSet(index) }) { actions.onSelectSet(set) } }
+                }
+            }
+            // Solo se quita con un toque la última, y si está sin hacer
+            val last = exercise.sets.lastIndex
+            AnimatedVisibility(last > 0 && !exercise.sets[last].isCompleted) { PosterButton(UiIcons.Minus, stringResource(R.string.train_less_sets), { actions.onDeleteSet(last) }, size = LionSize.Medium) }
             PosterButton(UiIcons.Plus, stringResource(R.string.train_add_set), actions.onAddSet, size = LionSize.Medium)
         }
         ExerciseMenu(exercise, actions)
@@ -195,7 +221,8 @@ fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseAc
 }
 
 @Composable
-private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean, onClick: () -> Unit) {
+private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean, canDelete: Boolean, onType: (SetType) -> Unit, onDelete: () -> Unit, onClick: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
     val colors = LionTheme.colors
     val fill by animateColorAsState(
         when {
@@ -211,24 +238,31 @@ private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean,
         name, set.type.toDisplayName().takeIf { set.type != SetType.NORMAL }, (if (set.isCompleted) set.toLog(measure).text() else set.planText(measure)).ifEmpty { null },
         stringResource(R.string.train_record).takeIf { set.isPersonalRecord }, stringResource(R.string.train_set_completed).takeIf { set.isCompleted }
     ).joinToString(", ")
-    Box(
-        Modifier.pressable(onClick, role = Role.Tab).size(LionSize.Medium).clip(CircleShape).background(fill).semantics { contentDescription = label; selected = isCurrent }, contentAlignment = Alignment.Center
-    ) {
-        if (set.isCompleted) Icon(if (set.isPersonalRecord) UiIcons.Trophy else UiIcons.Check, null, tint = ink, modifier = Modifier.size(LionIcon.Medium))
-        else Text(set.setNumber.toString(), Modifier.clearAndSetSemantics { }, ink, style = LionType.number.copy(fontWeight = FontWeight.Bold))
+    Box {
+        Box(
+            Modifier.pressable(onClick, role = Role.Tab, onLongClickLabel = stringResource(R.string.train_set_type), onLongClick = { open = true }).size(LionSize.Medium).clip(CircleShape).background(fill)
+                .semantics { contentDescription = label; selected = isCurrent },
+            contentAlignment = Alignment.Center
+        ) {
+            // Una que no es normal lleva su letra: que cambió se ve sin abrirla
+            val code = set.type.letter()
+            if (set.isCompleted) Icon(if (set.isPersonalRecord) UiIcons.Trophy else UiIcons.Check, null, tint = ink, modifier = Modifier.size(LionIcon.Medium))
+            else Text(code ?: set.setNumber.toString(), Modifier.clearAndSetSemantics { }, ink, style = LionType.number.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+        }
+        LionDropDownMenu(open, { open = false }) { SetOptions(set, canDelete, onType, onDelete) { open = false } }
     }
 }
 
-/** El panel de abajo, que flota sobre el cartel. Con letra muy grande o el teclado abierto, se desplaza por dentro; con [scrolls] a falso, de eso se ocupa lo que lleve. */
+/**
+ * El panel de abajo, que flota sobre el cartel con el material de cualquier tarjeta: [behind] es lo que tapa, para desenfocarlo. Con letra muy
+ * grande o el teclado abierto, se desplaza por dentro; con [scrolls] a falso, de eso se ocupa lo que lleve.
+ */
 @Composable
-fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, handle: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val tokens = LionTheme.tokens
-    val shape = RoundedCornerShape(tokens.poster.radius.dp)
-    val color = LionTheme.colors.CardBackground
-    CompositionLocalProvider(LocalCardDepth provides 1, LocalEdgeColor provides color) {
-        Column(
-            modifier.fillMaxWidth().shadow(tokens.sheet.shadow.dp, shape, clip = false).clip(shape).background(color)
-        ) {
+fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, behind: HazeState? = null, handle: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(LionTheme.tokens.poster.radius.dp)
+    val panel = modifier.fillMaxWidth().frostPanel(shape, LionTheme.colors.CardBackground, source = behind)
+    FrostInside {
+        Column(panel) {
             handle?.invoke()
             Column(
                 (if (scrolls) Modifier.fadingVerticalScroll() else Modifier).padding(start = LionSpace.x16, end = LionSpace.x16, bottom = LionSpace.x16, top = if (handle != null) LionSpace.x2 else LionSpace.x16), content = content
@@ -237,11 +271,11 @@ fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, handle
     }
 }
 
-/** Una tarjeta sobre el cartel. Entera aunque las demás dejen pasar el fondo: detrás tiene un color vivo y no se leería igual. */
+/** Una tarjeta sobre el cartel, del mismo material que las demás: lo de detrás es un color liso, así que no hay nada que desenfocar. */
 @Composable
 fun PosterCard(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(LionSpace.x12), onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val color = LionTheme.colors.CardBackground
-    CompositionLocalProvider(LocalCardDepth provides 1, LocalEdgeColor provides color) {
+    val color = if (LocalAppearance.current.frost) frostFill() else LionTheme.colors.CardBackground
+    FrostInside {
         Column(
             modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier).clip(LionShapes.RowPill).background(color).padding(contentPadding), content = content
         )

@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.screens.training.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -31,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +41,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
@@ -62,7 +66,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
-import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.orderActions
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
@@ -71,6 +75,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.localText
@@ -85,6 +90,9 @@ class WorkoutActions(
     val onSkipRest: () -> Unit, val onRepsLeft: (exerciseId: String, index: Int, rpe: Float?) -> Unit, val onFinish: () -> Unit
 )
 
+/** Lo que se apaga bajo el encabezado: la lista empieza justo después. */
+internal val TopFade = 26.dp
+
 /** Lo que tapa la barra que flota abajo. */
 private val BarRoom = 150.dp
 
@@ -96,7 +104,7 @@ private val BarRoom = 150.dp
 fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, shownSet: Int?, color: Color, actions: ExerciseActions, workout: WorkoutActions, modifier: Modifier = Modifier) {
     val list = rememberLazyListState()
     val haptics = rememberLionHaptics()
-    val exercises = state.exercises
+    val exercises = remember(state.exercises, current.exerciseId) { WorkoutOrder.arranged(state.exercises, current.exerciseId) }
     val pending = exercises.filter { !it.isCompleted && it.exerciseId != current.exerciseId }
     val done = exercises.filter { it.isCompleted && it.exerciseId != current.exerciseId }
     val names = remember(exercises) { shortNames(exercises.map { it.exerciseName }) }
@@ -107,10 +115,10 @@ fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, show
     val last = state.lastDone.takeIf { state.isRestTimerRunning && it?.exercise?.exerciseId == current.exerciseId && current.measure.hasReps }
     Box(modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.fillMaxSize().fadingEdges(list), list, PaddingValues(start = LionSpace.x14, end = LionSpace.x14, top = LionSpace.x4, bottom = BarRoom + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+            Modifier.fillMaxSize(), list, PaddingValues(start = LionSpace.x14, end = LionSpace.x14, top = TopFade, bottom = BarRoom + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
         ) {
-            item(key = "so-far") { SoFar(state, current, shownSet, workout.onUp) }
+            item(key = "so-far") { SoFar(state, exercises, current, shownSet, workout.onUp) }
             item(key = "now-${current.exerciseId}") {
                 ExerciseTable(current, shownSet, color, last?.index, actions, { index, rpe -> workout.onRepsLeft(current.exerciseId, index, rpe) })
             }
@@ -150,9 +158,8 @@ private fun PosterLabel(text: String, note: String?) {
 
 /** El cuerpo encogido con lo que ya se ha trabajado, los kilos que se llevan y una marca por serie. Tocarlo vuelve al cartel. */
 @Composable
-private fun SoFar(state: ActiveWorkoutState, current: ActiveWorkoutExercise, shownSet: Int?, onUp: () -> Unit) {
+private fun SoFar(state: ActiveWorkoutState, exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExercise, shownSet: Int?, onUp: () -> Unit) {
     val ink = LionTheme.colors.OnDark
-    val exercises = state.exercises
     val worked = remember(exercises) { exercises.map { exercise -> exercise.work to exercise.sets.count { it.isCompleted && it.type != SetType.WARMUP } }.filter { it.second > 0 }.totalWork() }
     Row(
         Modifier.fillMaxWidth().pressable(onUp, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_back_to_set)).clip(RoundedCornerShape(LionTheme.tokens.poster.radius.dp))
@@ -171,16 +178,17 @@ private fun SoFar(state: ActiveWorkoutState, current: ActiveWorkoutExercise, sho
                 stringResource(R.string.train_where, exercises.indexOf(current) + 1, exercises.size, before + (shownSet ?: current.sets.lastIndex) + 1, exercises.sumOf { it.sets.size }),
                 style = LionType.control.copy(fontWeight = FontWeight.Bold), color = ink
             )
-            Row(Modifier.fillMaxWidth().padding(top = LionSpace.x4).height(LionSpace.x6), horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-                exercises.forEach { exercise ->
-                    Row(Modifier.weight(exercise.sets.size.coerceAtLeast(1).toFloat()), horizontalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
+            // Un tramo por ejercicio: al cambiarlos de orden, cada uno corre a su sitio nuevo
+            LookaheadScope { Row(Modifier.fillMaxWidth().padding(top = LionSpace.x4).height(LionSpace.x6), horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+                exercises.forEach { exercise -> key(exercise.exerciseId) {
+                    Row(Modifier.animateBounds(this@LookaheadScope).weight(exercise.sets.size.coerceAtLeast(1).toFloat()), horizontalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                         exercise.sets.forEachIndexed { index, set ->
                             val isNow = exercise.exerciseId == current.exerciseId && index == shownSet
                             Box(Modifier.weight(1f).height(LionSpace.x6).clip(LionShapes.Pill).background(ink.copy(alpha = if (set.isCompleted) 1f else if (isNow) 0.7f else 0.26f)))
                         }
                     }
-                }
-            }
+                } }
+            } }
         }
         Box(Modifier.size(LionSize.Small).clip(CircleShape).background(ink.copy(alpha = LionTheme.tokens.poster.button)), contentAlignment = Alignment.Center) { Icon(UiIcons.ArrowUp, null, tint = ink, modifier = Modifier.size(LionIcon.Medium)) }
     }
@@ -223,7 +231,7 @@ private fun BoxScope.LiveBar(state: ActiveWorkoutState, current: ActiveWorkoutEx
         Modifier.align(Alignment.BottomCenter).padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + LionSpace.x10), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x6)
     ) {
         Row(
-            Modifier.shadow(LionTheme.tokens.sheet.shadow.dp, LionShapes.Pill, clip = false).clip(LionShapes.Pill).background(colors.CardBackground).padding(horizontal = LionSpace.x32, vertical = LionSpace.x8), Arrangement.spacedBy(LionSpace.x18),
+            Modifier.shadow(LionTheme.tokens.sheet.shadow.dp, LionShapes.Pill, clip = false).clip(LionShapes.Pill).background(if (LocalAppearance.current.frost) frostFill() else colors.CardBackground).padding(horizontal = LionSpace.x32, vertical = LionSpace.x8), Arrangement.spacedBy(LionSpace.x18),
             Alignment.CenterVertically
         ) {
             AnimatedContent(if (state.isRestTimerRunning) 0 else if (state.pendingSets == 0) 1 else 2, transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform() }, contentAlignment = Alignment.Center, label = "liveBar") { mode ->

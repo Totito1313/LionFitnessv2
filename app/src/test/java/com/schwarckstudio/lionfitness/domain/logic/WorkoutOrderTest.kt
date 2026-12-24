@@ -37,6 +37,19 @@ class WorkoutOrderTest {
         assertNull(WorkoutOrder.after(listOf(exercise("a", "12"), exercise("b", "34")), "b"))
     }
 
+    /** Opened out of turn, the list showed first what was left behind although it was not what came next. */
+    @Test
+    fun theOrderShownIsTheOneThatWillBeFollowed() {
+        val day = listOf(exercise("a", ".."), exercise("b", "12"), exercise("c", ".."), exercise("d", ".."), exercise("e", ".."))
+        fun List<ActiveWorkoutExercise>.ids() = joinToString("") { it.exerciseId }
+        assertEquals("bcdea", WorkoutOrder.arranged(day, "c").ids())
+        assertEquals("nothing to change", "abcde", WorkoutOrder.arranged(day, null).ids())
+        // Moving the last one shown up by one leaves it exactly there
+        val shown = WorkoutOrder.arranged(day, "c")
+        assertEquals("bcdae", WorkoutOrder.move(shown, "a", "e").ids())
+        assertEquals("a superset stays together", "abc", WorkoutOrder.arranged(listOf(exercise("a", "..", "s"), exercise("b", "..", "s"), exercise("c", "..")), "b").ids())
+    }
+
     @Test
     fun aSupersetAlternates() {
         val round = { a: String, b: String -> listOf(exercise("a", a, "s"), exercise("b", b, "s"), exercise("c", "..")) }

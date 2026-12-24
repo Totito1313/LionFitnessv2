@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -49,6 +48,7 @@ import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.face
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -133,14 +133,14 @@ fun BodyMedal(work: BodyWork, color: Color, modifier: Modifier = Modifier, size:
     val ink = if (resting) restingColors() else posterColors()
     val helper = LionTheme.tokens.poster.helper
     // Con capa propia no se vuelven a trazar los músculos al desplazar una lista
-    Canvas(modifier.size(size).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(shape).background(if (resting) LionTheme.colors.Cell else color)) {
+    Canvas(modifier.size(size).drawnOnce().clip(shape).background(if (resting) LionTheme.colors.Cell else color)) {
         drawBody(side, window, ink, fibers = false) { work.strength(it, helper) }
     }
 }
 
 /** El círculo de una rutina: la figura que eligió la persona o, si no eligió, lo que trabaja. [isDone] le pone la marca de hecha. */
 @Composable
-fun RoutineMedal(routine: RoutineLook, modifier: Modifier = Modifier, size: Dp = LionSize.Thumb, resting: Boolean = false, isDone: Boolean = false) {
+fun RoutineMedal(routine: RoutineLook, modifier: Modifier = Modifier, size: Dp = LionSize.Thumb, resting: Boolean = false, isDone: Boolean = false, ring: Color = LionTheme.colors.CardBackground) {
     val figure = routine.iconKey?.let(LionIcons::getDrawableResId)
     Box(modifier) {
         when {
@@ -150,7 +150,7 @@ fun RoutineMedal(routine: RoutineLook, modifier: Modifier = Modifier, size: Dp =
             }
             else -> BodyMedal(routine.shape, routine.color, size = size, resting = resting, kind = routine.kind)
         }
-        if (isDone) DoneBadge(Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp))
+        if (isDone) DoneBadge(Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp), ring = ring)
     }
 }
 
@@ -191,24 +191,24 @@ private fun FigureCircle(drawable: Int, color: Color, size: Dp, resting: Boolean
 fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting: Boolean = false) {
     val shape = routine.shape
     val helper = LionTheme.tokens.poster.helper
-    MiniBody({ shape.strength(it, helper) }, modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }, if (resting) LionTheme.colors.TextPrimary.copy(alpha = 0.32f) else routine.tint)
+    MiniBody({ shape.strength(it, helper) }, modifier.drawnOnce(), if (resting) LionTheme.colors.TextPrimary.copy(alpha = 0.32f) else routine.tint)
 }
 
 /**
  * El cuerpo a tamaño de cartel sobre un color vivo, por el lado que mejor enseña [work]. Mide [height] de la cabeza a los pies: lo que
  * no quepa queda fuera. Lo que se trabaja cae a [focusY] de la altura de la pieza sin que la cabeza baje de [headroom], y el eje del
- * cuerpo a [centerX] de su ancho. Con [filled] se llena de blanco desde los pies, de 0 a 1.
+ * cuerpo a [centerX] de su ancho. Con [filled] se llena de blanco desde los pies, de 0 a 1. [isKept] apagado, quien lo usa ya lo guarda dibujado.
  */
 @Composable
 fun BodyPoster(
-    work: BodyWork, height: Dp, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null
+    work: BodyWork, height: Dp, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null, isKept: Boolean = filled == null
 ) {
     val main = rememberFocus(work, kind)
     val side = rememberSide(work, main)
     val ink = posterColors()
     val helper = LionTheme.tokens.poster.helper
     val white = LionTheme.colors.OnDark
-    Canvas(modifier.fillMaxSize()) {
+    Canvas(modifier.fillMaxSize().then(if (isKept) Modifier.drawnOnce() else Modifier)) {
         val scale = height.toPx() / BodyShapes.HEIGHT
         val at = side.placeIn(size, main, scale, centerX, focusY, headroom.toPx())
         val top = at.y
@@ -324,7 +324,7 @@ fun RoutinePosterBody(routine: RoutineLook, modifier: Modifier = Modifier) = Wor
 internal fun WorkedBody(work: BodyWork, colors: BodyColors, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full) {
     val side = rememberSide(work, rememberFocus(work, kind))
     val helper = LionTheme.tokens.poster.helper
-    Canvas(modifier.aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+    Canvas(modifier.aspectRatio(side.whole.width / side.whole.height).drawnOnce()) {
         drawBody(side, side.whole, colors, fibers = false) { work.strength(it, helper) }
     }
 }
@@ -338,7 +338,7 @@ fun PosterBodies(work: BodyWork, modifier: Modifier = Modifier, also: BodyWork? 
     val most = MusclePart.entries.maxOf { work.shade(it) }.coerceAtLeast(1f)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
         listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { side ->
-            Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+            Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).drawnOnce()) {
                 drawBody(side, side.whole, ink, fibers = false) { part -> maxOf((work.shade(part) / most).let { if (it > 0f) helper + (1f - helper) * it else 0f }, if (also != null && also.shade(part) > 0f) helper * 0.7f else 0f) }
             }
         }

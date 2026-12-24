@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
@@ -48,6 +49,12 @@ import kotlin.math.sin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/**
+ * Un dibujo con muchos trazos que casi nunca cambia: se traza una vez y al desplazar o al animar lo de alrededor solo se mueve. No es para lo
+ * que se anima por dentro.
+ */
+fun Modifier.drawnOnce(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
 
 /** La curva de la app: sale rápido y frena suave. */
 val LionEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)

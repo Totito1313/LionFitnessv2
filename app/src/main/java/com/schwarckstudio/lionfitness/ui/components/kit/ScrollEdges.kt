@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
-import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyListState
@@ -23,6 +22,7 @@ import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
@@ -148,6 +148,13 @@ fun Modifier.fadeTop(list: LazyListState, header: Dp = 0.dp): Modifier {
             size = Size(size.width, from + length), blendMode = BlendMode.DstIn
         )
     }
+}
+
+/** Lo que se desliza por debajo de un encabezado sin fondo se apaga en sus primeros [edge], según [moved]: 0, quieto y entero. */
+fun Modifier.fadeUnder(edge: Dp, moved: () -> Float): Modifier = graphicsLayer { compositingStrategy = if (moved() > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto }.drawWithContent {
+    drawContent()
+    val amount = (moved() * 8f).coerceIn(0f, 1f)
+    if (amount > 0f) drawRect(Brush.verticalGradient(listOf(Mask.copy(alpha = 1f - amount), Mask), 0f, edge.toPx()), size = Size(size.width, edge.toPx()), blendMode = BlendMode.DstIn)
 }
 
 @Composable

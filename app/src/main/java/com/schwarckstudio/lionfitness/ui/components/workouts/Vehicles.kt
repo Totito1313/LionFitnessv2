@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.workouts
 
-import com.schwarckstudio.lionfitness.ui.components.kit.Mask
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
@@ -19,6 +18,8 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
+import com.schwarckstudio.lionfitness.ui.components.kit.Mask
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 /** Qué es cada trozo de un vehículo: con eso se pinta de un solo color y se distinguen las partes. */
@@ -88,7 +89,7 @@ val HeavyThing.drawingRatio: Float get() = vehicle?.let { it.length / it.height 
 @Composable
 fun VehicleDrawing(thing: HeavyThing, colors: VehicleColors, modifier: Modifier = Modifier) {
     val vehicle = thing.vehicle ?: return
-    Canvas(modifier.aspectRatio(vehicle.length / vehicle.height)) {
+    Canvas(modifier.aspectRatio(vehicle.length / vehicle.height).drawnOnce()) {
         val scale = size.width / vehicle.length
         withTransform({
             translate(0f, size.height)

@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
@@ -37,6 +39,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.exerciseFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -51,9 +54,10 @@ private const val MostNext = 3
 @Composable
 fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExercise, color: Color, onOpen: (ActiveWorkoutExercise) -> Unit, onAll: () -> Unit, modifier: Modifier = Modifier) {
     val ink = LionTheme.colors.OnDark
-    val position = exercises.indexOf(current)
-    // Primero los que vienen detrás y luego lo que quedó atrás sin hacer
-    val rest = (exercises.drop(position + 1) + exercises.take(position)).let { others -> others.filter { !it.isCompleted } + others.filter { it.isCompleted } }
+    val order = remember(exercises, current) { WorkoutOrder.arranged(exercises, current.exerciseId) }
+    val position = order.indexOf(current)
+    // Con todo lo demás hecho, se puede volver a lo hecho
+    val rest = (order - current).sortedBy { it.isCompleted }
     val next = rest.firstOrNull { !it.isCompleted }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val shown = ((maxWidth - RoomForWords * LocalDensity.current.fontScale) / (LionSize.Large + LionSpace.x6)).toInt().coerceIn(0, MostNext)
@@ -73,8 +77,15 @@ fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExer
                 }
             }
             rest.take(shown).forEach { other ->
-                Box(Modifier.pressable({ onOpen(other) }).semantics { contentDescription = other.exerciseName }) { OrderMark(other, isCurrent = false, color, LionSize.Large, isDone = other.isCompleted) }
+                Box(Modifier.pressable({ onOpen(other) }).semantics { contentDescription = other.exerciseName }) {
+                    OrderMark(other, isCurrent = false, color, LionSize.Large, isDone = other.isCompleted)
+                    // Su turno: sin el número, tres dibujos no dicen que es lo que viene
+                    Box(Modifier.align(Alignment.BottomEnd).size(LionSize.Dot).clip(CircleShape).background(ink), contentAlignment = Alignment.Center) {
+                        Text((order.indexOf(other) + 1).toString(), Modifier.clearAndSetSemantics { }, color, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+                    }
+                }
             }
+            Icon(UiIcons.ChevronDown, null, tint = ink, modifier = Modifier.padding(end = LionSpace.x6).size(LionIcon.Small))
         }
     }
 }

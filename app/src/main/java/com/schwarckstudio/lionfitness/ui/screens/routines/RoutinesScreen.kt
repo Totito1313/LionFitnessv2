@@ -13,14 +13,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,7 +44,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
+import com.schwarckstudio.lionfitness.ui.components.kit.PagerSync
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -75,7 +75,6 @@ import com.schwarckstudio.lionfitness.ui.screens.share.AiPlanSheet
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Routines
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import kotlinx.coroutines.flow.drop
 
 private const val SHARE_LINK = "lionfitness://share/"
 
@@ -85,8 +84,7 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val pager = rememberPagerState(initialPage = selectedTab) { 3 }
-    LaunchedEffect(selectedTab) { if (pager.currentPage != selectedTab) pager.animateScrollToPage(selectedTab) }
-    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect(onTabSelected) }
+    PagerSync(pager, selectedTab, onTabSelected)
 
     val tabs = rememberPinnedHeader(estimate = 48.dp) {
         LionTabs(
@@ -111,7 +109,7 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
     )
 
     Box(Modifier.fillMaxSize()) {
-        HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
+        HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1, flingBehavior = lionPagerFling(pager)) { page ->
             if (state.isLoading) return@HorizontalPager
             when (page) {
                 0 -> RoutineList(state, tabs, viewModel)

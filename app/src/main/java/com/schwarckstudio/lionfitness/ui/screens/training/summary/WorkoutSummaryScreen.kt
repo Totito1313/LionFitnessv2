@@ -82,6 +82,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
@@ -170,7 +171,7 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
                 PosterButton(UiIcons.Close, stringResource(R.string.content_desc_close), onDone)
                 PosterButton(UiIcons.Camera, stringResource(R.string.log_photo), { addingPhoto = true })
             }
-            HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top) { index ->
+            HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top, flingBehavior = lionPagerFling(pager)) { index ->
                 Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(horizontal = LionSpace.x20, vertical = LionSpace.x10)) {
                     when (pages[index]) {
                         SummaryPage.Total -> TotalPage(report, previous)

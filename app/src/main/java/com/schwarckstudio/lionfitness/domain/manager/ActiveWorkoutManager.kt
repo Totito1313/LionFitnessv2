@@ -366,8 +366,8 @@ class ActiveWorkoutManager @Inject constructor(
         state.copy(exercises = (state.exercises - group.toSet()) + group)
     }
     
-    /** Lo pone en el sitio de otro. */
-    fun moveExercise(exerciseId: String, toId: String) = _state.update { it.copy(exercises = WorkoutOrder.move(it.exercises, exerciseId, toId)) }
+    /** Lo pone en el sitio de otro. [currentId] es por cuál se va: el orden es el que se ve. */
+    fun moveExercise(exerciseId: String, toId: String, currentId: String? = null) = _state.update { it.copy(exercises = WorkoutOrder.move(WorkoutOrder.arranged(it.exercises, currentId), exerciseId, toId)) }
 
     /** Pausa o reanuda. */
     fun pauseWorkout() {

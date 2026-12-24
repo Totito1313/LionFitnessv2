@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.workouts
 
-import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,11 +49,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -95,7 +96,7 @@ fun HeatCalendar(
         Row(Modifier.padding(top = LionSpace.x10, bottom = LionSpace.x6)) {
             repeat(7) { Text(dayLetter(it), Modifier.weight(1f), colors.TextSecondary, style = LionType.control, textAlign = TextAlign.Center) }
         }
-        HorizontalPager(pager, Modifier.fillMaxWidth().animateContentSize(), verticalAlignment = Alignment.Top, pageSpacing = LionSpace.x14) { page -> Month(first.plusMonths(page.toLong()), days, today, planned, shown, open, onDay) }
+        HorizontalPager(pager, Modifier.fillMaxWidth().animateContentSize(), verticalAlignment = Alignment.Top, pageSpacing = LionSpace.x14, flingBehavior = lionPagerFling(pager)) { page -> Month(first.plusMonths(page.toLong()), days, today, planned, shown, open, onDay) }
         Row(Modifier.padding(top = LionSpace.x10, start = LionSpace.x4), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             Text(stringResource(if (shown == HeatBy.Volume) R.string.log_less else R.string.log_easy), style = LionType.control, color = colors.TextSecondary)
             (1..HEAT_LEVELS).forEach { Box(Modifier.size(LionSpace.x12).clip(CircleShape).background(heatColor(it))) }

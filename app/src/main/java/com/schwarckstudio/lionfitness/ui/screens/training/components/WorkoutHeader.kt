@@ -66,7 +66,8 @@ fun WorkoutHeader(state: ActiveWorkoutState, restLeft: Int?, onBack: () -> Unit,
                 Icon(UiIcons.Timer, stringResource(R.string.train_rest), tint = ink, modifier = Modifier.size(LionIcon.Small))
                 Text(clockText(restLeft.toLong()), style = LionType.number.copy(fontWeight = FontWeight.Bold), color = ink)
             } else PosterPill(onTogglePause, onClickLabel = stringResource(if (state.isPaused) R.string.train_resume else R.string.train_pause)) { ink ->
-                if (state.isPaused) Icon(UiIcons.Play, stringResource(R.string.train_paused), tint = ink, modifier = Modifier.size(LionIcon.Small))
+                // Siempre a la vista: sin él nadie sabría que el reloj se toca
+                Icon(if (state.isPaused) UiIcons.Play else UiIcons.Pause, if (state.isPaused) stringResource(R.string.train_paused) else null, tint = ink, modifier = Modifier.size(LionIcon.Small))
                 Text(state.routineName, Modifier.weight(1f, fill = false), ink, style = bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(clockText(state.liveStats.durationSeconds), style = LionType.number.copy(fontWeight = FontWeight.Bold), color = ink)
                 if (!state.isPaused && state.liveStats.heartRate > 0) {
@@ -75,6 +76,9 @@ fun WorkoutHeader(state: ActiveWorkoutState, restLeft: Int?, onBack: () -> Unit,
                 }
             }
         }
-        PosterPill(onFinish) { ink -> Text(stringResource(R.string.train_finish), style = bold, color = ink) }
+        PosterPill(onFinish) { ink ->
+            Icon(UiIcons.Check, null, tint = ink, modifier = Modifier.size(LionIcon.Small))
+            Text(stringResource(R.string.train_finish), style = bold, color = ink)
+        }
     }
 }

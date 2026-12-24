@@ -278,26 +278,27 @@ private fun SetTypePicker(set: ActiveWorkoutSet, total: Int, canDelete: Boolean,
             onClick = { open = true }
         )
         LionDropDownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x8))
-            SetType.entries.forEach { type ->
-                LionDropdownMenuItem(
-                    text = type.toDisplayName(),
-                    onClick = { onTypeChange(type); open = false },
-                    selected = type == set.type
-                )
-            }
-            if (canDelete) {
-                Hairline()
-                LionDropdownMenuItem(
-                    text = stringResource(R.string.train_delete_set),
-                    onClick = { open = false; onDelete() },
-                    icon = UiIcons.Trash,
-                    textColor = LionTheme.colors.NegativeText,
-                    iconColor = LionTheme.colors.NegativeText
-                )
-            }
+            SetOptions(set, canDelete, onTypeChange, onDelete) { open = false }
         }
     }
+}
+
+/** Lo que se le puede hacer a una serie: decir de qué tipo es y quitarla. */
+@Composable
+internal fun SetOptions(set: ActiveWorkoutSet, canDelete: Boolean, onTypeChange: (SetType) -> Unit, onDelete: () -> Unit, close: () -> Unit) {
+    Eyebrow(stringResource(R.string.train_set_type), Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x8))
+    SetType.entries.forEach { type -> LionDropdownMenuItem(type.toDisplayName(), { onTypeChange(type); close() }, selected = type == set.type) }
+    if (!canDelete) return
+    Hairline()
+    LionDropdownMenuItem(stringResource(R.string.train_delete_set), { close(); onDelete() }, icon = UiIcons.Trash, textColor = LionTheme.colors.NegativeText, iconColor = LionTheme.colors.NegativeText)
+}
+
+/** La letra de un tipo de serie, para donde no cabe el nombre; null en una normal. */
+@Composable
+internal fun SetType.letter(): String? = when (this) {
+    SetType.NORMAL -> null
+    SetType.WARMUP -> stringResource(R.string.train_warmup_letter)
+    else -> toShortCode()
 }
 
 @Composable

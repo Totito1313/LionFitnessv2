@@ -62,6 +62,20 @@ object WorkoutOrder {
         return rest.take(at) + moving + rest.drop(at)
     }
 
+    /**
+     * El entreno en el orden en que se va a hacer si se sigue por [currentId]: lo ya hecho, lo de ahora con su superserie, lo que viene detrás y,
+     * al final, lo que quedó atrás. Es como se enseña, y sobre lo que se mueve: mover uno en otro orden lo dejaría donde no se soltó.
+     */
+    fun arranged(exercises: List<ActiveWorkoutExercise>, currentId: String?): List<ActiveWorkoutExercise> {
+        val now = currentId?.let { group(exercises, it) }.orEmpty()
+        // Volver a mirar uno ya hecho no cambia lo que sigue
+        if (now.all { it.isCompleted }) return exercises
+        val at = exercises.indexOf(now.first())
+        val others = (exercises.drop(at) + exercises.take(at)) - now.toSet()
+        val (done, left) = others.partition { one -> group(exercises, one.exerciseId).all { it.isCompleted } }
+        return done.sortedBy { exercises.indexOf(it) } + now + left
+    }
+
     /** Une un ejercicio con el que tiene debajo. */
     fun link(exercises: List<ActiveWorkoutExercise>, exerciseId: String, newId: () -> String): List<ActiveWorkoutExercise> =
         exercises.withSupersets(Supersets.link(exercises.map { it.supersetId }, exercises.indexOfFirst { it.exerciseId == exerciseId }, newId))

@@ -524,6 +524,9 @@ data class MotionTokens(
     /** El resorte de lo que salta al elegirlo, al agarrarlo o al aparecer. */
     val popDamping: Float = 0.6f,
     val popStiffness: Float = 450f,
+    /** Qué parte de una página hay que correrla para pasar a la siguiente, y con qué resorte se posa. */
+    val pagePull: Float = 0.18f,
+    val pageStiffness: Float = 550f,
     /** Lo que espera cada fila detrás de la anterior al entrar, y lo que tarda. */
     val stagger: Int = 40,
     val enter: Int = 420,

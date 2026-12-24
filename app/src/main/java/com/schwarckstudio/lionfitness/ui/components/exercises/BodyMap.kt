@@ -25,6 +25,7 @@ import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.data.model.parts
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import kotlin.math.ceil
@@ -52,7 +53,7 @@ fun BodyMap(work: BodyWork, modifier: Modifier = Modifier) {
     val form = LocalBodyForm.current
     Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { side ->
-            Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height)) {
+            Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).drawnOnce()) {
                 clipRect { drawBody(side, side.whole, colors, fibers = true) { heat[it] ?: 0f } }
             }
         }
@@ -65,7 +66,7 @@ fun MiniBody(heat: (MusclePart) -> Float, modifier: Modifier = Modifier, worked:
     val colors = bodyColors(worked)
     val form = LocalBodyForm.current
     val whole = BodyShapes.front(form).whole
-    Canvas(modifier.aspectRatio(whole.width / whole.height).clearAndSetSemantics { }) {
+    Canvas(modifier.aspectRatio(whole.width / whole.height).drawnOnce().clearAndSetSemantics { }) {
         val half = size.width / 2
         clipRect(right = half - HALVES_GAP.toPx()) { drawBody(BodyShapes.front(form), whole, colors, fibers = false, heat = heat) }
         clipRect(left = half + HALVES_GAP.toPx()) { drawBody(BodyShapes.back(form), whole, colors, fibers = false, heat = heat) }
@@ -79,7 +80,7 @@ fun MuscleCloseUp(muscles: Set<Muscle>, modifier: Modifier = Modifier) {
     val form = LocalBodyForm.current
     val side = listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(parts) }
     val colors = bodyColors()
-    Canvas(modifier) { clipRect { drawBody(side, side.windowOn(parts), colors, fibers = false) { if (it in parts) 1f else 0f } } }
+    Canvas(modifier.drawnOnce()) { clipRect { drawBody(side, side.windowOn(parts), colors, fibers = false) { if (it in parts) 1f else 0f } } }
 }
 
 /** Lo que trabaja un ejercicio, de cerca: la zona de lo que va a fondo y, más suave, lo que acompaña cerca de ella. */
@@ -90,7 +91,7 @@ fun WorkCloseUp(work: BodyWork, modifier: Modifier = Modifier) {
     val side = listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(main) }
     val colors = bodyColors()
     val heat = work.heat()
-    Canvas(modifier) { clipRect { drawBody(side, side.windowOn(main), colors, fibers = false) { heat[it] ?: 0f } } }
+    Canvas(modifier.drawnOnce()) { clipRect { drawBody(side, side.windowOn(main), colors, fibers = false) { heat[it] ?: 0f } } }
 }
 
 /** Un cuadrado centrado en el cuerpo, con los músculos dentro y algo de aire para reconocer dónde están. */

@@ -14,6 +14,7 @@ import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -21,15 +22,32 @@ private const val WEIGHT_STEP = 2.5
 private const val KM_STEP = 0.5
 
 /**
- * Una cifra de una serie: lo que enseña, lo que saldría al bajarla ([less]) o al subirla ([more]), y qué pasa al escribirla. La usan
- * igual la rueda del panel y la fila de la tabla. [onStep] devuelve lo que quedó.
+ * Una cifra de una serie: lo que enseña, lo que saldría a [after] tantos pasos de ella, y qué pasa al escribirla. La usan igual la rueda del
+ * panel y la fila de la tabla.
  */
 internal class SetFigure(
-    val label: String, val unit: String, val text: String, val less: String?, val more: String?, val lessDescription: String, val moreDescription: String,
-    val keyboard: KeyboardType, val ime: ImeAction, val onType: (String) -> Unit, val onStep: (direction: Int) -> String, val error: Boolean = false, val readOnly: Boolean = false,
+    val label: String, val unit: String, val text: String, val lessDescription: String, val moreDescription: String, val keyboard: KeyboardType, val ime: ImeAction, val onType: (String) -> Unit,
+    /** Lo que se lee a esos pasos, hacia abajo si son negativos; null si no hay tantos. */
+    val after: (steps: Int) -> String?,
+    /** La pone, y devuelve lo que quedó. */
+    val put: (steps: Int) -> String,
     /** Lo que cambia cada paso, para el botón que lo suma: «2,5». */
-    val step: String
-)
+    val step: String, val error: Boolean = false, val readOnly: Boolean = false
+) {
+    val less: String? get() = after(-1)
+    val more: String? get() = after(1)
+}
+
+/** El valor a [steps] pasos de [size] de este, por los múltiplos: de 61 se pasa a 62,5, no a 63,5. Null si antes se llega a menos de [least]. */
+internal fun Double.after(steps: Int, size: Double, least: Double): Double? {
+    var value = this
+    repeat(abs(steps)) {
+        val next = value.step(if (steps > 0) 1 else -1, size)
+        if (steps < 0 && (next < least || next == value)) return null
+        value = next
+    }
+    return value
+}
 
 /** Las dos cifras de una serie según en qué se mida el ejercicio. [running] es lo que lleva el cronómetro, si está en marcha. */
 @Composable
@@ -47,11 +65,10 @@ private fun weight(set: ActiveWorkoutSet, @StringRes label: Int, ime: ImeAction,
     return SetFigure(
         label = stringResource(label), unit = stringResource(label).lowercase(),
         text = kilos.takeIf { it > 0 || (set.weight != null && label == R.string.train_weight_label) }?.toLocalText(locale) ?: "",
-        // Al múltiplo de 2,5 que sigue: de 61 se pasa a 62,5, no a 63,5
-        less = kilos.takeIf { it > 0 }?.step(-1, WEIGHT_STEP)?.toLocalText(locale), more = kilos.step(1, WEIGHT_STEP).toLocalText(locale),
         lessDescription = stringResource(R.string.train_weight_less), moreDescription = stringResource(R.string.train_weight_more), keyboard = KeyboardType.Decimal, ime = ime,
         onType = { onChange(set.input.copy(weight = it.toDecimalOrNull())) },
-        onStep = { direction -> kilos.step(direction, WEIGHT_STEP).also { onChange(set.input.copy(weight = it)) }.toLocalText(locale) }, step = WEIGHT_STEP.toLocalText(locale)
+        after = { kilos.after(it, WEIGHT_STEP, 0.0)?.toLocalText(locale) },
+        put = { steps -> (kilos.after(steps, WEIGHT_STEP, 0.0) ?: 0.0).also { onChange(set.input.copy(weight = it)) }.toLocalText(locale) }, step = WEIGHT_STEP.toLocalText(locale)
     )
 }
 
@@ -60,10 +77,9 @@ private fun reps(set: ActiveWorkoutSet, error: Boolean, ime: ImeAction, onChange
     val reps = set.repsToLog
     return SetFigure(
         label = stringResource(R.string.train_reps_label), unit = stringResource(R.string.train_reps_label).lowercase(), text = reps.takeIf { it > 0 }?.toString() ?: "",
-        less = (reps - 1).takeIf { it > 0 }?.toString(), more = (reps + 1).toString(),
         lessDescription = stringResource(R.string.train_reps_less), moreDescription = stringResource(R.string.train_reps_more), keyboard = KeyboardType.Number, ime = ime, error = error,
         onType = { onChange(set.input.copy(reps = it.toIntOrNull())) },
-        onStep = { direction -> (reps + direction).coerceAtLeast(1).also { onChange(set.input.copy(reps = it)) }.toString() }, step = "1"
+        after = { steps -> (reps + steps).takeIf { it > 0 }?.toString() }, put = { steps -> (reps + steps).coerceAtLeast(1).also { onChange(set.input.copy(reps = it)) }.toString() }, step = "1"
     )
 }
 
@@ -72,15 +88,15 @@ private fun reps(set: ActiveWorkoutSet, error: Boolean, ime: ImeAction, onChange
 private fun time(set: ActiveWorkoutSet, running: Int?, error: Boolean, inMinutes: Boolean, onChange: (SetInput) -> Unit): SetFigure {
     val size = if (inMinutes) 60 else 5
     val seconds = set.secondsToLog
-    fun stepped(direction: Int) = seconds.toDouble().step(direction, size.toDouble()).toInt().coerceAtLeast(size)
+    fun stepped(steps: Int) = seconds.toDouble().after(steps, size.toDouble(), size.toDouble())?.toInt()
     return SetFigure(
         label = stringResource(if (inMinutes) R.string.train_minutes_label else R.string.train_time_label), unit = "min",
         text = (running ?: seconds.takeIf { it > 0 })?.let { clockText(it.toLong()) } ?: "",
-        less = if (running == null && seconds > size) clockText(stepped(-1).toLong()) else null, more = if (running == null) clockText(stepped(1).toLong()) else null,
         lessDescription = stringResource(R.string.train_time_less), moreDescription = stringResource(R.string.train_time_more), keyboard = KeyboardType.Number, ime = ImeAction.Done,
         readOnly = running != null, error = error,
         onType = { onChange(set.input.copy(seconds = it.toSecondsOrNull(inMinutes))) },
-        onStep = { direction -> stepped(direction).also { onChange(set.input.copy(seconds = it)) }.let { clockText(it.toLong()) } }, step = if (inMinutes) "1" else "$size s"
+        after = { steps -> if (running == null) stepped(steps)?.let { clockText(it.toLong()) } else null },
+        put = { steps -> (stepped(steps) ?: size).also { onChange(set.input.copy(seconds = it)) }.let { clockText(it.toLong()) } }, step = if (inMinutes) "1" else "$size s"
     )
 }
 
@@ -90,10 +106,10 @@ private fun distance(set: ActiveWorkoutSet, error: Boolean, onChange: (SetInput)
     val km = set.metersToLog / 1000
     return SetFigure(
         label = stringResource(R.string.train_distance_label), unit = stringResource(R.string.train_distance_label).lowercase(), text = km.takeIf { it > 0 }?.toLocalText(locale) ?: "",
-        less = km.takeIf { it > KM_STEP }?.step(-1, KM_STEP)?.toLocalText(locale), more = km.step(1, KM_STEP).toLocalText(locale),
         lessDescription = stringResource(R.string.train_distance_less), moreDescription = stringResource(R.string.train_distance_more), keyboard = KeyboardType.Decimal, ime = ImeAction.Next, error = error,
         onType = { onChange(set.input.copy(meters = it.toDecimalOrNull()?.let { km -> km * 1000 })) },
-        onStep = { direction -> km.step(direction, KM_STEP).also { onChange(set.input.copy(meters = it * 1000)) }.toLocalText(locale) }, step = KM_STEP.toLocalText(locale)
+        after = { km.after(it, KM_STEP, KM_STEP)?.toLocalText(locale) },
+        put = { steps -> (km.after(steps, KM_STEP, KM_STEP) ?: KM_STEP).also { onChange(set.input.copy(meters = it * 1000)) }.toLocalText(locale) }, step = KM_STEP.toLocalText(locale)
     )
 }
 

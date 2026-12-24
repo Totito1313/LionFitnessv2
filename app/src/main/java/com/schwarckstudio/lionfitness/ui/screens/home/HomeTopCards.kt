@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,14 +35,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -63,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
@@ -78,7 +82,12 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
+import com.schwarckstudio.lionfitness.ui.components.kit.Mask
+import com.schwarckstudio.lionfitness.ui.components.kit.PagerSync
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
+import com.schwarckstudio.lionfitness.ui.components.kit.position
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -96,6 +105,7 @@ import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 
 /** Lo que se puede hacer desde la carta de un día. */
 class DayActions(
@@ -118,7 +128,7 @@ fun HomeTopCards(style: HomeTop, plan: TodayPlan, actions: DayActions, top: Dp, 
     when (style) {
         HomeTop.Slide -> Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             WeekIndex(plan, day, titled = true) { day = it }
-            DayPager(plan, day, { day = it }, Modifier.bleed(LionSpace.x16), PaddingValues(horizontal = LionSpace.x32)) { DayCard(plan, it, actions, Modifier.fillMaxWidth().height(cardHeight(CardHeight, AroundCard)), isChosen = it == day) }
+            DayPager(day, { day = it }, Modifier.bleed(LionSpace.x16), PaddingValues(horizontal = LionSpace.x32)) { DayCard(plan, it, actions, Modifier.fillMaxWidth().height(cardHeight(CardHeight, AroundCard)), isChosen = it == day) }
         }
         HomeTop.Deck -> Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             WeekIndex(plan, day, titled = false) { day = it }
@@ -172,13 +182,13 @@ private fun DayMarks(plan: TodayPlan, chosen: Int, onPoster: Boolean, onChoose: 
                 weekDayName(day), stringResource(R.string.home_today).takeIf { day == plan.today }, routine?.name ?: stringResource(R.string.plans_free_day), stringResource(R.string.plans_done).takeIf { state == DayState.Done }
             ).joinToString(", ")
             Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(LionSpace.x24)).background(fill).pressable({ onChoose(day) }).padding(vertical = LionSpace.x6)
+                Modifier.weight(1f).background(fill, RoundedCornerShape(LionSpace.x24)).pressable({ onChoose(day) }).padding(vertical = LionSpace.x6)
                     .clearAndSetSemantics { contentDescription = label; selected = isChosen; role = Role.Tab; onClick { onChoose(day); true } },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)
             ) {
                 Text(weekDayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (day == plan.today || onPoster) ink else colors.TextSecondary)
                 Box(Modifier.size(LionSize.Medium), contentAlignment = Alignment.Center) {
-                    if (routine != null) RoutineMedal(routine, size = LionSize.Medium, resting = state == DayState.Ahead && !onPoster, isDone = state == DayState.Done)
+                    if (routine != null) RoutineMedal(routine, size = LionSize.Medium, resting = state == DayState.Ahead && !onPoster, isDone = state == DayState.Done, ring = if (onPoster) Color.Transparent else colors.CardBackground)
                     else Box(Modifier.size(LionSize.Medium).clip(CircleShape).background(ink.copy(alpha = if (onPoster) 0.16f else 0.06f)), contentAlignment = Alignment.Center) {
                         Box(Modifier.size(LionSpace.x6).clip(CircleShape).background(ink.copy(alpha = 0.45f)))
                     }
@@ -190,12 +200,9 @@ private fun DayMarks(plan: TodayPlan, chosen: Int, onPoster: Boolean, onChoose: 
 
 /** Las cartas de la semana, una por día. Deslizarlas cambia el día elegido, y elegirlo las desliza. */
 @Composable
-private fun DayPager(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, modifier: Modifier, padding: PaddingValues, onState: @Composable (PagerState) -> Unit = {}, card: @Composable (Int) -> Unit) {
-    val pager = rememberPagerState(day) { WeekDays }
-    LaunchedEffect(day) { if (pager.targetPage != day) pager.animateScrollToPage(day) }
-    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect(onDay) }
-    onState(pager)
-    HorizontalPager(pager, modifier, padding, pageSpacing = if (padding == PaddingValues()) 0.dp else LionSpace.x10, beyondViewportPageCount = 1) { card(it) }
+private fun DayPager(day: Int, onDay: (Int) -> Unit, modifier: Modifier, padding: PaddingValues, pager: PagerState = rememberPagerState(day) { WeekDays }, card: @Composable (Int) -> Unit) {
+    PagerSync(pager, day, onDay)
+    HorizontalPager(pager, modifier, padding, pageSpacing = if (padding == PaddingValues()) 0.dp else LionSpace.x10, beyondViewportPageCount = 1, flingBehavior = lionPagerFling(pager, most = 2)) { card(it) }
 }
 
 /** El color de un día: el de su rutina o, si es libre, uno apagado. */
@@ -209,7 +216,7 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
     // Una rutina puede tocar dos días: solo viaja la carta del que se mira
     val travelling = if (isChosen) modifier.travels(plan.days[day], shape) else modifier
     Box(travelling.clip(shape).background(color)) {
-        DayBody(plan.days[day], color, LionTheme.tokens.poster.body.dp)
+        DayBody(plan.days[day], LionTheme.tokens.poster.body.dp)
         DayWords(plan, day, actions, Modifier.fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14), LionType.display)
         if (plan.completed[day] && plan.days[day] != null) Box(Modifier.align(Alignment.TopEnd).padding(LionSpace.x16).size(LionSize.Medium).clip(CircleShape).background(LionTheme.colors.OnDark), contentAlignment = Alignment.Center) {
             Icon(UiIcons.Check, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(LionIcon.Large))
@@ -217,14 +224,41 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
     }
 }
 
+/**
+ * El cuerpo de una carta, que se apaga hacia lo escrito. [aside] es lo corrida que va la carta, de -1 a 1: el lado por el que se junta con la
+ * de al lado se desvanece, para que la figura no quede cortada a cuchillo.
+ */
 @Composable
-internal fun BoxScope.DayBody(routine: RoutineLook?, color: Color, height: Dp, focusY: Float = 0.5f, headroom: Dp = 0.dp) {
-    Box(Modifier.matchParentSize()) {
-        if (routine != null) BodyPoster(routine.shape, height, kind = routine.kind, centerX = 0.78f, focusY = focusY, headroom = headroom)
-        else BodyPoster(BodyWork(), height, centerX = 0.78f, focusY = 0.4f, headroom = headroom)
+internal fun BoxScope.DayBody(routine: RoutineLook?, height: Dp, focusY: Float = 0.5f, headroom: Dp = 0.dp, aside: (() -> Float)? = null) {
+    Box(
+        Modifier.matchParentSize().then(
+            if (aside == null) Modifier else Modifier.graphicsLayer { compositingStrategy = if (aside() == 0f) CompositingStrategy.Auto else CompositingStrategy.Offscreen }.drawWithContent {
+                drawContent()
+                val at = aside()
+                val amount = (abs(at) * SeamGrows).coerceAtMost(1f)
+                if (amount <= 0f) return@drawWithContent
+                val wide = SeamWidth.toPx()
+                val from = if (at > 0f) size.width else 0f
+                drawRect(Brush.horizontalGradient(listOf(Mask.copy(alpha = 1f - amount), Mask), startX = from, endX = if (at > 0f) from - wide else wide), blendMode = BlendMode.DstIn)
+            }
+        )
+    ) {
+        // Capa propia: el cuerpo y su apagado se trazan una vez, y al deslizar solo se mueven
+        Box(
+            Modifier.fillMaxSize().drawnOnce().drawWithContent {
+                drawContent()
+                drawRect(Brush.horizontalGradient(0.2f to Mask.copy(alpha = 0.18f), 0.72f to Mask), blendMode = BlendMode.DstIn)
+            }
+        ) {
+            if (routine != null) BodyPoster(routine.shape, height, kind = routine.kind, centerX = 0.78f, focusY = focusY, headroom = headroom, isKept = false)
+            else BodyPoster(BodyWork(), height, centerX = 0.78f, focusY = 0.4f, headroom = headroom, isKept = false)
+        }
     }
-    Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.2f to color.copy(alpha = 0.82f), 0.72f to color.copy(alpha = 0f))))
 }
+
+/** El ancho del desvanecido entre dos cartas, y lo deprisa que aparece al empezar a correrlas. */
+private val SeamWidth = 110.dp
+private const val SeamGrows = 7f
 
 /** Cuándo, qué, cómo va, con qué ejercicios y el botón de lo que tiene sentido hacer con ese día. */
 @Composable
@@ -344,8 +378,8 @@ private val IslandRoom = 100.dp
 /** El póster entero: el color del día llega hasta arriba y a los lados, con la semana encima. Lo demás de Inicio asoma en una hoja debajo. */
 @Composable
 private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions: DayActions, top: Dp, isFirst: Boolean, title: String?, modifier: Modifier) {
-    val motion = LionTheme.tokens.motion
-    val color by animateColorAsState(plan.colorOf(day), tween(motion.long), label = "homePoster")
+    val colors = (0 until WeekDays).map { plan.colorOf(it) }
+    val pager = rememberPagerState(day) { WeekDays }
     val radius = LionTheme.tokens.poster.radius.dp
     val above = if (isFirst) top else 0.dp
     val height = cardHeight(PosterHeight, above + IslandRoom)
@@ -357,11 +391,16 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
             val tail = if (isFirst) (radius / 2).roundToPx() else 0
             val placed = measurable.measure(constraints)
             layout(placed.width, placed.height - extra - tail) { placed.place(0, -extra) }
-        }.clip(shape).background(color)
+        }.clip(shape).drawBehind {
+            // El color va con el dedo: pasa de un día a otro mientras se desliza, sin esperar a que se pose
+            val at = pager.position.coerceIn(0f, colors.lastIndex.toFloat())
+            val from = at.toInt()
+            drawRect(lerp(colors[from], colors[(from + 1).coerceAtMost(colors.lastIndex)], at - from))
+        }
     ) {
-        DayPager(plan, day, onDay, Modifier.fillMaxWidth(), PaddingValues()) { shown ->
+        DayPager(day, onDay, Modifier.fillMaxWidth(), PaddingValues(), pager) { shown ->
             Box(Modifier.fillMaxWidth().height(height + above)) {
-                DayBody(plan.days[shown], color, LionTheme.tokens.poster.body.dp * 1.35f, focusY = 0.62f, headroom = above + LionSpace.x10)
+                DayBody(plan.days[shown], LionTheme.tokens.poster.body.dp * 1.35f, focusY = 0.62f, headroom = above + LionSpace.x10) { pager.position - shown }
                 DayWords(
                     plan, shown, actions, Modifier.fillMaxSize().padding(start = LionSpace.x20, end = LionSpace.x16, top = above + LionSize.Tile + LionSpace.x40, bottom = if (isFirst) radius + LionSpace.x14 else LionSpace.x16), LionType.hero
                 )
@@ -375,6 +414,7 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
                 Text(title, style = LionType.display(bar.titleSize.sp, bar.titleSize.sp * 1.27f), color = LionTheme.colors.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (isFirst) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(radius).clip(RoundedCornerShape(topStart = radius, topEnd = radius)).background(LionTheme.colors.Background))
+        // Un pelo por debajo del borde: si no, en pequeño asoma una línea de la figura
+        if (isFirst) Box(Modifier.align(Alignment.BottomCenter).offset(y = LionSpace.x2).fillMaxWidth().height(radius + LionSpace.x2).clip(RoundedCornerShape(topStart = radius, topEnd = radius)).background(LionTheme.colors.Background))
     }
 }

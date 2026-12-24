@@ -60,6 +60,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -111,7 +112,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coa
         )
     )
     val padding = barsPadding(BottomBar.Island, pinned = tabs)
-    HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
+    HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1, flingBehavior = lionPagerFling(pager)) { page ->
         val shown = StatsRange.entries[page]
         val now = state.byRange[shown] ?: return@HorizontalPager
         if (shown == StatsRange.All) state.history?.let { WholeHistoryPage(it, now, state.years, padding) } else Period(now, state.sets, today, padding, coach)

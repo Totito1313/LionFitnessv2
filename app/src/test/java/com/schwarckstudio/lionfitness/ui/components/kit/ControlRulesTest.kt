@@ -31,9 +31,8 @@ class ControlRulesTest {
             assertTrue(level.name, steps.all { it in 0f..1f })
             assertEquals(steps.last(), frostAlpha(level, 5f))
         }
-        assertEquals(1f, frostAlpha(FrostLevel.Surface, 1f), 0.001f)
+        assertEquals(1f, frostAlpha(FrostLevel.Control, 1f), 0.001f)
         assertTrue(frostAlpha(FrostLevel.Item) < frostAlpha(FrostLevel.Control))
-        assertTrue(frostAlpha(FrostLevel.Item) < frostAlpha(FrostLevel.Surface))
     }
 
     /** Una hoja o un menú puede caer sobre un botón negro, uno blanco o un degradado: su texto se lee igual. */
@@ -41,8 +40,8 @@ class ControlRulesTest {
     fun `text on a sheet or a menu can be read over anything behind it`() {
         val behind = listOf(Color.Black, Color.White, Color(0xFF8A2BE2), Color(0xFF24833F), Color(0xFF00E5FF), Color(0xFFFFCB0C))
         for (colors in listOf(LightLionColors, DarkLionColors)) for (color in behind) {
-            for ((solid, level) in listOf(colors.Sheet to FrostLevel.Surface, colors.CardBackground to FrostLevel.Control)) for (alpha in listOf(frostAlpha(level), NoBlurAlpha)) {
-                val ratio = contrastRatio(colors.TextPrimary, solid.copy(alpha = alpha).compositeOver(color))
+            for (alpha in listOf(frostAlpha(FrostLevel.Control), NoBlurAlpha)) {
+                val ratio = contrastRatio(colors.TextPrimary, colors.CardBackground.copy(alpha = alpha).compositeOver(color))
                 assertTrue("$color at $alpha: $ratio", ratio >= 4.5f)
             }
         }
@@ -64,17 +63,17 @@ class ControlRulesTest {
     fun `every text colour can be read on a cell inside a sheet`() {
         for (palette in listOf(LightLionColors, DarkLionColors)) {
             val colors = palette.onFrostSheet()
-            val cell = colors.Cell.compositeOver(colors.Sheet)
+            val cell = colors.Cell.compositeOver(colors.CardBackground)
             val texts = with(colors) {
                 listOf(
                     TextPrimary, TextSecondary, TextTertiary, PositiveText, NegativeText, WarningText, InfoText, AccentText, TealText, PurpleText, GoldText
                 )
             }
-            for (text in texts) for (surface in listOf(cell, colors.Sheet)) {
+            for (text in texts) for (surface in listOf(cell, colors.CardBackground)) {
                 assertTrue("$text on $surface: ${contrastRatio(text, surface)}", contrastRatio(text, surface) >= 4.5f)
             }
             // Con un botón negro (o blanco, en oscuro) justo detrás
-            val worst = colors.Cell.compositeOver(colors.Sheet.copy(alpha = frostAlpha(FrostLevel.Surface)).compositeOver(colors.TextPrimary))
+            val worst = colors.Cell.compositeOver(colors.CardBackground.copy(alpha = frostAlpha(FrostLevel.Control)).compositeOver(colors.TextPrimary))
             for (text in listOf(colors.TextSecondary, colors.TextTertiary)) assertTrue("$text", contrastRatio(text, worst) >= 2.5f)
         }
     }
@@ -94,7 +93,7 @@ class ControlRulesTest {
     fun `a control inside a card turns into a veil`() {
         assertEquals(FrostLevel.Control, frostLevelAt(FrostLevel.Control, 0))
         assertEquals(FrostLevel.Item, frostLevelAt(FrostLevel.Control, 1))
-        assertEquals(FrostLevel.Surface, frostLevelAt(FrostLevel.Surface, 2))
+        assertEquals(FrostLevel.Item, frostLevelAt(FrostLevel.Item, 2))
     }
 
     @Test

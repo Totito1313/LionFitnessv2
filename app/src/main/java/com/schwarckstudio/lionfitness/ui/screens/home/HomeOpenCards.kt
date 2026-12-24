@@ -43,6 +43,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPageDots
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.components.workouts.WeekMedals
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -77,7 +78,7 @@ fun HomeOpenCards(week: List<GlanceDay>, today: Int, cards: List<OpenCard>, acti
             WeekMedals(week, today)
         }
         val pager = rememberPagerState { cards.size }
-        HorizontalPager(pager, Modifier.bleed(LionSpace.x16), PaddingValues(horizontal = if (cards.size > 1) LionSpace.x32 else LionSpace.x16), pageSpacing = LionSpace.x10, beyondViewportPageCount = 1) { index ->
+        HorizontalPager(pager, Modifier.bleed(LionSpace.x16), PaddingValues(horizontal = if (cards.size > 1) LionSpace.x32 else LionSpace.x16), pageSpacing = LionSpace.x10, beyondViewportPageCount = 1, flingBehavior = lionPagerFling(pager, most = 2)) { index ->
             Poster(cards[index], actions, Modifier.fillMaxWidth().height(cardHeight(CardHeight, AroundCard)))
         }
         if (cards.size > 1) LionPageDots(cards.size, pager.currentPage, Modifier.align(Alignment.CenterHorizontally))
@@ -136,7 +137,7 @@ private fun OpenPoster(
     val shape = RoundedCornerShape(LionTheme.tokens.poster.radius.dp)
     val bold = LionType.body.copy(fontWeight = FontWeight.Bold)
     Box((if (travels) modifier.travels(routine, shape) else modifier).clip(shape).background(color)) {
-        DayBody(routine, color, LionTheme.tokens.poster.body.dp)
+        DayBody(routine, LionTheme.tokens.poster.body.dp)
         Column(Modifier.fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14)) {
             Text(kicker, style = bold, color = ink, maxLines = 1)
             BasicText(title, Modifier.fillMaxWidth(0.76f), LionType.display.copy(color = ink), maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(LionType.section.fontSize, LionType.display.fontSize))

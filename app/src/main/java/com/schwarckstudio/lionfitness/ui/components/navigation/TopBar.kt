@@ -1,13 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
-import androidx.core.view.WindowCompat
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.animation.animateColorAsState
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -40,7 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -52,11 +49,13 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -71,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
+import androidx.core.view.WindowCompat
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
@@ -79,12 +79,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwap
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
-import com.schwarckstudio.lionfitness.ui.components.kit.frostFloating
+import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.TopBarTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dev.chrisbanes.haze.HazeState
@@ -178,10 +179,10 @@ fun TopBar(
                         Modifier.graphicsLayer { alpha = plain }.leaving { leaveShare(moved, bar) }.padding(start = LionSpace.x8 + if (of.onBack != null) (bar.buttonSize + 10f).dp else 0.dp)
                     )
                 }
-                BarActions(hazeState, shown, Modifier.leaving(buttons))
+                BarActions(shown, Modifier.leaving(buttons))
             }
             BackButton(
-                hazeState, when { shown.onBack == null -> null; shown.closes -> UiIcons.Close; else -> UiIcons.Back },
+                when { shown.onBack == null -> null; shown.closes -> UiIcons.Close; else -> UiIcons.Back },
                 { shown.onBack?.invoke() }, Modifier.leaving(buttons).padding(top = statusBar + (barHeight - bar.buttonSize.dp) / 2)
             )
             }
@@ -269,12 +270,12 @@ private fun BarTitle(title: String, subtitle: String?, moved: () -> Float, piece
 
 /** El botón de la izquierda entra desde el borde. Lleva aire alrededor para que el fundido no le corte la sombra. */
 @Composable
-private fun BackButton(hazeState: HazeState?, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun BackButton(icon: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val side = LionTheme.tokens.topBar.side.dp
     // El círculo entra y sale entero; si lo llevan las dos pantallas se queda, y solo cambia el dibujo
     LionSwap(icon, from = SwapFrom.Start, key = { it != null }, label = "back") { shown ->
         if (shown != null) {
-            Box(modifier.piece().padding(start = side - LionSpace.x2, end = LionSpace.x28, bottom = LionSpace.x28).barGlass(hazeState)) {
+            Box(modifier.piece().padding(start = side - LionSpace.x2, end = LionSpace.x28, bottom = LionSpace.x28).barGlass()) {
                 LionSwap(shown, from = SwapFrom.Here, label = "backIcon") { drawn ->
                     BarIcon(drawn, stringResource(if (drawn == UiIcons.Close) R.string.content_desc_close else R.string.content_desc_back), onClick, Modifier.piece())
                 }
@@ -288,7 +289,7 @@ private fun BackButton(hazeState: HazeState?, icon: ImageVector?, onClick: () ->
  * donde está «Más»: la que siguen llevando las dos pantallas no se mueve y las demás se relevan en su hueco.
  */
 @Composable
-private fun BarActions(hazeState: HazeState?, shown: TopBarContent, modifier: Modifier = Modifier) {
+private fun BarActions(shown: TopBarContent, modifier: Modifier = Modifier) {
     val slots = shown.actions.map { BarSlot(it) } + if (shown.menuItems.isEmpty()) emptyList() else listOf(BarSlot(null, shown.menuItems, shown.screen))
     val size = LionTheme.tokens.topBar.buttonSize.dp
     // Sin botones, la pastilla se apaga con el tamaño que tenía en vez de encogerse vacía
@@ -297,7 +298,7 @@ private fun BarActions(hazeState: HazeState?, shown: TopBarContent, modifier: Mo
     val width by animateDpAsState(size * count.intValue, spring(stiffness = Spring.StiffnessMediumLow), label = "actions")
     LionSwap(slots, from = SwapFrom.End, alignment = Alignment.CenterEnd, key = { it.isEmpty() }, label = "actionsPill") { now ->
         if (now.isEmpty()) return@LionSwap
-        Box(Modifier.padding(start = LionSpace.x12).shadowRoom(LionSpace.x28).then(modifier).piece().padding(LionSpace.x28).size(width, size).barGlass(hazeState)) {
+        Box(Modifier.padding(start = LionSpace.x12).shadowRoom(LionSpace.x28).then(modifier).piece().padding(LionSpace.x28).size(width, size).barGlass()) {
             repeat(MaxActions) { place ->
                 LionSwap(
                     now.getOrNull(now.lastIndex - place), Modifier.align(Alignment.CenterEnd).offset(x = -size * place).requiredSize(size), SwapFrom.Here,
@@ -371,13 +372,16 @@ fun LightStatusIcons(on: Boolean) {
 /** Cuántos carteles se están viendo. Solo se toca desde el hilo de la interfaz. */
 private var lightIconRequests = 0
 
-/** El fondo de un botón de la barra: el material de las tarjetas, con una sombra pareja alrededor porque flota. */
+/**
+ * El fondo de un botón de la barra: el material de las tarjetas, con una sombra pareja alrededor porque flota. No desenfoca por su cuenta: la
+ * barra ya lo hizo con lo que pasa por detrás, y repetirlo en cada botón costaba más que dibujar el resto de la pantalla.
+ */
 @Composable
-private fun Modifier.barGlass(hazeState: HazeState?): Modifier {
+private fun Modifier.barGlass(): Modifier {
     val colors = LionTheme.colors
     val bar = LionTheme.tokens.topBar
     if (LocalOverPoster.current) return posterGlass()
     return softShadow(CircleShape, blur = bar.buttonShadowBlur.dp, offsetY = 0.dp, alpha = bar.buttonShadow)
-        .then(if (bar.buttonGlass) Modifier.frostFloating(CircleShape, hazeState, colors.Neutral) else Modifier.clip(CircleShape).background(colors.Neutral))
+        .then(if (bar.buttonGlass && LocalAppearance.current.frost) Modifier.clip(CircleShape).background(frostFill()) else Modifier.clip(CircleShape).background(colors.Neutral))
         .then(if (bar.buttonBorder > 0f) Modifier.border(1.dp, colors.TextPrimary.copy(alpha = bar.buttonBorder), CircleShape) else Modifier)
 }

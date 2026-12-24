@@ -264,6 +264,8 @@
     <string name="train_effort">Effort</string>
     <string name="train_record">Record</string>
     <string name="train_add_set">Add set</string>
+    <string name="train_sets_label">Sets</string>
+    <string name="train_less_sets">Remove the last set</string>
     <string name="train_delete_set">Delete set</string>
     <string name="train_set_type">Set type</string>
     <string name="train_add_exercise">Add exercise</string>

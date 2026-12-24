@@ -30,6 +30,7 @@ import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 
 /** Lo que separa los dos cuerpos. */
@@ -80,7 +81,7 @@ fun BodyAtlas(
     val light = rememberBlend((MusclePart.entries + null).map { if (focus.isEmpty() || it in focus) 1f else Dimmed }, tween(motion.medium)) { from, to, at -> lerp(from, to, at) }
     val tap by rememberUpdatedState(onTap)
     Canvas(
-        modifier.heightIn(max = LionTheme.tokens.blocks.atlas.dp).aspectRatio(bodies.whole.width / bodies.whole.height).clip(LionShapes.Cell)
+        modifier.heightIn(max = LionTheme.tokens.blocks.atlas.dp).aspectRatio(bodies.whole.width / bodies.whole.height).drawnOnce().clip(LionShapes.Cell)
             .semantics { contentDescription = description }
             .pointerInput(bodies) {
                 detectTapGestures { finger ->

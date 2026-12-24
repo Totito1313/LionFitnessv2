@@ -205,8 +205,8 @@ private fun ActiveRow(set: ActiveWorkoutSet, index: Int, measure: Measure, actio
         }
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             figures.forEachIndexed { at, figure ->
-                Step("−${figure.step}", figure.lessDescription, figure.less != null) { drafts[at].put(figure.onStep(-1)) }
-                Step("+${figure.step}", figure.moreDescription, figure.more != null) { drafts[at].put(figure.onStep(1)) }
+                Step("−${figure.step}", figure.lessDescription, figure.less != null) { drafts[at].put(figure.put(-1)) }
+                Step("+${figure.step}", figure.moreDescription, figure.more != null) { drafts[at].put(figure.put(1)) }
             }
         }
     }

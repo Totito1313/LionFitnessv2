@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.SwipeTwice
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.Face
 import com.schwarckstudio.lionfitness.ui.components.navigation.islandShadow
@@ -75,7 +76,7 @@ internal fun FacePager(pager: PagerState, faces: List<Face>, screen: Screen, onF
             if (it != null && it != target) change(faces[it].screen)
         }
     }
-    HorizontalPager(pager, Modifier.fillMaxSize(), key = { faces[it].screen.toString() }) {
+    HorizontalPager(pager, Modifier.fillMaxSize(), key = { faces[it].screen.toString() }, flingBehavior = lionPagerFling(pager)) {
         val face = faces[it]
         if (face.hasTabs && it > 0) LeavingTwice(faces[it - 1]) { page(face.screen) } else page(face.screen)
     }

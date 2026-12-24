@@ -274,6 +274,8 @@
     <string name="train_effort">Esfuerzo</string>
     <string name="train_record">Récord</string>
     <string name="train_add_set">Añadir serie</string>
+    <string name="train_sets_label">Series</string>
+    <string name="train_less_sets">Quitar la última serie</string>
     <string name="train_delete_set">Eliminar serie</string>
     <string name="train_set_type">Tipo de serie</string>
     <string name="train_add_exercise">Añadir ejercicio</string>

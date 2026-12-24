@@ -1,0 +1,6 @@
+HSPLcom/schwarckstudio/lionfitness/**->**(**)**
+Lcom/schwarckstudio/lionfitness/**;
+HSPLdev/chrisbanes/haze/**->**(**)**
+Ldev/chrisbanes/haze/**;
+HSPLsh/calvin/reorderable/**->**(**)**
+Lsh/calvin/reorderable/**;

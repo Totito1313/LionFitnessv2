@@ -17,15 +17,19 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
@@ -36,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.hueDegrees
 import com.schwarckstudio.lionfitness.ui.theme.rotateHue
 import com.schwarckstudio.lionfitness.ui.theme.toHsv
+import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlinx.coroutines.channels.Channel
@@ -52,8 +57,15 @@ enum class Aura(private val hueShift: Float) {
 /** Sobre blanco, un resplandor igual de fuerte ensuciaría el fondo. */
 internal fun auraAlpha(dark: Boolean): Float = if (dark) 0.42f else 0.16f
 
-/** Entre fotogramas del fondo: se mueve lento y con unos 60 por segundo le basta, también en pantallas de 120 Hz. */
+/** Entre fotogramas del fondo mientras responde a un dedo o a una serie: unos 60 por segundo, también en pantallas de 120 Hz. */
 private const val FrameGapMillis = 10L
+
+/** Y a solas: respira tan despacio que con unos 30 no se nota. Cada uno obliga a volver a desenfocar lo que hay detrás de las barras. */
+private const val AloneGapMillis = 24L
+
+/** El fondo es un degradado suave: se pinta así de pequeño y se amplía. Uno con líneas finas va a su tamaño. */
+private const val Shrink = 3f
+private val Backdrop.shrink: Float get() = if (this == Backdrop.Relief) 1f else Shrink
 
 /** Descansando solo baja el nivel, muy despacio: con unos diez por segundo no se nota el paso y la batería lo agradece. */
 private const val RestGapMillis = 90L
@@ -95,6 +107,9 @@ class BackdropState {
     internal val ripples = FloatArray(RippleCount * 3) { -1f }
     private var finger: Offset? = null
     private var nextRipple = 0
+
+    /** Algo lo está moviendo ahora mismo: el dedo, una onda o el entrenamiento. */
+    internal val isLively: Boolean get() = finger != null || press > 0.02f || training.isMoving || (2 until ripples.size step 3).any { ripples[it] >= 0f }
 
     /** Dónde está el dedo; null al levantarlo. */
     internal fun onFinger(at: Offset?, down: Boolean) {
@@ -157,8 +172,19 @@ fun Modifier.lionBackdrop(
     val gold = LionTheme.colors.Gold
     val paint = remember(state, style, background, dark, tokens) { backdropPainter(style, { color }, background, dark, tokens, state) }
     if (style == Backdrop.Clean) return drawBehind(paint)
+    val small = rememberGraphicsLayer()
     val training = remember(state, style, gold, dark, tokens) { trainingPainter(style, { color }, gold, dark, tokens, state) }
-    return drawBehind(paint).drawBehind(training)
+    return drawBehind {
+        state.width = size.width
+        val by = style.shrink
+        if (by <= 1f || size.minDimension < by * 2) return@drawBehind paint()
+        small.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+        small.record(Density(density / by, fontScale), layoutDirection, IntSize(ceil(size.width / by).toInt(), ceil(size.height / by).toInt())) { paint() }
+        small.pivotOffset = Offset.Zero
+        small.scaleX = by
+        small.scaleY = by
+        drawLayer(small)
+    }.drawBehind(training)
 }
 
 /** Lo que el entrenamiento pone encima del fondo. Sin entrenar no dibuja nada. */
@@ -255,7 +281,7 @@ fun rememberBackdropState(allowed: Boolean = true, style: Backdrop = LocalAppear
                 last = now
             }
             when {
-                moves || state.training.isMoving -> delay(FrameGapMillis)
+                moves || state.training.isMoving -> delay(if (state.isLively) FrameGapMillis else AloneGapMillis)
                 trains && state.training.isResting -> withTimeoutOrNull(RestGapMillis) { state.wake.receive() }
                 else -> {
                     state.wake.receive()
@@ -301,8 +327,8 @@ private fun shaderPainter(
         shader.setFloatUniform("uStyle", style.ordinal.toFloat())
         shader.setFloatUniform("uPhase", state.phase)
         if (style.fullScreen) {
-            state.width = size.width
-            val wide = size.width
+            // Lo tocado viene en píxeles de la pantalla, no de esta pintura en pequeño
+            val wide = state.width.takeIf { it > 0f } ?: size.width
             shader.setFloatUniform("uPeak", (screenBackdropPeak(dark) * tokens.intensity * vigor).coerceIn(0f, 1f))
             shader.setFloatUniform("uDp", density)
             shader.setFloatUniform("uScroll", state.scroll * ScrollShare * tokens.reaction)

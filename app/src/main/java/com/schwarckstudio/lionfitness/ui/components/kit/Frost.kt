@@ -27,6 +27,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
+import com.schwarckstudio.lionfitness.ui.theme.LocalLionColors
 import com.schwarckstudio.lionfitness.ui.theme.contrastRatio
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import dev.chrisbanes.haze.HazeState
@@ -37,13 +38,10 @@ import dev.chrisbanes.haze.hazeSource
  * encima de textos (hojas, menús, botones de la barra); una tarjeta o un control suelto tienen detrás el fondo, que ya es difuso.
  */
 enum class FrostLevel {
-    /** Una hoja, sobre el contenido. */
-    Surface,
-
     /** Lo que va sobre otra superficie: celdas, filas, controles dentro de una tarjeta. */
     Item,
 
-    /** La tarjeta y todo lo que va suelto como ella: controles, menús, avisos y botones de la barra. */
+    /** La tarjeta y todo lo que va suelto como ella: hojas, controles, menús, avisos y botones de la barra. */
     Control
 }
 
@@ -52,12 +50,10 @@ internal const val NoBlurAlpha = 0.94f
 
 /**
  * Opacidad del relleno de [level]. [tint] va de 0, lo más transparente, a 1, liso.
- * Un control tapa más que una hoja: detrás no lleva desenfoque y con menos no se distinguiría del fondo.
  */
 internal fun frostAlpha(level: FrostLevel, tint: Float = FrostTokens().tint): Float {
     val t = tint.coerceIn(0f, 1f)
     return when (level) {
-        FrostLevel.Surface -> 0.12f + t * 0.88f
         FrostLevel.Control -> 0.45f + t * 0.55f
         FrostLevel.Item -> 0.03f + t * 0.15f
     }
@@ -73,8 +69,8 @@ internal fun frostLevelAt(level: FrostLevel, cardDepth: Int): FrostLevel =
  */
 internal fun LionColors.onFrostSheet(tint: Float = FrostTokens().tint): LionColors {
     val cell = TextPrimary.copy(alpha = frostAlpha(FrostLevel.Item, tint))
-    val behind = cell.compositeOver(Sheet)
-    val worst = cell.compositeOver(Sheet.copy(alpha = frostAlpha(FrostLevel.Surface, tint)).compositeOver(TextPrimary))
+    val behind = cell.compositeOver(CardBackground)
+    val worst = cell.compositeOver(CardBackground.copy(alpha = frostAlpha(FrostLevel.Control, tint)).compositeOver(TextPrimary))
     fun Color.grey() = (0..19).map { lerp(this, TextPrimary, it * 0.05f) }
         .firstOrNull { contrastRatio(it, behind) >= 4.5f && contrastRatio(it, worst) >= 2.5f } ?: TextPrimary
     return copy(
@@ -162,25 +158,37 @@ fun FrostMenu(
     }
 }
 
-/** El panel de una hoja, con su sombra. [solid] es su color, liso si el Frost está apagado. */
+/**
+ * Lo que va dentro de una tarjeta que deja ver algo que no es el fondo: una hoja, o una sobre el color de una rutina. Las tintas se ajustan
+ * lo justo para leerse encima.
+ */
+@Composable
+fun FrostInside(content: @Composable () -> Unit) {
+    val colors = LionTheme.colors
+    val frost = LocalAppearance.current.frost
+    val tint = LionTheme.tokens.frost.tint
+    val inside = remember(colors, frost, tint) { if (frost) colors.onFrostSheet(tint) else colors }
+    CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1, LocalLionColors provides inside, LocalEdgeColor provides frostPanelColor(colors.CardBackground), content = content)
+}
+
+/** El panel de una hoja, con su sombra: una tarjeta que flota, del mismo material que las demás y con lo que tapa desenfocado. Apagado el Frost, [solid]. */
 @Composable
 fun Modifier.frostPanel(
-    shape: Shape, solid: Color = LionTheme.colors.Sheet, elevation: Dp = LionTheme.tokens.sheet.shadow.dp
+    shape: Shape, solid: Color = LionTheme.colors.Sheet, elevation: Dp = LionTheme.tokens.sheet.shadow.dp, source: HazeState? = LocalFrostSource.current
 ): Modifier {
     val base = shadow(elevation, shape, clip = false).clip(shape)
-    val source = LocalFrostSource.current
     val fill = frostPanelColor(solid)
     if (!LocalAppearance.current.frost || source == null || !LionTheme.blurEnabled) return base.background(fill)
     val tokens = LionTheme.tokens.frost
     return base.blurBehind(source, LionTheme.colors.Background, tokens.blur.dp, tint = fill, grain = tokens.grain).frostBorder(shape)
 }
 
-/** El relleno de una hoja, con la transparencia que le toca: es también el color de sus bordes al desplazar. */
+/** El relleno de una hoja, que es el de una tarjeta: es también el color de sus bordes al desplazar. */
 @Composable
 internal fun frostPanelColor(solid: Color): Color = when {
     !LocalAppearance.current.frost -> solid
-    LocalFrostSource.current == null || !LionTheme.blurEnabled -> solid.copy(alpha = NoBlurAlpha)
-    else -> solid.copy(alpha = frostAlpha(FrostLevel.Surface, LionTheme.tokens.frost.tint))
+    LocalFrostSource.current == null || !LionTheme.blurEnabled -> LionTheme.colors.CardBackground.copy(alpha = NoBlurAlpha)
+    else -> frostFill()
 }
 
 @Composable

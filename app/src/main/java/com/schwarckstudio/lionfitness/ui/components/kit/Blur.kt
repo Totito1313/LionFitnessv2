@@ -63,5 +63,6 @@ fun Modifier.blurBehind(
             progressive(fade?.progressive())
         }
     }
-    return hazeBlur(HazeInput.Sources(source), style, HazePerformanceMode.Quality)
+    // Lo que se desenfoca no se ve al detalle: con todos los puntos de la pantalla, solo esto se comía el tiempo de un fotograma
+    return hazeBlur(HazeInput.Sources(source), style, if (fade != null) HazePerformanceMode.Performance else HazePerformanceMode.Balanced)
 }

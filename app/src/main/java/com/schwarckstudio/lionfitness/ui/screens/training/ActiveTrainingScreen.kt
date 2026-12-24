@@ -96,6 +96,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSlideToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.SlideState
+import com.schwarckstudio.lionfitness.ui.components.kit.fadeUnder
+import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
+import com.schwarckstudio.lionfitness.ui.components.kit.position
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.swipeTabs
@@ -121,6 +124,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.RestPanel
 import com.schwarckstudio.lionfitness.ui.screens.training.components.SetChips
 import com.schwarckstudio.lionfitness.ui.screens.training.components.SetPanel
 import com.schwarckstudio.lionfitness.ui.screens.training.components.SetReferences
+import com.schwarckstudio.lionfitness.ui.screens.training.components.TopFade
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPanel
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPoster
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TryLoad
@@ -135,6 +139,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -326,8 +332,9 @@ private fun TrainingContent(
     LightStatusIcons(true)
     var panelHeight by remember { mutableIntStateOf(0) }
     val below = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + LionSpace.x10
+    val behind = remember { HazeState() }
     TrainingPoster(
-        current, color, bare = folded && stage == TrainingStage.Set && current?.work?.isEmpty == false, away = { pager.currentPage + pager.currentPageOffsetFraction },
+        current, color, modifier = Modifier.hazeSource(behind), bare = folded && stage == TrainingStage.Set && current?.work?.isEmpty == false, away = { pager.currentPage + pager.currentPageOffsetFraction },
         covered = if (stage == TrainingStage.Set) with(LocalDensity.current) { panelHeight.toDp() } + below else 0.dp,
         filled = when (stage) {
             TrainingStage.Rest -> { { if (state.restTimeTotal > 0) 1f - state.restTimeRemaining / state.restTimeTotal.toFloat() else 1f } }
@@ -350,6 +357,8 @@ private fun TrainingContent(
         val actions = current?.let { exercise ->
             exerciseActions(
                 exercise, exercises, help, onEvent, onSheet = { sheet = it }, onSelectSet = { selectedSetId = it.id },
+                // Lo que se deja para el final ya no es lo de ahora: se pasa a lo que sigue
+                onPostponed = { openId = null; selectedSetId = null },
                 onReplace = {
                     replacing = exercise.exerciseId
                     navigator.navigate(Screen.ExerciseSelection(replacing = exercise.exerciseId, exclude = exercises.map { it.exerciseId }))
@@ -378,11 +387,11 @@ private fun TrainingContent(
         // En un teléfono bajo, o con la letra grande, mandan el nombre, las series y el reloj: lo demás está deslizando
         val isTall = LocalConfiguration.current.screenHeightDp > RoomForPills * LocalDensity.current.fontScale
         val showsBelow = hasAll && isTall
-        VerticalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = hasAll) { page ->
+        VerticalPager(pager, Modifier.fillMaxSize().fadeUnder(TopFade) { pager.position }, userScrollEnabled = hasAll, flingBehavior = lionPagerFling(pager)) { page ->
             if (page == 1 && current != null && actions != null) WholeWorkout(
                 state, current, shownSet, color, actions,
                 WorkoutActions(
-                    onOpen = { open(it) }, onMove = { id, to -> onEvent(ActiveTrainingEvent.MoveExercise(id, to)) }, onAdd = addExercise, onUp = { goTo(0) }, onStartRest = { onEvent(ActiveTrainingEvent.StartRest) },
+                    onOpen = { open(it) }, onMove = { id, to -> onEvent(ActiveTrainingEvent.MoveExercise(id, to, current.exerciseId)) }, onAdd = addExercise, onUp = { goTo(0) }, onStartRest = { onEvent(ActiveTrainingEvent.StartRest) },
                     onAddRest = { onEvent(ActiveTrainingEvent.AddRestTime(it)) }, onSkipRest = { onEvent(ActiveTrainingEvent.CancelRestTimer) },
                     onRepsLeft = { id, index, rpe -> exercises.find { it.exerciseId == id }?.sets?.getOrNull(index)?.let { onEvent(ActiveTrainingEvent.UpdateSetValues(id, index, it.input.copy(rpe = rpe))) } }, onFinish = finish
                 )
@@ -412,7 +421,7 @@ private fun TrainingContent(
                             }
                         }
                     }
-                    TrainingPanel(Modifier.align(Alignment.CenterHorizontally).then(if (showsBelow) Modifier else Modifier.navigationBarsPadding()).padding(start = LionSpace.x10, end = LionSpace.x10, bottom = if (showsBelow) 0.dp else LionSpace.x10).widthIn(max = PanelWidth).onSizeChanged { panelHeight = it.height },
+                    TrainingPanel(Modifier.align(Alignment.CenterHorizontally).then(if (showsBelow) Modifier else Modifier.navigationBarsPadding()).padding(start = LionSpace.x10, end = LionSpace.x10, bottom = if (showsBelow) 0.dp else LionSpace.x10).widthIn(max = PanelWidth).onSizeChanged { panelHeight = it.height }, behind = behind,
                         handle = if (stage == TrainingStage.Set && shownSet != null) ({ PanelHandle(folded) { folded = it } }) else null
                     ) {
                         AnimatedContent(stage to (folded && stage == TrainingStage.Set && shownSet != null), transitionSpec = { fade using SizeTransform { _, _ -> tween(motion.short, easing = LionEasing) } }, label = "panel") { (stage, isFolded) ->
@@ -502,7 +511,7 @@ private fun PosterWords(title: String, text: String?) {
 /** Todo lo que se puede hacer con el ejercicio abierto. [onToggled] llega después de marcar o desmarcar una serie. */
 private fun exerciseActions(
     exercise: ActiveWorkoutExercise, exercises: List<ActiveWorkoutExercise>, help: TrainingHelp, onEvent: (ActiveTrainingEvent) -> Unit, onSheet: (TrainingSheet) -> Unit,
-    onSelectSet: (ActiveWorkoutSet) -> Unit, onReplace: () -> Unit, onToggled: (index: Int) -> Unit
+    onSelectSet: (ActiveWorkoutSet) -> Unit, onReplace: () -> Unit, onPostponed: () -> Unit, onToggled: (index: Int) -> Unit
 ): ExerciseActions {
     val id = exercise.exerciseId
     val below = exercises.getOrNull(exercises.indexOf(exercise) + 1)
@@ -528,7 +537,7 @@ private fun exerciseActions(
         onPlates = { weight -> onSheet(TrainingSheet.Plates(weight)) },
         onNote = { onSheet(TrainingSheet.Note(exercise)) },
         onReplace = onReplace,
-        onPostpone = { onEvent(ActiveTrainingEvent.PostponeExercise(id)) }.takeIf { !exercise.isCompleted && WorkoutOrder.group(exercises, id).last() != exercises.last() },
+        onPostpone = { onEvent(ActiveTrainingEvent.PostponeExercise(id)); onPostponed() }.takeIf { !exercise.isCompleted && WorkoutOrder.group(exercises, id).last() != exercises.last() },
         onLink = { onEvent(ActiveTrainingEvent.LinkWithNext(id)) }.takeIf { below != null && (!inSuperset || below.supersetId != exercise.supersetId) },
         onUnlink = { onEvent(ActiveTrainingEvent.Unlink(id)) }.takeIf { inSuperset },
         onRemove = { if (exercise.completedSets == 0) onEvent(ActiveTrainingEvent.RemoveExercise(id)) else onSheet(TrainingSheet.Remove(exercise)) }

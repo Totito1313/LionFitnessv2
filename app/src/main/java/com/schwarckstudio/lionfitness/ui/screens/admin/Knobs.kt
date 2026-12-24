@@ -500,6 +500,8 @@ internal object KnobGroups {
         number("Fuerza de interruptores y pestañas", "Strength of switches and tabs", 100f..1200f, 50f, KnobUnit.Plain, { slideStiffness }, { copy(slideStiffness = it) })
         number("Rebote de lo que salta", "Bounce of what pops", 0.3f..1f, 0.05f, KnobUnit.Plain, { popDamping }, { copy(popDamping = it) })
         number("Fuerza de lo que salta", "Strength of what pops", 100f..1200f, 50f, KnobUnit.Plain, { popStiffness }, { copy(popStiffness = it) })
+        number("Cuánto se corre una página para pasarla", "How far a page is pulled to turn it", 0.05f..0.5f, 0.01f, KnobUnit.Percent, { pagePull }, { copy(pagePull = it) })
+        number("Fuerza con la que se posa una página", "Strength with which a page settles", 100f..1200f, 50f, KnobUnit.Plain, { pageStiffness }, { copy(pageStiffness = it) })
     }
 
     val entering = group("Entradas y cifras", "Entrances and figures", Motion) {
