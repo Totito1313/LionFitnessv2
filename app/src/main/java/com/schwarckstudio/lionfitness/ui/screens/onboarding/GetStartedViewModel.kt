@@ -17,7 +17,7 @@ class GetStartedViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.setFirstRunCompleted()
             // Para quien empieza ahora nada de esto es nuevo: es la app
-            News.entries.forEach { settingsRepository.setHintSeen(it.key) }
+            settingsRepository.setHintSeen(*News.entries.map { it.key }.toTypedArray())
             onCompleted()
         }
     }

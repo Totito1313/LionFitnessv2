@@ -96,7 +96,7 @@ interface SettingsRepository {
     suspend fun setHeatBy(by: HeatBy)
     /** Los globos que enseñan algo nuevo y ya se han visto. */
     val seenHints: Flow<Set<String>>
-    suspend fun setHintSeen(key: String)
+    suspend fun setHintSeen(vararg keys: String)
     suspend fun setHomeTop(name: String)
     /** Los bloques de una pantalla, como los escribe `BlockLayout` (null, los de fábrica). */
     fun blocks(page: BlockPage): Flow<String?>
@@ -385,8 +385,8 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val seenHints: Flow<Set<String>> = dataStore.data.map { it[Keys.SEEN_HINTS].orEmpty() }.distinctUntilChanged()
 
-    override suspend fun setHintSeen(key: String) {
-        dataStore.edit { it[Keys.SEEN_HINTS] = it[Keys.SEEN_HINTS].orEmpty() + key }
+    override suspend fun setHintSeen(vararg keys: String) {
+        dataStore.edit { it[Keys.SEEN_HINTS] = it[Keys.SEEN_HINTS].orEmpty() + keys }
     }
 
     override suspend fun setHomeTop(name: String) {
