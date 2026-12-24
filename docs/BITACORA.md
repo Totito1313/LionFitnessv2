@@ -37,8 +37,8 @@ cuadros, en 8 a 13 ms; la tarjeta gráfica, en 5.
 
 **Sin comprobar:** el chip con el ajuste de desarrollador de Samsung y la pantalla de bloqueo. Hay dos avisos de «A resource failed to call close» al cargar imágenes, de la librería.
 
-**Por dónde seguir:** la configuración que la persona exporte desde Administración va en `app/src/main/assets/factory.json`. Animación de apertura con el logo, primero en un
-artefacto. Quedan unas 190 medidas sueltas en `dp`, casi todas trazos y dibujos.
+**Por dónde seguir:** la configuración que la persona exporte desde Administración va en `app/src/main/assets/factory.json`. La animación de apertura y las nueve versiones del
+logo están en un artefacto, a la espera de que elija (buzón de `MAESTRO.md`). Quedan unas 190 medidas sueltas en `dp`, casi todas trazos y dibujos.
 
 ## 24 de diciembre de 2026, con el teléfono delante (decimocuarta tanda)
 
