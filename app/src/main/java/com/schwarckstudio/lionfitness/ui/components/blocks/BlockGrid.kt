@@ -82,7 +82,7 @@ fun BlockGrid(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     hasContent: (Block) -> Boolean = { true },
-    enter: @Composable () -> Modifier = { Modifier },
+    enter: @Composable (Block) -> Modifier = { Modifier },
     viewModel: BlocksViewModel = hiltViewModel(),
     grid: LazyGridState = rememberLazyGridState(),
     /** Los bloques que tienen algo más que elegir, y qué. */
@@ -128,7 +128,7 @@ fun BlockGrid(
                 val lift by animateFloatAsState(if (isLifted) 1f else 0f, label = "lift")
                 val hold = remember(item.block) { HoldToDrag { held = item.block } }
                 Box(
-                    enter()
+                    enter(item.block)
                         .onGloballyPositioned { bounds[item.block] = it.boundsInWindow() }
                         .graphicsLayer {
                             scaleX = 1f + 0.03f * lift

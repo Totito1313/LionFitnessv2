@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -30,16 +31,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.schwarckstudio.lionfitness.domain.logic.ROAR_STEP
 import com.schwarckstudio.lionfitness.domain.logic.roarWave
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
@@ -293,8 +298,23 @@ class Stagger internal constructor(private val active: Boolean, private val step
         private set
 
     internal fun claim(): Int = if (active && elapsed() < 900) claimed++.coerceAtMost(12) else -1
-    internal fun waitFor(order: Int): Long = (order * stepMillis - elapsed()).coerceAtLeast(0)
+    private var isSeen = false
+
+    /**
+     * Espera el turno [order], contado desde que la pantalla ya se ha pintado: montarla puede costar más que la propia cascada, y
+     * contando desde antes se descubriría ya terminada.
+     */
+    internal suspend fun awaitTurn(order: Int) {
+        repeat(2) { withFrameNanos { } }
+        if (!isSeen) {
+            isSeen = true
+            startedAt = SystemClock.uptimeMillis()
+        }
+        delay((order * stepMillis - elapsed()).coerceAtLeast(0))
+    }
+
     internal fun restart() {
+        isSeen = false
         startedAt = SystemClock.uptimeMillis()
         claimed = 0
         round++
@@ -315,6 +335,16 @@ fun rememberStagger(key: Any? = null, active: Boolean = true, stepMillis: Int = 
     return stagger
 }
 
+/**
+ * Le da a lo que contiene [room] más por cada lado sin ocupar más sitio; lo de dentro lleva ese mismo margen. Una capa con transparencia
+ * recorta a su tamaño: sin este aire, lo que se sale de su hueco (una sombra, una fila hasta el borde) se vería cortado mientras aparece.
+ */
+fun Modifier.airy(room: Dp): Modifier = layout { measurable, constraints ->
+    val extra = room.roundToPx()
+    val placed = measurable.measure(constraints.offset(extra * 2, extra * 2))
+    layout((placed.width - extra * 2).coerceAtLeast(0), (placed.height - extra * 2).coerceAtLeast(0)) { placed.place(-extra, -extra) }
+}
+
 /** La pieza aparece mientras llega a su sitio desde [offsetY]: las filas de una lista caen; las tarjetas de Inicio suben. */
 @Composable
 fun Modifier.staggerIn(stagger: Stagger, offsetY: Dp = (-15).dp): Modifier {
@@ -324,11 +354,11 @@ fun Modifier.staggerIn(stagger: Stagger, offsetY: Dp = (-15).dp): Modifier {
     val order = remember(stagger, round) { stagger.claim() }
     val progress = remember(stagger, round) { Animatable(if (order < 0) 1f else 0f) }
     if (order >= 0) LaunchedEffect(progress) {
-        delay(stagger.waitFor(order))
+        stagger.awaitTurn(order)
         progress.animateTo(1f, tween(enter, easing = LionEasing))
     }
-    return graphicsLayer {
+    return airy(LionSpace.x24).graphicsLayer {
         alpha = progress.value
         translationY = (1f - progress.value) * offsetY.toPx()
-    }
+    }.padding(LionSpace.x24)
 }

@@ -105,6 +105,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.ActivityCalendar
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutLine
 import com.schwarckstudio.lionfitness.ui.navigation.LionNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.navigation.LocalScreenReady
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.body.MetricSheet
 import com.schwarckstudio.lionfitness.ui.screens.routines.ReadyRoutinesViewModel
@@ -170,6 +171,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
         poster = posterBar.takeIf { isPoster }
     )
     if (state.isLoading) return
+    val onReady = LocalScreenReady.current
+    LaunchedEffect(placed != null) { if (placed != null) onReady() }
 
     if (isWeighing) MetricSheet(
         BodyMetric.WEIGHT, state.weights, { isWeighing = false }, { it[BodyMetric.WEIGHT]?.let(viewModel::saveWeight); isWeighing = false }, viewModel::deleteWeight
@@ -179,7 +182,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     val entrance = rememberStagger(active = remember { MotionSession.firstTime("home") }, stepMillis = 70)
     BlockGrid(
         BlockPage.Home, padding, if (state.week != null && !hasCards) Modifier.morphingContent(header) else Modifier, hasContent = hasContent,
-        enter = { Modifier.staggerIn(entrance, offsetY = 20.dp) }, viewModel = blocks, grid = grid,
+        // El póster es el fondo de la pantalla: está desde el principio, y lo demás llega sobre él
+        enter = { if (isPoster && it == Block.HomeToday) Modifier else Modifier.staggerIn(entrance, offsetY = 20.dp) }, viewModel = blocks, grid = grid,
         options = if (state.plan == null) emptyMap() else mapOf(Block.HomeToday to {
             HomeTopPicker(state.top, viewModel::setTop)
             LionButton(stringResource(R.string.home_customize_all), { navigator.navigate(Screen.Customize(BlockPage.Home)) }, Modifier.fillMaxWidth().padding(top = LionSpace.x14), LionButtonStyle.Secondary, icon = UiIcons.Widgets)

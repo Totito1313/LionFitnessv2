@@ -66,8 +66,10 @@ class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         signInFrom(intent)
-        splashScreen.setKeepOnScreenCondition {
-            viewModel.isLoading.value
+        splashScreen.setKeepOnScreenCondition { viewModel.isLoading.value }
+        // Se va fundiéndose con lo que ya está pintado debajo, en vez de saltar de una a otra
+        splashScreen.setOnExitAnimationListener { splash ->
+            splash.view.animate().alpha(0f).setDuration(SPLASH_EXIT).withEndAction(splash::remove).start()
         }
 
         enableEdgeToEdge()
@@ -148,6 +150,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val SPLASH_EXIT = 180L
         const val ACTION_OPEN_WORKOUT = "com.schwarckstudio.lionfitness.OPEN_WORKOUT"
     }
 

@@ -19,6 +19,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.status.SessionStatus
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,6 +35,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Lo que se espera a Inicio, como mucho, antes de enseñarlo como esté. */
+private const val LAUNCH_PATIENCE = 1_200L
+
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
@@ -46,6 +50,7 @@ class MainViewModel @Inject constructor(
     userRepository: UserRepository
 ) : ViewModel() {
 
+    /** Sigue puesta la pantalla de carga. */
     private val _isLoading = MutableStateFlow(true)
     val isLoading = _isLoading.asStateFlow()
     
@@ -160,8 +165,14 @@ class MainViewModel @Inject constructor(
                 }
             }
 
+            // Inicio avisa cuando tiene sus datos: quitar antes la de carga deja ver un hueco negro. Pero nadie se queda esperando por ella
+            if (_startDestination.value == Screen.Home) delay(LAUNCH_PATIENCE)
             _isLoading.value = false
         }
+    }
+
+    fun firstScreenReady() {
+        _isLoading.value = false
     }
 
     /** Supabase tarda un momento en leer la sesión guardada: antes de eso parece que no hay cuenta. */

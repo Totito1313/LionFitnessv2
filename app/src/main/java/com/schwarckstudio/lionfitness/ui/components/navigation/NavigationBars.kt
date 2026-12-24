@@ -26,8 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
-import androidx.compose.ui.layout.layout
+import com.schwarckstudio.lionfitness.ui.components.kit.airy
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.ui.theme.ActionPlace
 import com.schwarckstudio.lionfitness.ui.theme.IslandStyle
@@ -67,7 +66,7 @@ fun NavigationBars(
     val room = (island.shadowBlur + island.shadowY).dp
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         AnimatedVisibility(
-            current != null && !isMenuOpen, Modifier.bleed(room),
+            current != null && !isMenuOpen, Modifier.airy(room),
             enter = fadeIn(tween(motion.medium)) + slideInVertically { it / 2 },
             exit = fadeOut(tween(motion.short)) + slideOutVertically { it / 2 }
         ) {
@@ -89,23 +88,13 @@ fun NavigationBars(
                 }
             }
         }
-        AnimatedVisibility(current != null, Modifier.bleed(room), enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
+        AnimatedVisibility(current != null, Modifier.airy(room), enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
             FloatingNavBar(
                 items, shown, isMenuOpen, onNavigate, onMenuClick, hazeState, Modifier.padding(room),
                 compact = compact, face = face, onFace = onFace, facePosition = facePosition
             )
         }
     }
-}
-
-/**
- * Le da a lo que contiene [room] más por cada lado sin ocupar más sitio: lo que se desvanece se dibuja aparte, y la sombra se
- * cortaría en el borde. Lo de dentro lleva ese mismo margen.
- */
-private fun Modifier.bleed(room: Dp): Modifier = layout { measurable, constraints ->
-    val extra = room.roundToPx()
-    val placed = measurable.measure(constraints.offset(extra * 2, extra * 2))
-    layout((placed.width - extra * 2).coerceAtLeast(0), (placed.height - extra * 2).coerceAtLeast(0)) { placed.place(-extra, -extra) }
 }
 
 /** Una pieza de la fila que aparece creciendo desde la isla y se va por donde vino. [side] es de qué lado queda: 0, a la izquierda; 1, a la derecha. */

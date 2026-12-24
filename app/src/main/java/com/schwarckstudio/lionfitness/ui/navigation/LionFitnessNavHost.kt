@@ -157,6 +157,9 @@ import kotlin.math.roundToInt
 
 val LocalNavigator = staticCompositionLocalOf<LionNavigator> { error("No Navigator provided") }
 
+/** Lo llama la primera pantalla cuando ya tiene qué enseñar: hasta entonces sigue puesta la de carga. */
+val LocalScreenReady = staticCompositionLocalOf<() -> Unit> { {} }
+
 /** La sección a la que pertenece una pantalla con la isla debajo; null si va a pantalla completa. */
 private fun Screen.section(island: List<Destination>): Destination? = destination?.takeIf { IslandLayout.hasIsland(island, it) }
 
@@ -276,7 +279,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     val aura by animateColorAsState(currentScreen.aura.color(accent), tween(motion.long), label = "aura")
     CompositionLocalProvider(
         LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState,
-        LocalBackdrop provides backdrop
+        LocalBackdrop provides backdrop, LocalScreenReady provides mainViewModel::firstScreenReady
     ) {
         Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
