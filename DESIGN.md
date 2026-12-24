@@ -205,6 +205,9 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   primera vez. Es para una cifra por pantalla, no para las de una tabla.
 - **Cambiar de contenido en el mismo sitio** (`LionSwap`): lo viejo se va en 150 ms y lo nuevo entra por partes, corrido 12 dp y algo
   desenfocado al empezar. Lo que es igual antes y después no se mueve.
+- **De tarjeta a cartel** (`Modifier.travels`, `PosterTravel`): al abrir una rutina, su color y su cuerpo crecen desde la tarjeta hasta el cartel, y al
+  volver se encogen hasta ella. Lo que va escrito encima (`overTravel`) entra cuando ya casi ha llegado. En una pantalla solo lo lleva una pieza por rutina.
+- **Vibraciones** (`LionHaptics`): cada una cuenta algo, y no se confunden: serie, ejercicio, entreno y récord, que es una ola que sube y baja (`roarWave`).
 - **Hojas y menús**: una hoja sube con un resorte y baja al cerrarse; el velo la acompaña. Un menú nace del punto de su botón, recortado,
   sin estirar las letras (`menuReveal`), y nunca se sale de la pantalla (`placeMenu`). Mientras se cierran ya no oyen toques.
 - **Confeti** (`LionConfetti`): papeles, cintas y discos salen de las dos esquinas de abajo en dos golpes, frenan arriba y caen
@@ -236,6 +239,16 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   Rutinas pide **dos deslizamientos** cuando ya no quedan pestañas a ese lado: el primero cede un poco y avisa, porque dentro de Rutinas
   también se desliza entre pestañas.
 - **Volver** deja cada pantalla como estaba: posición, pestaña y tarjetas abiertas.
+
+## Tu año y fuera de la app
+
+- **«Tu año»** (`YearScreen`) va como una historia: una cifra por página, cada una de un color de las rutinas, con el dibujo arriba y la frase
+  debajo. Pasa sola cada siete segundos; un toque a la derecha sigue, a la izquierda vuelve y mantener pulsado la para. Con TalkBack o sin
+  animaciones no pasa sola. Compartir manda la página tal como se ve, sin los botones. Una página sin nada que contar no sale.
+- **Widgets del teléfono y accesos del ícono** (`PhoneArt`): son imágenes, pintadas con las mismas piezas, letra y colores de la app. «Lo que toca» es
+  el cartel de la rutina con su botón; «Tu semana», una tarjeta que cambia con el tema del teléfono. Encima solo va lo que se toca, del tamaño
+  del botón dibujado. Si cambia `PhoneArt.ButtonWidth` o `ButtonHeight`, cambia también `layout/widget_next.xml`.
+- Las vistas previas que enseña el teléfono salen de `PhoneArtTest` (`app/build/phone_art`): si cambia el dibujo, se copian otra vez.
 
 ## Mapa muscular (`ui/components/exercises`)
 
@@ -294,6 +307,9 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 - Las series de tiempo llevan un cronómetro junto a «Completar serie», que también lo para.
 - El descanso ocupa la pantalla: el reloj en grande (`LionType.clock`) y el cuerpo llenándose. Ahí se pregunta cuántas repeticiones quedaban y
   se dice qué hacer con el peso (`loadChange`). «Ver las series» vuelve a ellas sin parar el reloj, que se queda arriba.
+- Con el teléfono quieto unos segundos, el reloj llena la pantalla (`BigRest`) y el color sube con el tiempo. Se va al levantarlo o al tocarlo.
+- Lo que la app propone (calentar, probar un peso) va en una fila del panel con su botón y una ✕: se acepta o se quita sin salir de la serie.
+- Un récord cae sobre la pantalla en dorado y ruge (`RecordRoar`): no tapa los botones ni hay que cerrarlo.
 - Como el cartel tapa el fondo animado, las olas de una serie o de un récord se pintan encima con `trainingWaves`.
 - Al acabar, el mismo cartel cuenta los kilos y, deslizando, los récords, cómo queda la semana de cada músculo y las insignias.
 - Las superseries se marcan con una línea morada a la izquierda y el descanso llega al cerrar la ronda.

@@ -10,8 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -50,12 +50,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle as ComposeTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -65,6 +67,7 @@ import androidx.compose.ui.unit.em
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.HEAT_LEVELS
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
@@ -243,11 +246,11 @@ private const val BackSide = 0.3f
 
 /** Deja libre lo de arriba para las barras y lo de abajo para la marca y el botón. */
 @Composable
-private fun Frame(title: String, line: String, figure: @Composable () -> Unit, art: @Composable BoxScope.() -> Unit) {
+private fun Frame(title: String, line: String, figure: @Composable () -> Unit, art: @Composable BoxWithConstraintsScope.() -> Unit) {
     val ink = LionTheme.colors.OnDark
     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(Modifier.fillMaxSize().padding(start = LionSpace.x20, end = LionSpace.x20, top = TopRoom, bottom = BottomRoom).semantics(mergeDescendants = true) {}) {
-            Box(Modifier.fillMaxWidth().weight(1f).padding(bottom = LionSpace.x24), content = art)
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(bottom = LionSpace.x24), content = art)
             val steps = rememberStagger()
             Text(title, Modifier.staggerIn(steps, LionSpace.x20), ink, style = LionType.section)
             Box(Modifier.staggerIn(steps, LionSpace.x20)) { figure() }
@@ -265,13 +268,13 @@ private val BottomRoom = 104.dp
 
 /** La cifra de la página, lo más grande que quepa. Con [count], sube desde cero hasta ella. */
 @Composable
-private fun Giant(text: String, count: (@Composable (Float) -> String)? = null) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+private fun Giant(text: String, most: Float = MostGrowth, count: (@Composable (Float) -> String)? = null) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     val measurer = rememberTextMeasurer()
     val base = LionType.clock.copy(color = LionTheme.colors.OnDark, lineHeight = 1.06.em, lineHeightStyle = Snug)
     // El tamaño es el de la cifra final: mientras cuenta, no baila
-    val style = remember(text, constraints.maxWidth, base) {
+    val style = remember(text, constraints.maxWidth, base, most) {
         val wide = measurer.measure(text, base, softWrap = false, maxLines = 1).size.width.coerceAtLeast(1)
-        base.copy(fontSize = base.fontSize * minOf(MostGrowth, constraints.maxWidth / wide.toFloat() * 0.98f))
+        base.copy(fontSize = base.fontSize * minOf(most, constraints.maxWidth / wide.toFloat() * 0.98f))
     }
     val reveal by rememberReveal()
     BasicText(if (count == null || reveal >= 1f) text else count(reveal), Modifier.clearAndSetSemantics { contentDescription = text }, style, softWrap = false, maxLines = 1)
@@ -298,7 +301,7 @@ private fun Page(page: YearPage, year: YearRecap) {
         YearPage.Cover -> Box(Modifier.fillMaxSize()) {
             BodyPoster(year.work, CoverBody, focusY = 0.56f, headroom = TopRoom)
             // El cuerpo llega hasta lo escrito: el color lo tapa poco a poco
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 0.54f to page.background(year))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.28f to Color.Transparent, 0.5f to page.background(year))))
             Frame(stringResource(R.string.year_cover), stringResource(R.string.year_cover_line), { Giant(year.year.toString()) }) {}
         }
         YearPage.Workouts -> Frame(
@@ -335,19 +338,25 @@ private fun Page(page: YearPage, year: YearRecap) {
             val then = names.drop(1).map { it.lowercase() }
             Frame(
                 stringResource(R.string.year_muscles), when (then.size) { 0 -> ""; 1 -> stringResource(R.string.year_then_one, then[0]); else -> stringResource(R.string.year_then_two, then[0], then[1]) }, { Named(names.first()) }
-            ) { BodyPoster(year.work, PageBody, focusY = 0.5f) }
+            ) {
+                // En un año se trabaja todo: encendido entero no diría cuáles son los que más
+                val most = remember(year) { year.muscles.associate { it.first to 1f }.let { BodyWork(it, loose = it) } }
+                BodyPoster(most, PageBody, focusY = 0.5f)
+            }
         }
         YearPage.Streak -> Frame(stringResource(R.string.year_streak), stringResource(R.string.year_streak_line), { Number(year.streak.toDouble()) }) { YearWeeks(year, ink) }
         YearPage.Records -> Frame(stringResource(R.string.year_records), pluralStringResource(R.plurals.year_times, year.records), { Number(year.records.toDouble()) }) {
             val pop by rememberReveal()
             Icon(UiIcons.Trophy, null, Modifier.align(Alignment.Center).size(BigIcon).graphicsLayer { scaleX = 0.8f + 0.2f * pop; scaleY = scaleX; rotationZ = (1f - pop) * -12f }, ink)
         }
-        YearPage.End -> Frame(stringResource(R.string.year_end), stringResource(R.string.year_end_line, year.year + 1), { Giant(year.year.toString()) }) {
-            Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-                Line(year.workouts.toString(), pluralStringResource(R.plurals.workouts_unit, year.workouts))
-                Line(year.kilos.localText(0), stringResource(R.string.widget_kilos))
-                if (year.records > 0) Line(year.records.toString(), pluralStringResource(R.plurals.year_records_unit, year.records))
-                if (year.streak > 1) Line(year.streak.toString(), stringResource(R.string.year_streak_unit))
+        YearPage.End -> Frame(stringResource(R.string.year_end), stringResource(R.string.year_end_line, year.year + 1), { Giant(year.year.toString(), most = 1f) }) {
+            // En un teléfono bajo, más pequeñas: una cifra cortada no se lee
+            val style = if (maxHeight > RoomForLines * LocalDensity.current.fontScale) LionType.hero else LionType.section
+            Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+                Line(style, year.workouts.toString(), pluralStringResource(R.plurals.workouts_unit, year.workouts))
+                Line(style, year.kilos.localText(0), stringResource(R.string.widget_kilos))
+                if (year.records > 0) Line(style, year.records.toString(), pluralStringResource(R.plurals.year_records_unit, year.records))
+                if (year.streak > 1) Line(style, year.streak.toString(), stringResource(R.string.year_streak_unit))
             }
         }
     }
@@ -356,10 +365,11 @@ private fun Page(page: YearPage, year: YearRecap) {
 private val CoverBody = 940.dp
 private val PageBody = 700.dp
 private val BigIcon = 220.dp
+private val RoomForLines = 236.dp
 
 @Composable
-private fun Line(value: String, unit: String) = Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-    Text(value, Modifier.alignByBaseline(), LionTheme.colors.OnDark, style = LionType.hero, maxLines = 1)
+private fun Line(style: ComposeTextStyle, value: String, unit: String) = Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+    Text(value, Modifier.alignByBaseline(), LionTheme.colors.OnDark, style = style, maxLines = 1)
     Text(unit, Modifier.alignByBaseline(), LionTheme.colors.OnDark, style = LionType.question.copy(fontWeight = FontWeight.Bold), maxLines = 1)
 }
 

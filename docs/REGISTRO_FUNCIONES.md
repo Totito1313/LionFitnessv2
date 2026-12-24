@@ -14,15 +14,14 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Compilar, pasar todas las pruebas y fotografiar la tanda once; luego, probarla en el teléfono | LF-904, LF-925, LF-222, LF-919 | Perfil, Ajustes y los retoques de Entrenar están escritos sin compilar |
-| 2 | Las ideas nuevas del buzón que se aprueben | Sin código todavía | Se pidió revisarlas antes de hacerlas |
-| 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
-| 4 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 5 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
-| 6 | Pegatinas NFC y Health Connect | LF-308, LF-504 | No necesitan servidor |
-| 7 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
-| 8 | Módulos que se apagan | LF-924 | Con todo armado |
-| 9 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Probar en el teléfono todo lo de las dos últimas tandas | LF-118 a LF-121, LF-432, LF-433, LF-702, LF-925 a LF-929 | Pasa las pruebas y se vio en capturas; falta usarlo entrenando de verdad y ver los widgets en un lanzador real |
+| 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
+| 3 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
+| 4 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
+| 5 | Pegatinas NFC y Health Connect | LF-308, LF-504 | No necesitan servidor |
+| 6 | Reloj | LF-701 | La mayor pieza que tenía V1 y no está aquí |
+| 7 | Módulos que se apagan | LF-924 | Con todo armado |
+| 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
 
 ## 1xx · Entrenar
 
@@ -46,6 +45,10 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-115 | Récords detectados al momento | ✅ | Docs | Peso, repeticiones, tiempo o distancia, según el ejercicio (`Records`) |
 | LF-116 | Entrenar de nuevo: serie, descanso y final, en cartel | 🟡 | Pedido | Hecho como A10 a A12 del lienzo. Falta usarlo entrenando de verdad: las ruedas, el gesto de cambiar de ejercicio y el descanso a pantalla completa |
 | LF-117 | Entrenar con todo el entreno debajo: al deslizar, el cuerpo se encoge arriba y sale la lista viva, que se reordena; la tarjeta se pliega en pastilla y el cuerpo se toca | 🟡 | Pedido | Hecho como A16 a A23 del lienzo, con «Así queda tu semana» al terminar. Piezas: `WholeWorkout`, `ExerciseTable`, `OrderPill`, `BodyPins`. Falta usarlo entrenando de verdad |
+| LF-118 | Calentamiento calculado del peso de hoy, con sus discos | 🟡 | Pedido | Barra, 50 %, 70 % y 85 % (`Warmup`). Se ofrece antes de la primera serie de los ejercicios pesados. Falta usarlo entrenando |
+| LF-119 | El descanso se ajusta a las repeticiones que quedaban | 🟡 | Pedido | 30 s más si no quedaba ninguna, 30 s menos si sobraban cuatro (`RestRules`). Se dice por qué y se apaga en Ajustes |
+| LF-120 | A cuántas repeticiones está la marca, antes de la serie | 🟡 | Pedido | `Records.toBeat` y `repsNeeded`, sobre lo que hay en las ruedas |
+| LF-121 | Reloj de descanso a pantalla entera cuando el teléfono queda quieto | 🟡 | Pedido | `Stillness` escucha el acelerómetro solo mientras se descansa. Falta probarlo en un banco de verdad |
 
 ## 2xx · Rutinas, planes y navegación
 
@@ -73,7 +76,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-219 | El detalle de una rutina con el cuerpo que se toca: sus ejercicios suben y se marcan; y los kilos de cada vez | ✅ | Pedido | Como R18: `TouchPoster` y `RoutineLines` |
 | LF-220 | Semanales plegadas como matriz y el informe dentro de «Equilibrio»; Programas con calendario arriba y, en el detalle, póster, fases y controles | ✅ | Pedido | Como S9 a S11, P9 y P10. Una sola semana puede seguir otro plan (`changeProgramWeek`) |
 | LF-221 | Elegir el color de cada rutina, el mismo en toda la app | ✅ | Pedido | Como R16. Columna `color` en la versión 27 de la base; sin elegir, sale de lo que más trabaja (`routineColor`) |
-| LF-222 | La rutina recomendada entera, en cartel | 🟡 | Pedido | Como R15 (`RecommendScreen`): por qué toca hoy, el rato que hay y cada ejercicio con lo que falta y su cambio. Compilada; falta fotografiarla |
+| LF-222 | La rutina recomendada entera, en cartel | 🟡 | Pedido | Como R15 (`RecommendScreen`): por qué toca hoy, el rato que hay y cada ejercicio con lo que falta y su cambio. Compilada y vista en capturas |
 
 ## 3xx · Ejercicios
 
@@ -124,6 +127,8 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-429 | Entrenos con calendario de calor que se abre, por kilos o por RIR, y barra al mantener pulsado | 🟡 | Pedido | `HeatCalendar`, `WorkoutLog` y `LionHeld`. Elegir varios, comparar dos y corregir uno guardado. La foto se guarda con las de progreso |
 | LF-430 | Elegir cómo es la parte de arriba de Inicio: deslizar, póster entero o mazo, en Personalizar o al mantener pulsada la tarjeta del día | ✅ | Pedido | Como I5 a I9 (`HomeTop`). Sale cuando se sigue un plan |
 | LF-431 | Retos e insignias con lo que está más cerca arriba y cada insignia en su tarjeta | 🟡 | Pedido | Lo que está más cerca en cartel, los retos del mes en barras y cada insignia en su píldora, con el nivel en un globo |
+| LF-432 | Resumen de la semana, los domingos y hasta el lunes, con una sola cosa que mejorar | 🟡 | Pedido | `WeekRecap` y su bloque en Inicio: entrenos, kilos, récords y el músculo que más lejos quedó de su meta, con botón para hacerle una rutina |
+| LF-433 | «Tu año»: hasta diez páginas que se deslizan y se comparten | 🟡 | Pedido | `YearRecap` y `YearScreen`. En Inicio del 15 de diciembre al 15 de enero; siempre en Progreso › Todo. Pide ocho entrenos en el año |
 
 ## 5xx · Tus datos
 
@@ -158,7 +163,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-701 | App de reloj: ver y registrar la serie, descanso y pulso | ⬜ | V1, Docs | El lado del teléfono está; el módulo `:wear` no |
-| LF-702 | Widget de la semana | ⬜ | Docs | |
+| LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Falta verlos en un teléfono |
 
 ## 8xx · Publicar y mantener
 
@@ -196,10 +201,13 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-916 | Catálogo completo de componentes en Administración | ✅ | Pedido | 60 piezas en ocho grupos, con buscador |
 | LF-917 | El cuerpo y sus músculos con más detalle, en hombre y en mujer según el perfil | ✅ | Pedido | Pantalla Cuerpo: dibujo con fibras en tres niveles, la semana en calor y las series hasta la meta. Los ejercicios incluidos están clasificados por partes; los propios, solo por músculo |
 | LF-918 | Un fondo que cambie con el entrenamiento: series, descanso y récords | 🟡 | Pedido | Con cualquier fondo, y se puede apagar. Falta ver la fluidez y la batería en un teléfono |
-| LF-919 | Avisos propios (`LionToast`) en vez de los del sistema en toda la app | 🟡 | Repaso | Ya no queda ningún aviso del sistema. Sin compilar todavía |
+| LF-919 | Avisos propios (`LionToast`) en vez de los del sistema en toda la app | 🟡 | Repaso | Ya no queda ningún aviso del sistema |
 | LF-920 | Un solo Frost: menús, avisos y botones de la barra con el material de las tarjetas | ✅ | Pedido | Un solo mando, el tinte. La isla y las hojas conservan el suyo |
 | LF-921 | Toda hoja se desplaza sola con su sombra, y las filas horizontales también | ✅ | Pedido | Lo pone `LionSheet`; lo vigila `ProjectRulesTest` |
 | LF-922 | Los íconos de CeroFiao y las figuras de ejercicio propias en lugar de los de trazo genérico | 🟡 | Pedido | Los íconos y las figuras, en toda la app. Antes de publicar, mirar la licencia de los que vienen de Samsung (LF-803) |
 | LF-924 | Módulos que se activan y desactivan en Ajustes | 🧊 | Pedido | Con todo armado. Lo nuevo ya va separado |
-| LF-925 | Perfil y Ajustes como en CeroFiao, en tarjetas y con Aspecto en su propia página | 🟡 | Pedido | Como V1 a V3. Ajustes con buscador (`SettingsSearch`) y cinco páginas; el perfil, con foto propia que no sale del teléfono. Trae recordatorio de los días de entreno, menos animaciones y novedades. Sin compilar todavía |
+| LF-925 | Perfil y Ajustes como en CeroFiao, en tarjetas y con Aspecto en su propia página | 🟡 | Pedido | Como V1 a V3. Ajustes con buscador (`SettingsSearch`) y cinco páginas; el perfil, con foto propia que no sale del teléfono. Trae recordatorio de los días de entreno, menos animaciones y novedades |
 | LF-926 | Usar el resto del catálogo donde su función lo pida: globos que enseñan lo nuevo, casillas, frases que se tocan y barra al mantener pulsado | 🟡 | Pedido | Repasada la tabla K3 entera: globos, casillas, radios, frases, línea de tiempo con dibujos y rueda para la hora |
+| LF-927 | Vibraciones distintas para la serie, el ejercicio, el entreno y el récord, que ruge | 🟡 | Pedido | `LionHaptics` y `Roar`. Solo se puede juzgar en la mano |
+| LF-928 | La tarjeta de una rutina se convierte en su cartel | ✅ | Pedido | `PosterTravel`: el color y el cuerpo viajan de la lista, o de Inicio, al detalle y de vuelta |
+| LF-929 | Accesos al mantener pulsado el ícono de la app | 🟡 | Pedido | Empezar lo que toca, entreno libre y anotar peso. Con un entreno a medias llevan a él. Falta verlos en un teléfono |
