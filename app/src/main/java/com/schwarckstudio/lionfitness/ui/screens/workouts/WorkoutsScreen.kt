@@ -48,10 +48,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.GlanceDay
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.logic.byDay
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.model.mark
+import com.schwarckstudio.lionfitness.domain.model.toLook
 import com.schwarckstudio.lionfitness.domain.usecase.previousOf
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
@@ -78,11 +81,17 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderFigure
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
 import com.schwarckstudio.lionfitness.ui.components.share.shareText
 import com.schwarckstudio.lionfitness.ui.components.workouts.HeatCalendar
 import com.schwarckstudio.lionfitness.ui.components.workouts.LogActions
+import com.schwarckstudio.lionfitness.ui.components.workouts.WeekMedals
+import com.schwarckstudio.lionfitness.ui.components.workouts.WeekMedalsHeight
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutLine
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutPill
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutsTable
@@ -104,6 +113,7 @@ import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.weekDayLetter
+import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
 import java.util.Locale
 
@@ -150,12 +160,18 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
     held?.let { (id, at) -> byId[id]?.let { report -> Held(report, changes[id], at, actionsOf(report)) { held = null } } }
 
     val picking = chosen
+    val header = rememberFigureHeaderState(extraHeight = WeekMedalsHeight)
+    val search = rememberPinnedHeader(estimate = SearchHeight) { SearchField(query.orEmpty()) { query = it } }
     BackHandler(picking != null || query != null) { if (picking != null) chosen = null else query = null }
     if (picking != null) ConfigureTopBar(
         pluralStringResource(R.plurals.log_chosen, picking.size, picking.size), onBackClick = { chosen = null }, closes = true, hidesAction = true, actions = listOf(TopBarAction(stringResource(R.string.log_choose_all), UiIcons.Check) { chosen = state.reports.map { it.id } })
+    ) else if (query != null) ConfigureTopBar(
+        // Fijo bajo la barra: dentro de la lista quedaba tapado por ella
+        stringResource(R.string.nav_workouts_short), pinned = search, hidesAction = true, actions = listOf(TopBarAction(stringResource(R.string.log_search_close), UiIcons.Close) { query = null })
     ) else ConfigureTopBar(
-        stringResource(R.string.nav_workouts_short), actions = listOf(TopBarAction(stringResource(R.string.log_search), UiIcons.CalendarSearch) { query = if (query == null) "" else null }),
-        menuItems = listOf(TopBarMenuItem(stringResource(R.string.log_choose), { chosen = emptyList(); opened = null }, UiIcons.Target))
+        stringResource(R.string.nav_workouts_short), actions = listOf(TopBarAction(stringResource(R.string.log_search), UiIcons.CalendarSearch) { query = "" }),
+        menuItems = listOf(TopBarMenuItem(stringResource(R.string.log_choose), { chosen = emptyList(); opened = null }, UiIcons.Target)),
+        header = state.week?.let { TopBarHeader(header, workoutsFigure(it, byDay, state.planned, state.planDays, today)) }
     )
 
     val words = query.orEmpty().forSearch().split(' ').filter { it.isNotBlank() }
@@ -165,9 +181,8 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
     }.filter { it.second.isNotEmpty() }
     val cascade = rememberStagger()
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.IslandAndRow), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            query?.let { text -> item(key = "search") { SearchField(text) { query = it } } }
-            if (picking == null && words.isEmpty()) item(key = "calendar") {
+        LazyColumn((if (picking == null && query == null) Modifier.morphingContent(header) else Modifier).fillMaxSize(), contentPadding = barsPadding(BottomBar.IslandAndRow), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            if (picking == null && query == null) item(key = "calendar") {
                 HeatCalendar(
                     byDay, today, state.planned, state.heatBy, viewModel::setHeatBy, seesMuscles, { seesMuscles = it },
                     { day -> byDay[day]?.singleOrNull()?.let { navigator.navigate(Screen.WorkoutDetail(it.id)) } ?: run { onDay = day.toEpochDay() } }, Modifier.staggerIn(cascade)
@@ -210,6 +225,23 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
 
 /** Por encima de la isla. */
 private val ToolbarUp = 96.dp
+private val SearchHeight = 60.dp
+
+/** La semana en grande, con lo de cada día. Al bajar se encoge hasta la barra. */
+@Composable
+private fun workoutsFigure(week: WeekSummary, byDay: Map<LocalDate, List<WorkoutReport>>, planned: Map<LocalDate, RoutineLook>, planDays: Int, today: LocalDate): HeaderFigure {
+    val monday = today.weekStart()
+    val days = remember(byDay, planned, monday) {
+        (0L..6L).map { monday.plusDays(it) }.map { day -> byDay[day]?.maxByOrNull { it.workingSets }?.toLook().let { done -> GlanceDay(done ?: planned[day], done != null) } }
+    }
+    return HeaderFigure(
+        "week", stringResource(R.string.workouts_this_week), week.workouts.toString(),
+        // Con entrenos de más, «5 de 4» no se entiende
+        if (planDays >= week.workouts && planDays > 0) pluralStringResource(R.plurals.home_of_goal, planDays, planDays) else pluralStringResource(R.plurals.workouts_unit, week.workouts),
+        if (week.workouts > 0) "${week.volumeKg.localText(0)} kg  ·  ${durationText(week.seconds)}" else stringResource(R.string.home_week_empty),
+        extra = HeaderExtra(WeekMedalsHeight, collapsedWidth = 176.dp, scales = true) { collapsed -> WeekMedals(days, today.dayOfWeek.value - 1, lettersAlpha = { 1f - collapsed() * 2 }) }
+    )
+}
 
 /** Varios entrenos en palabras, para un chat. */
 private fun List<WorkoutReport>.asText(locale: Locale): String = joinToString("\n\n") { report ->

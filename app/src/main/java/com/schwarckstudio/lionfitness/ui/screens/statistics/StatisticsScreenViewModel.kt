@@ -142,6 +142,10 @@ class StatisticsScreenViewModel @Inject constructor(getReports: GetWorkoutReport
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProgressUiState())
 }
 
+/** Una marca por semana o por mes: con más, la curva va a escalones. */
+private const val MONTH_STEPS = 6
+private const val MOST_STEPS = 12
+
 /** Los grupos que conviene no dejar de lado: si uno falta, se dice. */
 val MAIN_MUSCLES = listOf(
     MuscleGroup.CHEST, MuscleGroup.BACK, MuscleGroup.LEGS, MuscleGroup.SHOULDERS, MuscleGroup.BICEPS, MuscleGroup.TRICEPS, MuscleGroup.ABS
@@ -158,7 +162,7 @@ internal fun progressOf(reports: List<WorkoutReport>, weights: List<BodyMeasurem
         hasWorkouts = reports.isNotEmpty(),
         range = range,
         stats = statsOf(reports, range, today),
-        lifts = lifts, strength = strengthCurve(lifts, maxOf(from, since ?: from), today),
+        lifts = lifts, strength = strengthCurve(lifts, maxOf(from, since ?: from), today, if (range == StatsRange.Month) MONTH_STEPS else MOST_STEPS),
         looks = reports.filter { it.startTime.toLocalDate() >= from }.groupBy { it.name }.values.sortedByDescending { it.size }.map { it.first().toLook() }.take(LOOKS_SHOWN),
         highlights = Highlights.of(reports, lifts, weights, from, today),
         habit = Habit(

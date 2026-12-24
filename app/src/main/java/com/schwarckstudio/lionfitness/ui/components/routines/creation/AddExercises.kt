@@ -1,12 +1,11 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.creation
 
-import com.schwarckstudio.lionfitness.domain.logic.kindOf
-import com.schwarckstudio.lionfitness.domain.logic.kind
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,6 +47,8 @@ import com.schwarckstudio.lionfitness.domain.logic.ExerciseChoice
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseSource
 import com.schwarckstudio.lionfitness.domain.logic.RoutineFocus
 import com.schwarckstudio.lionfitness.domain.logic.choicesFor
+import com.schwarckstudio.lionfitness.domain.logic.kind
+import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.domain.logic.searchChoices
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
@@ -108,13 +109,16 @@ fun AddExercises(
         LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x14)) {
             AnimatedContent(way, Modifier.fillMaxWidth().height(height), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "addWay") { now ->
                 when (now) {
-                    AddWay.Muscle -> MusclePicker(look.shape, remember(look.exercises) { look.countByMuscle() }, look.color, onMuscle, Modifier.fillMaxSize())
+                    AddWay.Muscle -> Box {
+                        MusclePicker(look.shape, remember(look.exercises) { look.countByMuscle() }, look.color, onMuscle, Modifier.fillMaxSize())
+                        // Sobre los pies, que es lo único del cuerpo que no se toca
+                        if (hint != null) Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter)) { hint() }
+                    }
                     AddWay.Search -> Finder(look, facts, onAdd, onSeeAll)
                     AddWay.Made -> if (made != null) Maker(look, made, onUse)
                 }
             }
         }
-        if (way == AddWay.Muscle) hint?.invoke()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             LionTabs(ways.map { stringResource(it.title) }, ways.indexOf(way).coerceAtLeast(0), { onWay(ways[it]) }, Modifier.weight(1f))
             if (onClose != null) LionIconButton(UiIcons.Close, stringResource(R.string.create_less), onClose)

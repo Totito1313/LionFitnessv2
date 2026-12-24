@@ -29,14 +29,17 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -51,15 +54,20 @@ val LocalHints = staticCompositionLocalOf { Hints(emptySet()) {} }
 /**
  * Enseña algo nuevo una sola vez, en un globo junto a lo que explica: al tocarlo se va y no vuelve. El pico queda a [tail] de su
  * ancho, arriba o, con [below] a false, abajo. [key] lo recuerda: no se cambia.
+ *
+ * Crece hacia abajo desde donde se pone o, con [rises], hacia arriba.
+ *
+ * Flota: no ocupa sitio ni empuja a nadie, se pone por encima de lo que haya debajo (o encima) de donde se coloca. En una fila de una
+ * lista tiene que ir dentro de lo que señala, no en una fila suya.
  */
 @Composable
-fun LionHint(key: String, title: String, text: String, modifier: Modifier = Modifier, tail: Float = 0.3f, below: Boolean = true) {
+fun LionHint(key: String, title: String, text: String, modifier: Modifier = Modifier, tail: Float = 0.3f, below: Boolean = true, rises: Boolean = !below) {
     val hints = LocalHints.current
     val motion = LionTheme.tokens.motion
     var isGone by remember(key) { mutableStateOf(false) }
     val origin = TransformOrigin(tail, if (below) 0f else 1f)
     AnimatedVisibility(
-        hints.seen != null && key !in hints.seen && !isGone, modifier,
+        hints.seen != null && key !in hints.seen && !isGone, modifier.floating(!rises),
         enter = scaleIn(spring(motion.popDamping, motion.popStiffness), 0.8f, origin) + fadeIn(tween(motion.short)), exit = scaleOut(tween(motion.short), 0.9f, origin) + fadeOut(tween(motion.quick))
     ) {
         val shape = BubbleShape(tail, below)
@@ -75,6 +83,12 @@ fun LionHint(key: String, title: String, text: String, modifier: Modifier = Modi
 }
 
 private val TailHeight = 9.dp
+
+/** Se dibuja entero, pero mide cero de alto: lo que viene detrás no se mueve. [down]: desde aquí hacia abajo; si no, hacia arriba. */
+private fun Modifier.floating(down: Boolean): Modifier = zIndex(1f).layout { measurable, constraints ->
+    val bubble = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    layout(bubble.width, 0) { bubble.place(0, if (down) 0 else -bubble.height, zIndex = 1f) }
+}
 
 /** Un rectángulo redondo con un pico. */
 private class BubbleShape(private val tail: Float, private val up: Boolean) : Shape {

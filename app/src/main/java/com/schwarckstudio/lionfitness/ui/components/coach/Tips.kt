@@ -16,8 +16,6 @@ import com.schwarckstudio.lionfitness.domain.logic.BalancePair
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Tip
 import com.schwarckstudio.lionfitness.domain.logic.TipKind
-import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
-import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -39,9 +37,8 @@ fun CoachCards(page: BlockPage, state: CoachUiState, onPainGone: () -> Unit) {
 }
 
 @Composable
-fun RecommendRow(modifier: Modifier = Modifier, onClick: () -> Unit) = LionRowGroup(null, modifier) {
-    LionRow(stringResource(R.string.recommend_title), icon = UiIcons.Sparkle, subtitle = stringResource(R.string.recommend_note), onClick = onClick)
-}
+fun RecommendRow(modifier: Modifier = Modifier, onClick: () -> Unit) =
+    TipCard(UiIcons.Bolt, LionTheme.colors.TextPrimary, stringResource(R.string.recommend_title), stringResource(R.string.recommend_note), null, modifier, onClick = onClick)
 
 /** Un consejo en su tarjeta, con lo que se puede hacer al respecto. */
 @Composable

@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
@@ -54,6 +55,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.countText
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.components.workouts.drawingRatio
 import com.schwarckstudio.lionfitness.ui.components.workouts.isDrawn
+import com.schwarckstudio.lionfitness.ui.components.workouts.moreThan
 import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColors
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -77,8 +79,12 @@ internal fun WholeHistoryPage(history: WholeHistory, state: StatisticsUiState, y
     val navigator = LocalNavigator.current
     val list = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionTheme.tokens.card.gap.dp)) {
-        item(key = "hint") { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { LionHint("progress_all", stringResource(R.string.history_hint_title), stringResource(R.string.history_hint_text), Modifier.fillMaxWidth(0.72f), tail = 0.84f) } }
-        item(key = "total") { Total(history) }
+        item(key = "total") {
+            Box(Modifier.zIndex(1f)) {
+                Total(history)
+                Box(Modifier.fillMaxWidth(0.72f).align(Alignment.TopEnd)) { LionHint("progress_all", stringResource(R.string.history_hint_title), stringResource(R.string.history_hint_text), tail = 0.84f) }
+            }
+        }
         item(key = "months") { Months(history) }
         items(years, key = { "year $it" }) { year ->
             LionPill(onClick = { navigator.navigate(Screen.Year(year)) }) {
@@ -103,7 +109,7 @@ internal fun WholeHistoryPage(history: WholeHistory, state: StatisticsUiState, y
 @Composable
 private fun Total(history: WholeHistory) {
     val colors = LionTheme.colors
-    val heavy = HeavyThing.of(history.kilos)
+    val heavy = moreThan(history.kilos)
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x20)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             Column(Modifier.weight(1f)) {
@@ -113,17 +119,14 @@ private fun Total(history: WholeHistory) {
                     autoSize = TextAutoSize.StepBased(LionType.section.fontSize, LionType.display.fontSize)
                 )
             }
-            if (heavy != null && heavy.first.isDrawn) repeat(if (heavy.first.drawingRatio < 1f) heavy.second.coerceAtMost(MostDrawn) else 1) {
-                VehicleDrawing(heavy.first, vehicleColors(), if (heavy.first.drawingRatio < 1f) Modifier.height(DrawingHeight) else Modifier.width(DrawingWidth))
-            }
+            if (heavy != null && heavy.first.isDrawn) VehicleDrawing(heavy.first, vehicleColors(), if (heavy.first.drawingRatio < 1f) Modifier.height(DrawingHeight) else Modifier.width(DrawingWidth))
         }
         val kilos = stringResource(R.string.log_kilos, history.kilos.localText(0))
-        Text(heavy?.let { (thing, count) -> "$kilos: ${thing.countText(count).replaceFirstChar { it.lowercase() }}" } ?: kilos, Modifier.padding(top = LionSpace.x4), colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
+        Text(heavy?.let { (_, more) -> "$kilos: ${more.replaceFirstChar { it.lowercase() }}" } ?: kilos, Modifier.padding(top = LionSpace.x4), colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
         Text(stringResource(R.string.history_time, durationText(history.seconds)), style = LionType.secondary, color = colors.TextSecondary)
     }
 }
 
-private const val MostDrawn = 3
 private val DrawingHeight = 96.dp
 private val DrawingWidth = 132.dp
 

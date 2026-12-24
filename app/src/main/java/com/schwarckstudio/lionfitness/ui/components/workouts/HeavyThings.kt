@@ -134,3 +134,34 @@ private val HeavyThing.note: Int
         HeavyThing.Locomotive -> R.string.heavy_locomotive_note
         HeavyThing.Rocket -> R.string.heavy_rocket_note
     }
+
+/** Su nombre con el artículo: «un tanque». */
+@get:StringRes
+private val HeavyThing.one: Int
+    get() = when (this) {
+        HeavyThing.Bicycle -> R.string.heavy_one_bicycle
+        HeavyThing.Fridge -> R.string.heavy_one_fridge
+        HeavyThing.Lion -> R.string.heavy_one_lion
+        HeavyThing.Motorcycle -> R.string.heavy_one_motorcycle
+        HeavyThing.Piano -> R.string.heavy_one_piano
+        HeavyThing.RaceCar -> R.string.heavy_one_race_car
+        HeavyThing.Car -> R.string.heavy_one_car
+        HeavyThing.Pickup -> R.string.heavy_one_pickup
+        HeavyThing.Helicopter -> R.string.heavy_one_helicopter
+        HeavyThing.Elephant -> R.string.heavy_one_elephant
+        HeavyThing.Bus -> R.string.heavy_one_bus
+        HeavyThing.FireTruck -> R.string.heavy_one_fire_truck
+        HeavyThing.Excavator -> R.string.heavy_one_excavator
+        HeavyThing.Whale -> R.string.heavy_one_whale
+        HeavyThing.Truck -> R.string.heavy_one_truck
+        HeavyThing.Airliner -> R.string.heavy_one_airliner
+        HeavyThing.Tank -> R.string.heavy_one_tank
+        HeavyThing.Locomotive -> R.string.heavy_one_locomotive
+        HeavyThing.Plane -> R.string.heavy_one_plane
+        HeavyThing.Rocket -> R.string.heavy_one_rocket
+        HeavyThing.Tower -> R.string.heavy_one_tower
+    }
+
+/** «Más que un tanque», con lo más pesado que [kilos] ya superan; null si no llegan a nada. */
+@Composable
+fun moreThan(kilos: Double): Pair<HeavyThing, String>? = HeavyThing.past(kilos)?.let { it to stringResource(R.string.heavy_more, stringResource(it.one)) }

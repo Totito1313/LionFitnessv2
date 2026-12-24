@@ -43,6 +43,9 @@ enum class HeavyThing(private val es: String, private val en: String, val kilos:
             return (thing to thing.countIn(kilos)).takeIf { it.second > 0 }
         }
 
+        /** Lo más pesado que ya se ha superado: «más que un tanque» se imagina antes que «como 11 autobuses». Null si no llega a nada. */
+        fun past(kilos: Double): HeavyThing? = entries.lastOrNull { kilos >= it.kilos }
+
         /** Todo lo que cabe al menos una vez y no tantas que ya no se imagine. */
         fun optionsFor(kilos: Double): List<HeavyThing> = entries.filter { it.countIn(kilos) in 1..MOST }
     }

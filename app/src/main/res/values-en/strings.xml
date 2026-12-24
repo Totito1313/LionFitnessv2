@@ -1232,7 +1232,6 @@
     </plurals>
     <string name="home_week_complete">Week complete</string>
     <string name="home_week_empty">Start the week with a workout</string>
-    <string name="home_steps_done">%1$d of %2$d done</string>
     <string name="home_steps_hide">Remove the first steps</string>
     <string name="home_step_routine">Create a routine</string>
     <string name="home_step_routine_note">Your exercises, with their sets and rests</string>
@@ -1243,7 +1242,6 @@
     <string name="home_step_weight">Log your weight</string>
     <string name="home_step_weight_note">To see how it changes over time</string>
     <string name="home_step_done">Done</string>
-    <string name="home_steps_promise">After your first workout, your volume, streak, records and the muscles you work show up here.</string>
     <string name="home_action_train">Free workout</string>
     <string name="home_action_routine">New routine</string>
     <string name="home_action_weight">Log weight</string>
@@ -1254,13 +1252,11 @@
         <item quantity="other">weeks</item>
     </plurals>
     <string name="home_records_unit">in 30 days</string>
-    <string name="home_records_none">Beat your best</string>
     <plurals name="home_weight_change">
         <item quantity="one">%1$s kg in %2$d day</item>
         <item quantity="other">%1$s kg in %2$d days</item>
     </plurals>
     <string name="home_weight_same">No change</string>
-    <string name="home_weight_none">Not logged yet</string>
     <string name="muscles_title">Muscles</string>
     <string name="muscles_level_zones">Groups</string>
     <string name="muscles_level_muscles">Muscles</string>
@@ -2210,8 +2206,6 @@
         <item quantity="one">%d week in a row</item>
         <item quantity="other">%d weeks in a row</item>
     </plurals>
-    <string name="widget_weighs">Weighs %1$s kg</string>
-    <string name="widget_each_weighs">%1$s kg each</string>
     <string name="history_since_start">since you started</string>
     <string name="recommend_ask">How you want it</string>
     <string name="recommend_ask_note">It is remade right away with what you choose</string>
@@ -2446,4 +2440,42 @@
     <string name="news_training_text">Warm-up worked out for you, rest that adapts and a big clock</string>
     <string name="block_year_when">Shows up at the end of the year</string>
     <string name="block_recap_when">Shows up on Sundays</string>
+    <string name="log_search_close">Close search</string>
+    <string name="home_your_routine">Your routine</string>
+    <string name="home_suits_you">Suits you</string>
+    <string name="home_to_start">To get started</string>
+    <string name="home_plan_kicker">No plan</string>
+    <string name="home_plan_title">Plan your week</string>
+    <string name="home_plan_text">Spread your routines and see here what’s on each day.</string>
+    <string name="home_plan_make">Plan the week</string>
+    <string name="home_create_kicker">Your way</string>
+    <string name="home_create_title">Build your own</string>
+    <string name="home_create_text">Tap a muscle and keep adding exercises.</string>
+    <string name="home_steps_next">Next: %1$s</string>
+    <string name="heavy_one_bicycle">a bicycle</string>
+    <string name="heavy_one_fridge">a fridge</string>
+    <string name="heavy_one_lion">a lion</string>
+    <string name="heavy_one_motorcycle">a sports bike</string>
+    <string name="heavy_one_piano">a grand piano</string>
+    <string name="heavy_one_race_car">a Formula 1 car</string>
+    <string name="heavy_one_car">a car</string>
+    <string name="heavy_one_pickup">a pickup truck</string>
+    <string name="heavy_one_helicopter">a helicopter</string>
+    <string name="heavy_one_elephant">an elephant</string>
+    <string name="heavy_one_bus">a bus</string>
+    <string name="heavy_one_fire_truck">a fire engine</string>
+    <string name="heavy_one_excavator">an excavator</string>
+    <string name="heavy_one_whale">a whale</string>
+    <string name="heavy_one_truck">a loaded lorry</string>
+    <string name="heavy_one_airliner">a Boeing 737</string>
+    <string name="heavy_one_tank">a tank</string>
+    <string name="heavy_one_locomotive">a locomotive</string>
+    <string name="heavy_one_plane">a jumbo jet</string>
+    <string name="heavy_one_rocket">a Falcon 9</string>
+    <string name="heavy_one_tower">the Eiffel Tower</string>
+    <string name="heavy_more">More than %1$s</string>
+    <string name="heavy_weighs">It weighs %1$s kg</string>
+    <string name="widget_strength_first">Your starting point in %1$s</string>
+    <string name="widget_weight_none">What do you weigh today?</string>
+    <string name="widget_records_soon">Repeat an exercise and beat it</string>
 </resources>

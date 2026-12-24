@@ -162,7 +162,7 @@ fun CreateRoutineScreen(
                             adding = false
                         },
                         onSeeAll = seeAll, onClose = { adding = false }.takeIf { !isEmpty }
-                    ) { LionHint("create_body", stringResource(R.string.create_hint_title), stringResource(R.string.create_hint_text)) }
+                    ) { LionHint("create_body", stringResource(R.string.create_hint_title), stringResource(R.string.create_hint_text), rises = true) }
                     else Summary(state) { adding = true }
                 }
             }

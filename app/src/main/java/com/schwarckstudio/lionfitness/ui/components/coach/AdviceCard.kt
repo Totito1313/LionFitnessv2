@@ -3,11 +3,19 @@ package com.schwarckstudio.lionfitness.ui.components.coach
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -15,6 +23,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Advice
 import com.schwarckstudio.lionfitness.domain.logic.OpenPain
@@ -23,10 +32,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.OpenArrow
+import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -35,20 +47,29 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 
-/** Un consejo: qué conviene hacer, por qué, y el artículo en que se apoya. */
+/**
+ * Un consejo en una píldora: cerrada dice qué conviene hacer; abierta, por qué, el artículo en que se apoya y el botón. Con [onClick] no se
+ * abre: lleva a otra parte.
+ */
 @Composable
 fun TipCard(
     icon: ImageVector, color: Color, title: String, text: String, study: Study?, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}, onClick: (() -> Unit)? = null
 ) {
-    LionCard(modifier.fillMaxWidth(), onClick = onClick) {
-        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-            IconCircle(icon, color = color)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                Text(title, style = LionType.title, color = LionTheme.colors.TextPrimary)
-                Text(text, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-                study?.let { SourceLink(it) }
-                if (action != null) LionButton(action, onAction, style = LionButtonStyle.Secondary, size = LionButtonSize.Small)
-            }
+    var open by rememberSaveable(title) { mutableStateOf(false) }
+    val header: @Composable RowScope.() -> Unit = {
+        IconCircle(icon, color = LionTheme.colors.CardBackground, size = LionSize.Thumb, background = color)
+        Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
+            PillTitle(title, lines = 2)
+            if (!open) Text(text, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (onClick == null) OpenArrow(open) else Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Small), LionTheme.colors.TextTertiary)
+    }
+    if (onClick != null) LionPill(modifier, onClick, header)
+    else LionPill(open, { open = !open }, modifier, header = header) {
+        Column(Modifier.padding(horizontal = LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+            Text(text, style = LionType.body, color = LionTheme.colors.TextPrimary)
+            study?.let { SourceLink(it) }
+            if (action != null) LionButton(action, onAction, Modifier.fillMaxWidth().padding(top = LionSpace.x4), LionButtonStyle.Secondary, LionButtonSize.Medium)
         }
     }
 }

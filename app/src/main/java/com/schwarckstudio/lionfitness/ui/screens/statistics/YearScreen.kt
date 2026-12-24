@@ -70,7 +70,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.HEAT_LEVELS
-import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.YearPage
 import com.schwarckstudio.lionfitness.domain.logic.YearRecap
@@ -95,11 +94,11 @@ import com.schwarckstudio.lionfitness.ui.components.share.ShareCapture
 import com.schwarckstudio.lionfitness.ui.components.share.capturedBy
 import com.schwarckstudio.lionfitness.ui.components.share.shareImage
 import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
-import com.schwarckstudio.lionfitness.ui.components.workouts.countText
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.components.workouts.drawingRatio
 import com.schwarckstudio.lionfitness.ui.components.workouts.icon
 import com.schwarckstudio.lionfitness.ui.components.workouts.isDrawn
+import com.schwarckstudio.lionfitness.ui.components.workouts.moreThan
 import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColorsOn
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -327,9 +326,9 @@ private fun Page(page: YearPage, year: YearRecap) {
             stringResource(R.string.year_trained), stringResource(R.string.year_trained_line, durationText(year.seconds), year.bestMonth.first.getDisplayName(TextStyle.FULL_STANDALONE, appLocale), year.bestMonth.second), { Number(year.workouts.toDouble()) }
         ) { MonthBars(year, ink) }
         YearPage.Kilos -> {
-            val heavy = HeavyThing.of(year.kilos)
+            val heavy = moreThan(year.kilos)
             Frame(
-                stringResource(R.string.year_kilos), heavy?.let { (thing, count) -> stringResource(R.string.year_kilos_like, thing.countText(count).replaceFirstChar { it.lowercase() }) } ?: stringResource(R.string.widget_kilos), { Number(year.kilos) }
+                stringResource(R.string.year_kilos), heavy?.let { (_, more) -> stringResource(R.string.year_kilos_like, more.replaceFirstChar { it.lowercase() }) } ?: stringResource(R.string.widget_kilos), { Number(year.kilos) }
             ) {
                 val thing = heavy?.first ?: return@Frame
                 // Un cohete manda por alto y un tren, por ancho

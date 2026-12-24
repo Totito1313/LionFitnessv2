@@ -1,9 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -13,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,11 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -40,6 +46,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.FirstStep
 import com.schwarckstudio.lionfitness.domain.logic.HomeTop
+import com.schwarckstudio.lionfitness.domain.logic.openCards
 import com.schwarckstudio.lionfitness.domain.logic.strengthChange
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
@@ -57,17 +64,19 @@ import com.schwarckstudio.lionfitness.ui.components.blocks.WeightWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.customizeTitle
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
-import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
 import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -82,9 +91,12 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.components.workouts.ActivityCalendar
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutLine
+import com.schwarckstudio.lionfitness.ui.navigation.LionNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.body.MetricSheet
+import com.schwarckstudio.lionfitness.ui.screens.routines.ReadyRoutinesViewModel
+import com.schwarckstudio.lionfitness.ui.screens.routines.RoutinesViewModel
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekCard
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekStripHeight
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
@@ -106,8 +118,6 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     val today = remember { LocalDate.now() }
     var isWeighing by rememberSaveable { mutableStateOf(false) }
     val header = rememberFigureHeaderState(extraHeight = WeekStripHeight)
-    // Sin plan ni entrenos la semana no tiene nada que contar: manda lo que hay que hacer para empezar
-    val week = state.week?.takeIf { state.recent.isNotEmpty() || state.plan != null }
     val coached by coach.uiState.collectAsStateWithLifecycle()
     val hints = LocalHints.current
     val hasContent = { block: Block ->
@@ -119,18 +129,18 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
             Block.HomeStart -> state.steps.isNeeded
             Block.HomeWeek -> state.week != null
             Block.HomeRoutines -> state.routines.isNotEmpty()
-            Block.HomeMuscles -> state.muscles != null
+            Block.HomeMuscles -> state.recent.isNotEmpty()
             Block.HomeHeavy -> state.monthKilos > 0
             Block.HomeSets, Block.HomeStrength, Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeRecent, Block.HomeActivity -> state.recent.isNotEmpty()
             else -> true
         }
     }
     val placed by blocks.placed(BlockPage.Home).collectAsStateWithLifecycle()
-    // Con un plan y su tarjeta puesta, los días de la semana van en ella: repetirlos en la barra sobra
-    val hasCards = state.plan != null && placed?.any { it.block == Block.HomeToday && it.size == BlockSize.Large } == true
+    // Con la tarjeta de arriba puesta, los días de la semana van en ella: repetirlos en la barra sobra
+    val hasCards = placed?.any { it.block == Block.HomeToday && it.size == BlockSize.Large } == true
     val isFirst = placed?.firstOrNull { hasContent(it.block) }?.block == Block.HomeToday
     val posterBar = remember { PosterBar() }
-    val isPoster = hasCards && isFirst && state.top == HomeTop.Poster
+    val isPoster = state.plan != null && hasCards && isFirst && state.top == HomeTop.Poster
     val grid = rememberLazyGridState()
     if (isPoster) {
         val reach = with(LocalDensity.current) { PosterReach.toPx() }
@@ -141,8 +151,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     ConfigureTopBar(
         title = title,
         // Con la semana debajo, el día ya se ve en ella
-        subtitle = if (week == null && !hasCards) today.text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() } else null,
-        header = week?.takeIf { !hasCards }?.let { TopBarHeader(header, homeFigure(it, state.plan)) },
+        subtitle = if (!hasCards) today.text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() } else null,
+        header = state.week?.takeIf { !hasCards }?.let { TopBarHeader(header, homeFigure(it, state.plan)) },
         actions = if (hasCards) listOf(TopBarAction(stringResource(BlockPage.Home.customizeTitle), UiIcons.Widgets) { navigator.navigate(Screen.Customize(BlockPage.Home)) }) else emptyList(),
         poster = posterBar.takeIf { isPoster }
     )
@@ -155,7 +165,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     // Los bloques suben uno tras otro solo al abrir la app: volver a Inicio no hace esperar
     val entrance = rememberStagger(active = remember { MotionSession.firstTime("home") }, stepMillis = 70)
     BlockGrid(
-        BlockPage.Home, padding, if (week != null && !hasCards) Modifier.morphingContent(header) else Modifier, hasContent = hasContent,
+        BlockPage.Home, padding, if (state.week != null && !hasCards) Modifier.morphingContent(header) else Modifier, hasContent = hasContent,
         enter = { Modifier.staggerIn(entrance, offsetY = 20.dp) }, viewModel = blocks, grid = grid,
         options = if (state.plan == null) emptyMap() else mapOf(Block.HomeToday to {
             HomeTopPicker(state.top, viewModel::setTop)
@@ -174,13 +184,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                         onOpenWorkout = { navigator.navigate(Screen.WorkoutDetail(it)) }, onFree = { navigator.navigate(Screen.ActiveTraining) }, onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { coached.makesRoutines }
                     ), top = padding.calculateTopPadding(), isFirst = isFirst, title = title
                 )
-            } ?: TodayCard(
-                hasRoutines = state.routines.isNotEmpty(),
-                onFreeWorkout = { navigator.navigate(Screen.ActiveTraining) },
-                onOpenRoutines = { navigator.replace(Screen.Routines) },
-                onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) },
-                onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { coached.makesRoutines }
-            )
+            } ?: OpenCards(state, today, navigator)
             Block.HomeYear -> state.year?.let { YearCard(it) { navigator.navigate(Screen.Year(it.year)) } }
             Block.HomeRecap -> state.recap?.let { recap ->
                 WeekRecapCard(
@@ -272,32 +276,38 @@ private fun homeFigure(week: WeekSummary, plan: TodayPlan?): HeaderFigure {
 private fun SeeAll(onClick: () -> Unit) =
     LionButton(stringResource(R.string.home_see_all), onClick, style = LionButtonStyle.Link, size = LionButtonSize.Small)
 
-/** Una rutina para empezarla sin salir de Inicio. */
+/** Las cartas de cuando no se sigue ningún plan, con lo que conviene y las que vienen con la app a mano. */
+@Composable
+private fun OpenCards(state: HomeUiState, today: LocalDate, navigator: LionNavigator, proposals: RoutinesViewModel = hiltViewModel(), ready: ReadyRoutinesViewModel = hiltViewModel()) {
+    val offered by proposals.uiState.collectAsStateWithLifecycle()
+    val cards = remember(state.routines, offered.suggestion, offered.ready) { openCards(offered.suggestion, state.routines, offered.ready) }
+    HomeOpenCards(
+        state.weekDone, today.dayOfWeek.value - 1, cards,
+        OpenActions(
+            onStart = { navigator.navigate(Screen.ActiveWorkout(it)) }, onOpen = { navigator.navigate(Screen.RoutineDetail(it)) }, onRepeat = { navigator.navigate(Screen.RepeatWorkout(it)) }, onFree = { navigator.navigate(Screen.ActiveTraining) },
+            onStartSuited = { proposals.keepSuggestion { navigator.navigate(Screen.ActiveWorkout(it)) } }, onSeeSuited = { navigator.navigate(Screen.Recommend()) }, onAnother = proposals::another,
+            onStartReady = { item -> ready.save(item) { navigator.navigate(Screen.ActiveWorkout(it)) } }, onSeeReady = { navigator.navigate(Screen.ReadyRoutines(it.routine)) },
+            onPlan = { navigator.navigate(Screen.CreateWeeklyRoutine()) }, onCreate = { navigator.navigate(Screen.CreateRoutine()) }
+        )
+    )
+}
+
+/** Una rutina para empezarla sin salir de Inicio: su cartel en pequeño. */
 @Composable
 private fun RoutineTile(routine: RoutineLook, onClick: () -> Unit, onStart: () -> Unit) {
     KeepPoster(routine)
-    LionCard(Modifier.width(164.dp), contentPadding = PaddingValues(LionSpace.x16), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RoutineMedal(routine)
+    val ink = LionTheme.colors.OnDark
+    Box(Modifier.size(width = TileWidth, height = TileHeight * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
+        BodyPoster(routine.shape, TileBody, kind = routine.kind, centerX = 0.78f, focusY = 0.5f)
+        Column(Modifier.fillMaxSize().padding(LionSpace.x14)) {
+            BasicText(routine.name, Modifier.fillMaxWidth(0.82f), LionType.section.copy(color = ink), maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(LionType.title.fontSize, LionType.section.fontSize))
+            routine.minutes.takeIf { it > 0 }?.let { Text("$it min", style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink) }
             Spacer(Modifier.weight(1f))
-            if (routine.exercises.isNotEmpty()) {
-                LionIconButton(
-                    UiIcons.Play, stringResource(R.string.detail_start_today, routine.name), onStart,
-                    size = LionSize.Medium, background = LionTheme.colors.Primary, tint = LionTheme.colors.OnPrimary
-                )
-            }
+            if (routine.exercises.isNotEmpty()) LionIconButton(UiIcons.Play, stringResource(R.string.detail_start_today, routine.name), onStart, size = LionSize.Large, background = ink, tint = LionTheme.colors.Ink)
         }
-        Spacer(Modifier.height(LionSpace.x14))
-        Text(
-            routine.name, style = LionType.title, color = LionTheme.colors.TextPrimary, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            listOfNotNull(
-                pluralStringResource(R.plurals.detail_exercises, routine.exercises.size, routine.exercises.size),
-                routine.minutes.takeIf { it > 0 }?.let { "$it min" }
-            ).joinToString(" · "),
-            style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
+private val TileWidth = 164.dp
+private val TileHeight = 156.dp
+private val TileBody = 330.dp

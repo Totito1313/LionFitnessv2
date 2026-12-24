@@ -300,7 +300,8 @@ fun LionArea(values: List<Double>, description: String, modifier: Modifier = Mod
             moveTo(points.first().x, points.first().y)
             points.zipWithNext { a, b -> ((a.x + b.x) / 2).let { middle -> cubicTo(middle, a.y, middle, b.y, b.x, b.y) } }
         }
-        val ground = Path().apply { addPath(line); lineTo(points.last().x, size.height); lineTo(points.first().x, size.height); close() }
+        // Hasta el borde: si acabara en el punto, quedaría una franja sin pintar en la esquina de la tarjeta
+        val ground = Path().apply { addPath(line); lineTo(size.width, points.last().y); lineTo(size.width, size.height); lineTo(points.first().x, size.height); close() }
         // Se dibuja de izquierda a derecha y, al llegar, sale el punto
         clipRect(right = size.width * reveal) {
             drawPath(ground, color.copy(alpha = 0.14f))
@@ -329,7 +330,7 @@ fun LionBlocks(values: List<Double>, description: String, modifier: Modifier = M
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4, Alignment.Bottom)) {
                 // Nadie se queda en nada: lo poco también se tiene que ver
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                    Box(Modifier.fillMaxWidth().fillMaxHeight(if (value <= 0) 0.08f else 0.08f + (0.16f + 0.76f * (value / most).toFloat()) * risen).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) color else rest))
+                    Box(Modifier.fillMaxWidth().fillMaxHeight(0.2f + 0.8f * (value / most).toFloat() * risen).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) color else rest))
                 }
                 labels.getOrNull(index)?.let { Text(it, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1) }
             }

@@ -15,25 +15,28 @@ private val Widget = BlockSize.entries.toList()
  */
 enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockSize.Wide), val size: BlockSize = sizes.first(), val placed: Boolean = true) {
     HomeToday(BlockPage.Home, Widget, BlockSize.Large),
-    // Solo a final de año y los domingos
-    HomeYear(BlockPage.Home),
+    // Los domingos
     HomeRecap(BlockPage.Home),
     HomeStart(BlockPage.Home),
     HomeActions(BlockPage.Home),
-    HomeCoach(BlockPage.Home),
-    HomeStrength(BlockPage.Home, Widget, BlockSize.Wide),
-    HomeVolume(BlockPage.Home, Widget),
-    HomeWeight(BlockPage.Home, Widget),
-    HomeStreak(BlockPage.Home, Widget),
+    HomeStrength(BlockPage.Home, Widget),
+    HomeMuscles(BlockPage.Home, Widget),
+    HomeVolume(BlockPage.Home, Widget, BlockSize.Wide),
     HomeRecords(BlockPage.Home, Widget),
-    HomeHeavy(BlockPage.Home, listOf(BlockSize.Wide)),
-    HomeChallenges(BlockPage.Home, Widget),
-    HomeSets(BlockPage.Home),
+    HomeWeight(BlockPage.Home, Widget),
+    HomeChallenges(BlockPage.Home, Widget, BlockSize.Wide),
+    // Solo a final de año
+    HomeYear(BlockPage.Home),
+    HomeCoach(BlockPage.Home),
+    HomeStreak(BlockPage.Home, Widget, BlockSize.Large),
     HomeRoutines(BlockPage.Home),
-    HomeMuscles(BlockPage.Home, Widget, BlockSize.Large),
+    HomeSets(BlockPage.Home),
     HomeRecent(BlockPage.Home),
-    HomeActivity(BlockPage.Home),
-    // El encabezado de Inicio ya cuenta la semana
+    // Los kilos, a lo ancho, ya dicen con qué se comparan
+    HomeHeavy(BlockPage.Home, listOf(BlockSize.Wide), placed = false),
+    // La constancia, en grande, ya es el mes entero
+    HomeActivity(BlockPage.Home, placed = false),
+    // Lo de arriba ya cuenta la semana
     HomeWeek(BlockPage.Home, placed = false),
     ProgressStrength(BlockPage.Progress, Widget, BlockSize.Large),
     ProgressVolume(BlockPage.Progress, Widget),

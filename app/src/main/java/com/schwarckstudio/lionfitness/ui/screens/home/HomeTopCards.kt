@@ -101,7 +101,7 @@ class DayActions(
 )
 
 private const val WeekDays = 7
-private const val MostMarks = 4
+internal const val MostMarks = 4
 
 /**
  * Lo de arriba de Inicio cuando se sigue un plan: los siete días y la carta del que se mira, en la forma que eligió la persona. Tocar
@@ -124,13 +124,13 @@ fun HomeTopCards(style: HomeTop, plan: TodayPlan, actions: DayActions, top: Dp, 
     }
 }
 
-private val CardHeight = 268.dp
+internal val CardHeight = 268.dp
 private val DeckHeight = 300.dp
 private val DeckStep = 52.dp
 
 /** Con la letra grande lo escrito pide más alto; en un teléfono bajo, lo justo para que el botón quede por encima de la isla. [taken] es lo que ocupa lo demás. */
 @Composable
-private fun cardHeight(base: Dp, taken: Dp): Dp {
+internal fun cardHeight(base: Dp, taken: Dp): Dp {
     val room = (LocalConfiguration.current.screenHeightDp.dp - taken).coerceAtLeast(LeastCard)
     return minOf(base * LocalDensity.current.fontScale.coerceIn(1f, 1.35f), room)
 }
@@ -138,10 +138,10 @@ private fun cardHeight(base: Dp, taken: Dp): Dp {
 private val LeastCard = 232.dp
 
 /** La barra, los días y la isla. */
-private val AroundCard = 390.dp
+internal val AroundCard = 390.dp
 
 /** Por debajo de esto no caben las figuras de los ejercicios sin empujar el botón. */
-private val RoomForMarks = 262.dp
+private val RoomForMarks = 214.dp
 
 /** Los siete días, con su rutina: hechos, el de hoy y los que faltan. */
 @Composable
@@ -214,7 +214,7 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
 }
 
 @Composable
-private fun BoxScope.DayBody(routine: RoutineLook?, color: Color, height: Dp, focusY: Float = 0.5f, headroom: Dp = 0.dp) {
+internal fun BoxScope.DayBody(routine: RoutineLook?, color: Color, height: Dp, focusY: Float = 0.5f, headroom: Dp = 0.dp) {
     Box(Modifier.matchParentSize()) {
         if (routine != null) BodyPoster(routine.shape, height, kind = routine.kind, centerX = 0.78f, focusY = focusY, headroom = headroom)
         else BodyPoster(BodyWork(), height, centerX = 0.78f, focusY = 0.4f, headroom = headroom)
@@ -255,7 +255,7 @@ private fun DayWords(plan: TodayPlan, day: Int, actions: DayActions, modifier: M
 }
 
 /** Lo que ocupa el botón de una carta: el cuerpo se ve a su lado. */
-private const val ButtonShare = 0.76f
+internal const val ButtonShare = 0.76f
 
 /** Lo siguiente que toca después de un día libre: «Mañana, Pierna A». */
 @Composable

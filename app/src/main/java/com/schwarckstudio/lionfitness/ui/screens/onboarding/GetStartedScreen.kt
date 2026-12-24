@@ -27,6 +27,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionGradients
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -37,6 +38,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 /** La primera vez que se abre la app: qué se puede hacer con ella. Oscura en los dos temas, como el héroe de Inicio. */
 @Composable
 fun GetStartedScreen(onContinue: () -> Unit, viewModel: GetStartedViewModel = hiltViewModel()) {
+    LightStatusIcons(true)
     Column(
         Modifier.fillMaxSize().background(LionGradients.Aqua.diagonal)
             .statusBarsPadding().navigationBarsPadding().padding(horizontal = LionSpace.x24, vertical = LionSpace.x20)

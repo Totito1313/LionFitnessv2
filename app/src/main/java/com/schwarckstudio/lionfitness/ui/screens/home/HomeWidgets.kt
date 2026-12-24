@@ -49,7 +49,7 @@ internal fun QuickActionsCard(onTrain: () -> Unit, onRoutine: () -> Unit, onWeig
             val isTight = maxWidth < RoomForNames * LocalDensity.current.fontScale
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 val each = if (isTight) Modifier.weight(1f) else Modifier
-                Action(UiIcons.Play, R.string.home_quick_free, R.string.home_action_train, isTight, onTrain, each)
+                Action(UiIcons.PlayCircle, R.string.home_quick_free, R.string.home_action_train, isTight, onTrain, each)
                 Action(UiIcons.Plus, R.string.home_quick_routine, R.string.home_action_routine, isTight, onRoutine, each)
                 Action(UiIcons.Scale, R.string.home_quick_weight, R.string.home_action_weight, isTight, onWeight, each)
                 Action(UiIcons.Search, R.string.home_quick_search, R.string.home_action_exercises, isTight, onExercises, each)

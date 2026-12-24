@@ -13,6 +13,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Challenge
 import com.schwarckstudio.lionfitness.domain.logic.DoneWorkout
 import com.schwarckstudio.lionfitness.domain.logic.FirstSteps
+import com.schwarckstudio.lionfitness.domain.logic.GlanceDay
 import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
 import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import com.schwarckstudio.lionfitness.domain.logic.Lift
@@ -29,6 +30,7 @@ import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.logic.trainedIn
 import com.schwarckstudio.lionfitness.domain.logic.weekRecapOf
+import com.schwarckstudio.lionfitness.domain.logic.weekStreak
 import com.schwarckstudio.lionfitness.domain.logic.yearRecapOf
 import com.schwarckstudio.lionfitness.domain.logic.yearToCelebrate
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
@@ -36,7 +38,6 @@ import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.model.toLook
 import com.schwarckstudio.lionfitness.domain.usecase.GetRoutineLooksUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
-import com.schwarckstudio.lionfitness.domain.logic.weekStreak
 import com.schwarckstudio.lionfitness.ui.screens.statistics.LiftRecord
 import com.schwarckstudio.lionfitness.ui.screens.statistics.recordsOf
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
@@ -112,6 +113,8 @@ data class HomeUiState(
     val monthDays: Map<LocalDate, RoutineLook> = emptyMap(),
     val weightGoal: Double? = null,
     val weights: List<BodyMeasurementEntity> = emptyList(),
+    /** Los siete días de esta semana: lo que se hizo en cada uno. */
+    val weekDone: List<GlanceDay> = List(7) { GlanceDay(null, false) },
     /** Cómo fue la semana que se acaba, y el año. Solo cuando toca contarlo. */
     val recap: WeekRecap? = null,
     val year: YearRecap? = null,
@@ -125,6 +128,7 @@ data class MuscleWeek(val groups: List<Pair<MuscleGroup, Int>>, val work: BodyWo
 private const val VOLUME_WEEKS = 6
 private const val STREAK_WEEKS = 8
 private const val STRENGTH_DAYS = 30L
+private const val STRENGTH_STEPS = 6
 
 private class Plans(val plan: PlanDays?, val routines: List<RoutineLook>, val weeklyPlans: Int)
 private class PlanDays(val name: String, val days: List<RoutineLook?>)
@@ -187,13 +191,14 @@ class HomeViewModel @Inject constructor(
             weeksTrained = reports.sumByWeek(today, STREAK_WEEKS, day) { 1.0 }.map { it > 0 },
             records = recordsOf(reports.filter { day(it) > today.minusDays(30) }, reports),
             volumeWeeks = (VOLUME_WEEKS - 1L downTo 0L).map { today.weekStart().minusWeeks(it) },
-            lifts = lifts, strength = strengthCurve(lifts, today.minusDays(STRENGTH_DAYS), today),
+            lifts = lifts, strength = strengthCurve(lifts, today.minusDays(STRENGTH_DAYS), today, STRENGTH_STEPS),
             monthDays = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.groupBy(day).mapValues { (_, same) -> same.maxBy { it.workingSets }.toLook() },
             muscles = reports.filter { day(it) > today.minusDays(7) }.muscleWeek(),
             challenges = challengesOf(reports, YearMonth.from(today)),
             sets = SetGoals.progress(reports.trainedIn(today.weekStart()), goals).asSeenInWeek(),
             monthKilos = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.sumOf { it.volumeKg },
             weights = weights,
+            weekDone = (0L..6L).map { today.weekStart().plusDays(it) }.map { date -> reports.filter { day(it) == date }.maxByOrNull { it.workingSets }.let { GlanceDay(it?.toLook(), it != null) } },
             recap = weekRecapOf(reports, goals, plans.plan?.days?.count { it != null }, today),
             year = yearToCelebrate(today)?.let { yearRecapOf(reports, it, today) }
         )

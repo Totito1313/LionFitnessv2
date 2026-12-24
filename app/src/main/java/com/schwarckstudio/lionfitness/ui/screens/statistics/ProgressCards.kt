@@ -4,14 +4,14 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,32 +25,36 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Highlight
 import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.LiftState
-import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.domain.logic.kindOf
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
+import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
-import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.workouts.ActivityCalendar
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -60,60 +64,36 @@ private const val LIFTS_SHOWN = 5
 /** Lo que tiene que cambiar un ejercicio para que su línea llene el alto: un 10 % de lo que se levanta. */
 private const val LINE_SHARE = 0.1
 
-/** Los ejercicios con peso, uno por fila: hacia dónde van y lo que se podría levantar hoy. */
+/** Cada ejercicio en su píldora: quién es, cuánto ha cambiado, cómo ha ido y dónde está. */
 @Composable
 internal fun StrengthCard(lifts: List<Lift>, onOpenExercise: (String) -> Unit) {
     var showsAll by rememberSaveable { mutableStateOf(false) }
     val motion = LionTheme.tokens.motion
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
-        if (lifts.isEmpty()) {
-            Text(
-                stringResource(R.string.stats_lifts_empty), Modifier.padding(vertical = LionSpace.x10), style = LionType.body, color = LionTheme.colors.TextSecondary
-            )
-            return@LionCard
-        }
-        Column(Modifier.fillMaxWidth().animateContentSize(spring(motion.slideDamping, motion.slideStiffness))) {
-            lifts.take(if (showsAll) lifts.size else LIFTS_SHOWN).forEachIndexed { index, lift ->
-                if (index > 0) Hairline()
-                LiftRow(lift) { onOpenExercise(lift.exercise.exerciseId) }
-            }
-        }
+    if (lifts.isEmpty()) return LionPill { Text(stringResource(R.string.stats_lifts_empty), Modifier.padding(horizontal = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.body) }
+    Column(Modifier.fillMaxWidth().animateContentSize(spring(motion.slideDamping, motion.slideStiffness)), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        lifts.take(if (showsAll) lifts.size else LIFTS_SHOWN).forEach { lift -> LiftPill(lift) { onOpenExercise(lift.exercise.exerciseId) } }
         if (lifts.size > LIFTS_SHOWN) LionButton(
-            stringResource(if (showsAll) R.string.stats_lifts_less else R.string.stats_lifts_all, lifts.size), { showsAll = !showsAll },
-            Modifier.align(Alignment.CenterHorizontally), style = LionButtonStyle.Link, size = LionButtonSize.Small
+            stringResource(if (showsAll) R.string.stats_lifts_less else R.string.stats_lifts_all, lifts.size), { showsAll = !showsAll }, Modifier.align(Alignment.CenterHorizontally), LionButtonStyle.Secondary, LionButtonSize.Medium
         )
-        Hairline()
-        Text(
-            stringResource(R.string.stats_lifts_note), Modifier.padding(vertical = LionSpace.x10), style = LionType.caption, color = LionTheme.colors.TextSecondary
-        )
+        Text(stringResource(R.string.stats_lifts_note), Modifier.padding(horizontal = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.caption)
     }
 }
 
 @Composable
-private fun LiftRow(lift: Lift, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).heightIn(min = LionSize.Row).padding(vertical = LionSpace.x8)
-            .semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                lift.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary,
-                maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
-            Text(lift.stateText(), style = LionType.secondary, color = lift.state.color())
+private fun LiftPill(lift: Lift, onClick: () -> Unit) {
+    val name = lift.exercise.displayName()
+    LionPill(onClick = onClick) {
+        ExerciseMark(name, lift.exercise.work, kindOf(listOf(lift.exercise.work to 1)).color, size = LionSize.Thumb)
+        Column(Modifier.weight(1f).padding(start = LionSpace.x12, end = LionSpace.x8)) {
+            PillTitle(name)
+            Text(lift.stateText(), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = lift.state.color(), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        // Lo que dibuja ya lo dice el texto de al lado
-        LionSparkline(
-            lift.points.map { it.max }, "", Modifier.width(LionSize.Tile).height(LionSize.Small).clearAndSetSemantics { },
-            days = lift.points.map { it.day.toEpochDay() }, color = lift.state.lineColor(), least = lift.now * LINE_SHARE
-        )
-        Text(
-            figureWithUnit(lift.now.localText(0), "kg"), Modifier.widthIn(min = LionSize.Tile), style = LionType.stat, color = LionTheme.colors.TextPrimary,
-            textAlign = TextAlign.End, maxLines = 1
-        )
+        if (lift.points.size > 1) LionSparkline(lift.points.map { it.max }, "", Modifier.width(SparkWidth).height(LionSize.Dot).clearAndSetSemantics {}, days = lift.points.map { it.day.toEpochDay() }, color = lift.state.lineColor())
+        Text(figureWithUnit(lift.now.localText(0), "kg"), Modifier.widthIn(min = LionSize.Tile).padding(start = LionSpace.x8), LionTheme.colors.TextPrimary, style = LionType.number, textAlign = TextAlign.End, maxLines = 1)
     }
 }
+
+private val SparkWidth = 54.dp
 
 @Composable
 private fun Lift.stateText(): String = when (state) {
@@ -139,45 +119,31 @@ private fun LiftState.lineColor(): Color = when (this) {
     else -> LionTheme.colors.TextTertiary
 }
 
-/** Lo más importante que ha pasado, dicho con frases. */
+/** Lo que ha pasado, cada cosa en su píldora y con el color de lo que cuenta. */
 @Composable
 internal fun HighlightsCard(highlights: List<Highlight>, onOpenExercise: (String) -> Unit, onOpenBody: () -> Unit) {
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
-        highlights.forEachIndexed { index, highlight ->
-            if (index > 0) Hairline()
+    val colors = LionTheme.colors
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        highlights.forEach { highlight ->
             when (highlight) {
-                is Highlight.Rising -> HighlightRow(
-                    UiIcons.Trend, LionTheme.colors.PositiveText,
-                    stringResource(R.string.insight_rising, highlight.lift.exercise.displayName(), (highlight.lift.change ?: 0.0).localText(1))
+                is Highlight.Rising -> HighlightPill(UiIcons.Trend, colors.SuccessFill, stringResource(R.string.insight_rising, highlight.lift.exercise.displayName(), (highlight.lift.change ?: 0.0).localText(1))) { onOpenExercise(highlight.lift.exercise.exerciseId) }
+                is Highlight.Stalled -> HighlightPill(
+                    UiIcons.Pause, colors.RoutineLegs, pluralStringResource(R.plurals.insight_stalled, highlight.lift.weeksSinceBest, highlight.lift.exercise.displayName(), highlight.lift.weeksSinceBest)
                 ) { onOpenExercise(highlight.lift.exercise.exerciseId) }
-                is Highlight.Stalled -> HighlightRow(
-                    UiIcons.Pause, LionTheme.colors.WarningText,
-                    pluralStringResource(R.plurals.insight_stalled, highlight.lift.weeksSinceBest, highlight.lift.exercise.displayName(), highlight.lift.weeksSinceBest)
-                ) { onOpenExercise(highlight.lift.exercise.exerciseId) }
-                is Highlight.WeightAndStrength -> HighlightRow(UiIcons.Scale, LionTheme.colors.InfoText, highlight.text())
-                is Highlight.Resting -> HighlightRow(
-                    UiIcons.Clock, LionTheme.colors.WarningText, pluralStringResource(R.plurals.insight_resting, highlight.days, highlight.zone.label, highlight.days), onOpenBody
-                )
-                is Highlight.Away -> HighlightRow(UiIcons.Clock, LionTheme.colors.WarningText, pluralStringResource(R.plurals.insight_away, highlight.days, highlight.days))
-                is Highlight.Records -> HighlightRow(
-                    UiIcons.Trophy, LionTheme.colors.GoldText,
-                    pluralStringResource(R.plurals.insight_records, highlight.count, highlight.count, highlight.last.displayName())
-                ) { onOpenExercise(highlight.last.exerciseId) }
+                is Highlight.WeightAndStrength -> HighlightPill(UiIcons.Scale, colors.RoutinePush, highlight.text())
+                is Highlight.Resting -> HighlightPill(UiIcons.Clock, colors.RoutineLegs, pluralStringResource(R.plurals.insight_resting, highlight.days, highlight.zone.label, highlight.days), onOpenBody)
+                is Highlight.Away -> HighlightPill(UiIcons.Clock, colors.RoutineLegs, pluralStringResource(R.plurals.insight_away, highlight.days, highlight.days))
+                is Highlight.Records -> HighlightPill(UiIcons.Trophy, colors.RoutineOchre, pluralStringResource(R.plurals.insight_records, highlight.count, highlight.count, highlight.last.displayName())) { onOpenExercise(highlight.last.exerciseId) }
             }
         }
     }
 }
 
 @Composable
-private fun HighlightRow(icon: ImageVector, color: Color, text: String, onClick: (() -> Unit)? = null) {
-    Row(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier)
-            .heightIn(min = LionSize.Row).padding(vertical = LionSpace.x8),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
-    ) {
-        IconCircle(icon, color = color)
-        Text(text, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.TextPrimary)
-    }
+private fun HighlightPill(icon: ImageVector, color: Color, text: String, onClick: (() -> Unit)? = null) = LionPill(onClick = onClick) {
+    IconCircle(icon, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = color)
+    Text(text, Modifier.weight(1f).padding(horizontal = LionSpace.x12), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.SemiBold))
+    if (onClick != null) Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Small), LionTheme.colors.TextTertiary)
 }
 
 /** Menos que esto, en kg o en porcentaje, es seguir igual. */

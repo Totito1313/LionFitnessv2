@@ -91,7 +91,8 @@ fun List<Lift>.strengthChange(): Double? = mapNotNull { it.change }.takeIf { it.
 
 /**
  * Cómo ha ido la fuerza en conjunto, en [steps] momentos entre [from] y [to]: cada ejercicio cuenta por lo que ha cambiado desde su
- * primera marca, así subir de 20 a 22 vale lo mismo que de 100 a 110. Empieza en 100. Vacío con menos de dos marcas.
+ * primera marca, así subir de 20 a 22 vale lo mismo que de 100 a 110. Empieza en 100. Vacío con menos de dos marcas. En cada momento vale
+ * la mejor de las últimas veces, igual que para decir cómo se está ahora: una semana de descarga no es haber perdido fuerza.
  */
 fun strengthCurve(lifts: List<Lift>, from: LocalDate, to: LocalDate, steps: Int = 12): List<Double> {
     val told = lifts.filter { it.points.size > 1 }.ifEmpty { return emptyList() }
@@ -99,6 +100,6 @@ fun strengthCurve(lifts: List<Lift>, from: LocalDate, to: LocalDate, steps: Int 
     return (0 until steps).map { step ->
         val day = from.plusDays(days * step / (steps - 1))
         // Quien aún no había empezado un ejercicio está en su punto de partida: no baja ni sube la media
-        told.map { lift -> (lift.points.lastOrNull { it.day <= day } ?: lift.points.first()).max / lift.points.first().max * 100 }.average()
+        told.map { lift -> (lift.points.filter { it.day <= day }.takeLast(RECENT).maxOfOrNull { it.max } ?: lift.points.first().max) / lift.points.first().max * 100 }.average()
     }
 }
