@@ -19,6 +19,9 @@ internal class BodyPiece(stroke: BodyStroke) {
     val outline: Path = mirrored(stroke.outline)
     val fibers: Path? = stroke.fibers.ifEmpty { null }?.let(::mirrored)
     val bounds: Rect = outline.getBounds()
+
+    /** Solo la mitad izquierda: dónde está un brazo o una pierna, y no el hueco entre los dos. */
+    val half: Rect by lazy { PathParser().parsePathString(stroke.outline).toPath().getBounds() }
 }
 
 /** El cuerpo visto por un lado, en un lienzo de [WIDTH] × [HEIGHT]. */

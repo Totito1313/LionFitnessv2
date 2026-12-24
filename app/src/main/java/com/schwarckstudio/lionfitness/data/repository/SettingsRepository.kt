@@ -69,6 +69,9 @@ interface SettingsRepository {
 
     /** Cómo se ve lo de arriba de Inicio, por su nombre; null es la de fábrica. */
     val homeTop: Flow<String?>
+    /** Los globos que enseñan algo nuevo y ya se han visto. */
+    val seenHints: Flow<Set<String>>
+    suspend fun setHintSeen(key: String)
     suspend fun setHomeTop(name: String)
     /** Los bloques de una pantalla, como los escribe `BlockLayout` (null, los de fábrica). */
     fun blocks(page: BlockPage): Flow<String?>
@@ -183,6 +186,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
         val HOME_TOP = stringPreferencesKey("home_top")
+        val SEEN_HINTS = stringSetPreferencesKey("seen_hints")
         fun blocks(page: BlockPage) = stringPreferencesKey("blocks_${page.name}")
         fun shareLook(topic: ShareTopic) = stringPreferencesKey("share_${topic.name}")
         val LAST_BACKUP = longPreferencesKey("last_backup")
@@ -308,6 +312,12 @@ class SettingsRepositoryImpl @Inject constructor(
     override val island: Flow<String?> = dataStore.data.map { it[Keys.ISLAND] }
 
     override val homeTop: Flow<String?> = dataStore.data.map { it[Keys.HOME_TOP] }
+
+    override val seenHints: Flow<Set<String>> = dataStore.data.map { it[Keys.SEEN_HINTS].orEmpty() }.distinctUntilChanged()
+
+    override suspend fun setHintSeen(key: String) {
+        dataStore.edit { it[Keys.SEEN_HINTS] = it[Keys.SEEN_HINTS].orEmpty() + key }
+    }
 
     override suspend fun setHomeTop(name: String) {
         dataStore.edit { it[Keys.HOME_TOP] = name }

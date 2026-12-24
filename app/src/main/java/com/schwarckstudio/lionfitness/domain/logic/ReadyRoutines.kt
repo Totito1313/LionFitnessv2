@@ -1,7 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.model.Gear
-import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.util.toLocalDate
@@ -94,12 +93,7 @@ fun ReadyRoutine.draft(facts: CoachFacts, rules: LoadRules = LoadRules()): Routi
     return RoutineDraft(label, exercises, note)
 }
 
-private fun ReadyLine.draft(exercise: Exercise, facts: CoachFacts, rules: LoadRules): DraftExercise {
-    val days = facts.reports.sortedBy { it.startTime }
-        .flatMap { report -> report.exercises.filter { it.exerciseId == exerciseId && it.workingSets.isNotEmpty() }.map { LoadDay(report.startTime.toLocalDate(), it.sets) } }.takeLast(3)
-    val load = if (exercise.measure == Measure.WEIGHT) nextLoad(days, reps, loadStep(exercise.equipment, facts.plates), facts.today, rules) else null
-    return DraftExercise(exercise, sets, reps, load?.kilos, restSeconds = rest, seconds = seconds)
-}
+private fun ReadyLine.draft(exercise: Exercise, facts: CoachFacts, rules: LoadRules): DraftExercise = draftOf(exercise, facts, rules, sets, reps, rest, seconds)
 
 /** Lo que falta de un músculo y una propuesta cubre: cuántas series lleva, en cuántas se queda y a cuántas se quiere llegar. */
 data class Gap(val need: MuscleNeed, val after: Float) {

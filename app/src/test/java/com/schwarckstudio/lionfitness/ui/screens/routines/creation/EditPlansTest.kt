@@ -65,7 +65,7 @@ class EditPlansTest {
         editor.open(Screen.CreateRoutine(routineId, isEditMode = true))
         waitFor { editor.state.value.exercises.isNotEmpty() }
         editor.onNameChange("Empuje fuerte")
-        save { editor.save(it) }
+        saveRoutine(editor)
 
         val edited = runBlocking { routine(routineId) }
         assertEquals("Empuje fuerte", edited.name)
@@ -83,7 +83,7 @@ class EditPlansTest {
         editor.onNameChange("Pecho")
         val item = editor.state.value.exercises.single()
         editor.updateSet(item.id, 0, item.sets[0].copy(weight = 62.5, repsMin = 6, repsMax = 8, rpe = 8.5f))
-        val id = save { editor.save(it) }.let { runBlocking { db.routineDao().getAllIndividualRoutines().first().single().routine.id } }
+        val id = saveRoutine(editor).let { runBlocking { db.routineDao().getAllIndividualRoutines().first().single().routine.id } }
 
         val first = runBlocking { db.routineDao().getRoutineSets(id).first() }.minBy { it.setNumber }
         assertEquals(62.5, first.targetWeight!!, 0.0)
@@ -103,7 +103,7 @@ class EditPlansTest {
         assertEquals(Measure.DISTANCE, item.measure)
         editor.updateSet(item.id, 0, item.sets.single().copy(distance = 5000.0, durationSeconds = 1800))
         assertEquals("half an hour running takes half an hour", 30, editor.state.value.minutes)
-        save { editor.save(it) }
+        saveRoutine(editor)
 
         val id = runBlocking { ids().single() }
         val set = runBlocking { db.routineDao().getRoutineSets(id).first() }.single()
@@ -119,13 +119,43 @@ class EditPlansTest {
     }
 
     @Test
+    fun aProgramIsSpreadAgainWithoutLosingItsWeeks() {
+        val (light, heavy) = listOf("Suave", "Fuerte").map { WeeklyOption(it, it, 3, com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER) }
+        val start = CreateProgramState(phases = listOf(ProgramPhase(name = "Mi base", weeks = listOf(light, heavy))))
+        val four = start.reshaped(4, PhaseFocus.FUERZA, filler = null)
+        assertEquals(listOf(PhaseFocus.HIPERTROFIA, PhaseFocus.FUERZA), four.phases.map { it.focus })
+        assertEquals("what was written stays with its phase", "Mi base", four.phases.first().name)
+        assertEquals("the rest repeats the last one", listOf(light, heavy, heavy, heavy), four.phases.flatMap { it.weeks })
+        assertEquals(PhaseFocus.FUERZA, four.aim)
+        val eight = four.reshaped(8, PhaseFocus.FUERZA, filler = null)
+        assertEquals(PhaseFocus.DESCARGA, eight.phases.last().focus)
+        assertEquals("the easy week does not change what is wanted", PhaseFocus.FUERZA, eight.aim)
+        assertEquals(8, eight.totalWeeks)
+        val empty = CreateProgramState()
+        assertEquals("without plans there is nothing to put", 0, empty.reshaped(4, PhaseFocus.FUERZA, filler = null).totalWeeks)
+        assertEquals(4, empty.reshaped(4, PhaseFocus.FUERZA, filler = light).totalWeeks)
+    }
+
+    @Test
+    fun theRestOfAnExerciseIsKeptWithEverySet() {
+        val editor = CreateRoutineViewModel(routines, exercises)
+        editor.open(Screen.CreateRoutine())
+        addPress(editor)
+        editor.onNameChange("Pecho")
+        editor.setRest(editor.state.value.exercises.single().id, 120)
+        saveRoutine(editor)
+        val sets = runBlocking { db.routineDao().getRoutineSets(ids().single()).first() }
+        assertTrue(sets.isNotEmpty() && sets.all { it.restTimeSeconds == 120 })
+    }
+
+    @Test
     fun aSupersetIsKeptWithTheRoutine() {
         val editor = CreateRoutineViewModel(routines, exercises)
         editor.open(Screen.CreateRoutine())
         editor.addExercises(runBlocking { listOf("press", "row").map { exercises.getExerciseById(it).first()!! } })
         editor.onNameChange("Empuje y jalón")
         editor.linkWithNext(editor.state.value.exercises.first().id)
-        save { editor.save(it) }
+        saveRoutine(editor)
 
         val id = runBlocking { ids().single() }
         val saved = runBlocking { db.routineDao().getRoutineExercisesDetails(id).first() }
@@ -177,7 +207,7 @@ class EditPlansTest {
         editor.open(Screen.CreateWeeklyRoutine(weeklyId, isEditMode = true))
         waitFor { editor.state.value.trainingDays > 0 }
         editor.onNameChange("Semana A")
-        save { editor.save(it) }
+        save { done -> editor.save(onSaved = done) }
 
         val edited = runBlocking { db.routineDao().getWeeklyRoutineById(weeklyId).first()!!.weeklyRoutine }
         assertEquals("Semana A", edited.name)
@@ -204,7 +234,7 @@ class EditPlansTest {
         editor.open(Screen.CreateRoutine())
         addPress(editor)
         editor.onNameChange(name)
-        save { editor.save(it) }
+        saveRoutine(editor)
         return runBlocking { (ids() - before).single() }
     }
 
@@ -223,7 +253,7 @@ class EditPlansTest {
         editor.open(Screen.CreateWeeklyRoutine())
         editor.onNameChange(name)
         editor.addToDay(day, RoutineOption(routineId, "", 0, 0, 0, com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER, emptyMap()))
-        save { editor.save(it) }
+        save { done -> editor.save(onSaved = done) }
         return runBlocking { db.routineDao().getAllWeeklyRoutines().first().single { it.weeklyRoutine.name == name }.weeklyRoutine.id }
     }
 
@@ -235,11 +265,13 @@ class EditPlansTest {
             editor.state.value.phases.single().id,
             WeeklyOption(weeklyId, "", 1, com.schwarckstudio.lionfitness.data.model.Difficulty.BEGINNER)
         )
-        save { editor.save(it) }
+        save { done -> editor.save(onSaved = done) }
         return runBlocking { db.routineDao().getAllPrograms().first().single().program.id }
     }
 
     private fun daysOf(weeklyId: String) = runBlocking { db.routineDao().getWeeklyRoutineCrossRefs(weeklyId).first() }
+
+    private fun saveRoutine(editor: CreateRoutineViewModel) = save { done -> editor.save { done() } }
 
     private fun save(action: (onSaved: () -> Unit) -> Unit) {
         var saved = false

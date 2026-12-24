@@ -86,7 +86,9 @@ private fun ActionRow(action: LionAction, onDismiss: () -> Unit) {
             .fillMaxWidth().heightIn(min = LionSpace.touch).padding(horizontal = LionSpace.x8, vertical = LionSpace.x6),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
     ) {
-        IconCircle(action.icon, Modifier.iconGesture(source, action.icon), color = color, size = LionTheme.tokens.actions.menuIcon.dp)
+        // Con color propio va lleno, como los círculos de las rutinas
+        if (action.color == null) IconCircle(action.icon, Modifier.iconGesture(source, action.icon), color = color, size = LionTheme.tokens.actions.menuIcon.dp)
+        else IconCircle(action.icon, Modifier.iconGesture(source, action.icon), color = LionTheme.colors.OnDark, size = LionTheme.tokens.actions.menuIcon.dp, background = color)
         Column(Modifier.weight(1f)) {
             Text(action.title, style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (action.subtitle != null) Text(action.subtitle, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

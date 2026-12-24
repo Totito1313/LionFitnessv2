@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.creation
 
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,42 +23,54 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
+import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
+import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
-import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.IconRow
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -66,7 +79,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
-/** Lo que falta para poder guardar, o null si ya está todo. Se dice en el propio botón. */
+/** Lo que falta para poder guardar, [missing], se dice en el propio botón. Con [onSaveAnd] el botón deja elegir también eso: guardar y ponerlo en marcha. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditorScaffold(
@@ -76,6 +89,8 @@ fun EditorScaffold(
     isSaving: Boolean,
     onSave: () -> Unit,
     onClose: () -> Unit,
+    saveAndText: String? = null,
+    onSaveAnd: (() -> Unit)? = null,
     content: @Composable BoxScope.(PaddingValues) -> Unit
 ) {
     ConfigureTopBar(title = title, onBackClick = onClose, closes = true)
@@ -85,7 +100,9 @@ fun EditorScaffold(
         content(PaddingValues(start = LionSpace.x16, end = LionSpace.x16, top = top + LionTheme.tokens.topBar.height.dp + LionSpace.x20, bottom = bottom + LionSpace.action + LionSpace.x16))
         if (!WindowInsets.isImeVisible) {
             BottomAction(Modifier.align(Alignment.BottomCenter)) {
-                LionButton(
+                if (missing == null && !isSaving && saveAndText != null && onSaveAnd != null) LionSplitButton(saveText, onSave, stringResource(R.string.content_desc_more), Modifier.fillMaxWidth(), fill = true) { close ->
+                    LionDropdownMenuItem(saveAndText, { close(); onSaveAnd() }, icon = UiIcons.Play)
+                } else LionButton(
                     text = missing ?: saveText,
                     onClick = onSave,
                     enabled = missing == null,
@@ -98,70 +115,52 @@ fun EditorScaffold(
     }
 }
 
-/** El ícono y el nombre: con lo que se reconoce después en la lista. */
+/** El dibujo y el nombre de lo que se arma, en una píldora. Tocar el dibujo, [mark], deja cambiarle la figura y, con [onColor], el color. */
 @Composable
 fun PlanIdentity(
-    name: String,
-    onNameChange: (String) -> Unit,
-    placeholder: String,
-    iconKey: String?,
-    onIconSelected: (String) -> Unit,
-    fallbackIcon: ImageVector,
-    modifier: Modifier = Modifier,
-    /** El dibujo de lo que se arma, en lugar de su ícono. */
-    mark: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null
+    name: String, onNameChange: (String) -> Unit, placeholder: String, iconKey: String?, onIconSelected: (String) -> Unit, modifier: Modifier = Modifier, onColor: (() -> Unit)? = null, mark: @Composable () -> Unit
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val change = stringResource(R.string.editor_change_icon)
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-        Box(
-            modifier = Modifier
-                .pressable({ picking = true })
-                .size(LionSize.Thumb)
-                .clip(CircleShape)
-                .background(LionTheme.colors.Cell)
-                .semantics { contentDescription = change },
-            contentAlignment = Alignment.Center
-        ) { mark?.invoke() ?: PlanIcon(iconKey, fallbackIcon) }
-        LionTextField(
-            value = name,
-            onValueChange = onNameChange,
-            placeholder = placeholder,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            modifier = Modifier.weight(1f)
-        )
-        trailing?.invoke()
-    }
-    if (picking) {
-        LionSheet(onDismissRequest = { picking = false }, title = stringResource(R.string.editor_icon_title), scrolls = false) {
-            val grid = rememberLazyGridState()
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(54.dp),
-                modifier = Modifier.heightIn(max = 420.dp).fadingEdges(grid),
-                state = grid,
-                horizontalArrangement = Arrangement.spacedBy(LionSpace.x8),
-                verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
-            ) {
-                items(LionIcons.getAllIconResIds()) { (key, resource) ->
-                    val chosen = key == iconKey
-                    Box(
-                        modifier = Modifier
-                            .pressable({ onIconSelected(key); picking = false })
-                            .aspectRatio(1f)
-                            .clip(CircleShape)
-                            .background(if (chosen) LionTheme.colors.TextPrimary else LionTheme.colors.Cell)
-                            .semantics { selected = chosen },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painterResource(resource), key,
-                            tint = if (chosen) LionTheme.colors.Background else LionTheme.colors.TextPrimary,
-                            modifier = Modifier.size(LionIcon.Large)
-                        )
-                    }
+    var menu by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    val change = stringResource(if (onColor != null) R.string.create_look else R.string.editor_change_icon)
+    LionCard(modifier.fillMaxWidth(), shape = LionShapes.RowPill, contentPadding = PaddingValues(LionSpace.x8)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                Box(Modifier.pressable({ if (onColor != null) menu = true else picking = true }).size(LionSize.Thumb).clip(CircleShape).background(LionTheme.colors.Cell).semantics { contentDescription = change }, contentAlignment = Alignment.Center) { mark() }
+                if (onColor != null) LionDropDownMenu(menu, { menu = false }) {
+                    LionDropdownMenuItem(stringResource(R.string.routine_color), { menu = false; onColor() }, icon = UiIcons.Palette)
+                    LionDropdownMenuItem(stringResource(R.string.create_figure), { menu = false; picking = true }, icon = UiIcons.Barbell)
                 }
             }
+            BasicTextField(
+                name, onNameChange, Modifier.weight(1f).padding(horizontal = LionSpace.x12).focusRequester(focus).semantics { contentDescription = placeholder }, singleLine = true,
+                textStyle = LionType.title.copy(color = LionTheme.colors.TextPrimary, fontWeight = FontWeight.Bold), cursorBrush = SolidColor(LionTheme.colors.AccentText),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                decorationBox = { inner ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (name.isEmpty()) Text(placeholder, style = LionType.title.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        inner()
+                    }
+                }
+            )
+            LionIconButton(UiIcons.Edit, placeholder, { focus.requestFocus() }, size = LionSize.Large, background = Color.Transparent, tint = LionTheme.colors.TextSecondary)
+        }
+    }
+    if (picking) FigureSheet(iconKey, { onIconSelected(it); picking = false }) { picking = false }
+}
+
+@Composable
+private fun FigureSheet(iconKey: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) = LionSheet(onDismissRequest = onDismiss, title = stringResource(R.string.editor_icon_title), scrolls = false) {
+    val grid = rememberLazyGridState()
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(54.dp), modifier = Modifier.heightIn(max = 420.dp).fadingEdges(grid), state = grid, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
+    ) {
+        gridItems(LionIcons.getAllIconResIds()) { (key, resource) ->
+            val chosen = key == iconKey
+            Box(
+                Modifier.pressable({ onPick(key) }).aspectRatio(1f).clip(CircleShape).background(if (chosen) LionTheme.colors.TextPrimary else LionTheme.colors.Cell).semantics { selected = chosen }, contentAlignment = Alignment.Center
+            ) { Icon(painterResource(resource), key, tint = if (chosen) LionTheme.colors.Background else LionTheme.colors.TextPrimary, modifier = Modifier.size(LionIcon.Large)) }
         }
     }
 }
@@ -187,12 +186,12 @@ fun <T : PlanOption> OptionSheet(
     title: String,
     subtitle: String?,
     options: List<T>,
-    icon: ImageVector,
     emptyText: String,
     createText: String,
     onPick: (T) -> Unit,
     onCreate: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    mark: @Composable (T) -> Unit
 ) {
     LionSheet(onDismissRequest = onDismiss, title = title, subtitle = subtitle, scrolls = false) {
         if (options.isEmpty()) {
@@ -200,7 +199,7 @@ fun <T : PlanOption> OptionSheet(
         } else {
             val list = rememberLazyListState()
             LazyColumn(Modifier.heightIn(max = 380.dp).fadingEdges(list), list) {
-                items(options, key = { it.id }) { option -> IconRow(icon, option.name, option.summary) { onPick(option) } }
+                items(options, key = { it.id }) { option -> LionRow(option.name, subtitle = option.summary, onClick = { onPick(option) }, leading = { mark(option) }) }
             }
         }
         LionButton(

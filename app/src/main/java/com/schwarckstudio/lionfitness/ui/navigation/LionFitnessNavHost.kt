@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
-import com.schwarckstudio.lionfitness.ui.screens.routines.ReadyRoutinesScreen
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -63,12 +62,13 @@ import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
+import com.schwarckstudio.lionfitness.ui.components.kit.LionAction
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheetHost
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToastHost
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToasts
-import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalBackdrop
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
@@ -113,12 +113,14 @@ import com.schwarckstudio.lionfitness.ui.screens.onboarding.WelcomeScreen
 import com.schwarckstudio.lionfitness.ui.screens.photos.PhotosScreen
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramDetailScreen
+import com.schwarckstudio.lionfitness.ui.screens.routines.ReadyRoutinesScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutineDetailScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.RoutinesScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.WeeklyRoutineDetailScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateProgramScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateWeeklyRoutineScreen
+import com.schwarckstudio.lionfitness.ui.screens.routines.scanSharedPlan
 import com.schwarckstudio.lionfitness.ui.screens.settings.CustomizeScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.IslandScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen
@@ -400,11 +402,23 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, actio
 private fun quickAction(screen: Screen, routinesTab: Int, navigator: LionNavigator, onMeasure: () -> Unit): QuickAction? = when (screen) {
     Screen.BodyMeasurements -> QuickAction(stringResource(R.string.body_log), UiIcons.Plus, onClick = onMeasure)
     Screen.Workouts -> QuickAction(stringResource(R.string.quick_train), UiIcons.Play) { navigator.navigate(Screen.ActiveTraining) }
-    Screen.Routines -> QuickAction(
-        stringResource(if (routinesTab == 0) R.string.quick_new_feminine else R.string.quick_new), UiIcons.Plus,
-        stringResource(listOf(R.string.quick_new_routine, R.string.quick_new_weekly, R.string.quick_new_program)[routinesTab])
-    ) { navigator.navigate(newPlanScreen(routinesTab)) }
+    Screen.Routines -> QuickAction(stringResource(if (routinesTab == 0) R.string.quick_new_feminine else R.string.quick_new), UiIcons.Plus, stringResource(R.string.quick_create), createActions(navigator))
     else -> null
+}
+
+/** Todo lo que se puede crear, cada cosa de su color. */
+@Composable
+private fun createActions(navigator: LionNavigator): List<LionAction> {
+    val scan = scanSharedPlan()
+    return with(LionTheme.colors) {
+        listOf(
+            LionAction(stringResource(R.string.quick_a_routine), UiIcons.Scale, stringResource(R.string.quick_a_routine_note), RoutinePush) { navigator.navigate(Screen.CreateRoutine()) },
+            LionAction(stringResource(R.string.create_made), UiIcons.Bolt, stringResource(R.string.quick_made_note), RoutinePull) { navigator.navigate(Screen.Recommend()) },
+            LionAction(stringResource(R.string.quick_a_plan), UiIcons.Week, stringResource(R.string.quick_a_plan_note), RoutineCore) { navigator.navigate(Screen.CreateWeeklyRoutine()) },
+            LionAction(stringResource(R.string.quick_a_program), UiIcons.Target, stringResource(R.string.quick_a_program_note), RoutineLegs) { navigator.navigate(Screen.CreateProgram()) },
+            LionAction(stringResource(R.string.quick_scan), UiIcons.Scan, stringResource(R.string.quick_scan_note), RoutineOther, onClick = scan)
+        )
+    }
 }
 
 /** El editor que corresponde a cada pestaña de Rutinas. */

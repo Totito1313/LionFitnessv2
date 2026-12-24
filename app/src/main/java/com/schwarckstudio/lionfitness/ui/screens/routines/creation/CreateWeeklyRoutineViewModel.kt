@@ -135,7 +135,15 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
 
     fun addToDay(day: Int, routine: RoutineOption) = editDay(day) { (it + routine).distinctBy { r -> r.id } }
 
-    private fun addById(day: Int, routineId: String) {
+    /** Pasa una rutina de un día a otro. */
+    fun move(from: Int, to: Int, routineId: String) {
+        val routine = _state.value.days.getOrNull(from)?.find { it.id == routineId } ?: return
+        if (from == to) return
+        removeFromDay(from, routineId)
+        addToDay(to, routine)
+    }
+
+    fun addById(day: Int, routineId: String) {
         viewModelScope.launch {
             routinesRepository.getRoutineWithExercises(routineId).first()?.let { addToDay(day, it.toOption()) }
         }
@@ -147,7 +155,8 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
         state.copy(days = state.days.mapIndexed { index, list -> if (index == day) change(list) else list })
     }
 
-    fun save(onSaved: () -> Unit) {
+    /** Con [use], además empieza a seguirse esta semana. */
+    fun save(use: Boolean = false, onSaved: () -> Unit) {
         val state = _state.value
         if (state.isSaving || state.name.isBlank() || state.trainingDays == 0) return
         _state.update { it.copy(isSaving = true) }
@@ -180,6 +189,7 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
                     )
                 }
             }
+            if (use) routinesRepository.setWeeklyRoutineActive(id)
             NavigationResultManager.setWeeklyResult(id)
             onSaved()
         }

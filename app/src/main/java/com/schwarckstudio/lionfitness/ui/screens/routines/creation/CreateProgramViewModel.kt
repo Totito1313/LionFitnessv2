@@ -7,11 +7,19 @@ import com.schwarckstudio.lionfitness.data.local.entity.ProgramWeeklyRoutineCros
 import com.schwarckstudio.lionfitness.data.local.relation.WeeklyRoutineWithRoutines
 import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.logic.programShape
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanOption
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSession
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.util.inLanguage
+import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import java.util.UUID
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,32 +28,33 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.UUID
-import javax.inject.Inject
-import com.schwarckstudio.lionfitness.util.inLanguage
 
-/** Lo que se busca en una fase. Se guarda [stored], el nombre en español, sea cual sea el idioma. */
-enum class PhaseFocus(val stored: String, private val en: String) {
-    ADAPTACION("Adaptación", "Adaptation"),
-    HIPERTROFIA("Hipertrofia", "Hypertrophy"),
-    FUERZA("Fuerza", "Strength"),
-    POTENCIA("Potencia", "Power"),
-    RESISTENCIA("Resistencia", "Endurance"),
-    DEFINICION("Definición", "Cutting"),
-    VOLUMEN("Volumen", "Bulking"),
-    RECOMPOSICION("Recomposición", "Recomposition"),
-    FUNCIONAL("Funcional", "Functional"),
-    DESCARGA("Descarga / Recuperación", "Deload / Recovery");
+/** Lo que se busca en una fase. Se guarda [stored], el nombre en español, sea cual sea el idioma. [aim] es lo que se consigue, en mitad de una frase. */
+enum class PhaseFocus(val stored: String, private val en: String, private val aimEs: String, private val aimEn: String, private val noteEs: String, private val noteEn: String) {
+    ADAPTACION("Adaptación", "Adaptation", "empezar", "start out", "Poco peso y buena técnica", "Light weight and good form"),
+    HIPERTROFIA("Hipertrofia", "Hypertrophy", "ganar músculo", "gain muscle", "Muchas series, dos repeticiones de sobra", "Plenty of sets, two reps in reserve"),
+    FUERZA("Fuerza", "Strength", "ganar fuerza", "gain strength", "Menos series y más peso", "Fewer sets and more weight"),
+    POTENCIA("Potencia", "Power", "ganar potencia", "gain power", "Pocas repeticiones, rápidas", "Few reps, done fast"),
+    RESISTENCIA("Resistencia", "Endurance", "aguantar más", "last longer", "Muchas repeticiones y poco descanso", "Lots of reps and little rest"),
+    DEFINICION("Definición", "Cutting", "definir", "cut", "Mantener el peso en la barra mientras se baja", "Keep the load while you lean out"),
+    VOLUMEN("Volumen", "Bulking", "ganar volumen", "bulk up", "Más series cada semana", "More sets every week"),
+    RECOMPOSICION("Recomposición", "Recomposition", "recomponer", "recomp", "Ganar músculo sin subir de peso", "Gain muscle at the same weight"),
+    FUNCIONAL("Funcional", "Functional", "moverte mejor", "move better", "Ejercicios de todo el cuerpo", "Full body movements"),
+    DESCARGA("Descarga / Recuperación", "Deload / Recovery", "descansar", "recover", "La mitad de series, para llegar fresco", "Half the sets, to come back fresh");
 
     val label: String get() = inLanguage(stored, en)
+    val aim: String get() = inLanguage(aimEs, aimEn)
+    val note: String get() = inLanguage(noteEs, noteEn)
 
     companion object {
         fun from(stored: String?): PhaseFocus? = entries.find { it.stored == stored }
+
+        /** Lo que se puede buscar con un programa entero. */
+        val aims: List<PhaseFocus> = entries - DESCARGA
     }
 }
 
@@ -82,8 +91,29 @@ data class CreateProgramState(
     val name: String = "",
     val iconKey: String? = null,
     val phases: List<ProgramPhase> = listOf(ProgramPhase()),
+    /** Cuándo empieza, si aún no se sigue; null si ya está en marcha o en pausa: eso no se cambia aquí. */
+    val start: LocalDate? = LocalDate.now().weekStart().plusWeeks(1),
     val isSaving: Boolean = false
 ) {
+    /** Lo que se busca: lo de la última fase que no es de descanso. */
+    val aim: PhaseFocus get() = phases.lastOrNull { it.focus != PhaseFocus.DESCARGA }?.focus ?: PhaseFocus.HIPERTROFIA
+
+    /**
+     * El mismo programa con otras semanas u otra meta: las fases se reparten de nuevo y cada semana conserva su plan. Las que sobran
+     * repiten el último o, si no hay ninguno, [filler]. Lo escrito en una fase se queda con la que busca lo mismo.
+     */
+    fun reshaped(weeks: Int, aim: PhaseFocus, filler: WeeklyOption?): CreateProgramState {
+        val now = phases.flatMap { it.weeks }
+        val last = now.lastOrNull() ?: filler ?: return copy(phases = listOf((phases.find { it.focus == aim } ?: phases.first()).copy(focus = aim)))
+        val shape = programShape(weeks, plain = aim == PhaseFocus.HIPERTROFIA || aim == PhaseFocus.ADAPTACION)
+        val parts = listOf(PhaseFocus.HIPERTROFIA to shape.base, aim to shape.goal, PhaseFocus.DESCARGA to shape.deload).filter { it.second > 0 }
+        var at = 0
+        return copy(phases = parts.map { (focus, length) ->
+            val old = phases.find { it.focus == focus } ?: ProgramPhase(focus = focus)
+            old.copy(weeks = List(length) { now.getOrNull(at + it) ?: last }).also { at += length }
+        })
+    }
+
     val totalWeeks: Int get() = phases.sumOf { it.weeks.size }
     val difficulty: Difficulty
         get() = phases.flatMap { it.weeks }.groupingBy { it.difficulty }.eachCount().maxByOrNull { it.value }?.key ?: Difficulty.INTERMEDIATE
@@ -159,7 +189,9 @@ class CreateProgramViewModel @Inject constructor(
             )
         }
         original = program.takeIf { isEdit }
+        val isRunning = isEdit && (program.isActive || program.id in routinesRepository.pausedPrograms.first())
         _state.value = CreateProgramState(
+            start = if (isRunning) null else LocalDate.now().weekStart().plusWeeks(1),
             name = if (isEdit) program.name else "${program.name} (${inLanguage("copia", "copy")})",
             iconKey = program.iconKey,
             phases = phases.ifEmpty { listOf(ProgramPhase()) }
@@ -169,6 +201,20 @@ class CreateProgramViewModel @Inject constructor(
     fun onNameChange(name: String) = _state.update { it.copy(name = name) }
 
     fun onIconSelected(iconKey: String) = _state.update { it.copy(iconKey = iconKey) }
+
+    fun onStartSelected(start: LocalDate) = _state.update { it.copy(start = start) }
+
+    fun reshape(weeks: Int, aim: PhaseFocus, filler: WeeklyOption?) = _state.update { it.reshaped(weeks, aim, filler) }
+
+    fun moveWeek(phaseId: String, from: Int, to: Int) = editWeeks(phaseId) { weeks -> weeks.toMutableList().apply { add(to, removeAt(from)) } }
+
+    fun setWeek(phaseId: String, index: Int, week: WeeklyOption) = editWeeks(phaseId) { weeks -> weeks.mapIndexed { at, old -> if (at == index) week else old } }
+
+    fun removeWeek(phaseId: String, index: Int) = editWeeks(phaseId) { weeks -> weeks.filterIndexed { at, _ -> at != index } }
+
+    private fun editWeeks(phaseId: String, change: (List<WeeklyOption>) -> List<WeeklyOption>) = _state.update { state ->
+        state.copy(phases = state.phases.map { if (it.id == phaseId) it.copy(weeks = change(it.weeks)) else it })
+    }
 
     fun addPhase() = _state.update { it.copy(phases = it.phases + ProgramPhase()) }
 
@@ -186,7 +232,8 @@ class CreateProgramViewModel @Inject constructor(
         state.copy(phases = state.phases.map { if (it.id == phaseId) it.copy(weeks = it.weeks + week) else it })
     }
 
-    fun save(onSaved: () -> Unit) {
+    /** Con [begin], además se pone en marcha el día elegido. */
+    fun save(begin: Boolean = false, onSaved: () -> Unit) {
         val state = _state.value
         val phases = state.phases.filter { it.weeks.isNotEmpty() }
         if (state.isSaving || state.name.isBlank() || phases.isEmpty()) return
@@ -223,6 +270,7 @@ class CreateProgramViewModel @Inject constructor(
                     )
                 }
             }
+            if (begin && state.start != null) routinesRepository.activateProgram(id, state.start)
             // Si se está siguiendo, puede haber cambiado el plan de esta semana
             routinesRepository.syncPlans()
             onSaved()

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
+import com.schwarckstudio.lionfitness.domain.logic.DraftExercise
 import com.schwarckstudio.lionfitness.domain.model.PlannedLine
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import androidx.lifecycle.ViewModel
@@ -181,6 +182,33 @@ class CreateRoutineViewModel @Inject constructor(
         state.copy(exercises = (state.exercises + added).distinctBy { it.exerciseId })
     }
 
+    /** Con lo que se le pide a cada uno: series, repeticiones y el peso que ya se levanta. */
+    fun addDrafts(new: List<DraftExercise>) = _state.update { state ->
+        val added = new.map { draft ->
+            val one = draft.exercise
+            RoutineExercise(
+                id = UUID.randomUUID().toString(), exerciseId = one.id, name = one.name, difficulty = one.difficulty, muscleGroup = one.target, work = one.work, measure = one.measure, gifUrl = one.gifUrl, localMediaPath = one.localMediaPath,
+                sets = List(draft.sets.coerceAtLeast(1)) {
+                    PlannedSet(
+                        it + 1, weight = draft.kilos, repsMin = draft.reps?.first, repsMax = draft.reps?.last?.takeIf { last -> last > draft.reps.first }, rpe = draft.rpe, durationSeconds = draft.seconds, distance = draft.meters,
+                        // El de siempre no se escribe: si se cambia en Ajustes, aquí también
+                        restSeconds = draft.restSeconds.takeIf { rest -> rest != DraftExercise.USUAL_REST }
+                    )
+                }
+            )
+        }
+        state.copy(exercises = (state.exercises + added).distinctBy { it.exerciseId })
+    }
+
+    /** Los que se llaman así en el catálogo, no en la rutina. */
+    fun removeByExercise(exerciseIds: Set<String>) {
+        if (exerciseIds.isEmpty()) return
+        _state.update { state -> state.copy(exercises = state.exercises.filter { it.exerciseId !in exerciseIds }) }
+        tidySupersets()
+    }
+
+    fun setRest(id: String, seconds: Int?) = editSets(id) { sets -> sets.map { it.copy(restSeconds = seconds) } }
+
     fun removeExercise(id: String) {
         _state.update { state -> state.copy(exercises = state.exercises.filter { it.id != id }) }
         tidySupersets()
@@ -224,7 +252,7 @@ class CreateRoutineViewModel @Inject constructor(
         })
     }
 
-    fun save(onSaved: () -> Unit) {
+    fun save(onSaved: (routineId: String) -> Unit) {
         val state = _state.value
         if (state.isSaving || state.name.isBlank() || state.exercises.isEmpty()) return
         _state.update { it.copy(isSaving = true) }
@@ -261,7 +289,7 @@ class CreateRoutineViewModel @Inject constructor(
                 state.exercises.flatMap { it.toEntities(id) }
             )
             NavigationResultManager.setRoutineResult(id)
-            onSaved()
+            onSaved(id)
         }
     }
 

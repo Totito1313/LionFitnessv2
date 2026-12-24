@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
+import com.schwarckstudio.lionfitness.domain.model.Exercise
+
 /**
  * Los ejercicios de toda la vida, por su id del catálogo incluido: los que cualquiera sabe hacer o encuentra quien se los enseñe. Son
  * los primeros que se proponen a quien no ha probado otros; del resto, solo cuando la persona ya los hace o lo pide. Los que dan
@@ -15,3 +17,5 @@ val Staples: Set<String> = Ranks.standards.keys + setOf(
     "lf_hyperextensions_back_extensions", "lf_standing_dumbbell_calf_raise", "lf_calf_press_on_the_leg_press_machine",
     "lf_crunches", "lf_cable_crunch", "lf_hanging_leg_raise", "lf_reverse_crunch", "lf_plank", "lf_ab_roller", "lf_dead_bug", "lf_side_bridge", "lf_russian_twist", "lf_pallof_press"
 )
+
+val Exercise.isStaple: Boolean get() = id in Staples

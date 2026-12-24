@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.local.dao
 
+import androidx.room.Update
 import androidx.room.*
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
@@ -20,6 +21,24 @@ interface WorkoutDao {
     suspend fun saveWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>) {
         insertSession(session)
         insertSets(sets)
+    }
+
+    @Update
+    suspend fun updateSession(session: WorkoutSessionEntity)
+
+    @Update
+    suspend fun updateSets(sets: List<WorkoutSetEntity>)
+
+    @Query("DELETE FROM workout_sets WHERE sessionId = :sessionId")
+    suspend fun deleteSets(sessionId: String)
+
+    /** Corrige un entrenamiento guardado: sus series pasan a ser [sets], y las de otros días que dejan de ser récord, o empiezan a serlo, son [others]. */
+    @Transaction
+    suspend fun updateWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>) {
+        updateSession(session)
+        deleteSets(session.id)
+        insertSets(sets)
+        updateSets(others)
     }
 
     @Transaction

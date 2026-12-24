@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
+import androidx.compose.runtime.LaunchedEffect
+import com.schwarckstudio.lionfitness.ui.theme.LionType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,107 +11,142 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.firstProgramWeek
+import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPhrase
+import com.schwarckstudio.lionfitness.ui.components.kit.PhrasePart
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.OptionSheet
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.PhaseActions
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.PhaseEditor
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIcon
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIdentity
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStat
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weekStart
+import java.time.LocalDate
 
+/** Hasta cuántas semanas se ofrecen en la frase; con más, se añaden una a una. */
+private const val MostWeeks = 16
+private const val UsualWeeks = 4
+
+/** Armar un programa: qué se busca y en cuánto tiempo, dicho en una frase que reparte las fases sola, y debajo cada fase con sus semanas. */
 @Composable
 fun CreateProgramScreen(
     programId: String? = null,
     isEditMode: Boolean = false,
     onBack: () -> Unit,
-    viewModel: CreateProgramViewModel = hiltViewModel()
+    viewModel: CreateProgramViewModel = hiltViewModel(),
+    facts: EditorFactsViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
     val state by viewModel.state.collectAsState()
     val options by viewModel.options.collectAsState()
+    val plans by facts.plans.collectAsState()
     val screen = Screen.CreateProgram(programId, isEditMode)
-    var pickingFor by rememberSaveable { mutableStateOf<String?>(null) }
+    // La fase y la semana para las que se elige un plan; sin semana, se añade una
+    var pickingFor by rememberSaveable { mutableStateOf<Pair<String, Int?>?>(null) }
 
     EditorSessionEffect(screen, open = { viewModel.open(screen) }, close = viewModel::close)
 
-    pickingFor?.let { phaseId ->
+    val weekly = plans?.weekly.orEmpty().associateBy { it.id }
+    pickingFor?.let { (phaseId, index) ->
         OptionSheet(
-            title = stringResource(R.string.editor_week_title),
-            subtitle = stringResource(R.string.editor_week_subtitle),
-            options = options,
-            icon = UiIcons.Calendar,
-            emptyText = stringResource(R.string.editor_no_weeklies),
-            createText = stringResource(R.string.editor_new_weekly),
-            onPick = { viewModel.addWeek(phaseId, it); pickingFor = null },
+            title = stringResource(if (index == null) R.string.editor_week_title else R.string.program_change_plan), subtitle = stringResource(R.string.editor_week_subtitle), options = options,
+            emptyText = stringResource(R.string.editor_no_weeklies), createText = stringResource(R.string.editor_new_weekly),
+            onPick = { if (index == null) viewModel.addWeek(phaseId, it) else viewModel.setWeek(phaseId, index, it); pickingFor = null },
             onCreate = {
                 viewModel.waitForWeek(phaseId)
                 pickingFor = null
                 navigator.navigate(Screen.CreateWeeklyRoutine())
             },
             onDismiss = { pickingFor = null }
-        )
+        ) { option -> weekly[option.id]?.week?.days?.firstNotNullOfOrNull { it }?.let { RoutineMedal(it, size = LionSize.Large) } }
     }
 
+    var isFilled by rememberSaveable { mutableStateOf(false) }
+    // Con un plan ya hecho las semanas salen puestas: se empieza cambiando y no desde cero
+    val filler = options.find { weekly[it.id]?.isActive == true } ?: options.firstOrNull()
+    LaunchedEffect(filler != null) {
+        if (filler == null || isFilled || programId != null) return@LaunchedEffect
+        isFilled = true
+        if (state.totalWeeks == 0) viewModel.reshape(UsualWeeks, PhaseFocus.FUERZA, filler)
+    }
+    val first = state.start?.let(::firstProgramWeek)
     EditorScaffold(
-        title = stringResource(if (isEditMode) R.string.editor_program_edit else R.string.create_program_title),
-        saveText = stringResource(if (isEditMode) R.string.editor_save_changes else R.string.editor_program_save),
+        title = stringResource(if (isEditMode) R.string.editor_program_edit else R.string.program_new),
+        saveText = stringResource(R.string.common_save),
         missing = when {
-            state.name.isBlank() -> stringResource(R.string.editor_missing_name)
             state.totalWeeks == 0 -> stringResource(R.string.editor_missing_weeks)
+            state.name.isBlank() -> stringResource(R.string.editor_missing_name)
             else -> null
         },
         isSaving = state.isSaving,
-        onSave = { viewModel.save(onBack) },
-        onClose = onBack
+        onSave = { viewModel.save(onSaved = onBack) },
+        onClose = onBack,
+        saveAndText = state.start?.let { stringResource(R.string.program_save_start, startText(it)) },
+        onSaveAnd = { viewModel.save(begin = true, onSaved = onBack) }
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             item(key = "identity") {
-                PlanIdentity(
-                    name = state.name,
-                    onNameChange = viewModel::onNameChange,
-                    placeholder = stringResource(R.string.editor_program_name_hint),
-                    iconKey = state.iconKey,
-                    onIconSelected = viewModel::onIconSelected,
-                    fallbackIcon = UiIcons.Layers
-                )
+                PlanIdentity(state.name, viewModel::onNameChange, stringResource(R.string.editor_missing_name), state.iconKey, viewModel::onIconSelected) {
+                    val routine = state.phases.firstNotNullOfOrNull { phase -> phase.weeks.firstNotNullOfOrNull { weekly[it.id]?.week?.days?.firstNotNullOfOrNull { day -> day } } }
+                    if (state.iconKey == null && routine != null) RoutineMedal(routine) else PlanIcon(state.iconKey, UiIcons.Target)
+                }
             }
-            item(key = "stats") {
-                DetailStats(
-                    DetailStat(stringResource(R.string.program_duration_label), "${state.totalWeeks}", stringResource(R.string.profile_streak_unit), UiIcons.Clock),
-                    DetailStat(stringResource(R.string.program_phases_label), "${state.phases.size}", icon = UiIcons.Layers)
-                )
-            }
+            item(key = "phrase") { LionCard(Modifier.fillMaxWidth()) { ProgramPhrase(state, { weeks, aim -> viewModel.reshape(weeks, aim, filler) }, viewModel::onStartSelected) } }
             itemsIndexed(state.phases, key = { _, phase -> phase.id }) { index, phase ->
-                val firstWeek = 1 + state.phases.take(index).sumOf { it.weeks.size }
+                val before = state.phases.take(index).sumOf { it.weeks.size }
                 PhaseEditor(
-                    number = index + 1,
-                    firstWeek = firstWeek,
-                    phase = phase,
-                    onChange = viewModel::updatePhase,
-                    onAddWeek = { pickingFor = phase.id },
-                    onDuplicate = { viewModel.duplicatePhase(phase.id) },
-                    onDelete = if (state.phases.size > 1) ({ viewModel.deletePhase(phase.id) }) else null,
+                    number = index + 1, firstWeek = 1 + before, phase = phase, monday = first?.plusWeeks(before.toLong()), weekOf = { weekly[it]?.week },
+                    actions = PhaseActions(
+                        onChange = viewModel::updatePhase, onAddWeek = { pickingFor = phase.id to null }, onPickWeek = { pickingFor = phase.id to it }, onRemoveWeek = { viewModel.removeWeek(phase.id, it) },
+                        onMoveWeek = { from, to -> viewModel.moveWeek(phase.id, from, to) }, onDuplicate = { viewModel.duplicatePhase(phase.id) }, onDelete = { viewModel.deletePhase(phase.id) }.takeIf { state.phases.size > 1 }
+                    ),
                     modifier = Modifier.animateItem()
                 )
             }
-            item(key = "add") {
-                LionButton(
-                    stringResource(R.string.create_program_add_phase), viewModel::addPhase, Modifier.fillMaxWidth(),
-                    style = LionButtonStyle.Outline, icon = UiIcons.Plus
-                )
-            }
+            item(key = "add") { LionButton(stringResource(R.string.program_add_phase), viewModel::addPhase, Modifier.fillMaxWidth(), style = LionButtonStyle.Secondary, icon = UiIcons.Plus) }
         }
     }
 }
+
+/** «4 semanas para ganar fuerza, empezando el lunes 28». Cambiar las semanas o la meta reparte las fases de nuevo. */
+@Composable
+private fun ProgramPhrase(state: CreateProgramState, onShape: (weeks: Int, aim: PhaseFocus) -> Unit, onStart: (LocalDate) -> Unit) {
+    val weeks = state.totalWeeks
+    val lengths = (1..maxOf(MostWeeks, weeks)).toList()
+    val today = remember { LocalDate.now() }
+    val starts = remember(today, state.start) { (listOf(today) + (1L..4L).map { today.weekStart().plusWeeks(it) } + listOfNotNull(state.start)).distinct().sorted() }
+    LionPhrase(
+        listOfNotNull(
+            PhrasePart.Choice(lengths.map { pluralStringResource(R.plurals.program_weeks_count, it, it) }, if (weeks == 0) -1 else lengths.indexOf(weeks), stringResource(R.string.create_program_weeks)) { onShape(lengths[it], state.aim) },
+            PhrasePart.Words(stringResource(R.string.create_made_for)),
+            PhrasePart.Choice(PhaseFocus.aims.map { it.aim }, PhaseFocus.aims.indexOf(state.aim), stringResource(R.string.create_program_phase_focus)) { onShape(weeks.coerceAtLeast(1), PhaseFocus.aims[it]) },
+            state.start?.let { PhrasePart.Words(stringResource(R.string.program_starting)) },
+            state.start?.let { start -> PhrasePart.Choice(starts.map { startText(it) }, starts.indexOf(start), stringResource(R.string.program_start_title)) { onStart(starts[it]) } }
+        ), style = LionType.question
+    )
+}
+
+/** «hoy» o «el lunes 28». */
+@Composable
+private fun startText(day: LocalDate): String =
+    if (day == LocalDate.now()) stringResource(R.string.program_today) else stringResource(R.string.program_on_day, day.text(if (day.month == LocalDate.now().month) "EEEEd" else "EEEEdMMMM", appLocale))

@@ -72,7 +72,6 @@ import com.schwarckstudio.lionfitness.ui.navigation.newPlanScreen
 import com.schwarckstudio.lionfitness.ui.screens.share.AiPlanSheet
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Routines
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
-import com.schwarckstudio.lionfitness.ui.theme.SamsungIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import kotlinx.coroutines.flow.drop
 
@@ -102,7 +101,7 @@ fun RoutinesScreen(selectedTab: Int, onTabSelected: (Int) -> Unit, viewModel: Ro
     ConfigureTopBar(
         title = stringResource(R.string.routines_title),
         pinned = tabs,
-        actions = listOf(TopBarAction(stringResource(R.string.plans_scan), SamsungIcons.Scan, scanSharedPlan())),
+        actions = listOf(TopBarAction(stringResource(R.string.plans_scan), UiIcons.Scan, scanSharedPlan())),
         menuItems = listOf(
             TopBarMenuItem(stringResource(R.string.plans_new), { navigator.navigate(newPlanScreen(pager.targetPage)) }, UiIcons.Plus),
             TopBarMenuItem(stringResource(R.string.ai_bring), { bringing = true }, UiIcons.Sparkle)
@@ -271,7 +270,7 @@ private fun PlanList(
 
 /** Lee el QR de algo compartido; lo que se encuentre se muestra antes de guardarlo. */
 @Composable
-private fun scanSharedPlan(): () -> Unit {
+internal fun scanSharedPlan(): () -> Unit {
     val context = LocalContext.current
     val mainViewModel = hiltViewModel<MainViewModel>(context as ComponentActivity)
     val notOurs = stringResource(R.string.plans_scan_invalid)

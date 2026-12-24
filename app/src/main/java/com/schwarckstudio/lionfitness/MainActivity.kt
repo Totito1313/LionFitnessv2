@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -20,6 +21,8 @@ import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.service.ActiveWorkoutService
 import com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm
 import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
+import com.schwarckstudio.lionfitness.ui.components.kit.Hints
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
 import com.schwarckstudio.lionfitness.ui.navigation.rememberLionNavigator
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
@@ -80,6 +83,8 @@ class MainActivity : ComponentActivity() {
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
             val appearance by remember { settingsRepository.appearance }.collectAsState(initial = Appearance())
             val effortAsRir by settingsRepository.effortAsRir.collectAsState(initial = false)
+            val seenHints by settingsRepository.seenHints.collectAsState(initial = null)
+            val hints = androidx.compose.runtime.remember(seenHints) { Hints(seenHints) { key -> lifecycleScope.launch { settingsRepository.setHintSeen(key) } } }
             val language by settingsRepository.language.collectAsState(initial = null)
             androidx.compose.runtime.LaunchedEffect(language) {
                 val chosen = language ?: return@LaunchedEffect
@@ -103,7 +108,8 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled,
                 com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir,
-                LocalBodyForm provides bodyForm
+                LocalBodyForm provides bodyForm,
+                LocalHints provides hints
             ) {
                 LionFitnessTheme(
                     darkTheme = darkTheme,

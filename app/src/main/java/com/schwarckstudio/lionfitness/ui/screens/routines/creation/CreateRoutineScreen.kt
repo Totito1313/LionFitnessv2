@@ -1,158 +1,214 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
-import com.schwarckstudio.lionfitness.ui.components.routines.RoutineColorSheet
-import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
-import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.draftOf
+import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.ui.components.exercises.BothSides
+import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.exercises.tint
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
+import com.schwarckstudio.lionfitness.ui.components.kit.LionHint
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
-import com.schwarckstudio.lionfitness.ui.components.routines.PlannedExerciseEditor
-import com.schwarckstudio.lionfitness.ui.components.routines.RoutineExerciseCard
+import com.schwarckstudio.lionfitness.ui.components.routines.RoutineColorSheet
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.AddExercises
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.AddWay
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.EditorScaffold
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.LinkHeight
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.MadeForYou
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.MuscleChoiceSheet
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanIdentity
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStat
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailStats
-import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
-import com.schwarckstudio.lionfitness.ui.components.routines.supersetItem
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlannedEditor
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlannedPill
+import com.schwarckstudio.lionfitness.ui.components.routines.creation.SupersetLink
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSessionEffect
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
+/**
+ * Armar una rutina o cambiarla. Vacía, se empieza por el cuerpo: se toca un músculo y se elige con qué trabajarlo. Con ejercicios,
+ * arriba queda cómo va y debajo cada uno en su píldora, que se abre para cambiar sus series.
+ */
 @Composable
 fun CreateRoutineScreen(
     routineId: String? = null,
     isEditMode: Boolean = false,
     preloadedExerciseIds: List<String> = emptyList(),
-    viewModel: CreateRoutineViewModel = hiltViewModel()
+    viewModel: CreateRoutineViewModel = hiltViewModel(),
+    facts: EditorFactsViewModel = hiltViewModel()
 ) {
     val navigator = LocalNavigator.current
     val state by viewModel.state.collectAsState()
+    val known by facts.context.collectAsState()
+    val wish by facts.wish.collectAsState()
+    val plan by facts.made.collectAsState()
     val screen = Screen.CreateRoutine(routineId, isEditMode, preloadedExerciseIds)
+    val haptics = rememberLionHaptics()
 
+    var way by rememberSaveable { mutableStateOf(AddWay.Muscle) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf<Muscle?>(null) }
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    var coloring by rememberSaveable { mutableStateOf(false) }
+
+    fun add(new: List<Exercise>) {
+        val now = known
+        if (now == null) viewModel.addExercises(new) else viewModel.addDrafts(new.map { draftOf(it, now.facts, now.rules.load) })
+        if (new.isNotEmpty()) { opened = new.first().id; adding = false }
+    }
     EditorSessionEffect(
         screen = screen,
         open = {
             viewModel.open(screen)
-            NavigationResultManager.consumeResult()?.let(viewModel::addExercises)
+            NavigationResultManager.consumeResult()?.let(::add)
         },
         close = viewModel::close
     )
+    val seeAll = { navigator.navigate(Screen.ExerciseSelection(exclude = state.exercises.map { it.exerciseId })) }
 
-    val haptics = rememberLionHaptics()
+    if (coloring) RoutineColorSheet(state.look, viewModel::onColorSelected) { coloring = false }
+    val now = known
+    picking?.let { muscle ->
+        if (now != null) MuscleChoiceSheet(
+            muscle, state.look, now.facts, { new, gone -> viewModel.removeByExercise(gone); add(new); picking = null }, { picking = null; seeAll() }, { picking = null; navigator.navigate(Screen.CreateCustomExercise) }
+        ) { picking = null }
+    }
+
     val list = rememberLazyListState()
     val reorder = rememberReorderableLazyListState(list) { from, to ->
         viewModel.moveExercise(from.key as String, to.key as String)
         haptics.tick()
     }
-    val addExercise = { navigator.navigate(Screen.ExerciseSelection()) }
-    var coloring by rememberSaveable { mutableStateOf(false) }
-    if (coloring) RoutineColorSheet(state.look, viewModel::onColorSelected) { coloring = false }
-
+    val isEmpty = state.exercises.isEmpty()
+    val color = state.look.color
     EditorScaffold(
-        title = stringResource(if (isEditMode) R.string.editor_routine_edit else R.string.create_routine_title),
-        saveText = stringResource(if (isEditMode) R.string.editor_save_changes else R.string.editor_routine_save),
+        title = stringResource(if (isEditMode) R.string.editor_routine_edit else R.string.create_routine_new),
+        saveText = stringResource(R.string.common_save),
         missing = when {
+            isEmpty -> stringResource(R.string.create_missing_exercise)
             state.name.isBlank() -> stringResource(R.string.editor_missing_name)
-            state.exercises.isEmpty() -> stringResource(R.string.editor_missing_exercises)
             else -> null
         },
         isSaving = state.isSaving,
         onSave = { viewModel.save { navigator.back() } },
-        onClose = { navigator.back() }
+        onClose = { navigator.back() },
+        saveAndText = stringResource(R.string.create_save_train),
+        onSaveAnd = { viewModel.save { id -> navigator.replace(Screen.ActiveWorkout(id)) } }
     ) { padding ->
-        LazyColumn(
-            state = list,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = padding,
-            verticalArrangement = Arrangement.spacedBy(LionSpace.x12)
-        ) {
+        LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             item(key = "identity") {
-                PlanIdentity(
-                    name = state.name,
-                    onNameChange = viewModel::onNameChange,
-                    placeholder = stringResource(R.string.editor_routine_name_hint),
-                    iconKey = state.iconKey,
-                    onIconSelected = viewModel::onIconSelected,
-                    fallbackIcon = UiIcons.Barbell,
-                    mark = { RoutineMedal(state.look) },
-                    trailing = { LionIconButton(UiIcons.Drop, stringResource(R.string.routine_color), { coloring = true }) }
-                )
+                PlanIdentity(state.name, viewModel::onNameChange, stringResource(R.string.editor_missing_name), state.iconKey, viewModel::onIconSelected, onColor = { coloring = true }) {
+                    if (isEmpty && state.iconKey == null) Icon(UiIcons.Scale, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(LionIcon.Large)) else RoutineMedal(state.look)
+                }
             }
-            if (state.exercises.isEmpty()) {
-                item(key = "empty") {
-                    LionEmpty(
-                        icon = UiIcons.Barbell,
-                        title = stringResource(R.string.editor_routine_empty_title),
-                        message = stringResource(R.string.editor_routine_empty_message),
-                        hero = true,
-                        modifier = Modifier.fillMaxWidth().padding(top = LionSpace.x32)
-                    ) { LionButton(stringResource(R.string.train_add_exercise), addExercise, icon = UiIcons.Plus) }
+            item(key = "body") {
+                AnimatedContent(isEmpty || adding, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "body") { isAdding ->
+                    if (isAdding) AddExercises(
+                        state.look, known?.facts, way, { way = it }, if (known?.rules?.let { it.enabled && it.routines } == true) MadeForYou(wish, plan, facts::ask, facts::another) else null, { if (known != null) picking = it }, ::add,
+                        onUse = { made ->
+                            viewModel.addDrafts(made.draft.exercises)
+                            if (state.name.isBlank()) viewModel.onNameChange(made.draft.name)
+                            adding = false
+                        },
+                        onSeeAll = seeAll, onClose = { adding = false }.takeIf { !isEmpty }
+                    ) { LionHint("create_body", stringResource(R.string.create_hint_title), stringResource(R.string.create_hint_text)) }
+                    else Summary(state) { adding = true }
                 }
-            } else {
-                item(key = "stats") {
-                    DetailStats(
-                        DetailStat(stringResource(R.string.routine_duration_label), "${state.minutes}", "min", UiIcons.Clock),
-                        DetailStat(stringResource(R.string.detail_sets), "${state.totalSets}", icon = UiIcons.Layers),
-                        DetailStat(stringResource(R.string.routine_exercises_label), "${state.exercises.size}", icon = UiIcons.Barbell)
-                    )
-                }
-                val supersets = state.exercises.map { it.supersetId }
-                itemsIndexed(state.exercises, key = { _, it -> it.id }) { index, exercise ->
-                    val canLink = index < state.exercises.lastIndex && (exercise.supersetId == null || supersets[index + 1] != exercise.supersetId)
-                    ReorderableItem(reorder, key = exercise.id) { isDragging ->
-                        val lift by animateFloatAsState(if (isDragging) 1.02f else 1f, label = "drag")
-                        RoutineExerciseCard(
-                            exercise = exercise.toPlanned(),
-                            editor = PlannedExerciseEditor(
-                                onSetChange = { index, set -> viewModel.updateSet(exercise.id, index, set) },
-                                onAddSet = { viewModel.addSet(exercise.id) },
-                                onDeleteSet = { index -> viewModel.removeSet(exercise.id, index) },
-                                onRemoveExercise = { viewModel.removeExercise(exercise.id) },
-                                onLink = { viewModel.linkWithNext(exercise.id) }.takeIf { canLink },
-                                onUnlink = { viewModel.unlink(exercise.id) }.takeIf { exercise.supersetId != null }
+            }
+            itemsIndexed(state.exercises, key = { _, it -> it.id }) { index, exercise ->
+                val next = state.exercises.getOrNull(index + 1)
+                val isTied = next != null && exercise.supersetId != null && next.supersetId == exercise.supersetId
+                // Lo que une a dos va encima de los dos
+                ReorderableItem(reorder, key = exercise.id, modifier = Modifier.zIndex(if (isTied) 1f else 0f)) { isDragging ->
+                    val lift by animateFloatAsState(if (isDragging) 1.03f else 1f, label = "drag")
+                    Box(Modifier.graphicsLayer { scaleX = lift; scaleY = lift }) {
+                        PlannedPill(
+                            exercise, color, opened == exercise.exerciseId, { opened = if (opened == exercise.exerciseId) null else exercise.exerciseId },
+                            PlannedEditor(
+                                onSetChange = { at, set -> viewModel.updateSet(exercise.id, at, set) }, onAddSet = { viewModel.addSet(exercise.id) }, onDeleteSet = { viewModel.removeSet(exercise.id, it) },
+                                onRestChange = { viewModel.setRest(exercise.id, it) }, onRemove = { viewModel.removeExercise(exercise.id) }, onLink = { viewModel.linkWithNext(exercise.id) }.takeIf { next != null && !isTied }
                             ),
-                            dragHandle = Modifier.draggableHandle(onDragStarted = { haptics.tap() }, onDragStopped = viewModel::tidySupersets),
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = lift
-                                scaleY = lift
-                            }.supersetItem(supersets, index, spacing = 12.dp)
+                            handle = Modifier.draggableHandle(onDragStarted = { haptics.tap() }, onDragStopped = viewModel::tidySupersets)
                         )
+                        if (isTied && !isDragging) SupersetLink({ viewModel.unlink(exercise.id) }, Modifier.align(Alignment.BottomCenter).offset(y = LinkHeight / 2 + LionSpace.x4))
                     }
                 }
-                item(key = "add") {
-                    LionButton(
-                        stringResource(R.string.train_add_exercise), addExercise, Modifier.fillMaxWidth(),
-                        style = LionButtonStyle.Outline, icon = UiIcons.Plus
-                    )
-                }
-                item(key = "focus") { MuscleFocusCard(state.muscleFocus, work = state.muscleWork) }
             }
         }
     }
 }
+
+/** Cómo va la rutina: qué trabaja, con cuántas series y cuánto dura. */
+@Composable
+private fun Summary(state: CreateRoutineState, onMore: () -> Unit) {
+    val look = state.look
+    LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
+            BothSides(look.shape, look.tint, Modifier.height(BodiesHeight))
+            Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+                look.mainMuscles.take(3).forEach { (muscle, sets) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(sets.toString(), Modifier.widthIn(min = LionSize.Small), LionTheme.colors.TextPrimary, style = LionType.headline)
+                        Text(pluralStringResource(R.plurals.detail_sets_of, sets, muscle.label.lowercase()), Modifier.padding(start = LionSpace.x6), LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
+                    }
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val sets = pluralStringResource(R.plurals.train_sets_count, state.totalSets, state.totalSets)
+            Text(stringResource(R.string.create_totals, sets, state.minutes), Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.SemiBold))
+            LionButton(stringResource(R.string.create_more), onMore, style = LionButtonStyle.Secondary, size = LionButtonSize.Medium, icon = UiIcons.Plus)
+        }
+    }
+}
+
+private val BodiesHeight = 176.dp
