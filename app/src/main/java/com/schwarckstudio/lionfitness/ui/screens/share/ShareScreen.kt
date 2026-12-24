@@ -223,8 +223,8 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
     var page by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val trashRadius = with(density) { TrashReach.toPx() }
     val trashUp = with(density) { TrashUp.toPx() }
-    // La papelera está al pie del lienzo, en el centro; sacarlo por abajo también es tirarlo
-    fun isTrash(at: Offset) = at.y > editor.shown.height || (at - Offset(editor.shown.width / 2f, editor.shown.height - trashUp)).getDistance() < trashRadius
+    // La papelera está al pie del lienzo, en el centro. Solo ella tira: sacar algo por un borde lo devuelve adonde se vea
+    fun isTrash(at: Offset) = (at - Offset(editor.shown.width / 2f, editor.shown.height - trashUp)).getDistance() < trashRadius
 
     val haptics = rememberLionHaptics()
     LaunchedEffect(editor, haptics) {
@@ -340,7 +340,7 @@ private const val FreeSpot = 0.57f
 private val BarHeight = 76.dp
 private val TrashSize = 60.dp
 private val TrashUp = 56.dp
-private val TrashReach = 72.dp
+private val TrashReach = 46.dp
 
 /** Lo que mide como mucho lo que está a punto de caer en la papelera. */
 private val SunkSize = 92.dp

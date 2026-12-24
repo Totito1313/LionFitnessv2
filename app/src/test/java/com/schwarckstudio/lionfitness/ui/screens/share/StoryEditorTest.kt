@@ -100,6 +100,27 @@ class StoryEditorTest {
     }
 
     @Test
+    fun `something that was already over the bin can be moved without losing it`() {
+        set(look.copy(items = look.items!!.map { if (it.id == 3) it.copy(x = 0.5f, y = 590f / 640f) else it }))
+        compose.waitForIdle()
+        touch { down(Offset(180f, 600f)); repeat(3) { moveBy(Offset(8f, 0f)) }; up() }
+        assertEquals("a short nudge near the bin throws nothing", listOf(1, 2, 3), look.items!!.map { it.id })
+        // Out and back in is a real throw
+        touch { down(Offset(204f, 590f)); repeat(5) { moveBy(Offset(0f, -30f)) }; repeat(5) { moveBy(Offset(0f, 30f)) }; up() }
+        assertEquals(listOf(1, 2), look.items!!.map { it.id })
+    }
+
+    @Test
+    fun `letting go of one of two fingers over the bin throws nothing`() {
+        touch {
+            down(0, Offset(180f, 320f)); down(1, Offset(180f, 420f))
+            repeat(6) { updatePointerBy(0, Offset(0f, 45f)); updatePointerBy(1, Offset(0f, 28f)); move() }
+            up(1); updatePointerBy(0, Offset(2f, 2f)); move(); up(0)
+        }
+        assertEquals(3, look.items!!.size)
+    }
+
+    @Test
     fun `leaving the bin gives it back and it says so`() {
         val felt = mutableListOf<StoryFeel>()
         editor.onFeel = { felt += it }

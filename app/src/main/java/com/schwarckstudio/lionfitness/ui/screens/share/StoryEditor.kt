@@ -70,8 +70,11 @@ class StoryEditor(private val actions: StoryActions) {
         private set
     var onFeel: (StoryFeel) -> Unit = {}
 
-    /** Lo que sale de la hoja de abajo empieza sobre la papelera: hasta que no se aparta de ella, no cuenta. */
+    /** Acaba de salir de la hoja de abajo. */
     private var isNew = false
+
+    /** La papelera solo cuenta si se va a ella: lo que ya estaba encima al cogerlo, o al soltar uno de los dos dedos, no se tira. */
+    private var isArmed = false
 
     private val sizes = mutableStateMapOf<Int, IntSize>()
     private var free: StoryItem? = null
@@ -135,6 +138,7 @@ class StoryEditor(private val actions: StoryActions) {
         val item = items.find { it.id == id } ?: return
         if (!isNew) actions.onMark()
         this.isNew = isNew
+        isArmed = false
         free = centre(item)
         carried = id
         selected = id
@@ -142,13 +146,14 @@ class StoryEditor(private val actions: StoryActions) {
         onFeel(StoryFeel.Lift)
     }
 
-    /** [pan] va en píxeles de la pantalla. */
-    fun carry(pan: Offset, zoom: Float = 1f, turn: Float = 0f, isOverTrash: Boolean) {
+    /** [pan] va en píxeles de la pantalla. Con dos dedos se agranda y se gira: ahí no se tira nada. */
+    fun carry(pan: Offset, zoom: Float = 1f, turn: Float = 0f, isOverTrash: Boolean, fingers: Int = 1) {
         val before = free ?: return
         val moved = before.moved(pan.x / shown.width, pan.y / shown.height, zoom, turn)
         free = moved
+        if (fingers > 1) isArmed = false else if (!isOverTrash) isArmed = true
         if (!isOverTrash) isNew = false
-        val isOver = isOverTrash && !isNew
+        val isOver = isOverTrash && isArmed
         if (isOver != overTrash) onFeel(if (isOver) StoryFeel.OnBin else StoryFeel.OffBin)
         overTrash = isOver
         val snapped = moved.snapped()
@@ -269,7 +274,7 @@ internal suspend fun PointerInputScope.editStory(editor: StoryEditor, least: Flo
             } else if (event.changes.size == 1) return@awaitEachGesture
         }
         if (isMoving) {
-            editor.carry(step, event.calculateZoom(), event.calculateRotation(), event.changes.size == 1 && isTrash(event.changes.first().position))
+            editor.carry(step, event.calculateZoom(), event.calculateRotation(), event.changes.size == 1 && isTrash(event.changes.first().position), event.changes.size)
             event.changes.forEach { if (it.positionChanged()) it.consume() }
         }
     } while (event.changes.any { it.pressed })
