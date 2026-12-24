@@ -62,11 +62,12 @@ import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
 import com.schwarckstudio.lionfitness.ui.components.exercises.PosterBodies
+import com.schwarckstudio.lionfitness.ui.components.kit.FrostInside
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
-import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
+import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.orderActions
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
@@ -159,14 +160,14 @@ private fun PosterLabel(text: String, note: String?) {
 /** El cuerpo encogido con lo que ya se ha trabajado, los kilos que se llevan y una marca por serie. Tocarlo vuelve al cartel. */
 @Composable
 private fun SoFar(state: ActiveWorkoutState, exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExercise, shownSet: Int?, onUp: () -> Unit) {
-    val ink = LionTheme.colors.OnDark
     val worked = remember(exercises) { exercises.map { exercise -> exercise.work to exercise.sets.count { it.isCompleted && it.type != SetType.WARMUP } }.filter { it.second > 0 }.totalWork() }
-    Row(
-        Modifier.fillMaxWidth().pressable(onUp, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_back_to_set)).clip(RoundedCornerShape(LionTheme.tokens.poster.radius.dp))
-            .background(LionTheme.colors.Ink.copy(alpha = LionTheme.tokens.poster.silhouette * 0.7f)).semantics(mergeDescendants = true) {}.padding(LionSpace.x14),
+    val glass = Modifier.frostControl(RoundedCornerShape(LionTheme.tokens.poster.radius.dp), LionTheme.colors.CardBackground)
+    FrostInside { val ink = LionTheme.colors.TextPrimary; Row(
+        Modifier.fillMaxWidth().pressable(onUp, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_back_to_set))
+            .then(glass).semantics(mergeDescendants = true) {}.padding(LionSpace.x14),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)
     ) {
-        PosterBodies(worked, Modifier.height(LionSize.Tile * 1.7f), current.work)
+        PosterBodies(worked, Modifier.height(LionSize.Tile * 1.7f), current.work, onCard = true)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             val kilos = state.liveStats.totalVolumeKg
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
@@ -190,8 +191,8 @@ private fun SoFar(state: ActiveWorkoutState, exercises: List<ActiveWorkoutExerci
                 } }
             } }
         }
-        Box(Modifier.size(LionSize.Small).clip(CircleShape).background(ink.copy(alpha = LionTheme.tokens.poster.button)), contentAlignment = Alignment.Center) { Icon(UiIcons.ArrowUp, null, tint = ink, modifier = Modifier.size(LionIcon.Medium)) }
-    }
+        Box(Modifier.size(LionSize.Small).clip(CircleShape).background(LionTheme.colors.Cell), contentAlignment = Alignment.Center) { Icon(UiIcons.ArrowUp, null, tint = ink, modifier = Modifier.size(LionIcon.Medium)) }
+    } }
 }
 
 /** Uno de los que siguen, o ya hecho: qué es, qué pide y su asa. */
@@ -206,7 +207,7 @@ private fun NextRow(exercise: ActiveWorkoutExercise, name: String, color: Color,
                 Text(
                     when {
                         exercise.isCompleted -> stringResource(R.string.train_all_sets_done)
-                        exercise.completedSets > 0 -> stringResource(R.string.train_sets_done, exercise.completedSets, exercise.sets.size)
+                        exercise.completedSets > 0 -> listOfNotNull(stringResource(R.string.train_sets_done, exercise.completedSets, exercise.sets.size), stringResource(R.string.train_in_superset).takeIf { exercise.supersetId != null }).joinToString(" · ")
                         exercise.supersetId != null -> stringResource(R.string.train_in_superset)
                         isNext -> stringResource(R.string.train_this_next)
                         else -> exercise.work.muscles.filterValues { it >= 1f }.keys.joinToString(", ") { it.label }
@@ -231,7 +232,7 @@ private fun BoxScope.LiveBar(state: ActiveWorkoutState, current: ActiveWorkoutEx
         Modifier.align(Alignment.BottomCenter).padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + LionSpace.x10), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x6)
     ) {
         Row(
-            Modifier.shadow(LionTheme.tokens.sheet.shadow.dp, LionShapes.Pill, clip = false).clip(LionShapes.Pill).background(if (LocalAppearance.current.frost) frostFill() else colors.CardBackground).padding(horizontal = LionSpace.x32, vertical = LionSpace.x8), Arrangement.spacedBy(LionSpace.x18),
+            Modifier.shadow(LionTheme.tokens.sheet.shadow.dp, LionShapes.Pill, clip = false).frostControl(LionShapes.Pill, colors.CardBackground).padding(horizontal = LionSpace.x32, vertical = LionSpace.x8), Arrangement.spacedBy(LionSpace.x18),
             Alignment.CenterVertically
         ) {
             AnimatedContent(if (state.isRestTimerRunning) 0 else if (state.pendingSets == 0) 1 else 2, transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform() }, contentAlignment = Alignment.Center, label = "liveBar") { mode ->

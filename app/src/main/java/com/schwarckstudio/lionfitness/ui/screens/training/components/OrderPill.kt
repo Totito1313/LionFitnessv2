@@ -35,8 +35,10 @@ import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
 import com.schwarckstudio.lionfitness.ui.components.exercises.exerciseFigure
+import com.schwarckstudio.lionfitness.ui.components.kit.FrostInside
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -52,16 +54,17 @@ private const val MostNext = 3
 /** Por qué ejercicio se va, cuál sigue y los que quedan, siempre a la vista. Tocar uno lo abre; tocar lo escrito enseña todo el entreno. */
 @Composable
 fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExercise, color: Color, onOpen: (ActiveWorkoutExercise) -> Unit, onAll: () -> Unit, modifier: Modifier = Modifier) {
-    val ink = LionTheme.colors.OnDark
     val order = remember(exercises, current) { WorkoutOrder.arranged(exercises, current.exerciseId) }
     val position = order.indexOf(current)
     // Con todo lo demás hecho, se puede volver a lo hecho
     val rest = (order - current).sortedBy { it.isCompleted }
     val next = rest.firstOrNull { !it.isCompleted }
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    val glass = Modifier.fillMaxWidth().frostControl(LionShapes.Pill, LionTheme.colors.CardBackground)
+    FrostInside { BoxWithConstraints(modifier.fillMaxWidth()) {
+        val ink = LionTheme.colors.TextPrimary
         val shown = ((maxWidth - RoomForWords * LocalDensity.current.fontScale) / (LionSize.Large + LionSpace.x6)).toInt().coerceIn(0, MostNext)
         Row(
-            Modifier.fillMaxWidth().clip(LionShapes.Pill).background(LionTheme.colors.Ink.copy(alpha = LionTheme.tokens.poster.silhouette * 0.7f)).padding(LionSpace.x6), verticalAlignment = Alignment.CenterVertically,
+            glass.padding(LionSpace.x6), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)
         ) {
             Row(Modifier.weight(1f).pressable(onAll, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_see_all)).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
@@ -70,7 +73,8 @@ fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExer
                 Column(Modifier.padding(start = LionSpace.x10)) {
                     Text(stringResource(R.string.train_order_of, position + 1, exercises.size), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
                     Text(
-                        if (next == null) stringResource(R.string.train_order_last) else stringResource(R.string.train_order_next, shortNames(exercises.map { it.exerciseName }).getValue(next.exerciseName)), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
+                        if (next == null) stringResource(R.string.train_order_last)
+                        else stringResource(if (next.supersetId != null && next.supersetId == current.supersetId) R.string.train_order_superset else R.string.train_order_next, shortNames(exercises.map { it.exerciseName }).getValue(next.exerciseName)), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -80,16 +84,16 @@ fun OrderPill(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExer
             }
             Icon(UiIcons.ChevronDown, null, tint = ink, modifier = Modifier.padding(end = LionSpace.x6).size(LionIcon.Small))
         }
-    }
+    } }
 }
 
-/** El círculo de un ejercicio sobre el cartel: el de ahora, en blanco; los demás, con su velo. */
+/** El círculo de un ejercicio en la píldora: el de ahora, lleno; los demás, como una celda. */
 @Composable
 private fun OrderMark(exercise: ActiveWorkoutExercise, isCurrent: Boolean, color: Color, size: Dp, isDone: Boolean = false) {
-    val ink = LionTheme.colors.OnDark
+    val ink = LionTheme.colors.TextPrimary
     val figure = remember(exercise.exerciseName) { exerciseFigure(exercise.exerciseName) }
     if (figure == null && !exercise.work.isEmpty) return BodyMedal(exercise.work, color, size = size)
-    Box(Modifier.size(size).clip(CircleShape).background(if (isCurrent) ink else ink.copy(alpha = if (isDone) 0.08f else LionTheme.tokens.poster.button)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(CircleShape).background(if (isCurrent) ink else LionTheme.colors.Cell), contentAlignment = Alignment.Center) {
         val tint = if (isCurrent) color else ink.copy(alpha = if (isDone) 0.5f else 1f)
         if (figure != null) Icon(painterResource(figure.drawable), null, tint = tint, modifier = Modifier.size(size * 0.62f))
         else Icon(UiIcons.Heart, null, tint = tint, modifier = Modifier.size(size * 0.5f))

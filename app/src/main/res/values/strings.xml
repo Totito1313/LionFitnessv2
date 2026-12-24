@@ -2040,6 +2040,7 @@
     <string name="program_pause_short">Pausar</string>
     <string name="program_times_short">Veces</string>
     <string name="train_order_of">%1$d de %2$d</string>
+    <string name="train_order_superset">Superserie con %1$s</string>
     <string name="train_order_next">Sigue %1$s</string>
     <string name="train_order_last">Es el último</string>
     <string name="train_whole">Todo el entreno</string>

@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.pieces
 import com.schwarckstudio.lionfitness.ui.components.exercises.posterColors
 import com.schwarckstudio.lionfitness.ui.components.exercises.strength
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -156,9 +157,9 @@ private const val BelowLast = 1.5f
 @Composable
 private fun PinLabel(pin: Pin, name: String, isCurrent: Boolean, onClick: () -> Unit) {
     val colors = LionTheme.colors
-    val ink = if (isCurrent) colors.Ink else colors.OnDark
+    val ink = if (isCurrent) colors.Ink else colors.TextPrimary
     Row(
-        Modifier.pressable(onClick).height(PinHeight).clip(LionShapes.Pill).background(if (isCurrent) colors.OnDark else colors.Ink.copy(alpha = 0.62f)).semantics(mergeDescendants = true) { selected = isCurrent }
+        Modifier.pressable(onClick).height(PinHeight).then(if (isCurrent) Modifier.clip(LionShapes.Pill).background(colors.OnDark) else Modifier.frostControl(LionShapes.Pill, colors.CardBackground)).semantics(mergeDescendants = true) { selected = isCurrent }
             .padding(start = LionSpace.x14, end = LionSpace.x16),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {

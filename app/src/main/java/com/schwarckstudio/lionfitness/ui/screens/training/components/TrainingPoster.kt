@@ -74,8 +74,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.FrostInside
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.frostPanel
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -194,24 +196,22 @@ fun ExerciseTitle(exercise: ActiveWorkoutExercise, modifier: Modifier = Modifier
  */
 @Composable
 fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseActions, modifier: Modifier = Modifier) {
-    val ink = LionTheme.colors.OnDark
+    val glass = Modifier.frostControl(LionShapes.Pill, LionTheme.colors.CardBackground)
     val row = rememberScrollState()
     // La que toca se ve siempre, también con ocho series
     LaunchedEffect(current, exercise.sets.size) { if (current != null) row.animateScrollTo((row.maxValue * current / exercise.sets.lastIndex.coerceAtLeast(1).toFloat()).roundToInt()) }
     Row(
         modifier.fillMaxWidth().padding(horizontal = LionSpace.x14, vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
-        Row(
-            Modifier.weight(1f).clip(LionShapes.Pill).background(LionTheme.colors.Ink.copy(alpha = LionTheme.tokens.poster.silhouette * 0.7f)).padding(LionSpace.x6), Arrangement.spacedBy(LionSpace.x6), Alignment.CenterVertically
-        ) {
-            Text(stringResource(R.string.train_sets_label), Modifier.padding(start = LionSpace.x10, end = LionSpace.x4), ink, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+        Box(Modifier.weight(1f)) { FrostInside { Row(glass.padding(LionSpace.x6), Arrangement.spacedBy(LionSpace.x6), Alignment.CenterVertically) {
+            Text(stringResource(R.string.train_sets_label), Modifier.padding(start = LionSpace.x10, end = LionSpace.x4), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
             Row(Modifier.weight(1f).fadingHorizontalScroll(row), horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
                 exercise.sets.forEachIndexed { index, set ->
                     key(set.id) { SetChip(set, exercise.measure, index == current, exercise.sets.size > 1, { actions.onTypeChange(index, it) }, { actions.onDeleteSet(index) }) { actions.onSelectSet(set) } }
                 }
             }
-            PosterButton(UiIcons.Plus, stringResource(R.string.train_add_set), actions.onAddSet, size = LionSize.Medium)
-        }
+            LionIconButton(UiIcons.Plus, stringResource(R.string.train_add_set), actions.onAddSet, size = LionSize.Medium)
+        } } }
         ExerciseMenu(exercise, actions)
     }
 }
@@ -222,13 +222,14 @@ private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean,
     val colors = LionTheme.colors
     val fill by animateColorAsState(
         when {
-            isCurrent -> colors.OnDark
+            isCurrent -> colors.TextPrimary
             set.isPersonalRecord -> colors.Gold
-            set.isCompleted -> colors.Ink.copy(alpha = 0.32f)
-            else -> colors.OnDark.copy(alpha = LionTheme.tokens.poster.button)
+            // Lo hecho se apaga: lo que falta es lo que se busca
+            set.isCompleted -> colors.Cell.copy(alpha = colors.Cell.alpha / 2)
+            else -> colors.Cell
         }, label = "chip"
     )
-    val ink = if (isCurrent || set.isPersonalRecord) colors.Ink else colors.OnDark
+    val ink = if (isCurrent) colors.Background else if (set.isPersonalRecord) colors.Ink else colors.TextPrimary
     val name = stringResource(R.string.train_set, set.setNumber)
     val label = listOfNotNull(
         name, set.type.toDisplayName().takeIf { set.type != SetType.NORMAL }, (if (set.isCompleted) set.toLog(measure).text() else set.planText(measure)).ifEmpty { null },
@@ -254,7 +255,7 @@ private fun SetChip(set: ActiveWorkoutSet, measure: Measure, isCurrent: Boolean,
  * grande o el teclado abierto, se desplaza por dentro; con [scrolls] a falso, de eso se ocupa lo que lleve.
  */
 @Composable
-fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, behind: HazeState? = null, handle: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, behind: HazeState? = LocalPosterSource.current, handle: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(LionTheme.tokens.poster.radius.dp)
     val panel = modifier.fillMaxWidth().frostPanel(shape, LionTheme.colors.CardBackground, source = behind)
     FrostInside {

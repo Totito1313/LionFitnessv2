@@ -91,6 +91,12 @@ internal fun LionColors.onFrostSheet(tint: Float = FrostTokens().tint): LionColo
 /** Lo que hay detrás de una hoja o de un menú: la app entera y, dentro de una hoja, también esa hoja. */
 val LocalFrostSource = staticCompositionLocalOf<HazeState?> { null }
 
+/**
+ * El cartel de un entreno en curso. Donde lo hay, todo lo que flota encima lleva el material de las tarjetas y lo desenfoca: botones, píldoras
+ * y paneles. En los demás carteles un botón es un velo blanco.
+ */
+val LocalPosterSource = staticCompositionLocalOf<HazeState?> { null }
+
 /** El lugar de esta hoja en la pila: así no se desenfoca a sí misma ni a las que tiene encima. */
 internal val LocalFrostDepth = staticCompositionLocalOf { 0 }
 
@@ -201,7 +207,7 @@ private fun Modifier.frostBorder(shape: Shape): Modifier {
 
 /**
  * Un control suelto, del mismo tono en toda la pantalla. Apagado el Frost, [solid]. Con [base], ese color siempre,
- * también dentro de una tarjeta o de una hoja.
+ * también dentro de una tarjeta o de una hoja. Sobre el cartel de un entreno, además lo desenfoca.
  */
 @Composable
 fun Modifier.frostControl(shape: Shape, solid: Color = LionTheme.colors.Neutral, base: Color? = null): Modifier {
@@ -209,6 +215,11 @@ fun Modifier.frostControl(shape: Shape, solid: Color = LionTheme.colors.Neutral,
     val tint = LionTheme.tokens.frost.tint
     if (base != null) return clip(shape).background(base.copy(alpha = frostAlpha(FrostLevel.Control, tint))).frostBorder(shape)
     val level = frostLevelAt(FrostLevel.Control, LocalCardDepth.current)
+    val poster = LocalPosterSource.current
+    if (poster != null && level == FrostLevel.Control && LionTheme.blurEnabled) {
+        val tokens = LionTheme.tokens.frost
+        return clip(shape).blurBehind(poster, LionTheme.colors.Background, tokens.blur.dp, tint = frostFill(), grain = tokens.grain).frostBorder(shape)
+    }
     val color = if (level == FrostLevel.Item) LionTheme.colors.TextPrimary else LionTheme.colors.CardBackground
     return clip(shape).background(color.copy(alpha = frostAlpha(level, tint))).frostBorder(shape)
 }

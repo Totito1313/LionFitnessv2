@@ -37,6 +37,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -93,8 +94,11 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlideToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
 import com.schwarckstudio.lionfitness.ui.components.kit.SlideState
 import com.schwarckstudio.lionfitness.ui.components.kit.fadeUnder
+import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.position
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -201,10 +205,12 @@ fun ActiveTrainingScreen(
     }
 
     when {
-        state.isActive || state.isFinished -> TrainingContent(state, ownColor, help, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onUse, onClose ->
-            val bar by viewModel.barWeight.collectAsStateWithLifecycle()
-            val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
-            PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose, onUse)
+        state.isActive || state.isFinished -> CompositionLocalProvider(LocalPosterSource provides remember { HazeState() }, LocalFrostSource provides remember { HazeState() }) {
+            TrainingContent(state, ownColor, help, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onUse, onClose ->
+                val bar by viewModel.barWeight.collectAsStateWithLifecycle()
+                val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
+                PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose, onUse)
+            }
         }
         couldNotStart -> CenteredMessage {
             LionEmpty(
@@ -331,9 +337,11 @@ private fun TrainingContent(
     LightStatusIcons(true)
     var panelHeight by remember { mutableIntStateOf(0) }
     val below = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + LionSpace.x10
-    val behind = remember { HazeState() }
+    // Lo que flota sobre el cartel y las hojas lo desenfocan a él, no a lo que tengan debajo: así todo es del mismo tono
+    val poster = LocalPosterSource.current ?: remember { HazeState() }
+    val sheets = LocalFrostSource.current ?: poster
     TrainingPoster(
-        current, color, modifier = Modifier.hazeSource(behind), bare = folded && stage == TrainingStage.Set && current?.work?.isEmpty == false, away = { pager.currentPage + pager.currentPageOffsetFraction },
+        current, color, modifier = Modifier.hazeSource(poster).frostSource(sheets), bare = folded && stage == TrainingStage.Set && current?.work?.isEmpty == false, away = { pager.currentPage + pager.currentPageOffsetFraction },
         covered = if (stage == TrainingStage.Set) with(LocalDensity.current) { panelHeight.toDp() } + below else 0.dp,
         filled = when (stage) {
             TrainingStage.Rest -> { { if (state.restTimeTotal > 0) 1f - state.restTimeRemaining / state.restTimeTotal.toFloat() else 1f } }
@@ -420,7 +428,7 @@ private fun TrainingContent(
                             }
                         }
                     }
-                    TrainingPanel(Modifier.align(Alignment.CenterHorizontally).then(if (showsBelow) Modifier else Modifier.navigationBarsPadding()).padding(start = LionSpace.x10, end = LionSpace.x10, bottom = if (showsBelow) 0.dp else LionSpace.x10).widthIn(max = PanelWidth).onSizeChanged { panelHeight = it.height }, behind = behind,
+                    TrainingPanel(Modifier.align(Alignment.CenterHorizontally).then(if (showsBelow) Modifier else Modifier.navigationBarsPadding()).padding(start = LionSpace.x10, end = LionSpace.x10, bottom = if (showsBelow) 0.dp else LionSpace.x10).widthIn(max = PanelWidth).onSizeChanged { panelHeight = it.height }, behind = poster,
                         handle = if (stage == TrainingStage.Set && shownSet != null) ({ PanelHandle(folded) { folded = it } }) else null
                     ) {
                         AnimatedContent(stage to (folded && stage == TrainingStage.Set && shownSet != null), transitionSpec = { fade using SizeTransform { _, _ -> tween(motion.short, easing = LionEasing) } }, label = "panel") { (stage, isFolded) ->

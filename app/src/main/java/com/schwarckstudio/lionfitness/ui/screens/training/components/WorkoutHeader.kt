@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
+import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -42,11 +44,13 @@ fun PosterPill(
     content: @Composable RowScope.(ink: Color) -> Unit
 ) {
     val colors = LionTheme.colors
+    val isGlass = LocalPosterSource.current != null
     Row(
-        modifier.pressable(onClick, onClickLabel = onClickLabel).height(height).clip(LionShapes.Pill).background(if (filled) colors.OnDark else colors.OnDark.copy(alpha = LionTheme.tokens.poster.button))
+        modifier.pressable(onClick, onClickLabel = onClickLabel).height(height)
+            .then(if (isGlass && !filled) Modifier.frostControl(LionShapes.Pill, colors.CardBackground) else Modifier.clip(LionShapes.Pill).background(if (filled) colors.OnDark else colors.OnDark.copy(alpha = LionTheme.tokens.poster.button)))
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier).padding(horizontal = LionSpace.x16),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8, Alignment.CenterHorizontally)
-    ) { content(if (filled) colors.Ink else colors.OnDark) }
+    ) { content(if (filled) colors.Ink else if (isGlass) colors.TextPrimary else colors.OnDark) }
 }
 
 /**

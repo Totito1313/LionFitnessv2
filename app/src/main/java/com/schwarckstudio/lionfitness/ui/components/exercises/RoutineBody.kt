@@ -96,6 +96,11 @@ internal fun posterColors(): BodyColors = posterColorsIn(LionTheme.colors, LionT
 
 internal fun posterColorsIn(colors: LionColors, poster: PosterTokens) = BodyColors(colors.Ink.copy(alpha = poster.silhouette), colors.Ink.copy(alpha = poster.muscle), colors.OnDark, Color.Transparent)
 
+/** Las del cartel, sobre una tarjeta: del color de su letra. */
+@Composable
+@ReadOnlyComposable
+private fun cardColors(): BodyColors = LionTheme.colors.TextPrimary.let { BodyColors(it.copy(alpha = 0.18f), it.copy(alpha = 0.1f), it, Color.Transparent) }
+
 /** Lo que falta por hacer: el mismo dibujo, sin color. */
 @Composable
 @ReadOnlyComposable
@@ -334,9 +339,10 @@ internal fun WorkedBody(work: BodyWork, colors: BodyColors, modifier: Modifier =
 
 /** De frente y de espaldas sobre un color vivo, en pequeño: en blanco [work], y a medias lo de [also]. Dale altura en [modifier]. */
 @Composable
-fun PosterBodies(work: BodyWork, modifier: Modifier = Modifier, also: BodyWork? = null) {
+fun PosterBodies(work: BodyWork, modifier: Modifier = Modifier, also: BodyWork? = null, onCard: Boolean = false) {
     val form = LocalBodyForm.current
-    val ink = posterColors()
+    // En una tarjeta de color claro, el blanco del cartel no se vería
+    val ink = if (onCard) cardColors() else posterColors()
     val helper = LionTheme.tokens.poster.helper
     val most = MusclePart.entries.maxOf { work.shade(it) }.coerceAtLeast(1f)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {

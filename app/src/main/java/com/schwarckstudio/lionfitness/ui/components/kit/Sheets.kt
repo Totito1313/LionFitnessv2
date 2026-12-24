@@ -94,7 +94,7 @@ fun LionSheet(
 
 /**
  * Cuánto se separa del borde de abajo: con los botones de navegación, los botones y el margen; con gestos, lo que
- * mida su barra. Material ya sube la hoja por encima del teclado: con él abierto queda solo el margen.
+ * mida su barra. Con el teclado abierto se queda encima de él: Material no la sube, y se escribiría a ciegas.
  */
 @Composable
 private fun sheetBottom(): Dp {
@@ -102,8 +102,8 @@ private fun sheetBottom(): Dp {
     val gestures = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     val margin = LionTheme.tokens.sheet.margin.dp
-    val base = if (buttons > 0.dp) buttons + margin else gestures
-    return (base - keyboard).coerceAtLeast(margin)
+    val resting = if (buttons > 0.dp) buttons + margin else gestures
+    return maxOf(resting, margin, if (keyboard > 0.dp) keyboard + margin else 0.dp)
 }
 
 /**
