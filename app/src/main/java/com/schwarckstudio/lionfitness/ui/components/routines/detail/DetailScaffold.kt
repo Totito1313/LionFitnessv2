@@ -49,6 +49,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyTouch
@@ -68,6 +69,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.PosterBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
+import com.schwarckstudio.lionfitness.ui.components.navigation.overTravel
+import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.routines.ShareState
@@ -101,6 +104,8 @@ class DetailPoster(
     val color: Color, val body: BodyWork? = null, val kind: RoutineKind = RoutineKind.Full, val imageUrl: String? = null,
     /** Con él, el cuerpo se toca y se da la vuelta. */
     val touch: BodyTouch? = null, val onTurn: () -> Unit = {},
+    /** De qué rutina es, para llegar creciendo desde su tarjeta. */
+    val look: RoutineLook? = null,
     val content: @Composable ColumnScope.() -> Unit
 )
 
@@ -206,7 +211,7 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
         val screen = constraints.maxHeight
         Layout(
             content = {
-                Box(Modifier.background(poster.color)) {
+                Box(Modifier.travels(poster.look, RoundedCornerShape(tokens.poster.radius.dp)).background(poster.color)) {
                     if (poster.imageUrl != null) {
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = 0.35f), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
@@ -221,11 +226,12 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                         )
                     }
                 }
-                Column(Modifier.padding(start = LionSpace.x20, end = LionSpace.x20, top = barBottom + LionSpace.x12, bottom = LionSpace.x28), content = poster.content)
+                val over = if (poster.look != null) Modifier.overTravel() else Modifier
+                Column(over.padding(start = LionSpace.x20, end = LionSpace.x20, top = barBottom + LionSpace.x12, bottom = LionSpace.x28), content = poster.content)
                 // Aquí dentro ya se está sobre una superficie, como en una tarjeta
                 CompositionLocalProvider(LocalCardDepth provides 1) {
                     Column(
-                        Modifier.clip(corners).background(panel).padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
+                        over.clip(corners).background(panel).padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
                         verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                     ) {
                         content()

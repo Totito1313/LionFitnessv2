@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -34,15 +35,16 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 /**
  * La franja que encabeza una rutina abierta: su color, el cuerpo de cerca por donde trabaja y su nombre encima. [line] va con el
  * nombre, y [tag] es el dato que se quiere que se vea. Con [big], la que toca. No se toca ella: lo hace la píldora que la lleva.
+ * Con [travels], al abrir la rutina se convierte en su cartel.
  */
 @Composable
-fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modifier, big: Boolean = false, tag: String? = null) {
+fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modifier, big: Boolean = false, tag: String? = null, travels: Boolean = false) {
     val colors = LionTheme.colors
     val poster = LionTheme.tokens.poster
     val color = routine.color
     val height = if (big) poster.strip.dp else poster.strip.dp * SmallStrip
     val shape = RoundedCornerShape((LionTheme.tokens.card.pillRadius - 8).coerceAtLeast(0f).dp)
-    Box(modifier.fillMaxWidth().heightIn(min = height).clip(shape).background(color)) {
+    Box((if (travels) modifier.travels(routine, shape) else modifier).fillMaxWidth().heightIn(min = height).clip(shape).background(color)) {
         Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, poster.body.dp * if (big) 1f else SmallStrip, kind = routine.kind, centerX = 0.72f, focusY = 0.5f) }
         // El nombre va a la izquierda: que un músculo en blanco no lo deje sin leer
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.18f to color.copy(alpha = 0.88f), 0.72f to color.copy(alpha = 0f))))

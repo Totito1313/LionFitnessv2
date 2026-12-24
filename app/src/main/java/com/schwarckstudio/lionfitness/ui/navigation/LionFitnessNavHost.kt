@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -60,6 +62,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAction
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
@@ -80,9 +83,11 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.BarBackdrop
 import com.schwarckstudio.lionfitness.ui.components.navigation.CornerMenu
 import com.schwarckstudio.lionfitness.ui.components.navigation.Face
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalHasIsland
+import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.NavigationBars
+import com.schwarckstudio.lionfitness.ui.components.navigation.PosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarState
@@ -203,6 +208,7 @@ fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.H
 }
 
 /** Las pantallas y las barras que flotan encima de ellas. */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun ScreensAndBars(navigator: LionNavigator) {
     val activity = LocalContext.current as ComponentActivity
@@ -259,7 +265,8 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     ) {
         Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
-            Box(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { AnimatedContent(
+            val posters = remember { mutableMapOf<String, RoutineLook>() }
+            SharedTransitionLayout(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { AnimatedContent(
                 targetState = currentScreen,
                 transitionSpec = {
                     // Lo viejo se va rápido y lo nuevo llega detrás, del lado del que se viene
@@ -272,9 +279,10 @@ private fun ScreensAndBars(navigator: LionNavigator) {
                 label = "screen"
             ) { screen ->
                 val depth = remember { navigator.backStack.lastIndex }
+                val travel = remember { PosterTravel(this@SharedTransitionLayout, this@AnimatedContent, posters) }
                 val single: @Composable (Screen) -> Unit = { one ->
                     savedScreens.SaveableStateProvider(stateKey(depth, one)) {
-                        CompositionLocalProvider(LocalScreen provides one, LocalHasIsland provides (one.section(island) != null)) {
+                        CompositionLocalProvider(LocalScreen provides one, LocalHasIsland provides (one.section(island) != null), LocalPosterTravel provides travel) {
                             Box(Modifier.fillMaxSize()) {
                                 when (one) {
                                     Screen.Routines -> RoutinesScreen(routinesTab, { routinesTab = it })

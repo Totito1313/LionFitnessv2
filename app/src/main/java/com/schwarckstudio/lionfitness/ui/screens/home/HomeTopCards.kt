@@ -1,7 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.home
 
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -11,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -43,6 +42,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -76,6 +76,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -113,7 +114,7 @@ fun HomeTopCards(style: HomeTop, plan: TodayPlan, actions: DayActions, top: Dp, 
     when (style) {
         HomeTop.Slide -> Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             WeekIndex(plan, day, titled = true) { day = it }
-            DayPager(plan, day, { day = it }, Modifier.bleed(LionSpace.x16), PaddingValues(horizontal = LionSpace.x32)) { DayCard(plan, it, actions, Modifier.fillMaxWidth().height(cardHeight(CardHeight, AroundCard))) }
+            DayPager(plan, day, { day = it }, Modifier.bleed(LionSpace.x16), PaddingValues(horizontal = LionSpace.x32)) { DayCard(plan, it, actions, Modifier.fillMaxWidth().height(cardHeight(CardHeight, AroundCard)), isChosen = it == day) }
         }
         HomeTop.Deck -> Column(modifier, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             WeekIndex(plan, day, titled = false) { day = it }
@@ -198,9 +199,12 @@ private fun DayPager(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, modifier: 
 private fun TodayPlan.colorOf(day: Int): Color = days[day]?.color ?: LionTheme.colors.RoutineGraphite
 
 @Composable
-private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Modifier = Modifier) {
+private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Modifier = Modifier, isChosen: Boolean = false) {
     val color = plan.colorOf(day)
-    Box(modifier.clip(RoundedCornerShape(LionTheme.tokens.poster.radius.dp)).background(color)) {
+    val shape = RoundedCornerShape(LionTheme.tokens.poster.radius.dp)
+    // Una rutina puede tocar dos días: solo viaja la carta del que se mira
+    val travelling = if (isChosen) modifier.travels(plan.days[day], shape) else modifier
+    Box(travelling.clip(shape).background(color)) {
         DayBody(plan.days[day], color, LionTheme.tokens.poster.body.dp)
         DayWords(plan, day, actions, Modifier.fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14), LionType.display)
         if (plan.completed[day] && plan.days[day] != null) Box(Modifier.align(Alignment.TopEnd).padding(LionSpace.x16).size(LionSize.Medium).clip(CircleShape).background(LionTheme.colors.OnDark), contentAlignment = Alignment.Center) {
@@ -307,7 +311,7 @@ private fun Deck(plan: TodayPlan, front: Int, actions: DayActions, onDay: (Int) 
             val color = plan.colorOf(day)
             val name = plan.days[day]?.name ?: stringResource(R.string.home_rest_day)
             Box(Modifier.offset(y = y).zIndex(if (day == front) WeekDays.toFloat() else (WeekDays - (if (place > 0) place else WeekDays - 1)).toFloat()).fillMaxWidth().height(height).shadow(LionSpace.x8, shape, clip = false).clip(shape).background(color)) {
-                if (open > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = open }) { DayCard(plan, day, actions, Modifier.fillMaxSize()) }
+                if (open > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = open }) { DayCard(plan, day, actions, Modifier.fillMaxSize(), isChosen = true) }
                 if (day != front) Row(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(DeckStep).pressable({ onDay(day) }, scaleDown = motion.pressWide).semantics(mergeDescendants = true) { role = Role.Button }.padding(horizontal = LionSpace.x22),
                     verticalAlignment = Alignment.CenterVertically

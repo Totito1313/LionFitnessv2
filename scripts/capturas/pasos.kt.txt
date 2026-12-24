@@ -22,6 +22,21 @@
 "C6_todo" to { tap("Todo"); settle(30) },
 "C7_todo_abajo" to { drag(1200f); settle(8) },
 //--
+"T1_viaje_antes" to { go(Screen.Routines); settle(24) },
+"T2_viaje_60" to { compose.onAllNodes(hasContentDescription("Ver la rutina") and hasClickAction())[0].performClick(); frame(60) },
+"T3_viaje_160" to { frame(100) },
+"T4_viaje_300" to { frame(140) },
+"T5_viaje_fin" to { settle(30) },
+"T6_vuelta_120" to { compose.runOnUiThread { nav.back() }; frame(120) },
+"T7_vuelta_fin" to { settle(30) },
+//--
+"T8_calentar" to { giveSensor(); go(Screen.ActiveWorkout("r3")); settle(24); compose.onAllNodes(hasContentDescription("Peso muerto rumano") and hasClickAction())[0].performClick(); settle(16); tap("Quitar la propuesta"); settle(16) },
+"T9_calentado" to { tap("Poner el calentamiento"); settle(16) },
+"TA_menu" to { go(Screen.Home); settle(); compose.runOnUiThread { compose.activity.workoutManager.cancelWorkout() }; go(Screen.ActiveWorkout("r1")); settle(24); done("lf_barbell_bench_press_medium_grip", 0, 50.0, 6); settle(12); tap("Seguir ya"); settle(16) },
+"TB_record" to { done("lf_barbell_bench_press_medium_grip", 1, 72.5, 10, 10f); settle(8); frame(700) },
+"TC_descanso_a_medida" to { settle(40) },
+"TD_reloj_grande" to { lieStill(); settle(12) },
+//--
 "D1_rutinas" to { go(Screen.Routines); settle() },
 "DE_rutinas_menu" to { tap("Otras maneras de empezar"); settle() },
 "DF_conviene" to { go(Screen.Home); settle(); go(Screen.Routines); settle(20); tap("para ti", last = true); settle(20); drag(360f); settle() },

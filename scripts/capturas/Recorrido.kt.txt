@@ -103,6 +103,17 @@ abstract class Tour(private val dark: Boolean) {
         settle(wait)
     }
     /** Mantiene pulsado lo que tenga ese texto. */
+    private val bench = org.robolectric.shadows.ShadowSensor.newInstance(android.hardware.Sensor.TYPE_ACCELEROMETER)
+    private val sensors get() = shadowOf(compose.activity.getSystemService(android.hardware.SensorManager::class.java))
+    /** Un acelerómetro, que aquí no viene. Antes de abrir la pantalla que lo escucha. */
+    fun giveSensor() = sensors.addSensor(bench)
+    /** El teléfono, unos segundos quieto en el banco. */
+    fun lieStill() = repeat(30) {
+        sensors.sendSensorEventToListeners(org.robolectric.shadows.SensorEventBuilder.newBuilder().setSensor(bench).setValues(floatArrayOf(0f, 0f, 9.8f)).setTimestamp(it * 200_000_000L).build())
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(200))
+    }
+    /** Da por hecha una serie con esa marca, sin pasar por las ruedas. */
+    fun done(exercise: String, index: Int, kilos: Double, reps: Int, rpe: Float? = null) = compose.runOnUiThread { compose.activity.workoutManager.completeSet(exercise, index, com.schwarckstudio.lionfitness.domain.model.Mark(kilos, reps), rpe) }
     /** Lo que puede estar fuera de la vista en una fila que se desliza: la corre hasta encontrarlo y lo toca. */
     fun reach(text: String) {
         compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction()).let { rows ->

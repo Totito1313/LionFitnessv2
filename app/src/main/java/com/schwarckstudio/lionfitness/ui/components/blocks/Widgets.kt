@@ -72,6 +72,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAheadText
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.color as goalColor
@@ -484,7 +485,7 @@ fun ChallengesWidget(size: BlockSize, challenges: List<Challenge>, today: LocalD
 @Composable
 fun NextWidget(size: BlockSize, routine: RoutineLook, daysAhead: Int, onStart: () -> Unit, onOpen: () -> Unit) {
     val ink = LionTheme.colors.OnDark
-    Box(Modifier.fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
+    Box(Modifier.travels(routine, LionShapes.Card).fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
         BodyPoster(routine.shape, if (size == BlockSize.Small) 330.dp else 420.dp, kind = routine.kind, centerX = if (size == BlockSize.Small) 0.86f else 0.76f, focusY = 0.5f)
         Column(Modifier.padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)) {
             Text(listOfNotNull(daysAheadText(daysAhead), "${routine.minutes} min".takeIf { size != BlockSize.Small && routine.minutes > 0 }).joinToString(", "), style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)

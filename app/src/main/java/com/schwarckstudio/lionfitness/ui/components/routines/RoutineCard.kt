@@ -55,7 +55,7 @@ fun RoutineCard(routine: RoutineLook, open: Boolean, onToggle: () -> Unit, actio
     val subtitle = listOfNotNull(if (day != null) daysAheadText(day) else count, routine.minutes.takeIf { it > 0 }?.let { "$it min" }).joinToString(" · ")
     LionPill(
         open, onToggle, modifier,
-        cover = { RoutineStrip(routine, subtitle, big = day != null, tag = routine.last?.let { listOfNotNull(it.valueText(), note?.first).joinToString(" · ") }) },
+        cover = { RoutineStrip(routine, subtitle, big = day != null, tag = routine.last?.let { listOfNotNull(it.valueText(), note?.first).joinToString(" · ") }, travels = true) },
         header = {
             PillHeader(
                 title = routine.name, subtitle = subtitle, value = routine.last?.valueText(), note = note?.first, noteColor = note?.second ?: Color.Unspecified,

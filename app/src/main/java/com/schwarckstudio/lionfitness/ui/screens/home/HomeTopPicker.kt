@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
+import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -53,7 +55,10 @@ fun HomeTopPreview(top: HomeTop, plan: TodayPlan, modifier: Modifier = Modifier)
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.forEach { it.consume() } } },
         contentAlignment = Alignment.TopCenter
     ) {
-        Layout({ Box(Modifier.padding(horizontal = LionSpace.x16).padding(top = PreviewTop)) { HomeTopCards(top, plan, nothing, PreviewTop, isFirst = true) } }, Modifier.fillMaxWidth().clipToBounds()) { measurables, constraints ->
+        Layout({ Box(Modifier.padding(horizontal = LionSpace.x16).padding(top = PreviewTop)) {
+                // Es una muestra: no se convierte en nada
+                CompositionLocalProvider(LocalPosterTravel provides null) { HomeTopCards(top, plan, nothing, PreviewTop, isFirst = true) }
+            } }, Modifier.fillMaxWidth().clipToBounds()) { measurables, constraints ->
             val placed = measurables.single().measure(Constraints.fixedWidth(PageWidth.roundToPx()))
             val scale = constraints.maxWidth / placed.width.toFloat()
             layout(constraints.maxWidth, constraints.maxHeight) { placed.placeWithLayer(0, 0) { scaleX = scale; scaleY = scale; transformOrigin = TransformOrigin(0f, 0f) } }
