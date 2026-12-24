@@ -113,7 +113,12 @@ fun BoxScope.RecordRoar(record: NewRecord?, onGone: () -> Unit) {
             }
             Column {
                 Text(stringResource(R.string.record_new), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.Ink)
-                Text("${shortName(shown.exercise)}, ${shown.mark.text()}", style = LionType.title.copy(fontWeight = FontWeight.Bold), color = colors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val said = LionType.title.copy(fontWeight = FontWeight.Bold)
+                // Si no caben los dos, se corta el nombre: la marca es la noticia
+                Row {
+                    Text(shortName(shown.exercise), Modifier.weight(1f, fill = false), colors.Ink, style = said, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(", ${shown.mark.text()}", color = colors.Ink, style = said, maxLines = 1)
+                }
             }
         }
     }

@@ -123,8 +123,8 @@ fun RowScope.PillHeader(
 }
 
 @Composable
-fun PillTitle(text: String, modifier: Modifier = Modifier) =
-    Text(text, modifier, LionTheme.colors.TextPrimary, style = LionType.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun PillTitle(text: String, modifier: Modifier = Modifier, lines: Int = 1) =
+    Text(text, modifier, LionTheme.colors.TextPrimary, style = LionType.title, maxLines = lines, overflow = TextOverflow.Ellipsis)
 
 /** La flecha que dice que algo se abre y da media vuelta al abrirse. Va dentro de lo que se toca: no se toca ella. */
 @Composable

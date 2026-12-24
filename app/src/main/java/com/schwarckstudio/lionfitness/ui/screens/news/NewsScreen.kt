@@ -73,7 +73,7 @@ fun NewsScreen() {
             LionPill(onClick = { if (news.screen.destination == null) navigator.navigate(news.screen) else navigator.replaceAll(news.screen) }) {
                 LionBadge(null, dot = news in fresh) { IconCircle(news.icon, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = news.kind.color) }
                 Column(Modifier.weight(1f).padding(horizontal = LionSpace.x14)) {
-                    PillTitle(stringResource(news.title))
+                    PillTitle(stringResource(news.title), lines = 2)
                     Text(stringResource(news.text), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
                 }
                 Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Small))

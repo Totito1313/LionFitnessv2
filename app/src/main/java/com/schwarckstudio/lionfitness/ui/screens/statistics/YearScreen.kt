@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -271,10 +272,11 @@ private val BottomRoom = 104.dp
 private fun Giant(text: String, most: Float = MostGrowth, count: (@Composable (Float) -> String)? = null) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     val measurer = rememberTextMeasurer()
     val base = LionType.clock.copy(color = LionTheme.colors.OnDark, lineHeight = 1.06.em, lineHeightStyle = Snug)
+    val growth = minOf(most, tallest(base) / base.fontSize.value)
     // El tamaño es el de la cifra final: mientras cuenta, no baila
-    val style = remember(text, constraints.maxWidth, base, most) {
+    val style = remember(text, constraints.maxWidth, base, growth) {
         val wide = measurer.measure(text, base, softWrap = false, maxLines = 1).size.width.coerceAtLeast(1)
-        base.copy(fontSize = base.fontSize * minOf(most, constraints.maxWidth / wide.toFloat() * 0.98f))
+        base.copy(fontSize = base.fontSize * minOf(growth, constraints.maxWidth / wide.toFloat() * 0.98f))
     }
     val reveal by rememberReveal()
     BasicText(if (count == null || reveal >= 1f) text else count(reveal), Modifier.clearAndSetSemantics { contentDescription = text }, style, softWrap = false, maxLines = 1)
@@ -282,17 +284,33 @@ private fun Giant(text: String, most: Float = MostGrowth, count: (@Composable (F
 
 private const val MostGrowth = 1.7f
 
+/** Lo más que puede medir una letra sin dejar sin sitio al dibujo, en sp: en un teléfono bajo, o con la letra grande, menos. */
+@Composable
+private fun tallest(base: ComposeTextStyle): Float = minOf(base.fontSize.value * MostGrowth, LocalConfiguration.current.screenHeightDp * FigureShare / LocalDensity.current.fontScale)
+
+private const val FigureShare = 0.2f
+
 /** La letra de títulos trae mucho aire arriba y abajo: a este tamaño separaría la cifra de lo que la explica. */
 private val Snug = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 @Composable
 private fun Number(value: Double) = Giant(value.localText(0)) { (value * it).localText(0) }
 
-/** Un nombre: en dos líneas si hace falta. */
+/** Un nombre: en dos líneas si hace falta, y tan grande como deje la palabra más larga, que no se parte. */
 @Composable
-private fun Named(text: String) = BasicText(
-    text, style = LionType.clock.copy(color = LionTheme.colors.OnDark, lineHeight = 1.06.em, lineHeightStyle = Snug), maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(LionType.headline.fontSize, LionType.clock.fontSize * 0.8f)
-)
+private fun Named(text: String) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val measurer = rememberTextMeasurer()
+    val base = LionType.clock.copy(color = LionTheme.colors.OnDark, lineHeight = 1.06.em, lineHeightStyle = Snug)
+    val tallest = tallest(base) * NameShare
+    val most = remember(text, constraints.maxWidth, base, tallest) {
+        val widest = text.split(' ').maxOf { measurer.measure(it, base, softWrap = false, maxLines = 1).size.width }.coerceAtLeast(1)
+        (base.fontSize * minOf(tallest / base.fontSize.value, constraints.maxWidth / widest.toFloat() * 0.98f))
+    }
+    val least = LionType.section.fontSize
+    BasicText(text, style = base, maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(least, if (most > least) most else least * 1.01f))
+}
+
+private const val NameShare = 0.72f
 
 @Composable
 private fun Page(page: YearPage, year: YearRecap) {
@@ -301,7 +319,8 @@ private fun Page(page: YearPage, year: YearRecap) {
         YearPage.Cover -> Box(Modifier.fillMaxSize()) {
             BodyPoster(year.work, CoverBody, focusY = 0.56f, headroom = TopRoom)
             // El cuerpo llega hasta lo escrito: el color lo tapa poco a poco
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.28f to Color.Transparent, 0.5f to page.background(year))))
+            val isLow = LocalConfiguration.current.screenHeightDp < LowScreen
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (isLow) 0.14f else 0.28f) to Color.Transparent, (if (isLow) 0.4f else 0.5f) to page.background(year))))
             Frame(stringResource(R.string.year_cover), stringResource(R.string.year_cover_line), { Giant(year.year.toString()) }) {}
         }
         YearPage.Workouts -> Frame(
@@ -349,10 +368,10 @@ private fun Page(page: YearPage, year: YearRecap) {
             val pop by rememberReveal()
             Icon(UiIcons.Trophy, null, Modifier.align(Alignment.Center).size(BigIcon).graphicsLayer { scaleX = 0.8f + 0.2f * pop; scaleY = scaleX; rotationZ = (1f - pop) * -12f }, ink)
         }
-        YearPage.End -> Frame(stringResource(R.string.year_end), stringResource(R.string.year_end_line, year.year + 1), { Giant(year.year.toString(), most = 1f) }) {
+        YearPage.End -> Frame(stringResource(R.string.year_end), stringResource(R.string.year_end_line, year.year + 1), { Giant(year.year.toString(), most = if (LocalConfiguration.current.screenHeightDp < LowScreen) 0.6f else 1f) }) {
             // En un teléfono bajo, más pequeñas: una cifra cortada no se lee
             val style = if (maxHeight > RoomForLines * LocalDensity.current.fontScale) LionType.hero else LionType.section
-            Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+            Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 Line(style, year.workouts.toString(), pluralStringResource(R.plurals.workouts_unit, year.workouts))
                 Line(style, year.kilos.localText(0), stringResource(R.string.widget_kilos))
                 if (year.records > 0) Line(style, year.records.toString(), pluralStringResource(R.plurals.year_records_unit, year.records))
@@ -363,6 +382,9 @@ private fun Page(page: YearPage, year: YearRecap) {
 }
 
 private val CoverBody = 940.dp
+
+/** Con menos alto que esto, lo escrito empieza más arriba. */
+private const val LowScreen = 720
 private val PageBody = 700.dp
 private val BigIcon = 220.dp
 private val RoomForLines = 236.dp

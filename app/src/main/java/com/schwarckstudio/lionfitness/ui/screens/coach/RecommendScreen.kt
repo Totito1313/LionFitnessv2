@@ -224,7 +224,7 @@ private fun StartRow(isSaving: Boolean, enabled: Boolean, save: ((String) -> Uni
 
 /** Por qué toca hoy: lo que lleva sin tocarse y lo que falta para la meta. */
 @Composable
-private fun Reasons(gaps: List<Gap>, rested: Pair<MuscleGroup, Int>?) = Column(Modifier.padding(top = LionSpace.x10).fillMaxWidth(0.72f), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+private fun Reasons(gaps: List<Gap>, rested: Pair<MuscleGroup, Int>?) = Column(Modifier.padding(top = LionSpace.x10).fillMaxWidth(0.58f), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
     rested?.let { (group, days) -> Reason(UiIcons.Clock, pluralStringResource(R.plurals.recommend_rested, days, group.label, days), stringResource(R.string.recommend_rested_note)) }
     gaps.take(if (rested == null) 2 else 1).forEach { gap ->
         Reason(

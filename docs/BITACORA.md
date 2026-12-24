@@ -3,6 +3,44 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 23 de diciembre de 2026, en el computador (duodécima tanda)
+
+**Hecho: las diez ideas del buzón, aprobadas todas**
+
+- Al entrenar: calentamiento calculado (LF-118), descanso que se ajusta a las repeticiones que quedaban (LF-119), la marca a la vista antes de la
+  serie (LF-120), reloj a pantalla entera con el teléfono quieto (LF-121) y vibraciones propias, con un récord que ruge (LF-927).
+- La tarjeta de una rutina se convierte en su cartel, y vuelve (LF-928).
+- «Tu año» en páginas que se comparten (LF-433) y el resumen de la semana los domingos (LF-432).
+- Widgets en la pantalla de inicio del teléfono (LF-702) y accesos al mantener pulsado el ícono (LF-929).
+- La tanda once ya compila y pasa las pruebas. De ella se vieron además, en oscuro, Perfil, Ajustes, la recomendada, Entrenos y el editor de compartir.
+
+**Comprobado:** la suite entera, y capturas de lo nuevo en claro, en oscuro, en inglés y en un teléfono pequeño con la letra grande.
+
+**Lo que salió al mirar y al probar**
+
+- «Tu año» no pasaba sola de página: la animación cancelaba el efecto que la lanzaba. Lo cazó `YearStoryTest`.
+- Un gesto (`pointerInput`) se queda con la primera composición: la página en la que se está se pregunta al momento, no se guarda fuera.
+- En pantallas bajas las cifras gigantes se comían el dibujo y partían palabras: ahora su tamaño depende del alto y de la palabra más larga.
+- `weekStreak` vivía dentro de una pantalla; pasó a `domain/logic`, que el widget también la usa.
+
+**Decisiones que conviene recordar**
+
+- Los widgets del teléfono son imágenes (`PhoneArt`) y no traen dependencias nuevas. El nombre de sus dos clases no se cambia: el teléfono lo guarda.
+- Se renuevan con la app abierta, a medianoche sin despertar al teléfono y cuando este lo pide. `updatePeriodMillis` es solo una red.
+- Tocar «Entrenar» en un widget con un entreno a medias lleva a ese: nunca se pierde uno.
+- «Tu año» pide ocho entrenos. El resumen del domingo sale también el lunes, y al cerrarlo no vuelve (`seenHints`, clave `recap_<lunes>`).
+
+**Sin comprobar**
+
+- Nada de esto se ha usado en un teléfono de verdad: las vibraciones, el acelerómetro en un banco, los widgets y accesos en un lanzador real, y el
+  recordatorio de los días de entreno.
+- El resumen del domingo se vio en una prueba, no en la app: solo sale domingo y lunes.
+
+**Por dónde seguir**
+
+1. Usar el APK unos días y anotar lo que moleste.
+2. Kilos o libras (LF-109).
+
 ## 23 de diciembre de 2026, en el computador (undécima tanda)
 
 **Hecho y compilado**
@@ -10,7 +48,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - Compartir arreglado (LF-428), íconos en toda la app (LF-922), crear tocando el cuerpo (LF-217), Entrenos con calendario de calor (LF-429), widgets en tres tamaños (LF-426), Progreso deslizable con todo el historial (LF-427) y Retos (LF-431).
 - La recomendada en cartel (LF-222): compila; sus pruebas dieron dos fallos que se corrigieron después, sin volver a pasarlas.
 
-**Escrito sin compilar**, porque la persona estaba jugando y pidió dejar la compilación completa para el final
+**Escrito sin compilar** (compilado y probado en la duodécima), porque la persona estaba jugando y pidió dejar la compilación completa para el final
 
 - Perfil, Ajustes con buscador y páginas, Aspecto, Novedades, recordatorio de los días de entreno y menos animaciones (LF-925); avisos propios en toda la app (LF-919).
 - La comparación tablero a tablero con «0. Esta ronda»: al entrenar, nombres cortos sobre el cuerpo, la tarjeta del ejercicio con su cuadro, «Lunes 14» en vez de «Anterior», las caras sin color hasta elegir y foto al terminar; en Inicio, los accesos en una píldora y «Personalizar» con el tamaño a un toque.
