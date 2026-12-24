@@ -199,8 +199,9 @@ private fun PhaseSpans(phases: List<PhaseSpan>, now: Int, isPaused: Boolean) {
                     Modifier.fillMaxWidth().height(4.dp).clip(LionShapes.Pill)
                         .background(if (isNow && isPaused) LionTheme.colors.WarningText else if (isNow || now == 0) LionTheme.colors.TextPrimary else LionTheme.colors.Track)
                 )
-                Text(phase.name, Modifier.padding(top = LionSpace.x6), LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                phaseFocusText(phase.focus)?.let { Text(it, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                val focus = phaseFocusText(phase.focus)
+                Text(phase.name.ifBlank { focus.orEmpty() }, Modifier.padding(top = LionSpace.x6), LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                focus?.takeIf { phase.name.isNotBlank() }?.let { Text(it, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
             before += phase.weeks
         }

@@ -52,6 +52,9 @@ data class PlannedSet(
         repsRange != null -> "$repsMin-$repsRange"
         else -> repsMin.toString()
     }
+
+    /** De menos a más: «50 a 12» es que se escribieron al revés. */
+    val ordered: PlannedSet get() = if (repsMin != null && repsMax != null && repsMax in 1 until repsMin) copy(repsMin = repsMax, repsMax = repsMin) else this
 }
 
 /** Lo que se planificó en una serie, para enseñarlo o editarlo. */

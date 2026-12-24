@@ -39,7 +39,7 @@ class LionNavigatorTest {
     @Test
     fun `a workout on screen only stops the ways into another one`() {
         listOf(Screen.ActiveTraining, Screen.ActiveWorkout("push")).forEach { screen ->
-            assertEquals("$screen", listOf(Door.Weight, Door.Routine, Door.Week), Door.entries.filter { screen.lets(it) })
+            assertEquals("$screen", listOf(Door.Weight, Door.Routine, Door.Week, Door.Progress, Door.Muscles), Door.entries.filter { screen.lets(it) })
         }
         assertTrue(Door.entries.all { Screen.Home.lets(it) })
         assertTrue(Door.entries.none { Screen.GetStarted.lets(it) })

@@ -20,7 +20,7 @@ data class RoutineExercise(
     val supersetId: String? = null
 ) {
     /** Las series como se guardan. */
-    fun toEntities(routineId: String): List<RoutineSetEntity> = sets.map { set ->
+    fun toEntities(routineId: String): List<RoutineSetEntity> = sets.map { it.ordered }.map { set ->
         RoutineSetEntity(
             routineId = routineId, exerciseId = exerciseId, setNumber = set.number, type = set.type, repsType = set.repsType, repsMin = set.repsMin ?: 0, repsMax = set.repsMax,
             targetWeight = set.weight, targetRpe = set.rpe, restTimeSeconds = set.restSeconds, timeDuration = set.durationSeconds, distance = set.distance

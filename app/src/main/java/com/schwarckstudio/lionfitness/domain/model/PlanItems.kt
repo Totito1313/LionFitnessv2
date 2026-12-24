@@ -63,6 +63,7 @@ data class WeeklyItem(
 data class ProgramWeek(val number: Int, val planId: String?, val planName: String?, val week: PlanWeek)
 
 /** [focus] es lo guardado, sin traducir. */
+/** [name] va vacío si no se le puso ninguno: entonces la nombra lo que busca. */
 data class PhaseSpan(val name: String, val focus: String, val weeks: Int)
 
 data class ProgramItem(
@@ -129,8 +130,8 @@ internal fun programWeeks(
 }
 
 internal fun phasesOf(refs: List<ProgramWeeklyRoutineCrossRef>): List<PhaseSpan> =
-    refs.groupBy { it.phaseNumber }.toSortedMap().map { (number, list) ->
-        PhaseSpan(list.first().phaseName.ifBlank { number.toString() }, list.first().phaseFocus, list.map { it.weekNumber }.distinct().size)
+    refs.groupBy { it.phaseNumber }.toSortedMap().map { (_, list) ->
+        PhaseSpan(list.first().phaseName, list.first().phaseFocus, list.map { it.weekNumber }.distinct().size)
     }
 
 /** Lo siguiente que toca de lo que se sigue. Con un programa, la semana que viene puede llevar otro plan, o no haber ninguna. */

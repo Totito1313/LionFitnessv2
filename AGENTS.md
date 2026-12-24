@@ -63,7 +63,8 @@ lo que no quede escrito aquí se pierde.
 
 Cada versión final, y cada tanda de cambios que haya que probar, termina con un APK de prueba:
 
-- **Con firma release** (`assemblePrueba`): es lo mismo que se publicaría, no una compilación de depuración.
+- **Como si fuera a Play Store**: firma release, R8 (código y recursos), perfil base y sacado del AAB (`bundlePrueba` y luego
+  `packagePruebaUniversalApk`). Es lo mismo que se publicaría, no una compilación de depuración. Lo que R8 no puede quitar está en `app/proguard-rules.pro`.
 - **Sin pasar por el acceso:** `BuildConfig.SKIP_LOGIN` entra sin cuenta. Solo existe en el tipo `prueba`.
 - **Subido a GitHub** (*Releases*, como versión previa) o a Drive, y con el enlace en el mensaje final. Si la sesión no
   tiene permiso para crear *releases*, se manda el archivo por el chat.
@@ -86,7 +87,8 @@ desinstalar y se pierden los datos de la prueba.
 ```bash
 ./gradlew :app:testDebugUnitTest :app:assembleDebug     # todo
 ./gradlew :app:testDebugUnitTest --tests '*LogSetTest*' # una clase
-./gradlew :app:assemblePrueba                           # APK para el teléfono, con firma release
+./gradlew :app:bundlePrueba :app:packagePruebaUniversalApk # el AAB de tienda y el APK que sale de él, para el teléfono
+./gradlew :app:assemblePrueba                           # solo el APK, con firma release
 python3 scripts/build_exercise_catalog.py               # rehace el catálogo incluido
 python3 scripts/build_server_exercises.py               # nombres y repetidos del catálogo del servidor
 python3 scripts/capturas/capturas.py                    # todas las pantallas, en claro y oscuro

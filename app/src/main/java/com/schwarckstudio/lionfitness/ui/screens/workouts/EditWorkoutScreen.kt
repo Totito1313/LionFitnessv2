@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.workouts
 
-import com.schwarckstudio.lionfitness.ui.screens.training.components.color as typeColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.creation.FigureFiel
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.FigureSlot
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.FigureUnit
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.screens.training.components.color as typeColor
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -79,7 +79,9 @@ import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
+import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.toRepsOrNull
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -146,11 +148,11 @@ private fun DoneSet(index: Int, set: WorkoutSetEntity, measure: Measure, onChang
             FigureField(set.distance?.takeIf { it > 0 }?.let { (it / 1000).toLocalText(appLocale) }.orEmpty(), stringResource(R.string.plan_distance_of, number), focus, KeyboardType.Decimal) { onChange(set.copy(distance = it.toDecimalOrNull()?.let { km -> km * 1000 })) }
             FigureUnit("km")
         } else FigureSlot(1f) { focus ->
-            FigureField(set.weight.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toDecimalOrNull() ?: 0.0)) }
+            FigureField(set.weight.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toKilosOrNull() ?: 0.0)) }
             FigureUnit(if (measure == Measure.WEIGHT) "kg" else "+kg")
         }
         if (measure.hasReps) FigureSlot(1f) { focus ->
-            FigureField(set.reps.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_reps_of, number), focus) { onChange(set.copy(reps = it.toIntOrNull() ?: 0)) }
+            FigureField(set.reps.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_reps_of, number), focus) { onChange(set.copy(reps = it.toRepsOrNull() ?: 0)) }
             FigureUnit("reps")
         } else FigureSlot(1f) { focus ->
             FigureField(set.timeDuration?.takeIf { it > 0 }?.let { clockText(it.toLong()) }.orEmpty(), stringResource(R.string.plan_time_of, number), focus) { onChange(set.copy(timeDuration = it.toSecondsOrNull(measure == Measure.DISTANCE))) }

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.util.fitsFigure
 
 /** Lo que se está escribiendo en un [NumberField]. */
 @Stable
@@ -54,6 +55,8 @@ internal fun NumberField(
     BasicTextField(
         value = shown,
         onValueChange = {
+            // Una tecla de más no se escribe
+            if (!fitsFigure(it.text, keyboardType == KeyboardType.Decimal)) return@BasicTextField
             val typed = it.text != draft.value.text
             draft.value = it
             if (typed) onType(it.text)

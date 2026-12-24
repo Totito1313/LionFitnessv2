@@ -12,7 +12,9 @@ import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
+import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.toRepsOrNull
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -66,7 +68,7 @@ private fun weight(set: ActiveWorkoutSet, @StringRes label: Int, ime: ImeAction,
         label = stringResource(label), unit = stringResource(label).lowercase(),
         text = kilos.takeIf { it > 0 || (set.weight != null && label == R.string.train_weight_label) }?.toLocalText(locale) ?: "",
         lessDescription = stringResource(R.string.train_weight_less), moreDescription = stringResource(R.string.train_weight_more), keyboard = KeyboardType.Decimal, ime = ime,
-        onType = { onChange(set.input.copy(weight = it.toDecimalOrNull())) },
+        onType = { onChange(set.input.copy(weight = it.toKilosOrNull())) },
         after = { kilos.after(it, WEIGHT_STEP, 0.0)?.toLocalText(locale) },
         put = { steps -> (kilos.after(steps, WEIGHT_STEP, 0.0) ?: 0.0).also { onChange(set.input.copy(weight = it)) }.toLocalText(locale) }, step = WEIGHT_STEP.toLocalText(locale)
     )
@@ -78,7 +80,7 @@ private fun reps(set: ActiveWorkoutSet, error: Boolean, ime: ImeAction, onChange
     return SetFigure(
         label = stringResource(R.string.train_reps_label), unit = stringResource(R.string.train_reps_label).lowercase(), text = reps.takeIf { it > 0 }?.toString() ?: "",
         lessDescription = stringResource(R.string.train_reps_less), moreDescription = stringResource(R.string.train_reps_more), keyboard = KeyboardType.Number, ime = ime, error = error,
-        onType = { onChange(set.input.copy(reps = it.toIntOrNull())) },
+        onType = { onChange(set.input.copy(reps = it.toRepsOrNull())) },
         after = { steps -> (reps + steps).takeIf { it > 0 }?.toString() }, put = { steps -> (reps + steps).coerceAtLeast(1).also { onChange(set.input.copy(reps = it)) }.toString() }, step = "1"
     )
 }

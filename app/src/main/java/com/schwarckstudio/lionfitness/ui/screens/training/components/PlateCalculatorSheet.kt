@@ -1,12 +1,12 @@
 package com.schwarckstudio.lionfitness.ui.screens.training.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -44,6 +44,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,7 +58,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.lerp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.ui.components.kit.AccordionItem
@@ -79,7 +79,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.toDecimalOrNull
+import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
 
 /** Las barras y cómo las llaman en el gimnasio. */
@@ -132,7 +132,7 @@ fun PlateCalculatorSheet(
         WheelInput(
             SetFigure(
                 label = stringResource(R.string.plates_total), unit = "kg", text = total.toLocalText(locale), lessDescription = stringResource(R.string.train_weight_less), moreDescription = stringResource(R.string.train_weight_more),
-                keyboard = KeyboardType.Decimal, ime = ImeAction.Done, onType = { typed -> aim(typed.toDecimalOrNull() ?: 0.0) },
+                keyboard = KeyboardType.Decimal, ime = ImeAction.Done, onType = { typed -> aim(typed.toKilosOrNull() ?: 0.0) },
                 after = { total.after(it, WeightStep, bar)?.toLocalText(locale) }, put = { aim(total.after(it, WeightStep, bar) ?: bar).toLocalText(locale) }, step = WeightStep.toLocalText(locale)
             ), Modifier.weight(1.3f)
         )

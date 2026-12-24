@@ -9,6 +9,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -28,13 +29,25 @@ fun lionPagerFling(pager: PagerState, most: Int = 1): TargetedFlingBehavior {
 
 /**
  * Une un deslizador con lo elegido fuera de él, [page]. Se avisa de a dónde va y no de dónde se posó: esperar a que pare haría que, al
- * pasar deprisa, lo elegido llegara tarde y devolviera el dedo a la página de antes.
+ * pasar deprisa, lo elegido llegara tarde. Solo se mueve si el cambio viene de fuera: un gesto fuerte pasa por varias páginas, y si hiciera
+ * caso a su propio aviso de la primera, daría la vuelta a mitad de camino.
  */
 @Composable
 fun PagerSync(pager: PagerState, page: Int, onPage: (Int) -> Unit) {
     val told by rememberUpdatedState(onPage)
-    LaunchedEffect(pager, page) { if (pager.targetPage != page) pager.animateScrollToPage(page) }
-    LaunchedEffect(pager) { snapshotFlow { pager.targetPage }.drop(1).collect { told(it) } }
+    val known = remember(pager) { intArrayOf(pager.currentPage) }
+    LaunchedEffect(pager, page) {
+        if (page == known[0]) return@LaunchedEffect
+        known[0] = page
+        pager.animateScrollToPage(page)
+    }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.targetPage }.drop(1).collect {
+            if (it == known[0]) return@collect
+            known[0] = it
+            told(it)
+        }
+    }
 }
 
 /** Por dónde va el deslizador, con decimales: 1,5 es a medio camino entre la segunda y la tercera. Se lee al dibujar. */

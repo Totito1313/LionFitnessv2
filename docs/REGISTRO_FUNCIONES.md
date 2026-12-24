@@ -29,7 +29,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 |---|---|---|---|---|
 | LF-100 | Registrar peso, reps y RPE; tipos de serie; marcas anteriores a la vista | ✅ | App, Docs | |
 | LF-101 | El entrenamiento sobrevive al cierre de la app | ✅ | Docs | Borrador en cada cambio y retomar al abrir |
-| LF-102 | Notificación en vivo con serie, descanso y botones | 🟡 | Docs | Falta verla en un teléfono |
+| LF-102 | Notificación en vivo con serie, descanso y botones, en cinco formas | 🟡 | Docs, Pedido | `LiveLook`: reloj, por tramos, descanso que se llena, tres cifras (Android 17) y músculo. Vistas en un S24 Ultra con Android 17. Falta que la persona elija la de fábrica |
 | LF-103 | Aviso al acabar el descanso, con sonido opcional | 🟡 | Docs | Falta oírlo con música puesta |
 | LF-104 | "La última vez" de la misma rutina o de cualquiera; RPE o RIR; discos que recuerda | ✅ | Docs | |
 | LF-105 | Cambiar un ejercicio o dejarlo para el final | ✅ | Docs, V1 | Primero salen los del mismo músculo |
@@ -41,7 +41,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-111 | Porcentaje de un máximo de entrenamiento (5/3/1) | ⬜ | Docs | |
 | LF-112 | EMOM, AMRAP y Tabata | ⬜ | Docs | |
 | LF-113 | Descanso flotante fuera de la app (PiP) | 🧊 | Docs | La notificación ya cubre el uso; decidir tras probarla |
-| LF-114 | Calculadora de discos | ✅ | App | |
+| LF-114 | Calculadora de discos, también al revés: se ponen y se quitan a mano, y el peso se lleva a la serie | ✅ | App, Pedido | Busca la forma con menos discos: con de 25 y de 20, 40 por lado son dos de 20 |
 | LF-115 | Récords detectados al momento | ✅ | Docs | Peso, repeticiones, tiempo o distancia, según el ejercicio (`Records`) |
 | LF-116 | Entrenar de nuevo: serie, descanso y final, en cartel | 🟡 | Pedido | Hecho como A10 a A12 del lienzo. Falta usarlo entrenando de verdad: las ruedas, el gesto de cambiar de ejercicio y el descanso a pantalla completa |
 | LF-117 | Entrenar con todo el entreno debajo: al deslizar, el cuerpo se encoge arriba y sale la lista viva, que se reordena; la tarjeta se pliega en pastilla y el cuerpo se toca | 🟡 | Pedido | Hecho como A16 a A23 del lienzo, con «Así queda tu semana» al terminar. Piezas: `WholeWorkout`, `ExerciseTable`, `OrderPill`, `BodyPins`. Falta usarlo entrenando de verdad |
@@ -90,6 +90,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-307 | Unir el catálogo del servidor (1324) con el incluido | ✅ | Repaso | Sin repetidos y con los nombres rehechos: `scripts/build_server_exercises.py` |
 | LF-306 | Vídeo de una serie propia | 🧊 | Docs | Pesa mucho sin una copia fuera del teléfono |
 | LF-308 | Pegatinas NFC: grabar un ejercicio, pegarla en la máquina y añadirlo al acercar el teléfono | 🧊 | Pedido | [Cómo sería](MAESTRO.md#buzón-lo-que-se-va-agregando) |
+| LF-309 | Detalle de un ejercicio completo: qué suma cada serie y por qué parte, en qué rutinas está, otros para lo mismo, tres gráficas, lo mejor por repeticiones y totales | ✅ | Pedido | `ExerciseFacts`. Al buscar salen primero los que se hacen |
 
 ## 4xx · Progreso y cuerpo
 
@@ -123,12 +124,12 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-425 | Descansar y volver: molestias, parones, poca energía y no perder el hábito | ✅ | Pedido | Con su fuente. No sustituye a un médico y lo dice |
 | LF-426 | Widgets de Inicio y Progreso en pequeño, ancho y grande, sobre una rejilla de celdas | 🟡 | Pedido | `BlockSize` y `Widgets.kt`. Cuanto más grande, más cuenta; se cambian al mantener pulsado o en «Personalizar» |
 | LF-427 | Progreso de un vistazo: deslizar entre periodos y ver todo el historial | 🟡 | Pedido | Cuatro periodos que se pasan deslizando y, en «Todo», lo entrenado desde el primer día con su historia (`WholeHistory`) |
-| LF-428 | Compartir como una historia: piezas que se arrastran, texto, figuras, fotos, fondo, cartel y formato, y trece vehículos para comparar | 🟡 | Pedido | Como C1 a C6 del lienzo. Reglas en `ShareStory`; los gestos, en `StoryEditor`. Una sola papelera, girar y agrandar con un dedo desde la esquina, y comparar por entreno, mes o siempre |
+| LF-428 | Compartir como una historia: piezas que se arrastran, texto, figuras, fotos, fondo, cartel y formato, y trece vehículos para comparar | 🟡 | Pedido | Como C1 a C6 del lienzo. Reglas en `ShareStory`; los gestos, en `StoryEditor`. Una sola papelera, girar y agrandar con un dedo desde la esquina, y comparar por entreno, mes o siempre El lienzo llena también las pantallas de 1440 puntos, y la papelera solo tira lo que se lleva a ella. |
 | LF-429 | Entrenos con calendario de calor que se abre, por kilos o por RIR, y barra al mantener pulsado | 🟡 | Pedido | `HeatCalendar`, `WorkoutLog` y `LionHeld`. Elegir varios, comparar dos y corregir uno guardado. La foto se guarda con las de progreso |
 | LF-430 | Elegir cómo es la parte de arriba de Inicio: deslizar, póster entero o mazo, en Personalizar o al mantener pulsada la tarjeta del día | ✅ | Pedido | Como I5 a I9 (`HomeTop`). Sale cuando se sigue un plan |
 | LF-431 | Retos e insignias con lo que está más cerca arriba y cada insignia en su tarjeta | 🟡 | Pedido | Lo que está más cerca en cartel, los retos del mes en barras y cada insignia en su píldora, con el nivel en un globo |
 | LF-432 | Resumen de la semana, los domingos y hasta el lunes, con una sola cosa que mejorar | 🟡 | Pedido | `WeekRecap` y su bloque en Inicio: entrenos, kilos, récords y el músculo que más lejos quedó de su meta, con botón para hacerle una rutina |
-| LF-433 | «Tu año»: hasta diez páginas que se deslizan y se comparten | 🟡 | Pedido | `YearRecap` y `YearScreen`. En Inicio del 15 de diciembre al 15 de enero; siempre en Progreso › Todo. Pide ocho entrenos en el año |
+| LF-433 | «Tu año»: hasta diez páginas que se deslizan y se comparten | 🟡 | Pedido | `YearRecap` y `YearScreen`. En Inicio del 15 de diciembre al 15 de enero; siempre en Progreso › Todo. Pide ocho entrenos en el año Cuándo sale en Inicio se elige: nunca, a final de año o siempre. |
 
 ## 5xx · Tus datos
 
@@ -163,7 +164,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-701 | App de reloj: ver y registrar la serie, descanso y pulso | ⬜ | V1, Docs | El lado del teléfono está; el módulo `:wear` no |
-| LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca |
+| LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca Cinco más: kilos, fuerza, músculos, mes y racha, cada uno en tres tamaños. |
 
 ## 8xx · Publicar y mantener
 
@@ -212,4 +213,8 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-928 | La tarjeta de una rutina se convierte en su cartel | ✅ | Pedido | `PosterTravel`: el color y el cuerpo viajan de la lista, o de Inicio, al detalle y de vuelta |
 | LF-929 | Accesos al mantener pulsado el ícono de la app | ✅ | Pedido | Empezar lo que toca, entreno libre y anotar peso. Con un entreno a medias, los dos primeros llevan a él. Vistos en el lanzador del Pixel, emulado |
 | LF-934 | La app recién instalada, sin plan o con pocos datos, tan cuidada como llena | 🟡 | Pedido | Inicio con cartas sin plan (`OpenCards`), primeros pasos y consejos en píldora, y vacíos en cartel (`EmptyPoster`) en Progreso, Entrenos, Rutinas y el resto. Visto en un emulador con Android 17 |
+| LF-936 | Todo widget de Inicio y Progreso en tres tamaños, y siete más: racha, a un paso de récord, tiempo, descanso, mes, esfuerzo y equilibrio | ✅ | Pedido | `BlockLayout` y `Insights`. Mantener pulsado ya no los cambia ni los vacía |
+| LF-937 | El menú de la barra se arma: qué pantallas lleva y en qué orden | ✅ | Pedido | `MenuLayout`, en Ajustes › Inicio y barra |
+| LF-938 | Fluidez a 120 Hz: medida en un S24 Ultra con gfxinfo y atrace | 🟡 | Pedido | Fondo a un tercio, un solo desenfoque por pieza, cuerpos guardados, R8 y perfil base. Falta medirla en un teléfono modesto |
+| LF-939 | Cambios de pantalla, tarjetas y listas sin saltos | ✅ | Pedido | `rememberScreenTurn`, `travelsName` y `rememberListHold` |
 | LF-935 | Datos de seis meses para probar la app llena | ✅ | Pedido | `scripts/datos_prueba.py` hace una copia que se recupera desde Ajustes › Tus datos. Inventados enteros |

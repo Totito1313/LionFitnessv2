@@ -41,11 +41,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -61,11 +68,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.zIndex
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
@@ -375,6 +383,24 @@ private const val DeckBehind = 2
 private val PosterHeight = 452.dp
 private val IslandRoom = 100.dp
 
+/**
+ * El póster, con el hueco de la hoja redondeada que asoma debajo. Se recorta y no se pinta encima: el fondo de la app se tiñe mientras se
+ * entrena, y una hoja de color liso dejaría una costura.
+ */
+private class SheetBelow(private val radius: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val r = with(density) { radius.toPx() }.coerceAtMost(size.width / 2)
+        return Outline.Generic(Path().apply {
+            lineTo(size.width, 0f)
+            lineTo(size.width, size.height)
+            arcTo(Rect(Offset(size.width - r, size.height), r), 0f, -90f, false)
+            lineTo(r, size.height - r)
+            arcTo(Rect(Offset(r, size.height), r), -90f, -90f, false)
+            close()
+        })
+    }
+}
+
 /** El póster entero: el color del día llega hasta arriba y a los lados, con la semana encima. Lo demás de Inicio asoma en una hoja debajo. */
 @Composable
 private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions: DayActions, top: Dp, isFirst: Boolean, title: String?, modifier: Modifier) {
@@ -383,7 +409,7 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
     val radius = LionTheme.tokens.poster.radius.dp
     val above = if (isFirst) top else 0.dp
     val height = cardHeight(PosterHeight, above + IslandRoom)
-    val shape = if (isFirst) RoundedCornerShape(0.dp) else RoundedCornerShape(radius)
+    val shape = remember(isFirst, radius) { if (isFirst) SheetBelow(radius) else RoundedCornerShape(radius) }
     Box(
         modifier.then(if (isFirst) Modifier.bleed(LionSpace.x16) else Modifier).layout { measurable, constraints ->
             // Sube por debajo de la barra: lo que mide de más no empuja a lo que sigue
@@ -414,7 +440,5 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
                 Text(title, style = LionType.display(bar.titleSize.sp, bar.titleSize.sp * 1.27f), color = LionTheme.colors.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        // Un pelo por debajo del borde: si no, en pequeño asoma una línea de la figura
-        if (isFirst) Box(Modifier.align(Alignment.BottomCenter).offset(y = LionSpace.x2).fillMaxWidth().height(radius + LionSpace.x2).clip(RoundedCornerShape(topStart = radius, topEnd = radius)).background(LionTheme.colors.Background))
     }
 }

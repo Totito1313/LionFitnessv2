@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.creation
 
-import com.schwarckstudio.lionfitness.ui.components.routines.planText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -66,6 +65,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.routines.PlannedSet
 import com.schwarckstudio.lionfitness.ui.components.routines.SetNumber
+import com.schwarckstudio.lionfitness.ui.components.routines.planText
 import com.schwarckstudio.lionfitness.ui.components.routines.repsText
 import com.schwarckstudio.lionfitness.ui.screens.training.components.EffortSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortColor
@@ -79,8 +79,11 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
+import com.schwarckstudio.lionfitness.util.fitsFigure
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
+import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.toRepsOrNull
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
 
 /** Lo que se puede cambiar de un ejercicio al armar una rutina. */
@@ -171,15 +174,15 @@ private fun Sets(sets: List<PlannedSet>, measure: Measure, editor: PlannedEditor
 
 @Composable
 private fun RowScope.Kilos(set: PlannedSet, onChange: (PlannedSet) -> Unit, unit: String) = FigureSlot(1f) { focus ->
-    FigureField(set.weight?.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, set.number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toDecimalOrNull())) }
+    FigureField(set.weight?.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, set.number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toKilosOrNull())) }
     FigureUnit(unit)
 }
 
 @Composable
 private fun RowScope.Reps(set: PlannedSet, onChange: (PlannedSet) -> Unit) = FigureSlot(1f) { focus ->
-    FigureField(set.repsMin?.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_reps_min_of, set.number), focus) { onChange(set.copy(repsMin = it.toIntOrNull())) }
+    FigureField(set.repsMin?.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_reps_min_of, set.number), focus) { onChange(set.copy(repsMin = it.toRepsOrNull())) }
     FigureUnit(stringResource(R.string.create_reps_to))
-    FigureField(set.repsMax?.toString().orEmpty(), stringResource(R.string.plan_reps_max_of, set.number), remember { FocusRequester() }) { onChange(set.copy(repsMax = it.toIntOrNull())) }
+    FigureField(set.repsMax?.toString().orEmpty(), stringResource(R.string.plan_reps_max_of, set.number), remember { FocusRequester() }) { onChange(set.copy(repsMax = it.toRepsOrNull())) }
 }
 
 @Composable
@@ -222,6 +225,8 @@ internal fun FigureField(text: String, description: String, focus: FocusRequeste
     BasicTextField(
         value = shown,
         onValueChange = {
+            // Una tecla de más no se escribe
+            if (!fitsFigure(it.text, keyboardType == KeyboardType.Decimal)) return@BasicTextField
             val typed = it.text != draft.text
             draft = it
             if (typed) onType(it.text)

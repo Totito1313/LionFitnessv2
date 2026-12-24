@@ -89,7 +89,9 @@ Vienen de CeroFiao: son lo que hace que las apps de la casa se reconozcan entre 
   tarjeta, y ninguno con el fondo `Limpio`.
 - **Frost** (`FrostLevel`): **un solo material**, el de las tarjetas (`frostFill`): su color al 78 %. Lo llevan las tarjetas, los controles
   sueltos (`frostControl`) y todo lo que flota (`frostFloating`): menús, avisos y botones de la barra, que además desenfocan 20 dp lo que
-  tapan. Lo gradúa un solo mando, el tinte (0,6). Una hoja (`frostPanel`) deja ver algo más, 65 %. Dentro de una tarjeta, un control es un velo.
+  tapan. Lo gradúa un solo mando, el tinte (0,6). **Una hoja es una tarjeta que flota** (`frostPanel`): el mismo relleno, y desenfoca lo que tapa. Quien la
+  pone sobre algo suyo (el cartel de entrenar, el lienzo de compartir) le dice qué hay detrás (`behind`); sin saberlo va casi opaca, nunca cristalina.
+  Dentro de una tarjeta, un control es un velo. El desenfoque cuesta: no se pone uno dentro de otro, y el fondo se pinta a un tercio y a 30 fotogramas.
   **Todo menú se hace con `FrostMenu`**: lleva un filo de medio punto, que lo separa cuando cae sobre una tarjeta, y sus textos de color se
   ajustan solos para leerse sobre un degradado (`onMenu`).
   Se apaga en Ajustes y entonces todo es liso. En Android 11 no hay desenfoque y los paneles van casi opacos.
@@ -167,6 +169,8 @@ una y otra; un cuadro pequeño (`LionShapes.Tile`), 18,7. No tienen borde ni som
 Inicio, Progreso, Cuerpo y Composición están hechos de bloques (`Block`) que cada persona ordena, quita o pone en otro tamaño: una celda,
 dos de ancho o cuatro (`BlockSize`). **Cuanto más grande, más cuenta: no es lo mismo estirado** (`Widgets.kt`).
 
+- **En Inicio y Progreso, todos tienen los tres tamaños**, sin excepción salvo lo que sale de vez en cuando (los primeros pasos y el resumen del domingo).
+  La rejilla respeta el que se elige: no estira uno para tapar un hueco ni lo cambia por otro.
 - **Mantener pulsado** un bloque lo levanta y se arrastra con los demás apartándose. Soltarlo sin moverlo saca una barra con sus
   tamaños, subirlo, bajarlo y quitarlo. Al final de cada pantalla, «Personalizar» lleva a la lista completa, que es también el camino con TalkBack.
 - Un bloque sin nada que contar no sale: `hasContent` lo decide la pantalla. En «Personalizar» se dice que saldrá cuando haya datos.
@@ -212,6 +216,13 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   desenfocado al empezar. Lo que es igual antes y después no se mueve.
 - **De tarjeta a cartel** (`Modifier.travels`, `PosterTravel`): al abrir una rutina, su color y su cuerpo crecen desde la tarjeta hasta el cartel, y al
   volver se encogen hasta ella. Lo que va escrito encima (`overTravel`) entra cuando ya casi ha llegado. En una pantalla solo lo lleva una pieza por rutina.
+  El nombre hace el mismo viaje (`travelsName`), y el panel y el botón de abajo suben a la vez, por encima de todo.
+- **De una pantalla a otra** (`rememberScreenTurn`): primero se monta la nueva con la vieja quieta delante y solo entonces se mueven. Montar cuesta, y
+  si el reloj corriera mientras tanto la animación aparecería ya por la mitad.
+- **Pasar de página** (`lionPagerFling`): con correrla un 18 % basta. Todo deslizador lo lleva, y se une a lo elegido fuera con `PagerSync`.
+- **Abrir una tarjeta** (`LionPill`): la franja nace de la medalla, que lleva su color. Un solo valor mueve todo lo que cambia de alto, leído al medir. En una
+  lista, lo que se toca se queda donde está aunque se pliegue otra más arriba (`rememberListHold`).
+- **Lo que cuesta dibujar se dibuja una vez** (`Modifier.drawnOnce`): los cuerpos y los vehículos se guardan ya pintados.
 - **Vibraciones** (`LionHaptics`): cada una cuenta algo, y no se confunden: serie, ejercicio, entreno y récord, que es una ola que sube y baja (`roarWave`).
 - **Hojas y menús**: una hoja sube con un resorte y baja al cerrarse; el velo la acompaña. Un menú nace del punto de su botón, recortado,
   sin estirar las letras (`menuReveal`), y nunca se sale de la pantalla (`placeMenu`). Mientras se cierran ya no oyen toques.
@@ -229,7 +240,10 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   crece desde su botón y lo cubre. Botones y menú llevan el material de las tarjetas.
 - **Sobre un cartel** (`PosterBar`): mientras se ve, la barra no lleva fondo ni título y sus botones van en blanco; al subir el panel, vuelve a ser la de siempre.
 - **Lo que queda fijo bajo la barra** (`rememberPinnedHeader`): las pestañas de Rutinas, el buscador de Ejercicios. Lo dibuja la
-  barra sobre su propio fondo, así la lista pasa desenfocada por detrás.
+  barra sobre su propio fondo, así la lista pasa desenfocada por detrás. Puede recogerse en la barra (`folded`): al bajar por Ejercicios, el campo se acorta
+  a la derecha, los filtros pasan a un botón a su lado y el «+» se va. Al tocarlo vuelve entero.
+- **Editar y Compartir van dentro de los tres puntos** si ya los hay: con tres botones, el título recogido no cabía.
+- **El menú de la isla se arma** en Ajustes › Inicio y barra: qué pantallas lleva y en qué orden (`MenuLayout`). Lo que está en la isla no se repite en él.
 - **Encabezado que se transforma** (`FigureHeader`): la cifra ocupa el alto de la pantalla y, al desplazar, se encoge hasta quedar en la
   barra. Lo llevan Inicio, Progreso, Entrenos, Cuerpo y Composición. Puede llevar un dibujo a la izquierda de la cifra, que se encoge con ella. Si se suelta a medias, termina solo hacia el lado más cercano. El título y los
   botones se van a medida que llega. Lo dibuja la barra, no la pantalla: al pasar de una sección a otra, una cifra se convierte en la
@@ -250,7 +264,9 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 - **«Tu año»** (`YearScreen`) va como una historia: una cifra por página, cada una de un color de las rutinas, con el dibujo arriba y la frase
   debajo. Pasa sola cada siete segundos; un toque a la derecha sigue, a la izquierda vuelve y mantener pulsado la para. Con TalkBack o sin
   animaciones no pasa sola. Compartir manda la página tal como se ve, sin los botones. Una página sin nada que contar no sale.
-- **Widgets del teléfono y accesos del ícono** (`PhoneArt`): son imágenes, pintadas con las mismas piezas, letra y colores de la app. «Lo que toca» es
+  Sale en Inicio nunca, a final de año o siempre, como se elija en Ajustes; en Progreso está todo el tiempo.
+- **Compartir**: el lienzo llena lo que haya, también en una pantalla con más puntos que la imagen. Solo tira la papelera, y solo lo que se lleva hasta ella.
+- **Widgets del teléfono y accesos del ícono** (`PhoneArt`): son siete (`PhonePiece` y «Lo que toca»), cada uno en pequeño, ancho y grande. Son imágenes, pintadas con las mismas piezas, letra y colores de la app. «Lo que toca» es
   el cartel de la rutina con su botón; «Tu semana», una tarjeta que cambia con el tema del teléfono. Encima solo va lo que se toca, del tamaño
   del botón dibujado. Si cambia `PhoneArt.ButtonWidth` o `ButtonHeight`, cambia también `layout/widget_next.xml`.
 - Las vistas previas que enseña el teléfono salen de `PhoneArtTest` (`app/build/phone_art`): si cambia el dibujo, se copian otra vez.
@@ -305,6 +321,8 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 - Debajo del cartel está todo el entreno (`WholeWorkout`): el cuerpo encogido con lo que se lleva, la tabla del ejercicio (`ExerciseTable`)
   y los que siguen, que se mueven manteniéndolos. Su barra marca la serie y, al descansar, es el reloj. Ahí las tarjetas son `PosterCard`,
   enteras: sobre un color vivo, dejar pasar el fondo no se leería.
+- Los discos (`PlateCalculatorSheet`): la barra dibujada, con los que entran y salen al girar la rueda. Tocar uno lo pone, tocar uno de la barra lo quita, y lo que
+  haya se lleva a la serie. Lo que hay en el gimnasio va plegado: se dice una vez.
 - En un teléfono bajo o con la letra grande quedan el nombre, las series y el reloj; lo demás está deslizando.
 - Una serie activa grande: dos ruedas (`WheelInput`) que se tocan, se arrastran o se escriben. Confirmar sin cambios cuesta un toque.
 - Las dos cifras salen de `Measure`: kg y reps, reps y lastre, tiempo y lastre, o km y minutos. El texto de una serie lo
