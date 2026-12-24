@@ -386,7 +386,7 @@ fun RestWidget(size: BlockSize, resting: List<Pair<Muscle, Int>>, onClick: () ->
         BlockSize.Large -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
             Name(name)
             val most = first.second.coerceAtLeast(1)
-            resting.take(5).forEach { (muscle, days) -> DaysLine(muscle.label, days, most, if (days >= RestState.IDLE_FROM) LionTheme.colors.ChartSecond else LionTheme.colors.Chart) }
+            resting.take(5).forEach { (muscle, days) -> DaysLine(muscle.label, days, most, if (days >= RestState.IDLE_FROM) LionTheme.colors.WarningText else LionTheme.colors.Chart) }
         }
     }
 }

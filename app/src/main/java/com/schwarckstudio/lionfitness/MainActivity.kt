@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm
 import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.ui.components.kit.Hints
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalBackdropCovered
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
 import com.schwarckstudio.lionfitness.ui.components.opening.LionOpening
 import com.schwarckstudio.lionfitness.ui.navigation.LionFitnessNavHost
@@ -118,6 +119,7 @@ class MainActivity : ComponentActivity() {
             val tokens by remember { settingsRepository.design }.collectAsState(initial = DesignTokens())
 
             val bodyForm by viewModel.bodyForm.collectAsState()
+            val opening by viewModel.opening.collectAsState()
             // Leer los trazos tarda un momento: se hace antes de que haga falta
             androidx.compose.runtime.LaunchedEffect(bodyForm) { withContext(Dispatchers.Default) { loadBody(bodyForm) } }
 
@@ -131,7 +133,8 @@ class MainActivity : ComponentActivity() {
                 com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled,
                 com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir,
                 LocalBodyForm provides bodyForm,
-                LocalHints provides hints
+                LocalHints provides hints,
+                LocalBackdropCovered provides remember { { opening != Opening.None } }
             ) {
                 LionFitnessTheme(
                     darkTheme = darkTheme,
@@ -148,7 +151,6 @@ class MainActivity : ComponentActivity() {
                             LionFitnessNavHost(navigator = navigator)
                         }
                     }
-                    val opening by viewModel.opening.collectAsState()
                     val loading by viewModel.isLoading.collectAsState()
                     // Android no siempre enseña su pantalla de carga, y entonces no avisa de que la quita
                     LaunchedEffect(loading, opening == null) {

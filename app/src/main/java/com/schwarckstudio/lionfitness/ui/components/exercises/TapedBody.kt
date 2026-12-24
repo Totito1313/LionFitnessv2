@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.domain.logic.musclesBehind
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import kotlin.math.roundToInt
@@ -89,7 +89,7 @@ fun TapeCloseUp(metric: BodyMetric, modifier: Modifier = Modifier) {
     val colors = bodyColors()
     val marks = LionTheme.colors.Sheet
     val behind = remember(metric) { metric.musclesBehind.toSet() }
-    Canvas(modifier.clipToBounds()) {
+    Canvas(modifier.drawnOnce()) {
         val window = Rect(Offset(spot.center, spot.y + spot.dip), ((spot.to - spot.from) * 1.25f).coerceAtLeast(ClosestTape) / 2)
         drawBody(side, window, colors, fibers = true) { if (it.muscle in behind) UnderTape else 0f }
         onBody(window) { drawTape(spot, isMeasured = true, colors.worked, marks) }
@@ -105,7 +105,7 @@ fun TapedTorso(metrics: List<BodyMetric>, modifier: Modifier = Modifier) {
     val marks = LionTheme.colors.CardBackground
     val other = LionTheme.colors.TextPrimary
     val first = LionTheme.colors.ChartSecond
-    Canvas(modifier.clipToBounds().clearAndSetSemantics { }) {
+    Canvas(modifier.clearAndSetSemantics { }.drawnOnce()) {
         val waist = metrics.firstOrNull()?.tapeOn(form)?.y ?: TorsoAt
         val window = Rect(Offset(BodyShapes.WIDTH / 2, waist.coerceIn(TorsoAt - 40f, TorsoAt + 260f)), TorsoWide / 2)
         drawBody(side, window, colors, fibers = true) { 0f }
@@ -152,7 +152,7 @@ fun TapedBody(metrics: List<BodyMetric>, measured: Set<BodyMetric>, modifier: Mo
     Layout(
         contents = listOf(
             {
-                Canvas(Modifier.fillMaxSize()) {
+                Canvas(Modifier.fillMaxSize().drawnOnce()) {
                     drawBody(side, side.whole, colors, fibers = true) { 0f }
                     onBody(side.whole) { metrics.forEach { metric -> metric.tapeOn(form)?.let { drawTape(it, metric in measured, colors.worked, if (metric in measured) marks else guide) } } }
                     leaders.forEach { leader ->

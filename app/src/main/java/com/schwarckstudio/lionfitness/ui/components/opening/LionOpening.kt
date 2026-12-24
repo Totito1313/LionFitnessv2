@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -39,14 +40,13 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Opening
 import com.schwarckstudio.lionfitness.domain.logic.OpeningPlan
 import com.schwarckstudio.lionfitness.domain.logic.OpeningPlan.Companion.LION_HEIGHT
 import com.schwarckstudio.lionfitness.domain.logic.OpeningPlan.Companion.LION_WIDTH
-import com.schwarckstudio.lionfitness.domain.logic.OpeningPlan.Companion.MOUTH_X
-import com.schwarckstudio.lionfitness.domain.logic.OpeningPlan.Companion.MOUTH_Y
 import com.schwarckstudio.lionfitness.ui.components.kit.awaitCalm
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -54,6 +54,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** La pantalla de carga de Android pinta el ícono en este tamaño, y el león ocupa de él esta parte y queda así de bajo. */
 private val SplashIcon = 288.dp
@@ -118,6 +120,8 @@ fun LionOpening(opening: Opening?, begins: Boolean, onDone: () -> Unit) {
     val art = ImageVector.vectorResource(R.drawable.ic_launcher_logo)
     val lion = remember(art, ground, ink) { LionArt(art, ground, ink, glow) }
     val density = LocalDensity.current.density
+    val window = LocalWindowInfo.current.containerSize
+    LaunchedEffect(lion, window) { withContext(Dispatchers.Default) { lion.prepare(LionTall * unitIn(window.toSize(), density)) } }
     val measurer = rememberTextMeasurer()
     val name = stringResource(R.string.brand)
     val style = LionType.display
@@ -127,7 +131,7 @@ fun LionOpening(opening: Opening?, begins: Boolean, onDone: () -> Unit) {
     Spacer(
         Modifier.fillMaxSize().then(if (covers) Modifier.pointerInput(plan) { detectTapGestures { hurried = true } } else Modifier).clearAndSetSemantics {}.drawBehind {
             val t = clock.floatValue
-            val unit = min(size.width / StageWidth, size.height / StageHeight).coerceAtMost(Largest.toPx())
+            val unit = unitIn(size, density)
             val grown = plan.grown(t)
             val scale = lerp(SplashIcon.toPx() * SplashLion, LionTall * unit, grown) / LION_HEIGHT * plan.size(t)
             val middle = Offset(center.x, center.y + lerp(SplashIcon.toPx() * SplashDrop, if (plan.name == null) 0f else Lift * unit, grown))
@@ -159,6 +163,9 @@ fun LionOpening(opening: Opening?, begins: Boolean, onDone: () -> Unit) {
         }
     )
 }
+
+/** Lo que mide en píxeles una unidad del lienzo en una pantalla de [size]. */
+private fun unitIn(size: Size, density: Float): Float = min(size.width / StageWidth, size.height / StageHeight).coerceAtMost(Largest.value * density)
 
 /** Hasta la esquina que más lejos queda de [from]. */
 private fun farthest(from: Offset, size: Size): Float = hypot(maxOf(from.x, size.width - from.x), maxOf(from.y, size.height - from.y))

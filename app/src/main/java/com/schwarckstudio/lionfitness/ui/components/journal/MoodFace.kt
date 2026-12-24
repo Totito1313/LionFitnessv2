@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -49,7 +50,7 @@ fun moodColor(level: Int): Color = when (level) {
 @Composable
 fun MoodFace(level: Int, modifier: Modifier = Modifier, size: Dp = LionSize.Large, filled: Boolean = true, color: Color = moodColor(level)) {
     val paper = LionTheme.colors.CardBackground
-    Canvas(modifier.size(size)) {
+    Canvas(modifier.size(size).drawnOnce()) {
         val side = this.size.minDimension
         val line = side * 0.06f
         val ink = if (filled) paper else color

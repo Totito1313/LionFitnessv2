@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.schwarckstudio.lionfitness.domain.logic.Rank
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import kotlin.math.PI
@@ -56,7 +57,7 @@ fun RankMedal(rank: Rank, modifier: Modifier = Modifier, size: Dp = LionSize.Sma
     val color = rank.color
     val shield = remember { PathParser().parsePathString(Shield).toPath() }
     val spoken = if (description != null) Modifier.semantics { contentDescription = description } else Modifier.clearAndSetSemantics { }
-    Canvas(modifier.size(size).then(spoken)) {
+    Canvas(modifier.size(size).then(spoken).drawnOnce()) {
         scale(this.size.minDimension / MedalCanvas, pivot = Offset.Zero) {
             drawPath(shield, color, alpha = 0.17f)
             drawPath(shield, color, style = Stroke(2f, join = StrokeJoin.Round))

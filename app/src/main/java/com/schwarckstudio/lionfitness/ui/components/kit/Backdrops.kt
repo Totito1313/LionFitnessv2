@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -45,6 +47,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Los grados que cada sección aparta su color del acento: se parecen entre sí sin repetirse. */
@@ -260,6 +263,9 @@ fun Modifier.glow(color: Color, x: Float = 0.5f, y: Float = 0.5f, reach: Float =
     }
 }
 
+/** Si algo tapa la app entera, como la apertura. Se lee al vuelo: cambiarlo no recompone nada. */
+val LocalBackdropCovered = staticCompositionLocalOf { { false } }
+
 /**
  * El estado del fondo, en marcha si [allowed] y si así se eligió. [scrolled] es cuánto ha bajado la pantalla que se ve, en píxeles. Con
  * un entrenamiento abierto también lo mueve lo que pasa en él, pero solo entonces: el resto del tiempo no pide fotogramas.
@@ -271,11 +277,17 @@ fun rememberBackdropState(allowed: Boolean = true, style: Backdrop = LocalAppear
     val trains = runs && LocalAppearance.current.backdropTrains
     val speed by rememberUpdatedState(LionTheme.tokens.backdrop.speed)
     val position by rememberUpdatedState(scrolled)
+    val covered = LocalBackdropCovered.current
     val state = remember { BackdropState() }
     LaunchedEffect(runs, moves, trains) {
         if (!runs) return@LaunchedEffect state.still()
         var last = -1L
         while (true) {
+            // Tapado no se ve, y cada paso suyo hace desenfocar de nuevo todo lo que tiene encima
+            if (last >= 0 && covered()) {
+                snapshotFlow(covered).first { !it }
+                last = -1L
+            }
             withInfiniteAnimationFrameNanos { now ->
                 state.advance(if (last < 0) 0f else ((now - last) / 1e9f).coerceIn(0f, LongestStep), speed, position(), moves, trains)
                 last = now

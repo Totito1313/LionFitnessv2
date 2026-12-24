@@ -76,6 +76,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.muscles.RankMedal
 import com.schwarckstudio.lionfitness.ui.components.muscles.color
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
@@ -107,7 +108,7 @@ private val ExerciseReport.tone: Color @Composable get() = kindOf(listOf(work to
 // Los días que lleva cada músculo
 
 @Composable
-private fun sinceTone(days: Int): Color = with(LionTheme.colors) { if (days >= RestState.IDLE_FROM) ChartSecond else if (days >= RestState.SOME_FROM) GoldText.copy(alpha = LionVeil.Strong) else Chart }
+private fun sinceTone(days: Int): Color = with(LionTheme.colors) { if (days >= RestState.IDLE_FROM) WarningText else if (days >= RestState.SOME_FROM) GoldText.copy(alpha = LionVeil.Strong) else Chart }
 
 /** El cuerpo por los días que lleva cada músculo sin trabajar. No dice si ya está recuperado: eso no se puede saber. */
 @Composable
@@ -285,7 +286,7 @@ private const val RoomToTell = 0.18f
 @Composable
 private fun VersusChart(versus: Versus, modifier: Modifier) {
     val colors = LionTheme.colors
-    Canvas(modifier.clearAndSetSemantics { }) {
+    Canvas(modifier.clearAndSetSemantics { }.drawnOnce()) {
         val most = maxOf(versus.total, versus.lastTotal).coerceAtLeast(1.0)
         val dot = 5.dp.toPx()
         fun point(day: Int, kilos: Double) = Offset((day + 0.5f) * size.width / 7, size.height - dot - (kilos / most).toFloat() * (size.height - dot * 2.8f))
@@ -353,7 +354,7 @@ private fun ThenLine(lift: ThenAndNow, modifier: Modifier) = Row(modifier.fillMa
         val card = LionTheme.colors.CardBackground
         val before = LionTheme.colors.TextSecondary
         val now = LionTheme.colors.TextPrimary
-        Canvas(Modifier.fillMaxWidth().height(LionSpace.x18).clearAndSetSemantics { }) {
+        Canvas(Modifier.fillMaxWidth().height(LionSpace.x18).clearAndSetSemantics { }.drawnOnce()) {
             val big = size.height / 2
             // Cada uno en su escala: en la de todos, un kilo más en unas elevaciones no se vería
             val least = lift.before * 0.7
@@ -445,11 +446,13 @@ private val RoadFigure = 34.dp
 fun HourWidget(size: BlockSize, hours: Hours, onClick: () -> Unit) = Widget(size, onClick) {
     val locale = appLocale
     val time = remember(hours, locale) { LocalTime.of(hours.usual / 60, hours.usual % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)) }
+    // En inglés, «6:30 PM» no cabe al lado de la esfera: la mitad del día va debajo
+    val (clock, half) = remember(time) { time.split(Regex("[\\s\\u00A0\\u202F]+"), 2).let { it.first() to it.getOrNull(1) } }
     val better = hours.better?.let { stringResource(if (it.isLate) R.string.widget_hour_late else R.string.widget_hour_early, it.percent) }
     when (size) {
         BlockSize.Small -> {
             HourDial(hours.starts, hours.usual, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x8).size(SmallDial))
-            Column(Modifier.fillMaxHeight().padding(Inside).fillMaxWidth(0.46f)) { Name(stringResource(R.string.block_hour)); Spacer(Modifier.weight(0.6f)); Headline(time, style = LionType.tile); Spacer(Modifier.weight(1f)) }
+            Column(Modifier.fillMaxHeight().padding(Inside).fillMaxWidth(0.46f)) { Name(stringResource(R.string.block_hour)); Spacer(Modifier.weight(0.6f)); Headline(clock, style = LionType.tile); if (half != null) Note(half); Spacer(Modifier.weight(1f)) }
         }
         BlockSize.Wide -> Row(Modifier.fillMaxSize().padding(Inside), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
             HourDial(hours.starts, hours.usual, Modifier.size(SmallDial + LionSpace.x12))

@@ -38,19 +38,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
@@ -68,10 +69,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -386,21 +385,14 @@ private val PosterHeight = 452.dp
 private val IslandRoom = 100.dp
 
 /**
- * El póster, con el hueco de la hoja redondeada que asoma debajo. Se recorta y no se pinta encima: el fondo de la app se tiñe mientras se
- * entrena, y una hoja de color liso dejaría una costura.
+ * Quita de abajo la hoja redondeada que asoma. Se recorta y no se pinta encima: el fondo de la app se tiñe mientras se entrena, y una hoja
+ * de color liso dejaría una costura. Se recorta con un rectángulo redondeado, que la gráfica resuelve sola: con el contorno entero del
+ * póster, el teléfono volvía a trazar la pantalla en cada fotograma.
  */
-private class SheetBelow(private val radius: Dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val r = with(density) { radius.toPx() }.coerceAtMost(size.width / 2)
-        return Outline.Generic(Path().apply {
-            lineTo(size.width, 0f)
-            lineTo(size.width, size.height)
-            arcTo(Rect(Offset(size.width - r, size.height), r), 0f, -90f, false)
-            lineTo(r, size.height - r)
-            arcTo(Rect(Offset(r, size.height), r), -90f, -90f, false)
-            close()
-        })
-    }
+private fun Modifier.sheetBelow(radius: Dp): Modifier = clipToBounds().drawWithCache {
+    val r = radius.toPx().coerceAtMost(size.width / 2)
+    val sheet = Path().apply { addRoundRect(RoundRect(0f, size.height - r, size.width, size.height + r, CornerRadius(r))) }
+    onDrawWithContent { clipPath(sheet, ClipOp.Difference) { this@onDrawWithContent.drawContent() } }
 }
 
 /** El póster entero: el color del día llega hasta arriba y a los lados, con la semana encima. Lo demás de Inicio asoma en una hoja debajo. */
@@ -411,7 +403,6 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
     val radius = LionTheme.tokens.poster.radius.dp
     val above = if (isFirst) top else 0.dp
     val height = cardHeight(PosterHeight, above + IslandRoom)
-    val shape = remember(isFirst, radius) { if (isFirst) SheetBelow(radius) else RoundedCornerShape(radius) }
     Box(
         modifier.then(if (isFirst) Modifier.bleed(LionSpace.x16) else Modifier).layout { measurable, constraints ->
             // Sube por debajo de la barra: lo que mide de más no empuja a lo que sigue
@@ -419,7 +410,7 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
             val tail = if (isFirst) (radius / 2).roundToPx() else 0
             val placed = measurable.measure(constraints)
             layout(placed.width, placed.height - extra - tail) { placed.place(0, -extra) }
-        }.clip(shape).drawBehind {
+        }.then(if (isFirst) Modifier.sheetBelow(radius) else Modifier.clip(RoundedCornerShape(radius))).drawBehind {
             // El color va con el dedo: pasa de un día a otro mientras se desliza, sin esperar a que se pose
             val at = pager.position.coerceIn(0f, colors.lastIndex.toFloat())
             val from = at.toInt()

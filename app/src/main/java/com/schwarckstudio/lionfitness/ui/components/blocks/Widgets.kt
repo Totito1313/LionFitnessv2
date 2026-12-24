@@ -83,6 +83,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
@@ -637,7 +638,7 @@ private val RingsSize = 100.dp
 @Composable
 private fun ProgressRings(rings: List<Pair<Float, Color>>, modifier: Modifier) {
     val track = LionTheme.colors.Track
-    Canvas(modifier.clearAndSetSemantics { }) {
+    Canvas(modifier.clearAndSetSemantics { }.drawnOnce()) {
         val line = size.minDimension * 0.085f
         rings.forEachIndexed { index, (progress, color) ->
             val inset = line / 2 + index * line * 1.3f

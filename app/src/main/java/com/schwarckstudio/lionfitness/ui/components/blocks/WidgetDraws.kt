@@ -163,7 +163,7 @@ internal fun StreakRing(weeks: Int, modifier: Modifier, content: @Composable Box
     val colors = LionTheme.colors
     val count = weeks.coerceIn(1, MostInRing)
     val tones = List(count) { colors.plateColor(StreakPlates[it / WeeksPerColor % StreakPlates.size]) }
-    Box(modifier.drawBehind {
+    Box(modifier.drawnOnce().drawBehind {
         val line = size.minDimension * 0.12f
         val each = 360f / count
         tones.forEachIndexed { index, color -> if (weeks > 0) drawArc(color, -90f + index * each + each * 0.1f, each * 0.8f, false, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), style = Stroke(line)) }
@@ -178,7 +178,7 @@ private const val MostInRing = 52
 internal fun RepDots(done: Int, missing: Int, modifier: Modifier = Modifier, height: Dp = 12.dp) {
     val gold = LionTheme.colors.Gold
     val edge = LionTheme.colors.GoldText
-    Canvas(modifier.fillMaxWidth().height(height).clearAndSetSemantics { }) {
+    Canvas(modifier.fillMaxWidth().height(height).clearAndSetSemantics { }.drawnOnce()) {
         val count = done + missing
         val gap = min(4.dp.toPx(), size.width / count * 0.25f)
         val each = (size.width - gap * (count - 1)) / count
@@ -213,6 +213,7 @@ internal fun GoldPlate(name: String, work: BodyWork, behind: Int, size: Dp, modi
     val gold = LionTheme.colors.Gold
     val ink = LionTheme.colors.Ink
     val figure = exerciseFigure(name)
+    // Los de detrás se salen de su sitio: en una capa propia quedarían cortados
     Box(modifier.size(size).clearAndSetSemantics { }.drawBehind {
         fun disc(at: Offset, color: Color) {
             val radius = this.size.minDimension / 2
@@ -238,7 +239,7 @@ internal fun Stairs(name: String, missing: Int, modifier: Modifier) {
     val figure = exerciseFigure(name)
     val onStep = (StairSteps - missing).coerceAtLeast(1)
     Box(modifier.clearAndSetSemantics { }) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().drawnOnce()) {
             val step = size.width / StairSteps
             repeat(StairSteps) { index ->
                 val height = size.height * (0.16f + 0.42f * (index + 1) / StairSteps)
@@ -260,8 +261,8 @@ private const val StairSteps = 6
 @Composable
 internal fun Level(lean: Float, isEven: Boolean, modifier: Modifier) {
     val colors = LionTheme.colors
-    val bubble = if (isEven) colors.PositiveText else colors.ChartSecond
-    Canvas(modifier.clearAndSetSemantics { }) {
+    val bubble = if (isEven) colors.PositiveText else colors.WarningText
+    Canvas(modifier.clearAndSetSemantics { }.drawnOnce()) {
         drawRoundRect(colors.Track, cornerRadius = CornerRadius(size.height / 2))
         // Las rayas caen justo donde se deja de estar parejo
         listOf(-EvenReach, EvenReach).forEach { reach -> (center.x + reach * (size.width - size.height) / 2).let { drawLine(colors.TextTertiary, Offset(it, 0f), Offset(it, size.height), 1.5.dp.toPx()) } }
@@ -276,7 +277,7 @@ internal const val EvenReach = 0.2f
 
 /** Cada parte, un pétalo: cuanto más lleva, más sale. */
 @Composable
-internal fun RoseChart(shares: List<Float>, tones: List<Color>, modifier: Modifier) = Canvas(modifier.clearAndSetSemantics { }) {
+internal fun RoseChart(shares: List<Float>, tones: List<Color>, modifier: Modifier) = Canvas(modifier.clearAndSetSemantics { }.drawnOnce()) {
     val most = shares.maxOrNull()?.takeIf { it > 0 } ?: return@Canvas
     val each = 360f / shares.size
     shares.forEachIndexed { index, share ->
@@ -292,7 +293,7 @@ internal fun Gauge(value: Float, from: Float, to: Float, color: Color, modifier:
     val track = LionTheme.colors.Track
     val dot = LionTheme.colors.TextPrimary
     val card = LionTheme.colors.CardBackground
-    Canvas(modifier.clearAndSetSemantics { }) {
+    Canvas(modifier.clearAndSetSemantics { }.drawnOnce()) {
         val line = size.width * 0.11f
         val along = ((value - from) / (to - from)).coerceIn(0f, 1f)
         val area = Size(size.width - line * 1.4f, size.width - line * 1.4f)
@@ -314,7 +315,7 @@ internal class Slice(val value: Float, val color: Color)
 internal fun Wheel(slices: List<Slice>, whole: Float, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
     val track = LionTheme.colors.Track
     val most = maxOf(whole, slices.sumOf { it.value.toDouble() }.toFloat()).coerceAtLeast(1f)
-    Box(modifier.drawBehind {
+    Box(modifier.drawnOnce().drawBehind {
         val line = size.minDimension * 0.13f
         val area = Size(size.minDimension - line, size.minDimension - line)
         val at = Offset(line / 2, line / 2)
@@ -355,7 +356,7 @@ internal fun PlatePile(count: Float, most: Float, modifier: Modifier) {
     val colors = LionTheme.colors
     val red = colors.plateColor(25.0)
     val blue = colors.plateColor(20.0)
-    Canvas(modifier.clearAndSetSemantics { }) {
+    Canvas(modifier.clearAndSetSemantics { }.drawnOnce()) {
         val slots = most.coerceAtLeast(PileSlots)
         val each = size.height / slots
         repeat(count.toInt()) { index ->
@@ -394,13 +395,13 @@ private const val FlamePath = "M50 4C58 24 82 34 82 64A32 32 0 0 1 18 64C18 50 2
 @Composable
 internal fun FlameShape(color: Color, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
     val path = remember { PathParser().parsePathString(FlamePath).toPath() }
-    Box(modifier.drawBehind { scale(size.minDimension / 100f, Offset.Zero) { drawPath(path, color) } }, Alignment.Center, content = content)
+    Box(modifier.drawnOnce().drawBehind { scale(size.minDimension / 100f, Offset.Zero) { drawPath(path, color) } }, Alignment.Center, content = content)
 }
 
 /** El hueco de algo que falta. */
 @Composable
 internal fun Modifier.dashed(): Modifier = LionTheme.colors.TextTertiary.let { color ->
-    drawBehind { 1.5.dp.toPx().let { line -> drawRoundRect(color, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), CornerRadius(size.height / 2), Stroke(line, pathEffect = PathEffect.dashPathEffect(floatArrayOf(line * 3, line * 2.4f)))) } }
+    drawnOnce().drawBehind { 1.5.dp.toPx().let { line -> drawRoundRect(color, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), CornerRadius(size.height / 2), Stroke(line, pathEffect = PathEffect.dashPathEffect(floatArrayOf(line * 3, line * 2.4f)))) } }
 }
 
 /** Los kilos en discos a un lado de un balancín y, al otro, en alto, lo que pesa menos. */
@@ -410,7 +411,7 @@ internal fun Seesaw(modifier: Modifier, vehicle: @Composable (Modifier) -> Unit)
     val plates = listOf(25.0, 25.0, 20.0, 20.0).map { colors.plateColor(it) }
     val tilt = SeesawTilt
     Box(modifier.clearAndSetSemantics { }) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().drawnOnce()) {
             val pivot = Offset(size.width / 2, size.height * 0.72f)
             drawPath(Path().apply { moveTo(pivot.x, pivot.y); lineTo(pivot.x - size.height * 0.16f, size.height); lineTo(pivot.x + size.height * 0.16f, size.height); close() }, colors.TextTertiary)
             rotate(-tilt, pivot) {
