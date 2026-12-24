@@ -89,7 +89,9 @@ fun ProgramsCalendar(programs: List<ProgramItem>, onOpen: (id: String) -> Unit, 
                 // Uno corto lleva el nombre al lado: dentro no cabría ni su primera letra
                 if (span.name != TimelineName.Inside) {
                     val after = span.name == TimelineName.After
-                    val room = if (after) width - start - size else start
+                    // Hasta la siguiente de su renglón, y no más: encima de ella no se leería ninguna
+                    val next = line.spans.filter { it.lane == span.lane && it.days.start > span.days.endInclusive }.minOfOrNull { width * line.at(it.days.start) } ?: width
+                    val room = if (after) next - start - size else start
                     Box(
                         Modifier.offset(x = if (after) start + size else 0.dp, y = top).width(room).height(tall).clearAndSetSemantics { }.pressable({ onOpen(program.id) }, scaleDown = 1f).padding(horizontal = LionSpace.x8),
                         contentAlignment = if (after) Alignment.CenterStart else Alignment.CenterEnd

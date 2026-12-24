@@ -31,9 +31,11 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.WeekRecap
 import com.schwarckstudio.lionfitness.domain.logic.YearPage
 import com.schwarckstudio.lionfitness.domain.logic.YearRecap
+import com.schwarckstudio.lionfitness.ui.components.blocks.height
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.MuscleCloseUp
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -49,8 +51,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.toLocalText
 
 /**
  * La semana que se acaba, en tres cifras, y lo único que se propone para la siguiente: una lista de pendientes no la hace nadie.
@@ -100,20 +104,35 @@ private fun Told(value: String, unit: String, modifier: Modifier, color: Color =
     Text(unit, style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
 }
 
-/** La portada de «Tu año» en pequeño: el mismo color y el mismo cuerpo que se abren detrás. */
+/** La portada de «Tu año» en pequeño: el mismo color y el mismo cuerpo que se abren detrás. En grande dice además qué dio de sí. */
 @Composable
-fun YearCard(year: YearRecap, onOpen: () -> Unit) {
+fun YearCard(year: YearRecap, size: BlockSize = BlockSize.Wide, onOpen: () -> Unit) {
     val ink = LionTheme.colors.OnDark
+    val isSmall = size == BlockSize.Small
+    val height = if (size == BlockSize.Wide) YearHeight * LocalDensity.current.fontScale.coerceIn(1f, 1.35f) else size.height()
     Box(
-        Modifier.fillMaxWidth().height(YearHeight * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(YearPage.Cover.background(year))
+        Modifier.fillMaxWidth().height(height).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(YearPage.Cover.background(year))
             .semantics(mergeDescendants = true) {}
     ) {
-        BodyPoster(year.work, YearBody, centerX = 0.8f, focusY = 0.5f)
-        Column(Modifier.fillMaxHeight().fillMaxWidth(0.68f).padding(LionSpace.x18), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.year_cover), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
-            BasicText(year.year.toString(), style = LionType.clock.copy(color = ink, lineHeight = TextUnit.Unspecified), maxLines = 1, autoSize = TextAutoSize.StepBased(LionType.headline.fontSize, LionType.clock.fontSize))
+        BodyPoster(year.work, YearBody * if (isSmall) 0.7f else 1f, centerX = if (isSmall) 0.94f else 0.8f, focusY = if (size == BlockSize.Large) 0.42f else 0.5f)
+        Column(Modifier.fillMaxHeight().fillMaxWidth(if (isSmall) 0.86f else 0.68f).padding(if (isSmall) LionSpace.x14 else LionSpace.x18), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(if (isSmall) R.string.block_year else R.string.year_cover), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
+            if (size == BlockSize.Large) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
+                val locale = appLocale
+                YearFigure(year.workouts.toString(), pluralStringResource(R.plurals.workouts_unit, year.workouts))
+                if (year.kilos > 0) YearFigure(year.kilos.toLocalText(locale, 0, grouping = true), "kg")
+                if (year.records > 0) YearFigure(year.records.toString(), pluralStringResource(R.plurals.year_records_unit, year.records))
+            }
+            val big = if (isSmall) LionType.display else LionType.clock
+            BasicText(year.year.toString(), style = big.copy(color = ink, lineHeight = TextUnit.Unspecified), maxLines = 1, autoSize = TextAutoSize.StepBased(LionType.headline.fontSize, big.fontSize))
         }
     }
+}
+
+@Composable
+private fun YearFigure(value: String, unit: String) = Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalAlignment = Alignment.Bottom) {
+    Text(value, color = LionTheme.colors.OnDark, style = LionType.headline, maxLines = 1)
+    Text(unit, Modifier.padding(bottom = LionSpace.x4), LionTheme.colors.OnDark, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1)
 }
 
 private val YearHeight = 168.dp

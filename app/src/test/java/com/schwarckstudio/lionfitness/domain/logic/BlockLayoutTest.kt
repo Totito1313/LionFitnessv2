@@ -102,6 +102,6 @@ class BlockLayoutTest {
         }
         val old = BlockLayout.read(BlockPage.Home, "2,HomeVolume:whole,HomeWeight,HomeMuscles:half").associate { it.block to it.size }
         assertEquals(listOf(BlockSize.Wide, BlockSize.Small, BlockSize.Small), listOf(Block.HomeVolume, Block.HomeWeight, Block.HomeMuscles).map(old::get))
-        assertEquals("what it cannot be is not kept", BlockSize.Wide, BlockLayout.read(BlockPage.Home, "2,HomeYear:large").first { it.block == Block.HomeYear }.size)
+        assertEquals("what it cannot be is not kept", BlockSize.Wide, BlockLayout.read(BlockPage.Home, "2,HomeStart:large").first { it.block == Block.HomeStart }.size)
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -70,6 +71,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -82,6 +84,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -224,6 +227,7 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
     val density = LocalDensity.current
     var root by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var page by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var pageTop by remember { mutableStateOf(0.dp) }
     val trashRadius = with(density) { TrashReach.toPx() }
     val trashUp = with(density) { TrashUp.toPx() }
     // La papelera está al pie del lienzo, en el centro. Solo ella tira: sacar algo por un borde lo devuelve adonde se vea
@@ -246,9 +250,9 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
     val bar = BarHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.fillMaxSize().background(LionTheme.colors.Background).onGloballyPositioned { root = it }) {
         Column(Modifier.fillMaxSize().hazeSource(behind).statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            // Una historia llega hasta arriba y los botones van sobre ella; lo más corto se centra
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = LionSpace.x8), contentAlignment = if (isTall) Alignment.TopCenter else Alignment.Center) {
-                Box(Modifier.onSizeChanged { editor.shown = it }.onGloballyPositioned { page = it }) {
+            // En medio de lo que queda libre, y en una historia los botones van sobre ella
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = LionSpace.x8), contentAlignment = Alignment.Center) {
+                Box(Modifier.onSizeChanged { editor.shown = it }.onGloballyPositioned { page = it; pageTop = with(density) { it.positionInRoot().y.toDp() } }) {
                     ShareCanvas(capture, Modifier.clip(LionShapes.Card).then(if (look.back == ShareBack.Clear) Modifier.checkered(look.darkInk) else Modifier)) {
                         StoryPage(look, editor.items, data, photo, own, pull = pull, onMeasured = editor::measured)
                     }
@@ -308,7 +312,7 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
             }
         }
         StoryTools(
-            state.canUndo, isHidden = editor.isCarrying || editor.isPulling || writing != null, isOver = isTall, onClose = { navigator.back() }, onUndo = onUndo, onWrite = { writing = Writing(StoryEditor.NONE, StoryItem(StoryEditor.NONE, text = "")) },
+            state.canUndo, isHidden = editor.isCarrying || editor.isPulling || writing != null, isOver = isTall, top = if (isTall) pageTop else WindowInsets.statusBars.asPaddingValues().calculateTopPadding(), onClose = { navigator.back() }, onUndo = onUndo, onWrite = { writing = Writing(StoryEditor.NONE, StoryItem(StoryEditor.NONE, text = "")) },
             onSticker = { picking = true }, onPhoto = { pickSticker.launch(images) }, onBack = { editor.clear(); drawer = StoryTab.Back }
         )
         StoryDrawer(
@@ -449,13 +453,13 @@ private fun Trash(editor: StoryEditor, modifier: Modifier) {
 /** Salir, deshacer y lo que se añade sin abrir nada. Va encima del lienzo y se aparta mientras se mueve algo. */
 @Composable
 private fun BoxScope.StoryTools(
-    canUndo: Boolean, isHidden: Boolean, isOver: Boolean, onClose: () -> Unit, onUndo: () -> Unit, onWrite: () -> Unit, onSticker: () -> Unit, onPhoto: () -> Unit, onBack: () -> Unit
+    canUndo: Boolean, isHidden: Boolean, isOver: Boolean, top: Dp, onClose: () -> Unit, onUndo: () -> Unit, onWrite: () -> Unit, onSticker: () -> Unit, onPhoto: () -> Unit, onBack: () -> Unit
 ) {
     val motion = LionTheme.tokens.motion
     val ink = if (isOver) LionTheme.colors.OnDark else LionTheme.colors.TextPrimary
     val glass = if (isOver) LionTheme.colors.Ink.copy(alpha = 0.42f) else LionTheme.colors.CardBackground
     AnimatedVisibility(!isHidden, Modifier.align(Alignment.TopCenter), enter = fadeIn(tween(motion.short)), exit = fadeOut(tween(motion.quick))) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = LionSpace.x20, vertical = LionSpace.x12), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = top).padding(horizontal = LionSpace.x20, vertical = LionSpace.x12), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose, size = ToolSize, background = glass, tint = ink)
             if (canUndo) LionIconButton(UiIcons.Undo, stringResource(R.string.share_undo), onUndo, size = ToolSize, background = glass, tint = ink)
             Spacer(Modifier.weight(1f))

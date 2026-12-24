@@ -2496,7 +2496,7 @@
     <string name="news_phone_text">What’s next and your week. Also, press and hold the app icon</string>
     <string name="news_training">Training, with more help</string>
     <string name="news_training_text">Warm-up worked out for you, rest that adapts and a big clock</string>
-    <string name="block_year_when">Shows up at the end of the year</string>
+    <string name="block_year_when">At the end of the year or always: choose it in Settings</string>
     <string name="block_recap_when">Shows up on Sundays</string>
     <string name="log_search_close">Close search</string>
     <string name="home_your_routine">Your routine</string>

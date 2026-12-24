@@ -27,8 +27,8 @@ enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockS
     HomeRun(BlockPage.Home, Widget),
     HomeNear(BlockPage.Home, Widget),
     HomeChallenges(BlockPage.Home, Widget, BlockSize.Wide),
-    // Solo a final de año
-    HomeYear(BlockPage.Home),
+    // A final de año o siempre, como se elija
+    HomeYear(BlockPage.Home, Widget, BlockSize.Wide),
     HomeCoach(BlockPage.Home, Widget, BlockSize.Large),
     HomeStreak(BlockPage.Home, Widget, BlockSize.Large),
     HomeRoutines(BlockPage.Home, Widget, BlockSize.Large),

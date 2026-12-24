@@ -2596,7 +2596,7 @@
     <string name="news_phone_text">Lo que toca y tu semana. Y mantén pulsado el ícono de la app</string>
     <string name="news_training">Entrenar, con más ayuda</string>
     <string name="news_training_text">Calentamiento calculado, descanso a tu medida y el reloj en grande</string>
-    <string name="block_year_when">Sale a final de año</string>
+    <string name="block_year_when">Sale a final de año o siempre: se elige en Ajustes</string>
     <string name="block_recap_when">Sale los domingos</string>
     <string name="log_search_close">Cerrar la búsqueda</string>
     <string name="home_your_routine">Tu rutina</string>

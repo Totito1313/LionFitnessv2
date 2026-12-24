@@ -198,7 +198,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                     ), top = padding.calculateTopPadding(), isFirst = isFirst, title = title
                 )
             } ?: OpenCards(state, today, navigator)
-            Block.HomeYear -> state.year?.let { YearCard(it) { navigator.navigate(Screen.Year(it.year)) } }
+            Block.HomeYear -> state.year?.let { YearCard(it, size) { navigator.navigate(Screen.Year(it.year)) } }
             Block.HomeRecap -> state.recap?.let { recap ->
                 WeekRecapCard(
                     recap, onHide = { hints.onSeen(recap.key) }, onOpen = { navigator.replace(Screen.Workouts) },
