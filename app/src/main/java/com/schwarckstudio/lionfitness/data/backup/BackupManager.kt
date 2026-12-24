@@ -184,7 +184,8 @@ class BackupManager @Inject constructor(
         target.execSQL("PRAGMA defer_foreign_keys = TRUE")
         val tables = target.query("SELECT name FROM sqlite_master WHERE type = 'table'").use { cursor ->
             generateSequence { if (cursor.moveToNext()) cursor.getString(0) else null }.toList()
-        }.filter { !it.startsWith("sqlite_") && !it.startsWith("room_") && it != "android_metadata" }
+        // Lo pendiente de subir es de este teléfono: la copia no trae el suyo, y lo que cambia al recuperarla se apunta solo
+        }.filter { !it.startsWith("sqlite_") && !it.startsWith("room_") && !it.startsWith("sync_") && it != "android_metadata" }
         tables.forEach { target.execSQL("DELETE FROM `$it`") }
         tables.forEach { table ->
             source.rawQuery("SELECT * FROM `$table`", null).use { rows ->

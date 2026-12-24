@@ -13,6 +13,7 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.PainArea
 import com.schwarckstudio.lionfitness.data.model.PhotoPose
+import com.schwarckstudio.lionfitness.data.sync.ChangeTracking
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -35,7 +36,7 @@ class MigrationTest {
 
     // Sin destrucción de respaldo: si el esquema migrado no es el esperado, abrirla falla
     private fun open() = Room.databaseBuilder(context, LionDatabase::class.java, NAME)
-        .addMigrations(*DatabaseMigrations.ALL_MIGRATIONS).allowMainThreadQueries().build()
+        .addMigrations(*DatabaseMigrations.ALL_MIGRATIONS).addCallback(ChangeTracking).allowMainThreadQueries().build()
 
     @After
     fun tearDown() {
@@ -154,6 +155,32 @@ class MigrationTest {
         db.routineDao().setRoutineColor("r", null)
         assertEquals(emptyList<Any>(), db.routineDao().getRoutineColors().first())
         db.close()
+    }
+
+    @Test
+    fun version27KeepsItsDataAndNotesItAsNotYetInTheCloud() = runBlocking {
+        create(27) {
+            execSQL("INSERT INTO workout_sessions (id, name, startTime, endTime, source, totalCalories, avgHeartRate, maxHeartRate, totalVolumeKg, durationSeconds, isSynced, updatedAt) VALUES ('w', 'Empuje', 1, 2, 'PHONE', 0, 0, 0, 900, 3600, 0, 1)")
+            execSQL("INSERT INTO body_measurements (metric, day, value) VALUES ('WEIGHT', 20000, 79.3)")
+            execSQL(
+                "INSERT INTO exercises (id, name, bodyPart, equipment, target, secondaryMuscles, instructions, category, difficulty, language, isCustom, isFavorite) " +
+                    "VALUES ('lf_a', 'Press', 'chest', 'barbell', 'chest', '[]', '[]', 'strength', '', 'es', 0, 0), ('lf_b', 'Remo', 'back', 'barbell', 'lats', '[]', '[]', 'strength', '', 'es', 0, 1)"
+            )
+        }
+
+        fun LionDatabase.pending() = runBlocking { syncDao().getChanges(100).map { "${it.kind} ${it.itemId}" }.sorted() }
+        val db = open()
+        assertEquals("Empuje", db.workoutDao().getAllSessions().first().single().name)
+        assertEquals(listOf("mark lf_b", "measure WEIGHT:20000", "workout w"), db.pending())
+        db.syncDao().forget(db.syncDao().getChanges(100).map { it.seq })
+        db.close()
+
+        // Al abrirla otra vez no se vuelve a apuntar lo que ya se subió
+        val again = open()
+        assertEquals(emptyList<String>(), again.pending())
+        again.bodyDao().save(listOf(BodyMeasurementEntity(BodyMetric.WEIGHT, 20_001, 79.0)))
+        assertEquals(listOf("measure WEIGHT:20001"), again.pending())
+        again.close()
     }
 
     private companion object {

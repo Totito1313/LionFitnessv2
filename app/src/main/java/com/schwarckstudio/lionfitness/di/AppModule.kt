@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.schwarckstudio.lionfitness.data.local.DatabaseMigrations
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
+import com.schwarckstudio.lionfitness.data.sync.ChangeTracking
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
@@ -32,6 +33,7 @@ object AppModule {
             "lion_fitness.db"
         )
         .addMigrations(*DatabaseMigrations.ALL_MIGRATIONS)
+        .addCallback(ChangeTracking)
         // Nada se borra al actualizar: si falta una migración, la app falla en las pruebas y no en el teléfono.
         // Solo las versiones de antes de la primera migración, que nunca salieron del desarrollo, empiezan de cero.
         .fallbackToDestructiveMigrationFrom(dropAllTables = true, *(1 until DatabaseMigrations.ALL_MIGRATIONS.first().startVersion).toList().toIntArray())

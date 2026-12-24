@@ -9,6 +9,7 @@ import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity
+import com.schwarckstudio.lionfitness.data.local.entity.SyncStateEntity
 import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
@@ -16,6 +17,7 @@ import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.PhotoPose
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepositoryImpl
 import com.schwarckstudio.lionfitness.data.repository.UserRepository.Companion.GUEST_ID
+import com.schwarckstudio.lionfitness.data.sync.ChangeTracking
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -43,7 +45,7 @@ class BackupTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val settings = SettingsRepositoryImpl(context)
-    private val db = Room.databaseBuilder(context, LionDatabase::class.java, "phone.db").allowMainThreadQueries().build()
+    private val db = Room.databaseBuilder(context, LionDatabase::class.java, "phone.db").addCallback(ChangeTracking).allowMainThreadQueries().build()
     private val backups = BackupManager(context, db, settings)
     private val photo = File(context.filesDir, "custom_exercises/mine")
 
@@ -117,6 +119,23 @@ class BackupTest {
     }
 
     @Test
+    fun theCloudLearnsWhatARestoreBroughtAndWhatItTookAway() = runBlocking {
+        fill()
+        db.syncDao().setState(SyncStateEntity("cursor", "7"))
+        val copy = backup()
+        db.workoutDao().deleteSession("w1")
+        addWorkout("w2", "Pierna")
+        db.syncDao().forget(db.syncDao().getChanges(100).map { it.seq })
+        db.syncDao().setState(SyncStateEntity("cursor", "31"))
+
+        backups.restore(backups.open(copy.inputStream()), GUEST_ID)
+
+        val pending = db.syncDao().getChanges(100).map { "${it.kind} ${it.itemId}" }
+        assertTrue("$pending", pending.containsAll(listOf("workout w1", "workout w2", "exercise mine", "measure WEIGHT:20000", "profile me")))
+        assertEquals("how far this phone has read is its own", "31", db.syncDao().getState("cursor"))
+    }
+
+    @Test
     fun screensThatAreOpenSeeTheRestoredData() = runBlocking {
         fill()
         val copy = backup()
@@ -149,6 +168,11 @@ class BackupTest {
         fill()
         val old = edit(backup(), info = """{"createdAt":1,"database":23,"app":"1.0"}""") { data ->
             SQLiteDatabase.openDatabase(data.path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                // Aquella versión no apuntaba nada para la nube
+                val triggers = it.rawQuery("SELECT name FROM sqlite_master WHERE type = 'trigger'", null).use { rows -> List(rows.count) { at -> rows.moveToPosition(at); rows.getString(0) } }
+                triggers.forEach { name -> it.execSQL("DROP TRIGGER `$name`") }
+                it.execSQL("DROP TABLE sync_changes")
+                it.execSQL("DROP TABLE sync_state")
                 it.execSQL("ALTER TABLE exercises DROP COLUMN measure")
                 listOf("parts", "compound", "sameAs", "isFavorite").forEach { column -> it.execSQL("ALTER TABLE exercises DROP COLUMN $column") }
                 it.execSQL("ALTER TABLE body_measurements DROP COLUMN source")

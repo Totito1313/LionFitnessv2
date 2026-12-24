@@ -11,6 +11,7 @@ import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
 import com.schwarckstudio.lionfitness.data.local.dao.JournalDao
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
+import com.schwarckstudio.lionfitness.data.local.dao.SyncDao
 import com.schwarckstudio.lionfitness.data.local.dao.UserDao
 import com.schwarckstudio.lionfitness.data.local.entity.*
 
@@ -36,9 +37,11 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         DailyRoutineCompletionEntity::class,
         BodyMeasurementEntity::class,
         JournalEntryEntity::class,
-        ProgressPhotoEntity::class
+        ProgressPhotoEntity::class,
+        SyncChangeEntity::class,
+        SyncStateEntity::class
     ],
-    version = 27,
+    version = 28,
     exportSchema = true
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)
@@ -48,6 +51,7 @@ abstract class LionDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun bodyDao(): BodyDao
     abstract fun journalDao(): JournalDao
+    abstract fun syncDao(): SyncDao
     abstract fun exerciseStatsDao(): ExerciseStatsDao
     abstract fun workoutDao(): com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
 }

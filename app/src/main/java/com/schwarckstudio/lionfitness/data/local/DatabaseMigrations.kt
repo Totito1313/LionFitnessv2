@@ -276,6 +276,16 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 27 a la 28: lo que hay pendiente de subir y por dónde va la sincronización. Lo que ya había lo apunta `ChangeTracking` al abrirla */
+    val MIGRATION_27_28 =
+            object : Migration(27, 28) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sync_changes` (`seq` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `itemId` TEXT NOT NULL, `changedAt` INTEGER NOT NULL)")
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_sync_changes_kind_itemId` ON `sync_changes` (`kind`, `itemId`)")
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sync_state` (`name` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`name`))")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -294,6 +304,7 @@ object DatabaseMigrations {
                     MIGRATION_23_24,
                     MIGRATION_24_25,
                     MIGRATION_25_26,
-                    MIGRATION_26_27
+                    MIGRATION_26_27,
+                    MIGRATION_27_28
             )
 }
