@@ -202,8 +202,8 @@ private fun Compared(data: ShareData, look: ShareLook, words: ShareWords) {
         val since = when (look.span) { CompareSpan.This -> null; CompareSpan.Month -> monthText(data.month, appLocale); CompareSpan.Always -> stringResource(R.string.share_compared_always) }
         if (since != null) Text(since, style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary)
         val shown = if (count <= MostDrawn) count else 1
-        // Un cohete es alto y un tren, largo: a cada uno, el ancho que le queda bien
-        val columns = if (!thing.isDrawn) 6 else if (shown == 1) 1 else if (thing.drawingRatio < 1f) 6 else 2
+        // Un cohete es alto y un tren, largo: a cada uno, el ancho que le queda bien. En más de dos filas pisarían de dónde sale la imagen
+        val columns = if (!thing.isDrawn) 6 else if (shown == 1) 1 else if (thing.drawingRatio < 1f) 6 else if (shown > 4) 3 else 2
         repeat((shown + columns - 1) / columns) { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12), verticalAlignment = Alignment.Bottom) {
                 repeat(columns) { column ->

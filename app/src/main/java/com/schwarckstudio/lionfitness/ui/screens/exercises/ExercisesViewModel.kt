@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.isStaple
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.domain.usecase.GetExercisesUseCase
@@ -117,6 +118,10 @@ class ExercisesViewModel @Inject constructor(
                     is ExerciseFilter.Group -> item.muscle == filter.group
                 }
                 fits && words.all { it in item.searchText }
+            }.let { list ->
+                // Al buscar, primero los que la persona hace y luego los de toda la vida: «press» no empieza por el que nadie conoce
+                if (words.isEmpty() || filter == ExerciseFilter.Recent) list
+                else recent.withIndex().associate { it.value to it.index }.let { last -> list.sortedWith(compareBy<ExerciseItem> { last[it.id] ?: Int.MAX_VALUE }.thenByDescending { it.exercise.isStaple }) }
             }.let { list -> if (alike.isEmpty()) list else list.sortedByDescending { Muscle.parse(it.exercise.target) in alike } },
             filters = listOfNotNull(ExerciseFilter.All, ExerciseFilter.Recent.takeIf { recent.isNotEmpty() },
                 ExerciseFilter.Favorites.takeIf { catalog.any { it.exercise.isFavorite } || filter == ExerciseFilter.Favorites }, ExerciseFilter.Mine) +

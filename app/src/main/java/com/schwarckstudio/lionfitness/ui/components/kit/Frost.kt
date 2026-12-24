@@ -177,8 +177,10 @@ fun Modifier.frostPanel(
     shape: Shape, solid: Color = LionTheme.colors.Sheet, elevation: Dp = LionTheme.tokens.sheet.shadow.dp, source: HazeState? = LocalFrostSource.current
 ): Modifier {
     val base = shadow(elevation, shape, clip = false).clip(shape)
+    if (!LocalAppearance.current.frost) return base.background(solid)
+    // Sin nada que desenfocar detrás, casi opaca: con el relleno de una tarjeta se leería lo de debajo como a través de un cristal
+    if (source == null || !LionTheme.blurEnabled) return base.background(LionTheme.colors.CardBackground.copy(alpha = NoBlurAlpha))
     val fill = frostPanelColor(solid)
-    if (!LocalAppearance.current.frost || source == null || !LionTheme.blurEnabled) return base.background(fill)
     val tokens = LionTheme.tokens.frost
     return base.blurBehind(source, LionTheme.colors.Background, tokens.blur.dp, tint = fill, grain = tokens.grain).frostBorder(shape)
 }

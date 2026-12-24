@@ -95,6 +95,7 @@ import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.ui.theme.toHsv
 import com.schwarckstudio.lionfitness.util.appLocale
+import dev.chrisbanes.haze.HazeState
 import java.time.YearMonth
 
 /** Qué se está cambiando en la hoja de abajo. */
@@ -106,7 +107,7 @@ internal enum class StoryTab(val title: Int) { Pieces(R.string.share_items), Bac
  */
 @Composable
 internal fun StoryDrawer(
-    tab: StoryTab?, onTab: (StoryTab?) -> Unit, editor: StoryEditor, state: ShareUiState, data: ShareData, own: Color, photo: ImageBitmap?, modifier: Modifier,
+    tab: StoryTab?, onTab: (StoryTab?) -> Unit, editor: StoryEditor, state: ShareUiState, data: ShareData, own: Color, photo: ImageBitmap?, behind: HazeState, modifier: Modifier,
     whereOnPage: (Offset) -> Offset?, isTrash: (Offset) -> Boolean, onLook: (ShareLook) -> Unit, onMonth: (YearMonth) -> Unit, onPhotoBack: () -> Unit, onPhotoItem: () -> Unit, onWrite: () -> Unit
 ) {
     val motion = LionTheme.tokens.motion
@@ -117,7 +118,7 @@ internal fun StoryDrawer(
     if (tab != null) last = tab
     if (tab == null && shown == 0f) return
     val height = LocalConfiguration.current.screenHeightDp.dp * 0.52f
-    TrainingPanel(modifier.padding(horizontal = LionSpace.x10).graphicsLayer { translationY = (1f - shown) * (size.height + SlideRoom.toPx()); alpha = shown.coerceIn(0f, 1f) }, scrolls = false) {
+    TrainingPanel(modifier.padding(horizontal = LionSpace.x10).graphicsLayer { translationY = (1f - shown) * (size.height + SlideRoom.toPx()); alpha = shown.coerceIn(0f, 1f) }, scrolls = false, behind = behind) {
         LionTabs(StoryTab.entries.map { stringResource(it.title) }, last.ordinal, { onTab(StoryTab.entries[it]) })
         Spacer(Modifier.height(LionSpace.x12))
         key(last) {

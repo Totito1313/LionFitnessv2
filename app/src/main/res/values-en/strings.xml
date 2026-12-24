@@ -429,6 +429,7 @@
     <string name="report_volume">Volume</string>
     <string name="report_sets">Sets</string>
     <string name="report_record">Record</string>
+    <string name="report_warmup">warm-up</string>
     <string name="report_unknown_exercise">Deleted exercise</string>
     <string name="report_same_volume">Same volume as last time</string>
     <string name="report_delete_title">Delete this workout?</string>

@@ -112,7 +112,7 @@ fun ReportExercisePill(exercise: ExerciseReport, before: ExerciseReport?, before
                 val type = set.type.takeIf { it != SetType.NORMAL }
                 SetLine(
                     (index + 1).toString(), set.mark.text(locale), before?.sets?.getOrNull(index)?.mark?.text(locale).orEmpty(), set.rpe?.let { (if (LocalEffortAsRir.current) 10 - it else it).toDouble().localText(1) }.orEmpty(),
-                    note = if (set.isPersonalRecord) stringResource(R.string.report_record).lowercase(locale) else type?.toDisplayName()?.lowercase(locale), color = if (set.isPersonalRecord) colors.GoldText else type?.color() ?: colors.TextPrimary
+                    note = if (set.isPersonalRecord) stringResource(R.string.report_record).lowercase(locale) else if (type == SetType.WARMUP) stringResource(R.string.report_warmup) else type?.toDisplayName()?.lowercase(locale), color = if (set.isPersonalRecord) colors.GoldText else type?.color() ?: colors.TextPrimary
                 )
             }
         }

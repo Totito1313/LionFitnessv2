@@ -64,7 +64,7 @@ fun Modifier.capturedBy(capture: ShareCapture): Modifier = drawWithContent {
     drawContent()
 }
 
-/** Compone [content] a tamaño real y lo enseña reducido, entero, en el sitio que tenga. Lo que se captura es el original. */
+/** Compone [content] a tamaño real y lo enseña entero, tan grande como quepa en el sitio que tenga. Lo que se captura es el original. */
 @Composable
 fun ShareCanvas(capture: ShareCapture, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val density = remember { Density(ShareDensity, fontScale = 1f) }
@@ -80,9 +80,10 @@ fun ShareCanvas(capture: ShareCapture, modifier: Modifier = Modifier, content: @
         modifier = modifier
     ) { measurables, constraints ->
         val placeable = measurables.single().measure(Constraints.fixedWidth(ShareWidthPx))
-        val width = if (constraints.hasBoundedWidth) constraints.maxWidth / placeable.width.toFloat() else 1f
-        val height = if (constraints.hasBoundedHeight) constraints.maxHeight / placeable.height.toFloat() else 1f
-        val scale = minOf(width, height, 1f)
+        // También se amplía: en un teléfono con más puntos que la imagen se quedaría pequeña y arrinconada
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth / placeable.width.toFloat() else Float.MAX_VALUE
+        val height = if (constraints.hasBoundedHeight) constraints.maxHeight / placeable.height.toFloat() else Float.MAX_VALUE
+        val scale = minOf(width, height).takeIf { it < Float.MAX_VALUE } ?: 1f
         layout((placeable.width * scale).roundToInt(), (placeable.height * scale).roundToInt()) {
             placeable.placeWithLayer(0, 0) {
                 scaleX = scale

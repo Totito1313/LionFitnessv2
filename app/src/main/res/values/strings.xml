@@ -444,6 +444,7 @@
     <string name="report_volume">Volumen</string>
     <string name="report_sets">Series</string>
     <string name="report_record">Récord</string>
+    <string name="report_warmup">calent.</string>
     <string name="report_unknown_exercise">Ejercicio eliminado</string>
     <string name="report_same_volume">El mismo volumen que la última vez</string>
     <string name="report_delete_title">¿Eliminar este entrenamiento?</string>

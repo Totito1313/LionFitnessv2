@@ -128,6 +128,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import java.time.YearMonth
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -218,6 +220,7 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
         if (writing != null) writing = null else if (drawer != null) drawer = null else editor.clear()
     }
 
+    val behind = remember { HazeState() }
     val density = LocalDensity.current
     var root by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var page by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -242,7 +245,7 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
 
     val bar = BarHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.fillMaxSize().background(LionTheme.colors.Background).onGloballyPositioned { root = it }) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().hazeSource(behind).statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             // Una historia llega hasta arriba y los botones van sobre ella; lo más corto se centra
             Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = LionSpace.x8), contentAlignment = if (isTall) Alignment.TopCenter else Alignment.Center) {
                 Box(Modifier.onSizeChanged { editor.shown = it }.onGloballyPositioned { page = it }) {
@@ -309,7 +312,7 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
             onSticker = { picking = true }, onPhoto = { pickSticker.launch(images) }, onBack = { editor.clear(); drawer = StoryTab.Back }
         )
         StoryDrawer(
-            drawer, { drawer = it }, editor, state, data, own, photo, Modifier.align(Alignment.BottomCenter).padding(bottom = bar),
+            drawer, { drawer = it }, editor, state, data, own, photo, behind, Modifier.align(Alignment.BottomCenter).padding(bottom = bar),
             // Dónde está el dedo, en partes del lienzo
             whereOnPage = { at -> page?.takeIf { it.isAttached }?.let { it.windowToLocal(at) }?.let { Offset(it.x / editor.shown.width, it.y / editor.shown.height) } },
             isTrash = { at -> page?.takeIf { it.isAttached }?.windowToLocal(at)?.let(::isTrash) == true },

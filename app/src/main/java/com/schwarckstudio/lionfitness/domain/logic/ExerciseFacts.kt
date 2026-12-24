@@ -57,13 +57,16 @@ private const val LeastAlike = 0.7f
 /** Del mismo material con dos basta: se busca otra forma de trabajar lo mismo, no la misma con otro nombre. */
 private const val MostOfSameKit = 2
 
+/** Hecho tantas veces, ya no cuenta más que se haga otra. */
+private const val OftenEnough = 20
+
 /** Los que trabajan lo mismo, del más parecido al que menos: primero, los que se han hecho y los de toda la vida. */
 fun similarTo(exercise: Exercise, all: List<Exercise>, times: Map<String, Int>, count: Int = 8): List<SimilarExercise> {
     val main = exercise.mainMuscle ?: return emptyList()
     val kits = mutableMapOf<String, Int>()
     return all.asSequence().filter { it.id != exercise.id && it.sameAs == null && it.name != exercise.name && it.isStretch == exercise.isStretch && it.mainMuscle == main }
         .map { it to exercise.work.likeness(it.work) }.filter { it.second >= LeastAlike }
-        .sortedByDescending { (other, alike) -> alike + (if (other.id in times) 0.3f else 0f) + (if (other.isStaple) 0.25f else 0f) + (if (other.compound == exercise.compound) 0.1f else 0f) + (if (other.isFavorite) 0.1f else 0f) }
+        .sortedByDescending { (other, alike) -> alike + (times[other.id]?.let { 0.2f + 0.3f * it.coerceAtMost(OftenEnough) / OftenEnough } ?: 0f) + (if (other.isStaple) 0.25f else 0f) + (if (other.compound == exercise.compound) 0.1f else 0f) + (if (other.isFavorite) 0.1f else 0f) }
         .filter { (other) -> (kits.merge(other.equipment, 1, Int::plus) ?: 0) <= MostOfSameKit }
         .take(count).map { SimilarExercise(it.first, times[it.first.id] ?: 0) }.toList()
 }
