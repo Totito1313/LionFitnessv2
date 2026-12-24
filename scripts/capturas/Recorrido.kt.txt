@@ -94,6 +94,11 @@ abstract class Tour(private val dark: Boolean) {
         nodes[if (last) n - 1 else 0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         settle(wait)
     }
+    /** Mantiene pulsado lo que tenga ese texto. */
+    fun hold(text: String) {
+        compose.onAllNodes(hasText(text).or(hasContentDescription(text)).and(hasClickAction()))[0].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnLongClick)
+        settle(6)
+    }
     /** Arrastra lo que está en el texto, corrido [dx] y [dy] puntos. Con [hold], primero lo mantiene pulsado. [grab] corre de lado dónde se agarra. */
     fun pull(text: String, dx: Float = 0f, dy: Float = 0f, hold: Boolean = false, grab: Float = 0f, release: Boolean = true) {
         val density = compose.activity.resources.displayMetrics.density

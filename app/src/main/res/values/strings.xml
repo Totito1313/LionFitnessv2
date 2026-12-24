@@ -2251,4 +2251,56 @@
     <string name="quick_a_program_note">Varias semanas, por fases</string>
     <string name="quick_scan_note">La que te pasó alguien</string>
     <string name="quick_scan">Leer un código</string>
+    <string name="log_kilos">%1$s kilos</string>
+    <string name="log_volume">Volumen</string>
+    <string name="log_less">Menos</string>
+    <string name="log_more">Más</string>
+    <string name="log_easy">Fácil</string>
+    <string name="log_hard">Al fallo</string>
+    <string name="log_see_muscles">Los músculos</string>
+    <string name="log_see_less">Ver menos</string>
+    <string name="log_no_pain">sin molestias</string>
+    <string name="log_with_pain">con molestias</string>
+    <string name="log_repeat">Repetir</string>
+    <string name="log_open">Ver el entreno</string>
+    <string name="log_edit">Corregirlo</string>
+    <string name="log_copy">Copiar como rutina</string>
+    <string name="log_photo">Añadir una foto</string>
+    <string name="log_compared">Los dos</string>
+    <string name="log_kilos_row">Kilos</string>
+    <string name="log_sets_row">Series</string>
+    <string name="log_time_row">Tiempo</string>
+    <plurals name="log_more_exercises">
+        <item quantity="one">y %d más</item>
+        <item quantity="many">y %d más</item>
+        <item quantity="other">y %d más</item>
+    </plurals>
+    <string name="log_choose_all">Elegirlos todos</string>
+    <string name="log_search">Buscar entrenos</string>
+    <string name="log_choose">Elegir varios</string>
+    <string name="log_nothing_title">No hay ninguno así</string>
+    <string name="log_nothing_message">Prueba con otra palabra: una rutina, un ejercicio o un mes.</string>
+    <string name="log_of">%1$d de %2$d</string>
+    <string name="log_compare">Comparar</string>
+    <string name="log_search_hint">Rutina, ejercicio o mes</string>
+    <string name="log_photo_hint_title">Nuevo: una foto en cada entreno</string>
+    <string name="log_photo_hint_text">Se guarda en este teléfono y luego la comparas con otra.</string>
+    <plurals name="log_delete_title">
+        <item quantity="one">¿Eliminar %d entrenamiento?</item>
+        <item quantity="many">¿Eliminar %d entrenamientos?</item>
+        <item quantity="other">¿Eliminar %d entrenamientos?</item>
+    </plurals>
+    <plurals name="log_chosen">
+        <item quantity="one">%d elegido</item>
+        <item quantity="many">%d elegidos</item>
+        <item quantity="other">%d elegidos</item>
+    </plurals>
+    <string name="log_compare_last">Comparar con la anterior</string>
+    <string name="log_kilos_in">kilos en %1$s</string>
+    <string name="log_sets_in">series en %1$s</string>
+    <string name="log_than_last">%1$s que la vez pasada</string>
+    <string name="log_today">Ese día</string>
+    <string name="log_open_exercise">Ver el ejercicio</string>
+    <string name="log_edit_title">Corregir entreno</string>
+    <string name="log_when">Cuándo fue</string>
 </resources>

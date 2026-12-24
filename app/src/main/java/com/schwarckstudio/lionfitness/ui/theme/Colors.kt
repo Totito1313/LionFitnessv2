@@ -179,10 +179,10 @@ val LightLionColors = LionColors(
 
     Chart = Color(0xFF0B7FE0),
     ChartSecond = Color(0xFFE06A00),
-    HeatLevel1 = Color(0xFF9BE9A8),
-    HeatLevel2 = Color(0xFF40C463),
-    HeatLevel3 = Color(0xFF30A14E),
-    HeatLevel4 = Color(0xFF216E39),
+    HeatLevel1 = Color(0xFFBBDBF6),
+    HeatLevel2 = Color(0xFF80BCEF),
+    HeatLevel3 = Color(0xFF469EE7),
+    HeatLevel4 = Color(0xFF0B7FE0),
 
     AquaStart = Color(0xFF1F6FE0),
     AquaEnd = Color(0xFF0A8068),
@@ -264,10 +264,10 @@ val DarkLionColors = LightLionColors.copy(
 
     Chart = Color(0xFF3987E5),
     ChartSecond = Color(0xFFD97A1A),
-    HeatLevel1 = Color(0xFF0E4429),
-    HeatLevel2 = Color(0xFF006D32),
-    HeatLevel3 = Color(0xFF26A641),
-    HeatLevel4 = Color(0xFF39D353),
+    HeatLevel1 = Color(0xFF1E334F),
+    HeatLevel2 = Color(0xFF274F81),
+    HeatLevel3 = Color(0xFF306BB3),
+    HeatLevel4 = Color(0xFF3987E5),
 
     RankIron = Color(0xFF8B8F98),
     RankBronze = Color(0xFFC98452),

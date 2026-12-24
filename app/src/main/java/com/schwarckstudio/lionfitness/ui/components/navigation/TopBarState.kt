@@ -35,7 +35,9 @@ data class TopBarContent(
     val menuItems: List<TopBarMenuItem>,
     val header: TopBarHeader? = null,
     val pinned: PinnedHeader? = null,
-    val poster: PosterBar? = null
+    val poster: PosterBar? = null,
+    /** Se está eligiendo o moviendo algo: el botón principal de la sección no pinta nada. */
+    val hidesAction: Boolean = false
 )
 
 /**
@@ -100,13 +102,14 @@ fun ConfigureTopBar(
     menuItems: List<TopBarMenuItem> = emptyList(),
     header: TopBarHeader? = null,
     pinned: PinnedHeader? = null,
-    poster: PosterBar? = null
+    poster: PosterBar? = null,
+    hidesAction: Boolean = false
 ) {
     val state = LocalTopBarState.current
     val screen = LocalScreen.current
     val isCurrent = LocalNavigator.current.currentScreen == screen
-    val onBack = onBackClick.takeUnless { isRootSection() }
+    val onBack = onBackClick.takeUnless { isRootSection() && !closes }
     SideEffect {
-        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBack, closes, actions, menuItems, header, pinned, poster)
+        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBack, closes, actions, menuItems, header, pinned, poster, hidesAction)
     }
 }

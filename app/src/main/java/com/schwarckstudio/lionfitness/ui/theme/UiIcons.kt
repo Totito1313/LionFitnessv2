@@ -110,6 +110,7 @@ object UiIcons {
     val Bars by lazy { drawn("Bars", 74.07f, 9.96f, line("M47 16.85V32.52M60.98 47H76.65M80.29 47C80.29 28.61 65.39 13.71 47 13.71C28.62 13.71 13.71 28.61 13.71 47C13.71 65.39 28.62 80.29 47 80.29C65.39 80.29 80.29 65.39 80.29 47ZM47 59.73C39.98 59.73 34.27 54.02 34.27 47C34.27 39.98 39.98 34.27 47 34.27C54.02 34.27 59.73 39.98 59.73 47C59.73 54.02 54.02 59.73 47 59.73Z", 5.88f)) }
 
     val Expand by lazy { drawn("Expand", 74.07f, 9.96f, shape("M52.94 16.32C51.32 16.32 50.01 17.63 50.01 19.25C50.01 20.88 51.32 22.19 52.94 22.19H66.87L22.19 67.78V53.2C22.19 51.58 20.87 50.27 19.25 50.27C17.62 50.27 16.31 51.58 16.31 53.2V72.04C16.31 75.15 18.84 77.68 21.95 77.68H41.06C42.68 77.68 43.99 76.37 43.99 74.75C43.99 73.12 42.68 71.81 41.06 71.81H26.46L71.81 25.54V40.8C71.81 42.42 73.13 43.73 74.75 43.73C76.38 43.73 77.69 42.42 77.69 40.8V21.96C77.69 18.85 75.16 16.32 72.05 16.32H52.94Z")) }
+    val CalendarSearch by lazy { drawn("CalendarSearch", 74.07f, 9.96f, shape("M76.38 33.3V41.13C76.38 35.72 71.99 31.34 66.58 31.34H27.42C22.01 31.34 17.62 35.72 17.62 41.13V33.3C17.62 27.88 22.01 23.5 27.42 23.5H66.58C71.99 23.5 76.38 27.88 76.38 33.3Z"), line("M17.62 68.54C17.62 73.95 22.01 78.33 27.42 78.33H66.58C71.99 78.33 76.38 73.95 76.38 68.54M17.62 68.54V33.29C17.62 27.88 22.01 23.5 27.42 23.5H66.58C71.99 23.5 76.38 27.88 76.38 33.29V68.54M17.62 68.54V41.12C17.62 35.72 22.01 31.33 27.42 31.33H66.58C71.99 31.33 76.38 35.72 76.38 41.12V68.54M33.29 15.67V21.54M60.71 15.67V21.54", 5.88f), line("M59.73 68.08L51.71 60.06M54.65 52.82C54.65 58.45 50.09 63.01 44.46 63.01C38.83 63.01 34.27 58.45 34.27 52.82C34.27 47.19 38.83 42.63 44.46 42.63C50.09 42.63 54.65 47.19 54.65 52.82Z", 5.88f)) }
     val AlignCenter by lazy { stroke("AlignCenter", "M4.5 6.5h15M8 12h8M6 17.5h12") }
     val AlignStart by lazy { stroke("AlignStart", "M4.5 6.5h15M4.5 12h8M4.5 17.5h12") }
     val AlignEnd by lazy { stroke("AlignEnd", "M4.5 6.5h15M11.5 12h8M7.5 17.5h12") }
@@ -123,7 +124,7 @@ object UiIcons {
             Scale, Search, Filter, Edit, Copy, Share, Save, Trash, Note, Info, Warning,
             Camera, Heart, HeartFilled, User, Users, News, Sparkle, Mail, Lock, Eye,
             EyeOff, Bolt, Palette, Sticker, Image, Link, UpDown, Week, Scan,
-            Tip, Settings, Widgets, Menu, Star, ClockFilled, Bars, Expand, AlignCenter, AlignStart, AlignEnd
+            Tip, Settings, Widgets, Menu, Star, ClockFilled, Bars, Expand, CalendarSearch, AlignCenter, AlignStart, AlignEnd
         )
     }
 

@@ -98,15 +98,14 @@ class CreateRoutineViewModel @Inject constructor(
     /** La rutina que se edita. Null si se crea una nueva o se copia otra. */
     private var original: RoutineEntity? = null
 
-    fun open(screen: Screen.CreateRoutine) {
+    /** [onPreload] recibe los ejercicios con los que se abre, para ponerlos con sus pesos. */
+    fun open(screen: Screen.CreateRoutine, onPreload: suspend (List<Exercise>) -> Unit = ::addExercises) {
         if (!session.open(screen)) return
+        val withExercises = screen.preloadedExerciseIds.takeIf { it.isNotEmpty() && screen.routineId == null }
         loading = viewModelScope.launch {
-            when {
-                screen.routineId != null -> load(screen.routineId, screen.isEditMode)
-                screen.preloadedExerciseIds.isNotEmpty() -> addExercises(
-                    screen.preloadedExerciseIds.mapNotNull { exerciseRepository.getExerciseById(it).firstOrNull() }
-                )
-            }
+            if (screen.routineId != null) load(screen.routineId, screen.isEditMode)
+            // Con lo que se levanta en cada uno si ya se sabe; si no, vacíos
+            else if (withExercises != null) onPreload(withExercises.mapNotNull { exerciseRepository.getExerciseById(it).firstOrNull() })
         }
     }
 

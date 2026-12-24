@@ -52,27 +52,28 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.photoDay
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 private const val MostNote = 300
 
-/** Hacer o elegir una foto y decir de qué es. [muscle] y [pose], lo que se estaba mirando. */
+/** Hacer o elegir una foto y decir de qué es. [muscle] y [pose], lo que se estaba mirando; [onDay], el entreno al que acompaña o hoy. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AddPhotoSheet(muscle: Muscle?, pose: PhotoPose?, viewModel: PhotosViewModel, onDismiss: () -> Unit) {
+internal fun AddPhotoSheet(muscle: Muscle?, pose: PhotoPose?, viewModel: PhotosViewModel, onDay: LocalDate = LocalDate.now(), onDismiss: () -> Unit) {
     val context = LocalContext.current
     val toasts = LocalToasts.current
     val failed = stringResource(R.string.photos_failed)
     val noCamera = stringResource(R.string.photos_no_camera)
     var photo by rememberSaveable { mutableStateOf<Uri?>(null) }
     var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
-    var day by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
+    var day by rememberSaveable { mutableLongStateOf(onDay.toEpochDay()) }
     var from by rememberSaveable { mutableStateOf(pose ?: muscle?.seenFrom ?: PhotoPose.FRONT) }
     var of by rememberSaveable { mutableStateOf(muscle) }
     var note by rememberSaveable { mutableStateOf("") }
     var pickingDay by rememberSaveable { mutableStateOf(false) }
     var pickingMuscle by rememberSaveable { mutableStateOf(false) }
     var isSaving by rememberSaveable { mutableStateOf(false) }
-    val camera = rememberLauncherForActivityResult(TakePicture()) { taken -> if (taken) { photo = shot; day = LocalDate.now().toEpochDay() } }
+    val camera = rememberLauncherForActivityResult(TakePicture()) { taken -> if (taken) { photo = shot; day = onDay.toEpochDay() } }
     val gallery = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> if (uri != null) photo = uri }
     // Una foto de hace meses va en su día, no en el de hoy
     LaunchedEffect(photo) { photo?.takeIf { it != shot }?.let { context.photoDay(it) }?.let { day = it.toEpochDay() } }

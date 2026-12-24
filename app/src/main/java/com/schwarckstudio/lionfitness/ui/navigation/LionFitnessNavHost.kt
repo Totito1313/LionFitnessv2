@@ -134,6 +134,8 @@ import com.schwarckstudio.lionfitness.ui.screens.tools.ToolsScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingViewModel
 import com.schwarckstudio.lionfitness.ui.screens.training.summary.WorkoutSummaryScreen
+import com.schwarckstudio.lionfitness.ui.screens.workouts.CompareWorkoutsScreen
+import com.schwarckstudio.lionfitness.ui.screens.workouts.EditWorkoutScreen
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutDetailsScreen
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsScreen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -162,7 +164,7 @@ private val Screen.canOpenWorkout: Boolean
 private val Screen.aura: Aura
     get() = when (this) {
         Screen.Statistics -> Aura.Statistics
-        Screen.Workouts, is Screen.WorkoutDetail, is Screen.WorkoutSummary,
+        Screen.Workouts, is Screen.WorkoutDetail, is Screen.EditWorkout, is Screen.CompareWorkouts, is Screen.WorkoutSummary,
         Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> Aura.Workouts
         Screen.Routines, is Screen.RoutineDetail, is Screen.WeeklyRoutineDetail, is Screen.ProgramDetail,
         is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
@@ -293,7 +295,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
                     }
                 }
             } }
-            BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }, facePagers[currentScreen.destination], hazeState, scrollingDown)
+            BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }.takeUnless { topBarState.content?.let { it.screen == currentScreen && it.hidesAction } == true }, facePagers[currentScreen.destination], hazeState, scrollingDown)
             TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter), from) { screen ->
                 facePagers[screen.destination]?.let { pager -> screen.facesOfSection.indexOfFirst { it.screen == screen } - pager.facePosition } ?: 0f
             }
@@ -486,6 +488,8 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         is Screen.RepeatWorkout -> ActiveTrainingScreen(repeatSessionId = screen.sessionId, onNavigateBack = back, onNavigateToSummary = toSummary)
         is Screen.WorkoutSummary -> WorkoutSummaryScreen(workoutId = screen.workoutId, onNavigateHome = { navigator.replaceAll(Screen.Home) })
         is Screen.WorkoutDetail -> WorkoutDetailsScreen(screen.workoutId)
+        is Screen.EditWorkout -> EditWorkoutScreen(screen.workoutId)
+        is Screen.CompareWorkouts -> CompareWorkoutsScreen(screen.first, screen.second)
         // Las dibuja quien guarda su estado, o no tienen pantalla propia
         Screen.Routines, Screen.BodyMeasurements, Screen.ImportRoutine -> Unit
     }

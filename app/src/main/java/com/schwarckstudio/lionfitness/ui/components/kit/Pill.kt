@@ -32,7 +32,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -53,19 +52,21 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /**
  * Una fila de lista con forma de píldora que, al tocarla, se abre y enseña lo suyo sin salir de la lista. [header] es lo que se ve
- * siempre, casi siempre un [PillHeader]. Con [cover], al abrirse el encabezado deja su sitio a esa pieza.
+ * siempre, casi siempre un [PillHeader]. Con [cover], al abrirse el encabezado deja su sitio a esa pieza. Mantenerla pulsada la abre
+ * también, salvo que [onHold] haga otra cosa.
  */
 @Composable
 fun LionPill(
-    open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, cover: (@Composable () -> Unit)? = null, header: @Composable RowScope.() -> Unit, content: @Composable ColumnScope.() -> Unit
+    open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, cover: (@Composable () -> Unit)? = null, onHold: (() -> Unit)? = null, holdLabel: String? = null, header: @Composable RowScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val motion = LionTheme.tokens.motion
     val state = stringResource(if (open) R.string.kit_open else R.string.kit_closed)
     val inset by animateDpAsState(if (open && cover != null) LionSpace.x8 else LionSpace.x12, tween(motion.short), label = "pillInset")
-    LionCard(modifier.fillMaxWidth().touchable(onToggle), shape = LionShapes.RowPill, contentPadding = PaddingValues(inset)) {
+    LionCard(modifier.fillMaxWidth().touchable(onToggle, onHold ?: onToggle), shape = LionShapes.RowPill, contentPadding = PaddingValues(inset)) {
         val row: @Composable () -> Unit = { Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Thumb).padding(end = LionSpace.x6), verticalAlignment = Alignment.CenterVertically, content = header) }
         Box(
-            Modifier.fillMaxWidth().pressable(onToggle, scaleDown = motion.pressWide, onLongClick = onToggle, onClickLabel = stringResource(if (open) R.string.plan_collapse else R.string.plan_expand))
+            Modifier.fillMaxWidth().pressable(onToggle, scaleDown = motion.pressWide, onLongClick = onHold ?: onToggle, onLongClickLabel = holdLabel, onClickLabel = stringResource(if (open) R.string.plan_collapse else R.string.plan_expand))
                 .semantics(mergeDescendants = true) { stateDescription = state }
         ) {
             if (cover == null) row()
@@ -86,12 +87,12 @@ fun LionPill(
  * el lector de pantalla sigue teniendo un solo botón, el encabezado.
  */
 @Composable
-private fun Modifier.touchable(onTouch: () -> Unit): Modifier {
+private fun Modifier.touchable(onTouch: () -> Unit, onHold: () -> Unit): Modifier {
     val touch by rememberUpdatedState(onTouch)
+    val hold by rememberUpdatedState(onHold)
     val haptics = rememberLionHaptics()
     return pointerInput(Unit) {
-        val act = { _: Offset -> haptics.tick(); touch() }
-        detectTapGestures(onLongPress = act, onTap = act)
+        detectTapGestures(onLongPress = { haptics.tap(); hold() }, onTap = { haptics.tick(); touch() })
     }
 }
 

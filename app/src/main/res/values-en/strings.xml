@@ -2175,4 +2175,53 @@
     <string name="quick_a_program_note">Several weeks, in phases</string>
     <string name="quick_scan_note">One someone shared with you</string>
     <string name="quick_scan">Read a code</string>
+    <string name="log_kilos">%1$s kilos</string>
+    <string name="log_volume">Volume</string>
+    <string name="log_less">Less</string>
+    <string name="log_more">More</string>
+    <string name="log_easy">Easy</string>
+    <string name="log_hard">To failure</string>
+    <string name="log_see_muscles">The muscles</string>
+    <string name="log_see_less">See less</string>
+    <string name="log_no_pain">no aches</string>
+    <string name="log_with_pain">with aches</string>
+    <string name="log_repeat">Repeat</string>
+    <string name="log_open">See the workout</string>
+    <string name="log_edit">Fix it</string>
+    <string name="log_copy">Copy as a routine</string>
+    <string name="log_photo">Add a photo</string>
+    <string name="log_compared">Both</string>
+    <string name="log_kilos_row">Kilos</string>
+    <string name="log_sets_row">Sets</string>
+    <string name="log_time_row">Time</string>
+    <plurals name="log_more_exercises">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <string name="log_choose_all">Choose them all</string>
+    <string name="log_search">Search workouts</string>
+    <string name="log_choose">Choose several</string>
+    <string name="log_nothing_title">None like that</string>
+    <string name="log_nothing_message">Try another word: a routine, an exercise or a month.</string>
+    <string name="log_of">%1$d of %2$d</string>
+    <string name="log_compare">Compare</string>
+    <string name="log_search_hint">Routine, exercise or month</string>
+    <string name="log_photo_hint_title">New: a photo in every workout</string>
+    <string name="log_photo_hint_text">It stays on this phone, and you can compare it with another later.</string>
+    <plurals name="log_delete_title">
+        <item quantity="one">Delete %d workout?</item>
+        <item quantity="other">Delete %d workouts?</item>
+    </plurals>
+    <plurals name="log_chosen">
+        <item quantity="one">%d chosen</item>
+        <item quantity="other">%d chosen</item>
+    </plurals>
+    <string name="log_compare_last">Compare with the last one</string>
+    <string name="log_kilos_in">kilos in %1$s</string>
+    <string name="log_sets_in">sets in %1$s</string>
+    <string name="log_than_last">%1$s than last time</string>
+    <string name="log_today">That day</string>
+    <string name="log_open_exercise">See the exercise</string>
+    <string name="log_edit_title">Fix workout</string>
+    <string name="log_when">When it was</string>
 </resources>

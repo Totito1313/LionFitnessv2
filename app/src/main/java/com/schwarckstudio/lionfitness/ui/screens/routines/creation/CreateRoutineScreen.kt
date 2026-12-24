@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -108,7 +110,7 @@ fun CreateRoutineScreen(
     EditorSessionEffect(
         screen = screen,
         open = {
-            viewModel.open(screen)
+            viewModel.open(screen) { ready -> facts.context.filterNotNull().first().let { now -> viewModel.addDrafts(ready.map { draftOf(it, now.facts, now.rules.load) }) } }
             NavigationResultManager.consumeResult()?.let(::add)
         },
         close = viewModel::close

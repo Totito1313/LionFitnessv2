@@ -2,16 +2,25 @@ package com.schwarckstudio.lionfitness.ui.screens.workouts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.local.dao.JournalDao
+import com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity
+import com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.repository.ProgressPhotos
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import com.schwarckstudio.lionfitness.domain.logic.SetGoal
 import com.schwarckstudio.lionfitness.domain.logic.SetGoals
+import com.schwarckstudio.lionfitness.domain.model.Plans
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
+import com.schwarckstudio.lionfitness.domain.usecase.GetPlansUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
@@ -19,6 +28,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -37,24 +47,52 @@ data class WorkoutsUiState(
     val history: List<Pair<HistoryPeriod, List<WorkoutReport>>> = emptyList(),
     val reports: List<WorkoutReport> = emptyList(),
     /** Las series por semana que se quieren de cada músculo. */
-    val goals: Map<Muscle, SetGoal> = emptyMap()
+    val goals: Map<Muscle, SetGoal> = emptyMap(),
+    /** Los días de esta semana que el plan reserva, y cuáles faltan. */
+    val planDays: Int = 0,
+    val planned: Map<LocalDate, RoutineLook> = emptyMap(),
+    /** Cómo se sintió cada entreno. */
+    val moods: Map<String, JournalEntryEntity> = emptyMap(),
+    val photos: Map<LocalDate, List<ProgressPhotoEntity>> = emptyMap(),
+    val heatBy: HeatBy = HeatBy.Volume
 )
 
 @HiltViewModel
 class WorkoutsViewModel @Inject constructor(
     getReports: GetWorkoutReportsUseCase,
-    settings: SettingsRepository,
+    getPlans: GetPlansUseCase,
+    journal: JournalDao,
+    private val progressPhotos: ProgressPhotos,
+    private val settings: SettingsRepository,
     private val workoutRepository: WorkoutRepository
 ) : ViewModel() {
+    private class Around(val plans: Plans?, val moods: Map<String, JournalEntryEntity>, val photos: Map<LocalDate, List<ProgressPhotoEntity>>, val heatBy: HeatBy)
 
-    val uiState: StateFlow<WorkoutsUiState> = combine(getReports(), settings.setGoals.map(SetGoals::read)) { reports, goals ->
+    // El historial no espera a lo que lo acompaña
+    private val around = combine(getPlans().map<_, Plans?> { it }.onStart { emit(null) }, journal.getEntries().onStart { emit(emptyList()) }, progressPhotos.all.onStart { emit(emptyList()) }, settings.heatBy) { plans, entries, photos, by ->
+        Around(plans, entries.filter { it.sessionId != null && it.exerciseId == null }.associateBy { it.sessionId!! }, photos.groupBy { LocalDate.ofEpochDay(it.day) }, by)
+    }
+
+    val uiState: StateFlow<WorkoutsUiState> = combine(getReports(), settings.setGoals.map(SetGoals::read), around) { reports, goals, around ->
         val today = LocalDate.now()
-        WorkoutsUiState(isLoading = false, week = weekSummary(reports, today), history = groupHistory(reports, today), reports = reports, goals = goals)
+        val monday = today.weekStart()
+        val week = around.plans?.weekly?.find { it.isActive }?.week
+        val planned = week?.days.orEmpty().mapIndexedNotNull { day, routine -> monday.plusDays(day.toLong()).takeIf { routine != null && it >= today && week?.done?.getOrNull(day) != true }?.let { it to routine!! } }.toMap()
+        WorkoutsUiState(
+            isLoading = false, week = weekSummary(reports, today), history = groupHistory(reports, today), reports = reports, goals = goals, planDays = week?.trainingDays ?: 0, planned = planned, moods = around.moods, photos = around.photos,
+            heatBy = around.heatBy
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WorkoutsUiState())
 
-    fun delete(workoutId: String) {
-        viewModelScope.launch { workoutRepository.deleteSession(workoutId) }
+    fun delete(vararg workoutIds: String) {
+        viewModelScope.launch { workoutIds.forEach { workoutRepository.deleteSession(it) } }
     }
+
+    fun setHeatBy(by: HeatBy) {
+        viewModelScope.launch { settings.setHeatBy(by) }
+    }
+
+    fun fileOf(photo: ProgressPhotoEntity): File = progressPhotos.fileOf(photo)
 }
 
 fun weekSummary(reports: List<WorkoutReport>, today: LocalDate): WeekSummary {

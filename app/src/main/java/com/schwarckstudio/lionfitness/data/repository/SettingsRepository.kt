@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.repository
 
+import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -69,6 +70,9 @@ interface SettingsRepository {
 
     /** Cómo se ve lo de arriba de Inicio, por su nombre; null es la de fábrica. */
     val homeTop: Flow<String?>
+    /** Con qué se tiñe el calendario de Entrenos. */
+    val heatBy: Flow<HeatBy>
+    suspend fun setHeatBy(by: HeatBy)
     /** Los globos que enseñan algo nuevo y ya se han visto. */
     val seenHints: Flow<Set<String>>
     suspend fun setHintSeen(key: String)
@@ -186,6 +190,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
         val HOME_TOP = stringPreferencesKey("home_top")
+        val HEAT_BY = stringPreferencesKey("heat_by")
         val SEEN_HINTS = stringSetPreferencesKey("seen_hints")
         fun blocks(page: BlockPage) = stringPreferencesKey("blocks_${page.name}")
         fun shareLook(topic: ShareTopic) = stringPreferencesKey("share_${topic.name}")
@@ -312,6 +317,12 @@ class SettingsRepositoryImpl @Inject constructor(
     override val island: Flow<String?> = dataStore.data.map { it[Keys.ISLAND] }
 
     override val homeTop: Flow<String?> = dataStore.data.map { it[Keys.HOME_TOP] }
+
+    override val heatBy: Flow<HeatBy> = dataStore.data.map { saved -> HeatBy.entries.find { it.name == saved[Keys.HEAT_BY] } ?: HeatBy.Volume }.distinctUntilChanged()
+
+    override suspend fun setHeatBy(by: HeatBy) {
+        dataStore.edit { it[Keys.HEAT_BY] = by.name }
+    }
 
     override val seenHints: Flow<Set<String>> = dataStore.data.map { it[Keys.SEEN_HINTS].orEmpty() }.distinctUntilChanged()
 

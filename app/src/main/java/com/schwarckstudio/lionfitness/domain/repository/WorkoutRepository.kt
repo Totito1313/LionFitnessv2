@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 interface WorkoutRepository {
     /** La sesión con todas sus series, en una sola transacción. */
     suspend fun saveWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>)
+    /** Corrige un entreno guardado. [others]: las series de otros días que cambian con ello, por los récords. */
+    suspend fun updateWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>)
     suspend fun deleteSession(sessionId: String)
     
     fun getSessionWithSets(sessionId: String): Flow<WorkoutSessionWithSets?>

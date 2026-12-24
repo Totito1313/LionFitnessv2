@@ -49,6 +49,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
@@ -64,13 +65,13 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.morphingContent
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHeaderState
 import com.schwarckstudio.lionfitness.ui.components.workouts.ActivityCalendar
+import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutLine
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.body.MetricSheet
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekCard
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekStripHeight
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
-import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutRow
 import com.schwarckstudio.lionfitness.ui.screens.workouts.weekFigure
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -202,11 +203,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
             }
             Block.HomeRecent -> Titled(block, { SeeAll { navigator.replace(Screen.Workouts) } }) {
                 state.recent.forEach { workout ->
-                    WorkoutRow(
-                        workout,
-                        onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) },
-                        onRepeat = { navigator.navigate(Screen.RepeatWorkout(workout.id)) }
-                    )
+                    LionPill(onClick = { navigator.navigate(Screen.WorkoutDetail(workout.id)) }) { WorkoutLine(workout, null) }
                 }
             }
             Block.HomeActivity -> Titled(block) { ActivityCalendar(state.setsByDay, today) }

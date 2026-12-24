@@ -47,6 +47,12 @@ sealed interface Screen {
     @Serializable 
     data class WorkoutDetail(val workoutId: String) : Screen
     
+    /** Corregir un entreno guardado. */
+    @Serializable data class EditWorkout(val workoutId: String) : Screen
+
+    /** Dos entrenos, uno junto a otro. */
+    @Serializable data class CompareWorkouts(val first: String, val second: String) : Screen
+
     @Serializable data object ActiveTraining : Screen
     
     @Serializable 

@@ -170,35 +170,35 @@ private fun Sets(sets: List<PlannedSet>, measure: Measure, editor: PlannedEditor
 }
 
 @Composable
-private fun RowScope.Kilos(set: PlannedSet, onChange: (PlannedSet) -> Unit, unit: String) = Slot(1f) { focus ->
-    Figure(set.weight?.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, set.number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toDecimalOrNull())) }
-    UnitText(unit)
+private fun RowScope.Kilos(set: PlannedSet, onChange: (PlannedSet) -> Unit, unit: String) = FigureSlot(1f) { focus ->
+    FigureField(set.weight?.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, set.number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toDecimalOrNull())) }
+    FigureUnit(unit)
 }
 
 @Composable
-private fun RowScope.Reps(set: PlannedSet, onChange: (PlannedSet) -> Unit) = Slot(1f) { focus ->
-    Figure(set.repsMin?.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_reps_min_of, set.number), focus) { onChange(set.copy(repsMin = it.toIntOrNull())) }
-    UnitText(stringResource(R.string.create_reps_to))
-    Figure(set.repsMax?.toString().orEmpty(), stringResource(R.string.plan_reps_max_of, set.number), remember { FocusRequester() }) { onChange(set.copy(repsMax = it.toIntOrNull())) }
+private fun RowScope.Reps(set: PlannedSet, onChange: (PlannedSet) -> Unit) = FigureSlot(1f) { focus ->
+    FigureField(set.repsMin?.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_reps_min_of, set.number), focus) { onChange(set.copy(repsMin = it.toIntOrNull())) }
+    FigureUnit(stringResource(R.string.create_reps_to))
+    FigureField(set.repsMax?.toString().orEmpty(), stringResource(R.string.plan_reps_max_of, set.number), remember { FocusRequester() }) { onChange(set.copy(repsMax = it.toIntOrNull())) }
 }
 
 @Composable
-private fun RowScope.Time(set: PlannedSet, inMinutes: Boolean, onChange: (PlannedSet) -> Unit) = Slot(1f) { focus ->
-    Figure(set.durationSeconds?.takeIf { it > 0 }?.let { clockText(it.toLong()) }.orEmpty(), stringResource(R.string.plan_time_of, set.number), focus) { onChange(set.copy(durationSeconds = it.toSecondsOrNull(inMinutes))) }
-    if (inMinutes) UnitText("min")
+private fun RowScope.Time(set: PlannedSet, inMinutes: Boolean, onChange: (PlannedSet) -> Unit) = FigureSlot(1f) { focus ->
+    FigureField(set.durationSeconds?.takeIf { it > 0 }?.let { clockText(it.toLong()) }.orEmpty(), stringResource(R.string.plan_time_of, set.number), focus) { onChange(set.copy(durationSeconds = it.toSecondsOrNull(inMinutes))) }
+    if (inMinutes) FigureUnit("min")
 }
 
 @Composable
-private fun RowScope.Distance(set: PlannedSet, onChange: (PlannedSet) -> Unit) = Slot(1f) { focus ->
-    Figure(set.distance?.takeIf { it > 0 }?.let { (it / 1000).toLocalText(appLocale) }.orEmpty(), stringResource(R.string.plan_distance_of, set.number), focus, KeyboardType.Decimal) {
+private fun RowScope.Distance(set: PlannedSet, onChange: (PlannedSet) -> Unit) = FigureSlot(1f) { focus ->
+    FigureField(set.distance?.takeIf { it > 0 }?.let { (it / 1000).toLocalText(appLocale) }.orEmpty(), stringResource(R.string.plan_distance_of, set.number), focus, KeyboardType.Decimal) {
         onChange(set.copy(distance = it.toDecimalOrNull()?.let { km -> km * 1000 }))
     }
-    UnitText("km")
+    FigureUnit("km")
 }
 
 /** La píldora de una cifra. Tocarla por cualquier sitio lleva al número. */
 @Composable
-private fun RowScope.Slot(weight: Float, content: @Composable RowScope.(FocusRequester) -> Unit) {
+internal fun RowScope.FigureSlot(weight: Float, content: @Composable RowScope.(FocusRequester) -> Unit) {
     val focus = remember { FocusRequester() }
     Row(
         Modifier.weight(weight).height(LionSize.Medium).clip(LionShapes.Pill).background(LionTheme.colors.Track).clickable(remember { MutableInteractionSource() }, indication = null) { focus.requestFocus() }.padding(horizontal = LionSpace.x4),
@@ -207,11 +207,11 @@ private fun RowScope.Slot(weight: Float, content: @Composable RowScope.(FocusReq
 }
 
 @Composable
-private fun UnitText(text: String) = Text(text, style = LionType.control.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextSecondary, maxLines = 1)
+internal fun FigureUnit(text: String) = Text(text, style = LionType.control.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextSecondary, maxLines = 1)
 
 /** Un número que se escribe. Mientras se escribe muestra lo tecleado, no el valor ya interpretado. */
 @Composable
-private fun Figure(text: String, description: String, focus: FocusRequester, keyboardType: KeyboardType = KeyboardType.Number, onType: (String) -> Unit) {
+internal fun FigureField(text: String, description: String, focus: FocusRequester, keyboardType: KeyboardType = KeyboardType.Number, onType: (String) -> Unit) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     var draft by remember { mutableStateOf(TextFieldValue(text)) }
