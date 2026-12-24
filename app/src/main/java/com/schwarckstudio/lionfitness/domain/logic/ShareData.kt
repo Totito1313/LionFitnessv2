@@ -23,6 +23,9 @@ enum class ShareTopic {
     Workout, Exercise, Month, Progress, Muscles, Ranks, Gym
 }
 
+/** Los kilos que se comparan con algo: los de lo que se comparte, los de su mes o los de siempre. */
+enum class CompareSpan { This, Month, Always }
+
 /** Lo que se puede poner en el lienzo: cualquiera vale en cualquier tema. El nombre se guarda: no se cambia. */
 enum class SharePiece(private val es: String, private val en: String) {
     Title("Título", "Title"),
@@ -98,9 +101,26 @@ data class ShareData(
     val weight: Double?,
     val weightChange: Double?,
     /** El color propio de la rutina que se hizo, si es un entreno y lo tiene. */
-    val ownColor: String? = null
+    val ownColor: String? = null,
+    /** Los kilos del mes entero y de siempre, para compararlos aunque se hable de un solo entreno. */
+    val monthKg: Double = volumeKg,
+    val allKg: Double = volumeKg
 ) {
     val month: YearMonth get() = YearMonth.from(to)
+
+    /** Qué kilos se pueden comparar: solo los que no son los mismos. */
+    val spans: List<CompareSpan>
+        get() = when (topic) {
+            ShareTopic.Workout -> CompareSpan.entries
+            ShareTopic.Month, ShareTopic.Progress, ShareTopic.Muscles -> listOf(CompareSpan.This, CompareSpan.Always)
+            ShareTopic.Exercise, ShareTopic.Ranks, ShareTopic.Gym -> listOf(CompareSpan.This)
+        }
+
+    fun kilosIn(span: CompareSpan): Double = when (span) {
+        CompareSpan.This -> volumeKg
+        CompareSpan.Month -> monthKg
+        CompareSpan.Always -> allKg
+    }
 }
 
 /** Los meses en los que se entrenó, del más reciente al más antiguo. */
@@ -171,7 +191,9 @@ fun shareDataOf(topic: ShareTopic, id: String?, reports: List<WorkoutReport>, bo
         streakWeeks = weekStreak(dated.map { it.first }.toSet(), today),
         weight = body.weightOn(to),
         weightChange = weights.weightOn(to)?.let { now -> weights.lastOrNull { it.day <= from.toEpochDay() }?.let { now - it.value } },
-        ownColor = if (topic == ShareTopic.Workout) inside.single().ownColor else null
+        ownColor = if (topic == ShareTopic.Workout) inside.single().ownColor else null,
+        monthKg = dated.filter { YearMonth.from(it.first) == month }.sumOf { it.second.volumeKg },
+        allKg = reports.sumOf { it.volumeKg }
     )
 }
 

@@ -23,9 +23,12 @@ import com.schwarckstudio.lionfitness.domain.logic.StoryLayout
 import com.schwarckstudio.lionfitness.domain.logic.boxOn
 import com.schwarckstudio.lionfitness.domain.logic.centred
 import com.schwarckstudio.lionfitness.domain.logic.copied
+import com.schwarckstudio.lionfitness.domain.logic.corner
 import com.schwarckstudio.lionfitness.domain.logic.flipped
+import com.schwarckstudio.lionfitness.domain.logic.keptIn
 import com.schwarckstudio.lionfitness.domain.logic.moved
 import com.schwarckstudio.lionfitness.domain.logic.nextId
+import com.schwarckstudio.lionfitness.domain.logic.pulled
 import com.schwarckstudio.lionfitness.domain.logic.replaced
 import com.schwarckstudio.lionfitness.domain.logic.snapped
 import com.schwarckstudio.lionfitness.domain.logic.without
@@ -33,6 +36,9 @@ import com.schwarckstudio.lionfitness.ui.components.share.ShareWidthPx
 
 /** Lo que se puede hacer con lo que se comparte, sea quien sea el que lo guarde. */
 class StoryActions(val onChange: (ShareLook) -> Unit, val onMark: () -> Unit, val onDrag: (ShareLook) -> Unit, val onKeep: () -> Unit)
+
+/** Lo que se nota en el dedo: coger algo, que se pegue al centro, entrar o salir de la papelera y quitarlo. */
+enum class StoryFeel { Lift, Snap, OnBin, OffBin, Gone }
 
 /**
  * El lienzo mientras se arma: qué hay elegido, qué se está moviendo y lo que mide cada cosa. Las medidas van en los píxeles de la
@@ -54,6 +60,18 @@ class StoryEditor(private val actions: StoryActions) {
         private set
     var overTrash by mutableStateOf(false)
         private set
+
+    /** Cuántas cosas se han tirado: cada una hace que la papelera trague. */
+    var thrown by mutableIntStateOf(0)
+        private set
+
+    /** Lo que se está girando y agrandando desde su esquina. */
+    var isPulling by mutableStateOf(false)
+        private set
+    var onFeel: (StoryFeel) -> Unit = {}
+
+    /** Lo que sale de la hoja de abajo empieza sobre la papelera: hasta que no se aparta de ella, no cuenta. */
+    private var isNew = false
 
     private val sizes = mutableStateMapOf<Int, IntSize>()
     private var free: StoryItem? = null
@@ -112,33 +130,87 @@ class StoryEditor(private val actions: StoryActions) {
 
     // Llevar algo con el dedo
 
-    fun lift(id: Int) {
+    /** Con [isNew], acaba de salir de la hoja: ponerlo y llevarlo se deshacen de una vez. */
+    fun lift(id: Int, isNew: Boolean = false) {
         val item = items.find { it.id == id } ?: return
-        actions.onMark()
+        if (!isNew) actions.onMark()
+        this.isNew = isNew
         free = centre(item)
         carried = id
         selected = id
         overTrash = false
+        onFeel(StoryFeel.Lift)
     }
 
     /** [pan] va en píxeles de la pantalla. */
     fun carry(pan: Offset, zoom: Float = 1f, turn: Float = 0f, isOverTrash: Boolean) {
-        val moved = (free ?: return).moved(pan.x / shown.width, pan.y / shown.height, zoom, turn)
+        val before = free ?: return
+        val moved = before.moved(pan.x / shown.width, pan.y / shown.height, zoom, turn)
         free = moved
-        overTrash = isOverTrash
-        actions.onDrag(look.copy(items = items.replaced(moved.snapped())))
+        if (!isOverTrash) isNew = false
+        val isOver = isOverTrash && !isNew
+        if (isOver != overTrash) onFeel(if (isOver) StoryFeel.OnBin else StoryFeel.OffBin)
+        overTrash = isOver
+        val snapped = moved.snapped()
+        if (!isOver && snapped.sticks(moved) && !before.snapped().sticks(before)) onFeel(StoryFeel.Snap)
+        actions.onDrag(look.copy(items = items.replaced(snapped)))
     }
 
+    /** Si se ha pegado a algo: al centro o a un ángulo recto. */
+    private fun StoryItem.sticks(loose: StoryItem) = x != loose.x || y != loose.y || turn != loose.turn
+
     fun drop() {
+        val item = items.find { it.id == carried }
         if (overTrash) {
             actions.onDrag(look.copy(items = items.without(carried)))
             clear()
+            thrown++
+            onFeel(StoryFeel.Gone)
+        } else if (item != null) {
+            // Soltarlo sin haberlo sacado de abajo es como tocarlo: va a un sitio donde se vea
+            val kept = if (isNew) item.copy(x = 0.5f, y = 0.45f) else kept(item)
+            if (kept != item) actions.onDrag(look.copy(items = items.replaced(kept)))
         }
+        end()
+    }
+
+    private fun kept(item: StoryItem): StoryItem = sizes[item.id]?.let { item.keptIn(ShareWidthPx.toFloat(), pageHeight, it.width.toFloat(), it.height.toFloat(), LEAST_SEEN) } ?: item
+
+    private fun end() {
         carried = NONE
         free = null
         overTrash = false
+        isNew = false
+        isPulling = false
         actions.onKeep()
     }
+
+    // Girar y agrandar con un solo dedo, desde la esquina
+
+    /** De dónde se tira de lo elegido, en píxeles de la pantalla. Nunca queda fuera del lienzo, aunque su esquina sí. */
+    fun handle(inset: Float): Offset? {
+        if (isCarrying) return null
+        val (x, y) = chosen?.let(::boxOf)?.corner() ?: return null
+        return Offset((x / scale).coerceIn(inset, shown.width - inset), (y / scale).coerceIn(inset, shown.height - inset))
+    }
+
+    fun grabCorner() {
+        actions.onMark()
+        free = chosen?.let(::centre)
+        isPulling = true
+        onFeel(StoryFeel.Lift)
+    }
+
+    fun pullCorner(from: Offset, to: Offset) {
+        val item = free ?: return
+        val box = boxOf(item) ?: return
+        val (zoom, turn) = box.pulled(from.x * scale, from.y * scale, to.x * scale, to.y * scale)
+        val pulled = item.moved(0f, 0f, zoom, turn)
+        free = pulled
+        actions.onDrag(look.copy(items = items.replaced(pulled.snapped())))
+    }
+
+    fun dropCorner() = end()
 
     /** Lo que hay en [at], en píxeles de la pantalla: lo que está más adelante. */
     fun at(at: Offset, least: Float): StoryItem? = items.lastOrNull { boxOf(it)?.holds(at.x * scale, at.y * scale, least * scale) == true }
@@ -151,15 +223,35 @@ class StoryEditor(private val actions: StoryActions) {
 
     companion object {
         const val NONE = 0
+
+        /** Lo que se tiene que ver de algo para saber qué es, en píxeles de la imagen. */
+        private const val LEAST_SEEN = 200f
     }
 }
 
 /**
- * Todo lo que se hace con los dedos en el lienzo: tocar elige, arrastrar mueve, y con dos se agranda y se gira. El segundo dedo puede
- * caer fuera de lo que se mueve. [isTrash] dice si un punto está sobre la papelera.
+ * Todo lo que se hace con los dedos en el lienzo: tocar elige, arrastrar mueve, y con dos, o con uno desde la esquina de lo elegido, se
+ * agranda y se gira. El segundo dedo puede caer fuera de lo que se mueve. [isTrash] dice si un punto está sobre la papelera.
  */
 internal suspend fun PointerInputScope.editStory(editor: StoryEditor, least: Float, isTrash: (Offset) -> Boolean, onTap: (StoryItem?) -> Unit) = awaitEachGesture {
     val down = awaitFirstDown()
+    val corner = editor.handle(least / 2)
+    if (corner != null && (down.position - corner).getDistance() < least * 0.7f) {
+        var at = down.position
+        var isPulling = false
+        do {
+            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+            if (!isPulling && (change.position - down.position).getDistance() > viewConfiguration.touchSlop / 2) {
+                editor.grabCorner()
+                isPulling = true
+            }
+            if (isPulling) editor.pullCorner(at, change.position)
+            if (isPulling) at = change.position
+            change.consume()
+        } while (change.pressed)
+        if (isPulling) editor.dropCorner()
+        return@awaitEachGesture
+    }
     val hit = editor.at(down.position, least)
     var pan = Offset.Zero
     var isMoving = false

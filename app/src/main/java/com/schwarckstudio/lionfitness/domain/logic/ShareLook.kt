@@ -38,6 +38,8 @@ data class ShareLook(
     val darkInk: Boolean = false,
     /** Con qué se compara el volumen; null, con lo que mejor lo diga. */
     val thing: HeavyThing? = null,
+    /** Qué kilos se comparan. */
+    val span: CompareSpan = CompareSpan.This,
     /** Lo que hay en el lienzo, de atrás adelante; null, el cartel de fábrica. */
     val items: List<StoryItem>? = null
 ) {

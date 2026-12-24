@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
+import kotlin.math.hypot
+import kotlin.math.atan2
 import com.schwarckstudio.lionfitness.util.inLanguage
 import kotlin.math.abs
 import kotlin.math.cos
@@ -13,6 +15,8 @@ enum class StoryFont(private val es: String, private val en: String) {
 
     val label: String get() = inLanguage(es, en)
 }
+
+enum class StoryAlign { Center, Start, End }
 
 /**
  * Algo puesto en el lienzo: una pieza con datos, un texto, una figura o una foto. Todo va en partes del lienzo, así vale para cualquier
@@ -38,7 +42,9 @@ data class StoryItem(
     val ink: String? = null,
     val font: StoryFont = StoryFont.Poster,
     /** El texto, sobre una caja de su color. */
-    val boxed: Boolean = false
+    val boxed: Boolean = false,
+    /** Hacia dónde se arrima un texto de varias líneas. */
+    val align: StoryAlign = StoryAlign.Center
 ) {
     fun isIn(data: ShareData): Boolean = piece?.isIn(data) ?: (text != null || sticker != null || photo != null)
 }
@@ -76,6 +82,31 @@ fun StoryItem.boxOn(pageWidth: Float, pageHeight: Float, width: Float, height: F
 /** Lo mismo, puesto por su centro: así se puede agrandar y girar sin que se vaya de sitio. */
 fun StoryItem.centred(pageWidth: Float, pageHeight: Float, width: Float, height: Float): StoryItem =
     if (!pinned) this else boxOn(pageWidth, pageHeight, width, height).let { copy(x = it.x / pageWidth, y = it.y / pageHeight, pinned = false) }
+
+/** Lo que un dedo le hace a algo al tirar de su esquina de [from] a [to]: crecer o menguar y girar, sin moverse de su centro. Va en los píxeles del lienzo. */
+fun StoryBox.pulled(fromX: Float, fromY: Float, toX: Float, toY: Float): Pair<Float, Float> {
+    val before = hypot(fromX - x, fromY - y)
+    val after = hypot(toX - x, toY - y)
+    if (before < 1f || after < 1f) return 1f to 0f
+    val turned = Math.toDegrees((atan2(toY - y, toX - x) - atan2(fromY - y, fromX - x)).toDouble()).toFloat()
+    return after / before to turned.wrapped()
+}
+
+/** La esquina de abajo a la derecha, ya girada: de ahí se tira. */
+fun StoryBox.corner(): Pair<Float, Float> {
+    val angle = Math.toRadians(turn.toDouble())
+    return (x + width / 2 * cos(angle) - height / 2 * sin(angle)).toFloat() to (y + width / 2 * sin(angle) + height / 2 * cos(angle)).toFloat()
+}
+
+/** Lo acerca lo justo para que se vea al menos [least] de él por cada lado: soltado en un borde se podría volver a coger, pero no se sabría qué es. */
+fun StoryItem.keptIn(pageWidth: Float, pageHeight: Float, width: Float, height: Float, least: Float): StoryItem {
+    val (left, top, right, bottom) = boxOn(pageWidth, pageHeight, width, height).bounds()
+    fun push(low: Float, high: Float, page: Float): Float {
+        val need = minOf(least, high - low)
+        return if (high < need) need - high else if (low > page - need) page - need - low else 0f
+    }
+    return copy(x = x + push(left, right, pageWidth) / pageWidth, y = y + push(top, bottom, pageHeight) / pageHeight)
+}
 
 private const val SMALLEST = 0.25f
 private const val BIGGEST = 4f

@@ -1,8 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.share
 
-import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
-import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
@@ -51,18 +49,26 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.CompareSpan
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
+import com.schwarckstudio.lionfitness.domain.logic.ShareData
+import com.schwarckstudio.lionfitness.domain.logic.ShareLook
+import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.logic.StoryAlign
 import com.schwarckstudio.lionfitness.domain.logic.StoryFont
 import com.schwarckstudio.lionfitness.domain.logic.StoryItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadio
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.share.StoryWide
 import com.schwarckstudio.lionfitness.ui.components.share.style
+import com.schwarckstudio.lionfitness.ui.components.share.text
 import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
 import com.schwarckstudio.lionfitness.ui.components.workouts.countText
 import com.schwarckstudio.lionfitness.ui.components.workouts.drawingRatio
@@ -71,13 +77,16 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.isDrawn
 import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColors
 import com.schwarckstudio.lionfitness.ui.components.workouts.weightText
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterPill
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.toHex
+import com.schwarckstudio.lionfitness.util.localText
 
 /** Los colores de un texto o una figura. El primero, nada: el que mejor se lee sobre el fondo. */
 @Composable
@@ -103,25 +112,34 @@ internal fun StoryWriter(item: StoryItem, onDone: (StoryItem) -> Unit) {
         PosterPill(finish, Modifier.align(Alignment.End), filled = true) { Text(stringResource(R.string.share_text_done), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = it) }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Box(Modifier.width(StoryWide).then(if (now.boxed) Modifier.clip(LionShapes.Tile).background(ink) else Modifier).padding(horizontal = LionSpace.x14, vertical = LionSpace.x6), contentAlignment = Alignment.Center) {
-                val style = now.font.style().copy(color = letter, textAlign = TextAlign.Center)
+                val style = now.font.style().copy(color = letter, textAlign = now.align.text)
                 if (field.text.isEmpty()) Text(stringResource(R.string.share_text_hint), style = style.copy(color = letter.copy(alpha = 0.5f)))
                 BasicTextField(field, { field = it }, Modifier.fillMaxWidth().focusRequester(focus), textStyle = style, cursorBrush = SolidColor(colors.Primary))
             }
         }
-        Row(Modifier.fadingHorizontalScroll(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             StoryFont.entries.forEach { font ->
                 PosterPill({ now = now.copy(font = font) }, Modifier.semantics { selected = now.font == font }, filled = now.font == font) { Text(font.label, style = font.style().copy(fontSize = LionType.title.fontSize), color = it) }
             }
-            PosterPill({ now = now.copy(boxed = !now.boxed) }, Modifier.semantics { selected = now.boxed }, filled = now.boxed) { Text(stringResource(R.string.share_text_box), style = LionType.title, color = it) }
         }
         Spacer(Modifier.height(LionSpace.x14))
-        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-            storyInks().drop(1).forEachIndexed { index, hex ->
-                val isChosen = (now.ink ?: colors.OnDark.toHex()) == hex
-                InkDot(parseHexColor(hex.orEmpty()) ?: colors.OnDark, isChosen, "${stringResource(R.string.share_color)} ${index + 1}") { now = now.copy(ink = hex) }
+        Row(Modifier.fadingHorizontalScroll(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
+            PosterPill({ now = now.copy(align = StoryAlign.entries[(now.align.ordinal + 1) % StoryAlign.entries.size]) }, description = stringResource(R.string.share_text_align)) {
+                Icon(when (now.align) { StoryAlign.Center -> UiIcons.AlignCenter; StoryAlign.Start -> UiIcons.AlignStart; StoryAlign.End -> UiIcons.AlignEnd }, null, tint = it, modifier = Modifier.size(LionIcon.Large))
             }
+            val box = stringResource(R.string.share_text_box)
+            PosterPill({ now = now.copy(boxed = !now.boxed) }, Modifier.semantics { selected = now.boxed }, description = box, filled = now.boxed) { Text("Aa", style = LionType.title.copy(fontWeight = FontWeight.Bold), color = it) }
+            InkDots(now.ink ?: colors.OnDark.toHex()) { now = now.copy(ink = it) }
         }
         Spacer(Modifier.height(LionSpace.x8))
+    }
+}
+
+/** Los colores que puede llevar un texto o una figura, uno al lado del otro. */
+@Composable
+internal fun InkDots(chosen: String?, onPick: (String?) -> Unit) = Row {
+    storyInks().drop(1).forEachIndexed { index, hex ->
+        InkDot(parseHexColor(hex.orEmpty()) ?: LionTheme.colors.OnDark, chosen == hex, "${stringResource(R.string.share_color)} ${index + 1}") { onPick(hex) }
     }
 }
 
@@ -147,9 +165,13 @@ internal fun StickerSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) = Lio
 
 private val StickersHeight = 420.dp
 
-/** Con qué se compara lo levantado: todo lo que cabe al menos una vez, de lo más pesado a lo más ligero. */
+/** Con qué se comparan los kilos de este entreno, los de su mes o los de siempre: todo lo que cabe al menos una vez, de lo más pesado a lo más ligero. */
 @Composable
-internal fun CompareSheet(kilos: Double, chosen: HeavyThing?, onDismiss: () -> Unit, onPick: (HeavyThing?) -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.share_compare_title)) {
+internal fun CompareSheet(data: ShareData, look: ShareLook, onDismiss: () -> Unit, onSpan: (CompareSpan) -> Unit, onPick: (HeavyThing?) -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.share_compare_title)) {
+    if (data.spans.size > 1) LionTabs(data.spans.map { it.label(data.topic) }, data.spans.indexOf(look.span).coerceAtLeast(0), { onSpan(data.spans[it]) })
+    val kilos = data.kilosIn(look.span)
+    Text(stringResource(R.string.share_compare_kilos, kilos.localText(0)), Modifier.padding(horizontal = LionSpace.x4, vertical = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.secondary)
+    val chosen = look.thing
     val best = HeavyThing.of(kilos)?.first
     HeavyThing.optionsFor(kilos).sortedByDescending { it.kilos }.forEach { thing ->
         val isChosen = thing == (chosen ?: best)
@@ -169,3 +191,12 @@ internal fun CompareSheet(kilos: Double, chosen: HeavyThing?, onDismiss: () -> U
         }
     }
 }
+
+@Composable
+private fun CompareSpan.label(topic: ShareTopic): String = stringResource(
+    when (this) {
+        CompareSpan.Month -> R.string.share_span_month
+        CompareSpan.Always -> R.string.share_span_always
+        CompareSpan.This -> when (topic) { ShareTopic.Workout -> R.string.share_span_workout; ShareTopic.Month -> R.string.share_span_month; ShareTopic.Muscles -> R.string.share_span_week; else -> R.string.share_span_period }
+    }
+)

@@ -72,7 +72,7 @@ internal class ShareWords(private val data: ShareData, private val resources: Re
 
     /** El total en kilos y con qué se compara: lo elegido si sigue cabiendo o, si no, lo que mejor lo diga. */
     fun volume(look: ShareLook): Pair<HeavyThing, Int>? =
-        look.thing?.let { it to it.countIn(data.volumeKg) }?.takeIf { it.second > 0 } ?: HeavyThing.of(data.volumeKg)
+        data.kilosIn(look.span).let { kilos -> look.thing?.let { it to it.countIn(kilos) }?.takeIf { it.second > 0 } ?: HeavyThing.of(kilos) }
 
     private fun day(day: LocalDate) = day.text("dMMM", locale)
 

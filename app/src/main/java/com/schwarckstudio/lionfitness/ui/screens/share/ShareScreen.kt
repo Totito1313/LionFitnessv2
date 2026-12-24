@@ -1,8 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.share
 
-import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.graphics.Color
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -11,7 +8,10 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -54,18 +54,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -76,6 +81,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -90,6 +96,7 @@ import com.schwarckstudio.lionfitness.domain.logic.StoryItem
 import com.schwarckstudio.lionfitness.domain.logic.StoryLayout
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
@@ -102,11 +109,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbarDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.share.ShareCanvas
 import com.schwarckstudio.lionfitness.ui.components.share.ShareCapture
 import com.schwarckstudio.lionfitness.ui.components.share.StoryPage
+import com.schwarckstudio.lionfitness.ui.components.share.StoryPull
 import com.schwarckstudio.lionfitness.ui.components.share.copyImage
 import com.schwarckstudio.lionfitness.ui.components.share.readPhoto
 import com.schwarckstudio.lionfitness.ui.components.share.saveToGallery
@@ -121,7 +130,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import java.time.YearMonth
+import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
@@ -167,6 +178,8 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
     var writing by remember { mutableStateOf<Writing?>(null) }
     var picking by remember { mutableStateOf(false) }
     var comparing by remember { mutableStateOf(false) }
+    var inking by remember { mutableStateOf(false) }
+    LaunchedEffect(editor.selected) { inking = false }
 
     var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     val photo by produceState<ImageBitmap?>(null, photoUri) { value = photoUri?.let { context.readPhoto(it) } }
@@ -213,19 +226,33 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
     var page by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val trashRadius = with(density) { TrashReach.toPx() }
     val trashUp = with(density) { TrashUp.toPx() }
-    // La papelera está al pie del lienzo, en el centro
-    fun isTrash(at: Offset) = (at - Offset(editor.shown.width / 2f, editor.shown.height - trashUp)).getDistance() < trashRadius
+    // La papelera está al pie del lienzo, en el centro; sacarlo por abajo también es tirarlo
+    fun isTrash(at: Offset) = at.y > editor.shown.height || (at - Offset(editor.shown.width / 2f, editor.shown.height - trashUp)).getDistance() < trashRadius
+
+    val haptics = rememberLionHaptics()
+    LaunchedEffect(editor, haptics) {
+        editor.onFeel = { feel ->
+            when (feel) { StoryFeel.Lift -> haptics.tap(); StoryFeel.Snap -> haptics.tick(); StoryFeel.OnBin -> haptics.threshold(); StoryFeel.OffBin -> haptics.tick(); StoryFeel.Gone -> haptics.confirm() }
+        }
+    }
+    // La papelera tira de lo que se le acerca: se encoge y queda justo encima, a punto de caer
+    val sunk by animateFloatAsState(if (editor.overTrash) 1f else 0f, spring(LionTheme.tokens.motion.slideDamping, LionTheme.tokens.motion.slideStiffness), label = "sunk")
+    val pull = if (!editor.isCarrying || editor.shown.height == 0) null else with(density) {
+        StoryPull(editor.carried, Offset(editor.shown.width / 2f, editor.shown.height - trashUp - TrashSize.toPx() * 0.92f) * editor.scale, SunkSize.toPx() * editor.scale) { sunk }
+    }
+    // En un formato corto las herramientas quedan fuera del lienzo: van sobre el fondo de la app y no sobre la imagen
+    val isTall = StoryLayout.heightOf(look.size) > TallFrom
 
     val bar = BarHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.fillMaxSize().background(LionTheme.colors.Background).onGloballyPositioned { root = it }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             // Una historia llega hasta arriba y los botones van sobre ella; lo más corto se centra
-            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = LionSpace.x8), contentAlignment = if (StoryLayout.heightOf(look.size) > TallFrom) Alignment.TopCenter else Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = LionSpace.x8), contentAlignment = if (isTall) Alignment.TopCenter else Alignment.Center) {
                 Box(Modifier.onSizeChanged { editor.shown = it }.onGloballyPositioned { page = it }) {
                     ShareCanvas(capture, Modifier.clip(LionShapes.Card).then(if (look.back == ShareBack.Clear) Modifier.checkered(look.darkInk) else Modifier)) {
-                        StoryPage(look, editor.items, data, photo, own, onMeasured = editor::measured)
+                        StoryPage(look, editor.items, data, photo, own, pull = pull, onMeasured = editor::measured)
                     }
-                    StoryOverlay(editor, ::isTrash, Modifier.matchParentSize()) { hit ->
+                    StoryOverlay(editor, ::isTrash, { sunk }, Modifier.matchParentSize().clip(LionShapes.Card)) { hit ->
                         drawer = null
                         when {
                             hit == null -> editor.clear()
@@ -238,11 +265,27 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
             }
             Box(Modifier.fillMaxWidth().height(BarHeight), contentAlignment = Alignment.Center) {
                 val motion = LionTheme.tokens.motion
-                AnimatedContent(
-                    editor.selected != StoryEditor.NONE && drawer == null, transitionSpec = { fadeIn(tween(motion.short)) togetherWith fadeOut(tween(motion.quick)) }, contentAlignment = Alignment.Center, label = "bar"
-                ) { isChosen ->
-                    if (isChosen) ItemToolbar(editor, onWrite = { writing = Writing(it.id, it) }, onCompare = { comparing = true })
-                    else Row(Modifier.padding(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
+                val bottom = when {
+                    writing != null -> StoryBar.None
+                    editor.isCarrying -> StoryBar.Carrying
+                    editor.selected == StoryEditor.NONE || drawer != null -> StoryBar.Share
+                    inking -> StoryBar.Inks
+                    else -> StoryBar.Tools
+                }
+                AnimatedContent(bottom, transitionSpec = { fadeIn(tween(motion.short)) togetherWith fadeOut(tween(motion.quick)) }, contentAlignment = Alignment.Center, label = "bar") { now ->
+                    when (now) {
+                        StoryBar.None -> Spacer(Modifier.fillMaxWidth())
+                        StoryBar.Carrying -> Text(
+                            stringResource(if (editor.overTrash) R.string.share_trash_now else R.string.share_trash_hint), Modifier.fillMaxWidth(), LionTheme.colors.TextPrimary, textAlign = TextAlign.Center,
+                            style = LionType.body.copy(fontWeight = FontWeight.Bold)
+                        )
+                        StoryBar.Tools -> ItemToolbar(editor, onWrite = { writing = Writing(it.id, it) }, onCompare = { comparing = true }, onInk = { inking = true })
+                        StoryBar.Inks -> LionToolbar {
+                            InkDots(editor.chosen?.ink) { ink -> editor.change(editor.selected) { it.copy(ink = ink) } }
+                            LionToolbarDivider()
+                            LionIconButton(UiIcons.Check, stringResource(R.string.share_ink_done), { inking = false }, size = LionSize.Row, background = Color.Transparent)
+                        }
+                        StoryBar.Share -> Row(Modifier.padding(horizontal = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
                         val pieces = stringResource(R.string.share_items)
                         val icon = if (drawer == null) UiIcons.Plus else UiIcons.ChevronDown
                         val toggle = { drawer = if (drawer == null) StoryTab.Pieces else null }
@@ -260,11 +303,12 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
                             if (look != ShareLook()) LionDropdownMenuItem(stringResource(R.string.share_reset), { close(); editor.clear(); actions.onChange(ShareLook()) }, icon = UiIcons.Undo)
                         }
                     }
+                    }
                 }
             }
         }
         StoryTools(
-            state.canUndo, isHidden = editor.isCarrying, onClose = { navigator.back() }, onUndo = onUndo, onWrite = { writing = Writing(StoryEditor.NONE, StoryItem(StoryEditor.NONE, text = "")) },
+            state.canUndo, isHidden = editor.isCarrying || editor.isPulling || writing != null, isOver = isTall, onClose = { navigator.back() }, onUndo = onUndo, onWrite = { writing = Writing(StoryEditor.NONE, StoryItem(StoryEditor.NONE, text = "")) },
             onSticker = { picking = true }, onPhoto = { pickSticker.launch(images) }, onBack = { editor.clear(); drawer = StoryTab.Back }
         )
         StoryDrawer(
@@ -288,7 +332,7 @@ private fun Editor(state: ShareUiState, data: ShareData, actions: StoryActions, 
         }
     }
     if (picking) StickerSheet({ picking = false }) { picking = false; editor.add(StoryItem(0, sticker = it)) }
-    if (comparing) CompareSheet(data.volumeKg, look.thing, { comparing = false }) { comparing = false; actions.onChange(editor.look.copy(thing = it)) }
+    if (comparing) CompareSheet(data, look, { comparing = false }, { actions.onChange(editor.look.copy(span = it, thing = null)) }) { comparing = false; actions.onChange(editor.look.copy(thing = it)) }
 }
 
 private const val TallFrom = 600f
@@ -299,7 +343,13 @@ private const val FreeSpot = 0.57f
 private val BarHeight = 76.dp
 private val TrashSize = 60.dp
 private val TrashUp = 56.dp
-private val TrashReach = 64.dp
+private val TrashReach = 72.dp
+
+/** Lo que mide como mucho lo que está a punto de caer en la papelera. */
+private val SunkSize = 92.dp
+
+/** Lo que hay al pie: compartir, lo que se le hace a lo elegido, sus colores, adónde llevarlo para quitarlo o, mientras se escribe, nada. */
+private enum class StoryBar { Share, Tools, Inks, Carrying, None }
 
 /** La imagen recortada a [box]: izquierda, arriba, derecha y abajo. */
 private fun ImageBitmap.cutTo(box: List<Float>): ImageBitmap {
@@ -312,7 +362,7 @@ private fun ImageBitmap.cutTo(box: List<Float>): ImageBitmap {
 
 /** Lo de encima del lienzo que no sale en la imagen: los dedos, el marco de lo elegido, las guías y, para TalkBack, qué hay puesto. */
 @Composable
-private fun StoryOverlay(editor: StoryEditor, isTrash: (Offset) -> Boolean, modifier: Modifier, onTap: (StoryItem?) -> Unit) {
+private fun StoryOverlay(editor: StoryEditor, isTrash: (Offset) -> Boolean, sunk: () -> Float, modifier: Modifier, onTap: (StoryItem?) -> Unit) {
     val density = LocalDensity.current
     val least = with(density) { LionSpace.touch.toPx() }
     val tap by rememberUpdatedState(onTap)
@@ -325,6 +375,9 @@ private fun StoryOverlay(editor: StoryEditor, isTrash: (Offset) -> Boolean, modi
             val item = editor.chosen ?: return@drawBehind
             val box = editor.boxOf(item) ?: return@drawBehind
             val scale = editor.scale
+            // Lo que ya cae en la papelera no lleva marco: el suyo sería el de antes de encogerse
+            val shown = 1f - sunk()
+            if (shown <= 0.05f) return@drawBehind
             if (editor.isCarrying) {
                 if (item.x == 0.5f) drawLine(guide, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 1.5.dp.toPx())
                 if (item.y == 0.5f) drawLine(guide, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.5.dp.toPx())
@@ -333,11 +386,18 @@ private fun StoryOverlay(editor: StoryEditor, isTrash: (Offset) -> Boolean, modi
             val at = Offset((box.x - box.width / 2) / scale - pad, (box.y - box.height / 2) / scale - pad)
             val area = Size(box.width / scale + pad * 2, box.height / scale + pad * 2)
             rotate(box.turn, Offset(box.x / scale, box.y / scale)) {
-                drawRoundRect(edge, at, area, CornerRadius(16.dp.toPx()), Stroke(4.dp.toPx()))
-                drawRoundRect(frame, at, area, CornerRadius(16.dp.toPx()), Stroke(2.dp.toPx()))
+                drawRoundRect(edge, at, area, CornerRadius(16.dp.toPx()), Stroke(4.dp.toPx()), alpha = shown)
+                drawRoundRect(frame, at, area, CornerRadius(16.dp.toPx()), Stroke(2.dp.toPx()), alpha = shown)
             }
         }
     ) {
+        // De aquí se tira para girarlo y agrandarlo con un solo dedo
+        editor.handle(least / 2)?.let { at ->
+            Box(
+                Modifier.offset { IntOffset((at.x - HandleSize.toPx() / 2).roundToInt(), (at.y - HandleSize.toPx() / 2).roundToInt()) }.size(HandleSize).shadow(6.dp, CircleShape).clip(CircleShape).background(LionTheme.colors.OnDark),
+                contentAlignment = Alignment.Center
+            ) { Icon(UiIcons.Expand, stringResource(R.string.share_corner), tint = LionTheme.colors.Ink, modifier = Modifier.size(LionIcon.Medium).graphicsLayer { rotationZ = 90f + (editor.chosen?.turn ?: 0f) }) }
+        }
         val bigger = stringResource(R.string.share_bigger)
         val smaller = stringResource(R.string.share_smaller)
         val flip = stringResource(R.string.share_flip)
@@ -360,6 +420,7 @@ private fun StoryOverlay(editor: StoryEditor, isTrash: (Offset) -> Boolean, modi
 }
 
 private const val ZoomStep = 1.15f
+private val HandleSize = 30.dp
 
 @Composable
 private fun StoryItem.label(): String = piece?.label ?: text?.takeIf { it.isNotBlank() } ?: stringResource(if (photo != null) R.string.share_item_photo else R.string.share_item_sticker)
@@ -368,10 +429,18 @@ private fun StoryItem.label(): String = piece?.label ?: text?.takeIf { it.isNotB
 @Composable
 private fun Trash(editor: StoryEditor, modifier: Modifier) {
     val motion = LionTheme.tokens.motion
-    AnimatedVisibility(editor.isCarrying, modifier, enter = fadeIn(tween(motion.short)) + scaleIn(initialScale = 0.6f), exit = fadeOut(tween(motion.quick)) + scaleOut(targetScale = 0.6f)) {
-        val grows by animateFloatAsState(if (editor.overTrash) 1.25f else 1f, label = "trash")
-        val fill by animateColorAsState(if (editor.overTrash) LionTheme.colors.DangerFill else LionTheme.colors.Ink.copy(alpha = 0.6f), label = "trashFill")
-        Box(Modifier.size(TrashSize).scale(grows).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
+    // Al tirar algo da un trago antes de irse
+    val gulp = remember { Animatable(0f) }
+    LaunchedEffect(editor.thrown) {
+        if (editor.thrown == 0) return@LaunchedEffect
+        gulp.snapTo(1f)
+        gulp.animateTo(0f, tween(motion.medium))
+    }
+    AnimatedVisibility(editor.isCarrying || gulp.value > 0f, modifier, enter = fadeIn(tween(motion.short)) + scaleIn(initialScale = 0.6f), exit = fadeOut(tween(motion.quick)) + scaleOut(targetScale = 0.6f)) {
+        val isHot = editor.overTrash || gulp.value > 0f
+        val grows by animateFloatAsState(if (isHot) 1.2f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "trash")
+        val fill by animateColorAsState(if (isHot) LionTheme.colors.DangerFill else LionTheme.colors.Ink.copy(alpha = 0.6f), label = "trashFill")
+        Box(Modifier.size(TrashSize).graphicsLayer { val size = grows + 0.18f * sin(gulp.value * PI.toFloat()); scaleX = size; scaleY = size }.clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
             Icon(UiIcons.Trash, stringResource(R.string.share_trash), tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Large))
         }
     }
@@ -380,11 +449,11 @@ private fun Trash(editor: StoryEditor, modifier: Modifier) {
 /** Salir, deshacer y lo que se añade sin abrir nada. Va encima del lienzo y se aparta mientras se mueve algo. */
 @Composable
 private fun BoxScope.StoryTools(
-    canUndo: Boolean, isHidden: Boolean, onClose: () -> Unit, onUndo: () -> Unit, onWrite: () -> Unit, onSticker: () -> Unit, onPhoto: () -> Unit, onBack: () -> Unit
+    canUndo: Boolean, isHidden: Boolean, isOver: Boolean, onClose: () -> Unit, onUndo: () -> Unit, onWrite: () -> Unit, onSticker: () -> Unit, onPhoto: () -> Unit, onBack: () -> Unit
 ) {
     val motion = LionTheme.tokens.motion
-    val ink = LionTheme.colors.OnDark
-    val glass = LionTheme.colors.Ink.copy(alpha = 0.42f)
+    val ink = if (isOver) LionTheme.colors.OnDark else LionTheme.colors.TextPrimary
+    val glass = if (isOver) LionTheme.colors.Ink.copy(alpha = 0.42f) else LionTheme.colors.CardBackground
     AnimatedVisibility(!isHidden, Modifier.align(Alignment.TopCenter), enter = fadeIn(tween(motion.short)), exit = fadeOut(tween(motion.quick))) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = LionSpace.x20, vertical = LionSpace.x12), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
             LionIconButton(UiIcons.Close, stringResource(R.string.kit_close), onClose, size = ToolSize, background = glass, tint = ink)
@@ -395,9 +464,9 @@ private fun BoxScope.StoryTools(
                 Box(Modifier.pressable(onWrite).size(ToolSize).semantics { contentDescription = write }, contentAlignment = Alignment.Center) {
                     Text("Aa", style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
                 }
-                LionIconButton(UiIcons.Barbell, stringResource(R.string.share_stickers), onSticker, size = ToolSize, background = Color.Transparent, tint = ink)
-                LionIconButton(UiIcons.Camera, stringResource(R.string.share_photo_sticker), onPhoto, size = ToolSize, background = Color.Transparent, tint = ink)
-                LionIconButton(UiIcons.Drop, stringResource(R.string.share_background), onBack, size = ToolSize, background = Color.Transparent, tint = ink)
+                LionIconButton(UiIcons.Sticker, stringResource(R.string.share_stickers), onSticker, size = ToolSize, background = Color.Transparent, tint = ink)
+                LionIconButton(UiIcons.Image, stringResource(R.string.share_photo_sticker), onPhoto, size = ToolSize, background = Color.Transparent, tint = ink)
+                LionIconButton(UiIcons.Palette, stringResource(R.string.share_background), onBack, size = ToolSize, background = Color.Transparent, tint = ink)
             }
         }
     }
@@ -407,22 +476,22 @@ private val ToolSize = 46.dp
 
 /** Lo que se le puede hacer a lo elegido. */
 @Composable
-private fun ItemToolbar(editor: StoryEditor, onWrite: (StoryItem) -> Unit, onCompare: () -> Unit) {
+private fun ItemToolbar(editor: StoryEditor, onWrite: (StoryItem) -> Unit, onCompare: () -> Unit, onInk: () -> Unit) {
     val item = editor.chosen ?: return
-    val size = LionSize.Row
-    val inks = storyInks()
+    @Composable
+    fun Tool(icon: ImageVector, label: Int, tint: Color = LionTheme.colors.TextPrimary, onClick: () -> Unit) =
+        LionIconButton(icon, stringResource(label), onClick, size = LionSize.Large, background = Color.Transparent, tint = tint)
     LionToolbar {
-        LionIconButton(UiIcons.Minus, stringResource(R.string.share_smaller), { editor.zoom(1 / ZoomStep) }, size = size)
-        LionIconButton(UiIcons.Plus, stringResource(R.string.share_bigger), { editor.zoom(ZoomStep) }, size = size)
+        Tool(UiIcons.Minus, R.string.share_smaller) { editor.zoom(1 / ZoomStep) }
+        Tool(UiIcons.Plus, R.string.share_bigger) { editor.zoom(ZoomStep) }
         LionToolbarDivider()
-        if (item.text != null) LionIconButton(UiIcons.Edit, stringResource(R.string.share_edit_text), { onWrite(item) }, size = size)
-        if (item.piece == SharePiece.Volume) LionIconButton(UiIcons.Scale, stringResource(R.string.share_compare_with), onCompare, size = size)
-        // Cada toque pasa al siguiente color
-        if (item.sticker != null) LionIconButton(UiIcons.Drop, stringResource(R.string.share_color), { editor.change(item.id) { it.copy(ink = inks[(inks.indexOf(it.ink) + 1) % inks.size]) } }, size = size)
-        LionIconButton(UiIcons.Layers, stringResource(R.string.share_flip), editor::flip, size = size)
-        LionIconButton(UiIcons.Copy, stringResource(R.string.share_duplicate), editor::copy, size = size)
+        if (item.text != null) Tool(UiIcons.Edit, R.string.share_edit_text) { onWrite(item) }
+        if (item.piece == SharePiece.Volume) Tool(UiIcons.Turn, R.string.share_compare_with, onClick = onCompare)
+        if (item.sticker != null || item.text != null) Tool(UiIcons.Palette, R.string.share_color, onClick = onInk)
+        Tool(UiIcons.UpDown, R.string.share_flip, onClick = editor::flip)
+        Tool(UiIcons.Copy, R.string.share_duplicate, onClick = editor::copy)
         LionToolbarDivider()
-        LionIconButton(UiIcons.Trash, stringResource(R.string.share_take_out), { editor.remove() }, size = size, tint = LionTheme.colors.NegativeText)
+        Tool(UiIcons.Trash, R.string.share_take_out, LionTheme.colors.NegativeText) { editor.remove() }
     }
 }
 

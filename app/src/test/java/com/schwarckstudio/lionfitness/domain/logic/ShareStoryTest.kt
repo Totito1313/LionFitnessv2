@@ -38,6 +38,28 @@ class ShareStoryTest {
     }
 
     @Test
+    fun `let go at an edge it comes back enough to be seen`() {
+        val corner = text.copy(x = 1f, y = 1f).keptIn(1000f, 2000f, 300f, 300f, 200f)
+        assertEquals(950f to 1950f, corner.x * 1000f to corner.y * 2000f)
+        val small = text.copy(x = 0f, y = 0.5f).keptIn(1000f, 2000f, 100f, 100f, 200f)
+        assertEquals("something small fits whole", 50f, small.x * 1000f, 0.1f)
+        val body = text.copy(x = 0.82f, y = 0.7f)
+        assertEquals("what bleeds on purpose stays", body, body.keptIn(1000f, 2000f, 700f, 1500f, 200f))
+    }
+
+    @Test
+    fun `pulling a corner turns and resizes around the middle`() {
+        val box = StoryBox(500f, 500f, 200f, 200f, 0f)
+        assertEquals(600f to 600f, box.corner())
+        val (zoom, turn) = box.pulled(600f, 500f, 500f, 700f)
+        assertEquals(2f, zoom, 0.01f)
+        assertEquals(90f, turn, 0.1f)
+        val (x, y) = box.copy(turn = 90f).corner()
+        assertEquals(400f, x, 0.1f)
+        assertEquals(600f, y, 0.1f)
+    }
+
+    @Test
     fun `near the middle or straight it sticks`() {
         val near = text.copy(x = 0.507f, y = 0.3f, turn = 87f).snapped()
         assertEquals(listOf(0.5f, 0.3f, 90f), listOf(near.x, near.y, near.turn))

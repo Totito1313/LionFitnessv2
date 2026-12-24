@@ -1,5 +1,8 @@
 package com.schwarckstudio.lionfitness.ui.components.share
 
+import com.schwarckstudio.lionfitness.domain.logic.StoryAlign
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +65,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun StoryPage(
-    look: ShareLook, items: List<StoryItem>, data: ShareData, photo: ImageBitmap?, own: Color, modifier: Modifier = Modifier, onMeasured: (id: Int, size: IntSize) -> Unit = { _, _ -> }
+    look: ShareLook, items: List<StoryItem>, data: ShareData, photo: ImageBitmap?, own: Color, modifier: Modifier = Modifier, pull: StoryPull? = null, onMeasured: (id: Int, size: IntSize) -> Unit = { _, _ -> }
 ) {
     val ink = rememberShareInk(look, own)
     val words = shareWords(data)
@@ -85,9 +88,16 @@ internal fun StoryPage(
                     val x = (item.x * width).roundToInt()
                     val y = (item.y * height).roundToInt()
                     it.placeWithLayer(if (item.pinned) x else x - it.width / 2, if (item.pinned) y else y - it.height / 2) {
-                        scaleX = item.scale
-                        scaleY = item.scale
-                        rotationZ = item.turn
+                        val amount = if (pull?.id == item.id) pull.amount() else 0f
+                        val fits = if (amount == 0f || pull == null) 1f else minOf(1f, pull.size / (maxOf(it.width, it.height) * item.scale))
+                        val drawn = item.scale * lerp(1f, fits, amount)
+                        scaleX = drawn
+                        scaleY = drawn
+                        rotationZ = item.turn * (1f - amount)
+                        if (pull != null && amount > 0f) {
+                            translationX = (pull.at.x - x) * amount
+                            translationY = (pull.at.y - y) * amount
+                        }
                         transformOrigin = if (item.pinned) TransformOrigin(0f, 0f) else TransformOrigin.Center
                     }
                 }
@@ -96,6 +106,9 @@ internal fun StoryPage(
         }
     }
 }
+
+/** Algo a lo que tira la papelera: se encoge hasta [size] y se va a [at], en píxeles de la imagen, según [amount], de 0 a 1. */
+internal class StoryPull(val id: Int, val at: Offset, val size: Float, val amount: () -> Float)
 
 private val BrandMargin = 24.dp
 
@@ -114,7 +127,7 @@ private fun StoryThing(item: StoryItem, data: ShareData, look: ShareLook, words:
     val ink = item.ink?.let(::parseHexColor) ?: LionTheme.colors.TextPrimary
     when {
         item.piece != null -> StoryPiece(item.piece, data, look, words, panel)
-        item.text != null -> StoryText(item.text, item.font, ink, item.boxed)
+        item.text != null -> StoryText(item.text, item.font, ink, item.boxed, item.align)
         item.sticker != null -> LionIcons.getDrawableResId(item.sticker)?.let { Icon(painterResource(it), null, Modifier.size(StickerSize), tint = ink) }
         item.photo != null -> {
             val context = LocalContext.current
@@ -136,14 +149,16 @@ internal fun StoryFont.style(): TextStyle = when (this) {
 }
 
 @Composable
-private fun StoryText(text: String, font: StoryFont, ink: Color, boxed: Boolean) {
+private fun StoryText(text: String, font: StoryFont, ink: Color, boxed: Boolean, align: StoryAlign) {
     val colors = LionTheme.colors
     val modifier = Modifier.widthIn(max = StoryWide)
-    if (!boxed) Text(text, modifier, ink, style = font.style(), textAlign = TextAlign.Center)
+    if (!boxed) Text(text, modifier, ink, style = font.style(), textAlign = align.text)
     else Box(modifier.clip(LionShapes.Tile).background(ink).padding(horizontal = LionSpace.x14, vertical = LionSpace.x6)) {
-        Text(text, style = font.style(), color = if (ink.luminance() > 0.4f) colors.Ink else colors.OnDark, textAlign = TextAlign.Center)
+        Text(text, style = font.style(), color = if (ink.luminance() > 0.4f) colors.Ink else colors.OnDark, textAlign = align.text)
     }
 }
+
+internal val StoryAlign.text: TextAlign get() = when (this) { StoryAlign.Center -> TextAlign.Center; StoryAlign.Start -> TextAlign.Start; StoryAlign.End -> TextAlign.End }
 
 /** [content] a su tamaño y encogido hasta caber entero, para enseñarlo en pequeño. Con [asPage], a lo ancho del lienzo. */
 @Composable

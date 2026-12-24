@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.em
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.BodyZone
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.CompareSpan
 import com.schwarckstudio.lionfitness.domain.logic.RankBoard
 import com.schwarckstudio.lionfitness.domain.logic.ShareBack
 import com.schwarckstudio.lionfitness.domain.logic.ShareData
@@ -197,6 +198,9 @@ private fun Compared(data: ShareData, look: ShareLook, words: ShareWords) {
     val colors = LionTheme.colors
     val drawing = vehicleColorsOn(colors.TextPrimary, if (colors.TextPrimary.luminance() > 0.5f) colors.Ink else colors.OnDark)
     Column(Modifier.width(ComparedWidth), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        // De qué kilos se habla, si no son los de lo que se comparte
+        val since = when (look.span) { CompareSpan.This -> null; CompareSpan.Month -> monthText(data.month, appLocale); CompareSpan.Always -> stringResource(R.string.share_compared_always) }
+        if (since != null) Text(since, style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary)
         val shown = if (count <= MostDrawn) count else 1
         // Un cohete es alto y un tren, largo: a cada uno, el ancho que le queda bien
         val columns = if (!thing.isDrawn) 6 else if (shown == 1) 1 else if (thing.drawingRatio < 1f) 6 else 2

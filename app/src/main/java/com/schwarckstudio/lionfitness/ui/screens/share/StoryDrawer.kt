@@ -146,7 +146,7 @@ private fun Pieces(
         state.months.take(MostMonths).forEach { month -> LionChip(monthText(month, appLocale), month == data.month, { onMonth(month) }) }
     }
     val words = shareWords(data)
-    val tileLook = remember(editor.look.thing) { ShareLook(thing = editor.look.thing) }
+    val tileLook = remember(editor.look.thing, editor.look.span) { ShareLook(thing = editor.look.thing, span = editor.look.span) }
     val ink = rememberShareInk(tileLook, own)
     val possible = SharePiece.entries.filter { it.isIn(data) }
     val used = editor.items.mapNotNull { it.piece }.toSet()
@@ -161,7 +161,7 @@ private fun Pieces(
                 }
             }
             index == possible.size -> ActionTile(stringResource(R.string.share_text_piece), onWrite) { Text("Aa", style = LionType.headline, color = LionTheme.colors.TextPrimary) }
-            index == possible.size + 1 -> ActionTile(stringResource(R.string.share_photo_piece), onPhotoItem) { Icon(UiIcons.Camera, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(LionIcon.Large)) }
+            index == possible.size + 1 -> ActionTile(stringResource(R.string.share_photo_piece), onPhotoItem) { Icon(UiIcons.Image, null, tint = LionTheme.colors.TextPrimary, modifier = Modifier.size(LionIcon.Large)) }
             else -> PieceTile(stringResource(R.string.share_name_piece), ink.accent, isUsed = false, { StoryItem(0, text = name) }, editor, whereOnPage, isTrash, onDone) {
                 Text(name.orEmpty(), style = LionType.hero, color = ink.colors.TextPrimary)
             }
@@ -198,7 +198,7 @@ private fun RowScope.PieceTile(
             detectDragGesturesAfterLongPress(
                 onDragStart = { at ->
                     finger = here?.localToWindow(at) ?: at
-                    where(finger)?.let { to -> haptics.tap(); editor.lift(editor.add(make(), to.x.coerceIn(0f, 1f), to.y.coerceIn(0f, 1f))) }
+                    where(finger)?.let { to -> haptics.tap(); editor.lift(editor.add(make(), to.x.coerceIn(0f, 1f), to.y.coerceIn(0f, 1f)), isNew = true) }
                 },
                 onDrag = { change, step ->
                     change.consume()
@@ -250,8 +250,8 @@ private fun Backs(look: ShareLook, own: Color, hasPhoto: Boolean, onLook: (Share
     }
     LionButtonGroup(
         listOf(
-            GroupPiece(onPhoto, stringResource(R.string.share_photo), UiIcons.Camera, active = look.back == ShareBack.Photo),
-            GroupPiece({ mixing = true }, stringResource(R.string.share_color_other), UiIcons.Drop, active = look.back == ShareBack.Accent && look.accent != null && kinds.none { it.toHex() == look.accent })
+            GroupPiece(onPhoto, stringResource(R.string.share_photo), UiIcons.Image, active = look.back == ShareBack.Photo),
+            GroupPiece({ mixing = true }, stringResource(R.string.share_color_other), UiIcons.Palette, active = look.back == ShareBack.Accent && look.accent != null && kinds.none { it.toHex() == look.accent })
         ), Modifier.fillMaxWidth(), size = LionButtonSize.Large, fill = true
     )
     if ((look.back == ShareBack.Photo && hasPhoto) || look.back == ShareBack.Clear) LionTabs(

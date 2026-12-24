@@ -100,6 +100,43 @@ class StoryEditorTest {
     }
 
     @Test
+    fun `leaving the bin gives it back and it says so`() {
+        val felt = mutableListOf<StoryFeel>()
+        editor.onFeel = { felt += it }
+        touch { down(Offset(180f, 320f)); repeat(10) { moveBy(Offset(0f, 28f)) }; repeat(10) { moveBy(Offset(0f, -20f)) }; up() }
+        assertEquals(listOf(1, 2, 3), look.items!!.map { it.id })
+        assertEquals(listOf(StoryFeel.Lift, StoryFeel.OnBin, StoryFeel.OffBin), felt.filter { it != StoryFeel.Snap })
+        assertEquals(0, editor.thrown)
+    }
+
+    @Test
+    fun `what comes out of the drawer over the bin is not thrown away`() {
+        editor.lift(2, isNew = true)
+        editor.carry(Offset(0f, 270f), isOverTrash = true)
+        assertFalse(editor.overTrash)
+        editor.drop()
+        assertEquals("it goes where it can be seen", 0.45f, item(2).y)
+        editor.lift(2, isNew = true)
+        editor.carry(Offset(0f, -100f), isOverTrash = false)
+        editor.carry(Offset(0f, 200f), isOverTrash = true)
+        editor.drop()
+        assertEquals("once moved away, the bin works", listOf(1, 3), look.items!!.map { it.id })
+        assertEquals(0, marks)
+    }
+
+    @Test
+    fun `one finger on the corner turns and resizes`() {
+        editor.select(2)
+        val corner = editor.handle(24f)!!
+        assertEquals(Offset(230f, 340f), corner)
+        touch { down(corner); repeat(10) { moveBy(Offset(5f, 2f)) }; up() }
+        assertEquals(2f, item(2).scale, 0.1f)
+        assertEquals(0f, item(2).turn, 1f)
+        assertEquals(0.5f to 0.5f, item(2).x to item(2).y)
+        assertEquals("one undo takes it back", 1 to 1, marks to keeps)
+    }
+
+    @Test
     fun `two fingers make it bigger even if one lands outside`() {
         touch {
             down(0, Offset(180f, 320f)); down(1, Offset(180f, 420f))
