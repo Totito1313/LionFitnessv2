@@ -20,6 +20,8 @@ val BlockPage.customizeTitle: Int
 val Block.title: Int
     get() = when (this) {
         Block.HomeToday -> R.string.block_today
+        Block.HomeYear -> R.string.block_year
+        Block.HomeRecap -> R.string.block_recap
         Block.HomeStart -> R.string.block_start
         Block.HomeActions -> R.string.block_actions
         Block.HomeVolume -> R.string.report_volume
@@ -71,6 +73,8 @@ val Block.title: Int
 val Block.icon: ImageVector
     get() = when (this) {
         Block.HomeToday -> UiIcons.Play
+        Block.HomeYear -> UiIcons.Trophy
+        Block.HomeRecap -> UiIcons.Calendar
         Block.HomeStart -> UiIcons.Sparkle
         Block.HomeActions -> UiIcons.Plus
         Block.HomeVolume -> UiIcons.Barbell
@@ -117,7 +121,7 @@ val Block.icon: ImageVector
 /** Sin nada que mostrar no salen en su pantalla: hay que decirlo donde se ponen y se quitan. */
 val Block.waitsForData: Boolean
     get() = when (this) {
-        Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeMuscles,
+        Block.HomeYear, Block.HomeRecap, Block.HomeVolume, Block.HomeStreak, Block.HomeRecords, Block.HomeMuscles,
         Block.HomeRoutines, Block.HomeRecent, Block.HomeActivity, Block.ProgressHighlights, Block.ProgressMuscles,
         Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach,
         Block.HomeHeavy, Block.HomeSets, Block.ProgressZones, Block.MusclesBalance, Block.MusclesCompare,

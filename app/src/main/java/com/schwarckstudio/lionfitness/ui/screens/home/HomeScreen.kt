@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.BlockSize
@@ -63,6 +64,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
 import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
@@ -106,9 +108,13 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     // Sin plan ni entrenos la semana no tiene nada que contar: manda lo que hay que hacer para empezar
     val week = state.week?.takeIf { state.recent.isNotEmpty() || state.plan != null }
     val coached by coach.uiState.collectAsStateWithLifecycle()
+    val hints = LocalHints.current
     val hasContent = { block: Block ->
         when (block) {
             Block.HomeCoach -> coached.hasSomethingFor(BlockPage.Home)
+            Block.HomeYear -> state.year != null
+            // Hasta saber qué se ha cerrado ya, no se enseña: no aparece para irse
+            Block.HomeRecap -> state.recap != null && hints.seen?.contains(state.recap?.key) == false
             Block.HomeStart -> state.steps.isNeeded
             Block.HomeWeek -> state.week != null
             Block.HomeRoutines -> state.routines.isNotEmpty()
@@ -174,6 +180,13 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                 onCreateRoutine = { navigator.navigate(Screen.CreateRoutine()) },
                 onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { coached.makesRoutines }
             )
+            Block.HomeYear -> state.year?.let { YearCard(it) { navigator.navigate(Screen.Year(it.year)) } }
+            Block.HomeRecap -> state.recap?.let { recap ->
+                WeekRecapCard(
+                    recap, onHide = { hints.onSeen(recap.key) }, onOpen = { navigator.replace(Screen.Workouts) },
+                    onFix = { muscle: Muscle -> navigator.navigate(Screen.Recommend(muscle)) }.takeIf { coached.makesRoutines }
+                )
+            }
             Block.HomeStart -> FirstStepsCard(
                 state.steps,
                 onStep = {

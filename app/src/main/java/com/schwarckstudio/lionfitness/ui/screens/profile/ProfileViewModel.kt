@@ -21,7 +21,7 @@ import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.domain.logic.strongest
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
-import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
+import com.schwarckstudio.lionfitness.domain.logic.weekStreak
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingUiState
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart

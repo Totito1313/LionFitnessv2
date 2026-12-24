@@ -37,6 +37,18 @@
 "TC_descanso_a_medida" to { settle(40) },
 "TD_reloj_grande" to { lieStill(); settle(12) },
 //--
+"TE_inicio_ano" to { go(Screen.Home); settle(24) },
+"TF_ano_portada" to { go(Screen.Year(2026)); settle(40) },
+"TG0_ano_entrenos" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG1_ano_kilos" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG2_ano_dias" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG3_ano_ejercicio" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG4_ano_subio" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG5_ano_musculos" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG6_ano_racha" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG7_ano_records" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+"TG8_ano_final" to { compose.onRoot().performTouchInput { click(Offset(width * 0.8f, height * 0.5f)) }; settle(50) },
+//--
 "D1_rutinas" to { go(Screen.Routines); settle() },
 "DE_rutinas_menu" to { tap("Otras maneras de empezar"); settle() },
 "DF_conviene" to { go(Screen.Home); settle(); go(Screen.Routines); settle(20); tap("para ti", last = true); settle(20); drag(360f); settle() },

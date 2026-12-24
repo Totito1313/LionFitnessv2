@@ -120,7 +120,7 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coa
     HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
         val shown = StatsRange.entries[page]
         val now = state.byRange[shown] ?: return@HorizontalPager
-        if (shown == StatsRange.All) state.history?.let { WholeHistoryPage(it, now, padding) } else Period(now, state.sets, today, padding, coach)
+        if (shown == StatsRange.All) state.history?.let { WholeHistoryPage(it, now, state.years, padding) } else Period(now, state.sets, today, padding, coach)
     }
 }
 

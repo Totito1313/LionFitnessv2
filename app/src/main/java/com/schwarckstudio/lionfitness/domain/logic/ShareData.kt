@@ -10,7 +10,6 @@ import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.model.bestFirst
 import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.domain.usecase.BodyFacts
-import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
 import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart

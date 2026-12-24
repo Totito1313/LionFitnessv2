@@ -2467,4 +2467,53 @@
         <item quantity="many">A %d repeticiones de tu marca</item>
         <item quantity="other">A %d repeticiones de tu marca</item>
     </plurals>
+    <string name="block_year">Tu año</string>
+    <string name="block_recap">Resumen de la semana</string>
+    <string name="year_title">Tu %1$d</string>
+    <string name="year_note">Página a página, para ver y compartir</string>
+    <string name="year_cover">Tu año en LionFitness</string>
+    <string name="year_cover_line">Esto es lo que hiciste.</string>
+    <string name="year_trained">Entrenaste</string>
+    <string name="year_trained_line">veces, %1$s en total. Tu mes fue %2$s, con %3$d.</string>
+    <string name="year_kilos">Levantaste</string>
+    <string name="year_kilos_like">kilos, %1$s</string>
+    <string name="year_day">Tu día es el</string>
+    <string name="year_day_line">%1$d de los %2$d días que viniste.</string>
+    <string name="year_exercise">Tu ejercicio del año</string>
+    <string name="year_lift">Lo que más subió</string>
+    <string name="year_lift_line">%1$s: de %2$s a %3$s kg de máximo estimado.</string>
+    <string name="year_muscles">Lo que más trabajaste</string>
+    <string name="year_then_one">Después, %1$s.</string>
+    <string name="year_then_two">Después, %1$s y %2$s.</string>
+    <string name="year_streak">Sin fallar ninguna</string>
+    <string name="year_streak_line">semanas seguidas.</string>
+    <string name="year_records">Superaste tu marca</string>
+    <string name="year_end">De un vistazo</string>
+    <string name="year_end_line">Nos vemos en %1$d.</string>
+    <string name="year_streak_unit">semanas seguidas</string>
+    <string name="year_few_title">Aún no hay año que contar</string>
+    <string name="year_few_text">Con ocho entrenos en %1$d, aquí sale tu resumen.</string>
+    <string name="recap_title">Así fue tu semana</string>
+    <string name="recap_of">%1$d de %2$d</string>
+    <string name="recap_more">%1$s que la anterior</string>
+    <string name="recap_one">Una sola cosa para la próxima</string>
+    <string name="recap_gap">%1$s: %2$s de %3$d series</string>
+    <string name="recap_fix">Hacer una rutina</string>
+    <string name="recap_all">Todos tus músculos llegaron a su meta.</string>
+    <string name="recap_hide">Quitar el resumen</string>
+    <plurals name="year_sets">
+        <item quantity="one">Le hiciste %d serie.</item>
+        <item quantity="many">Le hiciste %d series.</item>
+        <item quantity="other">Le hiciste %d series.</item>
+    </plurals>
+    <plurals name="year_times">
+        <item quantity="one">vez.</item>
+        <item quantity="many">veces.</item>
+        <item quantity="other">veces.</item>
+    </plurals>
+    <plurals name="year_records_unit">
+        <item quantity="one">récord</item>
+        <item quantity="many">récords</item>
+        <item quantity="other">récords</item>
+    </plurals>
 </resources>

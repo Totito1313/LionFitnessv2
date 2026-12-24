@@ -25,6 +25,7 @@ import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.logic.trainedIn
 import com.schwarckstudio.lionfitness.domain.logic.wholeHistoryOf
 import com.schwarckstudio.lionfitness.domain.logic.workoutsPerWeek
+import com.schwarckstudio.lionfitness.domain.logic.yearsToTell
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
 import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
@@ -33,7 +34,7 @@ import com.schwarckstudio.lionfitness.domain.model.bestFirst
 import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.domain.model.toLook
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
-import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
+import com.schwarckstudio.lionfitness.domain.logic.weekStreak
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -125,7 +126,9 @@ data class StatisticsUiState(
 data class ProgressUiState(
     val isLoading: Boolean = true, val byRange: Map<StatsRange, StatisticsUiState> = emptyMap(), val history: WholeHistory? = null,
     /** Las series de esta semana frente a la meta de cada músculo. */
-    val sets: List<GoalProgress> = emptyList()
+    val sets: List<GoalProgress> = emptyList(),
+    /** Los años que dan para contarse, del último al primero. */
+    val years: List<Int> = emptyList()
 ) {
     val hasWorkouts: Boolean get() = history != null
 }
@@ -135,7 +138,7 @@ class StatisticsScreenViewModel @Inject constructor(getReports: GetWorkoutReport
     val uiState: StateFlow<ProgressUiState> = combine(getReports(), bodyDao.getAll(), settings.setGoals.map(SetGoals::read)) { reports, measures, goals ->
         val today = LocalDate.now()
         val weights = measures.filter { it.metric == BodyMetric.WEIGHT }
-        ProgressUiState(false, StatsRange.entries.associateWith { progressOf(reports, weights, it, today) }, wholeHistoryOf(reports, today), SetGoals.progress(reports.trainedIn(today.weekStart()), goals).asSeenInWeek())
+        ProgressUiState(false, StatsRange.entries.associateWith { progressOf(reports, weights, it, today) }, wholeHistoryOf(reports, today), SetGoals.progress(reports.trainedIn(today.weekStart()), goals).asSeenInWeek(), yearsToTell(reports))
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProgressUiState())
 }
 

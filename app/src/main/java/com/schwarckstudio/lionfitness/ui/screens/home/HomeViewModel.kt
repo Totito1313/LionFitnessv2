@@ -17,6 +17,8 @@ import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
 import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.SetGoals
+import com.schwarckstudio.lionfitness.domain.logic.WeekRecap
+import com.schwarckstudio.lionfitness.domain.logic.YearRecap
 import com.schwarckstudio.lionfitness.domain.logic.asSeenInWeek
 import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
@@ -26,12 +28,15 @@ import com.schwarckstudio.lionfitness.domain.logic.sumByWeek
 import com.schwarckstudio.lionfitness.domain.logic.sumLastWeekSoFar
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.logic.trainedIn
+import com.schwarckstudio.lionfitness.domain.logic.weekRecapOf
+import com.schwarckstudio.lionfitness.domain.logic.yearRecapOf
+import com.schwarckstudio.lionfitness.domain.logic.yearToCelebrate
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.model.toLook
 import com.schwarckstudio.lionfitness.domain.usecase.GetRoutineLooksUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
-import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
+import com.schwarckstudio.lionfitness.domain.logic.weekStreak
 import com.schwarckstudio.lionfitness.ui.screens.statistics.LiftRecord
 import com.schwarckstudio.lionfitness.ui.screens.statistics.recordsOf
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
@@ -107,6 +112,9 @@ data class HomeUiState(
     val monthDays: Map<LocalDate, RoutineLook> = emptyMap(),
     val weightGoal: Double? = null,
     val weights: List<BodyMeasurementEntity> = emptyList(),
+    /** Cómo fue la semana que se acaba, y el año. Solo cuando toca contarlo. */
+    val recap: WeekRecap? = null,
+    val year: YearRecap? = null,
     /** Cómo se ve lo de arriba. */
     val top: HomeTop = HomeTop.Slide
 )
@@ -185,7 +193,9 @@ class HomeViewModel @Inject constructor(
             challenges = challengesOf(reports, YearMonth.from(today)),
             sets = SetGoals.progress(reports.trainedIn(today.weekStart()), goals).asSeenInWeek(),
             monthKilos = reports.filter { YearMonth.from(day(it)) == YearMonth.from(today) }.sumOf { it.volumeKg },
-            weights = weights
+            weights = weights,
+            recap = weekRecapOf(reports, goals, plans.plan?.days?.count { it != null }, today),
+            year = yearToCelebrate(today)?.let { yearRecapOf(reports, it, today) }
         )
     }.combine(settings.homeTop) { state, top -> state.copy(top = HomeTop.read(top)) }.combine(settings.weightGoal) { state, goal -> state.copy(weightGoal = goal) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 

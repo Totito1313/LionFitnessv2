@@ -51,6 +51,19 @@ class ShareCapture {
     }
 }
 
+/** Lo que se ve aquí es la imagen que da [capture], al tamaño que tenga en la pantalla. */
+@Composable
+fun Modifier.capturedBy(capture: ShareCapture): Modifier = drawWithContent {
+    // Leer la petición aquí hace que pedir la imagen repinte el lienzo
+    val pending = capture.request
+    if (pending != null && !pending.isCompleted && size.width >= 1f && size.height >= 1f) {
+        val image = ImageBitmap(size.width.roundToInt(), size.height.roundToInt(), ImageBitmapConfig.Argb8888)
+        draw(this, layoutDirection, Canvas(image), size) { this@drawWithContent.drawContent() }
+        pending.complete(image)
+    }
+    drawContent()
+}
+
 /** Compone [content] a tamaño real y lo enseña reducido, entero, en el sitio que tenga. Lo que se captura es el original. */
 @Composable
 fun ShareCanvas(capture: ShareCapture, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -60,16 +73,7 @@ fun ShareCanvas(capture: ShareCapture, modifier: Modifier = Modifier, content: @
             // Nada se mueve: la imagen se puede pedir en cualquier momento
             CompositionLocalProvider(LocalDensity provides density, LocalMotionEnabled provides false) {
                 Box(
-                    Modifier.drawWithContent {
-                        // Leer la petición aquí hace que pedir la imagen repinte el lienzo
-                        val pending = capture.request
-                        if (pending != null && !pending.isCompleted && size.width >= 1f && size.height >= 1f) {
-                            val image = ImageBitmap(size.width.roundToInt(), size.height.roundToInt(), ImageBitmapConfig.Argb8888)
-                            draw(this, layoutDirection, Canvas(image), size) { this@drawWithContent.drawContent() }
-                            pending.complete(image)
-                        }
-                        drawContent()
-                    }
+                    Modifier.capturedBy(capture)
                 ) { content() }
             }
         },

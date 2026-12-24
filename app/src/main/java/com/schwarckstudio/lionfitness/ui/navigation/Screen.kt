@@ -82,6 +82,9 @@ sealed interface Screen {
     /** Los retos del mes y las insignias. */
     @Serializable data object Challenges : Screen
 
+    /** Un año de entrenos, en páginas que se deslizan y se comparten. */
+    @Serializable data class Year(val year: Int) : Screen
+
     /** Cómo le fue a la persona en cada entreno, sus notas y cómo le sienta cada ejercicio. */
     @Serializable data object Journal : Screen
 

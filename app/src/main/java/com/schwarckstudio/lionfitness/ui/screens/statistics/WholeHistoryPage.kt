@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,8 +44,10 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionHint
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTimeline
+import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.TimelineEntry
 import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
 import com.schwarckstudio.lionfitness.ui.components.workouts.countText
@@ -52,6 +57,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.isDrawn
 import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColors
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -67,13 +73,23 @@ import java.time.format.TextStyle
 
 /** Todo lo entrenado desde el primer día: cuánto, qué meses y lo que ha ido pasando. */
 @Composable
-internal fun WholeHistoryPage(history: WholeHistory, state: StatisticsUiState, padding: PaddingValues) {
+internal fun WholeHistoryPage(history: WholeHistory, state: StatisticsUiState, years: List<Int>, padding: PaddingValues) {
     val navigator = LocalNavigator.current
     val list = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionTheme.tokens.card.gap.dp)) {
         item(key = "hint") { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { LionHint("progress_all", stringResource(R.string.history_hint_title), stringResource(R.string.history_hint_text), Modifier.fillMaxWidth(0.72f), tail = 0.84f) } }
         item(key = "total") { Total(history) }
         item(key = "months") { Months(history) }
+        items(years, key = { "year $it" }) { year ->
+            LionPill(onClick = { navigator.navigate(Screen.Year(year)) }) {
+                IconCircle(UiIcons.Trophy, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = LionTheme.colors.RoutineOchre)
+                Column(Modifier.weight(1f).padding(horizontal = LionSpace.x14)) {
+                    PillTitle(stringResource(R.string.year_title, year))
+                    Text(stringResource(R.string.year_note), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+                }
+                Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Small), LionTheme.colors.TextTertiary)
+            }
+        }
         item(key = "strength") { StrengthWidget(BlockSize.Wide, state.lifts.strengthChange(), state.strength, state.lifts, isChart = true, told = stringResource(R.string.history_since_start)) { state.lifts.firstOrNull()?.let { navigator.navigate(Screen.ExerciseDetail(it.exercise.exerciseId)) } } }
         item(key = "story") {
             LionCard(Modifier.fillMaxWidth()) {

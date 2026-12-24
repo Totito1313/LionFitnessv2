@@ -43,7 +43,6 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 private val CELL = 15.dp
 private val GAP = 4.dp
@@ -133,13 +132,3 @@ private fun dayDetail(day: LocalDate, sets: Int): String {
 
 /** De 0 (nada) a 4 (el día con más series de los que se ven). */
 internal fun level(sets: Int, max: Int): Int = if (sets <= 0 || max <= 0) 0 else (sets * 4 + max - 1) / max
-
-/** Semanas seguidas con al menos un entrenamiento. La actual cuenta si ya se entrenó, y si no, no la rompe. */
-fun weekStreak(days: Set<LocalDate>, today: LocalDate): Int {
-    val weeks = days.map { it.weekStart() }.toSet()
-    var week = today.weekStart()
-    if (week !in weeks) week = week.minusWeeks(1)
-    val start = week
-    while (week in weeks) week = week.minusWeeks(1)
-    return ChronoUnit.WEEKS.between(week, start).toInt()
-}

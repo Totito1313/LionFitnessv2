@@ -15,6 +15,9 @@ private val Widget = BlockSize.entries.toList()
  */
 enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockSize.Wide), val size: BlockSize = sizes.first(), val placed: Boolean = true) {
     HomeToday(BlockPage.Home, Widget, BlockSize.Large),
+    // Solo a final de año y los domingos
+    HomeYear(BlockPage.Home),
+    HomeRecap(BlockPage.Home),
     HomeStart(BlockPage.Home),
     HomeActions(BlockPage.Home),
     HomeCoach(BlockPage.Home),
@@ -86,7 +89,7 @@ object BlockLayout {
 
     /** Los que llegaron cuando aún no se apuntaba lo quitado: si no están, es que no se conocen. */
     private val ARRIVED = setOf(
-        Block.HomeStrength, Block.ProgressVolume, Block.ProgressWorkouts, Block.ProgressHeavy, Block.ProgressLifts,
+        Block.HomeYear, Block.HomeRecap, Block.HomeStrength, Block.ProgressVolume, Block.ProgressWorkouts, Block.ProgressHeavy, Block.ProgressLifts,
         Block.HomeHeavy, Block.HomeChallenges, Block.HomeSets, Block.ProgressZones, Block.BodySides, Block.BodyRatios, Block.BodyPhotos, Block.MusclesShare, Block.MusclesCompare,
         Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach
     )

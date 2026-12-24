@@ -9,7 +9,6 @@ import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
-import com.schwarckstudio.lionfitness.ui.components.workouts.weekStreak
 import com.schwarckstudio.lionfitness.ui.screens.auth.authErrorText
 import com.schwarckstudio.lionfitness.ui.screens.body.bmi
 import com.schwarckstudio.lionfitness.ui.screens.body.parse

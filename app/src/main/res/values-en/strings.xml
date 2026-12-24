@@ -2376,4 +2376,50 @@
         <item quantity="one">%d rep from your record</item>
         <item quantity="other">%d reps from your record</item>
     </plurals>
+    <string name="block_year">Your year</string>
+    <string name="block_recap">Week in review</string>
+    <string name="year_title">Your %1$d</string>
+    <string name="year_note">Page by page, to look back and share</string>
+    <string name="year_cover">Your year in LionFitness</string>
+    <string name="year_cover_line">This is what you did.</string>
+    <string name="year_trained">You trained</string>
+    <string name="year_trained_line">times, %1$s in all. Your month was %2$s, with %3$d.</string>
+    <string name="year_kilos">You lifted</string>
+    <string name="year_kilos_like">kilos, %1$s</string>
+    <string name="year_day">Your day is</string>
+    <string name="year_day_line">%1$d of the %2$d days you showed up.</string>
+    <string name="year_exercise">Your exercise of the year</string>
+    <string name="year_lift">What went up the most</string>
+    <string name="year_lift_line">%1$s: from %2$s to %3$s kg estimated max.</string>
+    <string name="year_muscles">What you worked the most</string>
+    <string name="year_then_one">Then, %1$s.</string>
+    <string name="year_then_two">Then, %1$s and %2$s.</string>
+    <string name="year_streak">Without missing one</string>
+    <string name="year_streak_line">weeks in a row.</string>
+    <string name="year_records">You beat your best</string>
+    <string name="year_end">At a glance</string>
+    <string name="year_end_line">See you in %1$d.</string>
+    <string name="year_streak_unit">weeks in a row</string>
+    <string name="year_few_title">No year to tell yet</string>
+    <string name="year_few_text">With eight workouts in %1$d, your recap shows up here.</string>
+    <string name="recap_title">How your week went</string>
+    <string name="recap_of">%1$d of %2$d</string>
+    <string name="recap_more">%1$s vs the week before</string>
+    <string name="recap_one">Just one thing for next week</string>
+    <string name="recap_gap">%1$s: %2$s of %3$d sets</string>
+    <string name="recap_fix">Make a routine</string>
+    <string name="recap_all">Every muscle reached its goal.</string>
+    <string name="recap_hide">Dismiss the recap</string>
+    <plurals name="year_sets">
+        <item quantity="one">You did %d set of it.</item>
+        <item quantity="other">You did %d sets of it.</item>
+    </plurals>
+    <plurals name="year_times">
+        <item quantity="one">time.</item>
+        <item quantity="other">times.</item>
+    </plurals>
+    <plurals name="year_records_unit">
+        <item quantity="one">record</item>
+        <item quantity="other">records</item>
+    </plurals>
 </resources>

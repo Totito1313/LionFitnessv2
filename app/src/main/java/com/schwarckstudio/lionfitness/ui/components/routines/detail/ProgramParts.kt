@@ -157,7 +157,7 @@ private val MedalSize = 32.dp
 
 /** «14 a 20 dic», o con los dos meses si cambia. En inglés el mes va delante: «Dec 14 to 20». */
 @Composable
-private fun ClosedRange<LocalDate>.text(): String {
+internal fun ClosedRange<LocalDate>.text(): String {
     val locale = appLocale
     val isSame = start.month == endInclusive.month
     val monthFirst = locale.language == "en"

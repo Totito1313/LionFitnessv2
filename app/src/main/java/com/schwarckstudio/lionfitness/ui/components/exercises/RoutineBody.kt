@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
@@ -48,26 +49,31 @@ import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.face
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
+import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.PosterTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 
 /** El color de una rutina, para rellenos con [LionColors.OnDark] encima. */
 val RoutineKind.color: Color
-    @Composable @ReadOnlyComposable get() = with(LionTheme.colors) {
-        when (this@color) {
-            RoutineKind.Push -> RoutinePush
-            RoutineKind.Pull -> RoutinePull
-            RoutineKind.Legs -> RoutineLegs
-            RoutineKind.Core -> RoutineCore
-            RoutineKind.Full -> RoutineFull
-            RoutineKind.Other -> RoutineOther
-        }
-    }
+    @Composable @ReadOnlyComposable get() = colorIn(LionTheme.colors)
+
+/** El mismo, de una paleta: fuera de Compose no hay tema al que preguntar. */
+internal fun RoutineKind.colorIn(colors: LionColors): Color = when (this) {
+    RoutineKind.Push -> colors.RoutinePush
+    RoutineKind.Pull -> colors.RoutinePull
+    RoutineKind.Legs -> colors.RoutineLegs
+    RoutineKind.Core -> colors.RoutineCore
+    RoutineKind.Full -> colors.RoutineFull
+    RoutineKind.Other -> colors.RoutineOther
+}
+
+internal fun RoutineLook.colorIn(colors: LionColors): Color = ownColor?.let(::parseHexColor) ?: kind.colorIn(colors)
 
 /** El que le puso la persona a una rutina, [own], o el de lo que más trabaja. */
 @Composable
@@ -83,16 +89,16 @@ val RoutineLook.tint: Color @Composable @ReadOnlyComposable get() = color.readab
 /** Los colores del cuerpo sobre un color vivo: la silueta lo oscurece y lo que se trabaja va en blanco. */
 @Composable
 @ReadOnlyComposable
-internal fun posterColors(): BodyColors {
-    val poster = LionTheme.tokens.poster
-    val colors = LionTheme.colors
-    return BodyColors(colors.Ink.copy(alpha = poster.silhouette), colors.Ink.copy(alpha = poster.muscle), colors.OnDark, Color.Transparent)
-}
+internal fun posterColors(): BodyColors = posterColorsIn(LionTheme.colors, LionTheme.tokens.poster)
+
+internal fun posterColorsIn(colors: LionColors, poster: PosterTokens) = BodyColors(colors.Ink.copy(alpha = poster.silhouette), colors.Ink.copy(alpha = poster.muscle), colors.OnDark, Color.Transparent)
 
 /** Lo que falta por hacer: el mismo dibujo, sin color. */
 @Composable
 @ReadOnlyComposable
-private fun restingColors(): BodyColors = LionTheme.colors.TextPrimary.let { BodyColors(it.copy(alpha = 0.1f), it.copy(alpha = 0.06f), it.copy(alpha = 0.5f), Color.Transparent) }
+private fun restingColors(): BodyColors = restingColorsIn(LionTheme.colors)
+
+internal fun restingColorsIn(colors: LionColors) = colors.TextPrimary.let { BodyColors(it.copy(alpha = 0.1f), it.copy(alpha = 0.06f), it.copy(alpha = 0.5f), Color.Transparent) }
 
 internal fun BodyWork.main(): Set<MusclePart> = MusclePart.entries.filter { shade(it) >= 1f }.toSet()
 
@@ -102,12 +108,17 @@ internal fun BodyWork.strength(part: MusclePart, helper: Float): Float = shade(p
 /** Lo que se mira: lo que le da nombre a la rutina. En una de abdomen con dominadas, el abdomen. */
 @Composable
 private fun rememberFocus(work: BodyWork, kind: RoutineKind): Set<MusclePart> =
-    remember(work, kind) { work.main().let { main -> main.filter { it.muscle in kind.face }.toSet().ifEmpty { main } } }
+    remember(work, kind) { work.focusFor(kind) }
+
+internal fun BodyWork.focusFor(kind: RoutineKind): Set<MusclePart> = main().let { main -> main.filter { it.muscle in kind.face }.toSet().ifEmpty { main } }
+
+/** El lado por el que mejor se ven esas partes. */
+internal fun bestSide(form: BodyForm, parts: Set<MusclePart>): BodyShapes = listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(parts) }
 
 @Composable
 private fun rememberSide(work: BodyWork, focus: Set<MusclePart>): BodyShapes {
     val form = LocalBodyForm.current
-    return remember(work, form, focus) { focus.let { main -> listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(main) } } }
+    return remember(work, form, focus) { bestSide(form, focus) }
 }
 
 /**
