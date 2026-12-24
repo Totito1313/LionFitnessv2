@@ -2504,7 +2504,7 @@
     <plurals name="widget_rest_days"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
     <string name="widget_month">This month</string>
     <string name="widget_month_first">It\'s your first month</string>
-    <string name="widget_month_kilos">kilos vs. %1$s so far</string>
+    <string name="widget_month_kilos">in kilos, vs. %1$s so far</string>
     <string name="widget_month_against">against %1$s</string>
     <string name="widget_effort">Average effort</string>
     <string name="widget_effort_none">Say how many reps you had left after a set and see here how hard you push</string>
@@ -2521,4 +2521,30 @@
     <string name="widget_time_block">Training time</string>
     <string name="widget_month_block">This month and the last</string>
     <plurals name="widget_sets_count"><item quantity="one">%1$d set</item><item quantity="other">%1$d sets</item></plurals>
+    <string name="nav_coach">Tips</string>
+    <string name="menu_settings_note">Settings is always there: everything else is changed from it</string>
+    <string name="menu_hide">Take %1$s off the menu</string>
+    <string name="menu_show">Put %1$s in the menu</string>
+    <string name="menu_hidden">Not in the menu</string>
+    <string name="notif_then">Then, %1$s</string>
+    <string name="notif_figure_set">Set</string>
+    <string name="notif_figure_weight">Weight</string>
+    <string name="notif_figure_reps">Reps</string>
+    <string name="notif_figure_next">Next with</string>
+    <string name="settings_live">Live notification</string>
+    <string name="live_how">Try it on your phone: pull down the shade or lock it to see it</string>
+    <string name="live_clock">Clock</string>
+    <string name="live_clock_note">Just the basics: what is next and the time</string>
+    <string name="live_sets">In stretches</string>
+    <string name="live_sets_note">A bar with a stretch per exercise and the muscle moving along it</string>
+    <string name="live_filling">Filling rest</string>
+    <string name="live_filling_note">A bar that moves towards what comes next</string>
+    <string name="live_figures">Three figures</string>
+    <string name="live_figures_note">Rest, weight and set, big</string>
+    <string name="live_muscle">Muscle</string>
+    <string name="live_muscle_note">What you are working, drawn on the side, and what comes after</string>
+    <string name="live_try">Try</string>
+    <string name="live_stop">Stop</string>
+    <string name="live_blocked">Your phone does not let it go on top or on the lock screen.</string>
+    <string name="live_allow">Allow</string>
 </resources>

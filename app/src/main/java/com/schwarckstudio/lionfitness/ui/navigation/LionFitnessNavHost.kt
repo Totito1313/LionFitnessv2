@@ -236,6 +236,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     }
     val mainViewModel = hiltViewModel<MainViewModel>(activity)
     val island by mainViewModel.island.collectAsStateWithLifecycle()
+    val menu by mainViewModel.menu.collectAsStateWithLifecycle()
     BackToHomeThenExit(navigator, activity)
     val openWorkout by mainViewModel.openWorkout.collectAsStateWithLifecycle()
     LaunchedEffect(openWorkout) {
@@ -311,7 +312,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
                     }
                 }
             } }
-            BottomBars(navigator, island, quickAction(currentScreen, routinesTab, navigator) { measuring = true }.takeUnless { topBarState.content?.let { it.screen == currentScreen && it.hidesAction } == true }, facePagers[currentScreen.destination], hazeState, scrollingDown)
+            BottomBars(navigator, island, menu, quickAction(currentScreen, routinesTab, navigator) { measuring = true }.takeUnless { topBarState.content?.let { it.screen == currentScreen && it.hidesAction } == true }, facePagers[currentScreen.destination], hazeState, scrollingDown)
             TopBar(topBarState, currentScreen, hazeState, covering, Modifier.align(Alignment.TopCenter), from) { screen ->
                 facePagers[screen.destination]?.let { pager -> screen.facesOfSection.indexOfFirst { it.screen == screen } - pager.facePosition } ?: 0f
             }
@@ -364,7 +365,7 @@ private class ScrollWatcher(private val onChange: (Boolean) -> Unit, private val
 
 /** La isla de navegación y, encima, lo que cambia con la sección: acción principal, entreno en marcha y píldora. */
 @Composable
-private fun BottomBars(navigator: LionNavigator, items: List<Destination>, action: QuickAction?, facePager: PagerState?, hazeState: HazeState, scrollingDown: Boolean) {
+private fun BottomBars(navigator: LionNavigator, items: List<Destination>, menuItems: List<Destination>, action: QuickAction?, facePager: PagerState?, hazeState: HazeState, scrollingDown: Boolean) {
     val screen = navigator.currentScreen
     val section = screen.section(items)
     var menuOpen by remember { mutableStateOf(false) }
@@ -408,7 +409,7 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, actio
             Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = island.side.dp, bottom = (island.bottom + island.height + island.rowGap).dp)
                 .menuReveal(menu, LionTheme.tokens.menu.radius.dp) { TransformOrigin(1f, 1f) }
         ) {
-            CornerMenu(IslandLayout.inMenu(items), hazeState, {
+            CornerMenu(menuItems, hazeState, {
                 menuOpen = false
                 if (IslandLayout.hasIsland(items, it)) navigator.replaceAll(it.screen) else navigator.navigate(it.screen)
             })

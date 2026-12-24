@@ -16,12 +16,15 @@ import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.Badge
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.Challenge
+import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.domain.logic.MenuLayout
 import com.schwarckstudio.lionfitness.domain.logic.badgesOf
 import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.domain.logic.strongest
-import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.domain.logic.weekStreak
+import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingUiState
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
@@ -57,7 +60,9 @@ data class ProfileUiState(
     val challenges: List<Challenge> = emptyList(),
     /** Cómo se sintió la última vez que lo contó. */
     val felt: Pair<LocalDate, Int>? = null,
-    val lastPhoto: LocalDate? = null
+    val lastPhoto: LocalDate? = null,
+    /** Lo que ya se abre desde la barra o su menú. */
+    val atHand: Set<Destination> = emptySet()
 )
 
 @HiltViewModel
@@ -85,7 +90,8 @@ class ProfileViewModel @Inject constructor(
             profile = profile, isGuest = account == null, hasOwnPhoto = own != null, weight = last?.value, felt = felt, lastPhoto = photo,
             change = if (last != null && before != null) last.value - before.value to LocalDate.ofEpochDay(before.day) else null
         )
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProfileUiState())
+    }.combine(combine(settings.menu, settings.island) { menu, island -> IslandLayout.read(island).let { it + MenuLayout.read(menu, it).shown }.toSet() }) { state, atHand -> state.copy(atHand = atHand) }
+        .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProfileUiState())
 
     fun save(name: String, fields: OnboardingUiState) {
         viewModelScope.launch {

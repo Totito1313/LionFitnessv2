@@ -1,7 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 /** A dónde llevan la isla de navegación y su menú, en el orden del menú. El nombre se guarda: no se cambia. */
-enum class Destination { Home, Progress, Training, Body, Profile, Community, Exercises, News, Settings }
+enum class Destination { Home, Progress, Training, Body, Profile, Community, Exercises, Journal, Challenges, Photos, Tools, Coach, News, Settings }
 
 /** Qué lleva la isla. El menú va siempre al final de ella y tiene lo que no esté puesto. */
 object IslandLayout {

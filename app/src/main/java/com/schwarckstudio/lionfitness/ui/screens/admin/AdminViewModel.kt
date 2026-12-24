@@ -6,6 +6,8 @@ import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.domain.logic.MenuItems
+import com.schwarckstudio.lionfitness.domain.logic.MenuLayout
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
@@ -37,6 +39,7 @@ data class AdminUiState(
     val tokens: DesignTokens = DesignTokens(),
     val look: Appearance = Appearance(),
     val island: List<Destination> = IslandLayout.default,
+    val menu: MenuItems = MenuLayout.read(null, IslandLayout.default),
     val coach: CoachRules = CoachRules(),
     val ready: Boolean = false
 )
@@ -49,10 +52,11 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
 
     /** Una fila que se suelta en su sitio nuevo tampoco: volvería atrás un instante. */
     private val island = Edited(settings.island.map(IslandLayout::read))
+    private val menu = Edited(settings.menu.map { MenuLayout.read(it, emptyList()) })
 
     val uiState: StateFlow<AdminUiState> = combine(settings.design, settings.appearance, island.flow, settings.coachRules, edited) { saved, look, island, coach, mine ->
-        AdminUiState(mine ?: saved, look, island, coach, ready = true)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, AdminUiState())
+        AdminUiState(mine ?: saved, look, island, coach = coach, ready = true)
+    }.combine(menu.flow) { state, menu -> state.copy(menu = MenuItems(menu.shown - state.island.toSet(), menu.hidden - state.island.toSet())) }.stateIn(viewModelScope, SharingStarted.Eagerly, AdminUiState())
 
     init {
         viewModelScope.launch {
@@ -79,6 +83,14 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
     fun setIsland(items: List<Destination>) {
         island.set(items)
         save { setIsland(IslandLayout.write(items).takeIf { items != IslandLayout.default }) }
+    }
+
+    /** Lo que lleva el menú. Lo que va en la isla se guarda con ello: al quitarlo de allí vuelve a su sitio. */
+    fun setMenu(items: MenuItems) {
+        val inIsland = uiState.value.island
+        val whole = MenuItems(items.shown.let { shown -> inIsland.filter { it !in shown } + shown }, items.hidden)
+        menu.set(whole)
+        save { setMenu(MenuLayout.write(whole)) }
     }
 
     /** Pone un aspecto entero: el que se pegó, o el de fábrica. */

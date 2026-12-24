@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -81,6 +82,14 @@ private fun TrainingPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         LionSwitchRow(stringResource(R.string.settings_rest_adapts), state.restAdapts, viewModel::setRestAdapts, icon = UiIcons.Level, subtitle = stringResource(R.string.settings_rest_adapts_note))
         RowDivider()
         LionSwitchRow(stringResource(R.string.settings_big_clock), state.bigClock, viewModel::setBigClock, icon = UiIcons.Expand, subtitle = stringResource(R.string.settings_big_clock_note))
+        // En uno que solo sabe enseñar la de siempre no hay nada que elegir
+        if (liveLooks().size > 1) {
+            var choosing by rememberSaveable { mutableStateOf(false) }
+            val look by viewModel.liveLook.collectAsStateWithLifecycle()
+            RowDivider()
+            LionRow(stringResource(R.string.settings_live), icon = UiIcons.Bell, subtitle = stringResource(look.label), onClick = { choosing = true })
+            if (choosing) LiveLookSheet(viewModel) { choosing = false }
+        }
     }
     LionGroup(stringResource(R.string.training_your_sets)) {
         LionSwitchRow(stringResource(R.string.settings_warmup), state.offersWarmup, viewModel::setOffersWarmup, icon = UiIcons.Flame, subtitle = stringResource(R.string.settings_warmup_note))

@@ -8,17 +8,28 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.schwarckstudio.lionfitness.data.model.BodyForm
+import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.domain.logic.LiveLook
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
+import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import kotlinx.coroutines.withContext
 
 /**
  * Mantiene vivo el entrenamiento con la app en segundo plano y la pantalla apagada: la notificación
@@ -29,6 +40,9 @@ class ActiveWorkoutService : Service() {
 
     @Inject lateinit var manager: ActiveWorkoutManager
     @Inject lateinit var restAlert: RestAlert
+    @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var routines: RoutinesRepository
+    @Inject lateinit var users: UserRepository
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var notification: WorkoutNotification
@@ -75,9 +89,18 @@ class ActiveWorkoutService : Service() {
             // Si el sistema reinició la app, el entrenamiento está en el archivo y no en memoria
             manager.restore()
             launch {
-                manager.state.map { WorkoutNotification.key(it) }.distinctUntilChanged().collect {
-                    val state = manager.state.value
-                    if (state.isActive) notification.show(state) else stop()
+                val form = combine(settings.bodyForm, users.profile) { chosen, profile -> BodyForm.of(chosen, profile.gender) }.first()
+                withContext(Dispatchers.Default) { loadBody(form) }
+                notification.pictures = LivePictures(this@ActiveWorkoutService, form)
+                combine(manager.state.map { WorkoutNotification.key(it) }.distinctUntilChanged(), settings.liveLook.map(LiveLook::read), routines.routineColors) { _, look, colors -> look to colors }.collectLatest { (look, colors) ->
+                    // La barra del descanso no la mueve el sistema: se la vuelve a publicar cada poco mientras dure
+                    do {
+                        val state = manager.state.value
+                        if (!state.isActive) return@collectLatest stop()
+                        notification.show(state, look, state.routineId?.let(colors::get))
+                        val again = look == LiveLook.Filling && state.isRestTimerRunning
+                        if (again) delay(FILL_EVERY)
+                    } while (again)
                 }
             }
             launch {
@@ -110,6 +133,9 @@ class ActiveWorkoutService : Service() {
     }
 
     companion object {
+        /** Con menos, el teléfono empieza a saltarse publicaciones. */
+        private const val FILL_EVERY = 2_000L
+
         const val ACTION_COMPLETE = "complete"
         const val ACTION_TOGGLE_PAUSE = "toggle_pause"
         const val ACTION_SKIP_REST = "skip_rest"

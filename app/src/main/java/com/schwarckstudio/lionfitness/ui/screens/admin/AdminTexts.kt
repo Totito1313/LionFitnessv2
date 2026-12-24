@@ -36,6 +36,11 @@ internal object AdminTexts {
         Destination.Profile -> inLanguage("Perfil", "Profile")
         Destination.Community -> inLanguage("Comunidad", "Community")
         Destination.Exercises -> inLanguage("Ejercicios", "Exercises")
+        Destination.Journal -> inLanguage("Diario", "Journal")
+        Destination.Challenges -> inLanguage("Retos", "Challenges")
+        Destination.Photos -> inLanguage("Fotos", "Photos")
+        Destination.Tools -> inLanguage("Herramientas", "Tools")
+        Destination.Coach -> inLanguage("Consejos", "Tips")
         Destination.News -> inLanguage("Noticias", "News")
         Destination.Settings -> inLanguage("Ajustes", "Settings")
     }

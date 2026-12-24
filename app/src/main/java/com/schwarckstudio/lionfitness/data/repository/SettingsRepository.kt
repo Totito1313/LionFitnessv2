@@ -72,6 +72,9 @@ interface SettingsRepository {
     suspend fun setOffersWarmup(enabled: Boolean)
     /** Con el teléfono quieto, el descanso ocupa la pantalla entera. */
     val bigClock: Flow<Boolean>
+    /** La forma de la notificación en vivo mientras se entrena. */
+    val liveLook: Flow<String?>
+    suspend fun setLiveLook(look: String)
     suspend fun setBigClock(enabled: Boolean)
     /** A qué hora se recuerda el entreno del día, en minutos desde medianoche; null, no se recuerda. */
     val reminder: Flow<Int?>
@@ -126,6 +129,9 @@ interface SettingsRepository {
     suspend fun setEdgeStyle(name: String)
     suspend fun setDesignJson(json: String?)
     suspend fun setIsland(items: String?)
+    /** Lo que se ha cambiado del menú de la barra; null, como viene. */
+    val menu: Flow<String?>
+    suspend fun setMenu(items: String?)
     suspend fun setBlocks(page: BlockPage, blocks: String?)
     suspend fun setShareLook(topic: ShareTopic, look: String?)
     suspend fun setLastBackup(date: Long)
@@ -209,6 +215,8 @@ class SettingsRepositoryImpl @Inject constructor(
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
+        val LIVE_LOOK = stringPreferencesKey("live_look")
+        val MENU = stringPreferencesKey("menu")
         val HOME_TOP = stringPreferencesKey("home_top")
         val HEAT_BY = stringPreferencesKey("heat_by")
         val SEEN_HINTS = stringSetPreferencesKey("seen_hints")
@@ -379,6 +387,18 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setHomeTop(name: String) {
         dataStore.edit { it[Keys.HOME_TOP] = name }
+    }
+
+    override val liveLook: Flow<String?> = dataStore.data.map { it[Keys.LIVE_LOOK] }.distinctUntilChanged()
+
+    override suspend fun setLiveLook(look: String) {
+        dataStore.edit { it[Keys.LIVE_LOOK] = look }
+    }
+
+    override val menu: Flow<String?> = dataStore.data.map { it[Keys.MENU] }
+
+    override suspend fun setMenu(items: String?) {
+        dataStore.edit { if (items == null) it.remove(Keys.MENU) else it[Keys.MENU] = items }
     }
 
     override suspend fun setIsland(items: String?) {

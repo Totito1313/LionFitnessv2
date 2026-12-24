@@ -28,7 +28,7 @@ import dev.chrisbanes.haze.HazeState
 @Composable
 fun CornerMenu(items: List<Destination>, hazeState: HazeState?, onOpen: (Destination) -> Unit, modifier: Modifier = Modifier) {
     val (sections, others) = items.partition { it < Destination.News }
-    FrostMenu(modifier.islandShadow(LionShapes.Menu).width(LionTheme.tokens.menu.width.dp), source = hazeState, scrolls = false) {
+    FrostMenu(modifier.islandShadow(LionShapes.Menu).width(LionTheme.tokens.menu.width.dp), source = hazeState) {
         sections.forEach { MenuRow(it, onOpen) }
         if (sections.isNotEmpty() && others.isNotEmpty()) Hairline(Modifier.padding(horizontal = LionSpace.x12, vertical = LionSpace.x6))
         others.forEach { MenuRow(it, onOpen) }

@@ -295,7 +295,7 @@ fun LionArea(values: List<Double>, description: String, modifier: Modifier = Mod
         val span = days?.let { it.last() - it.first() }?.takeIf { it > 0 }
         val points = values.mapIndexed { index, value ->
             val along = if (span != null && days != null) (days[index] - days.first()) / span.toFloat() else index / (values.size - 1f)
-            Offset(along * (size.width - dot), dot + (1 - ((value - low) / range).toFloat()) * (size.height - dot * 2 - BASE.toPx()))
+            Offset(along * (size.width - dot - EndRoom.toPx()), dot + (1 - ((value - low) / range).toFloat()) * (size.height - dot * 2 - BASE.toPx()))
         }
         val line = Path().apply {
             moveTo(points.first().x, points.first().y)
@@ -313,6 +313,9 @@ fun LionArea(values: List<Double>, description: String, modifier: Modifier = Mod
         drawCircle(color, dot * ((reveal - 0.8f) / 0.2f).coerceIn(0f, 1f), points.last())
     }
 }
+
+/** Lo que se deja a la derecha del punto: abajo del todo, la esquina redonda de la tarjeta lo cortaba. */
+private val EndRoom = 12.dp
 
 /** La parte de la izquierda en la que la línea aún se está encendiendo. */
 private const val TrailIn = 0.28f

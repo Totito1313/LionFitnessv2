@@ -7,11 +7,11 @@ import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.domain.logic.MenuLayout
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
 import com.schwarckstudio.lionfitness.domain.logic.pulse
-import com.schwarckstudio.lionfitness.service.Door
 import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
 import com.schwarckstudio.lionfitness.service.TrainingReminder
@@ -62,6 +62,10 @@ class MainViewModel @Inject constructor(
     /** Lo que lleva la isla de navegación, en su orden. */
     val island = settingsRepository.island.map(IslandLayout::read)
         .stateIn(viewModelScope, SharingStarted.Eagerly, IslandLayout.default)
+
+    /** Lo que lleva su menú, sin lo que ya va en la isla. */
+    val menu = combine(settingsRepository.menu, settingsRepository.island) { menu, island -> MenuLayout.read(menu, IslandLayout.read(island)).shown }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, MenuLayout.read(null, IslandLayout.default).shown)
 
     /** El cuerpo del mapa muscular. */
     val bodyForm = combine(settingsRepository.bodyForm, userRepository.profile) { chosen, profile -> BodyForm.of(chosen, profile.gender) }

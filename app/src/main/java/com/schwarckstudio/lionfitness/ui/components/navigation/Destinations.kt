@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -8,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** La pantalla que abre. */
 val Destination.screen: Screen
@@ -19,6 +21,11 @@ val Destination.screen: Screen
         Destination.Profile -> Screen.Profile
         Destination.Community -> Screen.Community
         Destination.Exercises -> Screen.Exercises
+        Destination.Journal -> Screen.Journal
+        Destination.Challenges -> Screen.Challenges
+        Destination.Photos -> Screen.Photos()
+        Destination.Tools -> Screen.Tools()
+        Destination.Coach -> Screen.Coach
         Destination.News -> Screen.News
         Destination.Settings -> Screen.Settings
     }
@@ -41,6 +48,11 @@ fun Destination.label(): String = stringResource(
         Destination.Profile -> R.string.nav_profile
         Destination.Community -> R.string.nav_community
         Destination.Exercises -> R.string.nav_exercises
+        Destination.Journal -> R.string.journal_title
+        Destination.Challenges -> R.string.widget_challenges
+        Destination.Photos -> R.string.photos_title
+        Destination.Tools -> R.string.tools_title
+        Destination.Coach -> R.string.nav_coach
         Destination.News -> R.string.nav_news
         Destination.Settings -> R.string.nav_settings
     }
@@ -58,6 +70,11 @@ fun DestinationIcon(destination: Destination, color: Color) {
         Destination.Profile -> DrawSvgPath(SvgPaths.PROFILE_VECTOR, color, whole, viewportWidth = 24f, viewportHeight = 24f)
         Destination.Community -> DrawSvgPath(SvgPaths.COMMUNITY_VECTOR, color, whole, viewportWidth = 24f, viewportHeight = 24f)
         Destination.Exercises -> SvgPaths.ENERGY_SCORE_PARTS.forEach { DrawSvgPath(it, color, whole) }
+        Destination.Journal -> Icon(UiIcons.Note, null, whole, color)
+        Destination.Challenges -> Icon(UiIcons.Trophy, null, whole, color)
+        Destination.Photos -> Icon(UiIcons.Camera, null, whole, color)
+        Destination.Tools -> Icon(UiIcons.Plates, null, whole, color)
+        Destination.Coach -> Icon(UiIcons.Sparkle, null, whole, color)
         Destination.News -> DrawSvgPath(SvgPaths.NEWS_VECTOR, color, whole, viewportWidth = 24f, viewportHeight = 24f)
         Destination.Settings -> DrawSvgPath(SvgPaths.SETTINGS_VECTOR, color, whole, viewportWidth = 24f, viewportHeight = 24f)
     }

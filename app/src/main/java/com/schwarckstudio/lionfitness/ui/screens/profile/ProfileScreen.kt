@@ -64,6 +64,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.UserEntity
 import com.schwarckstudio.lionfitness.data.model.Gender
 import com.schwarckstudio.lionfitness.data.model.Goal
 import com.schwarckstudio.lionfitness.domain.logic.Badge
+import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.challenges.BadgeMark
@@ -229,31 +230,39 @@ private fun Badges(badges: List<Badge>, onOpen: () -> Unit) = Column(verticalArr
     }
 }
 
-/** Lo suyo, cada cosa con lo último que pasó en ella. */
+/** Lo suyo, cada cosa con lo último que pasó en ella. Lo que ya está a un toque en el menú de la barra no se repite; lo que se quitó de él, sí. */
 @Composable
 private fun Yours(state: ProfileUiState, onOpen: (Screen) -> Unit) = LionGroup(stringResource(R.string.settings_yours)) {
     val locale = appLocale
-    LionRow(
-        stringResource(R.string.journal_title), icon = UiIcons.Note, onClick = { onOpen(Screen.Journal) },
-        subtitle = state.felt?.let { (day, mood) -> stringResource(R.string.profile_felt, pastDayText(day), stringResource(moodName(mood)).lowercase(locale)) } ?: stringResource(R.string.journal_row_note)
-    )
-    RowDivider()
-    LionRow(
-        stringResource(R.string.widget_challenges), icon = UiIcons.Trophy, onClick = { onOpen(Screen.Challenges) },
-        subtitle = state.challenges.takeIf { it.isNotEmpty() }?.let { all -> stringResource(R.string.profile_challenges_now, all.count { it.isDone }, all.size) }
-    )
-    RowDivider()
-    LionRow(
-        stringResource(R.string.photos_title), icon = UiIcons.Camera, onClick = { onOpen(Screen.Photos()) },
-        subtitle = state.lastPhoto?.let { stringResource(R.string.profile_last_photo, it.text("dMMMM", locale)) } ?: stringResource(R.string.photos_private)
-    )
-    RowDivider()
+    val rows = buildList<Pair<Destination, @Composable () -> Unit>> {
+        add(Destination.Journal to {
+            LionRow(
+                stringResource(R.string.journal_title), icon = UiIcons.Note, onClick = { onOpen(Screen.Journal) },
+                subtitle = state.felt?.let { (day, mood) -> stringResource(R.string.profile_felt, pastDayText(day), stringResource(moodName(mood)).lowercase(locale)) } ?: stringResource(R.string.journal_row_note)
+            )
+        })
+        add(Destination.Challenges to {
+            LionRow(
+                stringResource(R.string.widget_challenges), icon = UiIcons.Trophy, onClick = { onOpen(Screen.Challenges) },
+                subtitle = state.challenges.takeIf { it.isNotEmpty() }?.let { all -> stringResource(R.string.profile_challenges_now, all.count { it.isDone }, all.size) }
+            )
+        })
+        add(Destination.Photos to {
+            LionRow(
+                stringResource(R.string.photos_title), icon = UiIcons.Camera, onClick = { onOpen(Screen.Photos()) },
+                subtitle = state.lastPhoto?.let { stringResource(R.string.profile_last_photo, it.text("dMMMM", locale)) } ?: stringResource(R.string.photos_private)
+            )
+        })
+        add(Destination.Tools to { LionRow(stringResource(R.string.tools_title), icon = UiIcons.Plates, subtitle = stringResource(R.string.tools_row_note), onClick = { onOpen(Screen.Tools()) }) })
+    }
+    rows.filter { it.first !in state.atHand }.forEach { (_, row) ->
+        row()
+        RowDivider()
+    }
     LionRow(
         stringResource(R.string.nav_body_metrics), icon = UiIcons.Ruler, onClick = { onOpen(Screen.BodyMeasurements) },
         subtitle = state.change?.let { (kilos, since) -> stringResource(R.string.profile_weight_change, kilos.signedText(), since.text("dMMMM", locale)) } ?: stringResource(R.string.profile_body_note)
     )
-    RowDivider()
-    LionRow(stringResource(R.string.tools_title), icon = UiIcons.Plates, subtitle = stringResource(R.string.tools_row_note), onClick = { onOpen(Screen.Tools()) })
 }
 
 /** «Hoy», «Ayer», «El lunes» y, más atrás, «El 12 de diciembre». */

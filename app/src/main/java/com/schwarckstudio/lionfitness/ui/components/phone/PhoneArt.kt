@@ -144,6 +144,14 @@ class PhoneArt(private val context: Context, private val colors: LionColors, pri
         inset(margin, margin, margin, margin) { mark(routine, colors.OnDark, posterColorsIn(colors, tokens.poster)) }
     }
 
+    /** Lo que trabaja un ejercicio o una rutina, en su círculo de [color]. */
+    fun medal(routine: RoutineLook, color: Color): ImageBitmap = picture(DpSize(ShortcutSide, ShortcutSide)) {
+        clipPath(Path().apply { addOval(Rect(Offset.Zero, size)) }) {
+            drawRect(color)
+            mark(routine, colors.OnDark, posterColorsIn(colors, tokens.poster))
+        }
+    }
+
     fun shortcut(icon: ImageVector): ImageBitmap = picture(DpSize(ShortcutSide, ShortcutSide)) {
         drawRect(colors.Ink)
         val side = ShortcutSide.toPx() * 0.3f

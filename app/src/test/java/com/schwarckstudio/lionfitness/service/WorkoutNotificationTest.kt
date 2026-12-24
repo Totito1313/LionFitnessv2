@@ -5,6 +5,8 @@ import android.app.Notification
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.domain.logic.liveStretches
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
@@ -65,5 +67,38 @@ class WorkoutNotificationTest {
         val later = training.copy(liveStats = training.liveStats.copy(durationSeconds = 601))
         assertEquals(WorkoutNotification.key(training), WorkoutNotification.key(later))
         assertNotEquals(WorkoutNotification.key(training), WorkoutNotification.key(training.copy(isPaused = true)))
+    }
+
+    private val day = training.copy(
+        exercises = listOf(
+            ActiveWorkoutExercise("a", "Press de banca", sets = sets.map { it.copy(isCompleted = it.setNumber < 3) }), ActiveWorkoutExercise("b", "Remo", sets = sets.take(2).map { it.copy(id = "b${it.setNumber}", exerciseId = "b") })
+        )
+    )
+
+    /** What was done further ahead must not leave a hole in the bar. */
+    @Test
+    fun theBarHasAStretchPerExerciseAndGoesAsFarAsTheSetsDone() {
+        val (stretches, done) = liveStretches(day.exercises, "a")
+        assertEquals(listOf(3, 2), stretches.map { it.sets })
+        assertEquals(2, done)
+    }
+
+    @Test
+    @Config(sdk = [36])
+    fun everyLookCanGoOnTopAndKeepsItsButtons() {
+        val rest = day.copy(isRestTimerRunning = true, restEndsAt = System.currentTimeMillis() + 45_000, restTimeTotal = 90)
+        LiveLook.entries.forEach { look ->
+            listOf(day, rest, day.copy(isPaused = true)).forEach { state ->
+                val shown = notification.build(state, look)
+                // Lo que Android pide para ponerla arriba; en estas pruebas no sabe decirlo él
+                assertTrue("$look asks for it", shown.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING) && shown.flags and Notification.FLAG_ONGOING_EVENT != 0)
+                assertTrue("$look has a title and nothing drawn by hand", !shown.text(Notification.EXTRA_TITLE).isNullOrBlank() && shown.contentView == null && shown.bigContentView == null)
+                assertTrue("$look keeps its buttons", shown.buttons().isNotEmpty())
+            }
+        }
+        assertEquals("3/3", notification.build(day, LiveLook.Sets).shortCriticalText)
+        val filling = notification.build(rest, LiveLook.Filling)
+        assertEquals(90, filling.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
+        assertTrue(filling.extras.getInt(Notification.EXTRA_PROGRESS) in 44..46)
     }
 }

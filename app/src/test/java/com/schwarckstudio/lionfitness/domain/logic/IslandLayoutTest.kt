@@ -18,7 +18,7 @@ class IslandLayoutTest {
     fun `nothing saved gives the factory island, and its menu has the rest`() {
         assertEquals(listOf(Home, Progress, Training, Body), IslandLayout.read(null))
         assertEquals(IslandLayout.default, IslandLayout.read(""))
-        assertEquals(listOf(Profile, Destination.Community, Exercises, News, Settings), IslandLayout.inMenu(IslandLayout.default))
+        assertEquals(Destination.entries.drop(4), IslandLayout.inMenu(IslandLayout.default))
     }
 
     @Test

@@ -14,6 +14,8 @@ import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.service.LiveDemo
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
@@ -26,6 +28,7 @@ import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -87,7 +90,8 @@ class SettingsViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val exerciseRepository: ExerciseRepository,
     routines: RoutinesRepository,
-    userRepository: UserRepository
+    userRepository: UserRepository,
+    private val live: LiveDemo
 ) : ViewModel() {
 
     private val download = MutableStateFlow<Download?>(null)
@@ -130,6 +134,25 @@ class SettingsViewModel @Inject constructor(
     fun setRestAdapts(on: Boolean) = change { setRestAdapts(on) }
     fun setOffersWarmup(on: Boolean) = change { setOffersWarmup(on) }
     fun setBigClock(on: Boolean) = change { setBigClock(on) }
+
+    /** La forma de la notificación en vivo, y la que se está probando ahora en la barra. */
+    val liveLook: StateFlow<LiveLook> = settings.liveLook.map(LiveLook::read).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LiveLook.Clock)
+    private val _playing = MutableStateFlow<LiveLook?>(null)
+    val playing: StateFlow<LiveLook?> = _playing
+    private var demo: Job? = null
+
+    fun setLiveLook(look: LiveLook) = change { setLiveLook(look.name) }
+
+    fun tryLook(look: LiveLook?) {
+        demo?.cancel()
+        _playing.value = look
+        demo = look?.let {
+            viewModelScope.launch {
+                live.play(it)
+                _playing.value = null
+            }
+        }
+    }
     fun setLessMotion(on: Boolean) = change { setLessMotion(on) }
     fun setBar(kilos: Double) = change { setBarWeight(kilos) }
     fun setPlates(plates: Set<Double>) = change { setAvailablePlates(plates) }

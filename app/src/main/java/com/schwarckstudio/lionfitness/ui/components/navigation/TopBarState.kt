@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Un botón de la barra superior. [label] lo nombra para el lector de pantalla. */
 data class TopBarAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
@@ -110,6 +111,8 @@ fun ConfigureTopBar(
     val isCurrent = LocalNavigator.current.currentScreen == screen
     val onBack = onBackClick.takeUnless { isRootSection() && !closes }
     SideEffect {
-        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBack, closes, actions, menuItems, header, pinned, poster, hidesAction)
+        // Con menú «Más», editar y compartir van dentro: tres botones le quitaban el sitio al título
+        val (tucked, shown) = if (menuItems.isEmpty()) emptyList<TopBarAction>() to actions else actions.partition { it.icon == UiIcons.Edit || it.icon == UiIcons.Share }
+        if (isCurrent) state.content = TopBarContent(screen, title, subtitle, onBack, closes, shown, tucked.map { TopBarMenuItem(it.label, it.onClick, it.icon) } + menuItems, header, pinned, poster, hidesAction)
     }
 }
