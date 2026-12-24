@@ -509,6 +509,7 @@ internal object KnobGroups {
         millis("Entrada de cada fila", "Entrance of each row", 0f..1000f, read = { enter }, write = { copy(enter = it) })
         millis("Giro de las cifras", "Rolling figures", 0f..1500f, 50f, { roll }, { copy(roll = it) })
         millis("Entrada de una pantalla", "Screen entrance", 0f..600f, read = { screenEnter }, write = { copy(screenEnter = it) })
+        millis("Espera a que esté montada", "Wait until it is built", 0f..400f, read = { screenSettle }, write = { copy(screenSettle = it) })
         millis("Salida de una pantalla", "Screen exit", 0f..600f, read = { screenExit }, write = { copy(screenExit = it) })
         dp("Recorrido de una pantalla", "Screen travel", 0f..80f, 2f, { screenShift }, { copy(screenShift = it) })
         millis("Espera del segundo deslizamiento", "Wait for the second swipe", 1000f..5000f, 100f, { leaveWait }, { copy(leaveWait = it) })

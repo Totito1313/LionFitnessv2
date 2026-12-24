@@ -532,6 +532,8 @@ data class MotionTokens(
     val enter: Int = 420,
     val roll: Int = 650,
     val screenEnter: Int = 260,
+    /** Lo que se le espera, como mucho, a que esté montada antes de moverla: si no, se saltaría el principio. */
+    val screenSettle: Int = 140,
     val screenExit: Int = 150,
     /** Lo que se corre de lado una pantalla al entrar en ella o al volver. */
     val screenShift: Float = 28f,

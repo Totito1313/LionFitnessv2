@@ -7,6 +7,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.SeekableTransitionState
+import androidx.compose.animation.core.Transition
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -255,6 +259,8 @@ private fun ScreensAndBars(navigator: LionNavigator) {
             Door.Routine -> asked.routineId?.let { Screen.RoutineDetail(it) }
             Door.Weight -> { navigator.replaceAll(Screen.BodyMeasurements); measuring = true; null }
             Door.Week -> { navigator.replaceAll(Screen.Workouts); null }
+            Door.Progress -> { navigator.replaceAll(Screen.Statistics); null }
+            Door.Muscles -> { navigator.replaceAll(Screen.Muscles); null }
         }
         if (target != null && navigator.currentScreen != target) navigator.navigate(target)
     }
@@ -275,8 +281,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
             val posters = remember { mutableMapOf<String, RoutineLook>() }
-            SharedTransitionLayout(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { AnimatedContent(
-                targetState = currentScreen,
+            SharedTransitionLayout(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { rememberScreenTurn(currentScreen).AnimatedContent(
                 transitionSpec = {
                     // Lo viejo se va rápido y lo nuevo llega detrás, del lado del que se viene
                     val shift = (motion.screenShift * density.density).roundToInt() * from.x
@@ -284,8 +289,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
                         fadeOut(tween(motion.screenExit)) + slideOutHorizontally(tween(motion.screenExit)) { -shift } using null
                 },
                 modifier = Modifier.fillMaxSize().nestedScroll(scrollWatcher),
-                contentKey = { if (it.facesOfSection.isEmpty()) it else it.destination!! },
-                label = "screen"
+                contentKey = { if (it.facesOfSection.isEmpty()) it else it.destination!! }
             ) { screen ->
                 val depth = remember { navigator.backStack.lastIndex }
                 val travel = remember { PosterTravel(this@SharedTransitionLayout, this@AnimatedContent, posters) }
@@ -322,6 +326,42 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         ImportSheet(mainViewModel.shareImportEvent)
     }
 }
+
+/**
+ * El paso de una pantalla a otra. Primero monta la nueva con la vieja quieta delante, y solo cuando los fotogramas vuelven a ir a su paso
+ * empieza a moverlas: montarla cuesta, y si corriera el reloj la animación aparecería ya por la mitad. A quien cambia sin esperar a que
+ * acabe la anterior no se le hace esperar.
+ */
+@Composable
+private fun rememberScreenTurn(screen: Screen): Transition<Screen> {
+    val turn = remember { SeekableTransitionState(screen) }
+    val most = LionTheme.tokens.motion.screenSettle
+    LaunchedEffect(screen) {
+        if (turn.currentState == turn.targetState && turn.currentState != screen) {
+            turn.seekTo(0f, screen)
+            awaitCalm(most)
+        }
+        if (turn.currentState != screen || turn.targetState != screen) turn.animateTo(screen)
+    }
+    return rememberTransition(turn, label = "screen")
+}
+
+/** Hasta que dos fotogramas seguidos lleguen a tiempo o pasen [most] milisegundos. */
+private suspend fun awaitCalm(most: Int) {
+    val start = withFrameNanos { it }
+    var last = start
+    var calm = 0
+    while (calm < CalmFrames && last - start < most * 1_000_000L) {
+        val now = withFrameNanos { it }
+        calm = if (now - last < LateFrame) calm + 1 else 0
+        last = now
+    }
+}
+
+private const val CalmFrames = 2
+
+/** Más que esto entre dos fotogramas es que uno no llegó, también a 60 Hz. */
+private const val LateFrame = 18_000_000L
 
 /** De qué lado llega la pantalla nueva: se compara cuántas había en el historial al cambiar con las que hay ahora. */
 @Composable

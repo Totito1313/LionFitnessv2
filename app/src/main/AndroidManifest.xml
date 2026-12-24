@@ -78,6 +78,66 @@
                 android:resource="@xml/widget_week_info" />
         </receiver>
 
+        <receiver
+            android:name=".service.KilosWidget"
+            android:exported="false"
+            android:label="@string/phone_kilos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_kilos_info" />
+        </receiver>
+
+        <receiver
+            android:name=".service.StrengthWidget"
+            android:exported="false"
+            android:label="@string/phone_strength">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_strength_info" />
+        </receiver>
+
+        <receiver
+            android:name=".service.MusclesWidget"
+            android:exported="false"
+            android:label="@string/phone_muscles">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_muscles_info" />
+        </receiver>
+
+        <receiver
+            android:name=".service.MonthWidget"
+            android:exported="false"
+            android:label="@string/phone_month">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_month_info" />
+        </receiver>
+
+        <receiver
+            android:name=".service.StreakWidget"
+            android:exported="false"
+            android:label="@string/phone_streak_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_streak_info" />
+        </receiver>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

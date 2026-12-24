@@ -25,6 +25,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsName
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -51,7 +52,7 @@ fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modif
         Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.82f).padding(horizontal = LionSpace.x18, vertical = LionSpace.x12)) {
             val note: @Composable () -> Unit = { if (!line.isNullOrBlank()) Text(line, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             if (big) note()
-            Text(routine.name, style = if (big) LionType.display else LionType.headline, color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(routine.name, if (travels) Modifier.travelsName(routine.id) else Modifier, style = if (big) LionType.display else LionType.headline, color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!big) note()
             if (tag != null) LionTag(tag, Modifier.padding(top = LionSpace.x6), color = colors.Ink, background = colors.OnDark)
         }

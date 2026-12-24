@@ -248,7 +248,7 @@ private fun BoxScope.LiveBar(state: ActiveWorkoutState, current: ActiveWorkoutEx
                         }
                         1 -> LionButton(stringResource(R.string.train_finish_workout), workout.onFinish, icon = UiIcons.Check, tone = colors.Cta)
                         else -> {
-                            if (current.measure == Measure.WEIGHT) LionIconButton(UiIcons.Plates, stringResource(R.string.train_plates), { actions.onPlates((set ?: current.sets.last()).weightToLog) }, size = LionSize.Thumb, background = colors.Cell)
+                            if (current.measure == Measure.WEIGHT) LionIconButton(UiIcons.Plates, stringResource(R.string.train_plates), { actions.onPlates(shownSet ?: current.sets.lastIndex) }, size = LionSize.Thumb, background = colors.Cell)
                             LionIconButton(
                                 UiIcons.Check, stringResource(R.string.train_complete_set), {
                                     val mark = set?.toLog(current.measure)

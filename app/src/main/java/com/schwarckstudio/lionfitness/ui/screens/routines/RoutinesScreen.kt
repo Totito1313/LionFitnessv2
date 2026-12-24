@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -47,6 +49,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PagerSync
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberListHold
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -126,7 +129,8 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader, viewModel: R
     val toasts = LocalToasts.current
     val saved = stringResource(R.string.ready_saved)
     val (routines, _, _, inUse, next) = state.plans
-    val opened = rememberOpened(next?.what?.id)
+    val list = rememberLazyListState()
+    val opened = rememberOpened(next?.what?.id, list)
     val card: @Composable (RoutineLook, Modifier, Int?) -> Unit = { routine, modifier, day ->
         RoutineCard(
             routine, opened.isOpen(routine.id), { opened.toggle(routine.id) },
@@ -147,7 +151,7 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader, viewModel: R
         }
     }
     PlanList(
-        isEmpty = routines.isEmpty(), empty = EmptyPlans.Routines, pinned = tabs, onCreate = { navigator.navigate(newPlanScreen(0)) },
+        list, isEmpty = routines.isEmpty(), empty = EmptyPlans.Routines, pinned = tabs, onCreate = { navigator.navigate(newPlanScreen(0)) },
         // Con algo que conviene en la lista, la fila de recomendar sobra
         onRecommend = { navigator.navigate(Screen.Recommend()) }.takeIf { state.makesRoutines && state.suggestion == null },
         more = { if (state.ready.isNotEmpty()) ReadyCarousel(state.ready, openReady, { navigator.navigate(Screen.ReadyRoutines()) }) }
@@ -183,8 +187,9 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader, viewModel: R
 private fun WeeklyList(state: RoutinesUiState, tabs: PinnedHeader) {
     val weekly = state.plans.weekly
     val navigator = LocalNavigator.current
-    val opened = rememberOpened(weekly.find { it.isActive }?.id)
-    PlanList(weekly.isEmpty(), EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { entrance ->
+    val list = rememberLazyListState()
+    val opened = rememberOpened(weekly.find { it.isActive }?.id, list)
+    PlanList(list, weekly.isEmpty(), EmptyPlans.Weekly, tabs, { navigator.navigate(newPlanScreen(1)) }) { entrance ->
         items(weekly.sortedByDescending { it.isActive }, key = { it.id }) { plan ->
             WeeklyCard(
                 plan, opened.isOpen(plan.id), { opened.toggle(plan.id) },
@@ -200,8 +205,9 @@ private fun WeeklyList(state: RoutinesUiState, tabs: PinnedHeader) {
 @Composable
 private fun ProgramList(programs: List<ProgramItem>, tabs: PinnedHeader, viewModel: RoutinesViewModel) {
     val navigator = LocalNavigator.current
-    val opened = rememberOpened(programs.find { it.isActive }?.id)
-    PlanList(programs.isEmpty(), EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { entrance ->
+    val list = rememberLazyListState()
+    val opened = rememberOpened(programs.find { it.isActive }?.id, list)
+    PlanList(list, programs.isEmpty(), EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { entrance ->
         if (programs.any { it.span != null }) item(key = "calendar") { ProgramsCalendar(programs, { navigator.navigate(Screen.ProgramDetail(it)) }, entrance()) }
         // El que se sigue, los que esperan, los que no se han empezado y, al final, los que ya se acabaron
         items(programs.sortedBy { if (it.isActive) 0 else if (it.pausedWeek != null) 1 else if (it.finishedOn == null) 2 else 3 }, key = { it.id }) { program ->
@@ -218,10 +224,11 @@ private fun ProgramList(programs: List<ProgramItem>, tabs: PinnedHeader, viewMod
 }
 
 /** Cuál está abierta en una lista: una a la vez. Hasta que se toca algo, la que más importa. */
-private class Opened(private val first: String?, private val chosen: MutableState<String?>) {
+private class Opened(private val first: String?, private val chosen: MutableState<String?>, private val hold: (String) -> Unit) {
     private val current: String? get() = chosen.value ?: first
     fun isOpen(id: String): Boolean = current == id
     fun toggle(id: String) {
+        hold(id)
         chosen.value = if (isOpen(id)) NONE else id
     }
 
@@ -231,9 +238,10 @@ private class Opened(private val first: String?, private val chosen: MutableStat
 }
 
 @Composable
-private fun rememberOpened(first: String?): Opened {
+private fun rememberOpened(first: String?, list: LazyListState): Opened {
     val chosen = rememberSaveable { mutableStateOf<String?>(null) }
-    return remember(first) { Opened(first, chosen) }
+    val hold = rememberListHold(list)
+    return remember(first, hold) { Opened(first, chosen, hold) }
 }
 
 private enum class EmptyPlans(val icon: ImageVector, val kind: RoutineKind, val title: Int, val message: Int, val action: Int) {
@@ -245,7 +253,7 @@ private enum class EmptyPlans(val icon: ImageVector, val kind: RoutineKind, val 
 /** Una lista de píldoras, o qué hacer si aún no hay ninguna, con [more] debajo. [content] recibe cómo entra cada una, en cascada. */
 @Composable
 private fun PlanList(
-    isEmpty: Boolean, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, onRecommend: (() -> Unit)? = null, more: (@Composable () -> Unit)? = null,
+    list: LazyListState, isEmpty: Boolean, empty: EmptyPlans, pinned: PinnedHeader, onCreate: () -> Unit, onRecommend: (() -> Unit)? = null, more: (@Composable () -> Unit)? = null,
     content: LazyListScope.(entrance: @Composable () -> Modifier) -> Unit
 ) {
     val padding = barsPadding(BottomBar.IslandAndRow, pinned = pinned)
@@ -262,7 +270,7 @@ private fun PlanList(
         return
     }
     val cascade = rememberStagger()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         content { Modifier.staggerIn(cascade) }
         if (onRecommend != null) item(key = "recommend") { RecommendRow(Modifier.staggerIn(cascade).padding(top = LionSpace.x10), onRecommend) }
     }

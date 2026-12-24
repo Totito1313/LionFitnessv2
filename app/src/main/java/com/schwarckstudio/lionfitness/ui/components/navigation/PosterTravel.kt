@@ -7,13 +7,19 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 
@@ -61,17 +67,41 @@ fun KeepPoster(look: RoutineLook) {
     SideEffect { travel.remember(look) }
 }
 
-/** Lo que va escrito en el cartel o lo tapa: mientras viaja queda por encima de él, y aparece cuando ya casi ha llegado. */
+/** El nombre de esa rutina, que hace el mismo viaje que su cartel: crece hasta su sitio en vez de apagarse en uno y encenderse en otro. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun Modifier.overTravel(): Modifier {
+fun Modifier.travelsName(routineId: String?): Modifier {
+    val travel = LocalPosterTravel.current ?: return this
+    if (routineId == null || !LocalMotionEnabled.current) return this
+    val motion = LionTheme.tokens.motion
+    return with(travel.shared) {
+        sharedBounds(
+            rememberSharedContentState("name-$routineId"), travel.visibility, enter = fadeIn(tween(motion.short)), exit = fadeOut(tween(motion.short)), boundsTransform = { _, _ -> spring(Settles, motion.slideStiffness) },
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillHeight, Alignment.CenterStart), zIndexInOverlay = OverPanel
+        )
+    }
+}
+
+/**
+ * Lo que va escrito en el cartel o lo tapa: mientras viaja queda por encima de él. Con [rises], sube desde abajo a la vez que aparece, para que
+ * no quede un hueco entre lo que se va y lo que llega. [above] lo pone también por encima de los demás que lo usan.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun Modifier.overTravel(rises: Boolean = false, above: Boolean = false): Modifier {
     val travel = LocalPosterTravel.current ?: return this
     if (!LocalMotionEnabled.current) return this
     val motion = LionTheme.tokens.motion
+    val wait = if (rises) LionTheme.tokens.swap.wait else motion.quick
+    val far = with(LocalDensity.current) { LionSpace.action.roundToPx() }
+    val enter = fadeIn(tween(motion.medium, wait)).let { if (rises) it + slideInVertically(tween(motion.medium, wait, LionEasing)) { far } else it }
     return with(travel.shared) {
-        with(travel.visibility) { renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f).animateEnterExit(fadeIn(tween(motion.medium, motion.quick)), fadeOut(tween(motion.quick))) }
+        with(travel.visibility) { renderInSharedTransitionScopeOverlay(zIndexInOverlay = if (above) OverPanel else 1f).animateEnterExit(enter, fadeOut(tween(motion.quick))) }
     }
 }
+
+/** Por encima del panel del detalle, que ya va por encima del cartel. */
+private const val OverPanel = 2f
 
 /** Llega sin pasarse: un cartel entero rebotando marea. */
 private const val Settles = 0.9f

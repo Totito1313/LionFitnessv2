@@ -31,8 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.service.NextWorkoutWidget
+import com.schwarckstudio.lionfitness.service.PhonePiece
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
-import com.schwarckstudio.lionfitness.service.TrainingWeekWidget
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
@@ -142,8 +142,10 @@ private fun LayoutPage(state: SettingsUiState) {
     // Hay lanzadores que no dejan: entonces se ponen a mano, y aquí un botón que no hace nada sobra
     if (remember { PhoneSurfaces.canPlace(context) }) LionGroup(stringResource(R.string.phone_widgets)) {
         LionRow(stringResource(R.string.phone_next), icon = UiIcons.Play, subtitle = stringResource(R.string.phone_next_note), onClick = { PhoneSurfaces.place(context, NextWorkoutWidget::class.java) })
-        RowDivider()
-        LionRow(stringResource(R.string.phone_week), icon = UiIcons.Calendar, subtitle = stringResource(R.string.phone_week_note), onClick = { PhoneSurfaces.place(context, TrainingWeekWidget::class.java) })
+        PhonePiece.entries.forEach { piece ->
+            RowDivider()
+            LionRow(stringResource(piece.title), icon = piece.icon, subtitle = stringResource(piece.note), onClick = { PhoneSurfaces.place(context, piece.widget) })
+        }
     }
 }
 

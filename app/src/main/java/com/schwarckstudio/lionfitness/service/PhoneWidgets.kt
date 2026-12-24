@@ -5,6 +5,14 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.DpSize
+import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.PhoneGlance
+import com.schwarckstudio.lionfitness.ui.components.phone.PhoneArt
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -51,5 +59,30 @@ abstract class PhoneWidget : AppWidgetProvider() {
 /** «Lo que toca». El teléfono guarda el nombre de la clase de cada widget puesto: no se cambia. */
 class NextWorkoutWidget : PhoneWidget()
 
-/** «Tu semana». El nombre tampoco se cambia. */
+/** «Tu semana». El nombre tampoco se cambia, ni el de los de abajo. */
 class TrainingWeekWidget : PhoneWidget()
+
+/** Los kilos de la semana. */
+class KilosWidget : PhoneWidget()
+
+/** Cómo va la fuerza. */
+class StrengthWidget : PhoneWidget()
+
+/** El cuerpo, con lo trabajado esta semana. */
+class MusclesWidget : PhoneWidget()
+
+/** El mes, día a día. */
+class MonthWidget : PhoneWidget()
+
+/** Las semanas seguidas. */
+class StreakWidget : PhoneWidget()
+
+/** Los que solo cuentan algo: qué clase los lleva, cómo se llaman, adónde llevan y cómo se pintan. */
+enum class PhonePiece(val widget: Class<out PhoneWidget>, @StringRes val title: Int, @StringRes val note: Int, val icon: ImageVector, val door: Door, val paint: PhoneArt.(PhoneGlance, DpSize) -> ImageBitmap) {
+    Week(TrainingWeekWidget::class.java, R.string.phone_week, R.string.phone_week_note, UiIcons.Calendar, Door.Week, PhoneArt::week),
+    Kilos(KilosWidget::class.java, R.string.phone_kilos, R.string.phone_kilos_note, UiIcons.Barbell, Door.Progress, PhoneArt::kilos),
+    Strength(StrengthWidget::class.java, R.string.phone_strength, R.string.phone_strength_note, UiIcons.Trend, Door.Progress, PhoneArt::strength),
+    Muscles(MusclesWidget::class.java, R.string.phone_muscles, R.string.phone_muscles_note, UiIcons.Target, Door.Muscles, PhoneArt::muscles),
+    Month(MonthWidget::class.java, R.string.phone_month, R.string.phone_month_note, UiIcons.History, Door.Week, PhoneArt::month),
+    Streak(StreakWidget::class.java, R.string.phone_streak_title, R.string.phone_streak_note, UiIcons.Flame, Door.Progress, PhoneArt::streak)
+}

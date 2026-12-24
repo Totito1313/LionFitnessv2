@@ -1,17 +1,10 @@
 package com.schwarckstudio.lionfitness.ui.components.kit
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,16 +17,30 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +48,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -49,6 +57,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * Una fila de lista con forma de píldora que, al tocarla, se abre y enseña lo suyo sin salir de la lista. [header] es lo que se ve
@@ -62,23 +73,45 @@ fun LionPill(
 ) {
     val motion = LionTheme.tokens.motion
     val state = stringResource(if (open) R.string.kit_open else R.string.kit_closed)
-    val inset by animateDpAsState(if (open && cover != null) LionSpace.x8 else LionSpace.x12, tween(motion.short), label = "pillInset")
+    // Una sola cuenta para todo lo que cambia de alto, y leída al medir: con las animaciones de fábrica, el marco que hace viajar los
+    // carteles mide además cómo va a quedar, y una lista se colocaba en ese sitio antes de tiempo
+    val grown = remember { Animatable(if (open) 1f else 0f) }
+    val isShown by remember { derivedStateOf { grown.value > 0f } }
+    val isMoving by remember { derivedStateOf { grown.value < 1f } }
+    LaunchedEffect(open) { grown.animateTo(if (open) 1f else 0f, tween(motion.medium, easing = LionEasing)) }
+    val inset by animateDpAsState(if (open && cover != null) LionSpace.x8 else LionSpace.x12, tween(motion.medium, easing = LionEasing), label = "pillInset")
     LionCard(modifier.fillMaxWidth().touchable(onToggle, onHold ?: onToggle), shape = LionShapes.RowPill, contentPadding = PaddingValues(inset)) {
         val row: @Composable () -> Unit = { Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Thumb).padding(end = LionSpace.x6), verticalAlignment = Alignment.CenterVertically, content = header) }
         Box(
             Modifier.fillMaxWidth().pressable(onToggle, scaleDown = motion.pressWide, onLongClick = onHold ?: onToggle, onLongClickLabel = holdLabel, onClickLabel = stringResource(if (open) R.string.plan_collapse else R.string.plan_expand))
                 .semantics(mergeDescendants = true) { stateDescription = state }
         ) {
-            if (cover == null) row()
-            else AnimatedContent(
-                open, transitionSpec = { fadeIn(tween(motion.medium)) togetherWith fadeOut(tween(motion.quick)) using SizeTransform(clip = false) { _, _ -> spring(motion.slideDamping, motion.slideStiffness) } }, label = "pillCover"
-            ) { if (it) cover() else row() }
+            if (cover == null) row() else CoverLayout({ grown.value }, open || isShown, !open || isMoving, row, cover)
         }
-        AnimatedVisibility(
-            open,
-            enter = expandVertically(spring(motion.slideDamping, motion.slideStiffness)) + fadeIn(tween(motion.short)),
-            exit = shrinkVertically(tween(motion.short, easing = LionEasing)) + fadeOut(tween(motion.quick))
-        ) { Column(Modifier.fillMaxWidth().padding(top = LionSpace.x12), content = content) }
+        if (open || isShown) Column(
+            Modifier.clipToBounds().layout { measurable, constraints ->
+                val placed = measurable.measure(constraints)
+                layout(placed.width, (placed.height * grown.value).roundToInt()) { placed.place(0, 0) }
+            }.graphicsLayer { alpha = ((grown.value - ContentFrom) / (1f - ContentFrom)).coerceIn(0f, 1f) }.fillMaxWidth().padding(top = LionSpace.x12), content = content
+        )
+    }
+}
+
+/** Lo que tiene que haberse abierto para que empiece a verse lo de dentro. */
+private const val ContentFrom = 0.35f
+
+/** La fila y la franja, una sobre otra: mide lo que va de una a otra, y la franja nace de la medalla, que lleva su color. */
+@Composable
+private fun CoverLayout(grown: () -> Float, showsCover: Boolean, showsRow: Boolean, row: @Composable () -> Unit, cover: @Composable () -> Unit) = Layout({
+    Box(Modifier.graphicsLayer { alpha = (1f - grown() * 3f).coerceAtLeast(0f) }) { if (showsRow) row() }
+    Box(Modifier.growsFromMedal(grown)) { if (showsCover) cover() }
+}) { (small, big), constraints ->
+    val closed = small.measure(constraints.copy(minHeight = 0))
+    val open = big.measure(constraints.copy(minHeight = 0))
+    val height = if (open.height == 0) closed.height else if (closed.height == 0) open.height else lerp(closed.height, open.height, grown())
+    layout(constraints.maxWidth, height) {
+        closed.place(0, 0)
+        open.place(0, 0)
     }
 }
 
@@ -95,6 +128,59 @@ private fun Modifier.touchable(onTouch: () -> Unit, onHold: () -> Unit): Modifie
         detectTapGestures(onLongPress = { haptics.tap(); hold() }, onTap = { haptics.tick(); touch() })
     }
 }
+
+/** De la medalla de la fila a la franja entera: con [grown] a 0 es solo el círculo de la izquierda; a 1, todo. */
+@Composable
+private fun Modifier.growsFromMedal(grown: () -> Float): Modifier {
+    val medal = with(LocalDensity.current) { LionSize.Thumb.toPx() }
+    val edge = with(LocalDensity.current) { LionSpace.x4.toPx() }
+    return graphicsLayer {
+        val by = grown()
+        if (by >= 1f) return@graphicsLayer
+        clip = true
+        shape = GenericShape { size, _ ->
+            val tall = medal.coerceAtMost(size.height)
+            val round = lerp(tall / 2, edge * 4, by)
+            addRoundRect(RoundRect(lerp(edge, 0f, by), 0f, lerp(edge + tall, size.width, by), lerp(tall, size.height, by), CornerRadius(round)))
+        }
+        // Al empezar todavía se ve la medalla de la fila: la franja asoma encima sin que se note el relevo
+        alpha = (by * 6f).coerceAtMost(1f)
+    }
+}
+
+/**
+ * Al abrir o cerrar algo de una lista, eso se queda donde se tocó. Si no, la lista se agarra a lo primero que se ve: cuando lo que se
+ * pliega está más arriba, todo lo demás da un salto. Si lo que se abre no cabe por abajo, sube lo justo mientras crece. Devuelve con qué
+ * avisarle, dándole la clave de lo que se toca, justo antes de cambiarlo.
+ */
+@Composable
+fun rememberListHold(list: LazyListState): (key: Any) -> Unit {
+    val scope = rememberCoroutineScope()
+    val long = LionTheme.tokens.motion.medium + SettleMillis
+    return remember(list, long) {
+        var job: Job? = null
+        { key: Any ->
+            job?.cancel()
+            job = scope.launch {
+                fun held() = list.layoutInfo.visibleItemsInfo.find { it.key == key }
+                var y = held()?.offset ?: return@launch
+                val start = withFrameNanos { it }
+                do {
+                    val item = held() ?: return@launch
+                    // Si la persona se pone a deslizar, manda ella
+                    if (list.isScrollInProgress) return@launch
+                    val info = list.layoutInfo
+                    val room = info.viewportEndOffset - info.afterContentPadding
+                    if (y + item.size > room) y = (room - item.size).coerceIn(minOf(0, y), y)
+                    list.requestScrollToItem(item.index, -y)
+                } while (withFrameNanos { it } - start < long * 1_000_000L)
+            }
+        }
+    }
+}
+
+/** Lo que se sigue sujetando después de la animación, por si el último fotograma llega tarde. */
+private const val SettleMillis = 80
 
 /** Una píldora que no se abre: lleva a otra parte o, sin [onClick], solo cuenta algo. */
 @Composable

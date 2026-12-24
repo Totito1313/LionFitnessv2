@@ -59,7 +59,8 @@ class ExerciseActions(
     /** Las series de calentamiento que le irían bien y ponerlas; vacío si no hacen falta. */
     val warmup: List<WarmupStep>,
     val onWarmup: () -> Unit,
-    val onPlates: (weight: Double) -> Unit,
+    /** Los discos de la serie que se diga. */
+    val onPlates: (index: Int) -> Unit,
     val onNote: () -> Unit,
     val onReplace: () -> Unit,
     /** Las tres que siguen son null cuando no tienen sentido: ya es el último, no hay con qué unirlo… */

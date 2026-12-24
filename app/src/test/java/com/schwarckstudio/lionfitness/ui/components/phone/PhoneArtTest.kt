@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.components.phone
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -12,12 +13,14 @@ import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 import com.schwarckstudio.lionfitness.domain.logic.GlanceDay
 import com.schwarckstudio.lionfitness.domain.logic.PhoneGlance
 import com.schwarckstudio.lionfitness.domain.logic.Upcoming
+import com.schwarckstudio.lionfitness.domain.logic.bodyWork
+import com.schwarckstudio.lionfitness.domain.logic.strongest
 import com.schwarckstudio.lionfitness.domain.model.PlannedLine
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.service.PhonePiece
 import com.schwarckstudio.lionfitness.ui.components.exercises.colorIn
 import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
@@ -25,8 +28,10 @@ import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.lionColors
 import java.io.File
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -76,6 +81,22 @@ class PhoneArtTest {
         art().week(glance, DpSize(330.dp, 72.dp)).kept("week_row")
     }
 
+    private val busy = glance.copy(
+        bestStreak = 14, weeks = listOf(true, false, true, true, true, true, true, true, true, true, true, true), kilos = listOf(18200.0, 21400.0, 19800.0, 24100.0, 22600.0, 27300.0, 25900.0, 26030.0), kilosBefore = 23100.0,
+        strength = listOf(100.0, 100.4, 100.9, 100.7, 101.8, 102.6, 102.9, 103.3), strengthChange = 3.3, work = listOf(push.work, pull.work).strongest(), date = LocalDate.of(2026, 12, 23),
+        heat = listOf(1 to 2, 4 to 2, 5 to 1, 7 to 3, 8 to 2, 9 to 4, 11 to 2, 12 to 3, 14 to 2, 15 to 2, 16 to 4, 18 to 1, 21 to 2, 22 to 3, 23 to 4).associate { (day, heat) -> LocalDate.of(2026, 12, day) to heat }
+    )
+    private val sizes = mapOf("small" to DpSize(160.dp, 160.dp), "wide" to DpSize(330.dp, 160.dp), "big" to DpSize(330.dp, 340.dp))
+
+    @Test
+    fun `every piece has its three sizes in both themes`() {
+        PhonePiece.entries.forEach { piece ->
+            sizes.forEach { (name, size) -> listOf(false, true).forEach { dark -> piece.paint(art(dark), busy, size).kept("${piece.name.lowercase()}_${name}${if (dark) "_dark" else ""}") } }
+            assertTrue("it is also told: ${piece.name}", art().said(piece, busy).contains(", "))
+            assertNotEquals("nothing done yet still draws", 0, piece.paint(art(), PhoneGlance(date = busy.date), sizes.getValue("small")).kept("${piece.name.lowercase()}_empty").width)
+        }
+    }
+
     /** These are also the previews the phone shows when picking a widget: res/drawable-nodpi and drawable-en-nodpi. */
     @Test
     @Config(qualifiers = "en-rUS-w411dp-h891dp-xhdpi")
@@ -83,6 +104,7 @@ class PhoneArtTest {
         val here = art().next(glance.copy(next = Upcoming(0, legs.copy(name = "Legs A"))), DpSize(330.dp, 160.dp)).kept("next_wide_en")
         assertNotEquals(0, here.width)
         art().week(glance, DpSize(330.dp, 160.dp)).kept("week_light_en")
+        PhonePiece.entries.forEach { it.paint(art(), busy, sizes.getValue("small")).kept("${it.name.lowercase()}_small_en") }
     }
 
     @Test

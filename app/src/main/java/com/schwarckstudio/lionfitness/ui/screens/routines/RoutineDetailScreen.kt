@@ -62,6 +62,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsName
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineColorSheet
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAgoText
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailActions
@@ -180,7 +181,7 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
 /** Lo que va escrito en el cartel: el nombre, cuánto dura, cuándo se hizo y las series de lo que más trabaja, que se tocan igual que el cuerpo. */
 @Composable
 private fun ColumnScope.RoutinePoster(routine: RoutineEntity?, look: RoutineLook, chosen: Muscle?, onChoose: (Muscle) -> Unit) {
-    PosterTitle(look.name)
+    PosterTitle(look.name, Modifier.travelsName(look.id))
     PosterLine(
         listOfNotNull(look.minutes.takeIf { it > 0 }?.let { "$it min" }, routine?.difficulty?.label, look.last?.let { daysAgoText(it.day) })
             .joinToString(" · ") { it.replace(' ', NO_BREAK) }, Modifier.fillMaxWidth(0.6f)

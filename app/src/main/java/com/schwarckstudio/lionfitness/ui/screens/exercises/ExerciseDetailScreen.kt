@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.exercises
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,11 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,18 +30,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Measure
-import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.logic.bestByReps
+import com.schwarckstudio.lionfitness.domain.logic.totalsOf
 import com.schwarckstudio.lionfitness.domain.model.Exercise
-import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistoryStats
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseImage
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCard
@@ -52,13 +46,10 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.figure
 import com.schwarckstudio.lionfitness.ui.components.journal.ExerciseFeeling
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
-import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
-import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
-import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -74,13 +65,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.clockText
-import com.schwarckstudio.lionfitness.util.dayText
 import com.schwarckstudio.lionfitness.util.equipmentLabel
 import com.schwarckstudio.lionfitness.util.levelLabel
-import com.schwarckstudio.lionfitness.util.toLocalDate
-import com.schwarckstudio.lionfitness.util.toLocalText
 
 /** Un ejercicio: cómo se hace y cómo le ha ido a la persona con él. */
 @Composable
@@ -107,7 +93,8 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
         item(key = "tabs") {
             LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = LionSpace.x4))
         }
-        if (tab == 0) technique(exercise) else log(exerciseId, state.sessions, exercise.measure, state.nextLoad) { navigator.navigate(Screen.WorkoutDetail(it)) }
+        if (tab == 0) technique(exercise, state, { tab = 1 }, { navigator.navigate(Screen.RoutineDetail(it)) }) { navigator.navigate(Screen.ExerciseDetail(it)) }
+        else log(exerciseId, state.sessions, exercise.measure, state.nextLoad) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
 }
 
@@ -142,13 +129,14 @@ private fun ExerciseHeader(exercise: Exercise) {
     }
 }
 
-private fun LazyListScope.technique(exercise: Exercise) {
+private fun LazyListScope.technique(exercise: Exercise, state: ExerciseDetailUiState, onLog: () -> Unit, onRoutine: (id: String) -> Unit, onExercise: (id: String) -> Unit) {
     val steps = exercise.instructions.filter { it.isNotBlank() }
     val work = exercise.work
     val notes = listOfNotNull(exercise.description, exercise.userNotes).filter { it.isNotBlank() }
     if (notes.isNotEmpty()) item(key = "notes") {
         notes.forEach { Text(it, style = LionType.body, color = LionTheme.colors.TextSecondary) }
     }
+    state.sessions?.firstOrNull()?.let { last -> item(key = "last") { LastTimeCard(last, onLog) } }
     if (!work.isEmpty) item(key = "muscles") { MusclesCard(work) }
     if (steps.isNotEmpty()) item(key = "steps") {
         Column(Modifier.padding(top = LionSpace.x4), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
@@ -168,6 +156,8 @@ private fun LazyListScope.technique(exercise: Exercise) {
     if (steps.isEmpty() && notes.isEmpty()) item(key = "no_steps") {
         LionEmpty(UiIcons.Note, stringResource(R.string.exercise_no_steps_title), stringResource(R.string.exercise_no_steps_message))
     }
+    if (state.routines.isNotEmpty()) item(key = "routines") { InRoutines(exercise.id, state.routines, onRoutine) }
+    if (state.similar.isNotEmpty()) item(key = "similar") { SimilarOnes(state.similar, onExercise) }
 }
 
 private fun LazyListScope.log(exerciseId: String, sessions: List<ExerciseSession>?, measure: Measure, next: NextLoad?, onOpenWorkout: (String) -> Unit) {
@@ -189,72 +179,11 @@ private fun LazyListScope.log(exerciseId: String, sessions: List<ExerciseSession
     item(key = "stats") { ExerciseHistoryStats(sessions, measure, LionTheme.colors.CardBackground) }
     val measured = sessions.filter { it.figure(measure) > 0 }.sortedBy { it.date }
     if (measured.size > 1) item(key = "progress") { ProgressCard(measured, measure) }
+    val days = sessions.map { it.toDay() }
+    val best = if (measure == Measure.WEIGHT) bestByReps(days) else emptyList()
+    if (best.isNotEmpty()) item(key = "best") { BestByReps(best) }
+    totalsOf(days)?.let { totals -> item(key = "totals") { ExerciseTotalsCard(totals, measure) } }
     item(key = "feeling") { ExerciseFeeling(exerciseId, Modifier.padding(top = LionSpace.x6)) }
     item(key = "sessions_title") { SectionTitle(stringResource(R.string.exercise_sessions), Modifier.padding(top = LionSpace.x6)) }
     items(sessions, key = { it.id }) { ExerciseSessionCard(it, color = LionTheme.colors.CardBackground) { onOpenWorkout(it.id) } }
-}
-
-/**
- * Cómo cambia un ejercicio: con kilos, la repetición máxima estimada, que junta peso y repeticiones en una
- * sola cifra. Sin ellos, las repeticiones, el tiempo o la distancia.
- */
-@Composable
-private fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure) {
-    var selected by remember(sessions) { mutableStateOf<Int?>(null) }
-    val locale = appLocale
-    val shown = sessions[selected ?: sessions.lastIndex]
-    val title = stringResource(
-        when (measure) {
-            Measure.WEIGHT -> R.string.exercise_one_rm_estimate
-            Measure.BODYWEIGHT -> R.string.exercise_most_reps
-            Measure.TIME -> R.string.exercise_longest
-            Measure.DISTANCE -> R.string.exercise_day_distance
-        }
-    )
-    val unit = when (measure) { Measure.WEIGHT -> "kg"; Measure.BODYWEIGHT -> "reps"; Measure.TIME -> ""; Measure.DISTANCE -> "km" }
-    val text = { value: Double, decimals: Int -> if (measure == Measure.TIME) clockText(value.toLong()) else value.toLocalText(locale, decimals, grouping = true) }
-    LionCard(Modifier.fillMaxWidth()) {
-        Text(
-            if (selected == null) title else dayText(shown.date, locale),
-            style = LionType.secondary, color = LionTheme.colors.TextSecondary
-        )
-        Text(figureWithUnit(text(shown.figure(measure), if (measure == Measure.DISTANCE) 2 else 1), unit), style = LionType.headline, color = LionTheme.colors.TextPrimary)
-        Spacer(Modifier.height(LionSpace.x8))
-        LionLineChart(
-            values = sessions.map { it.figure(measure) },
-            days = sessions.map { it.date.toLocalDate().toEpochDay() },
-            startLabel = dayText(sessions.first().date, locale),
-            endLabel = dayText(sessions.last().date, locale),
-            selected = selected,
-            onSelect = { selected = it },
-            description = stringResource(
-                R.string.exercise_progress_description, title, text(sessions.first().figure(measure), 1), text(sessions.last().figure(measure), 1), unit
-            ),
-            format = { text(it, if (measure == Measure.DISTANCE) 1 else 0) }
-        )
-    }
-}
-
-/** Dónde se nota el ejercicio: el dibujo y, al lado, los nombres. */
-@Composable
-private fun MusclesCard(work: BodyWork) {
-    val (main, helpers) = work.muscles.entries.partition { it.value >= 1f }
-    LionCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BodyMap(work, Modifier.height(196.dp).glow(LionTheme.colors.Chart))
-            Column(Modifier.weight(1f).padding(start = LionSpace.x16), verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
-                MuscleNames(R.string.exercise_mainly_works, main.map { it.key }, LionType.title)
-                MuscleNames(R.string.exercise_also_works, helpers.map { it.key }, LionType.body)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MuscleNames(@StringRes title: Int, muscles: List<Muscle>, style: TextStyle) {
-    if (muscles.isEmpty()) return
-    Column {
-        Text(stringResource(title), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-        Text(muscles.joinToString("\n") { it.label }, style = style, color = LionTheme.colors.TextPrimary)
-    }
 }

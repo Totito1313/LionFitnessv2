@@ -147,7 +147,7 @@ import kotlinx.coroutines.launch
 private sealed interface TrainingSheet {
     data object Finish : TrainingSheet
     data class Effort(val exerciseId: String, val setIndex: Int) : TrainingSheet
-    data class Plates(val weight: Double) : TrainingSheet
+    data class Plates(val exerciseId: String, val setIndex: Int) : TrainingSheet
     data class History(val exercise: ActiveWorkoutExercise) : TrainingSheet
     data class Note(val exercise: ActiveWorkoutExercise) : TrainingSheet
     data class Remove(val exercise: ActiveWorkoutExercise) : TrainingSheet
@@ -201,10 +201,10 @@ fun ActiveTrainingScreen(
     }
 
     when {
-        state.isActive || state.isFinished -> TrainingContent(state, ownColor, help, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onClose ->
+        state.isActive || state.isFinished -> TrainingContent(state, ownColor, help, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onUse, onClose ->
             val bar by viewModel.barWeight.collectAsStateWithLifecycle()
             val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
-            PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose)
+            PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose, onUse)
         }
         couldNotStart -> CenteredMessage {
             LionEmpty(
@@ -251,7 +251,7 @@ private fun TrainingContent(
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
     onFinished: () -> Unit,
-    platesSheet: @Composable (weight: Double, onClose: () -> Unit) -> Unit
+    platesSheet: @Composable (weight: Double, onUse: (Double) -> Unit, onClose: () -> Unit) -> Unit
 ) {
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -537,7 +537,7 @@ private fun exerciseActions(
         onForgetLoad = { onEvent(ActiveTrainingEvent.ForgetNextLoad(id)) },
         warmup = warmup,
         onWarmup = { onEvent(ActiveTrainingEvent.AddWarmup(id, warmup)) },
-        onPlates = { weight -> onSheet(TrainingSheet.Plates(weight)) },
+        onPlates = { index -> onSheet(TrainingSheet.Plates(id, index)) },
         onNote = { onSheet(TrainingSheet.Note(exercise)) },
         onReplace = onReplace,
         onPostpone = { onEvent(ActiveTrainingEvent.PostponeExercise(id)); onPostponed() }.takeIf { !exercise.isCompleted && WorkoutOrder.group(exercises, id).last() != exercises.last() },
@@ -555,7 +555,7 @@ private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: Ex
         set = set, total = exercise.sets.size, measure = exercise.measure, canDelete = exercise.sets.size > 1,
         onValuesChange = { actions.onValuesChange(index, it) }, onTypeChange = { actions.onTypeChange(index, it) }, onToggleCompleted = { actions.onToggleSet(index, it) },
         onDelete = { actions.onDeleteSet(index) }, onHistory = actions.onHistory,
-        onPlates = { actions.onPlates(set.weightToLog) }.takeIf { exercise.measure == Measure.WEIGHT }
+        onPlates = { actions.onPlates(index) }.takeIf { exercise.measure == Measure.WEIGHT }
     ) {
         Column(Modifier.padding(start = LionSpace.x4, end = LionSpace.x4, bottom = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             if (exercise.nextLoad != null && exercise.completedSets == 0) TryLoad(exercise.nextLoad, actions.onUseLoad, actions.onForgetLoad)
@@ -609,7 +609,7 @@ private fun TrainingSheets(
     state: ActiveWorkoutState,
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
-    platesSheet: @Composable (weight: Double, onClose: () -> Unit) -> Unit,
+    platesSheet: @Composable (weight: Double, onUse: (Double) -> Unit, onClose: () -> Unit) -> Unit,
     onClose: () -> Unit
 ) {
     when (sheet) {
@@ -631,7 +631,13 @@ private fun TrainingSheets(
                 onDismiss = onClose
             )
         }
-        is TrainingSheet.Plates -> platesSheet(sheet.weight, onClose)
+        is TrainingSheet.Plates -> {
+            val set = state.exercises.find { it.exerciseId == sheet.exerciseId }?.sets?.getOrNull(sheet.setIndex)
+            platesSheet(set?.weightToLog ?: 0.0, { kilos ->
+                set?.let { onEvent(ActiveTrainingEvent.UpdateSetValues(sheet.exerciseId, sheet.setIndex, it.input.copy(weight = kilos))) }
+                onClose()
+            }, onClose)
+        }
         is TrainingSheet.History -> HistorySheet(sheet.exercise.exerciseId, sheet.exercise.exerciseName, sheet.exercise.measure, onClose)
         is TrainingSheet.Note -> NoteSheet(
             exercise = sheet.exercise,

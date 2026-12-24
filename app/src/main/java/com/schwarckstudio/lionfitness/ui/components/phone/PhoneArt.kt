@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.phone
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -11,6 +12,8 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -18,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,11 +45,14 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.BodyForm
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.GlanceDay
 import com.schwarckstudio.lionfitness.domain.logic.PhoneGlance
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.service.PhonePiece
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyColors
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyShapes
 import com.schwarckstudio.lionfitness.ui.components.exercises.bestSide
@@ -64,8 +71,14 @@ import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekDayName
+import java.time.YearMonth
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -136,6 +149,204 @@ class PhoneArt(private val context: Context, private val colors: LionColors, pri
             days(glance, Rect(left, top, left + inside, bottom))
         }
     }
+
+    /** Los kilos de la semana, frente a los de las anteriores. */
+    fun kilos(glance: PhoneGlance, size: DpSize): ImageBitmap = figure(
+        size, R.string.phone_kilos, (glance.kilos.lastOrNull() ?: 0.0).said(0), "kg", glance.kilosChange?.let { context.getString(R.string.phone_than_last_week, it.signed()) }, glance.kilosChange
+    ) { area -> bars(glance.kilos, area) }
+
+    /** Cómo va la fuerza: cuánto ha cambiado y la curva. */
+    fun strength(glance: PhoneGlance, size: DpSize): ImageBitmap = figure(
+        size, R.string.phone_strength, glance.strengthChange?.signed() ?: "—", null, context.getString(if (glance.strengthChange == null) R.string.phone_strength_empty else R.string.phone_strength_since), null
+    ) { area -> curve(glance.strength, area) }
+
+    /** Las semanas seguidas, con las últimas en puntos. */
+    fun streak(glance: PhoneGlance, size: DpSize): ImageBitmap = figure(
+        size, R.string.phone_streak_title, glance.streak.toString(), context.resources.getQuantityString(R.plurals.phone_weeks, glance.streak), if (glance.bestStreak > 0) context.getString(R.string.phone_streak_best, glance.bestStreak) else null, null
+    ) { area -> weeks(glance.weeks, area) }
+
+    /**
+     * Una cifra con su dibujo. En pequeño el dibujo va debajo; en ancho, a la derecha; en grande, debajo y con todo el sitio. [change] pinta
+     * la nota en verde si sube.
+     */
+    private fun figure(size: DpSize, @StringRes label: Int, value: String, unit: String?, note: String?, change: Double?, chart: DrawScope.(Rect) -> Unit): ImageBitmap = picture(size) {
+        rounded(CardCorner.toPx()) {
+            drawRect(colors.CardBackground)
+            val left = Edge.toPx()
+            val isWide = size.width >= WideFrom
+            val isTall = size.height >= BigFrom
+            val besides = isWide && !isTall
+            val room = if (besides) this.size.width * 0.5f - left else this.size.width - left * 2
+            var top = left
+            val name = fitted(context.getString(label), text(13f), room)
+            drawText(name, colors.TextSecondary, Offset(left, top))
+            top += name.size.height
+            val units = unit?.let { fitted(it, text(14f), room / 2) }
+            val gap = if (units == null) 0f else Gap.toPx() / 2
+            val number = fitted(value, title(if (isTall) 52f else 40f), room - (units?.size?.width ?: 0) - gap)
+            drawText(number, colors.TextPrimary, Offset(left, top))
+            if (units != null) drawText(units, colors.TextSecondary, Offset(left + number.size.width + gap, top + number.firstBaseline - units.firstBaseline))
+            top += number.size.height
+            // En pequeño, con poco alto, manda el dibujo
+            if (note != null && (besides || isTall || size.height >= NoteFrom)) {
+                val told = fitted(note, text(13f), room, lines = 2)
+                drawText(told, if (change != null && change > 0) colors.PositiveText else colors.TextSecondary, Offset(left, top))
+                top += told.size.height
+            }
+            val area = if (besides) Rect(this.size.width * 0.52f, left * 1.4f, this.size.width - left, this.size.height - left * 1.2f) else Rect(left, top + Gap.toPx(), this.size.width - left, this.size.height - left)
+            if (area.height > Gap.toPx()) chart(area)
+        }
+    }
+
+    private fun DrawScope.bars(values: List<Double>, area: Rect) {
+        val most = values.maxOrNull()?.takeIf { it > 0 } ?: return
+        val step = area.width / values.size
+        val wide = step * 0.62f
+        values.forEachIndexed { index, value ->
+            val tall = (area.height * (value / most).toFloat()).coerceAtLeast(wide * 0.35f)
+            val color = if (index == values.lastIndex) colors.Chart else colors.Chart.copy(alpha = 0.32f)
+            drawRoundRect(color, Offset(area.left + step * index + (step - wide) / 2, area.bottom - tall), Size(wide, tall), CornerRadius(minOf(wide, tall) / 2.4f))
+        }
+    }
+
+    private fun DrawScope.curve(values: List<Double>, area: Rect) {
+        if (values.size < 2) return
+        val low = values.min()
+        val span = (values.max() - low).takeIf { it > 0 } ?: 1.0
+        val points = values.mapIndexed { index, value -> Offset(area.left + area.width * index / values.lastIndex, area.bottom - area.height * (0.12f + 0.8f * ((value - low) / span).toFloat())) }
+        val line = Path().apply {
+            moveTo(points.first().x, points.first().y)
+            points.zipWithNext { a, b -> val middle = (a.x + b.x) / 2; cubicTo(middle, a.y, middle, b.y, b.x, b.y) }
+        }
+        val under = Path().apply { addPath(line); lineTo(area.right, area.bottom); lineTo(area.left, area.bottom); close() }
+        drawPath(under, Brush.verticalGradient(listOf(colors.Chart.copy(alpha = 0.34f), colors.Chart.copy(alpha = 0f)), startY = points.minOf { it.y }, endY = area.bottom))
+        drawPath(line, colors.Chart, style = Stroke(LineWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(colors.CardBackground, LineWidth.toPx() * 2.4f, points.last())
+        drawCircle(colors.Chart, LineWidth.toPx() * 1.6f, points.last())
+    }
+
+    /** Una llama por semana entrenada, en las filas que quepan. */
+    private fun DrawScope.weeks(weeks: List<Boolean>, area: Rect) {
+        if (weeks.isEmpty()) return
+        val rows = if (area.height > area.width * 0.34f) 2 else 1
+        val shown = if (rows == 1 && area.width < WideFrom.toPx() * 0.7f) weeks.takeLast(6) else weeks
+        val each = ceil(shown.size / rows.toFloat()).toInt()
+        val side = minOf(area.width / each, area.height / rows)
+        shown.forEachIndexed { index, trained ->
+            val center = Offset(area.left + side * (index % each + 0.5f), area.bottom - side * (rows - index / each - 0.5f))
+            drawCircle(if (trained) colors.WarningText.copy(alpha = 0.18f) else colors.Track, side * 0.44f, center)
+            icon(UiIcons.Flame, if (trained) colors.WarningText else colors.TextTertiary, Offset(center.x - side * 0.26f, center.y - side * 0.26f), side * 0.52f)
+        }
+    }
+
+    /** El cuerpo por los dos lados, con lo trabajado esta semana. */
+    fun muscles(glance: PhoneGlance, size: DpSize): ImageBitmap = picture(size) {
+        rounded(CardCorner.toPx()) {
+            drawRect(colors.CardBackground)
+            val left = Edge.toPx()
+            val isWide = size.width >= WideFrom
+            val isTall = size.height >= BigFrom
+            val besides = isWide && !isTall
+            val worked = glance.work.muscles.filterValues { it >= 1f }.keys
+            val count = context.getString(R.string.recap_of, worked.size, Muscle.entries.size)
+            val most = glance.work.muscles.entries.sortedByDescending { it.value }.take(3).joinToString(", ") { it.key.label }
+            val room = if (besides) this.size.width * 0.5f - left else this.size.width - left * 2
+            val at = if (besides) this.size.width * 0.5f else left
+            var top = left
+            val name = fitted(context.getString(R.string.phone_muscles), text(13f), room)
+            drawText(name, colors.TextSecondary, Offset(at, top))
+            top += name.size.height
+            if (besides || isTall || size.height >= NoteFrom) {
+                val number = fitted(count, title(if (isTall) 40f else 32f), room)
+                drawText(number, colors.TextPrimary, Offset(at, top))
+                top += number.size.height
+                if (most.isNotEmpty() && (besides || isTall)) {
+                    val told = fitted(most, text(13f), room, lines = 3)
+                    drawText(told, colors.TextSecondary, Offset(at, top))
+                    top += told.size.height
+                }
+            }
+            val area = if (besides) Rect(left, left, this.size.width * 0.48f, this.size.height - left) else Rect(left, top + Gap.toPx() / 2, this.size.width - left, this.size.height - left * 0.8f)
+            val heat = MusclePart.entries.associateWith { glance.work.shade(it) }
+            val top1 = heat.values.max().coerceAtLeast(1f)
+            listOf(BodyShapes.front(form), BodyShapes.back(form)).forEachIndexed { index, side ->
+                val half = area.width / 2
+                inset(area.left + half * index, area.top, this.size.width - area.left - half * (index + 1), this.size.height - area.bottom) {
+                    drawBody(side, side.whole, BodyColors(colors.TextPrimary.copy(alpha = 0.1f), colors.TextPrimary.copy(alpha = 0.07f), colors.Chart, Color.Transparent), fibers = false) { part ->
+                        ((heat[part] ?: 0f) / top1).let { if (it > 0f) 0.3f + 0.7f * it else 0f }
+                    }
+                }
+            }
+        }
+    }
+
+    /** El mes, con más color el día que más se movió. */
+    fun month(glance: PhoneGlance, size: DpSize): ImageBitmap = picture(size) {
+        rounded(CardCorner.toPx()) {
+            drawRect(colors.CardBackground)
+            val left = Edge.toPx()
+            val isWide = size.width >= WideFrom
+            val isTall = size.height >= BigFrom
+            val besides = isWide && !isTall
+            val month = YearMonth.from(glance.date)
+            val title = month.atDay(1).text("MMMM", locale).replaceFirstChar { it.uppercase() }
+            val count = context.resources.getQuantityString(R.plurals.phone_workouts, glance.heat.size, glance.heat.size)
+            var top = left
+            if (besides) {
+                val room = this.size.width * 0.4f - left
+                val name = fitted(title, title(30f), room)
+                drawText(name, colors.TextPrimary, Offset(left, top))
+                drawText(fitted(count, text(13f), room, lines = 2), colors.TextSecondary, Offset(left, top + name.size.height))
+            } else {
+                val inside = this.size.width - left * 2
+                val told = if (isWide) fitted(count, text(13f), inside / 2) else null
+                val name = fitted(title, title(if (isTall) 24f else 18f), if (told == null) inside else inside / 2)
+                drawText(name, colors.TextPrimary, Offset(left, top))
+                if (told != null) drawText(told, colors.TextSecondary, Offset(left + inside - told.size.width, top + (name.size.height - told.size.height) / 2f))
+                top += name.size.height + Gap.toPx() / 2
+            }
+            val area = if (besides) Rect(this.size.width * 0.42f, left, this.size.width - left, this.size.height - left) else Rect(left, top, this.size.width - left, this.size.height - left)
+            val before = month.atDay(1).dayOfWeek.value - 1
+            val rows = ceil((before + month.lengthOfMonth()) / DAYS.toFloat()).toInt()
+            val wide = area.width / DAYS
+            val tall = area.height / rows
+            val gap = CellGap.toPx()
+            val heats = listOf(colors.HeatLevel1, colors.HeatLevel2, colors.HeatLevel3, colors.HeatLevel4)
+            for (day in 1..month.lengthOfMonth()) {
+                val date = month.atDay(day)
+                val index = before + day - 1
+                val corner = Offset(area.left + wide * (index % DAYS) + gap / 2, area.top + tall * (index / DAYS) + gap / 2)
+                val cell = Size(wide - gap, tall - gap)
+                val round = CornerRadius(minOf(cell.width, cell.height) / 2.2f)
+                val heat = glance.heat[date]
+                drawRoundRect(if (heat == null) colors.TextPrimary.copy(alpha = if (date > glance.date) 0.04f else 0.09f) else heats[(heat - 1).coerceIn(0, 3)], corner, cell, round)
+                if (date == glance.date) drawRoundRect(colors.TextPrimary, corner, cell, round, Stroke(TodayRing.toPx()))
+                if (isTall && isWide) {
+                    val number = fitted(day.toString(), text(12f), cell.width)
+                    drawText(number, if (heat == null) colors.TextSecondary else if (heats[(heat - 1).coerceIn(0, 3)].luminance() > 0.3f) colors.Ink else colors.OnDark, Offset(corner.x + (cell.width - number.size.width) / 2, corner.y + (cell.height - number.size.height) / 2))
+                }
+            }
+        }
+    }
+
+    /** Lo mismo que se ve, dicho. */
+    fun said(piece: PhonePiece, glance: PhoneGlance): String {
+        val value = when (piece) {
+            PhonePiece.Week -> context.resources.getQuantityString(R.plurals.phone_workouts, glance.workouts, glance.workouts)
+            PhonePiece.Kilos -> "${(glance.kilos.lastOrNull() ?: 0.0).said(0)} kg"
+            PhonePiece.Strength -> glance.strengthChange?.signed() ?: context.getString(R.string.phone_strength_empty)
+            PhonePiece.Muscles -> context.getString(R.string.recap_of, glance.work.muscles.count { it.value >= 1f }, Muscle.entries.size)
+            PhonePiece.Month -> context.resources.getQuantityString(R.plurals.phone_workouts, glance.heat.size, glance.heat.size)
+            PhonePiece.Streak -> context.resources.getQuantityString(R.plurals.phone_streak, glance.streak, glance.streak)
+        }
+        return "${context.getString(piece.title)}, $value"
+    }
+
+    private val locale: Locale get() = context.resources.configuration.locales[0]
+
+    private fun Double.said(decimals: Int) = toLocalText(locale, decimals, grouping = true)
+
+    private fun Double.signed() = "${if (this > 0) "+" else if (this < 0) "−" else ""}${abs(this).said(if (abs(this) < 10) 1 else 0)} %"
 
     /** El ícono de un acceso: lo que trabaja la rutina, sobre su color. El teléfono lo recorta a su manera, y solo asegura el centro. */
     fun shortcut(routine: RoutineLook): ImageBitmap = picture(DpSize(ShortcutSide, ShortcutSide)) {
@@ -290,6 +501,13 @@ class PhoneArt(private val context: Context, private val colors: LionColors, pri
         private val BodyHeight = 420.dp
         private val WideFrom = 220.dp
         private val TitleFrom = 108.dp
+
+        /** Desde aquí de alto hay sitio para la versión grande, y desde aquí, para una nota en la pequeña. */
+        private val BigFrom = 240.dp
+        private val NoteFrom = 170.dp
+        private val LineWidth = 2.5.dp
+        private val CellGap = 3.dp
+        private val TodayRing = 1.5.dp
         private val StreakFrom = 148.dp
         private val FlameSide = 20.dp
         private val MedalMost = 52.dp

@@ -231,7 +231,7 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                 // Aquí dentro ya se está sobre una superficie, como en una tarjeta
                 CompositionLocalProvider(LocalCardDepth provides 1) {
                     Column(
-                        over.clip(corners).background(panel).padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
+                        (if (poster.look != null) Modifier.overTravel(rises = true) else Modifier).clip(corners).background(panel).padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
                         verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                     ) {
                         content()
@@ -253,7 +253,8 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                 rest.place(0, words.height)
             }
         }
-        BottomAction(Modifier.align(Alignment.BottomCenter), panel, bottomButton)
+        // Por encima del panel también mientras viajan: si no, aparecía, lo tapaba y volvía
+        BottomAction(Modifier.align(Alignment.BottomCenter).then(if (poster.look != null) Modifier.overTravel(rises = true, above = true) else Modifier), panel, bottomButton)
     }
 }
 

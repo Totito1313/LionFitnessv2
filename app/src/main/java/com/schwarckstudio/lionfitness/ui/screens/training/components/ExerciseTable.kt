@@ -89,7 +89,7 @@ fun ExerciseTable(exercise: ActiveWorkoutExercise, current: Int?, color: Color, 
                 LionButtonGroup(
                     listOfNotNull(
                         GroupPiece(actions.onHistory, icon = UiIcons.History, description = stringResource(R.string.train_history)),
-                        GroupPiece({ actions.onPlates((shown ?: exercise.sets.last()).weightToLog) }, icon = UiIcons.Plates, description = stringResource(R.string.train_plates)).takeIf { exercise.measure == Measure.WEIGHT && exercise.sets.isNotEmpty() },
+                        GroupPiece({ actions.onPlates(current ?: exercise.sets.lastIndex) }, icon = UiIcons.Plates, description = stringResource(R.string.train_plates)).takeIf { exercise.measure == Measure.WEIGHT && exercise.sets.isNotEmpty() },
                         GroupPiece(actions.onNote, icon = UiIcons.Note, description = stringResource(if (exercise.note.isNullOrBlank()) R.string.train_note_add else R.string.train_note_edit), active = !exercise.note.isNullOrBlank()),
                         GroupPiece(actions.onReplace, icon = UiIcons.Turn, description = stringResource(R.string.train_replace))
                     ), Modifier.padding(top = LionSpace.x8), fill = true

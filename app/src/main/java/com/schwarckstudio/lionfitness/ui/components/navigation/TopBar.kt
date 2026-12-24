@@ -176,9 +176,11 @@ fun TopBar(
                 ) { of ->
                     // Cada título con el recorrido de su encabezado: el que ya se había ido no vuelve a verse al cambiar
                     val moved = of.header?.state
+                    // El que va escrito en un cartel no llega a verse en la barra al entrar
+                    val written by animateFloatAsState(if (of.poster?.isOver == true) 0f else 1f, tween(bar.transition), label = "writtenTitle")
                     BarTitle(
                         of.title, of.subtitle.takeIf { bar.subtitle }, { moved?.offset ?: 0f }, { order -> Modifier.piece(order, blur = true) },
-                        Modifier.graphicsLayer { alpha = plain }.leaving { leaveShare(moved, bar) }.padding(start = LionSpace.x8 + if (of.onBack != null) (bar.buttonSize + 10f).dp else 0.dp)
+                        Modifier.graphicsLayer { alpha = written }.leaving { leaveShare(moved, bar) }.padding(start = LionSpace.x8 + if (of.onBack != null) (bar.buttonSize + 10f).dp else 0.dp)
                     )
                 }
                 BarActions(shown, Modifier.leaving(buttons).graphicsLayer { alpha = (1f - fold() * 2f).coerceAtLeast(0f) })

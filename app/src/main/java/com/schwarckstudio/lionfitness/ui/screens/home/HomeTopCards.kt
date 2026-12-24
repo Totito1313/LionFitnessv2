@@ -46,7 +46,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -66,7 +65,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.util.lerp
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.zIndex
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
@@ -90,6 +89,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.position
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsName
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -217,7 +217,7 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
     val travelling = if (isChosen) modifier.travels(plan.days[day], shape) else modifier
     Box(travelling.clip(shape).background(color)) {
         DayBody(plan.days[day], LionTheme.tokens.poster.body.dp)
-        DayWords(plan, day, actions, Modifier.fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14), LionType.display)
+        DayWords(plan, day, actions, Modifier.fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14), LionType.display, travels = isChosen)
         if (plan.completed[day] && plan.days[day] != null) Box(Modifier.align(Alignment.TopEnd).padding(LionSpace.x16).size(LionSize.Medium).clip(CircleShape).background(LionTheme.colors.OnDark), contentAlignment = Alignment.Center) {
             Icon(UiIcons.Check, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(LionIcon.Large))
         }
@@ -262,7 +262,7 @@ private const val SeamGrows = 7f
 
 /** Cuándo, qué, cómo va, con qué ejercicios y el botón de lo que tiene sentido hacer con ese día. */
 @Composable
-private fun DayWords(plan: TodayPlan, day: Int, actions: DayActions, modifier: Modifier, title: TextStyle) {
+private fun DayWords(plan: TodayPlan, day: Int, actions: DayActions, modifier: Modifier, title: TextStyle, travels: Boolean = false) {
     val ink = LionTheme.colors.OnDark
     val bold = LionType.body.copy(fontWeight = FontWeight.Bold)
     val routine = plan.days[day]
@@ -275,7 +275,7 @@ private fun DayWords(plan: TodayPlan, day: Int, actions: DayActions, modifier: M
         Column(Modifier.fillMaxSize()) {
             val name = if (day == plan.today) stringResource(R.string.home_today) else date.text("EEEEd", appLocale).replaceFirstChar { it.uppercase() }
             Text(listOfNotNull(name, routine?.minutes?.takeIf { it > 0 && state != DayState.Done }?.let { "$it min" }).joinToString(", "), style = bold, color = ink, maxLines = 1)
-            Text(routine?.name ?: stringResource(R.string.home_rest_day), Modifier.fillMaxWidth(0.8f), ink, style = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(routine?.name ?: stringResource(R.string.home_rest_day), (if (travels) Modifier.travelsName(routine?.id) else Modifier).fillMaxWidth(0.8f), ink, style = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val note = when (state) {
                 DayState.Done -> last?.takeIf { it.kilos > 0 }?.let { stringResource(R.string.home_done_kilos, it.kilos.localText(0)) } ?: stringResource(R.string.plans_done)
                 DayState.Missed -> stringResource(R.string.home_day_missed)

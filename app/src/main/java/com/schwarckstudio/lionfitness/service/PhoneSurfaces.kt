@@ -64,7 +64,9 @@ enum class Door {
     Free,
     Weight,
     Routine,
-    Week;
+    Week,
+    Progress,
+    Muscles;
 
     val action: String get() = "$PREFIX$name"
 
@@ -138,10 +140,10 @@ class PhoneSurfaces @Inject constructor(
     private fun widgets(words: Context, glance: PhoneGlance, light: PhoneArt, dark: PhoneArt) {
         val manager = AppWidgetManager.getInstance(context) ?: return
         val next = manager.getAppWidgetIds(ComponentName(context, NextWorkoutWidget::class.java))
-        val week = manager.getAppWidgetIds(ComponentName(context, TrainingWeekWidget::class.java))
         next.forEach { id -> manager.put(id) { nextViews(words, glance, light, it) } }
-        week.forEach { id -> manager.put(id) { weekViews(words, glance, light, dark, it) } }
-        if (next.isNotEmpty() || week.isNotEmpty()) wakeAtMidnight()
+        val others = PhonePiece.entries.associateWith { manager.getAppWidgetIds(ComponentName(context, it.widget)) }
+        others.forEach { (piece, ids) -> ids.forEach { id -> manager.put(id) { pieceViews(piece, words, glance, light, dark, it) } } }
+        if (next.isNotEmpty() || others.values.any { it.isNotEmpty() }) wakeAtMidnight()
     }
 
     private fun nextViews(words: Context, glance: PhoneGlance, art: PhoneArt, size: DpSize): RemoteViews {
@@ -160,16 +162,17 @@ class PhoneSurfaces @Inject constructor(
         }
     }
 
-    private fun weekViews(words: Context, glance: PhoneGlance, light: PhoneArt, dark: PhoneArt, size: DpSize) = RemoteViews(context.packageName, R.layout.widget_week).apply {
+    private fun pieceViews(piece: PhonePiece, words: Context, glance: PhoneGlance, light: PhoneArt, dark: PhoneArt, size: DpSize) = RemoteViews(context.packageName, R.layout.widget_week).apply {
+        fun painted(art: PhoneArt) = piece.paint(art, glance, size).asAndroidBitmap()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Con las dos, el teléfono cambia de una a otra con su tema sin avisar a la app
-            setIcon(R.id.widget_picture, "setImageIcon", Icon.createWithBitmap(light.week(glance, size).asAndroidBitmap()), Icon.createWithBitmap(dark.week(glance, size).asAndroidBitmap()))
+            setIcon(R.id.widget_picture, "setImageIcon", Icon.createWithBitmap(painted(light)), Icon.createWithBitmap(painted(dark)))
         } else {
             val isDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            setImageViewBitmap(R.id.widget_picture, (if (isDark) dark else light).week(glance, size).asAndroidBitmap())
+            setImageViewBitmap(R.id.widget_picture, painted(if (isDark) dark else light))
         }
-        setContentDescription(R.id.widget_picture, "${words.getString(R.string.phone_week)}, ${words.resources.getQuantityString(R.plurals.phone_workouts, glance.workouts, glance.workouts)}")
-        setOnClickPendingIntent(R.id.widget_picture, open(Door.Week))
+        setContentDescription(R.id.widget_picture, light.said(piece, glance))
+        setOnClickPendingIntent(R.id.widget_picture, open(piece.door))
     }
 
     /** Desde Android 12 el teléfono dice en qué tamaños puede enseñarlo y se queda con uno por cada uno; antes, solo el de ahora. */

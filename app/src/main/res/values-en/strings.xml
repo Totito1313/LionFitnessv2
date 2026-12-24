@@ -320,7 +320,11 @@
     <string name="plates_total">Total weight · kg</string>
     <string name="plates_bar">Bar</string>
     <string name="plates_empty">Just the bar</string>
-    <string name="plates_per_side">%s per side</string>
+    <string name="plates_each_side">Per side</string>
+    <string name="plates_by_hand">Tap a plate to add it, and one on the bar to take it off</string>
+    <string name="plates_use">Use %s kg</string>
+    <string name="plates_add">Add a %s kg plate to each side</string>
+    <string name="plates_remove">Take a %s kg plate off each side</string>
     <string name="plates_closest">These plates get you to %s kg</string>
     <string name="plates_below_bar">The bar alone weighs %s kg</string>
     <string name="history_title">History</string>
@@ -544,8 +548,39 @@
     <string name="exercise_tab_technique">Technique</string>
     <string name="exercise_tab_log">Your log</string>
     <string name="exercise_created_by_you">Created by you</string>
-    <string name="exercise_also_works">Also works</string>
     <string name="exercise_how_to">How to do it</string>
+    <string name="exercise_last_time">Last time</string>
+    <string name="exercise_each_set_adds">Each set adds</string>
+    <string name="exercise_in_routines">In your routines</string>
+    <string name="exercise_similar">To work the same</string>
+    <string name="exercise_figure_max">Max</string>
+    <string name="exercise_figure_weight">Weight</string>
+    <string name="exercise_figure_volume">Volume</string>
+    <string name="exercise_heaviest">Heaviest of the day</string>
+    <string name="exercise_volume">Kilos moved that day</string>
+    <string name="exercise_best_title">Your best by reps</string>
+    <string name="exercise_reps_range">%1$d-%2$d reps</string>
+    <string name="exercise_reps_or_more">%d or more</string>
+    <string name="exercise_totals">All together</string>
+    <string name="exercise_total_sets">Sets</string>
+    <string name="exercise_total_reps">Reps</string>
+    <string name="exercise_total_kilos">Moved</string>
+    <string name="exercise_total_time">Time</string>
+    <string name="exercise_every">You do it every</string>
+    <string name="exercise_effort">Effort</string>
+    <string name="exercise_since">Since</string>
+    <plurals name="exercise_sets_done">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="exercise_times_done">
+        <item quantity="one">Done %d time</item>
+        <item quantity="other">Done %d times</item>
+    </plurals>
+    <plurals name="exercise_every_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
     <string name="exercise_no_steps_title">No instructions</string>
     <string name="exercise_no_steps_message">This exercise has no written steps.</string>
     <string name="exercise_sessions">Every time you did it</string>
@@ -1076,7 +1111,6 @@
     <string name="stats_same_as_before">Same as before</string>
     <string name="exercises_replace_title">Swap exercise</string>
     <string name="body_map_description">Muscles worked, most to least: %s</string>
-    <string name="exercise_mainly_works">Mainly works</string>
     <string name="exercises_recent">Recent</string>
     <string name="train_extra_weight_label">+ Kg</string>
     <string name="train_time_label">Time</string>
@@ -2418,6 +2452,24 @@
     <string name="phone_week">Your week</string>
     <string name="phone_week_note">All seven days, what you did and your streak</string>
     <string name="phone_no_plan">No plan</string>
+    <string name="phone_kilos">Kilos this week</string>
+    <string name="phone_kilos_note">What you have moved, next to the weeks before</string>
+    <string name="phone_strength">Your strength</string>
+    <string name="phone_strength_note">How much it went up, and the curve</string>
+    <string name="phone_strength_since">in 30 days</string>
+    <string name="phone_strength_empty">Not enough to compare yet</string>
+    <string name="phone_muscles">Muscles</string>
+    <string name="phone_muscles_note">The body, with what you worked this week</string>
+    <string name="phone_month">Your month</string>
+    <string name="phone_month_note">Each day, brighter the more you moved</string>
+    <string name="phone_streak_title">Your streak</string>
+    <string name="phone_streak_note">Weeks in a row and your best</string>
+    <string name="phone_streak_best">Best, %d</string>
+    <string name="phone_than_last_week">%s on last week</string>
+    <plurals name="phone_weeks">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
     <string name="phone_start">Start %1$s</string>
     <string name="find_phone">widget, home screen, phone, launcher, shortcut</string>
     <plurals name="phone_workouts">

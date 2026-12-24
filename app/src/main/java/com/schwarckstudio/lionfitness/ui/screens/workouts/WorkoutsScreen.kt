@@ -77,6 +77,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbarDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberListHold
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -184,6 +185,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
     }.filter { it.second.isNotEmpty() }
     val cascade = rememberStagger()
     val list = rememberLazyListState()
+    val hold = rememberListHold(list)
     // Buscar y dejar de buscar cambian lo que hay arriba: con la lista a medias, el encabezado abierto se montaría encima
     val isSearching by rememberUpdatedState(query != null)
     LaunchedEffect(list) { snapshotFlow { isSearching }.drop(1).collect { list.scrollToItem(0) } }
@@ -210,7 +212,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
                         if (pair.size == 2) WorkoutsTable(pair[0], pair[1])
                     }
                     else WorkoutPill(
-                        report, changes[report.id], state.moods[report.id], opened == report.id, { opened = if (opened == report.id) null else report.id }, actionsOf(report), Modifier.staggerIn(cascade), onHold = { held = report.id to it }
+                        report, changes[report.id], state.moods[report.id], opened == report.id, { hold(report.id); opened = if (opened == report.id) null else report.id }, actionsOf(report), Modifier.staggerIn(cascade), onHold = { held = report.id to it }
                     )
                 }
             }
