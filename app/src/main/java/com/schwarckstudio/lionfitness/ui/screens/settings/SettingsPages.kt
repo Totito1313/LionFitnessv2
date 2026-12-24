@@ -30,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.NextWorkoutWidget
 import com.schwarckstudio.lionfitness.service.PhonePiece
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
@@ -38,6 +39,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlider
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTimeWheel
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
@@ -54,6 +56,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
+import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.delay
 
@@ -67,7 +70,7 @@ fun SettingsPageScreen(section: SettingsSection, viewModel: SettingsViewModel = 
         when (section) {
             SettingsSection.Look -> LookPage(state, viewModel)
             SettingsSection.Training -> TrainingPage(state, viewModel)
-            SettingsSection.Layout -> LayoutPage(state)
+            SettingsSection.Layout -> LayoutPage(state, viewModel)
             SettingsSection.Alerts -> AlertsPage(state, viewModel)
             SettingsSection.Data -> DataPage(state, viewModel)
         }
@@ -120,7 +123,7 @@ private fun RestRow(seconds: Int, onChange: (Int) -> Unit) {
 }
 
 @Composable
-private fun LayoutPage(state: SettingsUiState) {
+private fun LayoutPage(state: SettingsUiState, viewModel: SettingsViewModel) {
     val navigator = LocalNavigator.current
     LionGroup(stringResource(R.string.layout_pages)) {
         BlockPage.entries.forEachIndexed { index, page ->
@@ -137,6 +140,14 @@ private fun LayoutPage(state: SettingsUiState) {
         LionRow(
             stringResource(R.string.island_row_note), icon = UiIcons.Menu, subtitle = pluralStringResource(R.plurals.layout_sections, state.sections, state.sections), onClick = { navigator.navigate(Screen.Island) }
         )
+    }
+    LionGroup(stringResource(R.string.year_cover)) {
+        val shown by viewModel.yearShown.collectAsStateWithLifecycle()
+        val label = stringResource(R.string.year_when)
+        LionRow(label, icon = UiIcons.Trophy, subtitle = stringResource(when (shown) { YearShown.Never -> R.string.year_never_note; YearShown.Season -> R.string.year_season_note; YearShown.Always -> R.string.year_always_note }))
+        LionTabs(listOf(stringResource(R.string.year_never), stringResource(R.string.year_season), stringResource(R.string.year_always)), shown.ordinal, { viewModel.setYearShown(YearShown.entries[it]) }, Modifier.padding(bottom = LionSpace.x12))
+        RowDivider()
+        LionRow(stringResource(R.string.year_see_now), icon = UiIcons.Play, subtitle = stringResource(R.string.year_note), onClick = { navigator.navigate(Screen.Year(LocalDate.now().year)) })
     }
     val context = LocalContext.current
     // Hay lanzadores que no dejan: entonces se ponen a mano, y aquí un botón que no hace nada sobra

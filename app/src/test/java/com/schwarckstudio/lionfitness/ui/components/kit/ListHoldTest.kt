@@ -71,6 +71,18 @@ class ListHoldTest {
     }
 
     @Test
+    fun `opening one while the other folds never goes back and forth`() {
+        show()
+        compose.runOnIdle { list.requestScrollToItem(3, 480) }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle { hold(5); opened = 5 }
+        val seen = offsets(5, 40)
+        assertTrue("it does not leave the screen: $seen", seen.none { it == null })
+        assertEquals("always upwards: $seen", seen.filterNotNull().sortedDescending(), seen)
+    }
+
+    @Test
     fun `what does not fit below goes up little by little`() {
         show()
         compose.runOnIdle { opened = null }

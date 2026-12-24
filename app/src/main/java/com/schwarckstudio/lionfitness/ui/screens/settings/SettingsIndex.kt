@@ -96,6 +96,7 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     HomeBlocks(R.string.blocks_customize_home, R.string.find_blocks, screen = Screen.Customize(BlockPage.Home)),
     ProgressBlocks(R.string.blocks_customize_progress, R.string.find_blocks, screen = Screen.Customize(BlockPage.Progress)),
     Bar(R.string.island_title, R.string.find_bar, screen = Screen.Island),
+    YearInHome(R.string.year_cover, R.string.find_year, SettingsSection.Layout),
     PhoneWidgets(R.string.phone_widgets, R.string.find_phone, SettingsSection.Layout),
     Sound(R.string.settings_sound, R.string.find_sound, SettingsSection.Alerts),
     Reminder(R.string.reminder_title, R.string.find_reminder, SettingsSection.Alerts),

@@ -60,6 +60,22 @@ fun yearToCelebrate(today: LocalDate): Int? = MonthDay.from(today).let { if (it 
 /** Los años que dan para contarse, del último al primero. */
 fun yearsToTell(reports: List<WorkoutReport>): List<Int> = reports.groupingBy { it.startTime.toLocalDate().year }.eachCount().filterValues { it >= LEAST_WORKOUTS }.keys.sortedDescending()
 
+/** Cuándo sale «Tu año» en Inicio: nunca, al acabar el año o siempre. En Progreso está todo el tiempo. */
+enum class YearShown {
+    Never, Season, Always;
+
+    companion object {
+        fun read(saved: String?): YearShown = entries.firstOrNull { it.name == saved } ?: Season
+    }
+}
+
+/** El año que se enseña en Inicio, o null si no toca ninguno. */
+fun yearToShow(shown: YearShown, reports: List<WorkoutReport>, today: LocalDate): Int? = when (shown) {
+    YearShown.Never -> null
+    YearShown.Season -> yearToCelebrate(today)
+    YearShown.Always -> yearToCelebrate(today) ?: yearsToTell(reports).firstOrNull()
+}
+
 /** Null si ese año se entrenó poco. */
 fun yearRecapOf(reports: List<WorkoutReport>, year: Int, today: LocalDate): YearRecap? {
     fun WorkoutReport.day() = startTime.toLocalDate()

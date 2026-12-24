@@ -72,6 +72,9 @@ interface SettingsRepository {
     suspend fun setOffersWarmup(enabled: Boolean)
     /** Con el teléfono quieto, el descanso ocupa la pantalla entera. */
     val bigClock: Flow<Boolean>
+    /** Cuándo sale «Tu año» en Inicio, como lo escribe `YearShown`. */
+    val yearShown: Flow<String?>
+    suspend fun setYearShown(shown: String)
     /** La forma de la notificación en vivo mientras se entrena. */
     val liveLook: Flow<String?>
     suspend fun setLiveLook(look: String)
@@ -216,6 +219,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
         val LIVE_LOOK = stringPreferencesKey("live_look")
+        val YEAR_SHOWN = stringPreferencesKey("year_shown")
         val MENU = stringPreferencesKey("menu")
         val HOME_TOP = stringPreferencesKey("home_top")
         val HEAT_BY = stringPreferencesKey("heat_by")
@@ -387,6 +391,12 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setHomeTop(name: String) {
         dataStore.edit { it[Keys.HOME_TOP] = name }
+    }
+
+    override val yearShown: Flow<String?> = dataStore.data.map { it[Keys.YEAR_SHOWN] }.distinctUntilChanged()
+
+    override suspend fun setYearShown(shown: String) {
+        dataStore.edit { it[Keys.YEAR_SHOWN] = shown }
     }
 
     override val liveLook: Flow<String?> = dataStore.data.map { it[Keys.LIVE_LOOK] }.distinctUntilChanged()

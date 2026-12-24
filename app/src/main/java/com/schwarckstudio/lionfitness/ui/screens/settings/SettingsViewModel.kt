@@ -15,6 +15,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BlockLayout
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
+import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.LiveDemo
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.AccentReach
@@ -141,6 +142,8 @@ class SettingsViewModel @Inject constructor(
     val playing: StateFlow<LiveLook?> = _playing
     private var demo: Job? = null
 
+    val yearShown: StateFlow<YearShown> = settings.yearShown.map(YearShown::read).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), YearShown.Season)
+    fun setYearShown(shown: YearShown) = change { setYearShown(shown.name) }
     fun setLiveLook(look: LiveLook) = change { setLiveLook(look.name) }
 
     fun tryLook(look: LiveLook?) {

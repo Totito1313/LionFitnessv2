@@ -2498,6 +2498,15 @@
     <string name="block_recap">Resumen de la semana</string>
     <string name="year_title">Tu %1$d</string>
     <string name="year_note">Página a página, para ver y compartir</string>
+    <string name="year_when">En Inicio</string>
+    <string name="year_never">Nunca</string>
+    <string name="year_season">Fin de año</string>
+    <string name="year_always">Siempre</string>
+    <string name="year_never_note">No sale. Lo tienes en Progreso, dentro de «Todo»</string>
+    <string name="year_season_note">Del 15 de diciembre al 15 de enero</string>
+    <string name="year_always_note">Sale todo el año, con el último que da para contarse</string>
+    <string name="year_see_now">Verlo ahora</string>
+    <string name="find_year">tu año, resumen, wrapped, anual, recuerdo</string>
     <string name="year_cover">Tu año en LionFitness</string>
     <string name="year_cover_line">Esto es lo que hiciste.</string>
     <string name="year_trained">Entrenaste</string>

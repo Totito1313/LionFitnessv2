@@ -2404,6 +2404,15 @@
     <string name="block_recap">Week in review</string>
     <string name="year_title">Your %1$d</string>
     <string name="year_note">Page by page, to look back and share</string>
+    <string name="year_when">In Home</string>
+    <string name="year_never">Never</string>
+    <string name="year_season">Year end</string>
+    <string name="year_always">Always</string>
+    <string name="year_never_note">Hidden. You still have it in Progress, under “All”</string>
+    <string name="year_season_note">From December 15 to January 15</string>
+    <string name="year_always_note">Shown all year, with the last one worth telling</string>
+    <string name="year_see_now">See it now</string>
+    <string name="find_year">your year, recap, wrapped, yearly, memory</string>
     <string name="year_cover">Your year in LionFitness</string>
     <string name="year_cover_line">This is what you did.</string>
     <string name="year_trained">You trained</string>

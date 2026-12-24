@@ -21,6 +21,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.SetGoals
 import com.schwarckstudio.lionfitness.domain.logic.WeekRecap
 import com.schwarckstudio.lionfitness.domain.logic.YearRecap
+import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.domain.logic.asSeenInWeek
 import com.schwarckstudio.lionfitness.domain.logic.challengesOf
 import com.schwarckstudio.lionfitness.domain.logic.completedPlanDays
@@ -34,7 +35,7 @@ import com.schwarckstudio.lionfitness.domain.logic.trainedIn
 import com.schwarckstudio.lionfitness.domain.logic.weekRecapOf
 import com.schwarckstudio.lionfitness.domain.logic.weekStreak
 import com.schwarckstudio.lionfitness.domain.logic.yearRecapOf
-import com.schwarckstudio.lionfitness.domain.logic.yearToCelebrate
+import com.schwarckstudio.lionfitness.domain.logic.yearToShow
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.model.toLook
@@ -172,7 +173,9 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    val uiState: StateFlow<HomeUiState> = combine(getReports(), plans, userName, bodyDao.getAll(), settings.setGoals.map(SetGoals::read)) { reports, plans, name, body, goals ->
+    val uiState: StateFlow<HomeUiState> = combine(
+        combine(getReports(), settings.yearShown.map(YearShown::read), ::Pair), plans, userName, bodyDao.getAll(), settings.setGoals.map(SetGoals::read)
+    ) { (reports, yearShown), plans, name, body, goals ->
         val today = LocalDate.now()
         val setsByDay = reports.groupBy { it.startTime.toLocalDate() }.mapValues { (_, day) -> day.sumOf { it.workingSets } }
         val weights = body.filter { it.metric == BodyMetric.WEIGHT }
@@ -205,7 +208,7 @@ class HomeViewModel @Inject constructor(
             weights = weights,
             weekDone = (0L..6L).map { today.weekStart().plusDays(it) }.map { date -> reports.filter { day(it) == date }.maxByOrNull { it.workingSets }.let { GlanceDay(it?.toLook(), it != null) } },
             recap = weekRecapOf(reports, goals, plans.plan?.days?.count { it != null }, today),
-            year = yearToCelebrate(today)?.let { yearRecapOf(reports, it, today) }
+            year = yearToShow(yearShown, reports, today)?.let { yearRecapOf(reports, it, today) }
         )
     }.combine(settings.homeTop) { state, top -> state.copy(top = HomeTop.read(top)) }.combine(settings.weightGoal) { state, goal -> state.copy(weightGoal = goal) }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 
