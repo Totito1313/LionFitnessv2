@@ -77,7 +77,10 @@ enum class LionButtonStyle {
     Link,
 
     /** Blanco, para ir sobre un héroe de color. */
-    OnHero
+    OnHero,
+
+    /** Translúcido, para lo segundo sobre un héroe de color: que mande el blanco. */
+    OnHeroSoft
 }
 
 enum class LionButtonSize(internal val padding: Dp, internal val icon: Dp) {
@@ -109,6 +112,7 @@ internal fun LionButtonStyle.colors(tone: Color? = null): ButtonColors {
         LionButtonStyle.Danger -> colors.NegativeText.let { ButtonColors(it.copy(alpha = LionVeil.Soft), it.copy(alpha = LionVeil.Light), it) }
         LionButtonStyle.DangerSolid -> ButtonColors(colors.DangerFill, colors.DangerFill, colors.OnDanger)
         LionButtonStyle.OnHero -> ButtonColors(colors.OnDark, colors.OnDark.copy(alpha = LionVeil.Dense), colors.Ink)
+        LionButtonStyle.OnHeroSoft -> ButtonColors(colors.OnDark.copy(alpha = LionVeil.Light), colors.OnDark.copy(alpha = LionVeil.Medium), colors.OnDark)
     }
 }
 

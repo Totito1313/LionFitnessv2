@@ -94,6 +94,8 @@ data class HomeUiState(
     val routines: List<RoutineLook> = emptyList(),
     val week: WeekSummary? = null,
     val recent: List<WorkoutReport> = emptyList(),
+    /** Los que lleva en total. */
+    val workouts: Int = 0,
     val setsByDay: Map<LocalDate, Int> = emptyMap(),
     val streakWeeks: Int = 0,
     val steps: FirstSteps = FirstSteps.of(0, 0, 0, 0),
@@ -191,7 +193,7 @@ class HomeViewModel @Inject constructor(
             },
             routines = plans.routines.take(8),
             week = weekSummary(reports, today),
-            recent = reports.take(3),
+            recent = reports.take(3), workouts = reports.size,
             setsByDay = setsByDay,
             streakWeeks = weekStreak(setsByDay.keys, today),
             steps = FirstSteps.of(plans.routines.size, reports.size, plans.weeklyPlans, weights.size),

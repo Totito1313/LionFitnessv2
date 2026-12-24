@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -48,6 +50,7 @@ import com.schwarckstudio.lionfitness.domain.logic.FirstStep
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import com.schwarckstudio.lionfitness.domain.logic.openCards
+import com.schwarckstudio.lionfitness.domain.logic.pendingBlocks
 import com.schwarckstudio.lionfitness.domain.logic.strengthChange
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.blocks.ActivityWidget
@@ -56,9 +59,11 @@ import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.ChallengesWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.EffortWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.EmptyWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.HeavyWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.HourWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.KilosWidget
+import com.schwarckstudio.lionfitness.ui.components.blocks.LightsUpTitle
 import com.schwarckstudio.lionfitness.ui.components.blocks.MonthWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.MoodWidget
 import com.schwarckstudio.lionfitness.ui.components.blocks.MusclesWidget
@@ -190,6 +195,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
         BodyMetric.WEIGHT, state.weights, { isWeighing = false }, { it[BodyMetric.WEIGHT]?.let(viewModel::saveWeight); isWeighing = false }, viewModel::deleteWeight
     )
     val openProgress = { navigator.replace(Screen.Statistics) }
+    val pending = remember(placed, state.recent, facts) { pendingBlocks(placed.orEmpty().map { it.block }, state.workouts, hasContent) }
     // Los bloques suben uno tras otro solo al abrir la app: volver a Inicio no hace esperar
     val entrance = rememberStagger(active = remember { MotionSession.firstTime("home") }, stepMillis = 70)
     BlockGrid(
@@ -202,6 +208,18 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                 Block.HomeNear -> state.insights.near.isNotEmpty()
                 Block.HomeVolume -> HeavyThing.of(state.volume.lastOrNull() ?: 0.0) != null
                 else -> true
+            }
+        },
+        after = {
+            if (pending.next.isNotEmpty()) {
+                item(key = "pending", span = { GridItemSpan(2) }) { LightsUpTitle(pending) }
+                items(pending.next, key = { "empty_${it.name}" }) { block ->
+                    EmptyWidget(block, when (block) {
+                        Block.HomeMood -> { { navigator.navigate(Screen.Journal) } }
+                        Block.HomeTape -> { { navigator.replaceAll(Screen.BodyMeasurements) } }
+                        else -> null
+                    })
+                }
             }
         },
         options = if (state.plan == null) emptyMap() else mapOf(Block.HomeToday to {

@@ -8,64 +8,77 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.data.model.Goal
-import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.components.blocks.LoadingBarbell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
-import com.schwarckstudio.lionfitness.ui.components.kit.LionSegments
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
-import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileFields
-import com.schwarckstudio.lionfitness.ui.theme.LionSize
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
-private const val STEPS = 2
+/** Los discos de cada lado: uno por pregunta, del más pesado al más ligero. */
+internal val StartPlates = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25)
 
-/** Dos preguntas cortas la primera vez. Todo se puede dejar para después. */
+/** A dónde se va al acabar. [onLeave], si se llegó desde la app y se puede volver sin contestar. */
+class OnboardingExits(val onLeave: (() -> Unit)?, val onHome: () -> Unit, val onTrain: (routineId: String) -> Unit, val onEditWeek: (weekId: String) -> Unit, val onCreate: () -> Unit)
+
+/**
+ * La primera vez: unas preguntas y el plan que sale de ellas. Cada una pone un par de discos en la barra, y al acabar está cargada. Todas se pueden
+ * saltar y todas cambian algo.
+ */
 @Composable
-fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
+fun OnboardingScreen(exits: OnboardingExits, viewModel: OnboardingViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var step by rememberSaveable { mutableIntStateOf(0) }
-    BackHandler(step > 0) { step-- }
+    var step by rememberSaveable { mutableStateOf(StartStep.Goal) }
+    val haptics = rememberLionHaptics()
+    fun go(to: StartStep) {
+        if (to > step && to <= StartStep.Plan) haptics.confirm()
+        step = to
+    }
+    fun next() = go(StartStep.entries[step.ordinal + 1])
+    // Con el plan ya guardado no se vuelve atrás: se guardaría dos veces
+    BackHandler(step > StartStep.Goal && step <= StartStep.Plan) { go(StartStep.entries[step.ordinal - 1]) }
+    LaunchedEffect(step) { if (step == StartStep.Plan) viewModel.makePlan() }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = LionSpace.x20, vertical = LionSpace.x12)) {
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
-            if (step > 0) LionIconButton(UiIcons.Back, stringResource(R.string.common_back), { step-- })
-            LionSegments(List(STEPS) { if (it <= step) 1f else 0f }, Modifier.weight(1f), color = LionTheme.colors.TextPrimary)
-            LionButton(stringResource(R.string.onboarding_skip), { viewModel.edit { OnboardingUiState() }; viewModel.save(onFinished) }, style = LionButtonStyle.Ghost, size = LionButtonSize.Small)
-        }
+    if (step == StartStep.Ready) return ReadyStep(state, exits)
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        if (step <= StartStep.Plan) StartHeader(
+            step.ordinal, onBack = if (step == StartStep.Goal) exits.onLeave else { { go(StartStep.entries[step.ordinal - 1]) } },
+            onSkip = if (step >= StartStep.Care) null else { { viewModel.edit { skipped(step) }; next() } }
+        )
         AnimatedContent(
             step, Modifier.weight(1f),
             transitionSpec = {
@@ -74,46 +87,69 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             },
             label = "step"
         ) { shown ->
-            Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(vertical = LionSpace.x24)) {
-                Text(
-                    stringResource(if (shown == 0) R.string.onboarding_goal_title else R.string.onboarding_about_title),
-                    style = LionType.headline, color = LionTheme.colors.TextPrimary
-                )
-                Spacer(Modifier.height(LionSpace.x6))
-                Text(
-                    stringResource(if (shown == 0) R.string.onboarding_goal_subtitle else R.string.onboarding_about_subtitle),
-                    style = LionType.body, color = LionTheme.colors.TextSecondary
-                )
-                Spacer(Modifier.height(LionSpace.x24))
-                if (shown == 0) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-                    Goal.entries.forEach { GoalCard(it, it == state.goal) { viewModel.edit { copy(goal = it) } } }
-                } else ProfileFields(state, viewModel::edit)
+            Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(horizontal = LionSpace.x16).padding(top = LionSpace.x8, bottom = LionSpace.x16)) {
+                when (shown) {
+                    StartStep.Goal -> GoalStep(state.answers.goal) { viewModel.answer { copy(goal = it) } }
+                    StartStep.You -> YouStep(state, viewModel::edit)
+                    StartStep.Level -> LevelStep(state.answers.experience) { viewModel.answer { copy(experience = it) } }
+                    StartStep.Gear -> GearStep(state, viewModel::train) { viewModel.answer { copy(gear = if (it in gear) gear - it else gear + it) } }
+                    StartStep.Days -> DaysStep(state.answers, { viewModel.answer { copy(days = if (it in days) days - it else days + it) } }) { viewModel.answer { copy(minutes = it) } }
+                    StartStep.Care -> CareStep(state, viewModel::touch) { care, level -> viewModel.answer { copy(care = this.care.map { if (it == care) it.copy(level = level) else it }) } }
+                    StartStep.Plan -> PlanStep(state.plan)
+                    StartStep.Notices -> NoticesStep(state.plan)
+                    StartStep.Ready -> Unit
+                }
             }
         }
-        LionButton(
-            stringResource(if (step == STEPS - 1) R.string.common_finish else R.string.common_continue),
-            { if (step < STEPS - 1) step++ else viewModel.save(onFinished) },
-            Modifier.fillMaxWidth(), enabled = if (step == 0) state.goal != null else state.isValid, loading = state.isSaving
-        )
+        Column(Modifier.fillMaxWidth().padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x12), horizontalAlignment = Alignment.CenterHorizontally) {
+            when (step) {
+                StartStep.Plan -> PlanButtons(
+                    state, onUse = { viewModel.save(withPlan = true) { next() } }, onEdit = { viewModel.save(withPlan = true) { it?.let { saved -> exits.onEditWeek(saved.weekId) } } }, onAlone = { viewModel.save(withPlan = false) { next() } }
+                )
+                StartStep.Notices -> NoticesButtons(hasPlan = state.saved != null, viewModel::setReminder, ::next)
+                else -> {
+                    val ready = when (step) {
+                        StartStep.Goal -> state.answers.goal != null
+                        StartStep.Level -> state.answers.experience != null
+                        StartStep.Gear -> state.answers.gear.isNotEmpty()
+                        StartStep.Days -> state.answers.days.isNotEmpty()
+                        else -> true
+                    }
+                    LionButton(stringResource(R.string.start_next), ::next, Modifier.fillMaxWidth(), enabled = ready, haptic = null)
+                }
+            }
+        }
     }
 }
 
+/** Lo que se salta se queda sin contestar. */
+private fun OnboardingUiState.skipped(step: StartStep): OnboardingUiState = when (step) {
+    StartStep.Goal -> copy(answers = answers.copy(goal = null))
+    StartStep.You -> copy(gender = null, height = null, weight = null, age = null)
+    StartStep.Level -> copy(answers = answers.copy(experience = null))
+    else -> OnboardingUiState().let { copy(place = it.place, answers = if (step == StartStep.Gear) answers.copy(gear = it.answers.gear) else answers.copy(days = it.answers.days, minutes = it.answers.minutes)) }
+}
+
 @Composable
-private fun GoalCard(goal: Goal, isSelected: Boolean, onClick: () -> Unit) {
-    val content = if (isSelected) LionTheme.colors.OnPrimary else LionTheme.colors.TextPrimary
-    LionCard(
-        Modifier.fillMaxWidth().semantics { selected = isSelected; role = Role.RadioButton },
-        color = if (isSelected) LionTheme.colors.Primary else LionTheme.colors.CardBackground, onClick = onClick
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
-            IconCircle(
-                when (goal) { Goal.GAIN_MUSCLE -> UiIcons.Barbell; Goal.LOSE_WEIGHT -> UiIcons.Flame; Goal.KEEP_FIT -> UiIcons.Heart },
-                color = content, size = LionSize.Thumb
-            )
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(goal.label), style = LionType.section, color = content)
-                Text(stringResource(goal.description), style = LionType.secondary, color = if (isSelected) content.copy(alpha = 0.72f) else LionTheme.colors.TextSecondary)
-            }
+private fun StartHeader(done: Int, onBack: (() -> Unit)?, onSkip: (() -> Unit)?) {
+    val said = stringResource(R.string.start_progress, done + 1, StartPlates.size)
+    Row(Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = LionSpace.x12), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Box(Modifier.weight(0.24f)) { if (onBack != null) LionIconButton(UiIcons.Back, stringResource(R.string.common_back), onBack) }
+        Box(Modifier.weight(0.52f).semantics { stateDescription = said }, contentAlignment = Alignment.Center) { LoadingBarbell(StartPlates, done, Modifier.fillMaxWidth().height(BarHeight)) }
+        Box(Modifier.weight(0.24f), contentAlignment = Alignment.CenterEnd) {
+            if (onSkip != null) LionButton(stringResource(R.string.onboarding_skip), onSkip, style = LionButtonStyle.Ghost, size = LionButtonSize.Small)
         }
     }
+}
+
+private val HeaderHeight = 60.dp
+private val BarHeight = 44.dp
+
+/** La pregunta y, debajo, lo que haga falta aclarar. */
+@Composable
+internal fun ColumnScope.StartTitle(title: String, note: String? = null, centered: Boolean = false) {
+    val align = if (centered) TextAlign.Center else TextAlign.Start
+    Text(title, Modifier.fillMaxWidth().padding(horizontal = LionSpace.x8).semantics { heading() }, LionTheme.colors.TextPrimary, style = LionType.headline, textAlign = align)
+    if (note != null) Text(note, Modifier.fillMaxWidth().padding(horizontal = LionSpace.x8).padding(top = LionSpace.x4), LionTheme.colors.TextSecondary, style = LionType.body, textAlign = align)
+    Spacer(Modifier.height(LionSpace.x18))
 }

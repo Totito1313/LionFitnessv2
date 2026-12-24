@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -73,6 +74,8 @@ fun BlockGrid(
     grid: LazyGridState = rememberLazyGridState(),
     /** Los bloques que tienen algo más que elegir, y qué. */
     options: Map<Block, @Composable ColumnScope.() -> Unit> = emptyMap(),
+    /** Lo que va detrás de los bloques y no se ordena ni se quita: los que están por encender. */
+    after: LazyGridScope.() -> Unit = {},
     /** Si sus variantes se distinguen ahora mismo: con poco que contar, algunos se ven igual en todas. */
     varies: (Block) -> Boolean = { true },
     content: @Composable (block: Block, size: BlockSize, look: BlockLook?) -> Unit
@@ -120,6 +123,7 @@ fun BlockGrid(
                 ) { content(item.block, sizes[index], item.lookIn(sizes[index])) }
             }
         }
+        after()
         item(key = "customize", span = { GridItemSpan(2) }) {
             if (shown.isEmpty()) {
                 LionCard(Modifier.fillMaxWidth()) {

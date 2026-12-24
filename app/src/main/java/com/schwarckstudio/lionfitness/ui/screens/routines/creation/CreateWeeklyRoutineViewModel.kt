@@ -7,6 +7,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.WeeklyRoutineRoutineCros
 import com.schwarckstudio.lionfitness.data.local.relation.RoutineWithExercises
 import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.usecase.blankWeek
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.PlanOption
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSession
@@ -164,7 +165,7 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
             val id = original?.id ?: UUID.randomUUID().toString()
             val total = state.muscleFocus.values.sum().coerceAtLeast(1f)
             val focus = state.muscleFocus.mapValues { it.value / total }
-            val weekly = (original ?: newWeekly(id)).copy(
+            val weekly = (original ?: blankWeek(id)).copy(
                 name = state.name.trim(),
                 difficulty = state.difficulty,
                 muscleFocusStats = focus,
@@ -197,35 +198,5 @@ class CreateWeeklyRoutineViewModel @Inject constructor(
         val mean = focus.values.average()
         val variance = focus.values.map { (it - mean) * (it - mean) }.average()
         return (1 - variance / 0.25).coerceIn(0.0, 1.0).toFloat()
-    }
-
-    private fun newWeekly(id: String): WeeklyRoutineEntity {
-        val now = System.currentTimeMillis()
-        return WeeklyRoutineEntity(
-            id = id,
-            name = "",
-            description = "",
-            difficulty = Difficulty.INTERMEDIATE,
-            muscleFocusStats = emptyMap(),
-            totalTime = 0,
-            compositionQuality = 0f,
-            isActive = false,
-            isAiCreated = false,
-            setVolume = 0,
-            isProgramExecution = false,
-            isIndividualExecution = false,
-            isSynced = false,
-            aiAnalysis = "",
-            executionCount = 0,
-            userNotes = "",
-            startDate = now,
-            endDate = now + 7L * 24 * 60 * 60 * 1000,
-            lastPerformed = null,
-            recordsInRoutine = emptyList(),
-            weightVolume = 0.0,
-            dailyCalories = emptyMap(),
-            weeklyBpm = emptyMap(),
-            avgRir = 0f
-        )
     }
 }

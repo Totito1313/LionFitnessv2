@@ -118,6 +118,7 @@ import com.schwarckstudio.lionfitness.ui.screens.journal.JournalScreen
 import com.schwarckstudio.lionfitness.ui.screens.muscles.MusclesScreen
 import com.schwarckstudio.lionfitness.ui.screens.news.NewsScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.GetStartedScreen
+import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingExits
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.WelcomeScreen
 import com.schwarckstudio.lionfitness.ui.screens.photos.PhotosScreen
@@ -494,16 +495,25 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
     val back: () -> Unit = { navigator.back() }
     val toSummary: (String) -> Unit = { navigator.replace(Screen.WorkoutSummary(it)) }
     when (screen) {
-        Screen.GetStarted -> GetStartedScreen(onContinue = { navigator.replaceAll(if (BuildConfig.SKIP_LOGIN) Screen.AuthRouter else Screen.Login) })
+        Screen.GetStarted -> GetStartedScreen(
+            onStart = { navigator.replaceAll(Screen.Onboarding) }, onAccount = { navigator.replaceAll(Screen.Login) }, onRestored = { navigator.replaceAll(Screen.Home) }
+        )
         Screen.Login -> LoginScreen(onDone = { navigator.replaceAll(Screen.AuthRouter) })
         Screen.AuthRouter -> AuthRouterScreen(
             onOnboarding = { navigator.replaceAll(Screen.Onboarding) },
-            onWelcome = { navigator.replaceAll(Screen.WelcomeBack(false)) },
+            onWelcome = { navigator.replaceAll(Screen.WelcomeBack) },
             onLogin = { navigator.replaceAll(Screen.Login) }
         )
-        Screen.Onboarding -> OnboardingScreen(onFinished = { navigator.replaceAll(Screen.Welcome) })
-        Screen.Welcome -> WelcomeScreen(isNewUser = true, onContinue = { navigator.replaceAll(Screen.Home) })
-        is Screen.WelcomeBack -> WelcomeScreen(isNewUser = screen.isFirstTime, onContinue = { navigator.replaceAll(Screen.Home) })
+        Screen.Onboarding -> {
+            fun homeThen(next: Screen) {
+                navigator.replaceAll(Screen.Home)
+                navigator.navigate(next)
+            }
+            OnboardingScreen(OnboardingExits(
+                onLeave = back.takeIf { navigator.backStack.size > 1 }, onHome = { navigator.replaceAll(Screen.Home) }, onTrain = { homeThen(Screen.ActiveWorkout(it)) }, onEditWeek = { homeThen(Screen.CreateWeeklyRoutine(it)) }, onCreate = { homeThen(Screen.CreateRoutine()) }
+            ))
+        }
+        Screen.WelcomeBack -> WelcomeScreen(onContinue = { navigator.replaceAll(Screen.Home) })
 
         Screen.Home -> HomeScreen()
         Screen.Statistics -> StatisticsScreen()

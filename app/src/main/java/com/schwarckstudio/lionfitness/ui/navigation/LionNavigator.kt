@@ -81,7 +81,7 @@ fun rememberLionNavigator(startDestination: Screen): LionNavigator {
 
 /** Si desde esta pantalla se puede pasar por [door]: no se interrumpe la entrada a la app ni se vuelve a abrir el entrenamiento que ya está a la vista. */
 internal fun Screen.lets(door: Door): Boolean = when (this) {
-    Screen.GetStarted, Screen.Login, Screen.AuthRouter, Screen.Onboarding, Screen.Welcome, is Screen.WelcomeBack -> false
+    Screen.GetStarted, Screen.Login, Screen.AuthRouter, Screen.Onboarding, Screen.WelcomeBack -> false
     Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> !door.trains
     else -> true
 }

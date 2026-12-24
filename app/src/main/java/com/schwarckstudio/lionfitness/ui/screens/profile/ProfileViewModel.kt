@@ -25,7 +25,6 @@ import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.domain.logic.strongest
 import com.schwarckstudio.lionfitness.domain.logic.weekStreak
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
-import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingUiState
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -93,7 +92,7 @@ class ProfileViewModel @Inject constructor(
     }.combine(combine(settings.menu, settings.island) { menu, island -> IslandLayout.read(island).let { it + MenuLayout.read(menu, it).shown }.toSet() }) { state, atHand -> state.copy(atHand = atHand) }
         .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProfileUiState())
 
-    fun save(name: String, fields: OnboardingUiState) {
+    fun save(name: String, fields: ProfileForm) {
         viewModelScope.launch {
             userRepository.updateProfile {
                 copy(

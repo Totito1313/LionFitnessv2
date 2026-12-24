@@ -1,13 +1,15 @@
 package com.schwarckstudio.lionfitness.ui.screens.onboarding
 
+import android.content.ActivityNotFoundException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,60 +17,102 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
-import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
+import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
-import com.schwarckstudio.lionfitness.ui.theme.LionGradients
+import com.schwarckstudio.lionfitness.ui.screens.settings.BackupTask
+import com.schwarckstudio.lionfitness.ui.screens.settings.BackupViewModel
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
-import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
-/** La primera vez que se abre la app: qué se puede hacer con ella. Oscura en los dos temas, como el héroe de Inicio. */
+/** Lo primero que se ve: a qué se viene. Empezar no pide cuenta; quien ya la usaba trae lo suyo. */
 @Composable
-fun GetStartedScreen(onContinue: () -> Unit, viewModel: GetStartedViewModel = hiltViewModel()) {
+fun GetStartedScreen(onStart: () -> Unit, onAccount: () -> Unit, onRestored: () -> Unit, viewModel: GetStartedViewModel = hiltViewModel()) {
+    val color = LionTheme.colors.RoutinePush
+    val ink = LionTheme.colors.OnDark
+    var asks by rememberSaveable { mutableStateOf(false) }
     LightStatusIcons(true)
-    Column(
-        Modifier.fillMaxSize().background(LionGradients.Aqua.diagonal)
-            .statusBarsPadding().navigationBarsPadding().padding(horizontal = LionSpace.x24, vertical = LionSpace.x20)
-    ) {
-        Column(Modifier.weight(1f).fadingVerticalScroll(), verticalArrangement = Arrangement.Bottom) {
-            Icon(
-                painterResource(R.drawable.ic_launcher_logo), stringResource(R.string.app_logo_desc),
-                Modifier.align(Alignment.CenterHorizontally).size(210.dp), tint = LionTheme.colors.OnDark
-            )
-            Spacer(Modifier.height(LionSpace.x28))
-            Text(stringResource(R.string.get_started_title), style = LionType.display, color = LionTheme.colors.OnDark)
-            Spacer(Modifier.height(LionSpace.x20))
-            Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
-                Feature(UiIcons.Calendar, stringResource(R.string.get_started_plan))
-                Feature(UiIcons.Barbell, stringResource(R.string.get_started_log))
-                Feature(UiIcons.Trend, stringResource(R.string.get_started_progress))
-            }
-            Spacer(Modifier.height(LionSpace.x28))
+    Box(Modifier.fillMaxSize().background(color)) {
+        BodyPoster(Whole, PosterBody, Modifier.fillMaxSize(), RoutineKind.Push, focusY = 0.34f)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.46f to color.copy(alpha = 0f), 0.7f to color)))
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = LionSpace.x16, vertical = LionSpace.x14)) {
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.start_title), Modifier.padding(horizontal = LionSpace.x8).semantics { heading() }, ink, style = LionType.hero)
+            Text(stringResource(R.string.start_subtitle), Modifier.padding(horizontal = LionSpace.x8).padding(top = LionSpace.x8, bottom = LionSpace.x24), ink, style = LionType.body.copy(fontWeight = FontWeight.Medium))
+            LionButton(stringResource(R.string.onboarding_get_started), { viewModel.begin(asGuest = true, isDone = false, onStart) }, Modifier.fillMaxWidth(), style = LionButtonStyle.OnHero)
+            LionButton(stringResource(R.string.start_used), { asks = true }, Modifier.fillMaxWidth().padding(top = LionSpace.x8), LionButtonStyle.OnHeroSoft)
+            Text(stringResource(R.string.start_private), Modifier.fillMaxWidth().padding(top = LionSpace.x14), ink, style = LionType.secondary, textAlign = TextAlign.Center)
         }
-        LionButton(
-            stringResource(R.string.onboarding_get_started), { viewModel.completeGetStarted(onContinue) }, Modifier.fillMaxWidth(), style = LionButtonStyle.OnHero
-        )
+    }
+    if (asks) OriginSheet({ asks = false }, onAccount = { viewModel.begin(asGuest = false, isDone = true, onAccount) }, onRestored = { viewModel.begin(asGuest = true, isDone = true, onRestored) })
+}
+
+private val PosterBody = 1180.dp
+private val Whole = BodyWork.ofMuscles(
+    mapOf(Muscle.CHEST to 1f, Muscle.ABDOMINALS to 1f, Muscle.DELTS to 0.5f, Muscle.BICEPS to 0.5f, Muscle.FOREARMS to 0.5f, Muscle.OBLIQUES to 0.5f, Muscle.QUADS to 0.5f)
+)
+
+/** De dónde se viene, para no empezar de cero. */
+@Composable
+private fun OriginSheet(onClose: () -> Unit, onAccount: () -> Unit, onRestored: () -> Unit, backups: BackupViewModel = hiltViewModel()) {
+    val state by backups.uiState.collectAsStateWithLifecycle()
+    val toasts = LocalToasts.current
+    val open = rememberLauncherForActivityResult(OpenDocument()) { uri -> uri?.let(backups::open) }
+    val noFiles = stringResource(R.string.backup_no_file_app)
+    // Aquí no hay nada que sustituir: en cuanto se sabe que la copia vale, se recupera
+    LaunchedEffect(state.offer) { if (state.offer != null) backups.restore() }
+    val message = state.message
+    val said = message?.let { stringResource(it) }
+    LaunchedEffect(message) {
+        if (message == null || said == null) return@LaunchedEffect
+        val isDone = message == R.string.backup_restored
+        toasts.show(said, if (isDone) LionTone.Success else LionTone.Warning)
+        backups.messageShown()
+        if (isDone) onRestored()
+    }
+    LionSheet(onClose, title = stringResource(R.string.start_origin_title), subtitle = stringResource(R.string.start_origin_note)) {
+        Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            Origin(UiIcons.ArrowDown, LionTheme.colors.RoutineCore, stringResource(R.string.start_origin_copy), stringResource(if (state.running == BackupTask.Restore) R.string.backup_working else R.string.start_origin_copy_note)) {
+                try { open.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) } catch (e: ActivityNotFoundException) { toasts.show(noFiles, LionTone.Warning) }
+            }
+            Origin(UiIcons.User, LionTheme.colors.RoutinePush, stringResource(R.string.start_origin_account), stringResource(R.string.start_origin_account_note), onAccount)
+        }
     }
 }
 
 @Composable
-private fun Feature(icon: ImageVector, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
-        IconCircle(icon, color = LionTheme.colors.OnDark, size = LionSize.Medium)
-        Text(text, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.OnDark.copy(alpha = LionVeil.Dense))
-    }
+private fun Origin(icon: ImageVector, color: Color, title: String, note: String, onClick: () -> Unit) = LionPill(onClick = onClick) {
+    PillHeader(title, note, trailing = { Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Row), LionTheme.colors.TextTertiary) }) { IconCircle(icon, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = color) }
 }

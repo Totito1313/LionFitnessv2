@@ -24,10 +24,7 @@ sealed interface Screen {
     // Onboarding
     @Serializable data object GetStarted : Screen
     @Serializable data object Onboarding : Screen
-    @Serializable data object Welcome : Screen
-    
-    @Serializable 
-    data class WelcomeBack(val isFirstTime: Boolean) : Screen
+    @Serializable data object WelcomeBack : Screen
     
     @Serializable data object AuthRouter : Screen
     

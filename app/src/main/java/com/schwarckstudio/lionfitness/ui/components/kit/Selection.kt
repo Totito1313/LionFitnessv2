@@ -54,7 +54,8 @@ private const val TabMinSize = 10f
 
 /**
  * Pestañas a todo el ancho: una píldora se desliza bajo la elegida. Todas llevan el mismo tamaño de letra, el
- * mayor con el que cabe la más larga. Con [gradient] la píldora es de color; si no, del tono de la tarjeta.
+ * mayor con el que cabe la más larga. Con [gradient] la píldora es de color; si no, del tono de la tarjeta. Con
+ * [selectedIndex] fuera de la lista no hay ninguna elegida, y no sale la píldora.
  */
 @Composable
 fun LionTabs(
@@ -74,7 +75,7 @@ fun LionTabs(
         val x by animateDpAsState(width * selectedIndex.coerceIn(0, options.lastIndex.coerceAtLeast(0)), spring(motion.slideDamping, motion.slideStiffness), label = "tab")
         val start by animateColorAsState(gradient?.start ?: colors.Segment, spring(motion.slideDamping, motion.slideStiffness), label = "tabStart")
         val end by animateColorAsState(gradient?.end ?: colors.Segment, spring(motion.slideDamping, motion.slideStiffness), label = "tabEnd")
-        Box(
+        if (selectedIndex in options.indices) Box(
             Modifier.offset(x = x).width(width).height(height).shadow(2.dp, LionShapes.Pill)
                 .background(Brush.horizontalGradient(listOf(start, end)), LionShapes.Pill)
         )

@@ -1,34 +1,36 @@
 package com.schwarckstudio.lionfitness.data.repository
 
-import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import android.content.Context
-import androidx.datastore.preferences.core.mutablePreferencesOf
-import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.Care
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.CoachWish
+import com.schwarckstudio.lionfitness.domain.logic.Experience
+import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -91,6 +93,11 @@ interface SettingsRepository {
     /** A qué hora se recuerda el entreno del día, en minutos desde medianoche; null, no se recuerda. */
     val reminder: Flow<Int?>
     suspend fun setReminder(minutes: Int?)
+    /** Cuánto lleva entrenando (null, no lo ha dicho) y qué zonas pide cuidar. */
+    val experience: Flow<Experience?>
+    suspend fun setExperience(experience: Experience?)
+    val care: Flow<List<Care>>
+    suspend fun setCare(care: List<Care>)
     /** Cómo se ve el borde de lo que se desplaza (null, el de fábrica). */
     val edgeStyle: Flow<String?>
     /** Lo cambiado en Administración, tal como lo escribe el tema (null, nada). */
@@ -245,6 +252,8 @@ class SettingsRepositoryImpl @Inject constructor(
         val WEIGHT_GOAL = doublePreferencesKey("weight_goal")
         val COACH_RULES = stringPreferencesKey("coach_rules")
         val COACH_WISH = stringPreferencesKey("coach_wish")
+        val EXPERIENCE = stringPreferencesKey("experience")
+        val CARE = stringPreferencesKey("care")
         val EDGE_STYLE = stringPreferencesKey("edge_style")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
@@ -262,7 +271,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP)
 
         /** Dicen quién la usa, no cómo está puesta la app: no van en un `preset`. */
-        val OF_THE_PERSON = setOf(LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, REMINDER, SEEN_HINTS)
+        val OF_THE_PERSON = setOf(LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, EXPERIENCE, CARE, REMINDER, SEEN_HINTS)
     }
 
     override val isFirstRun: Flow<Boolean> = settings.map { preferences ->
@@ -530,6 +539,19 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setCoachWish(wish: CoachWish) {
         dataStore.edit { it[Keys.COACH_WISH] = CoachWish.write(wish) }
+    }
+
+    override val experience: Flow<Experience?> = settings.map { Experience.from(it[Keys.EXPERIENCE]) }.distinctUntilChanged()
+
+    override suspend fun setExperience(experience: Experience?) {
+        dataStore.edit { if (experience == null) it.remove(Keys.EXPERIENCE) else it[Keys.EXPERIENCE] = experience.name }
+    }
+
+    override val care: Flow<List<Care>> = settings.map { Care.read(it[Keys.CARE]) }.distinctUntilChanged()
+
+    override suspend fun setCare(care: List<Care>) {
+        val text = Care.write(care)
+        dataStore.edit { if (text == null) it.remove(Keys.CARE) else it[Keys.CARE] = text }
     }
 
     override suspend fun setFrost(enabled: Boolean) {

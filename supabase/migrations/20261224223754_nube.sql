@@ -1,9 +1,5 @@
 -- LionFitness, fase 1: la nube de cada persona.
---
--- PROPUESTA SIN APLICAR. Antes de llevarla al servidor hay que probarla en una base de datos aparte y dar el visto bueno.
 -- Solo añade: no toca ninguna tabla de las que ya hay. Qué guarda y por qué, en docs/FASE_1.md. La parte del teléfono está en data/sync.
-
-begin;
 
 -- Lo que no se puede llamar desde fuera
 create schema if not exists private;
@@ -46,8 +42,7 @@ language sql stable security invoker set search_path = '' as $$
         where e.user_id = (select auth.uid()) and e.status in ('trial', 'active', 'grace') and (e.expires_at is null or e.expires_at > now())
     )
 $$;
-revoke all on function private.has_cloud() from public, anon;
-grant execute on function private.has_cloud() to authenticated;
+revoke all on function private.has_cloud() from public, anon, authenticated;
 
 -- ── Lo que se sincroniza ────────────────────────────────────────────────────
 -- Una fila por cosa entera: un entrenamiento con sus series, una rutina con sus ejercicios. Sin data, es que se borró.
@@ -64,32 +59,24 @@ create table public.items (
 create unique index items_rev on public.items (user_id, rev);
 
 -- Por dónde va la cuenta de cada persona. Bloquear su fila pone en fila a sus teléfonos: así ningún cambio se queda sin leer
-create table public.heads (
+create table private.heads (
     user_id uuid primary key references auth.users (id) on delete cascade,
     rev bigint not null default 0
 );
+alter table private.heads enable row level security;
+revoke all on private.heads from anon, authenticated;
 
+-- Leer y borrar lo propio se puede siempre, también sin suscripción: los datos son de la persona. Escribir, solo con push_items
 alter table public.items enable row level security;
-alter table public.heads enable row level security;
-revoke all on public.items, public.heads from anon, authenticated;
-grant select, insert, update, delete on public.items to authenticated;
-grant select, insert, update on public.heads to authenticated;
-
--- Leer y borrar lo propio se puede siempre, también sin suscripción: los datos son de la persona
+revoke all on public.items from anon, authenticated;
+grant select, delete on public.items to authenticated;
+grant all on public.items to service_role;
 create policy "Leer lo suyo" on public.items for select to authenticated using ((select auth.uid()) = user_id);
 create policy "Borrar lo suyo" on public.items for delete to authenticated using ((select auth.uid()) = user_id);
-create policy "Subir con la nube activa" on public.items for insert to authenticated
-    with check ((select auth.uid()) = user_id and (select private.has_cloud()));
-create policy "Cambiar con la nube activa" on public.items for update to authenticated
-    using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id and (select private.has_cloud()));
-
-create policy "Su cuenta" on public.heads for select to authenticated using ((select auth.uid()) = user_id);
-create policy "Empezar su cuenta" on public.heads for insert to authenticated with check ((select auth.uid()) = user_id);
-create policy "Mover su cuenta" on public.heads for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- Sube hasta 100 cosas de una vez. Gana lo último que hizo la persona, y un reloj adelantado no gana siempre
-create function public.push_items(docs jsonb) returns jsonb
-language plpgsql security invoker set search_path = '' as $$
+create function private.push_items(docs jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
 declare
     me uuid := (select auth.uid());
     latest bigint := (extract(epoch from now()) * 1000)::bigint + 300000;
@@ -98,9 +85,16 @@ declare
     doc jsonb;
 begin
     if me is null then raise exception 'Hace falta una cuenta' using errcode = '28000'; end if;
-    if jsonb_typeof(docs) <> 'array' or jsonb_array_length(docs) > 100 then raise exception 'Como mucho 100 de una vez' using errcode = '22023'; end if;
-    insert into public.heads (user_id) values (me) on conflict (user_id) do nothing;
-    select h.rev into head from public.heads h where h.user_id = me for update;
+    if not private.has_cloud() then raise exception 'La nube no está activa' using errcode = '42501'; end if;
+    if docs is null or jsonb_typeof(docs) <> 'array' or jsonb_array_length(docs) > 100 then
+        raise exception 'Como mucho 100 de una vez' using errcode = '22023';
+    end if;
+    insert into private.heads (user_id) values (me) on conflict (user_id) do nothing;
+    select h.rev into head from private.heads h where h.user_id = me for update;
+    -- Diez entrenos por semana durante veinte años son diez mil: más que esto no es una persona entrenando
+    if (select count(*) from public.items i where i.user_id = me) > 50000 then
+        raise exception 'No cabe más' using errcode = '53400';
+    end if;
     step := head;
     for doc in select value from jsonb_array_elements(docs) loop
         insert into public.items as i (user_id, kind, item_id, changed_at, schema, data, rev)
@@ -110,10 +104,15 @@ begin
             where i.changed_at <= excluded.changed_at;
         if found then step := step + 1; end if;
     end loop;
-    update public.heads set rev = step where user_id = me;
+    update private.heads set rev = step where user_id = me;
     return jsonb_build_object('before', head, 'until', step);
 end
 $$;
+revoke all on function private.push_items(jsonb) from public, anon;
+grant execute on function private.push_items(jsonb) to authenticated;
+
+create function public.push_items(docs jsonb) returns jsonb
+language sql volatile security invoker set search_path = '' as $$ select private.push_items(docs) $$;
 
 -- Lo que ha cambiado desde la última vez, por orden
 create function public.pull_items(after bigint) returns jsonb
@@ -127,7 +126,19 @@ language sql stable security invoker set search_path = '' as $$
         'more', (select count(*) from page) > 200
     )
 $$;
-revoke all on function public.push_items(jsonb), public.pull_items(bigint) from public, anon;
-grant execute on function public.push_items(jsonb), public.pull_items(bigint) to authenticated;
 
-commit;
+-- Borrar la cuenta se lleva todo lo suyo, en cascada. Google Play exige poder hacerlo desde la app
+create function private.delete_account() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+    if (select auth.uid()) is null then raise exception 'Hace falta una cuenta' using errcode = '28000'; end if;
+    delete from auth.users where id = (select auth.uid());
+end
+$$;
+revoke all on function private.delete_account() from public, anon;
+grant execute on function private.delete_account() to authenticated;
+create function public.delete_account() returns void
+language sql volatile security invoker set search_path = '' as $$ select private.delete_account() $$;
+
+revoke all on function public.push_items(jsonb), public.pull_items(bigint), public.delete_account() from public, anon;
+grant execute on function public.push_items(jsonb), public.pull_items(bigint), public.delete_account() to authenticated;

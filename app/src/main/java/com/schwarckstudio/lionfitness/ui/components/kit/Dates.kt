@@ -168,7 +168,7 @@ private fun Day(day: LocalDate, chosen: Boolean, today: Boolean, marked: Boolean
  * de pantalla la sube y la baja como a un deslizador.
  */
 @Composable
-fun LionWheel(options: List<String>, chosen: Int, onChoose: (Int) -> Unit, label: String, modifier: Modifier = Modifier, style: TextStyle = LionType.section) {
+fun LionWheel(options: List<String>, chosen: Int, onChoose: (Int) -> Unit, label: String, modifier: Modifier = Modifier, style: TextStyle = LionType.section, rows: Int = LionTheme.tokens.data.wheelRows) {
     val tokens = LionTheme.tokens.data
     val row = tokens.wheelRow.dp
     val haptics = rememberLionHaptics()
@@ -194,7 +194,7 @@ fun LionWheel(options: List<String>, chosen: Int, onChoose: (Int) -> Unit, label
             override suspend fun onPostFling(consumed: Velocity, available: Velocity) = available
         }
     }
-    val height = row * tokens.wheelRows
+    val height = row * rows
     Box(
         modifier.height(height).semantics {
             contentDescription = label
@@ -212,7 +212,7 @@ fun LionWheel(options: List<String>, chosen: Int, onChoose: (Int) -> Unit, label
                 Box(
                     Modifier.fillMaxWidth().height(row).graphicsLayer {
                         val away = index - (list.firstVisibleItemIndex + list.firstVisibleItemScrollOffset / rowPx)
-                        val edge = (abs(away) / (tokens.wheelRows / 2f)).coerceIn(0f, 1f)
+                        val edge = (abs(away) / (rows / 2f)).coerceIn(0f, 1f)
                         alpha = 1f - edge * 0.85f
                         scaleX = 1f - edge * 0.22f
                         scaleY = scaleX

@@ -26,21 +26,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
-import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
-import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import kotlinx.coroutines.delay
 
 private const val STAY_MILLIS = 6000L
 
-/** Todo listo. Sigue sola a los seis segundos, o antes si se toca el botón. */
+/** Para quien vuelve a entrar. Sigue sola a los seis segundos, o antes si se toca el botón. */
 @Composable
-fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
+fun WelcomeScreen(onContinue: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
     val profile = viewModel.uiState.collectAsStateWithLifecycle().value.profile
     val name = profile?.displayName?.trim()?.substringBefore(' ')?.takeIf { it.isNotBlank() }
     val enter = remember { Animatable(0f) }
@@ -59,20 +57,15 @@ fun WelcomeScreen(isNewUser: Boolean, onContinue: () -> Unit, viewModel: Profile
             },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (isNewUser) IconCircle(UiIcons.Check, size = 112.dp, color = LionTheme.colors.OnPrimary, background = LionTheme.colors.Primary)
-            else ProfilePhoto(profile?.displayName, profile?.photoUrl, 112.dp)
+            ProfilePhoto(profile?.displayName, profile?.photoUrl, 112.dp)
             Spacer(Modifier.height(LionSpace.x28))
             Text(
-                when {
-                    isNewUser -> stringResource(R.string.welcome_all_set)
-                    name != null -> stringResource(R.string.welcome_back_user_format, name)
-                    else -> stringResource(R.string.welcome_back)
-                },
+                if (name != null) stringResource(R.string.welcome_back_user_format, name) else stringResource(R.string.welcome_back),
                 style = LionType.display, color = LionTheme.colors.TextPrimary, textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(LionSpace.x8))
             Text(
-                stringResource(if (isNewUser) R.string.welcome_new_user_subtitle else R.string.welcome_returning_user_subtitle),
+                stringResource(R.string.welcome_returning_user_subtitle),
                 Modifier.widthIn(max = 320.dp), style = LionType.body, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
             )
         }

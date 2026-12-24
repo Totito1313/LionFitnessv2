@@ -1,5 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.components.blocks
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,10 +47,12 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.exercises.exerciseFigure
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.plateColor
 import kotlin.math.PI
 import kotlin.math.cos
@@ -129,6 +134,46 @@ internal fun Barbell(plates: List<Double>, modifier: Modifier, isHalf: Boolean =
         }
     }
 }
+
+/**
+ * Una barra que se va cargando: hay sitio para todos los [plates] de cada lado y solo se ven los [loaded] primeros. El que se acaba de poner entra desde la
+ * punta. El siguiente va punteado, salvo con [marksNext] apagado. Con [onPoster], el acero es del color de la tinta clara.
+ */
+@Composable
+internal fun LoadingBarbell(plates: List<Double>, loaded: Int, modifier: Modifier, marksNext: Boolean = true, onPoster: Boolean = false) {
+    val colors = LionTheme.colors
+    val steel = if (onPoster) colors.OnDark.copy(alpha = LionVeil.Strong) else colors.TextTertiary
+    val edge = if (onPoster) colors.OnDark else colors.TextSecondary
+    val motion = LionTheme.tokens.motion
+    val put by animateFloatAsState(loaded.toFloat(), tween(motion.long, easing = LionEasing), label = "plates")
+    Canvas(modifier.clearAndSetSemantics { }) {
+        val tall = size.height
+        val natural = plates.sumOf { (plateShape(it).second + PlateGap).toDouble() }.toFloat() * tall
+        val fit = min(1f, (size.width / 2 - tall * 0.42f).coerceAtLeast(1f) / natural)
+        val end = natural * fit + tall * 0.34f
+        bar(steel, end, size.width - end, Shaft * tall)
+        listOf(0f to end, size.width - end to size.width).forEach { (from, to) -> bar(steel, from, to, Sleeve * tall) }
+        bar(steel, end - tall * 0.07f, end + tall * 0.02f, Collar * tall)
+        bar(steel, size.width - end - tall * 0.02f, size.width - end + tall * 0.07f, Collar * tall)
+        fun side(start: Float, direction: Int) {
+            var x = start
+            plates.forEachIndexed { index, weight ->
+                val (height, width) = plateShape(weight)
+                val thick = width * tall * fit
+                val on = (put - index).coerceIn(0f, 1f)
+                val left = if (direction > 0) x else x - thick
+                if (on > 0f) plate(colors.plateColor(weight).copy(alpha = on), edge.copy(alpha = edge.alpha * on), left + direction * (1f - on) * tall * SlideIn, thick, height * tall, false)
+                else if (marksNext && index == loaded) plate(steel, edge, left, thick, height * tall, true)
+                x += direction * (thick + PlateGap * tall * fit)
+            }
+        }
+        side(size.width - end + tall * 0.1f, 1)
+        side(end - tall * 0.1f, -1)
+    }
+}
+
+/** Desde cuánto más afuera entra un disco, en alturas del dibujo. */
+private const val SlideIn = 0.9f
 
 /** Los colores que se van turnando en la barra de la racha: cuatro semanas de cada uno. */
 private val StreakPlates = listOf(25.0, 20.0, 15.0, 10.0)

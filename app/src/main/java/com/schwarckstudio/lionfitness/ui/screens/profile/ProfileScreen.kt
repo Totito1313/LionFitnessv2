@@ -99,7 +99,6 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
-import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingUiState
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -234,7 +233,7 @@ private fun Badges(badges: List<Badge>, onOpen: () -> Unit) = Column(verticalArr
 @Composable
 private fun Yours(state: ProfileUiState, onOpen: (Screen) -> Unit) = LionGroup(stringResource(R.string.settings_yours)) {
     val locale = appLocale
-    val rows = buildList<Pair<Destination, @Composable () -> Unit>> {
+    val rows = buildList<Pair<Destination?, @Composable () -> Unit>> {
         add(Destination.Journal to {
             LionRow(
                 stringResource(R.string.journal_title), icon = UiIcons.Note, onClick = { onOpen(Screen.Journal) },
@@ -253,9 +252,10 @@ private fun Yours(state: ProfileUiState, onOpen: (Screen) -> Unit) = LionGroup(s
                 subtitle = state.lastPhoto?.let { stringResource(R.string.profile_last_photo, it.text("dMMMM", locale)) } ?: stringResource(R.string.photos_private)
             )
         })
+        add(null to { LionRow(stringResource(R.string.profile_plan_again), icon = UiIcons.Calendar, subtitle = stringResource(R.string.profile_plan_again_note), onClick = { onOpen(Screen.Onboarding) }) })
         add(Destination.Tools to { LionRow(stringResource(R.string.tools_title), icon = UiIcons.Plates, subtitle = stringResource(R.string.tools_row_note), onClick = { onOpen(Screen.Tools()) }) })
     }
-    rows.filter { it.first !in state.atHand }.forEach { (_, row) ->
+    rows.filter { it.first == null || it.first !in state.atHand }.forEach { (_, row) ->
         row()
         RowDivider()
     }
@@ -275,12 +275,12 @@ private fun pastDayText(day: LocalDate): String = when (ChronoUnit.DAYS.between(
 }
 
 @Composable
-private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (String, OnboardingUiState) -> Unit) {
+private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (String, ProfileForm) -> Unit) {
     val locale = appLocale
     var name by remember { mutableStateOf(profile.displayName.orEmpty()) }
     var fields by remember {
         mutableStateOf(
-            OnboardingUiState(
+            ProfileForm(
                 Goal.from(profile.goal), Gender.from(profile.gender), profile.age?.toString().orEmpty(), profile.height?.toLocalText(locale, 1).orEmpty()
             )
         )
@@ -292,16 +292,16 @@ private fun EditSheet(profile: UserEntity, onDismiss: () -> Unit, onSave: (Strin
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
             )
             Options(stringResource(R.string.profile_goal), Goal.entries, fields.goal, { stringResource(it.label) }) { fields = fields.copy(goal = it) }
-            ProfileFields(fields, { change -> fields = fields.change() }, asksWeight = false)
+            ProfileFields(fields) { change -> fields = fields.change() }
         }
         Spacer(Modifier.height(LionSpace.x16))
         LionButton(stringResource(R.string.common_save), { onSave(name, fields) }, Modifier.fillMaxWidth(), enabled = fields.isValid)
     }
 }
 
-/** Género, edad, altura y peso. Se usa la primera vez y al editar el perfil; después el peso se lleva en Cuerpo. */
+/** Género, edad y altura. El peso se lleva en Cuerpo. */
 @Composable
-internal fun ProfileFields(state: OnboardingUiState, edit: (OnboardingUiState.() -> OnboardingUiState) -> Unit, asksWeight: Boolean = true) {
+private fun ProfileFields(state: ProfileForm, edit: (ProfileForm.() -> ProfileForm) -> Unit) {
     val invalid = stringResource(R.string.body_invalid)
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
         Options(stringResource(R.string.profile_gender), Gender.entries, state.gender, { stringResource(it.label) }) { edit { copy(gender = it) } }
@@ -315,10 +315,6 @@ internal fun ProfileFields(state: OnboardingUiState, edit: (OnboardingUiState.()
                 invalid.takeIf { state.height.isNotBlank() && state.heightValue == null }, Modifier.weight(1f)
             ) { edit { copy(height = it) } }
         }
-        if (asksWeight) NumberField(
-            stringResource(R.string.body_weight), "kg", state.weight, "70",
-            invalid.takeIf { state.weight.isNotBlank() && state.weightValue == null }, Modifier.fillMaxWidth()
-        ) { edit { copy(weight = it) } }
     }
 }
 

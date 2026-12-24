@@ -50,7 +50,10 @@ data class CoachWish(
     companion object {
         private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
-        fun read(saved: String?): CoachWish = saved?.let { runCatching { json.decodeFromString<CoachWish>(it) }.getOrNull() } ?: CoachWish()
+        fun read(saved: String?): CoachWish = (saved?.let { runCatching { json.decodeFromString<CoachWish>(it) }.getOrNull() } ?: CoachWish()).let {
+            // Quien tenía todo marcado antes de que existiera la rueda, la sigue teniendo
+            if (it.gear.size == Gear.entries.size - 1 && Gear.Wheel !in it.gear) it.copy(gear = Gear.entries.toSet()) else it
+        }
 
         /** El músculo del que se venía no se guarda: la próxima vez se vendrá de otro sitio. */
         fun write(wish: CoachWish): String = json.encodeToString(wish.copy(muscle = null))
@@ -87,7 +90,8 @@ data class RoutineRules(
 
 /** Todo lo que se sabe de la persona a la hora de aconsejarla. */
 data class CoachFacts(
-    val reports: List<WorkoutReport>, val exercises: List<Exercise>, val goals: Map<Muscle, SetGoal>, val entries: List<JournalEntryEntity>, val plates: Collection<Double>, val today: LocalDate
+    val reports: List<WorkoutReport>, val exercises: List<Exercise>, val goals: Map<Muscle, SetGoal>, val entries: List<JournalEntryEntity>, val plates: Collection<Double>, val today: LocalDate,
+    val profile: TrainingProfile = TrainingProfile()
 )
 
 /** Cómo va un músculo y qué se le quiere dar hoy. */
@@ -215,11 +219,13 @@ private const val SMALL_GOAL = 3
 
 /** Los ejercicios que valen: con lo que se tiene, que se sepan hacer y que no toquen lo que duele. */
 private fun candidates(facts: CoachFacts, wish: CoachWish, past: Past, rest: RestRules): List<Exercise> {
+    val isNew = facts.profile.experience == Experience.New
     val painful = openPains(facts.entries, emptyMap(), facts.today, rest.painDays).filter { it.level >= rest.stopPain }.flatMap { it.area.muscles }.toSet()
     return facts.exercises.filter { exercise ->
         val isKnown = exercise.id in past.times
         exercise.sameAs == null && !exercise.isStretch && exercise.category != CARDIO && exercise.measure != Measure.DISTANCE && Gear.of(exercise.equipment) in wish.gear &&
-            (isKnown || exercise.difficulty.lowercase() !in HARD) && past.comfort[exercise.id]?.hurts != true &&
+            // A quien empieza, los que se aprenden pronto
+            (isKnown || exercise.difficulty.lowercase().let { it !in HARD && (!isNew || it.isEmpty() || it in EASY) }) && !exercise.strains(facts.profile.care) && past.comfort[exercise.id]?.hurts != true &&
             exercise.work.muscles.none { (muscle, share) -> share >= 1f && muscle in painful } &&
             when (wish.source) {
                 ExerciseSource.Mixed -> true
@@ -231,7 +237,8 @@ private fun candidates(facts: CoachFacts, wish: CoachWish, past: Past, rest: Res
 }
 
 private const val CARDIO = "cardio"
-private val HARD = setOf("expert", "advanced", "avanzado")
+private val EASY = setOf("beginner", "principiante")
+internal val HARD = setOf("expert", "advanced", "avanzado")
 
 private fun score(
     exercise: Exercise, left: Map<Muscle, Float>, facts: CoachFacts, needs: Map<Muscle, MuscleNeed>, past: Past, rules: RoutineRules, picks: List<Exercise> = emptyList()
@@ -301,7 +308,8 @@ private fun ScoredExercise.asked(sets: Int, facts: CoachFacts, past: Past, rules
 }
 
 /** Una rutina para hoy; null si no hay nada que haga falta o con qué hacerlo. [skip]: los que ya se han visto y no convencieron. */
-fun recommendRoutine(facts: CoachFacts, wish: CoachWish, rules: CoachRules = CoachRules(), skip: Set<String> = emptySet()): CoachPlan? {
+fun recommendRoutine(facts: CoachFacts, wish: CoachWish, given: CoachRules = CoachRules(), skip: Set<String> = emptySet()): CoachPlan? {
+    val rules = given.copy(routine = given.routine.fitting(facts.profile))
     val routine = rules.routine
     val needs = needsOf(facts, wish, routine)
     val byMuscle = needs.associateBy { it.muscle }
@@ -353,7 +361,8 @@ private val PickReason.about: Muscle?
     }
 
 /** Por cuáles se puede cambiar uno, del que mejor encaja al que menos, sin tocar el resto. */
-fun alternativesFor(draft: RoutineDraft, index: Int, facts: CoachFacts, wish: CoachWish, rules: CoachRules = CoachRules(), count: Int = 6): List<DraftExercise> {
+fun alternativesFor(draft: RoutineDraft, index: Int, facts: CoachFacts, wish: CoachWish, given: CoachRules = CoachRules(), count: Int = 6): List<DraftExercise> {
+    val rules = given.copy(routine = given.routine.fitting(facts.profile))
     val needs = needsOf(facts, wish, rules.routine)
     val old = draft.exercises.getOrNull(index) ?: return emptyList()
     val left = needs.associate { it.muscle to it.wanted }.toMutableMap()

@@ -84,6 +84,11 @@ tú descansas, le toca a Leo»), terminar juntos y el resumen de la manada. Los 
   servidor, en un archivo que la app lee de vez en cuando. Así un gimnasio pequeño lo pone en marcha sin programar.
 - **Solo entran los gimnasios dados de alta** en nuestra lista, con su dominio comprobado. Si no, cualquiera podría hacerse pasar por uno.
 - **Los datos los manda la persona**, si quiere y eligiendo cuáles: días que va, volumen, récords. Nunca el diario, las fotos ni las molestias. Se quita con un toque.
+- **«Mi gimnasio» es una página de Comunidad**: su ficha, sus eventos, sus noticias y tu membresía, con cuándo vence y sus recordatorios.
+- **El gimnasio entra con su propia cuenta de socio** (partnership) y desde ahí cambia su ficha, publica eventos, noticias y anuncios, y lleva a sus clientes: altas, planes, vencimientos
+  y avisos de renovación. Con varias personas y papeles: quien es dueño, quien atiende y quien entrena.
+- **Qué ve de cada persona:** la membresía, siempre, porque es suya. Los entrenos, las medidas y lo demás, solo lo que esa persona acepte al unirse, y lo puede quitar.
+- **Los anuncios del gimnasio** llegan a sus socios y a nadie más, con un tope por semana y un botón para silenciarlos. La app no enseña publicidad de terceros.
 - La **administración de gimnasio** sale en Administración solo a quien el servidor dice que es de ese gimnasio. Esconderla no la protege: lo que protege es
   que el servidor lo compruebe en cada llamada.
 

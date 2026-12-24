@@ -47,7 +47,7 @@ class LionNavigatorTest {
 
     @Test
     fun `the way into the app does not lead to home`() {
-        listOf(Screen.GetStarted, Screen.Login, Screen.Onboarding, Screen.Welcome).forEach {
+        listOf(Screen.GetStarted, Screen.Login, Screen.Onboarding, Screen.WelcomeBack).forEach {
             val navigator = LionNavigator(it)
             assertFalse("$it", navigator.back())
             assertEquals(it, navigator.currentScreen)

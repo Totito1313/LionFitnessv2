@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.R
 /** [value] es como se guarda en el perfil: no se cambia ni se traduce. */
 enum class Goal(val value: String, @StringRes val label: Int, @StringRes val description: Int) {
     GAIN_MUSCLE("Ganar Músculo", R.string.goal_gain_muscle, R.string.goal_gain_muscle_desc),
+    GET_STRONGER("Más Fuerza", R.string.goal_get_stronger, R.string.goal_get_stronger_desc),
     LOSE_WEIGHT("Perder Peso", R.string.goal_lose_weight, R.string.goal_lose_weight_desc),
     KEEP_FIT("Mantenerse en Forma", R.string.goal_keep_fit, R.string.goal_keep_fit_desc);
 
