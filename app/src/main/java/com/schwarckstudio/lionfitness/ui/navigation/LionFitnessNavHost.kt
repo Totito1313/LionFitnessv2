@@ -159,14 +159,6 @@ private fun Screen.section(island: List<Destination>): Destination? = destinatio
 /** Las dos caras de la sección a la que pertenece; vacía si no es una de ellas. */
 private val Screen.facesOfSection: List<Face> get() = destination?.faces.orEmpty()
 
-/** No interrumpe la entrada a la app, ni vuelve a abrir el entrenamiento que ya está en pantalla. */
-private val Screen.canOpenWorkout: Boolean
-    get() = when (this) {
-        Screen.GetStarted, Screen.Login, Screen.AuthRouter, Screen.Onboarding, Screen.Welcome, is Screen.WelcomeBack,
-        Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> false
-        else -> true
-    }
-
 /** El color del resplandor de fondo: el de la sección a la que se siente que pertenece cada pantalla. */
 private val Screen.aura: Aura
     get() = when (this) {
@@ -249,13 +241,13 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     LaunchedEffect(openWorkout) {
         if (!openWorkout) return@LaunchedEffect
         mainViewModel.workoutOpened()
-        if (navigator.currentScreen.canOpenWorkout) navigator.navigate(Screen.ActiveTraining)
+        if (navigator.currentScreen.lets(Door.Free)) navigator.navigate(Screen.ActiveTraining)
     }
     val knock by mainViewModel.knock.collectAsStateWithLifecycle()
     LaunchedEffect(knock) {
         val asked = knock ?: return@LaunchedEffect
         mainViewModel.answered()
-        if (!navigator.currentScreen.canOpenWorkout) return@LaunchedEffect
+        if (!navigator.currentScreen.lets(asked.door)) return@LaunchedEffect
         val target = when (asked.door) {
             Door.Train -> asked.routineId?.let { Screen.ActiveWorkout(it) }
             Door.Free -> Screen.ActiveTraining

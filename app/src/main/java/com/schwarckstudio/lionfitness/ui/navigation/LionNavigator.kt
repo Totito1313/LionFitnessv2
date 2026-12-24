@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.schwarckstudio.lionfitness.service.Door
 import com.schwarckstudio.lionfitness.ui.components.navigation.destination
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -76,4 +77,11 @@ fun rememberLionNavigator(startDestination: Screen): LionNavigator {
     ) {
         LionNavigator(startDestination)
     }
+}
+
+/** Si desde esta pantalla se puede pasar por [door]: no se interrumpe la entrada a la app ni se vuelve a abrir el entrenamiento que ya está a la vista. */
+internal fun Screen.lets(door: Door): Boolean = when (this) {
+    Screen.GetStarted, Screen.Login, Screen.AuthRouter, Screen.Onboarding, Screen.Welcome, is Screen.WelcomeBack -> false
+    Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout -> !door.trains
+    else -> true
 }

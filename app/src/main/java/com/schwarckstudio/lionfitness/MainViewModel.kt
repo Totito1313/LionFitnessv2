@@ -104,15 +104,18 @@ class MainViewModel @Inject constructor(
         _openWorkout.value = false
     }
 
+    /** Se abrió la app para otra cosa: el entrenamiento que quedó a medias espera en la isla en vez de ponerse delante. */
+    private var cameForElse = false
+
     private val _knock = MutableStateFlow<Knock?>(null)
     /** Se ha entrado por un widget del teléfono o por un acceso del ícono. */
     val knock = _knock.asStateFlow()
 
     /** Con un entrenamiento a medias, empezar otro lleva al que hay: nunca se pierde uno. */
     fun knock(knock: Knock) {
+        if (!knock.door.trains) cameForElse = true
         viewModelScope.launch {
-            val trains = knock.door == Door.Train || knock.door == Door.Free
-            if (trains && (workoutManager.state.value.isActive || workoutManager.restore())) _openWorkout.value = true else _knock.value = knock
+            if (knock.door.trains && (workoutManager.state.value.isActive || workoutManager.restore())) _openWorkout.value = true else _knock.value = knock
         }
     }
 
@@ -123,7 +126,7 @@ class MainViewModel @Inject constructor(
     init {
         viewModelScope.launch { surfaces.follow() }
         viewModelScope.launch {
-            if (workoutManager.restore()) _openWorkout.value = true
+            if (workoutManager.restore() && !cameForElse) _openWorkout.value = true
         }
         viewModelScope.launch { settingsRepository.reminder.collect { reminder.schedule() } }
         // Los ejercicios que vienen con la app, en su idioma; si ya están puestos no toca nada

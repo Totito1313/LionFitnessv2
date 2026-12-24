@@ -68,6 +68,9 @@ enum class Door {
 
     val action: String get() = "$PREFIX$name"
 
+    /** Lleva a entrenar, y no a mirar o apuntar algo. */
+    val trains: Boolean get() = this == Train || this == Free
+
     companion object {
         const val ROUTINE = "routine"
         private const val PREFIX = "com.schwarckstudio.lionfitness.door."

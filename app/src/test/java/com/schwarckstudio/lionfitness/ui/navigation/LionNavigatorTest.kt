@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.navigation
 
 import com.schwarckstudio.lionfitness.domain.logic.Destination
 import com.schwarckstudio.lionfitness.ui.components.navigation.screen
+import com.schwarckstudio.lionfitness.service.Door
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,6 +33,16 @@ class LionNavigatorTest {
             assertTrue("$it", navigator.back())
             assertEquals(Screen.Home, navigator.currentScreen)
         }
+    }
+
+    /** Logging the weight from the icon did nothing when the workout was on screen. */
+    @Test
+    fun `a workout on screen only stops the ways into another one`() {
+        listOf(Screen.ActiveTraining, Screen.ActiveWorkout("push")).forEach { screen ->
+            assertEquals("$screen", listOf(Door.Weight, Door.Routine, Door.Week), Door.entries.filter { screen.lets(it) })
+        }
+        assertTrue(Door.entries.all { Screen.Home.lets(it) })
+        assertTrue(Door.entries.none { Screen.GetStarted.lets(it) })
     }
 
     @Test
