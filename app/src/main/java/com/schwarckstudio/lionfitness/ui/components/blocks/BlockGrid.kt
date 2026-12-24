@@ -120,14 +120,14 @@ fun BlockGrid(
         item(key = "customize", span = { GridItemSpan(2) }) {
             if (shown.isEmpty()) {
                 LionCard(Modifier.fillMaxWidth()) {
-                    LionEmpty(UiIcons.Layers, stringResource(R.string.blocks_none), stringResource(R.string.blocks_none_message)) {
-                        LionButton(stringResource(page.customizeTitle), { navigator.navigate(Screen.Customize(page)) }, icon = UiIcons.Layers)
+                    LionEmpty(UiIcons.Widgets, stringResource(R.string.blocks_none), stringResource(R.string.blocks_none_message)) {
+                        LionButton(stringResource(page.customizeTitle), { navigator.navigate(Screen.Customize(page)) }, icon = UiIcons.Widgets)
                     }
                 }
             } else Box(Modifier.fillMaxWidth().padding(top = LionSpace.x4), contentAlignment = Alignment.Center) {
                 LionButton(
                     stringResource(page.customizeTitle), { navigator.navigate(Screen.Customize(page)) },
-                    style = LionButtonStyle.Secondary, size = LionButtonSize.Small, icon = UiIcons.Layers
+                    style = LionButtonStyle.Secondary, size = LionButtonSize.Small, icon = UiIcons.Widgets
                 )
             }
         }

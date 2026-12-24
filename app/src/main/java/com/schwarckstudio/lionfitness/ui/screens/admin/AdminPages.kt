@@ -28,7 +28,7 @@ internal enum class AdminPage(
     val groups: List<KnobGroup> = emptyList()
 ) {
     Colors(
-        AdminSection.Look, { UiIcons.Drop }, "Colores", "Colours",
+        AdminSection.Look, { UiIcons.Palette }, "Colores", "Colours",
         "Cada color de la app, en claro y en oscuro", "Every colour in the app, in light and dark"
     ),
     Type(
@@ -67,7 +67,7 @@ internal enum class AdminPage(
         listOf(KnobGroups.dates, KnobGroups.lists)
     ),
     Backdrop(
-        AdminSection.Look, { UiIcons.Drop }, "Fondo de pantalla", "Backdrop",
+        AdminSection.Look, { UiIcons.Image }, "Fondo de pantalla", "Backdrop",
         "Cuál, con cuánta fuerza, a qué ritmo y cuánto responde", "Which one, how strong, how fast and how it responds",
         listOf(KnobGroups.backdrop)
     ),

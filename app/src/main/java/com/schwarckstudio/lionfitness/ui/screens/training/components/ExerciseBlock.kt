@@ -96,7 +96,7 @@ fun ExerciseMenu(exercise: ActiveWorkoutExercise, actions: ExerciseActions, modi
                 icon = UiIcons.Note
             )
             LionDropdownMenuItem(stringResource(R.string.train_replace), { choose(actions.onReplace) }, icon = UiIcons.Repeat)
-            actions.onLink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_link), { choose(it) }, icon = UiIcons.Layers) }
+            actions.onLink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_link), { choose(it) }, icon = UiIcons.Link) }
             actions.onUnlink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_unlink), { choose(it) }, icon = UiIcons.Undo) }
             actions.onPostpone?.let { LionDropdownMenuItem(stringResource(R.string.train_later), { choose(it) }, icon = UiIcons.Skip) }
             LionDropdownMenuItem(

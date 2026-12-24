@@ -133,7 +133,7 @@ fun DetailScaffold(
         actions = if (isLoading || error != null) emptyList() else listOf(TopBarAction(stringResource(R.string.common_edit), UiIcons.Edit, actions.onEdit), TopBarAction(stringResource(R.string.common_share), UiIcons.Share, actions.onShare)),
         menuItems = listOfNotNull(
             TopBarMenuItem(stringResource(R.string.detail_duplicate), actions.onDuplicate, UiIcons.Copy),
-            actions.onColor?.let { TopBarMenuItem(stringResource(R.string.routine_color), it, UiIcons.Drop) },
+            actions.onColor?.let { TopBarMenuItem(stringResource(R.string.routine_color), it, UiIcons.Palette) },
             TopBarMenuItem(
                 stringResource(if (isFavorite) R.string.detail_remove_favorite else R.string.detail_add_favorite),
                 actions.onToggleFavorite,

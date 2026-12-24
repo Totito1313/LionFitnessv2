@@ -122,7 +122,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
         // Con la semana debajo, el día ya se ve en ella
         subtitle = if (week == null && !hasCards) today.text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() } else null,
         header = week?.takeIf { !hasCards }?.let { TopBarHeader(header, homeFigure(it, state.plan)) },
-        actions = if (hasCards) listOf(TopBarAction(stringResource(BlockPage.Home.customizeTitle), UiIcons.Layers) { navigator.navigate(Screen.Customize(BlockPage.Home)) }) else emptyList(),
+        actions = if (hasCards) listOf(TopBarAction(stringResource(BlockPage.Home.customizeTitle), UiIcons.Widgets) { navigator.navigate(Screen.Customize(BlockPage.Home)) }) else emptyList(),
         poster = posterBar.takeIf { isPoster }
     )
     if (state.isLoading) return

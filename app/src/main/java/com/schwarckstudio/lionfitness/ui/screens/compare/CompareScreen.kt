@@ -92,7 +92,7 @@ fun CompareScreen(first: String?, second: String?, viewModel: CompareViewModel =
     }
     if (state.options.size < 2) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Scale, stringResource(R.string.compare_empty_title), stringResource(R.string.compare_empty_message), hero = true)
+            LionEmpty(UiIcons.Turn, stringResource(R.string.compare_empty_title), stringResource(R.string.compare_empty_message), hero = true)
         }
         return
     }
