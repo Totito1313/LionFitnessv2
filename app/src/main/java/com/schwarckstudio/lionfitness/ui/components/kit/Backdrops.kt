@@ -263,7 +263,7 @@ fun Modifier.glow(color: Color, x: Float = 0.5f, y: Float = 0.5f, reach: Float =
     }
 }
 
-/** Si algo tapa la app entera, como la apertura. Se lee al vuelo: cambiarlo no recompone nada. */
+/** Si algo tapa la app, como la apertura o una hoja. Se lee al vuelo: cambiarlo no recompone nada. */
 val LocalBackdropCovered = staticCompositionLocalOf { { false } }
 
 /**

@@ -69,7 +69,10 @@ private val LocalSheetHost = staticCompositionLocalOf<MutableList<SheetEntry>?> 
 @Composable
 fun LionSheetHost(content: @Composable () -> Unit) {
     val sheets = remember { mutableStateListOf<SheetEntry>() }
-    CompositionLocalProvider(LocalSheetHost provides sheets, content = content)
+    // Con una hoja delante el fondo se para: apenas se ve, y moverlo obliga a desenfocar de nuevo la hoja entera en cada paso
+    val covered = LocalBackdropCovered.current
+    val still = remember(covered) { { covered() || sheets.isNotEmpty() } }
+    CompositionLocalProvider(LocalSheetHost provides sheets, LocalBackdropCovered provides still, content = content)
     sheets.forEach { entry -> key(entry) { SheetWindow(entry) { sheets.remove(entry) } } }
 }
 
