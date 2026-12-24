@@ -15,7 +15,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
 | 1 | Probar en el teléfono lo nuevo y corregir: entrenar, compartir, Inicio y Rutinas | LF-904, LF-116, LF-117, LF-428 | Casi todo cambió el mismo día y solo se ha visto en capturas |
-| 2 | Lo que queda del rediseño: la recomendada entera, ya dibujada, y por elegir widgets, íconos, crear, Entrenos y Progreso | LF-222, LF-426, LF-922, LF-217, LF-427, LF-429 | El resto se ve ahora de otra época |
+| 2 | Lo que queda del rediseño, todo ya dibujado: Compartir, crear, Entrenos, Progreso con sus widgets, la recomendada entera, Retos, Perfil, Ajustes e íconos | LF-428, LF-217, LF-429, LF-427, LF-426, LF-222, LF-431, LF-925, LF-922, LF-926 | El resto se ve ahora de otra época |
 | 3 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
 | 4 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
 | 5 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
@@ -68,7 +68,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-214 | Qué conviene esta semana y este mes, en tarjetas con su fuente, y su página en Administración | ✅ | Pedido | Nueve consejos (`Tips`). En Administración › Recomendaciones se apagan, se cambian sus criterios y se ve qué deciden ahora |
 | LF-215 | La cadena de lo que se sigue: el programa pone el plan de cada semana y el plan, la rutina de cada día; se pausa, se retoma y termina solo | ✅ | Pedido | Reglas en `PlanChain`. Nunca impide usar otro plan ni entrenar otra cosa: el programa espera |
 | LF-216 | Rutinas, planes y programas de nuevo: listas en píldoras que se abren y detalle en cartel, con si la semana está bien compuesta y qué le falta | ✅ | Pedido | Como R5, S3, P3, R9, S7 y P7 del lienzo. Reglas en `RoutineKind`, `PlanReview` y `PlanWeek`. Crear tocando el cuerpo va aparte, en LF-217 |
-| LF-217 | Crear rutinas, semanas y programas tocando el cuerpo | ⬜ | Pedido | Dibujado (N1 a N6). Las pantallas de crear siguen como estaban |
+| LF-217 | Crear rutinas, semanas y programas tocando el cuerpo | ⬜ | Pedido | Dibujado (N1 a N6): el menú del botón, rutina en tres pasos, plan arrastrando a cada día y programa por fases. Las pantallas de crear siguen como estaban |
 | LF-218 | Rutinas: «Te toca» y las abiertas con franja, «Te conviene» y un carrusel de prearmadas | ✅ | Pedido | Como R17, R13 y R19. Las doce están en `ReadyRoutines`, con los pesos que la persona ya levanta. La recomendada entera (R15) es LF-222 |
 | LF-219 | El detalle de una rutina con el cuerpo que se toca: sus ejercicios suben y se marcan; y los kilos de cada vez | ✅ | Pedido | Como R18: `TouchPoster` y `RoutineLines` |
 | LF-220 | Semanales plegadas como matriz y el informe dentro de «Equilibrio»; Programas con calendario arriba y, en el detalle, póster, fases y controles | ✅ | Pedido | Como S9 a S11, P9 y P10. Una sola semana puede seguir otro plan (`changeProgramWeek`) |
@@ -120,9 +120,10 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-425 | Descansar y volver: molestias, parones, poca energía y no perder el hábito | ✅ | Pedido | Con su fuente. No sustituye a un médico y lo dice |
 | LF-426 | Widgets de Inicio y Progreso en pequeño, ancho y grande, sobre una rejilla de celdas | ⬜ | Pedido | Dibujado. Hoy solo hay media fila y fila entera |
 | LF-427 | Progreso de un vistazo: deslizar entre periodos y ver todo el historial | ⬜ | Pedido | Dibujado |
-| LF-428 | Compartir como una historia: piezas que se arrastran, texto, figuras, fotos, fondo, cartel y formato, y trece vehículos para comparar | ✅ | Pedido | Como C1 a C6 del lienzo. Reglas en `ShareStory`; los gestos, en `StoryEditor`. Falta usarlo con los dedos en un teléfono |
-| LF-429 | Entrenos con calendario de calor que se abre, por kilos o por RIR, y barra al mantener pulsado | ⬜ | Pedido | Dibujado |
+| LF-428 | Compartir como una historia: piezas que se arrastran, texto, figuras, fotos, fondo, cartel y formato, y trece vehículos para comparar | 🟡 | Pedido | Como C1 a C6 del lienzo. Reglas en `ShareStory`; los gestos, en `StoryEditor`. **Por arreglar:** al arrastrar salen dos papeleras y la roja de la barra no recoge nada; lo que se lleva no encoge ni vibra y tapa la papelera; una pieza se puede soltar fuera del lienzo y perderse; al escribir, las herramientas y la barra quedan debajo; en cuadrado, las herramientas flotan fuera; los íconos no son los dibujados y «Con qué compararlo» no deja elegir entreno, mes o siempre |
+| LF-429 | Entrenos con calendario de calor que se abre, por kilos o por RIR, y barra al mantener pulsado | ⬜ | Pedido | Dibujado (E4 a E8). Con foto en cada entreno, elegir varios para compararlos, y el detalle en tarjetas |
 | LF-430 | Elegir cómo es la parte de arriba de Inicio: deslizar, póster entero o mazo, en Personalizar o al mantener pulsada la tarjeta del día | ✅ | Pedido | Como I5 a I9 (`HomeTop`). Sale cuando se sigue un plan. Los widgets de debajo siguen como estaban: LF-426 |
+| LF-431 | Retos e insignias con lo que está más cerca arriba y cada insignia en su tarjeta | ⬜ | Pedido | Dibujado (K1). Hoy son medallas de trazo |
 
 ## 5xx · Tus datos
 
@@ -200,3 +201,5 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-921 | Toda hoja se desplaza sola con su sombra, y las filas horizontales también | ✅ | Pedido | Lo pone `LionSheet`; lo vigila `ProjectRulesTest` |
 | LF-922 | Los íconos de CeroFiao y las figuras de ejercicio propias en lugar de los de trazo genérico | 🟡 | Pedido | Las figuras ya están en rutinas y al entrenar (`ExerciseFigures`, la mitad larga del catálogo). Faltan los íconos. Antes de publicar, mirar la licencia de los que vienen de Samsung |
 | LF-924 | Módulos que se activan y desactivan en Ajustes | 🧊 | Pedido | Con todo armado. Lo nuevo ya va separado |
+| LF-925 | Perfil y Ajustes como en CeroFiao, en tarjetas y con Aspecto en su propia página | ⬜ | Pedido | Dibujado (V1 a V3) |
+| LF-926 | Usar el resto del catálogo donde su función lo pida: globos que enseñan lo nuevo, casillas, frases que se tocan y barra al mantener pulsado | ⬜ | Pedido | Dibujado (K3). Fuera de Administración no se usan globos, casillas ni frases |
