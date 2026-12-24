@@ -2613,7 +2613,7 @@
     <string name="live_muscle_note">What you are working, drawn on the side, and what comes after</string>
     <string name="live_try">Try</string>
     <string name="live_stop">Stop</string>
-    <string name="live_blocked">Your phone keeps it inside the shade. Turn on its live notifications and it will also show at the top and on the lock screen.</string>
+    <string name="live_blocked">If it does not show at the top or on the lock screen, turn on its live notifications.</string>
     <string name="live_allow">Turn on</string>
     <string name="exercises_filter">Filter</string>
 </resources>

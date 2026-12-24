@@ -63,7 +63,7 @@ internal fun LiveLookSheet(viewModel: SettingsViewModel, onClose: () -> Unit) {
     val context = LocalContext.current
     LionSheet({ viewModel.tryLook(null); onClose() }, title = stringResource(R.string.settings_live), subtitle = stringResource(R.string.live_how)) {
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            // Lo primero: sin ese permiso solo se ve al bajar la barra, y nadie adivina que falta
+            // Lo primero, que abajo no se veía. Se dice como posibilidad: hay teléfonos que contestan que no y aun así la enseñan
             var allowed by remember { mutableStateOf(context.canPromote()) }
             LifecycleResumeEffect(Unit) { allowed = context.canPromote(); onPauseOrDispose { } }
             if (!allowed) LionCell(Modifier.fillMaxWidth(), shape = LionShapes.Card) {
