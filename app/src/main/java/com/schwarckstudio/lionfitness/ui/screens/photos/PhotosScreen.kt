@@ -87,7 +87,7 @@ fun PhotosScreen(muscle: Muscle?, viewModel: PhotosViewModel = hiltViewModel()) 
     if (adding) AddPhotoSheet(muscle ?: group?.muscle, group?.pose, viewModel) { adding = false }
     if (group == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Camera, stringResource(R.string.photos_empty_title), stringResource(R.string.photos_empty_message), hero = true) {
+            LionEmpty(UiIcons.Camera, stringResource(R.string.photos_empty_title), stringResource(R.string.photos_empty_message), hero = true, color = LionTheme.colors.RoutineCore) {
                 LionButton(stringResource(R.string.photos_add), { adding = true }, icon = UiIcons.Plus)
             }
         }

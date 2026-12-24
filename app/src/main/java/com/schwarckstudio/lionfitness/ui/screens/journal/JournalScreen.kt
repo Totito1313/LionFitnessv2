@@ -99,7 +99,7 @@ fun JournalScreen(viewModel: JournalViewModel = hiltViewModel(), feelings: Feeli
     if (state.isLoading) return
     if (state.months.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Note, stringResource(R.string.journal_empty_title), stringResource(R.string.journal_empty_message), hero = true) {
+            LionEmpty(UiIcons.Note, stringResource(R.string.journal_empty_title), stringResource(R.string.journal_empty_message), hero = true, color = LionTheme.colors.RoutineFull) {
                 LionButton(stringResource(R.string.journal_add), { telling = FeelingSubject() }, icon = UiIcons.Plus)
             }
         }

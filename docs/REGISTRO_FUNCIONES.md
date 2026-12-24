@@ -211,3 +211,5 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-927 | Vibraciones distintas para la serie, el ejercicio, el entreno y el récord, que ruge | 🟡 | Pedido | `LionHaptics` y `Roar`. Solo se puede juzgar en la mano |
 | LF-928 | La tarjeta de una rutina se convierte en su cartel | ✅ | Pedido | `PosterTravel`: el color y el cuerpo viajan de la lista, o de Inicio, al detalle y de vuelta |
 | LF-929 | Accesos al mantener pulsado el ícono de la app | 🟡 | Pedido | Empezar lo que toca, entreno libre y anotar peso. Con un entreno a medias llevan a él. Falta verlos en un teléfono |
+| LF-934 | La app recién instalada, sin plan o con pocos datos, tan cuidada como llena | 🟡 | Pedido | Inicio con cartas sin plan (`OpenCards`), primeros pasos y consejos en píldora, y vacíos en cartel (`EmptyPoster`) en Progreso, Entrenos, Rutinas y el resto. Visto en un emulador con Android 17 |
+| LF-935 | Datos de seis meses para probar la app llena | ✅ | Pedido | `scripts/datos_prueba.py` hace una copia que se recupera desde Ajustes › Tus datos. Inventados enteros |

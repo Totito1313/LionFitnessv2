@@ -145,10 +145,10 @@ fun RecommendScreen(muscle: Muscle?, viewModel: RecommendViewModel = hiltViewMod
         )
     )
     if (state.isLoading) return
-    if (!state.isOn) return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LionEmpty(UiIcons.Sparkle, stringResource(R.string.recommend_off_title), stringResource(R.string.recommend_off_message), hero = true) }
+    if (!state.isOn) return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LionEmpty(UiIcons.Sparkle, stringResource(R.string.recommend_off_title), stringResource(R.string.recommend_off_message), hero = true, color = LionTheme.colors.RoutinePull) }
     if (asking) WishSheet(state.wish, viewModel::wish) { asking = false }
     if (draft == null || plan == null || look == null) return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LionEmpty(UiIcons.Search, stringResource(R.string.recommend_none_title), stringResource(R.string.recommend_none_message), hero = true) { LionButton(stringResource(R.string.recommend_ask), { asking = true }, icon = UiIcons.Edit) }
+        LionEmpty(UiIcons.Search, stringResource(R.string.recommend_none_title), stringResource(R.string.recommend_none_message), hero = true, color = LionTheme.colors.RoutinePull) { LionButton(stringResource(R.string.recommend_ask), { asking = true }, icon = UiIcons.Edit) }
     }
     editing?.let { index ->
         draft.exercises.getOrNull(index)?.let { exercise ->

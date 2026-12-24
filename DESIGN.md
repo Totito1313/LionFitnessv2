@@ -181,6 +181,11 @@ Sin plan, la semana va en grande en la barra y debajo, qué hacer. Después: las
 empieza le sale «Primeros pasos»: cuatro cosas que hacer, con la siguiente en el color de acento. Se va sola al completarla o tras cinco
 entrenos, y se puede quitar antes. Sin datos no hay cifras en cero: hay qué hacer para que aparezcan.
 
+**Cada pantalla se diseña en tres estados**: recién instalada, con dos entrenos y sin plan, y con meses de datos (`scripts/datos_prueba.py`). Sin
+plan, Inicio lleva las mismas cartas: lo que conviene hoy, las rutinas propias empezando por la que más espera y, sin ninguna, las prearmadas
+(`openCards`). Un sitio vacío es un cartel de color con lo que habrá (`EmptyPoster`), no un ícono en un círculo. Una cifra que aún no existe no se
+enseña con una raya: se dice de dónde se parte o qué falta.
+
 **Progreso** contesta si se está mejorando. Cuatro periodos en pestañas fijas que también se pasan deslizando. En los tres primeros, los
 widgets que se quieran, con la fuerza delante; en «Todo», lo entrenado desde el primer día: cuánto, cada mes en calor y la historia con
 su línea de tiempo.

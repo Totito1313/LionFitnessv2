@@ -169,8 +169,8 @@
     <!-- ========== ERRORS ========== -->
     
 
-    <string name="workouts_empty_title">No workouts yet</string>
-    <string name="workouts_empty_desc">Finished workouts show up here, with every set and your records.</string>
+    <string name="workouts_empty_title">Every workout paints what you trained</string>
+    <string name="workouts_empty_desc">Here you’ll see the whole month, with each day’s muscles.</string>
     <string name="workouts_this_week">This week</string>
     <string name="workouts_last_week">Last week</string>
 
@@ -467,22 +467,15 @@
     <string name="activity_no_training">No training</string>
     <string name="home_hello">Hi, %s</string>
     <string name="home_today">Today</string>
-    <string name="home_start">To get started</string>
     <string name="home_see_all">See all</string>
     <string name="home_your_routines">Your routines</string>
     <string name="home_recent">Latest workouts</string>
     <string name="home_activity">Activity</string>
-    <string name="home_free_title">What are you training today?</string>
-    <string name="home_free_message">Pick one of your routines. If you use a weekly plan, you\'ll see what\'s next here.</string>
-    <string name="home_choose_routine">Pick a routine</string>
-    <string name="home_free_workout">Free workout</string>
-    <string name="home_first_title">Your first workout</string>
-    <string name="home_first_message">Create a routine with your exercises, or start without a plan and add them as you go.</string>
     <string name="home_rest_title">Rest day</string>
     <string name="home_week_done">You\'ve completed your week.</string>
     <string name="home_next_day">On %1$s: %2$s</string>
-    <string name="stats_empty_title">Nothing to measure yet</string>
-    <string name="stats_empty_message">Finish your first workout and you will see here whether you are getting stronger, how much you train and your records.</string>
+    <string name="stats_empty_title">Your starting point</string>
+    <string name="stats_empty_message">The count starts with your first workout.</string>
     <string name="stats_month">5 weeks</string>
     <string name="stats_quarter">3 months</string>
     <string name="stats_year">12 months</string>
@@ -2478,4 +2471,16 @@
     <string name="widget_strength_first">Your starting point in %1$s</string>
     <string name="widget_weight_none">What do you weigh today?</string>
     <string name="widget_records_soon">Repeat an exercise and beat it</string>
+    <string name="stats_empty_what">What you’ll see here</string>
+    <string name="stats_empty_strength">How much more you lift, from the second time you repeat an exercise</string>
+    <string name="stats_empty_kilos">What you add up, compared with heavy things</string>
+    <string name="stats_empty_records">Every best you beat</string>
+    <string name="stats_empty_muscles">Which ones are on track and which fall short</string>
+    <string name="workouts_empty_start">Start a workout</string>
+    <string name="workouts_empty_how">How to start</string>
+    <string name="workouts_empty_free">Start without a routine</string>
+    <string name="workouts_empty_free_note">Add exercises as you go</string>
+    <string name="workouts_empty_make_note">Say how long you have and it’s made</string>
+    <string name="workouts_empty_backup">Bring a backup</string>
+    <string name="workouts_empty_backup_note">If you already used LionFitness on another phone</string>
 </resources>

@@ -49,10 +49,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -202,7 +204,7 @@ class HomeViewModel @Inject constructor(
             recap = weekRecapOf(reports, goals, plans.plan?.days?.count { it != null }, today),
             year = yearToCelebrate(today)?.let { yearRecapOf(reports, it, today) }
         )
-    }.combine(settings.homeTop) { state, top -> state.copy(top = HomeTop.read(top)) }.combine(settings.weightGoal) { state, goal -> state.copy(weightGoal = goal) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
+    }.combine(settings.homeTop) { state, top -> state.copy(top = HomeTop.read(top)) }.combine(settings.weightGoal) { state, goal -> state.copy(weightGoal = goal) }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 
     fun setTop(top: HomeTop) {
         viewModelScope.launch { settings.setHomeTop(top.name) }

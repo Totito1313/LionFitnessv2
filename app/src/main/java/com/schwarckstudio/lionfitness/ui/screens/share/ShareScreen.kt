@@ -153,7 +153,7 @@ fun ShareScreen(topic: ShareTopic, id: String?, viewModel: ShareViewModel = hilt
         if (isOther) return
         ConfigureTopBar(stringResource(R.string.common_share), onBackClick = { navigator.back() })
         Box(Modifier.fillMaxSize().padding(barsPadding()), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Share, stringResource(R.string.share_empty_title), stringResource(R.string.share_empty_message), hero = true)
+            LionEmpty(UiIcons.Share, stringResource(R.string.share_empty_title), stringResource(R.string.share_empty_message), hero = true, color = LionTheme.colors.RoutinePull)
         }
         return
     }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -32,10 +33,12 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.ReadyRoutine
+import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.model.ProgramItem
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.SUGGESTION
 import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
@@ -235,10 +238,10 @@ private fun rememberOpened(first: String?): Opened {
     return remember(first) { Opened(first, chosen) }
 }
 
-private enum class EmptyPlans(val icon: ImageVector, val title: Int, val message: Int, val action: Int) {
-    Routines(UiIcons.Barbell, R.string.plans_empty_routines_title, R.string.plans_empty_routines_message, R.string.quick_new_routine),
-    Weekly(UiIcons.Calendar, R.string.plans_empty_weekly_title, R.string.plans_empty_weekly_message, R.string.quick_new_weekly),
-    Programs(UiIcons.Layers, R.string.plans_empty_programs_title, R.string.plans_empty_programs_message, R.string.quick_new_program)
+private enum class EmptyPlans(val icon: ImageVector, val kind: RoutineKind, val title: Int, val message: Int, val action: Int) {
+    Routines(UiIcons.Barbell, RoutineKind.Legs, R.string.plans_empty_routines_title, R.string.plans_empty_routines_message, R.string.quick_new_routine),
+    Weekly(UiIcons.Calendar, RoutineKind.Pull, R.string.plans_empty_weekly_title, R.string.plans_empty_weekly_message, R.string.quick_new_weekly),
+    Programs(UiIcons.Layers, RoutineKind.Full, R.string.plans_empty_programs_title, R.string.plans_empty_programs_message, R.string.quick_new_program)
 }
 
 /** Una lista de píldoras, o qué hacer si aún no hay ninguna, con [more] debajo. [content] recibe cómo entra cada una, en cascada. */
@@ -249,11 +252,11 @@ private fun PlanList(
 ) {
     val padding = barsPadding(BottomBar.IslandAndRow, pinned = pinned)
     if (isEmpty) {
-        Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(padding), Arrangement.spacedBy(LionSpace.x24, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            LionEmpty(empty.icon, stringResource(empty.title), stringResource(empty.message), hero = true) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-                    LionButton(stringResource(empty.action), onCreate, icon = UiIcons.Plus)
-                    if (onRecommend != null) LionButton(stringResource(R.string.recommend_make), onRecommend, style = LionButtonStyle.Secondary, icon = UiIcons.Sparkle)
+        Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(padding), Arrangement.spacedBy(LionSpace.x24), Alignment.CenterHorizontally) {
+            LionEmpty(empty.icon, stringResource(empty.title), stringResource(empty.message), hero = true, color = empty.kind.color) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+                    LionButton(stringResource(empty.action), onCreate, Modifier.fillMaxWidth(), icon = UiIcons.Plus)
+                    if (onRecommend != null) LionButton(stringResource(R.string.recommend_make), onRecommend, Modifier.fillMaxWidth(), style = LionButtonStyle.Secondary, icon = UiIcons.Sparkle)
                 }
             }
             more?.invoke()

@@ -330,7 +330,7 @@ fun LionBlocks(values: List<Double>, description: String, modifier: Modifier = M
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4, Alignment.Bottom)) {
                 // Nadie se queda en nada: lo poco también se tiene que ver
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                    Box(Modifier.fillMaxWidth().fillMaxHeight(0.2f + 0.8f * (value / most).toFloat() * risen).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) color else rest))
+                    Box(Modifier.fillMaxWidth().fillMaxHeight(0.3f + 0.7f * (value / most).toFloat() * risen).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) color else rest))
                 }
                 labels.getOrNull(index)?.let { Text(it, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1) }
             }

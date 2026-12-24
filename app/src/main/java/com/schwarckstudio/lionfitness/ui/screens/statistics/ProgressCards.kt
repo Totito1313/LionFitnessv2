@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Highlight
 import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.LiftState
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
+import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
@@ -71,7 +73,12 @@ internal fun StrengthCard(lifts: List<Lift>, onOpenExercise: (String) -> Unit) {
     val motion = LionTheme.tokens.motion
     if (lifts.isEmpty()) return LionPill { Text(stringResource(R.string.stats_lifts_empty), Modifier.padding(horizontal = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.body) }
     Column(Modifier.fillMaxWidth().animateContentSize(spring(motion.slideDamping, motion.slideStiffness)), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        lifts.take(if (showsAll) lifts.size else LIFTS_SHOWN).forEach { lift -> LiftPill(lift) { onOpenExercise(lift.exercise.exerciseId) } }
+        val names = lifts.associate { it.exercise.exerciseId to it.exercise.displayName() }
+        val short = remember(names) { shortNames(names.values.toList()) }
+        lifts.take(if (showsAll) lifts.size else LIFTS_SHOWN).forEach { lift ->
+            val name = names.getValue(lift.exercise.exerciseId)
+            LiftPill(lift, short[name] ?: name) { onOpenExercise(lift.exercise.exerciseId) }
+        }
         if (lifts.size > LIFTS_SHOWN) LionButton(
             stringResource(if (showsAll) R.string.stats_lifts_less else R.string.stats_lifts_all, lifts.size), { showsAll = !showsAll }, Modifier.align(Alignment.CenterHorizontally), LionButtonStyle.Secondary, LionButtonSize.Medium
         )
@@ -80,8 +87,7 @@ internal fun StrengthCard(lifts: List<Lift>, onOpenExercise: (String) -> Unit) {
 }
 
 @Composable
-private fun LiftPill(lift: Lift, onClick: () -> Unit) {
-    val name = lift.exercise.displayName()
+private fun LiftPill(lift: Lift, name: String, onClick: () -> Unit) {
     LionPill(onClick = onClick) {
         ExerciseMark(name, lift.exercise.work, kindOf(listOf(lift.exercise.work to 1)).color, size = LionSize.Thumb)
         Column(Modifier.weight(1f).padding(start = LionSpace.x12, end = LionSpace.x8)) {

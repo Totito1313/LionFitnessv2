@@ -3,6 +3,27 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 24 de diciembre de 2026, en el computador (decimotercera tanda)
+
+**Qué pasó:** al probar el APK, Inicio parecía sin tocar y Progreso no se parecía al lienzo. El APK era el correcto: **todo se había diseñado y fotografiado
+con un plan y 39 entrenos**, y con la app vacía o casi vacía salía el diseño viejo. Desde ahora cada pantalla se mira en tres estados: recién
+instalada, con dos entrenos y sin plan, y con seis meses.
+
+**Hecho**
+
+- Inicio sin plan: la semana con lo hecho y cartas como las de un plan (lo que conviene, las propias por la que más espera, y las prearmadas si no hay ninguna).
+  El orden y los tamaños de fábrica son los de I5. Los ejercicios de la carta del día no salían nunca: `RoomForMarks` pedía más alto del que hay.
+- Progreso: listas en píldoras, la curva sin valles por una semana de descarga, «Más que un tanque» en vez de contar excavadoras, y con un solo entreno
+  se dice de dónde se parte en lugar de una raya.
+- Entrenos: vuelve el encabezado que se transforma, con lo de cada día; el buscador va fijo bajo la barra (dentro de la lista quedaba tapado).
+- Los globos (`LionHint`) flotan: miden cero y se dibujan por encima.
+- El ícono de compartir es una bandeja con una flecha. Nueve íconos salían cortados por su borde; lo vigila `UiIconsTest`.
+- Inicio hacía sus cuentas en el hilo de la pantalla.
+
+**Sin comprobar:** los widgets del teléfono en un lanzador real y las vibraciones. Lo nuevo no se ha mirado en inglés ni con la letra grande.
+
+**Por dónde seguir:** el resto del catálogo de pantallas en los tres estados.
+
 ## 23 de diciembre de 2026, en el computador (duodécima tanda)
 
 **Hecho: las diez ideas del buzón, aprobadas todas**

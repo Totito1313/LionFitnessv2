@@ -11,7 +11,7 @@ import org.junit.Test
 class OpenCardsTest {
     private val today = LocalDate.of(2026, 12, 24)
     private fun routine(id: String, daysAgo: Long?) = RoutineLook(
-        id, id, exercises = listOf(PlannedLine("x", "x", bodyWork(null, parts = "CHEST_MIDDLE"), Measure.WEIGHT, emptyList())), last = daysAgo?.let { LastTime("s", today.minusDays(it), 0.0, null) }
+        id, id, exercises = listOf(PlannedLine("x", "x", bodyWork(null, parts = "CHEST_MIDDLE"), Measure.WEIGHT, emptyList())), last = daysAgo?.let { LastTime("s", today.minusDays(it), 0.0, 0.0, 0L, 0, null) }
     )
 
     @Test

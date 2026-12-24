@@ -186,7 +186,7 @@ fun StrengthWidget(size: BlockSize, change: Double?, curve: List<Double>, lifts:
                 Column(Modifier.weight(1f)) { Name(name); Big(value, size); if (change == null) Note(note, color = LionTheme.colors.TextSecondary) }
                 area(Modifier.width(BestWidth).height(SmallChart + LionSpace.x10))
             }
-            lifts.take(LiftsShown).forEach { lift -> LiftLine(lift) }
+            lifts.take(if (change == null) LiftsShown - 1 else LiftsShown).forEach { lift -> LiftLine(lift) }
         }
     }
 }
@@ -317,7 +317,7 @@ fun WeightWidget(size: BlockSize, weights: List<BodyMeasurementEntity>, goal: Do
     }
     Column(Modifier.padding(Inside)) {
         Name(name)
-        if (last == null) Headline(stringResource(R.string.widget_weight_none), Modifier.fillMaxWidth(if (size == BlockSize.Small) 0.9f else 0.6f).padding(top = LionSpace.x4), style = LionType.section, lines = 2)
+        if (last == null) Headline(stringResource(R.string.widget_weight_none), Modifier.fillMaxWidth(0.62f).padding(top = LionSpace.x4), style = LionType.section, lines = 2)
         else Big(last.value.localText(1), size, unit = if (size == BlockSize.Small) null else "kg")
         if (last == null) Unit
         else if (size != BlockSize.Small && changeText != null) Note(changeText, color = LionTheme.colors.PositiveText)

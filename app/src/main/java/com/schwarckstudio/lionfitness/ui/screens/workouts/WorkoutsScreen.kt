@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -25,8 +26,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,6 +100,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutPill
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutsTable
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.navigation.SettingsSection
 import com.schwarckstudio.lionfitness.ui.screens.photos.AddPhotoSheet
 import com.schwarckstudio.lionfitness.ui.screens.photos.PhotosViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -116,6 +120,7 @@ import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.flow.drop
 
 /**
  * Lo entrenado hasta hoy: el mes teñido por lo que pesó cada día y, debajo, cada entreno en su píldora. Mantener una pulsada saca lo que
@@ -130,9 +135,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
     if (state.isLoading || state.reports.isEmpty()) {
         ConfigureTopBar(stringResource(R.string.nav_workouts_short))
         if (state.isLoading) return
-        Box(Modifier.fillMaxSize().padding(barsPadding(BottomBar.IslandAndRow)), contentAlignment = Alignment.Center) {
-            LionEmpty(UiIcons.Barbell, stringResource(R.string.workouts_empty_title), stringResource(R.string.workouts_empty_desc), hero = true)
-        }
+        WorkoutsEmpty(barsPadding(BottomBar.IslandAndRow), today, { navigator.navigate(Screen.ActiveTraining) }, { navigator.navigate(Screen.Recommend()) }) { navigator.navigate(Screen.SettingsPage(SettingsSection.Data)) }
         return
     }
     var opened by rememberSaveable { mutableStateOf<String?>(null) }
@@ -180,8 +183,12 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
         period to workouts.filter { report -> "${report.name} ${report.startTime.toLocalDate().text("EEEEdMMMMy", locale)} ${report.exercises.joinToString(" ") { it.name.orEmpty() }}".forSearch().let { text -> words.all { it in text } } }
     }.filter { it.second.isNotEmpty() }
     val cascade = rememberStagger()
+    val list = rememberLazyListState()
+    // Buscar y dejar de buscar cambian lo que hay arriba: con la lista a medias, el encabezado abierto se montaría encima
+    val isSearching by rememberUpdatedState(query != null)
+    LaunchedEffect(list) { snapshotFlow { isSearching }.drop(1).collect { list.scrollToItem(0) } }
     Box(Modifier.fillMaxSize()) {
-        LazyColumn((if (picking == null && query == null) Modifier.morphingContent(header) else Modifier).fillMaxSize(), contentPadding = barsPadding(BottomBar.IslandAndRow), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        LazyColumn((if (picking == null && query == null) Modifier.morphingContent(header) else Modifier).fillMaxSize(), list, contentPadding = barsPadding(BottomBar.IslandAndRow, pinned = search.takeIf { query != null && picking == null }), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             if (picking == null && query == null) item(key = "calendar") {
                 HeatCalendar(
                     byDay, today, state.planned, state.heatBy, viewModel::setHeatBy, seesMuscles, { seesMuscles = it },
@@ -253,7 +260,7 @@ private fun List<WorkoutReport>.asText(locale: Locale): String = joinToString("\
 private fun SearchField(text: String, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    LionTextField(text, onChange, Modifier.focusRequester(focus), placeholder = stringResource(R.string.log_search_hint), icon = UiIcons.Search)
+    LionTextField(text, onChange, Modifier.padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x8).focusRequester(focus), placeholder = stringResource(R.string.log_search_hint), icon = UiIcons.Search)
 }
 
 @Composable

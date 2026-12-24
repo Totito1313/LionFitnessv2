@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,10 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
-import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -25,22 +22,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.localText
-
-/** Esos kilos, comparados con algo que se puede imaginar. Nada si no llegan ni a lo más ligero. */
-@Composable
-fun HeavyNote(kilos: Double, modifier: Modifier = Modifier) {
-    val (thing, count) = HeavyThing.of(kilos) ?: return
-    Column(modifier.fillMaxWidth().padding(top = LionSpace.x14), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-        Hairline()
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-            IconCircle(thing.icon)
-            Column(Modifier.weight(1f)) {
-                Text(thing.countText(count), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
-                Text(thing.weightText(), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-            }
-        }
-    }
-}
 
 /** Lo mismo en su propia tarjeta. */
 @Composable
@@ -162,6 +143,6 @@ private val HeavyThing.one: Int
         HeavyThing.Tower -> R.string.heavy_one_tower
     }
 
-/** «Más que un tanque», con lo más pesado que [kilos] ya superan; null si no llegan a nada. */
+/** «Más que un tanque», con lo más pesado que [kilos] ya superan, mejor si se puede dibujar; null si no llegan a nada. */
 @Composable
-fun moreThan(kilos: Double): Pair<HeavyThing, String>? = HeavyThing.past(kilos)?.let { it to stringResource(R.string.heavy_more, stringResource(it.one)) }
+fun moreThan(kilos: Double): Pair<HeavyThing, String>? = (HeavyThing.entries.lastOrNull { kilos >= it.kilos && it.isDrawn } ?: HeavyThing.past(kilos))?.let { it to stringResource(R.string.heavy_more, stringResource(it.one)) }
