@@ -12,6 +12,7 @@ import android.os.Bundle
 import androidx.annotation.RequiresApi
 import com.schwarckstudio.lionfitness.MainActivity
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.LiveDoor
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
 import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
 import com.schwarckstudio.lionfitness.domain.logic.LivePlan
@@ -61,8 +62,12 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSubText(state.routineName.ifBlank { null })
-            // Nada de los extras de Samsung: `ongoingActivityNoti.automation` la saca arriba, pero la firma como «Gemini Intelligence»
-            .addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+            .addExtras(Bundle().apply {
+                putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
+                // Samsung solo saca arriba las apps de su lista o lo que lleve esta marca, que él firma como «Gemini Intelligence». No está
+                // documentada: si un día deja de leerla, se queda dentro de la barra. Con su interruptor encendido sale sin ella, a nuestro nombre
+                if (plan.forcesChip && context.liveDoor() != LiveDoor.Open) putBoolean(SAMSUNG_CHIP, true)
+            })
         when {
             state.isPaused -> builder
                 .setContentTitle(context.getString(R.string.notif_paused))
@@ -70,14 +75,14 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
                 .setShowWhen(false)
                 .addAction(action(R.string.notif_resume, ActiveWorkoutService.ACTION_TOGGLE_PAUSE))
             state.isRestTimerRunning -> builder
-                .setContentTitle(context.getString(R.string.notif_rest))
+                .setContentTitle(titled(context.getString(R.string.notif_rest)))
                 .setContentText(nextText?.let { context.getString(R.string.notif_next, it) })
                 .clock(state.restEndsAt, countDown = true)
                 .addAction(action(R.string.notif_more_rest, ActiveWorkoutService.ACTION_MORE_REST))
                 .addAction(action(R.string.notif_skip_rest, ActiveWorkoutService.ACTION_SKIP_REST))
             else -> {
                 builder
-                    .setContentTitle(next?.exercise?.exerciseName ?: context.getString(if (state.completedSets > 0) R.string.notif_all_done else R.string.notif_training))
+                    .setContentTitle(titled(next?.exercise?.exerciseName ?: context.getString(if (state.completedSets > 0) R.string.notif_all_done else R.string.notif_training)))
                     .setContentText(next?.let(::describeSet))
                     .clock(System.currentTimeMillis() - state.liveStats.durationSeconds * 1000, countDown = false)
                 if (next != null && !next.mark.isEmpty) builder.addAction(action(R.string.notif_set_done, ActiveWorkoutService.ACTION_COMPLETE))
@@ -162,6 +167,9 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
         return listOfNotNull(number, plan).joinToString(" · ")
     }
 
+    /** One UI escribe el reloj pegado al título, sin nada en medio: «Descanso00:07». */
+    private fun titled(title: String): String = if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) "$title\u00A0\u00A0" else title
+
     private fun Notification.Builder.clock(at: Long, countDown: Boolean) =
         setWhen(at).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(countDown)
 
@@ -194,6 +202,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
     )
 
     companion object {
+        internal const val SAMSUNG_CHIP = "android.ongoingActivityNoti.automation"
         const val ID = 101
 
         /** Lo que mide una serie en la barra: con más, el dibujo que corre por ella no va a saltos. */

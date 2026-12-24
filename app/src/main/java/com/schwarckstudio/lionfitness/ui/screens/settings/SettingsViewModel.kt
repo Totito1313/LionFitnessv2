@@ -148,6 +148,8 @@ class SettingsViewModel @Inject constructor(
     fun setYearShown(shown: YearShown) = change { setYearShown(shown.name) }
     fun setLiveLook(moment: LiveMoment, look: LiveLook) = change { setLivePlan(LivePlan.read(livePlan.first()).with(moment, look).saved) }
 
+    fun setForcesChip(on: Boolean) = change { setLivePlan(LivePlan.read(livePlan.first()).copy(forcesChip = on).saved) }
+
     /** Se prueba junto a lo elegido para el otro momento, que es como se va a ver. Null la para. */
     fun tryLook(trying: Pair<LiveMoment, LiveLook>?) {
         demo?.cancel()

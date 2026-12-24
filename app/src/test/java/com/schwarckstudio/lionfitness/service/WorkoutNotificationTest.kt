@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.service
 import android.app.Application
 import android.app.Notification
 import android.content.Context
+import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.logic.LiveDoor
@@ -16,6 +17,7 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -96,7 +98,6 @@ class WorkoutNotificationTest {
                 val shown = notification.build(state, LivePlan(look, look))
                 // Lo que Android pide para ponerla arriba; en estas pruebas no sabe decirlo él
                 assertTrue("$look asks for it", shown.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING) && shown.flags and Notification.FLAG_ONGOING_EVENT != 0)
-                // Samsung firma como «Gemini Intelligence» lo que lleve su marca de automatización
                 assertTrue("$look goes out under its own name", shown.extras.keySet().none { "ongoingActivityNoti" in it })
                 assertTrue("$look has a title and nothing drawn by hand", !shown.text(Notification.EXTRA_TITLE).isNullOrBlank() && shown.contentView == null && shown.bigContentView == null)
                 assertTrue("$look keeps its buttons", shown.buttons().isNotEmpty())
@@ -123,6 +124,20 @@ class WorkoutNotificationTest {
         assertEquals("Press de banca · Serie 3 de 3 · 62,5 kg × 8-12\nDespués, Remo", notification.build(rest.copy(isPaused = true)).text(Notification.EXTRA_BIG_TEXT))
     }
 
+    /** Samsung signs whatever carries its mark as "Gemini Intelligence": only when asked, and never where its own switch already lets it through. */
+    @Test
+    @Config(sdk = [36])
+    fun theSamsungMarkIsOnlyThereWhenAskedForAndNeeded() {
+        val phone = ApplicationProvider.getApplicationContext<Context>().contentResolver
+        fun isMarked(plan: LivePlan) = notification.build(day, plan).extras.getBoolean(WorkoutNotification.SAMSUNG_CHIP)
+        Settings.Global.putInt(phone, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 1)
+        Settings.Secure.putInt(phone, "enable_notification_nowbar_test", 0)
+        assertFalse(isMarked(LivePlan()))
+        assertTrue(isMarked(LivePlan(forcesChip = true)))
+        Settings.Secure.putInt(phone, "enable_notification_nowbar_test", 1)
+        assertFalse(isMarked(LivePlan(forcesChip = true)))
+    }
+
     /** Which door is closed decides which page of the phone's settings opens. */
     @Test
     fun sendsYouOnlyToTheSwitchThatIsMissing() {
@@ -131,7 +146,9 @@ class WorkoutNotificationTest {
         // Con las opciones apagadas, el interruptor no manda aunque quedara encendido
         assertEquals(LiveDoor.SamsungHidden, liveDoor(forAllApps = 1, hasDeveloperOptions = false, canPromote = false))
         assertEquals(LiveDoor.Permission, liveDoor(forAllApps = null, hasDeveloperOptions = true, canPromote = false))
-        assertEquals(LiveDoor.Open, liveDoor(forAllApps = 0, hasDeveloperOptions = false, canPromote = true))
+        assertEquals(LiveDoor.Open, liveDoor(forAllApps = null, hasDeveloperOptions = false, canPromote = true))
+        // Con el permiso de Android dado, un Samsung sigue sin sacarla arriba
+        assertEquals(LiveDoor.SamsungSwitch, liveDoor(forAllApps = 0, hasDeveloperOptions = true, canPromote = true))
     }
 
     @Test
@@ -141,6 +158,7 @@ class WorkoutNotificationTest {
         assertEquals(LiveLook.Filling, factory[LiveMoment.Resting])
         LiveMoment.entries.forEach { moment -> moment.looks.forEach { look -> assertEquals(look, LivePlan.read(factory.with(moment, look).saved)[moment]) } }
         assertEquals(factory, LivePlan.read("Clocks"))
+        assertEquals(factory.copy(forcesChip = true), LivePlan.read(factory.copy(forcesChip = true).saved))
         // Una barra de descanso no vale mientras se hace la serie
         assertEquals(LivePlan(LiveLook.Muscle, LiveLook.Clock), LivePlan.read("Filling,Clock"))
         assertEquals(LivePlan(LiveLook.Figures, LiveLook.Filling), LivePlan.read("Figures"))

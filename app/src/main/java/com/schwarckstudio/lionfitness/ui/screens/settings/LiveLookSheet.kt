@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
-import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -29,7 +28,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.LiveDoor
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
 import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
-import com.schwarckstudio.lionfitness.domain.logic.liveDoor
+import com.schwarckstudio.lionfitness.service.liveDoor
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
@@ -39,6 +38,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadio
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -76,7 +76,11 @@ internal fun LiveLookSheet(viewModel: SettingsViewModel, onClose: () -> Unit) {
             // Lo primero, que abajo no se veía
             var door by remember { mutableStateOf(context.liveDoor()) }
             LifecycleResumeEffect(Unit) { door = context.liveDoor(); onPauseOrDispose { } }
-            if (door != LiveDoor.Open) LionCell(Modifier.fillMaxWidth(), shape = LionShapes.Card) {
+            val isSamsung = door == LiveDoor.SamsungSwitch || door == LiveDoor.SamsungHidden
+            if (isSamsung) LionCell(Modifier.fillMaxWidth(), shape = LionShapes.Card) {
+                LionSwitchRow(stringResource(R.string.live_chip), plan.forcesChip, viewModel::setForcesChip, icon = UiIcons.Bell, subtitle = stringResource(R.string.live_chip_note))
+            }
+            if (door != LiveDoor.Open && !(isSamsung && plan.forcesChip)) LionCell(Modifier.fillMaxWidth(), shape = LionShapes.Card) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
                     IconCircle(UiIcons.Bell, color = LionTheme.colors.WarningText)
                     Text(stringResource(door.note), Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.secondary)
@@ -99,16 +103,6 @@ internal fun LiveLookSheet(viewModel: SettingsViewModel, onClose: () -> Unit) {
             }
         }
     }
-}
-
-private fun Context.liveDoor(): LiveDoor {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return LiveDoor.Open
-    return liveDoor(
-        // No está documentado: si no existe, no es un Samsung o ya no se llama así, y manda el permiso de Android
-        forAllApps = runCatching { Settings.Secure.getInt(contentResolver, "enable_notification_nowbar_test") }.getOrNull(),
-        hasDeveloperOptions = Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1,
-        canPromote = getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
-    )
 }
 
 @get:StringRes

@@ -35,19 +35,26 @@ enum class LiveMoment(val looks: List<LiveLook>) {
 }
 
 /** Qué forma se eligió para cada momento. */
-data class LivePlan(val working: LiveLook = LiveMoment.Working.looks.first(), val resting: LiveLook = LiveMoment.Resting.looks.first()) {
+data class LivePlan(
+    val working: LiveLook = LiveMoment.Working.looks.first(),
+    val resting: LiveLook = LiveMoment.Resting.looks.first(),
+    /** En un Samsung, sacarla arriba aunque la app no esté en su lista. A cambio, él la firma como «Gemini Intelligence»: solo si se pide. */
+    val forcesChip: Boolean = false
+) {
     operator fun get(moment: LiveMoment): LiveLook = when (moment) { LiveMoment.Working -> working; LiveMoment.Resting -> resting }
 
     fun with(moment: LiveMoment, look: LiveLook): LivePlan = when (moment) { LiveMoment.Working -> copy(working = look); LiveMoment.Resting -> copy(resting = look) }
 
-    /** Como se guarda: una forma por momento, en el orden de [LiveMoment]. */
-    val saved: String get() = LiveMoment.entries.joinToString(",") { this[it].name }
+    /** Como se guarda: una forma por momento, en el orden de [LiveMoment], y al final si se fuerza el chip. */
+    val saved: String get() = (LiveMoment.entries.map { this[it].name } + if (forcesChip) CHIP else "").joinToString(",")
 
     companion object {
+        private const val CHIP = "Chip"
+
         /** Lo que no se entienda, o no valga para ese momento, se queda en la de fábrica. */
         fun read(saved: String?): LivePlan {
             val names = saved.orEmpty().split(',')
-            return LiveMoment.entries.fold(LivePlan()) { plan, moment -> moment.looks.firstOrNull { it.name == names.getOrNull(moment.ordinal) }?.let { plan.with(moment, it) } ?: plan }
+            return LiveMoment.entries.fold(LivePlan(forcesChip = names.getOrNull(LiveMoment.entries.size) == CHIP)) { plan, moment -> moment.looks.firstOrNull { it.name == names.getOrNull(moment.ordinal) }?.let { plan.with(moment, it) } ?: plan }
         }
     }
 }
@@ -66,12 +73,12 @@ enum class LiveDoor {
     SamsungHidden
 }
 
-/** [forAllApps] es el interruptor de Samsung: null si el teléfono no lo tiene. Con él encendido, lo que conteste Android da igual. */
+/** [forAllApps] es el interruptor de Samsung: null si el teléfono no lo tiene. Donde existe manda él: el permiso de Android no basta (visto en One UI 9). */
 fun liveDoor(forAllApps: Int?, hasDeveloperOptions: Boolean, canPromote: Boolean): LiveDoor = when {
-    forAllApps == 1 && hasDeveloperOptions || canPromote -> LiveDoor.Open
-    forAllApps == null -> LiveDoor.Permission
-    hasDeveloperOptions -> LiveDoor.SamsungSwitch
-    else -> LiveDoor.SamsungHidden
+    forAllApps == null -> if (canPromote) LiveDoor.Open else LiveDoor.Permission
+    !hasDeveloperOptions -> LiveDoor.SamsungHidden
+    forAllApps == 1 -> LiveDoor.Open
+    else -> LiveDoor.SamsungSwitch
 }
 
 /** Un tramo de la barra: cuántas series tiene ese ejercicio y cuántas van. */
