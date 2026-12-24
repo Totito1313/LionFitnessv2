@@ -284,7 +284,7 @@ class PhoneArt(private val context: Context, private val colors: LionColors, pri
         private val TitleFrom = 108.dp
         private val StreakFrom = 148.dp
         private val FlameSide = 20.dp
-        private val MedalMost = 44.dp
+        private val MedalMost = 52.dp
         private val RestDot = 2.dp
         private val BadgeRing = 1.5.dp
         private val ShortcutSide = 108.dp

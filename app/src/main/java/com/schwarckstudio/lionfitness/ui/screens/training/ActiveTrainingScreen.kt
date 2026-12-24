@@ -444,7 +444,16 @@ private fun TrainingContent(
 
     // Con el teléfono en el banco, el descanso se lee desde lejos. Tocarlo lo quita hasta el siguiente
     var isAway by remember(state.restsFinished, state.completedSets) { mutableStateOf(false) }
-    val isStill by rememberStillness(help.bigClock && state.isRestTimerRunning && !typing && sheet == null)
+    // Antes hay que poder contestar cuántas quedaban: el reloj taparía la pregunta
+    var hasSettled by remember(state.completedSets) { mutableStateOf(false) }
+    LaunchedEffect(state.completedSets, state.isRestTimerRunning) {
+        hasSettled = false
+        if (state.isRestTimerRunning) {
+            delay(TimeToAnswer)
+            hasSettled = true
+        }
+    }
+    val isStill by rememberStillness(help.bigClock && state.isRestTimerRunning && hasSettled && !typing && sheet == null)
     BigRest(isStill && state.isRestTimerRunning && !isAway, state, color) { isAway = true }
     Box(Modifier.fillMaxSize()) { RecordRoar(record) { record = null } }
     TrainingSheets(sheet, state, onEvent, onNavigateBack, platesSheet) { sheet = null }
@@ -452,6 +461,9 @@ private fun TrainingContent(
 
 /** En qué momento está el entrenamiento, y con ello qué se enseña. */
 private enum class TrainingStage { Empty, Set, Rest, Done }
+
+/** Lo que se espera antes de mirar si el teléfono está quieto. */
+private const val TimeToAnswer = 7_000L
 
 private const val TrainingPages = 2
 

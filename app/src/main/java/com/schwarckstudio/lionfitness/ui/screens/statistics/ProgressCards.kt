@@ -89,7 +89,8 @@ internal fun StrengthCard(lifts: List<Lift>, onOpenExercise: (String) -> Unit) {
 @Composable
 private fun LiftPill(lift: Lift, name: String, onClick: () -> Unit) {
     LionPill(onClick = onClick) {
-        ExerciseMark(name, lift.exercise.work, kindOf(listOf(lift.exercise.work to 1)).color, size = LionSize.Thumb)
+        // La figura sale del nombre entero: del corto no siempre se sabe cuál es
+        ExerciseMark(lift.exercise.displayName(), lift.exercise.work, kindOf(listOf(lift.exercise.work to 1)).color, size = LionSize.Thumb)
         Column(Modifier.weight(1f).padding(start = LionSpace.x12, end = LionSpace.x8)) {
             PillTitle(name)
             Text(lift.stateText(), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = lift.state.color(), maxLines = 1, overflow = TextOverflow.Ellipsis)

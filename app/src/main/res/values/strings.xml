@@ -2565,7 +2565,7 @@
     <string name="heavy_more">Más que %1$s</string>
     <string name="heavy_weighs">Pesa %1$s kg</string>
     <string name="widget_strength_first">Es tu punto de partida en %1$s</string>
-    <string name="widget_weight_none">¿Cuánto pesas hoy?</string>
+    <string name="widget_weight_none">¿Cuánto pesas?</string>
     <string name="widget_records_soon">Repite un ejercicio y supérate</string>
     <string name="stats_empty_what">Qué verás aquí</string>
     <string name="stats_empty_strength">Cuánto más levantas, desde la segunda vez que repites un ejercicio</string>

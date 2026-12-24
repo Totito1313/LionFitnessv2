@@ -127,7 +127,7 @@ Frases con mayúscula solo al principio.
 | `StoryPage`, `StoryEditor` | El lienzo de compartir, de 360 dp de ancho y con sus propios colores: lo mismo sale igual en claro y en oscuro. Lo que se pone va en partes del lienzo (`StoryItem`) y se coloca con `StoryLayout`. Lo que ayuda a editar (marco, guías, papelera) va encima, fuera de lo que se captura |
 | `VehicleDrawing` | Un vehículo de lado, por partes (carrocería, sombra, cristal y rueda), dibujado para la app. `vehicleColorsOn` para un cartel y `vehicleColors` para una tarjeta. No se importan dibujos de fuera |
 | `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando (con un punto o con su dibujo, `mark`) y datos en columnas que se ordenan por su título |
-| `LionHint` | Un globo que enseña algo nuevo una sola vez, junto a lo que explica. Su clave no se cambia |
+| `LionHint` | Un globo que enseña algo nuevo una sola vez, junto a lo que explica. **Flota: mide cero y no empuja a nadie.** Su clave no se cambia |
 | `LionHeld` | Lo que se mantiene pulsado: se levanta donde está, lo demás se oscurece y a su lado sale una `LionToolbar` |
 | `LionCalendar`, `LionWheel`, `LionTimeWheel` | Un día del mes, y elegir girando |
 | `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |
@@ -148,7 +148,7 @@ Frases con mayúscula solo al principio.
 | `RankMedal` (`ui/components/muscles`) | El rango: un galón más por cada uno y, en León, la melena |
 | `LionMiniBars`, `LionSparkline` | Las mismas en pequeño, sin ejes: la tendencia de una cifra |
 | `LionArea`, `LionBlocks` | Las de un widget, que llegan al borde de su tarjeta. Se dibujan solas la primera vez que se ven |
-| `LionEmpty` | Estado vacío. A pantalla completa (`hero`), tres círculos en el acento |
+| `LionEmpty` | Estado vacío. A pantalla completa (`hero`), un cartel de color con su dibujo en grande (`EmptyPoster`) |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
 | `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
 

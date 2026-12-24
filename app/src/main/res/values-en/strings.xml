@@ -2469,7 +2469,7 @@
     <string name="heavy_more">More than %1$s</string>
     <string name="heavy_weighs">It weighs %1$s kg</string>
     <string name="widget_strength_first">Your starting point in %1$s</string>
-    <string name="widget_weight_none">What do you weigh today?</string>
+    <string name="widget_weight_none">What do you weigh?</string>
     <string name="widget_records_soon">Repeat an exercise and beat it</string>
     <string name="stats_empty_what">What you’ll see here</string>
     <string name="stats_empty_strength">How much more you lift, from the second time you repeat an exercise</string>
