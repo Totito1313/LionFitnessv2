@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.body
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.data.model.BodySide
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.Block
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.WAIST_LIMIT
 import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlockGrid
@@ -33,11 +34,12 @@ import com.schwarckstudio.lionfitness.ui.components.blocks.icon
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
+import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
-import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.muscles.MuscleSheet
@@ -114,27 +116,28 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     ) { block, _ ->
         when (block) {
             Block.BodyWeight -> if (weights.isEmpty()) {
-                LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = LionSpace.x28, horizontal = LionSpace.x16)) {
-                    LionEmpty(UiIcons.Scale, stringResource(R.string.body_empty_title), stringResource(R.string.body_empty_message)) {
-                        LionButton(stringResource(R.string.body_log), { onMeasuringChange(true) }, icon = UiIcons.Plus)
-                    }
-                }
+                EmptyPoster(
+                    stringResource(R.string.body_empty_title), stringResource(R.string.body_empty_message), LionTheme.colors.RoutineCore,
+                    button = { LionButton(stringResource(R.string.body_log), { onMeasuringChange(true) }, Modifier.fillMaxWidth(0.72f), icon = UiIcons.Plus, tone = LionTheme.colors.OnDark) }
+                ) { BodyPoster(BodyWork(), LionTheme.tokens.poster.body.dp, centerX = 0.84f, focusY = 0.5f) }
             } else LionCard(Modifier.fillMaxWidth(), onClick = { opened = BodyMetric.WEIGHT }) {
                 if (hasHistory) MetricChart(BodyMetric.WEIGHT, weights, selected, state.goal) { selected = it } else MetricHistory(BodyMetric.WEIGHT, weights)
             }
             Block.BodyGoal -> Titled(block) { WeightGoalCard(state.plan) { hasGoalSheet = true } }
             Block.BodyChange -> Titled(block) { ChangeCard(state.points) { hasPartsSheet = true } }
             Block.BodyCoach -> Titled(block, { LionButton(stringResource(R.string.home_see_all), { navigator.navigate(Screen.Coach) }, style = LionButtonStyle.Link, size = LionButtonSize.Small) }) { CoachCards(BlockPage.Body, coached, coach::painIsGone) }
-            Block.BodyWaist -> WaistTile(state) { opened = BodyMetric.WAIST }
+            Block.BodyWaist -> WaistTile(state) { if (state.height == null) navigator.navigate(Screen.Profile) else opened = BodyMetric.WAIST }
             Block.BodyTape -> Titled(block) {
-                TapeCard(state, { withTape = true; onMeasuringChange(true) }) { viewModel.save(mapOf(BodyMetric.FAT to it)) }
+                TapeCard(state, { withTape = true; onMeasuringChange(true) }, { navigator.navigate(Screen.Profile) }) { viewModel.save(mapOf(BodyMetric.FAT to it)) }
             }
             Block.BodyFat -> MetricTile(BodyMetric.FAT, state) { opened = it }
             Block.BodyMuscle -> MetricTile(BodyMetric.MUSCLE, state) { opened = it }
             Block.BodyWater -> MetricTile(BodyMetric.WATER, state) { opened = it }
             Block.BodyBmi -> FigureTile(
                 stringResource(R.string.body_bmi_label), block.icon, state.bmi?.localText(1), null,
-                stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note)
+                stringResource(if (state.height == null) R.string.body_bmi_needs_height else if (state.bmi == null) R.string.body_bmi_needs_weight else R.string.body_bmi_note),
+                // Lo que falta se pone tocándolo; con la cifra puesta no hay nada que abrir
+                onClick = if (state.height == null) ({ navigator.navigate(Screen.Profile) }) else if (state.bmi == null) ({ onMeasuringChange(true) }) else null
             )
             Block.BodyPerimeters -> Titled(block) {
                 PerimetersCard(state.series) { opened = it }

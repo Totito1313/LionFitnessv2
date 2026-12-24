@@ -140,13 +140,17 @@ private val ChartHeight = 130.dp
 
 /** La grasa que sale de medirse con una cinta. No se guarda sola: es una estimación, y quien se mide decide si la apunta. */
 @Composable
-internal fun TapeCard(state: BodyUiState, onMeasure: () -> Unit, onSave: (Double) -> Unit) {
+internal fun TapeCard(state: BodyUiState, onMeasure: () -> Unit, onHeight: () -> Unit, onSave: (Double) -> Unit) {
     val fat = state.tapeFat
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         if (fat == null) {
             Text(missingText(state), style = LionType.body, color = LionTheme.colors.TextPrimary)
             // La altura se cambia en el perfil: medirse no la pone
-            if (state.height != null) LionButton(stringResource(R.string.tape_measure), onMeasure, style = LionButtonStyle.Secondary, size = LionButtonSize.Small, icon = UiIcons.Ruler)
+            val needsHeight = state.height == null
+            LionButton(
+                stringResource(if (needsHeight) R.string.body_bmi_needs_height else R.string.tape_measure), if (needsHeight) onHeight else onMeasure,
+                style = LionButtonStyle.Secondary, size = LionButtonSize.Small, icon = UiIcons.Ruler
+            )
             return@LionCard
         }
         val shown = fat.localText(1)
@@ -168,7 +172,7 @@ internal fun TapeCard(state: BodyUiState, onMeasure: () -> Unit, onSave: (Double
 /** Lo que falta para poder calcularla. */
 @Composable
 private fun missingText(state: BodyUiState): String {
-    if (state.height == null) return stringResource(R.string.body_bmi_needs_height)
+    if (state.height == null) return stringResource(R.string.tape_needs_height)
     val missing = tapeMetrics(state.form).filter { state.last(it) == null }.map { it.label() }
     return if (missing.isEmpty()) stringResource(R.string.tape_apart) else stringResource(R.string.tape_missing, missing.joinToString(", ") { it.lowercase() })
 }

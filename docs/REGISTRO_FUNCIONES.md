@@ -14,7 +14,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Probar en el teléfono todo lo de las dos últimas tandas | LF-118 a LF-121, LF-432, LF-433, LF-702, LF-925 a LF-929 | Pasa las pruebas y se vio en capturas; falta usarlo entrenando de verdad y ver los widgets en un lanzador real |
+| 1 | Probar en el teléfono todo lo de las dos últimas tandas | LF-118 a LF-121, LF-432, LF-433, LF-702, LF-925 a LF-929 | Pasa las pruebas y se vio en capturas; falta usarlo entrenando de verdad y sentir las vibraciones |
 | 2 | Kilos o libras | LF-109 | Toca todas las cifras: cuanto más tarde, más caro |
 | 3 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
 | 4 | Servidor: esquema, cuenta y sincronización | LF-601 a LF-604 | Abre la comunidad, el servidor propio y el entrenador con IA |
@@ -163,7 +163,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-701 | App de reloj: ver y registrar la serie, descanso y pulso | ⬜ | V1, Docs | El lado del teléfono está; el módulo `:wear` no |
-| LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Falta verlos en un teléfono |
+| LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca |
 
 ## 8xx · Publicar y mantener
 
@@ -210,6 +210,6 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-926 | Usar el resto del catálogo donde su función lo pida: globos que enseñan lo nuevo, casillas, frases que se tocan y barra al mantener pulsado | 🟡 | Pedido | Repasada la tabla K3 entera: globos, casillas, radios, frases, línea de tiempo con dibujos y rueda para la hora |
 | LF-927 | Vibraciones distintas para la serie, el ejercicio, el entreno y el récord, que ruge | 🟡 | Pedido | `LionHaptics` y `Roar`. Solo se puede juzgar en la mano |
 | LF-928 | La tarjeta de una rutina se convierte en su cartel | ✅ | Pedido | `PosterTravel`: el color y el cuerpo viajan de la lista, o de Inicio, al detalle y de vuelta |
-| LF-929 | Accesos al mantener pulsado el ícono de la app | 🟡 | Pedido | Empezar lo que toca, entreno libre y anotar peso. Con un entreno a medias llevan a él. Falta verlos en un teléfono |
+| LF-929 | Accesos al mantener pulsado el ícono de la app | ✅ | Pedido | Empezar lo que toca, entreno libre y anotar peso. Con un entreno a medias, los dos primeros llevan a él. Vistos en el lanzador del Pixel, emulado |
 | LF-934 | La app recién instalada, sin plan o con pocos datos, tan cuidada como llena | 🟡 | Pedido | Inicio con cartas sin plan (`OpenCards`), primeros pasos y consejos en píldora, y vacíos en cartel (`EmptyPoster`) en Progreso, Entrenos, Rutinas y el resto. Visto en un emulador con Android 17 |
 | LF-935 | Datos de seis meses para probar la app llena | ✅ | Pedido | `scripts/datos_prueba.py` hace una copia que se recupera desde Ajustes › Tus datos. Inventados enteros |

@@ -22,12 +22,19 @@ instalada, con dos entrenos y sin plan, y con seis meses.
 
 - Los carteles de Diario, Fotos, Comunidad, Comparar, Papelera y Compartir llenaban la pantalla y se llevaban el botón fuera. Ahora comparten `EmptyPage`
   y lo vigila `EmptyTest`.
+- Composición vacía va en cartel, y sus tarjetas dicen qué falta y llevan a ponerlo, en vez de una raya.
+- **Se perdía un entreno.** Si Android cerraba la app con la pantalla de entrenar abierta, al volver esa pantalla empezaba uno libre antes de que se
+  leyera el que quedó a medias, y lo pisaba. Venía de antes de esta tanda. Ahora `startWorkout` y `startFromPreviousSession` lo leen primero, con dos pruebas en
+  `ActiveWorkoutRulesTest`; una fallaba antes del arreglo.
+- Con el entreno a la vista, «Anotar peso» del ícono y el widget de la semana no hacían nada (`Screen.lets`).
 - El reloj grande del descanso espera siete segundos: antes tapaba la pregunta de cuántas quedaban.
 
 **Comprobado en un Pixel 10 Pro XL emulado con Android 17:** los dos widgets en el lanzador del sistema y su botón «Entrenar», el aviso de récord, el reloj
 grande, los globos, y los tres estados. En oscuro, con pocos datos; con la letra al 130 %, Inicio y Progreso; en inglés, la app vacía.
 
-**Sin comprobar:** las vibraciones, el recordatorio a su hora y el menú que sale al mantener pulsado el ícono (los tres accesos sí están registrados).
+También el menú del ícono, y el entreno a medias tras cerrar el proceso tres veces seguidas.
+
+**Sin comprobar:** las vibraciones y el recordatorio a su hora.
 
 **Por dónde seguir:** el resto del catálogo de pantallas en los tres estados.
 

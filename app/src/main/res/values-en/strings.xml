@@ -492,10 +492,10 @@
     <string name="body_add_tape">Add tape measurements</string>
     <string name="body_invalid">Check this number</string>
     <string name="body_empty_title">Start with your weight</string>
-    <string name="body_empty_message">Log it now and then to see how it changes. You can also add fat, muscle and tape measurements.</string>
+    <string name="body_empty_message">Log it now and then to see where it\'s heading.</string>
     <string name="body_change">%1$s %2$s since %3$s</string>
     <string name="body_no_change">Same as %s</string>
-    <string name="body_bmi_needs_height">Add your height in your profile</string>
+    <string name="body_bmi_needs_height">Add your height</string>
     <string name="body_bmi_needs_weight">Log your weight</string>
     <string name="body_bmi_note">Doesn\'t tell muscle from fat</string>
     <string name="body_metric_fat">Body fat</string>
@@ -1469,6 +1469,7 @@
     <string name="rank_risen">Up this month</string>
     <string name="rank_how">How it works</string>
     <string name="rank_waiting">No rank yet</string>
+    <string name="rank_none_yet">No rank</string>
     <string name="rank_waiting_note">Tap one to see which exercise ranks it.</string>
     <string name="rank_empty">Do an exercise with weight and you will get your first rank.</string>
     <string name="rank_empty_weight">Your rank compares what you lift with what you weigh. Log your weight and it will show up.</string>
@@ -1477,6 +1478,7 @@
     <string name="rest_longest">%1$s: idle the longest</string>
     <string name="rest_all_today">Everything you train has moved today</string>
     <string name="rest_none">Here you will see what has been idle the longest</string>
+    <string name="rest_nothing_yet">Nothing yet</string>
     <string name="rest_recent">Up to %1$d days</string>
     <string name="rest_some">%1$d to %2$d</string>
     <string name="rest_idle">%1$d or more</string>
@@ -1555,6 +1557,7 @@
     <string name="composition_sheet">Lean mass and fat</string>
     <string name="composition_fat_history">See my body fat entries</string>
     <string name="waist_missing">Measure your waist</string>
+    <string name="tape_needs_height">With your height and a tape measure you get an estimate, no scale needed.</string>
     <string name="waist_below">Below %1$s, as recommended</string>
     <string name="waist_above">Below %1$s is recommended</string>
     <string name="tape_measure">Take measurements</string>

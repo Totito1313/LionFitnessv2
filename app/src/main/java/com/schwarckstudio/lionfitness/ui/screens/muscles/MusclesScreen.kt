@@ -176,12 +176,12 @@ private fun bodyFigure(view: BodyView, state: MusclesUiState, onView: (BodyView)
         BodyView.Rank -> {
             val overall = state.board?.overall
             val badge: (@Composable () -> Unit)? = if (overall == null) null else { { RankMedal(overall.rank, Modifier.fillMaxSize(), description = null) } }
-            HeaderFigure(HeaderKey, stringResource(R.string.rank_overall), overall?.rank?.label ?: "—", detail = overallText(state.board), extra = extra, badge = badge)
+            HeaderFigure(HeaderKey, stringResource(R.string.rank_overall), overall?.rank?.label ?: stringResource(R.string.rank_none_yet), detail = overallText(state.board), extra = extra, badge = badge)
         }
         BodyView.Rest -> {
             val longest = remember(state.trained) { state.trained.longestRest(LocalDate.now()) }
             HeaderFigure(
-                HeaderKey, stringResource(R.string.rest_title), longest?.let { wholeText(it.second) } ?: "—",
+                HeaderKey, stringResource(R.string.rest_title), longest?.let { wholeText(it.second) } ?: stringResource(R.string.rest_nothing_yet),
                 longest?.let { pluralStringResource(R.plurals.days_unit, it.second) },
                 detail = when {
                     longest == null -> stringResource(R.string.rest_none)

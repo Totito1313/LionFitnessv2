@@ -26,7 +26,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /**
- * Un bloque de una sola cifra, el que cabe en media fila: qué es, cuánto va ([value] null, aún nada) y [note]. Con
+ * Un bloque de una sola cifra, el que cabe en media fila: qué es, cuánto va y [note]. Sin [value] no se enseña una raya: [note] dice qué falta. Con
  * [visual], una gráfica pequeña debajo. Dos vecinos que lleven lo mismo miden igual.
  */
 @Composable
@@ -49,14 +49,13 @@ fun FigureTile(
             Text(
                 label, Modifier.weight(1f), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            if (onClick != null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Tiny))
+            if (onClick != null) Icon(if (value == null) UiIcons.Plus else UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Tiny))
         }
         Spacer(Modifier.height(LionSpace.x6))
-        Text(
-            figureWithUnit(value ?: "—", unit.takeIf { value != null }), style = LionType.tile, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = if (value != null) LionTheme.colors.TextPrimary else LionTheme.colors.TextTertiary
-        )
-        Text(note, style = LionType.secondary, color = noteColor, maxLines = noteLines, overflow = TextOverflow.Ellipsis)
+        if (value != null) {
+            Text(figureWithUnit(value, unit), style = LionType.tile, maxLines = 1, overflow = TextOverflow.Ellipsis, color = LionTheme.colors.TextPrimary)
+            Text(note, style = LionType.secondary, color = noteColor, maxLines = noteLines, overflow = TextOverflow.Ellipsis)
+        } else Text(note, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = noteLines, overflow = TextOverflow.Ellipsis)
         if (visual != null) {
             Spacer(Modifier.height(LionSpace.x12))
             Box(Modifier.fillMaxWidth().heightIn(min = LionTheme.tokens.blocks.chart.dp), contentAlignment = Alignment.CenterStart) { visual() }
