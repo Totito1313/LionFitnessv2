@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
 import com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity
 import com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity
 import com.schwarckstudio.lionfitness.data.mapper.howMeasured
@@ -201,6 +202,21 @@ class MigrationTest {
         db.exerciseDao().setLoadRule("lf_a", "1l")
         assertEquals("1l", db.exerciseDao().getExerciseById("lf_a").first()!!.loadRule)
         assertEquals("changing how it counts goes up with the rest", listOf("mark lf_a"), db.syncDao().getChanges(100).map { "${it.kind} ${it.itemId}" })
+        db.close()
+    }
+
+    @Test
+    fun version30KeepsItsJournalAndLearnsTheDoor() = runBlocking {
+        create(30) { execSQL("INSERT INTO journal_entries (id, day, updatedAt, note) VALUES ('n', 20000, 1, 'Bien')") }
+
+        val db = open()
+        assertEquals("Bien", db.journalDao().getEntries().first().single().note)
+        db.syncDao().forget(db.syncDao().getChanges(100).map { it.seq })
+        db.gymVisitDao().save(GymVisitEntity(arrivedAt = 5))
+        db.gymVisitDao().save(GymVisitEntity(arrivedAt = 5, leftAt = 9))
+        assertEquals(listOf("visit 5"), db.syncDao().getChanges(100).map { "${it.kind} ${it.itemId}" })
+        db.gymVisitDao().replace(GymVisitEntity(5, 9), GymVisitEntity(6, 9))
+        assertEquals(listOf(GymVisitEntity(6, 9)), db.gymVisitDao().getAll().first())
         db.close()
     }
 

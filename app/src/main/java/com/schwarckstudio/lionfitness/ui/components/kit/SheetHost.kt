@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -50,6 +51,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.theme.LionMotionScheme
+import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.SheetTokens
@@ -64,6 +66,14 @@ internal class SheetEntry(val centered: Boolean = false) {
 }
 
 private val LocalSheetHost = staticCompositionLocalOf<MutableList<SheetEntry>?> { null }
+
+/** Si hay una hoja delante. Mientras se va ya no cuenta. */
+@Composable
+internal fun isSheetOpen(): Boolean = LocalSheetHost.current?.any { !it.leaving } == true
+
+/** Con varias, los avisos salen sobre la de más arriba. */
+@Composable
+private fun SheetEntry.isFront(): Boolean = LocalSheetHost.current?.lastOrNull { !it.leaving } === this
 
 /** Donde viven las hojas de la app. Va una vez, en la raíz. */
 @Composable
@@ -126,6 +136,7 @@ private fun SheetWindowContent(entry: SheetEntry, onGone: () -> Unit) {
             scrimColor = LionTheme.colors.Scrim,
             contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
         ) {
+            if (entry.isFront()) SheetToasts(Modifier.padding(bottom = LionSpace.x8))
             Box(
                 Modifier.deaf(entry.leaving).graphicsLayer {
                     scaleX = grown.value
@@ -170,6 +181,7 @@ private fun DialogWindow(entry: SheetEntry, onGone: () -> Unit) {
                     scaleY = scaleX
                 }
             ) { entry.content() }
+            if (entry.isFront()) SheetToasts(Modifier.align(Alignment.TopCenter), top = true)
         }
     }
 }

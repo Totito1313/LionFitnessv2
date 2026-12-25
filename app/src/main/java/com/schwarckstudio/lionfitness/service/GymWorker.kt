@@ -6,10 +6,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -71,6 +74,17 @@ class GymWorker(context: Context, params: WorkerParameters) : CoroutineWorker(co
         fun follow(context: Context) = WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             NAME, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<GymWorker>(12, TimeUnit.HOURS).setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED, requiresBatteryNotLow = true)).build()
         )
+
+        /** Al abrir la app, para no esperar medio día por un aviso. Como mucho una vez cada tres horas. */
+        fun look(context: Context) {
+            val now = SystemClock.elapsedRealtime()
+            if (lastLook != 0L && now - lastLook < LOOK_AGAIN) return
+            lastLook = now
+            WorkManager.getInstance(context).enqueueUniqueWork("$NAME-now", ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<GymWorker>().setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED)).build())
+        }
+
+        private const val LOOK_AGAIN = 3 * 60 * 60_000L
+        private var lastLook = 0L
 
         private fun show(context: Context, alert: GymAlert) {
             val words = AppLanguage.wrap(context)

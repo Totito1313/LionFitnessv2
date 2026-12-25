@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -34,7 +35,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 fun QrCard(content: String, spoken: String, description: String, modifier: Modifier = Modifier, draw: suspend (String) -> Bitmap?) = Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     val picture by produceState<Bitmap?>(null, content) { value = draw(content) }
     // En blanco también de noche: muchas cámaras no leen un código al revés
-    Box(Modifier.widthIn(max = LionSize.Tile * 2.4f).fillMaxWidth().aspectRatio(1f).background(LionTheme.colors.Paper, LionShapes.Card).padding(LionSpace.x16), Alignment.Center) {
+    // El código ya trae su margen blanco
+    Box(Modifier.widthIn(max = LionSize.Tile * 3).fillMaxWidth().aspectRatio(1f).clip(LionShapes.Card).background(LionTheme.colors.Paper), Alignment.Center) {
         picture?.let { Image(it.asImageBitmap(), description, Modifier.fillMaxSize()) } ?: LionSpinner(color = LionTheme.colors.Ink, size = LionSize.Loader)
     }
     Text(spoken, Modifier.padding(top = LionSpace.x10), LionTheme.colors.TextPrimary, style = LionType.section, textAlign = TextAlign.Center)

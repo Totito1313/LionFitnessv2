@@ -44,12 +44,15 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.BothSides
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.tint
 import com.schwarckstudio.lionfitness.ui.components.journal.WorkoutFeeling
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
+import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -64,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.ReportHero
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutsTable
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.journal.VisitCard
 import com.schwarckstudio.lionfitness.ui.screens.photos.AddPhotoSheet
 import com.schwarckstudio.lionfitness.ui.screens.photos.PhotosViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -122,6 +126,8 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
             itemsIndexed(report.exercises, key = { _, it -> it.exerciseId }) { index, exercise ->
                 ReportExercisePill(exercise, previous?.exercises?.find { it.exerciseId == exercise.exerciseId }, previous?.startTime?.toLocalDate(), color, opensFirst = index < OpenAtFirst) { navigator.navigate(Screen.ExerciseDetail(exercise.exerciseId)) }
             }
+            item { VisitCard(report.startTime, report.session.endTime ?: report.startTime, report.seconds) }
+            if (report.session.avgHeartRate > 0) item { PulseCard(report.session.avgHeartRate, report.session.maxHeartRate) }
             item { WorkoutFeeling(report.id) }
             if (report.volumeKg > 0) item { HeavyCard(report.volumeKg) }
             if (!report.session.note.isNullOrBlank()) item { LionCard(Modifier.fillMaxWidth()) { Text(report.session.note, style = LionType.body, color = LionTheme.colors.TextPrimary) } }
@@ -140,6 +146,12 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
 
 /** Los que se enseñan abiertos: con todos, un entreno de ocho no se acabaría nunca. */
 private const val OpenAtFirst = 2
+
+/** El pulso que midió el reloj mientras se entrenaba. */
+@Composable
+private fun PulseCard(average: Int, highest: Int) = LionPill {
+    PillHeader(stringResource(R.string.pulse_title), stringResource(R.string.pulse_highest, highest), stringResource(R.string.pulse_beats, average)) { IconCircle(UiIcons.HeartFilled, color = LionTheme.colors.NegativeText) }
+}
 
 /** Las fotos de ese día. */
 @Composable

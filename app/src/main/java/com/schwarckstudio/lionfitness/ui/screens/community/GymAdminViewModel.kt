@@ -71,7 +71,13 @@ class GymAdminViewModel @Inject constructor(private val repository: GymRepositor
 
     fun deletePost(id: String, onDeleted: () -> Unit) = act { repository.deletePost(id); onDeleted() }
 
-    fun saveMember(member: Membership, onSaved: () -> Unit) = act { repository.saveMember(gymId.value!!, member); reloadMembers(); onSaved() }
+    /** [onSaved]: la ficha recién creada, para enseñar su código; null si solo se corrigió. */
+    fun saveMember(member: Membership, onSaved: (new: Membership?) -> Unit) = act {
+        val known = own.value.members.orEmpty().map { it.id }.toSet()
+        repository.saveMember(gymId.value!!, member)
+        reloadMembers()
+        onSaved(own.value.members?.find { it.id !in known }.takeIf { member.id.isEmpty() })
+    }
 
     fun deleteMember(id: String, onDeleted: () -> Unit) = act { repository.deleteMember(id); reloadMembers(); onDeleted() }
 

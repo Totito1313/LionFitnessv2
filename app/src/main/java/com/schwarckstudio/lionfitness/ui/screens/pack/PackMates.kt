@@ -104,8 +104,9 @@ internal fun PackMate.told(now: Long, full: Boolean): String {
     return if (full) listOfNotNull(status.exercise, doing).joinToString(" · ") else doing
 }
 
+/** Lo último que levantó. */
 @Composable
-internal fun Mark.told(): String = stringResource(R.string.pack_last, if (weight > 0) "${weight.weighed()} × $reps" else "$reps")
+internal fun Mark.told(): String = if (weight > 0) "${weight.weighed()} × $reps" else "× $reps"
 
 /** La hora, segundo a segundo mientras alguien descansa; si no, de vez en cuando, para notar a quién se le fue la señal. */
 @Composable

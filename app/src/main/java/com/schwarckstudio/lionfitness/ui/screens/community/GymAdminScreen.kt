@@ -151,7 +151,7 @@ private fun MembersTab(state: GymAdminUiState, role: GymRole, viewModel: GymAdmi
     var editing by remember { mutableStateOf<Membership?>(null) }
     var showing by remember { mutableStateOf<Membership?>(null) }
     val today = LocalDate.now()
-    editing?.let { member -> MemberSheet(member, state.isWorking, { viewModel.saveMember(it) { editing = null } }, { viewModel.deleteMember(member.id) { editing = null } }) { editing = null } }
+    editing?.let { member -> MemberSheet(member, state.isWorking, { viewModel.saveMember(it) { new -> editing = null; showing = new } }, { viewModel.deleteMember(member.id) { editing = null } }) { editing = null } }
     // La ficha puede haber cambiado mientras se mira: el papel, el código ya leído
     showing?.let { shown -> state.members?.find { it.id == shown.id }?.let { member -> MemberCard(member, member.userId?.let(state.roles::get), role == GymRole.Owner, state.isWorking, viewModel, { showing = null; editing = member }) { showing = null } } }
     val members = state.members
@@ -167,7 +167,9 @@ private fun MembersTab(state: GymAdminUiState, role: GymRole, viewModel: GymAdmi
         }
         item(key = "filters") {
             Column(Modifier.padding(vertical = LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+                val states = members.map { it.state(today) }.distinct()
+                // Con todos en lo mismo no hay nada que separar
+                if (states.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                     MemberFilter.entries.forEach { one ->
                         val count = members.count { one.accepts(it.state(today)) }
                         if (one == MemberFilter.All || count > 0) LionChip("${stringResource(one.label)} · $count", one == filter, { filter = one })
@@ -346,7 +348,7 @@ private fun PageTab(gym: Gym, isWorking: Boolean, viewModel: GymAdminViewModel) 
         LionTextField(draft.address.orEmpty(), { draft = draft.copy(address = it.take(160)) }, label = stringResource(R.string.gym_page_address), keyboardOptions = words)
         LionTextField(draft.hours.orEmpty(), { draft = draft.copy(hours = it.take(400)) }, label = stringResource(R.string.gym_page_hours), placeholder = stringResource(R.string.gym_page_hours_hint), singleLine = false, minLines = 2, keyboardOptions = words)
         LionTextField(draft.phone.orEmpty(), { draft = draft.copy(phone = it.take(30)) }, label = stringResource(R.string.gym_page_phone), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-        LionTextField(draft.website.orEmpty(), { draft = draft.copy(website = it.trim().take(190)) }, label = stringResource(R.string.gym_page_website), placeholder = "hierro.com", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+        LionTextField(draft.website.orEmpty(), { draft = draft.copy(website = it.trim().take(190)) }, label = stringResource(R.string.gym_page_website), placeholder = "ejemplo.com", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
         Text(stringResource(R.string.gym_page_color), Modifier.padding(start = LionSpace.x4), LionTheme.colors.TextPrimary, style = LionType.title)
         GymColors(draft.color) { draft = draft.copy(color = it) }
         LionButton(stringResource(R.string.common_save), { viewModel.saveGym(draft) {} }, Modifier.fillMaxWidth().padding(vertical = LionSpace.x10), enabled = draft != gym && draft.name.trim().length >= 2, loading = isWorking)

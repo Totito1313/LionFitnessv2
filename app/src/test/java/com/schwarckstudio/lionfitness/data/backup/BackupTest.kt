@@ -183,6 +183,7 @@ class BackupTest {
                 it.execSQL("ALTER TABLE workout_sets DROP COLUMN supersetId")
                 it.execSQL("DROP TABLE journal_entries")
                 it.execSQL("DROP TABLE progress_photos")
+                it.execSQL("DROP TABLE gym_visits")
                 it.version = 23
             }
         }

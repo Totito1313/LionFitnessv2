@@ -178,7 +178,8 @@ class MainActivity : ComponentActivity() {
         if (intent == null || intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         if (intent.action == ACTION_OPEN_WORKOUT) viewModel.openWorkout()
         if (intent.action == ACTION_OPEN_GYM) intent.getStringExtra(GYM)?.let(viewModel::openGym)
-        intent.data?.takeIf { it.scheme == "lionfitness" }?.let { link -> if (link.host == "share") viewModel.handleShareDeepLink(link.lastPathSegment) else viewModel.invite(link.toString()) }
+        intent.data?.takeIf { it.scheme == "lionfitness" }?.let { link -> when (link.host) { "share" -> viewModel.handleShareDeepLink(link.lastPathSegment); "exercise", "door" -> viewModel.stickerRead(link.toString()); else -> viewModel.invite(link.toString()) } }
+        if (intent.action in HealthNotes) viewModel.healthNote(true)
         Door.of(intent.action)?.let { viewModel.knock(Knock(it, intent.getStringExtra(Door.ROUTINE))) }
     }
 
@@ -194,6 +195,9 @@ class MainActivity : ComponentActivity() {
         /** Un aviso de un gimnasio: [GYM] dice cuál. */
         const val ACTION_OPEN_GYM = "com.schwarckstudio.lionfitness.OPEN_GYM"
         const val GYM = "gym"
+
+        /** Desde los permisos de Health Connect, antes de Android 14 y después. */
+        private val HealthNotes = setOf("androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE", "android.intent.action.VIEW_PERMISSION_USAGE")
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

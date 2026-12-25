@@ -24,11 +24,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.DOOR_LINK
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseComfort
 import com.schwarckstudio.lionfitness.domain.logic.JournalItem
 import com.schwarckstudio.lionfitness.domain.logic.JournalSummary
@@ -60,10 +62,14 @@ import com.schwarckstudio.lionfitness.ui.components.kit.rememberTopList
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.nfc.NfcState
+import com.schwarckstudio.lionfitness.ui.components.nfc.nfcState
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.exercises.StickerSheet
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -95,17 +101,26 @@ fun JournalScreen(viewModel: JournalViewModel = hiltViewModel(), feelings: Feeli
             ?.let { FeelingSheet(it, null, feelings::save) { telling = null } }
     }
     if (hasGuide) RestGuideSheet { hasGuide = false }
+    var recording by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val visits = hiltViewModel<GymVisitsViewModel>()
+    if (recording) StickerSheet(DOOR_LINK, stringResource(R.string.visit_door), visits::linkDoor) { recording = false }
     ConfigureTopBar(
-        stringResource(R.string.journal_title), onBackClick = { navigator.back() }, actions = listOf(TopBarAction(stringResource(R.string.journal_add), UiIcons.Plus) { telling = FeelingSubject() })
+        stringResource(R.string.journal_title), onBackClick = { navigator.back() }, actions = listOf(TopBarAction(stringResource(R.string.journal_add), UiIcons.Plus) { telling = FeelingSubject() }),
+        menuItems = if (remember { nfcState(context) } == NfcState.None) emptyList() else listOf(TopBarMenuItem(stringResource(R.string.visit_sticker), { recording = true }, UiIcons.Sticker))
     )
     if (state.isLoading) return
     if (state.months.isEmpty()) {
         EmptyPage(UiIcons.Note, stringResource(R.string.journal_empty_title), stringResource(R.string.journal_empty_message), color = LionTheme.colors.RoutineFull) {
-            LionButton(stringResource(R.string.journal_add), { telling = FeelingSubject() }, Modifier.fillMaxWidth(), icon = UiIcons.Plus)
+            Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+                LionButton(stringResource(R.string.journal_add), { telling = FeelingSubject() }, Modifier.fillMaxWidth(), icon = UiIcons.Plus)
+                DoorPill()
+            }
         }
         return
     }
     LazyColumn(Modifier.fillMaxSize(), rememberTopList(state.advice), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+        item(key = "door") { DoorPill() }
         items(state.advice) { AdviceCard(it, onPainGone = viewModel::painIsGone) }
         state.summary?.let { item(key = "summary") { SummaryCard(it) } }
         item(key = "guide") {

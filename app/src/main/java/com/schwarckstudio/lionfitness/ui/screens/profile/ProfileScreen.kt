@@ -74,8 +74,6 @@ import com.schwarckstudio.lionfitness.ui.components.journal.moodName
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
-import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
-import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
@@ -169,7 +167,7 @@ private fun Hero(state: ProfileUiState, profile: UserEntity, viewModel: ProfileV
                     autoSize = TextAutoSize.StepBased(LionType.section.fontSize, LionType.headline.fontSize)
                 )
                 // Sin nada contado todavía, lo que hay es la manera de contarlo
-                if (facts.isEmpty()) LionButton(stringResource(R.string.profile_tell), onEdit, style = LionButtonStyle.Link, size = LionButtonSize.Small)
+                if (facts.isEmpty()) Text(stringResource(R.string.profile_tell), Modifier.pressable(onEdit).padding(vertical = LionSpace.x10), colors.AccentText, style = LionType.body.copy(fontWeight = FontWeight.Bold))
                 else Text(facts.joinToString(", "), style = LionType.body, color = colors.TextSecondary)
                 Goal.from(profile.goal)?.let { Text(stringResource(R.string.profile_wants, stringResource(it.label).replaceFirstChar { first -> first.lowercase() }), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary) }
             }

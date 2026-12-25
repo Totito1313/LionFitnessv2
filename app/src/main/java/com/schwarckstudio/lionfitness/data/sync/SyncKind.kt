@@ -26,6 +26,7 @@ enum class SyncKind(val key: String, vararg val tables: SyncTable) {
     WORKOUT("workout", SyncTable("workout_sessions", "id", skip = setOf("isSynced", "updatedAt")), SyncTable("workout_sets", "sessionId", skip = setOf("id"))),
     MEASURE("measure", SyncTable("body_measurements", "metric || ':' || day")),
     JOURNAL("journal", SyncTable("journal_entries", "id")),
+    VISIT("visit", SyncTable("gym_visits", "arrivedAt")),
 
     /** Lo que cuenta de sí misma. El correo y el plan son de la cuenta, no de aquí. */
     PROFILE("profile", SyncTable("users", "'$ME'", skip = setOf("id", "email", "tier", "photoUrl"), only = "isOnboarded = 1"));

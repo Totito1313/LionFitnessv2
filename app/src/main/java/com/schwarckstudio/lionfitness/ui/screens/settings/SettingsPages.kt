@@ -198,6 +198,7 @@ private const val SETTLED = 700L
 private fun DataPage(state: SettingsUiState, viewModel: SettingsViewModel) {
     val navigator = LocalNavigator.current
     BackupSection()
+    HealthSection()
     LionGroup(stringResource(R.string.data_more)) {
         DownloadRow(state.download, viewModel::downloadImages)
         RowDivider()

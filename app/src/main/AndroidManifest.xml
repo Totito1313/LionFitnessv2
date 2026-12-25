@@ -15,6 +15,21 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Al reiniciar el teléfono se pierden las alarmas: el aviso de los días de entreno se vuelve a poner -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Las pegatinas de las máquinas. Sin NFC la app va igual -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <!-- Health Connect: cada uno se pide al encender lo suyo en Ajustes, y sin ellos la app va igual -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.WRITE_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+
+    <queries>
+        <!-- En Android 13 y anteriores, Health Connect es otra app -->
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
 
     <application
         android:name=".LionFitnessApp"
@@ -164,8 +179,32 @@
                 <data android:scheme="lionfitness" android:host="share" />
                 <data android:scheme="lionfitness" android:host="pack" />
                 <data android:scheme="lionfitness" android:host="gym" />
+                <data android:scheme="lionfitness" android:host="exercise" />
+                <data android:scheme="lionfitness" android:host="door" />
+            </intent-filter>
+
+            <!-- La pegatina de una máquina, con la app cerrada o en otra pantalla -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="lionfitness" android:host="exercise" />
+                <data android:scheme="lionfitness" android:host="door" />
+            </intent-filter>
+            <!-- Health Connect enseña desde su pantalla para qué quiere la app cada permiso -->
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
+        <activity-alias
+            android:name=".HealthPermissionUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

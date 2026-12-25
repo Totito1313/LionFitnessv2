@@ -75,6 +75,12 @@ class ExerciseDetailViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExerciseDetailUiState())
 
+    /** La etiqueta que ya traía la máquina: se recuerda de qué ejercicio es. */
+    fun linkSticker(tag: String) {
+        val exercise = uiState.value.exercise ?: return
+        viewModelScope.launch { settings.linkSticker(tag, exercise.id) }
+    }
+
     fun toggleFavorite() {
         val exercise = uiState.value.exercise ?: return
         viewModelScope.launch { exerciseRepository.setFavorite(exercise.id, !exercise.isFavorite) }

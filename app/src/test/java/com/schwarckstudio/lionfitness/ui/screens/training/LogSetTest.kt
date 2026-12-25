@@ -293,7 +293,7 @@ class LogSetTest {
         compose.setContent {
             CompositionLocalProvider(LocalNavigator provides LionNavigator(Screen.ActiveTraining)) {
                 LionFitnessTheme {
-                    ActiveTrainingScreen(onNavigateBack = {}, onNavigateToSummary = onSummary, viewModel = viewModel)
+                    ActiveTrainingScreen(onNavigateBack = {}, onNavigateToSummary = onSummary, pack = {}, viewModel = viewModel)
                 }
             }
         }

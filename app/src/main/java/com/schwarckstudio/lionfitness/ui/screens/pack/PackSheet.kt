@@ -84,7 +84,7 @@ private fun Inside(state: PackUiState, viewModel: PackViewModel, onDismiss: () -
     Offline(pack)
     val now = rememberClock(pack.mates)
     pack.mates.forEach { mate ->
-        LionPill { PillHeader(mate.shownName(), listOfNotNull(mate.told(now, full = true), Pack.markOf(mate.status)?.told()).joinToString(". ")) { Initial(mate, LionTheme.colors.TextPrimary, LionTheme.colors.CardBackground) } }
+        LionPill { PillHeader(mate.shownName(), mate.told(now, full = true), Pack.markOf(mate.status)?.told()) { Initial(mate, LionTheme.colors.TextPrimary, LionTheme.colors.CardBackground) } }
     }
     val plan = pack.plan
     if (plan != null && !state.isSame) LionPill(onClick = { viewModel.doSame(plan) { onDismiss(); navigator.navigate(Screen.ActiveWorkout(it)) } }) {

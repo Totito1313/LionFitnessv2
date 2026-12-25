@@ -29,11 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.EXERCISE_LINK
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseGuide
 import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
@@ -57,6 +59,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.nfc.NfcState
+import com.schwarckstudio.lionfitness.ui.components.nfc.nfcState
 import com.schwarckstudio.lionfitness.ui.components.workouts.NextLoadCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -86,7 +90,11 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
     val compare = if (state.sessions.isNullOrEmpty()) null else TopBarMenuItem(stringResource(R.string.compare_with_other), { navigator.navigate(Screen.Compare(exerciseId)) }, UiIcons.Scale)
     val percents = if (state.sessions.isNullOrEmpty() || exercise?.measure != Measure.WEIGHT) null
     else TopBarMenuItem(stringResource(R.string.tool_percent), { navigator.navigate(Screen.Tools(Tool.Percent, exerciseId)) }, UiIcons.Plates)
-    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite), menuItems = listOfNotNull(compare, percents))
+    var recording by rememberSaveable(exerciseId) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val sticker = if (exercise == null || remember { nfcState(context) } == NfcState.None) null else TopBarMenuItem(stringResource(R.string.sticker_title), { recording = true }, UiIcons.Sticker)
+    if (recording && exercise != null) StickerSheet(EXERCISE_LINK + exerciseId, exercise.name, viewModel::linkSticker) { recording = false }
+    ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite), menuItems = listOfNotNull(compare, percents, sticker))
     if (exercise == null) return
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)

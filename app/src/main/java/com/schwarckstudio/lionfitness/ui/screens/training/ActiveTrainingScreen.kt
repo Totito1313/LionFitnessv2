@@ -175,6 +175,8 @@ fun ActiveTrainingScreen(
     repeatSessionId: String? = null,
     onNavigateBack: () -> Unit,
     onNavigateToSummary: (String) -> Unit = {},
+    /** Por dónde van los que entrenan contigo. */
+    pack: @Composable () -> Unit = { PackStrip() },
     viewModel: ActiveTrainingViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -216,7 +218,7 @@ fun ActiveTrainingScreen(
 
     when {
         state.isActive || state.isFinished -> CompositionLocalProvider(LocalPosterSource provides remember { HazeState() }, LocalFrostSource provides remember { HazeState() }) {
-            TrainingContent(state, ownColor, help, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onUse, onClose ->
+            TrainingContent(state, ownColor, help, pack, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onUse, onClose ->
                 val bar by viewModel.barWeight.collectAsStateWithLifecycle()
                 val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
                 PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose, onUse)
@@ -264,6 +266,7 @@ private fun TrainingContent(
     state: ActiveWorkoutState,
     ownColor: String?,
     help: TrainingHelp,
+    pack: @Composable () -> Unit,
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
     onFinished: () -> Unit,
@@ -373,7 +376,7 @@ private fun TrainingContent(
             onRest = { peeking = false; selectedSetId = null },
             onFinish = finish
         )
-        if (!typing) PackStrip()
+        if (!typing) pack()
         val motion = LionTheme.tokens.motion
         val fade = fadeIn(tween(motion.medium)) togetherWith fadeOut(tween(motion.short))
         val shownSet = current?.let { exercise -> exercise.sets.indexOfFirst { it.id == selectedSetId }.takeIf { it >= 0 } ?: exercise.nextSetIndex }

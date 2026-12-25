@@ -2,20 +2,30 @@ package com.schwarckstudio.lionfitness
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.health.HealthSync
+import com.schwarckstudio.lionfitness.data.local.dao.GymVisitDao
+import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.repository.CloudRepository
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.GymRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.domain.logic.DOOR_LINK
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.MenuLayout
 import com.schwarckstudio.lionfitness.domain.logic.Opening
+import com.schwarckstudio.lionfitness.domain.logic.StickerStep
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
+import com.schwarckstudio.lionfitness.domain.logic.exerciseOf
 import com.schwarckstudio.lionfitness.domain.logic.openingFor
 import com.schwarckstudio.lionfitness.domain.logic.pulse
+import com.schwarckstudio.lionfitness.domain.logic.stickerStep
+import com.schwarckstudio.lionfitness.domain.logic.throughTheDoor
+import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
@@ -60,6 +70,10 @@ class MainViewModel @Inject constructor(
     private val surfaces: PhoneSurfaces,
     private val cloud: CloudRepository,
     private val gyms: GymRepository,
+    private val health: HealthSync,
+    private val exercises: ExerciseRepository,
+    private val visits: GymVisitDao,
+    private val startRoutine: StartRoutineUseCase,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     userRepository: UserRepository
 ) : ViewModel() {
@@ -136,6 +150,67 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private val _startWith = MutableStateFlow<Pair<String, String>?>(null)
+    /** El ejercicio de una máquina a la que se acercó el teléfono sin estar entrenando, y su nombre: se pregunta antes de empezar. */
+    val startWith = _startWith.asStateFlow()
+
+    /** Se acercó el teléfono a una etiqueta: [link] es lo que trae y [tag], su número. */
+    fun stickerRead(link: String?, tag: String? = null) {
+        viewModelScope.launch {
+            val known = settingsRepository.stickers.first()[tag]
+            if (link == DOOR_LINK || known == DOOR_LINK) return@launch throughTheDoor()
+            val id = exerciseOf(link) ?: known ?: return@launch _unknownSticker.send(Unit)
+            val exercise = exercises.getExerciseById(id).first() ?: return@launch _unknownSticker.send(Unit)
+            workoutManager.restore()
+            when (stickerStep(workoutManager.state.value, id)) {
+                StickerStep.Ask -> _startWith.value = id to exercise.name
+                StickerStep.Open -> goTo(id)
+                StickerStep.Add -> {
+                    workoutManager.addExercise(id)
+                    goTo(id)
+                }
+            }
+        }
+    }
+
+    private suspend fun throughTheDoor() {
+        val visit = visits.getAll().first().throughTheDoor(System.currentTimeMillis())
+        visits.save(visit)
+        _door.send(visit)
+    }
+
+    private val _door = Channel<GymVisitEntity>(Channel.CONFLATED)
+    /** Se acercó el teléfono a la pegatina de la puerta: lo que quedó apuntado. */
+    val door = _door.receiveAsFlow()
+
+    private val _unknownSticker = Channel<Unit>(Channel.CONFLATED)
+    /** Una etiqueta que no es de ningún ejercicio. */
+    val unknownSticker = _unknownSticker.receiveAsFlow()
+
+    private fun goTo(exerciseId: String) {
+        workoutManager.openExercise(exerciseId)
+        _openWorkout.value = true
+    }
+
+    /** Empieza un entreno libre con el ejercicio de la máquina. Sin [yes], se queda como estaba. */
+    fun startWithMachine(yes: Boolean) {
+        val (id, _) = _startWith.value ?: return
+        _startWith.value = null
+        if (yes) viewModelScope.launch {
+            startRoutine(null)
+            workoutManager.addExercise(id)
+            goTo(id)
+        }
+    }
+
+    private val _healthNote = MutableStateFlow(false)
+    /** Android pide explicar para qué son los permisos de salud. */
+    val healthNote = _healthNote.asStateFlow()
+
+    fun healthNote(show: Boolean) {
+        _healthNote.value = show
+    }
+
     private val _invite = MutableStateFlow<String?>(null)
     /** El enlace de una sala o de un gimnasio que se tocó fuera de la app. */
     val invite = _invite.asStateFlow()
@@ -166,6 +241,9 @@ class MainViewModel @Inject constructor(
     /** Con la app a la vista: puede haber cambiado de semana desde la última vez, y con ella el plan. */
     fun syncPlans() {
         viewModelScope.launch { routines.syncPlans() }
+        // Fuera de la app Android no deja leer nada de salud: se cruza al abrirla
+        viewModelScope.launch { health.sync() }
+        viewModelScope.launch { if (gyms.gyms.first().isNotEmpty()) GymWorker.look(context) }
     }
 
     fun workoutOpened() {

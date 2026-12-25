@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.schwarckstudio.lionfitness.data.health.HealthMark
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Care
@@ -20,6 +21,7 @@ import com.schwarckstudio.lionfitness.domain.logic.CloudPlan
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.CoachWish
 import com.schwarckstudio.lionfitness.domain.logic.Experience
+import com.schwarckstudio.lionfitness.domain.logic.HealthPart
 import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.model.GymShare
@@ -101,6 +103,16 @@ interface SettingsRepository {
     val experience: Flow<Experience?>
     suspend fun setExperience(experience: Experience?)
     val care: Flow<List<Care>>
+
+    /** Las etiquetas que ya traía una máquina, por su número, y de qué ejercicio son. */
+    val stickers: Flow<Map<String, String>>
+    suspend fun linkSticker(tag: String, exerciseId: String)
+
+    /** Lo que se cruza con Health Connect. De fábrica, nada. */
+    val healthParts: Flow<Set<HealthPart>>
+    val healthMark: Flow<HealthMark>
+    suspend fun setHealthPart(part: HealthPart, on: Boolean)
+    suspend fun setHealthMark(mark: HealthMark)
 
     /** Cómo se me llama en la manada. Vacío si no se ha dicho. */
     val packName: Flow<String>
@@ -248,6 +260,9 @@ class SettingsRepositoryImpl @Inject constructor(
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
+        val STICKERS = stringPreferencesKey("stickers")
+        val HEALTH_PARTS = stringSetPreferencesKey("health_parts")
+        val HEALTH_MARK = stringPreferencesKey("health_mark")
         val PACK_NAME = stringPreferencesKey("pack_name")
         val PACK_WEIGHT = booleanPreferencesKey("pack_weight")
         val GYM_SHARES = stringPreferencesKey("gym_shares")
@@ -304,11 +319,11 @@ class SettingsRepositoryImpl @Inject constructor(
         val LAST_SYNC = longPreferencesKey("last_sync")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
-        val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP, CLOUD_PLAN, LAST_SYNC)
+        val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP, CLOUD_PLAN, LAST_SYNC, HEALTH_PARTS, HEALTH_MARK)
 
         /** Dicen quién la usa, no cómo está puesta la app: no van en un `preset`. */
         const val MOST_TOLD = 200
-        val OF_THE_PERSON = setOf(PACK_NAME, PACK_WEIGHT, GYM_SHARES, GYMS_MUTED, GYM_TOLD, LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, EXPERIENCE, CARE, REMINDER, SEEN_HINTS)
+        val OF_THE_PERSON = setOf(STICKERS, PACK_NAME, PACK_WEIGHT, GYM_SHARES, GYMS_MUTED, GYM_TOLD, LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, EXPERIENCE, CARE, REMINDER, SEEN_HINTS)
     }
 
     override val isFirstRun: Flow<Boolean> = settings.map { preferences ->
@@ -584,6 +599,24 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setExperience(experience: Experience?) {
         dataStore.edit { if (experience == null) it.remove(Keys.EXPERIENCE) else it[Keys.EXPERIENCE] = experience.name }
+    }
+
+    override val stickers: Flow<Map<String, String>> = settings.map { saved -> saved[Keys.STICKERS]?.let { runCatching { Json.decodeFromString<Map<String, String>>(it) }.getOrNull() }.orEmpty() }.distinctUntilChanged()
+
+    override suspend fun linkSticker(tag: String, exerciseId: String) {
+        val known = stickers.first()
+        dataStore.edit { it[Keys.STICKERS] = Json.encodeToString(known + (tag to exerciseId)) }
+    }
+
+    override val healthParts: Flow<Set<HealthPart>> = settings.map { saved -> saved[Keys.HEALTH_PARTS].orEmpty().mapNotNull { name -> HealthPart.entries.find { it.name == name } }.toSet() }.distinctUntilChanged()
+    override val healthMark: Flow<HealthMark> = settings.map { saved -> saved[Keys.HEALTH_MARK]?.let { runCatching { Json.decodeFromString<HealthMark>(it) }.getOrNull() } ?: HealthMark() }.distinctUntilChanged()
+
+    override suspend fun setHealthPart(part: HealthPart, on: Boolean) {
+        dataStore.edit { it[Keys.HEALTH_PARTS] = it[Keys.HEALTH_PARTS].orEmpty().let { old -> if (on) old + part.name else old - part.name } }
+    }
+
+    override suspend fun setHealthMark(mark: HealthMark) {
+        dataStore.edit { it[Keys.HEALTH_MARK] = Json.encodeToString(mark) }
     }
 
     override val packName: Flow<String> = settings.map { it[Keys.PACK_NAME].orEmpty() }.distinctUntilChanged()

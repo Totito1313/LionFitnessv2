@@ -146,6 +146,7 @@ dependencies {
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.storage)
     implementation(libs.supabase.realtime)
+    implementation(libs.health.connect)
     implementation(libs.ktor.client.okhttp)
 
     // --- QR y reloj ---

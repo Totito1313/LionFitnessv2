@@ -7,6 +7,7 @@ import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
+import com.schwarckstudio.lionfitness.data.local.dao.GymVisitDao
 import com.schwarckstudio.lionfitness.data.local.dao.JournalDao
 import com.schwarckstudio.lionfitness.data.local.dao.RoutineDao
 import com.schwarckstudio.lionfitness.data.local.dao.UserDao
@@ -73,4 +74,7 @@ object AppModule {
 
     @Provides
     fun provideJournalDao(db: LionDatabase): JournalDao = db.journalDao()
+
+    @Provides
+    fun provideGymVisitDao(db: LionDatabase): GymVisitDao = db.gymVisitDao()
 }

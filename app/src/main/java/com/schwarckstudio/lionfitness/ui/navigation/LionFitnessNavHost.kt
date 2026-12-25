@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.navigation
 
+import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -67,14 +68,17 @@ import com.schwarckstudio.lionfitness.domain.logic.GYM_LINK
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.Pack
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.logic.minutes
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.service.Door
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAction
+import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheetHost
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToastHost
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToasts
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
@@ -102,6 +106,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TrainingActivePil
 import com.schwarckstudio.lionfitness.ui.components.navigation.destination
 import com.schwarckstudio.lionfitness.ui.components.navigation.faces
 import com.schwarckstudio.lionfitness.ui.components.navigation.screen
+import com.schwarckstudio.lionfitness.ui.components.nfc.NfcReader
 import com.schwarckstudio.lionfitness.ui.components.routines.LocalDoing
 import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
@@ -140,6 +145,7 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateRoutine
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateWeeklyRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.scanSharedPlan
 import com.schwarckstudio.lionfitness.ui.screens.settings.CustomizeScreen
+import com.schwarckstudio.lionfitness.ui.screens.settings.HealthPrivacySheet
 import com.schwarckstudio.lionfitness.ui.screens.settings.IslandScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.SettingsPageScreen
@@ -160,8 +166,10 @@ import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutDetailsScreen
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsScreen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.durationText
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import java.util.Date
 import kotlin.math.roundToInt
 
 val LocalNavigator = staticCompositionLocalOf<LionNavigator> { error("No Navigator provided") }
@@ -346,12 +354,38 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         // Fuera de lo que toma el Frost: así el aviso desenfoca también las barras que tapa
         LionToastHost(LocalToasts.current)
         ImportSheet(mainViewModel.shareImportEvent)
+        Stickers(mainViewModel, isTraining = navigator.currentScreen.let { it is Screen.ActiveTraining || it is Screen.ActiveWorkout || it is Screen.RepeatWorkout })
+        val healthNote by mainViewModel.healthNote.collectAsStateWithLifecycle()
+        if (healthNote) HealthPrivacySheet { mainViewModel.healthNote(false) }
         val invite by mainViewModel.invite.collectAsStateWithLifecycle()
         invite?.let { link ->
             val room = Pack.roomOf(link).takeIf { link.startsWith(Pack.LINK) }
             if (room != null) PackSheet({ mainViewModel.invite(null) }, room)
             else if (link.startsWith(GYM_LINK)) GymInvite(link.removePrefix(GYM_LINK), { mainViewModel.invite(null) })
         }
+    }
+}
+
+/** Las pegatinas de las máquinas. Al entrenar se leen aquí también las que ya traía el gimnasio, que se reconocen por su número. */
+@Composable
+private fun Stickers(viewModel: MainViewModel, isTraining: Boolean) {
+    if (isTraining) NfcReader { viewModel.stickerRead(it.link, it.number) }
+    val toasts = LocalToasts.current
+    val unknown = stringResource(R.string.sticker_unknown)
+    LaunchedEffect(viewModel, unknown) { viewModel.unknownSticker.collect { toasts.show(unknown, LionTone.Warning) } }
+    val context = LocalContext.current
+    LaunchedEffect(viewModel, context) {
+        viewModel.door.collect { visit ->
+            val time = DateFormat.getTimeFormat(context).format(Date(visit.leftAt ?: visit.arrivedAt))
+            toasts.show(visit.minutes?.let { context.getString(R.string.visit_left, time, durationText(it * 60L)) } ?: context.getString(R.string.visit_arrived, time), LionTone.Success)
+        }
+    }
+    val startWith by viewModel.startWith.collectAsStateWithLifecycle()
+    startWith?.let { (_, name) ->
+        LionConfirmSheet(
+            stringResource(R.string.sticker_start_title, name), stringResource(R.string.sticker_start_note), stringResource(R.string.sticker_start), onConfirm = { viewModel.startWithMachine(true) },
+            onDismissRequest = { viewModel.startWithMachine(false) }, icon = UiIcons.Barbell
+        )
     }
 }
 

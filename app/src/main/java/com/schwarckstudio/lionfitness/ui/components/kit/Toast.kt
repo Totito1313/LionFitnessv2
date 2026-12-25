@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -84,9 +85,10 @@ class LionToasts {
 /** Para avisar desde cualquier pantalla. Los dibuja [LionToastHost], una vez, en la raíz. */
 val LocalToasts = staticCompositionLocalOf { LionToasts() }
 
-/** Donde salen los avisos. Se quitan solos, o arrastrándolos hacia su borde. Una hoja abierta los tapa. */
+/** Donde salen los avisos. Se quitan solos, o arrastrándolos hacia su borde. Con una hoja abierta los enseña ella, encima: aquí quedarían tapados. */
 @Composable
 fun LionToastHost(toasts: LionToasts, modifier: Modifier = Modifier) {
+    if (isSheetOpen()) return
     val tokens = LionTheme.tokens.notice
     Box(
         modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = LionSpace.x16).padding(vertical = tokens.toastLift.dp),
@@ -96,6 +98,15 @@ fun LionToastHost(toasts: LionToasts, modifier: Modifier = Modifier) {
             val list = if (tokens.toastTop) toasts.shown.asReversed() else toasts.shown
             list.toList().forEach { toast -> key(toast) { ToastPill(toast, tokens.toastTop) { toasts.shown.remove(toast) } } }
         }
+    }
+}
+
+/** Los avisos sobre una hoja o un diálogo. */
+@Composable
+internal fun SheetToasts(modifier: Modifier = Modifier, top: Boolean = false) {
+    val toasts = LocalToasts.current
+    Column(modifier.fillMaxWidth().padding(horizontal = LionSpace.x16), horizontalAlignment = Alignment.CenterHorizontally) {
+        toasts.shown.toList().forEach { toast -> key(toast) { ToastPill(toast, top) { toasts.shown.remove(toast) } } }
     }
 }
 
