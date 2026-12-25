@@ -238,6 +238,6 @@ fun ExampleComponent() {
 
 ## File References
 
-- Colors: [Colors.kt](file:///c:/Users/Schwa/Desktop/Gym%20APP/LionFitnessAndroid/app/src/main/java/com/schwarckstudio/lionfitness/ui/theme/Colors.kt)
-- Theme: [Theme.kt](file:///c:/Users/Schwa/Desktop/Gym%20APP/LionFitnessAndroid/app/src/main/java/com/schwarckstudio/lionfitness/ui/theme/Theme.kt)
-- Typography: [Typography.kt](file:///c:/Users/Schwa/Desktop/Gym%20APP/LionFitnessAndroid/app/src/main/java/com/schwarckstudio/lionfitness/ui/theme/Typography.kt)
+- Colors: [Colors.kt](app/src/main/java/com/schwarckstudio/lionfitness/ui/theme/Colors.kt)
+- Theme: [Theme.kt](app/src/main/java/com/schwarckstudio/lionfitness/ui/theme/Theme.kt)
+- Typography: [Typography.kt](app/src/main/java/com/schwarckstudio/lionfitness/ui/theme/Typography.kt)
