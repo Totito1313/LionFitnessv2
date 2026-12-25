@@ -56,6 +56,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -100,7 +101,7 @@ fun TrainerScreen(viewModel: TrainerViewModel = hiltViewModel()) {
         // Se sigue lo que va llegando, salvo que se haya subido a leer
         LaunchedEffect(state.said.size, answering?.length) { if (!list.canScrollForward || state.said.lastOrNull()?.message?.isMine == true) list.scrollToItem(list.layoutInfo.totalItemsCount.coerceAtLeast(1) - 1, Int.MAX_VALUE / 2) }
         val bars = barsPadding(BottomBar.None)
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), list, bars, verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().fadingEdges(list), list, bars, verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             if (state.said.isEmpty()) item(key = "openers") { OpenersCard(state.setup!!.provider.label, viewModel::ask) }
             itemsIndexed(state.said) { _, said -> SaidCard(said) { plan = said.message.text } }
             if (answering != null) item(key = "answering") {
