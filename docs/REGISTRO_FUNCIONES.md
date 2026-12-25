@@ -15,7 +15,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
 | 1 | Pausa: que se pruebe todo en el teléfono | LF-504, LF-506, LF-605, LF-607, LF-609, LF-942 | Es mucho de golpe; lo que falle se arregla antes de seguir |
-| 2 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada. Queda la llave de subida, las animaciones y limpiar la raíz |
+| 2 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada. Queda la llave de subida y las animaciones |
 | 3 | Suscripción | LF-606 | Necesita la Play Console y los precios |
 | 4 | Reloj | LF-701 | A propósito al final, con lo demás asentado |
 
@@ -173,7 +173,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-803 | Licencias de las animaciones, la letra y los datos | 🟡 | Repaso | Página de licencias hecha; iconos, letra y datos, en regla. **Las animaciones de ejercicios no tienen permiso:** la versión de tienda sale sin ellas (`EXERCISE_GIFS`) y enseña la figura |
 | LF-804 | Repaso con TalkBack en un teléfono | 🟡 | Repaso | Revisadas 25 pantallas con el árbol de accesibilidad: ningún botón sin nombre. Falta oírlo en un teléfono |
 | LF-807 | Compose, Kotlin, Gradle, Haze y el resto, en su última versión | ✅ | Pedido | Salieron las librerías que nadie usaba |
-| LF-805 | Limpiar la raíz del repo | ⬜ | Repaso | Archivos ajenos al código, uno de 15 MB |
+| LF-805 | Limpiar la raíz del repo | ✅ | Repaso | Fuera el informe de Android Studio, los iconos y piezas viejos, el registro de un teléfono y lo que cada quien tiene en su IDE |
 
 ## 9xx · Interfaz y marca
 

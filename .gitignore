@@ -22,3 +22,10 @@ keystore.properties
 
 # Registros del teléfono: llevan su número de serie
 *.logcat
+
+# Lo que cada quien tiene en su Android Studio: qué teléfono usa, sus paneles y sus ayudantes
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
+/.idea/appInsightsSettings.xml
+/.idea/copilot.*
+/.kotlin/

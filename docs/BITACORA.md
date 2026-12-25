@@ -27,7 +27,9 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 
 **Sin comprobar:** los retos entre personas de verdad, el enlace desde Claude o ChatGPT (hace falta la nube activa), y nada de esto en un teléfono.
 
-**Lo que necesita al autor:** la llave de subida, el permiso de las animaciones o prescindir de ellas, y qué archivos de la raíz se pueden borrar (LF-805).
+**Lo que necesita al autor:** la llave de subida y el permiso de las animaciones, o prescindir de ellas.
+
+**Limpieza (LF-805):** fuera de las dos ramas lo que no es de la app. El historial no se ha reescrito: ahí siguen.
 
 ## 25 de diciembre de 2026 · Una figura para cada ejercicio, y Comunidad más completa
 
