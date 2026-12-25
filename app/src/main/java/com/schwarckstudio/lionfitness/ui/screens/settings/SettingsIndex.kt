@@ -108,6 +108,7 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     RunGym(R.string.gym_open, R.string.find_gym, SettingsSection.Community),
     PhoneWidgets(R.string.phone_widgets, R.string.find_phone, SettingsSection.Layout),
     Sound(R.string.settings_sound, R.string.find_sound, SettingsSection.Alerts),
+    RestVibration(R.string.settings_rest_vibration, R.string.find_rest_vibration, SettingsSection.Alerts),
     Reminder(R.string.reminder_title, R.string.find_reminder, SettingsSection.Alerts),
     Backup(R.string.backup_title, R.string.find_backup, SettingsSection.Data),
     Health(R.string.health_title, R.string.find_health, SettingsSection.Data),

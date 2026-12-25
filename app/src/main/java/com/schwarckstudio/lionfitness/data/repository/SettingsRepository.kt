@@ -50,6 +50,7 @@ interface SettingsRepository {
     val notificationsEnabled: Flow<Boolean>
     val soundEffects: Flow<Boolean>
     val hapticFeedback: Flow<Boolean>
+    val restVibration: Flow<Boolean>
     val titleFont: Flow<String> // "Anton" or "Bebas Neue"
     val bodyFont: Flow<String> // "Phone" or "Quicksand"
     val isFirstRun: Flow<Boolean>
@@ -179,6 +180,7 @@ interface SettingsRepository {
     suspend fun setNotificationsEnabled(enabled: Boolean)
     suspend fun setSoundEffects(enabled: Boolean)
     suspend fun setHapticFeedback(enabled: Boolean)
+    suspend fun setRestVibration(enabled: Boolean)
     suspend fun setTitleFont(fontName: String)
     suspend fun setBodyFont(fontName: String)
     suspend fun setFirstRunCompleted()
@@ -285,6 +287,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val SOUND_EFFECTS = booleanPreferencesKey("sound_effects")
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback")
+        val REST_VIBRATION = booleanPreferencesKey("rest_vibration")
         val TITLE_FONT = stringPreferencesKey("title_font")
         val BODY_FONT = stringPreferencesKey("body_font")
         val FIRST_RUN = booleanPreferencesKey("first_run")
@@ -382,6 +385,11 @@ class SettingsRepositoryImpl @Inject constructor(
         preferences[Keys.HAPTIC_FEEDBACK] ?: true
     }
 
+    // Quien había quitado toda la vibración sigue sin ella hasta que encienda esta
+    override val restVibration: Flow<Boolean> = settings.map { preferences ->
+        preferences[Keys.REST_VIBRATION] ?: preferences[Keys.HAPTIC_FEEDBACK] ?: true
+    }
+
     override val titleFont: Flow<String> = settings.map { preferences ->
         preferences[Keys.TITLE_FONT] ?: "Anton"
     }
@@ -418,6 +426,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setHapticFeedback(enabled: Boolean) {
         dataStore.edit { it[Keys.HAPTIC_FEEDBACK] = enabled }
+    }
+
+    override suspend fun setRestVibration(enabled: Boolean) {
+        dataStore.edit { it[Keys.REST_VIBRATION] = enabled }
     }
 
     override suspend fun setTitleFont(fontName: String) {

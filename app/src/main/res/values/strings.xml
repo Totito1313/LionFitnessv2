@@ -3508,4 +3508,7 @@
     <string name="ai_link_unused">Lo creaste %1$s y aún no se ha usado</string>
     <string name="news_challenge">Reta a tus amigos</string>
     <string name="news_challenge_text">A ver quién entrena más, o sumando entre todos. Cada quien enseña solo su número</string>
+    <string name="settings_rest_vibration">Vibrar al terminar el descanso</string>
+    <string name="settings_rest_vibration_note">También con el teléfono en silencio</string>
+    <string name="find_rest_vibration">vibración alarma silencio temporizador</string>
 </resources>

@@ -160,7 +160,7 @@ private fun SettingsSection.now(state: SettingsUiState): String = when (this) {
     }
     SettingsSection.Modules -> LocalModulesOff.current.size.let { off -> if (off == 0) stringResource(R.string.modules_all) else pluralStringResource(R.plurals.modules_off, off, off) }
     SettingsSection.Community -> stringResource(R.string.settings_community_note)
-    SettingsSection.Alerts -> listOfNotNull(if (state.sounds) stringResource(R.string.alerts_rest) else null, state.reminder?.let { stringResource(R.string.alerts_days, hourText(it)) })
+    SettingsSection.Alerts -> listOfNotNull(if (state.sounds || state.restVibration) stringResource(R.string.alerts_rest) else null, state.reminder?.let { stringResource(R.string.alerts_days, hourText(it)) })
         .joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { stringResource(R.string.alerts_none) }
     SettingsSection.Data -> state.lastBackup?.let { stringResource(R.string.backup_last, dayText(it, appLocale)) } ?: stringResource(R.string.backup_never)
 }

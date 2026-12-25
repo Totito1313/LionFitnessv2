@@ -3403,4 +3403,7 @@
     <string name="ai_link_unused">You created it %1$s and it has not been used yet</string>
     <string name="news_challenge">Challenge your friends</string>
     <string name="news_challenge_text">See who trains more, or add up all together. Each one shows only their number</string>
+    <string name="settings_rest_vibration">Vibrate when the rest ends</string>
+    <string name="settings_rest_vibration_note">On silent too</string>
+    <string name="find_rest_vibration">vibration alarm silent timer</string>
 </resources>

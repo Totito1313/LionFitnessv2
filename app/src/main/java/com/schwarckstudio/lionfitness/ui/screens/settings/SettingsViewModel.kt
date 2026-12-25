@@ -53,6 +53,7 @@ data class SettingsUiState(
     val haptics: Boolean = true,
     val restSeconds: Int = 90,
     val sounds: Boolean = true,
+    val restVibration: Boolean = true,
     val previousFromSameRoutine: Boolean = false,
     val effortAsRir: Boolean = false,
     val isGuest: Boolean = false,
@@ -111,6 +112,7 @@ class SettingsViewModel @Inject constructor(
     }.combine(combine(settings.soundEffects, settings.previousFromSameRoutine, settings.effortAsRir, ::Triple)) { state, (sounds, previous, rir) ->
         state.copy(sounds = sounds, previousFromSameRoutine = previous, effortAsRir = rir)
     }.combine(settings.appearance) { state, appearance -> state.copy(appearance = appearance) }
+        .combine(settings.restVibration) { state, on -> state.copy(restVibration = on) }
         .combine(settings.showsOpening) { state, opening -> state.copy(opening = opening) }
         .combine(settings.bodyForm) { state, form -> state.copy(bodyForm = BodyForm.entries.find { it.name == form }) }
         .combine(combine(settings.barWeight, settings.availablePlates, settings.coachWish, ::Triple)) { state, (bar, plates, wish) -> state.copy(bar = bar, plates = plates, gear = wish.gear) }
@@ -178,6 +180,7 @@ class SettingsViewModel @Inject constructor(
     fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }
     fun setHaptics(on: Boolean) = change { setHapticFeedback(on) }
     fun setSounds(on: Boolean) = change { setSoundEffects(on) }
+    fun setRestVibration(on: Boolean) = change { setRestVibration(on) }
     fun setPreviousFromSameRoutine(on: Boolean) = change { setPreviousFromSameRoutine(on) }
     fun setEffortAsRir(on: Boolean) = change { setEffortAsRir(on) }
     fun setRest(seconds: Int) = change { setRestTimerDuration(seconds.coerceIn(REST_SECONDS)) }

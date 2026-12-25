@@ -27,13 +27,13 @@ class RestAlert @Inject constructor(
         .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
 
     suspend fun play() {
-        if (settings.hapticFeedback.first()) vibrate()
+        if (settings.restVibration.first()) vibrate()
         if (settings.soundEffects.first() && canSound()) sound()
     }
 
     /** Un toque corto: cambia el trozo de un trabajo por tiempo. */
     suspend fun cue() {
-        if (settings.hapticFeedback.first()) vibrate(longArrayOf(0, 220))
+        if (settings.restVibration.first()) vibrate(longArrayOf(0, 220))
         if (settings.soundEffects.first() && canSound()) sound()
     }
 
@@ -41,13 +41,15 @@ class RestAlert @Inject constructor(
     private fun canSound(): Boolean = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL ||
         audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in HEADPHONES }
 
+    /** Como un temporizador, no como un mensaje: con el teléfono en silencio, Android calla la vibración de los avisos pero no la de las alarmas. */
     private fun vibrate(times: LongArray = longArrayOf(0, 180, 120, 180, 120, 320)) {
         val vibrator = context.getSystemService(Vibrator::class.java)?.takeIf { it.hasVibrator() } ?: return
         val pattern = VibrationEffect.createWaveform(times, -1)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            vibrator.vibrate(pattern, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_NOTIFICATION))
+            vibrator.vibrate(pattern, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
         } else {
-            vibrator.vibrate(pattern)
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(pattern, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
         }
     }
 

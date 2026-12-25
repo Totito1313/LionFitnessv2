@@ -178,6 +178,7 @@ private fun AlertsPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         if (!on) viewModel.setReminder(null) else if (isAllowed) viewModel.setReminder(USUAL_HOUR) else launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
     LionGroup(stringResource(R.string.alerts_when_training)) {
+        LionSwitchRow(stringResource(R.string.settings_rest_vibration), state.restVibration, viewModel::setRestVibration, icon = UiIcons.Timer, subtitle = stringResource(R.string.settings_rest_vibration_note))
         LionSwitchRow(stringResource(R.string.settings_sound), state.sounds, viewModel::setSounds, icon = UiIcons.Bell, subtitle = stringResource(R.string.settings_sound_note))
     }
     LionGroup(stringResource(R.string.alerts_training_days)) {
