@@ -105,7 +105,7 @@ fun BoxScope.RecordRoar(record: NewRecord?, onGone: () -> Unit) {
         ) {
             Box(Modifier.size(LionSize.Thumb).clip(CircleShape).background(colors.Ink), contentAlignment = Alignment.Center) {
                 // Abre la boca con cada ronquido
-                Icon(UiIcons.Lion, null, tint = colors.Gold, modifier = Modifier.size(LionSize.Small).graphicsLayer {
+                Icon(UiIcons.Roar, null, tint = colors.Gold, modifier = Modifier.size(LionSize.Small).graphicsLayer {
                     val growl = if (roar.value in 0.01f..0.99f) 1f + 0.16f * sin(roar.value * PI * 7).toFloat().absoluteValue * (1 - roar.value) else 1f
                     scaleX = growl
                     scaleY = growl

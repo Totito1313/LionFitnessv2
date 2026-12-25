@@ -260,7 +260,7 @@ private fun Yours(state: ProfileUiState, onOpen: (Screen) -> Unit) = LionGroup(s
             )
         })
         add(null to { LionRow(stringResource(R.string.profile_plan_again), icon = UiIcons.Calendar, subtitle = stringResource(R.string.profile_plan_again_note), onClick = { onOpen(Screen.Onboarding) }) })
-        add(Destination.Tools to { LionRow(stringResource(R.string.tools_title), icon = UiIcons.Plates, subtitle = stringResource(R.string.tools_row_note), onClick = { onOpen(Screen.Tools()) }) })
+        add(Destination.Tools to { LionRow(stringResource(R.string.tools_title), icon = UiIcons.Tools, subtitle = stringResource(R.string.tools_row_note), onClick = { onOpen(Screen.Tools()) }) })
     }
     rows.filter { it.first == null || it.first !in state.atHand }.forEach { (_, row) ->
         row()

@@ -8,6 +8,7 @@ import com.schwarckstudio.lionfitness.data.local.dao.GymVisitDao
 import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.repository.CloudRepository
+import com.schwarckstudio.lionfitness.data.repository.CommunityRepository
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.GymException
 import com.schwarckstudio.lionfitness.data.repository.GymRepository
@@ -73,6 +74,7 @@ class MainViewModel @Inject constructor(
     private val surfaces: PhoneSurfaces,
     private val cloud: CloudRepository,
     private val gyms: GymRepository,
+    private val community: CommunityRepository,
     private val health: HealthSync,
     private val exercises: ExerciseRepository,
     private val visits: GymVisitDao,
@@ -279,7 +281,10 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { gyms.gyms.map { it.isNotEmpty() }.distinctUntilChanged().collect { if (it) GymWorker.follow(context) } }
         viewModelScope.launch {
             authRepository.initialSessionStatus.collect { status ->
-                if (status is SessionStatus.NotAuthenticated) gyms.forget()
+                if (status is SessionStatus.NotAuthenticated) {
+                    gyms.forget()
+                    community.forget()
+                }
                 else if (status is SessionStatus.Authenticated) try { gyms.refresh() } catch (e: GymException) { Log.i("Gyms", "Sin poner al día: ${e.problem}") }
             }
         }

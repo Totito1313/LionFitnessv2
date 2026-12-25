@@ -47,7 +47,7 @@ fun LionEmpty(
     action: @Composable (() -> Unit)? = null
 ) {
     if (hero) return Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x16)) {
-        EmptyPoster(title, message, color) { Icon(icon, null, Modifier.align(Alignment.BottomEnd).offset(x = ArtOut, y = ArtOut).size(ArtSize), LionTheme.colors.OnDark.copy(alpha = 0.24f)) }
+        EmptyPoster(title, message, color) { PosterArt(icon) }
         action?.invoke()
     }
     Column(modifier.fillMaxWidth().padding(horizontal = LionSpace.x24, vertical = LionSpace.x20), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -82,6 +82,10 @@ fun EmptyPoster(title: String, message: String, color: Color, modifier: Modifier
         }
     }
 }
+
+/** El icono en grande, asomando por la esquina de su cartel. */
+@Composable
+fun BoxScope.PosterArt(icon: ImageVector) = Icon(icon, null, Modifier.align(Alignment.BottomEnd).offset(x = ArtOut, y = ArtOut).size(ArtSize), LionTheme.colors.OnDark.copy(alpha = 0.24f))
 
 private val PosterLeast = 236.dp
 private val ArtSize = 210.dp

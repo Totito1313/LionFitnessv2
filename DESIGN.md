@@ -365,3 +365,16 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 - Al acabar, el mismo cartel cuenta los kilos y, deslizando, los récords, cómo queda la semana de cada músculo y las insignias.
 - Las superseries se marcan con una línea morada a la izquierda y el descanso llega al cerrar la ronda.
 - Lo raro (tipo de serie, esfuerzo, nota, cambiar, dejar para el final) va en menús, no a la vista.
+
+## Comunidad
+
+- Es un feed. Arriba, una fila de widgets de una celda (`CommunityTile`): el gimnasio lleva su color y lo que queda de membresía; los demás, el material de las tarjetas.
+- Un entreno o una rutina se publican en su cartel (`WorkoutPoster`, `RoutinePoster`), del color que tienen en toda la app y con el cuerpo dibujado. Un récord, en dorado.
+- El «me gusta» es un rugido (`UiIcons.Lion`): se enciende en dorado y vibra como el de un récord.
+- Cada persona es su inicial sobre su color (`Avatar`). No hay fotos de perfil.
+- Llevar un gimnasio no está aquí: es un ajuste (Ajustes › Comunidad).
+
+## Iconos propios
+
+- Los de `UiIcons` que no trae la referencia se dibujan en su misma rejilla de 94, con trazo de 5,88 de puntas redondas y **un detalle macizo** (`drawn`).
+  Así son Herramientas, Discos, Gimnasio y Comunidad. Nada de juegos de iconos de fuera.

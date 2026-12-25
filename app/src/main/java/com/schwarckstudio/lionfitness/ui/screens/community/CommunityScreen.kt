@@ -1,11 +1,18 @@
 package com.schwarckstudio.lionfitness.ui.screens.community
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -13,14 +20,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
@@ -28,24 +41,36 @@ import com.schwarckstudio.lionfitness.domain.logic.GYM_LINK
 import com.schwarckstudio.lionfitness.domain.model.Membership
 import com.schwarckstudio.lionfitness.domain.model.MembershipState
 import com.schwarckstudio.lionfitness.domain.model.MyGym
+import com.schwarckstudio.lionfitness.domain.model.Person
+import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
+import com.schwarckstudio.lionfitness.ui.components.kit.PosterArt
+import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberCodeScanner
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
+import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.navigation.SettingsSection
 import com.schwarckstudio.lionfitness.ui.screens.pack.PackSheet
+import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterPill
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -56,47 +81,123 @@ import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
-/** Lo que se hace con otros: el gimnasio de cada quien y pasarse las rutinas. */
+/** Lo que cuenta la gente de uno: amigos y gimnasio. Arriba, lo que se hace con otros, en widgets. */
 @Composable
-fun CommunityScreen(viewModel: GymViewModel = hiltViewModel()) {
+fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val gym by gyms.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
-    var joining by rememberSaveable { mutableStateOf(false) }
-    var opening by rememberSaveable { mutableStateOf(false) }
-    var training by rememberSaveable { mutableStateOf(false) }
-    // Al volver aquí tras entrar con la cuenta, o un rato después
-    LaunchedEffect(state.hasAccount) { viewModel.refresh() }
+    var sheet by rememberSaveable { mutableStateOf<String?>(null) }
+    // La publicación con la que se está haciendo algo, por su id
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.hasAccount) { viewModel.refresh(); gyms.refresh() }
     ProblemToast(state.problem, viewModel::problemShown)
-    ConfigureTopBar(stringResource(R.string.nav_community), onBackClick = { navigator.back() })
-    val withAccount = { action: () -> Unit -> { if (state.hasAccount) action() else navigator.navigate(Screen.Login) } }
-    if (joining) JoinSheet(state.isWorking, { code -> viewModel.join(code) { joining = false; navigator.navigate(Screen.Gym(it)) } }) { joining = false }
-    if (opening) NewGymSheet(state.isWorking, { name, city -> viewModel.create(name, city) { opening = false; navigator.navigate(Screen.GymAdmin(it)) } }) { opening = false }
-    if (training) PackSheet({ training = false })
-    if (state.isLoading) return
-    Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(barsPadding()), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        ListLabel(stringResource(R.string.gym_mine))
-        state.gyms.forEach { GymPill(it) { navigator.navigate(Screen.Gym(it.gym.id)) } }
-        Doorway(
-            UiIcons.Scan, LionTheme.colors.RoutineCore, stringResource(R.string.gym_join), stringResource(if (state.hasAccount) R.string.gym_join_note else R.string.gym_needs_account), withAccount { joining = true }
-        )
-        Doorway(UiIcons.Settings, LionTheme.colors.RoutinePull, stringResource(R.string.gym_open), stringResource(R.string.gym_open_note), withAccount { opening = true })
-        ListLabel(stringResource(R.string.community_people), Modifier.padding(top = LionSpace.x14))
-        Doorway(UiIcons.Users, LionTheme.colors.RoutineCyan, stringResource(R.string.pack_title), stringResource(R.string.pack_door)) { training = true }
-        Doorway(UiIcons.Share, LionTheme.colors.RoutineLegs, stringResource(R.string.community_share), stringResource(R.string.community_share_note)) { navigator.replaceAll(Screen.Routines) }
+    ProblemToast(gym.problem, gyms::problemShown)
+    ConfigureTopBar(
+        stringResource(R.string.nav_community), onBackClick = { navigator.back() },
+        actions = if (state.me != null) listOf(TopBarAction(stringResource(R.string.feed_write), UiIcons.Plus) { sheet = WRITE }) else emptyList(),
+        menuItems = listOf(TopBarMenuItem(stringResource(R.string.feed_settings), { navigator.navigate(Screen.SettingsPage(SettingsSection.Community)) }, UiIcons.Settings))
+    )
+    if (state.isLoading || gym.isLoading) return
+    val close = { sheet = null; open = null }
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val item = state.community.feed.find { it.id == open }
+    when (sheet) {
+        JOIN_GYM -> JoinSheet(gym.isWorking, { code -> gyms.join(code) { close(); viewModel.refresh(); navigator.navigate(Screen.Gym(it)) } }, close)
+        PACK -> PackSheet(close)
+        ENTER -> EnterSheet(state, viewModel, close)
+        FRIENDS -> state.me?.let { FriendsSheet(it, state.isWorking, viewModel, close) }
+        WRITE -> WriteSheet(gym.gyms, viewModel, onPosted = { scope.launch { list.animateScrollToItem(0) } }, onDismiss = close)
+        COMMENTS -> if (item != null) CommentsSheet(item, state, viewModel, close)
+        MENU -> if (item != null) PostMenuSheet(item, state.isWorking, viewModel, close)
     }
+    val saved = stringResource(R.string.feed_kept)
+    val toasts = LocalToasts.current
+    val actions = FeedActions(
+        onRoar = { if (state.me == null) sheet = ENTER else viewModel.roar(it.id, !it.roared) }, onComments = { open = it.id; sheet = COMMENTS }, onMenu = { open = it.id; sheet = MENU },
+        onKeep = { post -> viewModel.keepRoutine(post) { toasts.show(saved, LionTone.Success); navigator.navigate(Screen.RoutineDetail(it)) } }, onGym = { navigator.navigate(Screen.Gym(it)) }
+    )
+    val withAccount = { next: String -> if (!state.hasAccount) navigator.navigate(Screen.Login) else sheet = if (state.me == null && next != JOIN_GYM) ENTER else next }
+    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = barsPadding(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+        item(key = "tiles") {
+            CommunityTiles(gym.gyms, state.me?.friends?.size, onGym = { navigator.navigate(Screen.Gym(it)) }, onJoinGym = { withAccount(JOIN_GYM) }, onPack = { sheet = PACK }, onFriends = { withAccount(FRIENDS) }) { navigator.replaceAll(Screen.Routines) }
+        }
+        val me = state.me
+        if (me != null) item(key = "write") { WritePill(me.person) { sheet = WRITE } }
+        else item(key = "enter") {
+            EmptyPoster(stringResource(R.string.feed_enter_title), stringResource(R.string.feed_enter_note), LionTheme.colors.RoutineCyan, button = {
+                PosterPill({ if (state.hasAccount) sheet = ENTER else navigator.navigate(Screen.Login) }, filled = true) { ink ->
+                    Text(stringResource(if (state.hasAccount) R.string.feed_enter else R.string.gym_sign_in), color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
+                }
+            }) { PosterArt(UiIcons.Community) }
+        }
+        items(state.community.feed, key = { it.id }) { FeedCard(it, actions) }
+        if (me != null && state.community.feed.isEmpty() && !state.isRefreshing) item(key = "empty") {
+            LionEmpty(UiIcons.Community, stringResource(R.string.feed_empty_title), stringResource(R.string.feed_empty_note)) { LionButton(stringResource(R.string.friends_add), { sheet = FRIENDS }, icon = UiIcons.Plus) }
+        }
+        if (state.community.hasMore) item(key = "more") { LionButton(stringResource(R.string.feed_more), viewModel::more, Modifier.fillMaxWidth(), LionButtonStyle.Ghost, loading = state.isRefreshing) }
+    }
+}
+
+private const val JOIN_GYM = "gym"
+private const val PACK = "pack"
+private const val ENTER = "enter"
+private const val FRIENDS = "friends"
+private const val WRITE = "write"
+private const val COMMENTS = "comments"
+private const val MENU = "menu"
+
+/** Lo que se hace con otros, en widgets de una celda que se deslizan. El del gimnasio lleva su color y lo que queda de membresía. */
+@Composable
+private fun CommunityTiles(gyms: List<MyGym>, friends: Int?, onGym: (id: String) -> Unit, onJoinGym: () -> Unit, onPack: () -> Unit, onFriends: () -> Unit, onRoutines: () -> Unit) {
+    val list = rememberLazyListState()
+    LazyRow(Modifier.fillMaxWidth().fadingEdges(list, vertical = false), list, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+        items(gyms, key = { it.gym.id }) { mine ->
+            val left = mine.membership?.daysLeft(LocalDate.now())?.takeIf { it >= 0 && !mine.membership.paused }
+            CommunityTile(UiIcons.Gym, mine.gym.name, left?.let { pluralStringResource(R.plurals.feed_days_left, it, it) } ?: mine.membership?.told() ?: mine.staff?.label.orEmpty(), mine.color()) { onGym(mine.gym.id) }
+        }
+        if (gyms.isEmpty()) item(key = "join") { CommunityTile(UiIcons.Gym, stringResource(R.string.gym_mine), stringResource(R.string.feed_tile_join), null, onJoinGym) }
+        item(key = "pack") { CommunityTile(UiIcons.Users, stringResource(R.string.feed_tile_pack), stringResource(R.string.feed_tile_pack_note), null, onPack) }
+        item(key = "friends") {
+            CommunityTile(UiIcons.User, stringResource(R.string.friends_title), if (friends == null || friends == 0) stringResource(R.string.friends_add) else pluralStringResource(R.plurals.friends_count, friends, friends), null, onFriends)
+        }
+        item(key = "routine") { CommunityTile(UiIcons.Share, stringResource(R.string.community_share), stringResource(R.string.feed_tile_share_note), null, onRoutines) }
+    }
+}
+
+@Composable
+private fun CommunityTile(icon: ImageVector, title: String, note: String, color: Color?, onClick: () -> Unit) {
+    val colors = LionTheme.colors
+    val ink = if (color != null) colors.OnDark else colors.TextPrimary
+    val shape = LionShapes.Card
+    Column(
+        Modifier.width(TileWidth).height(TileWidth * 0.86f).pressable(onClick).then(if (color != null) Modifier.clip(shape).background(color) else Modifier.frostControl(shape, colors.CardBackground)).padding(LionSpace.x14)
+            .semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Icon(icon, null, Modifier.size(LionIcon.Large), if (color != null) ink else colors.AccentText)
+        Column {
+            Text(title, color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(note, color = if (color != null) ink else colors.TextSecondary, style = LionType.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+private val TileWidth = 138.dp
+
+/** La invitación a contar algo, con la cara de uno. */
+@Composable
+private fun WritePill(me: Person, onClick: () -> Unit) = LionPill(onClick = onClick) {
+    Avatar(me)
+    Text(stringResource(R.string.feed_write_hint), Modifier.weight(1f).padding(horizontal = LionSpace.x12), LionTheme.colors.TextSecondary, style = LionType.body)
+    Icon(UiIcons.Edit, null, Modifier.size(LionIcon.Row), LionTheme.colors.TextTertiary)
 }
 
 /** El color que eligió el gimnasio o, sin él, uno de la app. */
 @Composable
 internal fun MyGym.color(): Color = gym.color?.let(::parseHexColor) ?: LionTheme.colors.RoutinePush
-
-@Composable
-private fun GymPill(mine: MyGym, onClick: () -> Unit) = LionPill(onClick = onClick) {
-    PillHeader(
-        mine.gym.name, mine.membership?.told() ?: mine.staff?.label ?: mine.gym.city, trailing = { Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Row), LionTheme.colors.TextTertiary) }
-    ) { IconCircle(UiIcons.Barbell, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = mine.color()) }
-}
 
 /** «Hasta el 3 de enero», «Se acaba en 4 días», «Venció el 3 de enero». */
 @Composable
@@ -109,11 +210,6 @@ internal fun Membership.told(today: LocalDate = LocalDate.now(), counts: Boolean
         MembershipState.EndsSoon -> if (!counts) stringResource(R.string.gym_state_until, day) else if (ends == today) stringResource(R.string.gym_ends_today) else pluralStringResource(R.plurals.gym_ends_in, daysLeft(today) ?: 0, daysLeft(today) ?: 0)
         MembershipState.Active -> stringResource(R.string.gym_state_until, day)
     }
-}
-
-@Composable
-private fun Doorway(icon: ImageVector, color: Color, title: String, note: String, onClick: () -> Unit) = LionPill(onClick = onClick) {
-    PillHeader(title, note, trailing = { Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Row), LionTheme.colors.TextTertiary) }) { IconCircle(icon, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = color) }
 }
 
 @Composable
@@ -149,7 +245,7 @@ private const val CodeLetters = 10
 private const val LongestCode = 14
 
 @Composable
-private fun NewGymSheet(isWorking: Boolean, onCreate: (name: String, city: String) -> Unit, onDismiss: () -> Unit) {
+internal fun NewGymSheet(isWorking: Boolean, onCreate: (name: String, city: String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var city by rememberSaveable { mutableStateOf("") }
     LionSheet(onDismiss, title = stringResource(R.string.gym_open), subtitle = stringResource(R.string.gym_open_how)) {
@@ -170,6 +266,6 @@ fun GymInvite(code: String, onDismiss: () -> Unit, viewModel: GymViewModel = hil
     ProblemToast(state.problem, viewModel::problemShown)
     if (!state.isLoading) LionConfirmSheet(
         stringResource(R.string.gym_join), stringResource(if (state.hasAccount) R.string.gym_invite else R.string.gym_needs_account), stringResource(if (state.hasAccount) R.string.gym_enter else R.string.gym_sign_in),
-        onConfirm = { if (state.hasAccount) viewModel.join(code) { onDismiss(); navigator.navigate(Screen.Gym(it)) } else { onDismiss(); navigator.navigate(Screen.Login) } }, onDismissRequest = onDismiss, icon = UiIcons.Barbell
+        onConfirm = { if (state.hasAccount) viewModel.join(code) { onDismiss(); navigator.navigate(Screen.Gym(it)) } else { onDismiss(); navigator.navigate(Screen.Login) } }, onDismissRequest = onDismiss, icon = UiIcons.Gym
     )
 }

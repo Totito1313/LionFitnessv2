@@ -14,14 +14,11 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Probar en el teléfono todo lo de las dos últimas tandas | LF-118 a LF-121, LF-432, LF-433, LF-702, LF-925 a LF-929 | Pasa las pruebas y se vio en capturas; falta usarlo entrenando de verdad y sentir las vibraciones |
-| 2 | Onboarding nuevo, y con él kilos o libras | LF-942, LF-109 | Lo primero que ve alguien; las libras tocan todas las cifras y cuanto más tarde, más caro |
-| 3 | Servidor: esquema, cuenta y copia en la nube | LF-601 a LF-604 | La mitad del teléfono ya está. Lo demás social cuelga de aquí: [`FASE_1.md`](FASE_1.md) |
-| 4 | Suscripción, manada y gimnasios | LF-606, LF-609, LF-607 | En ese orden, cada uno sobre el anterior |
-| 5 | Carpetas y repetir con superseries | LF-206, LF-207 | Orden cuando hay más de diez rutinas |
-| 6 | Pegatinas NFC, Health Connect y módulos que se apagan | LF-308, LF-504, LF-924 | No necesitan servidor |
-| 7 | Reloj | LF-701 | A propósito al final, con lo demás asentado |
-| 8 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 1 | Pausa: que se pruebe todo en el teléfono | LF-504, LF-506, LF-605, LF-607, LF-609, LF-942 | Es mucho de golpe; lo que falle se arregla antes de seguir |
+| 2 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 3 | Suscripción | LF-606 | Necesita la Play Console y los precios |
+| 4 | Servidor propio y MCP | LF-507 | Que otra IA lea los entrenos con permiso |
+| 5 | Reloj | LF-701 | A propósito al final, con lo demás asentado |
 
 ## 1xx · Entrenar
 
@@ -36,11 +33,11 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-106 | Superseries al entrenar | ✅ | Docs | El descanso llega al cerrar la ronda |
 | LF-107 | Superseries en las rutinas | ✅ | Docs | |
 | LF-108 | Series por tiempo, por distancia y con el peso del cuerpo | ✅ | Docs, Repaso | Con cronómetro. `Measure` dice en qué se mide cada ejercicio |
-| LF-109 | Kilos o libras, y pulgadas en las medidas | ⬜ | Docs | Se guarda siempre en kg y cm |
+| LF-109 | Kilos o libras, y pulgadas en las medidas | ✅ | Docs | Se guarda siempre en kg y cm |
 | LF-110 | Qué peso probar la próxima vez | ✅ | Docs, Pedido | Doble progresión, con el motivo a la vista, al entrenar y en la ficha del ejercicio (`NextLoad`) |
-| LF-111 | Porcentaje de un máximo de entrenamiento (5/3/1) | ⬜ | Docs | |
-| LF-112 | EMOM, AMRAP y Tabata | ⬜ | Docs | |
-| LF-113 | Descanso flotante fuera de la app (PiP) | 🧊 | Docs | La notificación ya cubre el uso; decidir tras probarla |
+| LF-111 | Porcentaje de un máximo de entrenamiento (5/3/1) | ✅ | Docs | `TrainingMax`: ciclo de cuatro semanas con su hoja, y series por porcentaje en cualquier rutina |
+| LF-112 | EMOM, AMRAP y Tabata | ✅ | Docs | El reloj se elige por ejercicio en la rutina |
+| LF-113 | Descanso flotante fuera de la app (PiP) | 🧊 | Docs | Propuesto descartar: la notificación en vivo ya lo cubre |
 | LF-114 | Calculadora de discos, también al revés: se ponen y se quitan a mano, y el peso se lleva a la serie | ✅ | App, Pedido | Busca la forma con menos discos: con de 25 y de 20, 40 por lado son dos de 20 |
 | LF-115 | Récords detectados al momento | ✅ | Docs | Peso, repeticiones, tiempo o distancia, según el ejercicio (`Records`) |
 | LF-116 | Entrenar de nuevo: serie, descanso y final, en cartel | 🟡 | Pedido | Hecho como A10 a A12 del lienzo. Falta usarlo entrenando de verdad: las ruedas, el gesto de cambiar de ejercicio y el descanso a pantalla completa |
@@ -60,8 +57,8 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-203 | Compartir un plan con código QR | 🟡 | App | El enlace en línea necesita el servidor |
 | LF-204 | Notas fijadas y rangos de repeticiones | ✅ | Docs | |
 | LF-205 | Repetir un entrenamiento anterior | ✅ | App | |
-| LF-206 | Al repetir, conservar las superseries | ⬜ | Repaso | Las sesiones guardadas no apuntan el grupo |
-| LF-207 | Carpetas de rutinas | ⬜ | Docs | |
+| LF-206 | Al repetir, conservar las superseries | ✅ | Repaso | Cada sesión guarda ya su grupo |
+| LF-207 | Carpetas de rutinas | ✅ | Docs |  |
 | LF-208 | Rutinas de ejemplo para empezar | ✅ | Repaso | Lo cubre LF-213: hace una a la medida, también sin historial |
 | LF-209 | Crear una rutina con IA | 🧊 | App, Docs | Necesita servidor; el botón se quitó |
 | LF-210 | Inicio nuevo: la semana arriba, primeros pasos, acciones rápidas y bloques de volumen, peso, racha, récords y músculos | 🟡 | Pedido | Falta usarlo unos días en el teléfono |
@@ -89,7 +86,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-305 | Llegar a 300 ejercicios | ✅ | Docs | 333 |
 | LF-307 | Unir el catálogo del servidor (1324) con el incluido | ✅ | Repaso | Sin repetidos y con los nombres rehechos: `scripts/build_server_exercises.py` |
 | LF-306 | Vídeo de una serie propia | 🧊 | Docs | Pesa mucho sin una copia fuera del teléfono |
-| LF-308 | Pegatinas NFC: grabar un ejercicio, pegarla en la máquina y añadirlo al acercar el teléfono | 🧊 | Pedido | [Cómo sería](MAESTRO.md#buzón-lo-que-se-va-agregando) |
+| LF-308 | Pegatinas NFC: grabar un ejercicio, pegarla en la máquina y añadirlo al acercar el teléfono; y una para la puerta | 🟡 | Pedido | `Stickers`, `StickerSheet`. Visto con una pegatina simulada; falta grabar una de verdad |
 | LF-309 | Detalle de un ejercicio completo: qué suma cada serie y por qué parte, en qué rutinas está, otros para lo mismo, tres gráficas, lo mejor por repeticiones y totales | ✅ | Pedido | `ExerciseFacts`. Al buscar salen primero los que se hacen |
 
 ## 4xx · Progreso y cuerpo
@@ -114,13 +111,13 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-415 | Grasa estimada con cinta métrica | ✅ | Pedido | Fórmula de la Marina de Estados Unidos |
 | LF-416 | Retos del mes e insignias | ✅ | Pedido | Se calculan de lo entrenado (`Challenges`): no se guardan aparte |
 | LF-417 | Brazo, muslo y pantorrilla, izquierdo y derecho | ✅ | Pedido | Medir cada lado no rompe la historia: el sitio entero es la media (`Sides`) |
-| LF-418 | Progreso por repeticiones de los ejercicios con el peso del cuerpo | ⬜ | Repaso | |
-| LF-419 | Compararse con competidores en sentadilla, banca y peso muerto | ⬜ | Pedido | Con los datos públicos de OpenPowerlifting |
+| LF-418 | Progreso por repeticiones de los ejercicios con el peso del cuerpo | ✅ | Repaso |  |
+| LF-419 | Compararse con competidores en sentadilla, banca y peso muerto | ✅ | Pedido | `Competitors`: 7 KB de percentiles por sexo y peso, hechos con `scripts/build_competitors.py` |
 | LF-420 | «Compartir con tu IA»: los datos, enteros o por partes, en un JSON que se explica solo, y traer las rutinas que responda | ✅ | Pedido | No lleva nombre, correo ni fotos |
 | LF-421 | Herramientas: porcentajes de 1RM, peso para un RPE, DOTS, Wilks e IPF GL, IMC, FFMI, grasa con cinta y ritmo | ✅ | Pedido | Los coeficientes se comprobaron con ejemplos publicados (`Calculators`) |
 | LF-422 | Cómo te fue en cada entreno y ejercicio, el Diario que lo junta y comparar dos ejercicios | ✅ | Pedido | |
 | LF-423 | Series de la semana por músculo en Inicio, radares, objetos y más bloques en Cuerpo y Composición | ✅ | Pedido | Lo nuevo llega también a quien ya ordenó sus bloques |
-| LF-424 | Entrada y salida del gimnasio | 🧊 | Pedido | |
+| LF-424 | Entrada y salida del gimnasio | 🟡 | Pedido | `GymVisits`: se apunta desde Inicio, el Diario o una pegatina en la puerta. No usa la ubicación |
 | LF-425 | Descansar y volver: molestias, parones, poca energía y no perder el hábito | ✅ | Pedido | Con su fuente. No sustituye a un médico y lo dice |
 | LF-426 | Widgets de Inicio y Progreso en pequeño, ancho y grande, sobre una rejilla de celdas | 🟡 | Pedido | `BlockSize` y `Widgets.kt`. Cuanto más grande, más cuenta; se cambian al mantener pulsado o en «Personalizar» |
 | LF-427 | Progreso de un vistazo: deslizar entre periodos y ver todo el historial | 🟡 | Pedido | Cuatro periodos que se pasan deslizando y, en «Todo», lo entrenado desde el primer día con su historia (`WholeHistory`) |
@@ -138,10 +135,10 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-500 | Actualizar la app no borra nada | ✅ | Repaso | Se quitó el borrado de emergencia; hay prueba y esquemas |
 | LF-501 | Guardar y recuperar una copia completa | 🟡 | Docs, V1 | Un ZIP con todo; recuperar se puede deshacer. Falta probarlo con Drive en un teléfono |
 | LF-502 | Exportar el historial en CSV | ✅ | Docs | Una fila por serie, con el separador de cada región |
-| LF-505 | Recuperar una copia al estrenar la app, sin pasar por Ajustes | ⬜ | Repaso | Es cuando más falta hace |
-| LF-503 | Traer el historial de Strong o Hevy | ⬜ | Docs | Necesita emparejar nombres de ejercicios |
-| LF-504 | Health Connect | ⬜ | Docs, Pedido | Cada medida ya guarda de dónde salió |
-| LF-506 | Entrenador con IA, con la que cada quien elija | 🧊 | Pedido | |
+| LF-505 | Recuperar una copia al estrenar la app, sin pasar por Ajustes | ✅ | Repaso | En la primera pantalla del onboarding |
+| LF-503 | Traer el historial de Strong o Hevy | ✅ | Docs | `HistoryImport`: también desde Entrenos vacío. Lo que no se reconoce se pregunta |
+| LF-504 | Health Connect | 🟡 | Docs, Pedido | `HealthSync`: deja los entrenos, comparte peso y grasa en los dos sentidos y lee el pulso de cada entreno. Falta verlo con el permiso dado |
+| LF-506 | Entrenador con IA, con la que cada quien elija | 🟡 | Pedido | `ui/screens/trainer`: chat con Claude, ChatGPT, Gemini, OpenRouter u otra, con la clave de cada quien cifrada en el teléfono. Falta probarlo con una clave de verdad |
 | LF-507 | Servidor propio y MCP | 🧊 | Pedido | |
 
 ## 6xx · Cuenta y servidor
@@ -149,21 +146,21 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-600 | Usar la app sin cuenta | ✅ | Repaso | Al crear una, se lleva lo que ya se contó |
-| LF-601 | Esquema del servidor en el repo, con permisos por fila | 🟡 | Repaso, Pedido | Propuesto en [`supabase/propuesta`](../supabase/propuesta). Sin aplicar ni probar en un servidor |
-| LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | La mitad del teléfono: `data/sync`. La base de datos apunta sola cada cambio, cada cosa viaja entera y gana lo último. Falta conectarla al servidor y su pantalla. [Cómo sigue](FASE_1.md) |
-| LF-603 | Recuperar la contraseña y borrar la cuenta | ⬜ | Repaso | Google Play exige lo segundo |
-| LF-604 | Enlaces de compartir con la app cerrada | 🟡 | App | Falta probarlo con el servidor en marcha |
-| LF-605 | Amigos, feed, retos y clasificaciones | 🧊 | Docs | Después de la beta: vacío no sirve a nadie |
+| LF-601 | Esquema del servidor en el repo, con permisos por fila | ✅ | Repaso, Pedido | Aplicado, con cada cambio en [`supabase/migrations`](../supabase/migrations) |
+| LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | `SyncEngine` y `SupabaseCloud`, probados contra el servidor. Falta verlo entre dos teléfonos. [Cómo va](FASE_1.md) |
+| LF-603 | Recuperar la contraseña y borrar la cuenta | 🟡 | Repaso | Hechos los dos. El correo sale del servidor de Supabase, con tope: falta un SMTP propio |
+| LF-604 | Enlaces de compartir con la app cerrada | ✅ | App | Rutina, sala, gimnasio, amigo, ejercicio y puerta (`lionfitness://`) |
+| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). Retos y clasificaciones, sin hacer |
 | LF-606 | Suscripción a la nube por Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | ⬜ | Docs, Pedido | Precios por decidir. [Cómo sería](FASE_1.md#3-suscripción) |
-| LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ⬜ | Pedido | [Cómo sería](FASE_1.md#5-gimnasios) |
+| LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ✅ | Pedido | Página del gimnasio para el socio, y administración en Ajustes › Comunidad. [Cómo es](FASE_1.md#5-gimnasios) |
 | LF-608 | Comparar perfiles | 🧊 | Pedido | |
-| LF-609 | Entrena en manada: a la vez con otras personas, entrando con un QR, por servidor o sin internet | ⬜ | Pedido | Cambia las pantallas de entrenar. [Cómo sería](FASE_1.md#4-entrena-en-manada) |
+| LF-609 | Entrena en manada: a la vez con otras personas, entrando con un QR, por servidor o sin internet | 🟡 | Pedido | Sala con QR o código por Supabase Realtime, sin cuenta. Falta sin internet (Nearby) y entre dos personas de verdad. [Cómo es](FASE_1.md#4-entrena-en-manada) |
 
 ## 7xx · Reloj y pantalla de inicio
 
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
-| LF-701 | App de reloj: ver y registrar la serie, descanso y pulso, con lo que dan los Galaxy Watch | ⬜ | V1, Docs, Pedido | Al final, con lo demás asentado. El lado del teléfono está; el módulo `:wear` no. [Qué da cada SDK](FASE_1.md#6-reloj-samsung) |
+| LF-701 | App de reloj: ver y registrar la serie, descanso y pulso, con lo que dan los Galaxy Watch | ⬜ | V1, Docs, Pedido | Al final, con lo demás asentado. El lado del teléfono está; el módulo `:wear` no. [Qué da cada SDK](FASE_1.md#7-reloj-samsung) |
 | LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca Cinco más: kilos, fuerza, músculos, mes y racha, cada uno en tres tamaños. |
 
 ## 8xx · Publicar y mantener
@@ -206,7 +203,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-920 | Un solo Frost: menús, avisos y botones de la barra con el material de las tarjetas | ✅ | Pedido | Un solo mando, el tinte. La isla y las hojas conservan el suyo |
 | LF-921 | Toda hoja se desplaza sola con su sombra, y las filas horizontales también | ✅ | Pedido | Lo pone `LionSheet`; lo vigila `ProjectRulesTest` |
 | LF-922 | Los íconos de CeroFiao y las figuras de ejercicio propias en lugar de los de trazo genérico | 🟡 | Pedido | Los íconos y las figuras, en toda la app. Antes de publicar, mirar la licencia de los que vienen de Samsung (LF-803) |
-| LF-924 | Módulos que se activan y desactivan en Ajustes | 🧊 | Pedido | Con todo armado. Lo nuevo ya va separado |
+| LF-924 | Módulos que se activan y desactivan en Ajustes | ✅ | Pedido | `Modules`: esfuerzo, discos, fuerza, rangos, retos, consejos, Diario, medidas y Comunidad. Apagarlos no borra nada |
 | LF-925 | Perfil y Ajustes como en CeroFiao, en tarjetas y con Aspecto en su propia página | 🟡 | Pedido | Como V1 a V3. Ajustes con buscador (`SettingsSearch`) y cinco páginas; el perfil, con foto propia que no sale del teléfono. Trae recordatorio de los días de entreno, menos animaciones y novedades |
 | LF-926 | Usar el resto del catálogo donde su función lo pida: globos que enseñan lo nuevo, casillas, frases que se tocan y barra al mantener pulsado | 🟡 | Pedido | Repasada la tabla K3 entera: globos, casillas, radios, frases, línea de tiempo con dibujos y rueda para la hora |
 | LF-927 | Vibraciones distintas para la serie, el ejercicio, el entreno y el récord, que ruge | 🟡 | Pedido | `LionHaptics` y `Roar`. Solo se puede juzgar en la mano |
@@ -219,5 +216,5 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-939 | Cambios de pantalla, tarjetas y listas sin saltos | ✅ | Pedido | `rememberScreenTurn`, `travelsName` y `rememberListHold` |
 | LF-940 | Apertura con el logo: el león ruge y descubre la app | ✅ | Pedido | `LionOpening` y `OpeningPlan`. Entera la primera vez y corta a diario; se quita en Ajustes › Aspecto. Medida en un S24 Ultra: a 120 Hz de principio a fin |
 | LF-941 | Widgets menos básicos, diez más para llenar Inicio y un selector de variantes | ✅ | Pedido | Los corregidos (W1), sus otras maneras (W2) como variantes (`BlockLook`) y los diez nuevos (W3), en los tres tamaños. Se eligen en la hoja que sale al mantener pulsado (`BlockSheet`) y en «Personalizar». Cinco de los nuevos están también en Progreso. Reglas en `WidgetFacts` y `BlockLooks`, con prueba |
-| LF-942 | Onboarding nuevo: siete preguntas que cargan una barra y acaban en un plan hecho | ⬜ | Pedido | Dibujado en el lienzo (O1 a O10), con Inicio recién estrenado y los widgets vacíos (I12, I13 y W4). Pide libras (LF-109), traer Strong o Hevy (LF-503) y la meta «Más fuerza» |
+| LF-942 | Onboarding nuevo: siete preguntas que cargan una barra y acaban en un plan hecho | 🟡 | Pedido | `ui/screens/onboarding`. Falta verlo en inglés y en claro en el teléfono |
 | LF-935 | Datos de seis meses para probar la app llena | ✅ | Pedido | `scripts/datos_prueba.py` hace una copia que se recupera desde Ajustes › Tus datos. Inventados enteros |

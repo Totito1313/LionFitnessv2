@@ -47,6 +47,7 @@ internal val SettingsSection.title: Int
         SettingsSection.Training -> R.string.settings_when_training
         SettingsSection.Layout -> R.string.settings_layout
         SettingsSection.Modules -> R.string.settings_modules
+        SettingsSection.Community -> R.string.nav_community
         SettingsSection.Alerts -> R.string.settings_alerts
         SettingsSection.Data -> R.string.settings_your_data
     }
@@ -57,6 +58,7 @@ internal val SettingsSection.icon: ImageVector
         SettingsSection.Training -> UiIcons.Barbell
         SettingsSection.Layout -> UiIcons.Widgets
         SettingsSection.Modules -> UiIcons.Layers
+        SettingsSection.Community -> UiIcons.Community
         SettingsSection.Alerts -> UiIcons.Bell
         SettingsSection.Data -> UiIcons.Save
     }
@@ -102,6 +104,8 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     Bar(R.string.island_title, R.string.find_bar, screen = Screen.Island),
     YearInHome(R.string.year_cover, R.string.find_year, SettingsSection.Layout),
     Modules(R.string.settings_modules, R.string.find_modules, SettingsSection.Modules),
+    MyLook(R.string.feed_look, R.string.find_community, SettingsSection.Community),
+    RunGym(R.string.gym_open, R.string.find_gym, SettingsSection.Community),
     PhoneWidgets(R.string.phone_widgets, R.string.find_phone, SettingsSection.Layout),
     Sound(R.string.settings_sound, R.string.find_sound, SettingsSection.Alerts),
     Reminder(R.string.reminder_title, R.string.find_reminder, SettingsSection.Alerts),

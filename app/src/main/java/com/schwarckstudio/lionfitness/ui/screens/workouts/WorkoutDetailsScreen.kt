@@ -67,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.ReportHero
 import com.schwarckstudio.lionfitness.ui.components.workouts.WorkoutsTable
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.community.TellSheet
 import com.schwarckstudio.lionfitness.ui.screens.journal.VisitCard
 import com.schwarckstudio.lionfitness.ui.screens.photos.AddPhotoSheet
 import com.schwarckstudio.lionfitness.ui.screens.photos.PhotosViewModel
@@ -89,6 +90,8 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
     val previous = remember(state.reports, workoutId) { report?.let(state.reports::previousOf) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var addingPhoto by rememberSaveable { mutableStateOf(false) }
+    var telling by rememberSaveable { mutableStateOf(false) }
+    if (telling) TellSheet(workoutId = workoutId) { telling = false }
     val copy = { navigator.navigate(Screen.CreateRoutine(preloadedExerciseIds = report?.exercises.orEmpty().map { it.exerciseId })) }
     val edit = { navigator.navigate(Screen.EditWorkout(workoutId)) }
 
@@ -98,7 +101,7 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
             TopBarAction(stringResource(R.string.log_photo), UiIcons.Camera) { addingPhoto = true }, TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { navigator.navigate(Screen.Share(ShareTopic.Workout, workoutId)) }
         ),
         menuItems = if (report == null) emptyList() else listOf(
-            TopBarMenuItem(stringResource(R.string.log_edit), edit, UiIcons.Edit), TopBarMenuItem(stringResource(R.string.log_copy), copy, UiIcons.Copy),
+            TopBarMenuItem(stringResource(R.string.feed_tell), { telling = true }, UiIcons.Community), TopBarMenuItem(stringResource(R.string.log_edit), edit, UiIcons.Edit), TopBarMenuItem(stringResource(R.string.log_copy), copy, UiIcons.Copy),
             TopBarMenuItem(stringResource(R.string.common_delete), { confirmDelete = true }, UiIcons.Trash, LionTheme.colors.NegativeText)
         )
     )

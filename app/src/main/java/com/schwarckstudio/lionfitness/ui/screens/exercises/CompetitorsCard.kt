@@ -68,6 +68,6 @@ private fun CompetitorPlace.groupText(): String = when {
 
 /** Sin saber cuánto se pesa o con quién compararse no hay con qué: se pide. */
 @Composable
-internal fun CompetitorsAsk(onTell: () -> Unit) {
-    if (Module.Ranks.isOn) LionPill(onClick = onTell) { PillHeader(stringResource(R.string.rivals_title), stringResource(R.string.rivals_ask)) { IconCircle(UiIcons.Trophy, color = LionTheme.colors.GoldText) } }
+internal fun CompetitorsAsk(lacks: Lacks, onTell: () -> Unit) {
+    if (Module.Ranks.isOn) LionPill(onClick = onTell) { PillHeader(stringResource(R.string.rivals_title), stringResource(if (lacks == Lacks.Weight) R.string.rivals_ask else R.string.rivals_ask_sex)) { IconCircle(UiIcons.Trophy, color = LionTheme.colors.GoldText) } }
 }

@@ -11,12 +11,13 @@ tenga cuenta no nota nada.
 | # | Qué | Códigos | Termina cuando |
 |---|---|---|---|
 | 1 | La base en el teléfono | LF-602 | ✅ Dos teléfonos de prueba acaban iguales contra una nube de mentira |
-| 2 | Onboarding nuevo e Inicio del primer día | LF-942, LF-934 | Una instalación nueva llega a su primer entreno sin ayuda |
-| 3 | Servidor, cuenta y copia en la nube | LF-601, LF-602, LF-603 | Desinstalar, reinstalar y entrar devuelve todo |
+| 2 | Onboarding nuevo e Inicio del primer día | LF-942, LF-934 | ✅ Una instalación nueva llega a su primer entreno sin ayuda |
+| 3 | Servidor, cuenta y copia en la nube | LF-601, LF-602, LF-603 | 🟡 Desinstalar, reinstalar y entrar devuelve todo |
 | 4 | Suscripción | LF-606 | Se compra, se cancela y se recupera con cuentas de prueba de Google |
-| 5 | Entrena en manada | LF-609 | Dos teléfonos hacen un entreno juntos, y si se corta la red ninguno pierde nada |
-| 6 | Gimnasios | LF-607 | Un gimnasio de prueba manda un aviso y ve lo que sus socios quisieron enseñarle |
-| 7 | Reloj Samsung | LF-701 | Después de todo lo anterior |
+| 5 | Entrena en manada | LF-609 | 🟡 Dos teléfonos hacen un entreno juntos, y si se corta la red ninguno pierde nada |
+| 6 | Gimnasios | LF-607 | ✅ Un gimnasio de prueba manda un aviso y ve lo que sus socios quisieron enseñarle |
+| 7 | Comunidad: feed y amigos | LF-605 | Lo que cuenta alguien lo ve su gente, y nadie más |
+| 8 | Reloj Samsung | LF-701 | Después de todo lo anterior |
 
 Lo que hace falta antes de publicar va en paralelo: licencias (LF-803), firma propia (LF-801) y borrar la cuenta (LF-603).
 
@@ -30,20 +31,19 @@ Lo que hace falta antes de publicar va en paralelo: licencias (LF-803), firma pr
 - **Una app vieja no estropea lo de una nueva**: si no entiende lo que llega, no lo guarda y pide actualizar.
 - **No sale del teléfono:** las fotos de progreso, el correo y dónde están los archivos.
 
-Falta conectarla: `CloudStore` contra Supabase, WorkManager para hacerlo en segundo plano, y la pantalla.
+Conectada a Supabase, en segundo plano y con su pantalla en Ajustes.
 
 ## 2. Servidor
 
-Supabase para las cuentas y los datos; Cloudflare para la página, los enlaces y la sala de la manada.
+Supabase para las cuentas, los datos y las salas de la manada; Cloudflare para la página y los enlaces.
 
 - **Una sola tabla para todo lo de la persona**, `items`, con su contenido en JSON. El servidor no necesita cambiar cada vez que cambia el teléfono,
   y bajar todo es una llamada.
 - **Dos llamadas:** `push_items` y `pull_items`. Se baja solo lo que ha cambiado desde la última vez.
 - **Leer y borrar lo propio se puede siempre**, también con la suscripción caducada. Subir pide la nube activa.
-- La propuesta está en [`supabase/propuesta`](../supabase/propuesta), **sin aplicar y sin probar en un servidor**.
+- **Está aplicado**: cada cambio, con su número, en [`supabase/migrations`](../supabase/migrations).
 
-**Antes de abrirla:** el repaso de permisos de las tablas que ya había (lo tiene el autor, fuera del repo hasta aplicarlo), la comprobación de contraseñas
-filtradas, un tope por persona y un correo propio para recuperar la contraseña.
+**Antes de abrirla:** encender en Supabase la comprobación de contraseñas filtradas y poner un correo propio para recuperar la contraseña.
 
 ## 3. Suscripción
 
@@ -69,30 +69,38 @@ dónde va cada quien. Si se corta, cada uno sigue solo y al volver se pone al d�
 | **Nearby Connections** (Bluetooth y Wi-Fi directo) | Sin internet y sin servidor | Pide permisos de dispositivos cercanos; solo Android con servicios de Google |
 | Wi-Fi del gimnasio, a mano | Nada que pagar | Muchas redes de gimnasio no dejan que dos teléfonos se vean, y Android 17 pide un permiso nuevo |
 
-**Decisión:** los dos primeros, detrás de la misma pieza (`PackChannel`). Primero la sala, que se puede probar con un teléfono y un emulador; luego
-Nearby para los sótanos sin cobertura. El tercero lo cubre Nearby cuando la red deja.
+**Decisión:** la sala va por **Supabase Realtime**, que ya estaba puesto y no pide otro servidor, detrás de una pieza que se puede cambiar (`PackChannel`).
+Nearby, para los sótanos sin cobertura, queda para después.
 
 **Pocas llamadas:** no se pregunta cada tanto; se avisa al completar una serie, empezar un descanso o cambiar de ejercicio. Unos 75 avisos por persona y
 entreno, y el descanso viaja como hora de fin, no como cuenta atrás.
 
-**Pantallas que cambian** al entrenar en compañía, por dibujar: una franja con quién está en serie y quién descansa, el turno en la misma máquina («mientras
-tú descansas, le toca a Leo»), terminar juntos y el resumen de la manada. Los pesos de uno se enseñan solo si quiere.
+**Al entrenar en compañía** sale una franja con quién está en serie y quién descansa, el turno en la misma máquina («Le toca a Leo») y, al terminar, por
+dónde va cada quien. Los pesos de uno se enseñan solo si quiere. No hace falta cuenta.
 
 ## 5. Gimnasios
 
-- La persona dice a qué gimnasio va. El gimnasio tiene una **ficha** (nombre, logo, color, avisos, consejos, ejercicios recomendados) en su propio
-  servidor, en un archivo que la app lee de vez en cuando. Así un gimnasio pequeño lo pone en marcha sin programar.
-- **Solo entran los gimnasios dados de alta** en nuestra lista, con su dominio comprobado. Si no, cualquiera podría hacerse pasar por uno.
-- **Los datos los manda la persona**, si quiere y eligiendo cuáles: días que va, volumen, récords. Nunca el diario, las fotos ni las molestias. Se quita con un toque.
-- **«Mi gimnasio» es una página de Comunidad**: su ficha, sus eventos, sus noticias y tu membresía, con cuándo vence y sus recordatorios.
-- **El gimnasio entra con su propia cuenta de socio** (partnership) y desde ahí cambia su ficha, publica eventos, noticias y anuncios, y lleva a sus clientes: altas, planes, vencimientos
-  y avisos de renovación. Con varias personas y papeles: quien es dueño, quien atiende y quien entrena.
-- **Qué ve de cada persona:** la membresía, siempre, porque es suya. Los entrenos, las medidas y lo demás, solo lo que esa persona acepte al unirse, y lo puede quitar.
-- **Los anuncios del gimnasio** llegan a sus socios y a nadie más, con un tope por semana y un botón para silenciarlos. La app no enseña publicidad de terceros.
-- La **administración de gimnasio** sale en Administración solo a quien el servidor dice que es de ese gimnasio. Esconderla no la protege: lo que protege es
-  que el servidor lo compruebe en cada llamada.
+- **Cada gimnasio lleva el suyo** desde Ajustes › Comunidad: ficha, color, socios, membresías, eventos, noticias y avisos, con varias personas y papeles
+  (quien es dueño, quien atiende y quien entrena).
+- **Se entra con un código o un enlace** que da el gimnasio. No hay lista pública: nadie puede hacerse pasar por uno buscando su nombre. Los comprobados
+  (`gyms.verified`) los marca el autor desde el panel.
+- **Los datos los manda la persona**, si quiere y eligiendo cuáles. Nunca el diario, las fotos ni las molestias. Se quita con un toque.
+- **Qué ve de cada persona:** la membresía, siempre, porque es suya. Lo demás, solo lo que esa persona acepte, y lo puede quitar.
+- **Los avisos** llegan a sus socios y a nadie más, con un tope por semana y un botón para silenciarlos.
+- Esconder la administración no la protege: lo que protege es que el servidor lo comprueba en cada llamada.
 
-## 6. Reloj Samsung
+## 6. Comunidad
+
+- **Es un feed**, no una lista de accesos: lo que cuentan los amigos y la gente del gimnasio, y lo que publica el gimnasio. Arriba, en widgets, el gimnasio, la
+  manada, los amigos y pasar una rutina.
+- **No se cuenta nada solo.** Cada entreno, récord o rutina lo publica la persona y dice para quién: sus amigos o su gimnasio. No hay publicaciones para todo el mundo.
+- **Los amigos se hacen con un QR o un código**, sin buscador de personas. El código se puede cambiar.
+- **Lo que se ve de alguien** es un nombre y un color. Un entreno publicado lleva su nombre, minutos, series, kilos, récords y músculos: ni las series una a
+  una, ni notas, ni molestias. Una rutina viaja sin pesos.
+- **Se puede denunciar y bloquear.** Lo denunciado deja de verse al momento; con tres denuncias se esconde a todos hasta que se revise. Google Play lo exige.
+- Los permisos los decide el servidor: qué ve cada quien sale de `community_feed`, no de la app.
+
+## 7. Reloj Samsung
 
 | Dato | De dónde | Reloj |
 |---|---|---|

@@ -198,9 +198,11 @@ Sale de lo que la persona apunta en el Diario (molestias, cómo se sintió) y de
 - **Reglas:** cada consejo lleva su fuente. No diagnostica ni sustituye a un médico, y con un dolor fuerte o que sigue lo primero que dice es ir a
   uno. Un parón no se cuenta como un fallo.
 
-### A futuro: comunidad
+### Comunidad
 
-Necesita un servidor, así que va después de la cuenta y la sincronización (LF-601, LF-602).
+**Hecha la primera parte** (LF-605): un feed con lo que cuentan los amigos y el gimnasio, y arriba, en widgets, el gimnasio, la manada, los amigos y pasar
+una rutina. No es una lista de accesos a otras páginas. Llevar un gimnasio está en Ajustes › Comunidad. [Cómo es](FASE_1.md#6-comunidad).
+Lo que sigue es lo pensado para después:
 
 - **Dos clases:** la de un gimnasio, privada, y la que crea un usuario.
 - **Dónde vive:** en el alojamiento de quien la crea (LF-507) o en un servicio propio de LionFitness. Lo segundo depende de cómo le vaya a la app.

@@ -101,6 +101,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColorsOn
 import com.schwarckstudio.lionfitness.ui.components.workouts.weightText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.community.TellSheet
 import com.schwarckstudio.lionfitness.ui.screens.pack.PackStrip
 import com.schwarckstudio.lionfitness.ui.screens.photos.AddPhotoSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterCard
@@ -182,6 +183,8 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
         }
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = LionSpace.x10)) {
             var addingPhoto by rememberSaveable { mutableStateOf(false) }
+            var telling by rememberSaveable { mutableStateOf(false) }
+            if (telling) TellSheet(workoutId = report.id) { telling = false }
             if (addingPhoto) AddPhotoSheet(null, null, hiltViewModel(), onDay = report.startTime.toLocalDate()) { addingPhoto = false }
             Row(Modifier.fillMaxWidth().padding(horizontal = LionSpace.x14, vertical = LionSpace.x4), horizontalArrangement = Arrangement.SpaceBetween) {
                 PosterButton(UiIcons.Close, stringResource(R.string.content_desc_close), onDone)
@@ -213,7 +216,10 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
                 Row(Modifier.padding(top = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {
                     LionSplitButton(
                         stringResource(R.string.common_share), { navigator.navigate(Screen.Share(ShareTopic.Workout, report.id)) }, stringResource(R.string.content_desc_more), Modifier.weight(1f), UiIcons.Share, fill = true
-                    ) { close -> LionDropdownMenuItem(stringResource(R.string.summary_detail), { close(); navigator.navigate(Screen.WorkoutDetail(report.id)) }, icon = UiIcons.History) }
+                    ) { close ->
+                        LionDropdownMenuItem(stringResource(R.string.feed_tell), { close(); telling = true }, icon = UiIcons.Community)
+                        LionDropdownMenuItem(stringResource(R.string.summary_detail), { close(); navigator.navigate(Screen.WorkoutDetail(report.id)) }, icon = UiIcons.History)
+                    }
                     LionButton(stringResource(R.string.summary_done), onDone, style = LionButtonStyle.Secondary)
                 }
             }

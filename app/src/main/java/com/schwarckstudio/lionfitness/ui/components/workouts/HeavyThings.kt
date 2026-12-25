@@ -50,7 +50,7 @@ val HeavyThing.icon: ImageVector
     get() = when (this) {
         HeavyThing.Bicycle -> UiIcons.Bicycle
         HeavyThing.Fridge -> UiIcons.Fridge
-        HeavyThing.Lion -> UiIcons.Lion
+        HeavyThing.Lion -> UiIcons.Paw
         HeavyThing.Piano -> UiIcons.Piano
         HeavyThing.Car -> UiIcons.Car
         HeavyThing.Helicopter -> UiIcons.Helicopter

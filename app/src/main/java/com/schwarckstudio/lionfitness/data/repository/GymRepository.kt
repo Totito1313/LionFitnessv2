@@ -15,7 +15,6 @@ import com.schwarckstudio.lionfitness.domain.model.SharedTraining
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
@@ -216,9 +215,9 @@ class GymRepository @Inject constructor(
     private suspend fun <T> asking(call: suspend () -> T): T {
         me()
         return try {
-            call()
-        } catch (e: RestException) {
-            val said = "${e.error} ${e.message}"
+            serverCall(call)
+        } catch (e: ServerException) {
+            val said = e.said ?: throw GymException(GymProblem.Offline, e)
             throw GymException(
                 when {
                     "unknown_code" in said -> GymProblem.UnknownCode
@@ -228,12 +227,6 @@ class GymRepository @Inject constructor(
                     else -> GymProblem.Failed
                 }, e
             )
-        } catch (e: IOException) {
-            throw GymException(GymProblem.Offline, e)
-        } catch (e: io.github.jan.supabase.exceptions.HttpRequestException) {
-            throw GymException(GymProblem.Offline, e)
-        } catch (e: io.ktor.client.plugins.HttpRequestTimeoutException) {
-            throw GymException(GymProblem.Offline, e)
         }
     }
 

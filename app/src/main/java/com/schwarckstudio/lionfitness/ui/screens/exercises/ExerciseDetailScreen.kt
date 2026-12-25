@@ -104,7 +104,7 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
             LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = LionSpace.x4))
         }
         if (tab == 0) technique(exercise, state, viewModel::setLoadRule, { tab = 1 }, { navigator.navigate(Screen.RoutineDetail(it)) }) { navigator.navigate(Screen.ExerciseDetail(it)) }
-        else log(exercise, state, viewModel::setTrainingMax, { navigator.navigate(Screen.Profile) }) { navigator.navigate(Screen.WorkoutDetail(it)) }
+        else log(exercise, state, viewModel::setTrainingMax, { navigator.navigate(if (it == Lacks.Sex) Screen.Profile else Screen.BodyMeasurements) }) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
 }
 
@@ -174,7 +174,7 @@ private fun LazyListScope.technique(exercise: Exercise, state: ExerciseDetailUiS
     if (state.similar.isNotEmpty()) item(key = "similar") { SimilarOnes(state.similar, onExercise) }
 }
 
-private fun LazyListScope.log(exercise: Exercise, state: ExerciseDetailUiState, onTrainingMax: (Double?) -> Unit, onProfile: () -> Unit, onOpenWorkout: (String) -> Unit) {
+private fun LazyListScope.log(exercise: Exercise, state: ExerciseDetailUiState, onTrainingMax: (Double?) -> Unit, onTell: (Lacks) -> Unit, onOpenWorkout: (String) -> Unit) {
     val sessions = state.sessions ?: return
     val exerciseId = exercise.id
     val measure = exercise.measure
@@ -202,7 +202,7 @@ private fun LazyListScope.log(exercise: Exercise, state: ExerciseDetailUiState, 
     val best = if (measure == Measure.WEIGHT) bestByReps(days) else emptyList()
     if (best.isNotEmpty()) item(key = "best") { BestByReps(best) }
     state.rivals?.let { item(key = "rivals") { CompetitorsCard(it) } }
-    if (state.lacksBody) item(key = "rivals") { CompetitorsAsk(onProfile) }
+    state.lacks?.let { item(key = "rivals") { CompetitorsAsk(it) { onTell(it) } } }
     totalsOf(days, load)?.let { totals -> item(key = "totals") { ExerciseTotalsCard(totals, measure) } }
     item(key = "feeling") { ExerciseFeeling(exerciseId, Modifier.padding(top = LionSpace.x6)) }
     item(key = "sessions_title") { SectionTitle(stringResource(R.string.exercise_sessions), Modifier.padding(top = LionSpace.x6)) }

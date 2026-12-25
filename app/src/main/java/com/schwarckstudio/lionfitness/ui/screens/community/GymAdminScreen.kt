@@ -97,7 +97,6 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weightWords
 import java.time.LocalDate
@@ -318,7 +317,8 @@ private fun TrainingCard(one: SharedTraining) = LionCard(Modifier.fillMaxWidth()
             if (last != null) Text(stringResource(R.string.gym_training_last, last.text("EEEEdMMM", appLocale)), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
         }
         summary.days?.let { days ->
-            val told = stringResource(R.string.gym_training_days, days.average().localText(1))
+            val week = days.lastOrNull() ?: 0
+            val told = pluralStringResource(R.plurals.gym_training_week, week, week)
             Column(horizontalAlignment = Alignment.End) {
                 LionMiniBars(days.map { it.toDouble() }, told, Modifier.padding(bottom = LionSpace.x4).width(LionSize.Tile * 2).aspectRatio(2.4f), LionTheme.colors.Chart)
                 Text(told, color = LionTheme.colors.TextSecondary, style = LionType.caption)
@@ -358,7 +358,7 @@ private fun PageTab(gym: Gym, isWorking: Boolean, viewModel: GymAdminViewModel) 
 /** Los colores de las rutinas valen también aquí: sobre todos se lee el blanco. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GymColors(chosen: String?, onChoose: (String) -> Unit) = with(LionTheme.colors) {
+internal fun GymColors(chosen: String?, onChoose: (String) -> Unit) = with(LionTheme.colors) {
     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         listOf(
             RoutinePush to R.string.share_blue, RoutinePull to R.string.share_purple, RoutineLegs to R.string.share_orange, RoutineCore to R.string.share_green, RoutineFull to R.string.share_pink, RoutineRed to R.string.color_red,

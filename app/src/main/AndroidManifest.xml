@@ -179,6 +179,7 @@
                 <data android:scheme="lionfitness" android:host="share" />
                 <data android:scheme="lionfitness" android:host="pack" />
                 <data android:scheme="lionfitness" android:host="gym" />
+                <data android:scheme="lionfitness" android:host="friend" />
                 <data android:scheme="lionfitness" android:host="exercise" />
                 <data android:scheme="lionfitness" android:host="door" />
             </intent-filter>

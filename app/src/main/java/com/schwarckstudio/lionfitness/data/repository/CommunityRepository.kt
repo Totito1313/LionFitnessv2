@@ -1,0 +1,239 @@
+package com.schwarckstudio.lionfitness.data.repository
+
+import android.content.Context
+import android.util.AtomicFile
+import android.util.Log
+import com.schwarckstudio.lionfitness.domain.logic.roared
+import com.schwarckstudio.lionfitness.domain.logic.withOlder
+import com.schwarckstudio.lionfitness.domain.model.CommunityMe
+import com.schwarckstudio.lionfitness.domain.model.FeedItem
+import com.schwarckstudio.lionfitness.domain.model.PostComment
+import com.schwarckstudio.lionfitness.domain.model.PostKind
+import com.schwarckstudio.lionfitness.domain.model.ReportReason
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.rpc
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Lo que no salió, en lo que la app sabe explicar. */
+enum class CommunityProblem { Offline, NoAccount, NotIn, UnknownCode, Yourself, TooMuchTalk, Failed }
+
+class CommunityException(val problem: CommunityProblem, cause: Throwable? = null) : Exception(problem.name, cause)
+
+/** Lo último que se supo de Comunidad. [me]: null si aún no se ha entrado. */
+@Serializable
+data class CommunityState(val me: CommunityMe? = null, val feed: List<FeedItem> = emptyList(), val hasMore: Boolean = false)
+
+/**
+ * Lo que cuenta la gente de uno. Se lee siempre lo guardado en el teléfono, y el servidor lo pone al día. Publicar, contestar y rugir sí piden conexión: son cosas que se le dicen a otros.
+ */
+@Singleton
+class CommunityRepository @Inject constructor(@ApplicationContext private val context: Context, private val postgrest: Postgrest, private val auth: Auth) {
+    private val file = AtomicFile(File(context.filesDir, "community.json"))
+    private val lock = Mutex()
+    private val saved = MutableStateFlow<CommunityState?>(null)
+
+    val state: Flow<CommunityState> = saved.onStart { load() }.filterNotNull()
+
+    val hasAccount: Boolean get() = auth.currentUserOrNull() != null
+    private fun me(): String = auth.currentUserOrNull()?.id ?: throw CommunityException(CommunityProblem.NoAccount)
+
+    private suspend fun load() = lock.withLock {
+        if (saved.value != null) return@withLock
+        saved.value = withContext(Dispatchers.IO) {
+            try {
+                json.decodeFromString<CommunityState>(file.readFully().decodeToString())
+            } catch (e: FileNotFoundException) {
+                CommunityState()
+            } catch (e: Exception) {
+                // Es una copia de lo del servidor: si no se entiende, se vuelve a pedir
+                Log.w(TAG, "No se pudo leer lo guardado: ${e.javaClass.simpleName}")
+                CommunityState()
+            }
+        }
+    }
+
+    private suspend fun keep(change: (CommunityState) -> CommunityState) {
+        load()
+        lock.withLock {
+            val new = change(saved.value ?: CommunityState())
+            saved.value = new
+            withContext(Dispatchers.IO) {
+                val out = file.startWrite()
+                try {
+                    out.write(json.encodeToString(CommunityState.serializer(), new.copy(feed = new.feed.take(PAGE))).toByteArray())
+                    file.finishWrite(out)
+                } catch (e: IOException) {
+                    file.failWrite(out)
+                    Log.w(TAG, "No se pudo guardar: ${e.javaClass.simpleName}")
+                }
+            }
+        }
+    }
+
+    /** Al salir de la cuenta no queda nada de nadie en el teléfono. */
+    suspend fun forget() = keep { CommunityState() }
+
+    suspend fun refresh() {
+        if (!hasAccount) return forget()
+        val who = asking { postgrest.rpc("my_community").data }.let { if (it.isBlank() || it == "null") null else json.decodeFromString<CommunityMe>(it) }
+        val feed = page(null)
+        keep { CommunityState(who, feed, feed.size >= PAGE) }
+    }
+
+    /** Lo que sigue hacia atrás. */
+    suspend fun more() {
+        val last = state.first().feed.lastOrNull() ?: return
+        val older = page(last.at)
+        keep { it.copy(feed = it.feed.withOlder(older), hasMore = older.size >= PAGE) }
+    }
+
+    private suspend fun page(before: String?): List<FeedItem> = asking {
+        val answer = if (before == null) postgrest.rpc("community_feed", buildJsonObject { put("how_many", PAGE) }) else postgrest.rpc("community_feed", buildJsonObject { put("before", before); put("how_many", PAGE) })
+        json.decodeFromString<List<FeedItem>>(answer.data)
+    }
+
+    // Uno mismo
+
+    /** Entrar, o cambiar cómo se me ve. */
+    suspend fun enter(name: String, color: String?) {
+        val id = me()
+        val isIn = state.first().me != null
+        asking {
+            if (isIn) postgrest.from("people").update(buildJsonObject { put("name", name.trim()); put("color", color) }) { filter { eq("user_id", id) } }
+            else postgrest.from("people").insert(buildJsonObject { put("user_id", id); put("name", name.trim()); put("color", color) })
+        }
+        refresh()
+    }
+
+    /** Se va todo lo que contó, sus comentarios y sus amistades. La cuenta sigue. */
+    suspend fun leave() {
+        val id = me()
+        asking { postgrest.from("people").delete { filter { eq("user_id", id) } } }
+        refresh()
+    }
+
+    suspend fun newCode() {
+        asking { postgrest.rpc("new_friend_code") }
+        refresh()
+    }
+
+    // La gente
+
+    /** Devuelve cómo se llama. */
+    suspend fun addFriend(code: String): String {
+        val name = asking { postgrest.rpc("add_friend", buildJsonObject { put("code", code) }).decodeAs<String>() }
+        refresh()
+        return name
+    }
+
+    suspend fun removeFriend(id: String, block: Boolean) {
+        asking { postgrest.rpc("remove_friend", buildJsonObject { put("who", id); put("block", block) }) }
+        refresh()
+    }
+
+    suspend fun unblock(id: String) {
+        asking { postgrest.rpc("unblock", buildJsonObject { put("who", id) }) }
+        refresh()
+    }
+
+    // Lo que se cuenta
+
+    /** [gymId]: para la gente de ese gimnasio; sin él, para los amigos. */
+    suspend fun publish(kind: PostKind, body: String?, data: JsonObject?, gymId: String?) {
+        val id = me()
+        asking {
+            postgrest.from("posts").insert(buildJsonObject {
+                put("author", id); put("kind", kind.key); put("body", body?.trim()?.ifEmpty { null }); put("data", data ?: JsonNull)
+                if (gymId != null) put("gym_id", gymId)
+            })
+        }
+        refresh()
+    }
+
+    /** Se ve al momento; si el servidor no lo acepta, se deshace. */
+    suspend fun roar(postId: String, on: Boolean) {
+        val id = me()
+        keep { it.copy(feed = it.feed.roared(postId, on)) }
+        try {
+            asking {
+                if (on) postgrest.from("post_roars").insert(buildJsonObject { put("post_id", postId); put("user_id", id) })
+                else postgrest.from("post_roars").delete { filter { eq("post_id", postId); eq("user_id", id) } }
+            }
+        } catch (e: CommunityException) {
+            keep { it.copy(feed = it.feed.roared(postId, !on)) }
+            throw e
+        }
+    }
+
+    suspend fun delete(postId: String) {
+        asking { postgrest.from("posts").delete { filter { eq("id", postId) } } }
+        keep { state -> state.copy(feed = state.feed.filter { it.id != postId }) }
+    }
+
+    suspend fun comments(postId: String): List<PostComment> = asking { json.decodeFromString(postgrest.rpc("post_talk", buildJsonObject { put("post", postId) }).data) }
+
+    suspend fun comment(postId: String, body: String): List<PostComment> {
+        val id = me()
+        asking { postgrest.from("post_comments").insert(buildJsonObject { put("post_id", postId); put("author", id); put("body", body.trim()) }) }
+        return comments(postId).also { all -> counted(postId, all.size) }
+    }
+
+    suspend fun deleteComment(postId: String, commentId: String): List<PostComment> {
+        asking { postgrest.from("post_comments").delete { filter { eq("id", commentId) } } }
+        return comments(postId).also { all -> counted(postId, all.size) }
+    }
+
+    private suspend fun counted(postId: String, comments: Int) = keep { state -> state.copy(feed = state.feed.map { if (it.id == postId) it.copy(comments = comments) else it }) }
+
+    /** Lo denunciado deja de verse aquí en el acto. */
+    suspend fun report(postId: String, commentId: String?, reason: ReportReason) {
+        val id = me()
+        asking { postgrest.from("reports").insert(buildJsonObject { put("reporter", id); if (commentId != null) put("comment_id", commentId) else put("post_id", postId); put("reason", reason.key) }) }
+        if (commentId == null) keep { state -> state.copy(feed = state.feed.filter { it.id != postId }) }
+    }
+
+    private suspend fun <T> asking(call: suspend () -> T): T {
+        me()
+        return try {
+            serverCall(call)
+        } catch (e: ServerException) {
+            val said = e.said ?: throw CommunityException(CommunityProblem.Offline, e)
+            throw CommunityException(
+                when {
+                    "unknown_code" in said -> CommunityProblem.UnknownCode
+                    "yourself" in said -> CommunityProblem.Yourself
+                    "too_much_talk" in said -> CommunityProblem.TooMuchTalk
+                    "not_in_community" in said -> CommunityProblem.NotIn
+                    else -> CommunityProblem.Failed
+                }, e
+            )
+        }
+    }
+
+    private companion object {
+        const val TAG = "Community"
+        const val PAGE = 30
+        val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    }
+}

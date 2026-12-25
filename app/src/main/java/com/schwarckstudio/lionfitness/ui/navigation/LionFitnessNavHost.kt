@@ -64,6 +64,7 @@ import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.domain.logic.FRIEND_LINK
 import com.schwarckstudio.lionfitness.domain.logic.GYM_LINK
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.Pack
@@ -117,6 +118,7 @@ import com.schwarckstudio.lionfitness.ui.screens.challenges.ChallengesScreen
 import com.schwarckstudio.lionfitness.ui.screens.coach.CoachScreen
 import com.schwarckstudio.lionfitness.ui.screens.coach.RecommendScreen
 import com.schwarckstudio.lionfitness.ui.screens.community.CommunityScreen
+import com.schwarckstudio.lionfitness.ui.screens.community.FriendInvite
 import com.schwarckstudio.lionfitness.ui.screens.community.GymAdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.community.GymInvite
 import com.schwarckstudio.lionfitness.ui.screens.community.GymScreen
@@ -362,6 +364,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         invite?.let { link ->
             val room = Pack.roomOf(link).takeIf { link.startsWith(Pack.LINK) }
             if (room != null) PackSheet({ mainViewModel.invite(null) }, room)
+            else if (link.startsWith(FRIEND_LINK)) FriendInvite(link.removePrefix(FRIEND_LINK)) { mainViewModel.invite(null) }
             else if (link.startsWith(GYM_LINK)) GymInvite(link.removePrefix(GYM_LINK), { mainViewModel.invite(null) })
         }
     }

@@ -97,7 +97,7 @@ fun GymScreen(gymId: String, viewModel: GymViewModel = hiltViewModel()) {
         )
     )
     if (state.isLoading) return
-    if (mine == null) return Column(Modifier.fillMaxSize().padding(barsPadding())) { LionEmpty(UiIcons.Barbell, stringResource(R.string.gym_gone), stringResource(R.string.gym_gone_note), hero = true) }
+    if (mine == null) return Column(Modifier.fillMaxSize().padding(barsPadding())) { LionEmpty(UiIcons.Gym, stringResource(R.string.gym_gone), stringResource(R.string.gym_gone_note), hero = true) }
     if (leaving) LionConfirmSheet(
         title = stringResource(R.string.gym_leave_title, mine.gym.name), message = stringResource(R.string.gym_leave_message), confirmText = stringResource(R.string.gym_leave),
         onConfirm = { leaving = false; viewModel.leave(gymId) { navigator.back() } }, onDismissRequest = { leaving = false }
@@ -131,7 +131,7 @@ private fun MembershipCard(membership: Membership, mine: MyGym) {
     val color = mine.color()
     val ink = LionTheme.colors.OnDark
     Box(Modifier.fillMaxWidth().clip(LionShapes.Card).background(color)) {
-        Icon(UiIcons.Barbell, null, Modifier.align(Alignment.CenterEnd).offset(x = LionSpace.x24).size(LionSize.Tile * 1.9f), ink.copy(alpha = LionVeil.Light))
+        Icon(UiIcons.Gym, null, Modifier.align(Alignment.CenterEnd).offset(x = LionSpace.x24).size(LionSize.Tile * 1.9f), ink.copy(alpha = LionVeil.Light))
         Column(Modifier.fillMaxWidth().padding(LionSpace.x20).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             Text(membership.plan ?: stringResource(R.string.gym_membership), color = ink, style = LionType.title)
             val left = membership.daysLeft(today)?.takeIf { state == MembershipState.Active || state == MembershipState.EndsSoon }
@@ -160,10 +160,11 @@ private fun NewsPill(post: GymPost, onClick: () -> Unit) = LionPill(onClick = on
 
 /** «Sábado 9 de enero, 18:00». */
 internal fun GymPost.whenText(locale: Locale): String? {
-    val start = starts ?: return null
-    val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(ZoneId.systemDefault())
-    return "${start.localDate().text("EEEEdMMMM", locale).replaceFirstChar { it.uppercase() }}, ${time.format(start)}" + ends?.let { " – ${time.format(it)}" }.orEmpty()
+    return (starts ?: return null).dayAndTime(locale) + ends?.let { " – ${shortTime(locale).format(it)}" }.orEmpty()
 }
+
+internal fun Instant.dayAndTime(locale: Locale): String = "${localDate().text("EEEEdMMMM", locale).replaceFirstChar { it.uppercase() }}, ${shortTime(locale).format(this)}"
+private fun shortTime(locale: Locale) = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(ZoneId.systemDefault())
 
 @Composable
 private fun PostSheet(post: GymPost, onDismiss: () -> Unit) = LionSheet(onDismiss, title = post.title, subtitle = post.whenText(appLocale) ?: post.created?.localDate()?.text("EEEEdMMMM", appLocale)?.replaceFirstChar { it.uppercase() }) {

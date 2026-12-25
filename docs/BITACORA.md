@@ -3,29 +3,37 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
-## 24 de diciembre de 2026 · Gimnasios y manada en la app (tanda a medias)
+## 24 de diciembre de 2026 · Todo lo que faltaba antes del reloj
 
 **Hecho**
-- **Gimnasios (LF-607):** «Mi gimnasio» en Comunidad, con membresía, eventos, noticias y avisos; unirse con código; y la administración para quien lo lleva (socios, avisos, entrenos compartidos y página). El servidor ya estaba aplicado.
-- **Manada (LF-609):** sala con QR o código, sin cuenta. Va por Supabase Realtime (`PackChannel`), no por Cloudflare como decía `FASE_1.md`. Mientras se entrena sale una franja con quién está en serie o descansa y a quién le toca; se puede hacer el mismo entreno que quien abrió la sala, sin sus pesos.
-- Los enlaces de rutina, sala y gimnasio también se atienden con la app cerrada.
-- Corregido al mirar en el teléfono: el control de más y menos a todo lo ancho, la hoja del 5/3/1, el resumen de series que cambian de peso («3 × 5, 65-85 %») y el calentamiento, que ya no pasa del peso de la primera serie.
-- «Traer mi historial» (Strong o Hevy) también desde Entrenos vacío.
+- **Comunidad es un feed (LF-605):** arriba, en widgets, el gimnasio, la manada, los amigos y pasar una rutina; debajo, lo que cuentan los amigos y el gimnasio. Se publica
+  un texto, el último entreno, un récord o una rutina, también desde el resumen y el detalle de un entreno; se ruge, se comenta, se denuncia y se bloquea.
+- **Llevar un gimnasio (LF-607)** salió de Comunidad: está en Ajustes › Comunidad, con cómo te ven, los amigos y los bloqueados.
+- **Manada (LF-609):** sala con QR o código, sin cuenta, por Supabase Realtime (`PackChannel`) y no por Cloudflare.
+- **Health Connect (LF-504), pegatinas NFC (LF-308), entrada y salida (LF-424), competidores (LF-419), funciones que se apagan (LF-924) y entrenador con IA (LF-506).**
+- **Iconos propios** de Herramientas, Discos, Comunidad, Gimnasio y el rugido, en la rejilla de la casa.
+- Los enlaces de rutina, sala, gimnasio, amigo, ejercicio y puerta se atienden también con la app cerrada.
+
+**Decisiones que conviene recordar**
+- **Nada se publica solo**, y no hay publicaciones para todo el mundo: o los amigos, o un gimnasio. Tampoco hay buscador de personas.
+- Un entreno publicado lleva sus músculos **por nombre**: un teléfono con otra versión entiende los que conozca y se salta el resto.
+- **R8 se llevaba los registradores de ML Kit** y el lector de QR no abría en la versión de tienda. La regla está en `proguard-rules.pro`: no se quita.
+- Un aviso no se veía si había una hoja abierta: ahora van encima (`SheetToasts`).
 
 **Comprobado**
-- Pruebas de la manada y de los gimnasios (`PackTest`, `PackManagerTest`, `GymRulesTest`) y, contra el servidor de verdad, `PackServerTest` (solo corre con `LION_PACK=1`).
-- En un S24 Ultra, con el APK de la tanda anterior: ficha del ejercicio, cómo se cuenta el peso, ciclo 5/3/1, entreno por porcentajes y trabajo cada minuto.
+- 698 pruebas. Contra el servidor de verdad, los permisos de Comunidad haciendo trampas (otra persona, sin cuenta, bloqueada) y `PackServerTest` (solo corre con `LION_PACK=1`).
+- En un S24 Ultra con R8: Comunidad entera, Ajustes › Comunidad, la administración del gimnasio y la manada (con un compañero simulado), en claro y en inglés; la puerta, el Diario,
+  las funciones, los competidores sin peso y la hoja del entrenador.
 
 **Sin comprobar**
-- La suite entera después de esta tanda, ni las últimas correcciones (`RoutineLookTest`, `WarmupTest`, `ProjectRulesTest`).
-- Ninguna pantalla de gimnasios ni de manada se ha visto en el teléfono. Tampoco el onboarding corregido, los widgets vacíos, las carpetas, traer de Strong o Hevy, las libras, ni nada de esto en claro o en inglés.
-- El correo para recuperar la contraseña: falta un SMTP propio.
+- Escanear un QR y grabar una pegatina de verdad, Health Connect con el permiso dado, y el entrenador con una clave de verdad: lo tiene que hacer el autor.
+- La manada y el feed entre dos personas de verdad. El aviso del gimnasio sonando.
+- El correo para recuperar la contraseña necesita un SMTP propio.
 
 **Por dónde seguir**
-1. Suite, APK, y ver en el teléfono lo de arriba.
-2. Lo que falta antes del reloj: Health Connect (LF-504), NFC (LF-308), entrada y salida (LF-424), OpenPowerlifting (LF-419), IA y MCP (LF-506, LF-507), módulos (LF-924), amigos (LF-605), suscripción (LF-606) y preparar la publicación (LF-801, LF-803 a LF-805).
-3. Poner al día `REGISTRO_FUNCIONES.md`, `FASE_1.md` (manada por Realtime, SQL ya aplicado en `supabase/migrations`), `MASTER_INDEX.md` y `DESIGN.md`.
-4. Pausa para que se pruebe todo, y después el reloj.
+1. **Pausa** para que se pruebe todo en el teléfono.
+2. Preparar la publicación (LF-801 a LF-805), la suscripción (LF-606, con la Play Console) y el servidor MCP (LF-507).
+3. Después, el reloj (LF-701).
 
 ## 24 de diciembre de 2026, la fluidez y la base de la nube (decimoctava tanda)
 

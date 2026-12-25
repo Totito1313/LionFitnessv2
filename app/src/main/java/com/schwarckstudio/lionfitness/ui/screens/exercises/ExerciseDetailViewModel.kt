@@ -50,6 +50,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Lo que falta saber de alguien para compararlo con quienes compiten. */
+enum class Lacks { Weight, Sex }
+
 /** [sessions] va de la más reciente a la más antigua; [routines] son las que lo llevan, y [similar], otros que trabajan lo mismo. */
 data class ExerciseDetailUiState(
     val exercise: Exercise? = null, val sessions: List<ExerciseSession>? = null, val nextLoad: NextLoad? = null,
@@ -57,7 +60,7 @@ data class ExerciseDetailUiState(
     /** La zona que la persona cuida y este ejercicio carga, y otro parecido que no la carga. */
     val care: Care? = null, val instead: Exercise? = null,
     /** Solo en los tres de competición: dónde queda uno. [lacksBody]: falta saber cuánto pesa la persona, o con quién compararla. */
-    val rivals: CompetitorPlace? = null, val lacksBody: Boolean = false
+    val rivals: CompetitorPlace? = null, val lacks: Lacks? = null
 )
 
 @HiltViewModel
@@ -85,23 +88,23 @@ class ExerciseDetailViewModel @Inject constructor(
                 val times = sessions.flatMap { (_, sets) -> sets.map { it.exerciseId }.distinct() }.groupingBy { it }.eachCount()
                 looks.byId.values.filter { look -> look.exercises.any { it.exerciseId == id } } to similarTo(exercise, all, times, gear = wish.gear)
             }.flowOn(Dispatchers.Default).onStart { emit(emptyList<RoutineLook>() to emptyList()) }
-            combine(getExercise(id), workouts.getAllSessionsWithSets(), around, settings.care) { exercise, all, (routines, similar), cares ->
+            val self = combine(users.profile, body.getAll()) { profile, measures -> Gender.from(profile.gender) to (measures.filter { it.metric == BodyMetric.WEIGHT }.maxByOrNull { it.day }?.value ?: profile.weight) }
+            combine(getExercise(id), workouts.getAllSessionsWithSets(), around, settings.care, self) { exercise, all, (routines, similar), cares, (gender, weight) ->
                 val care = exercise?.let { one -> cares.firstOrNull { one.strains(listOf(it)) } }
-                val (rivals, lacksBody) = rivalsOf(id, all)
-                ExerciseDetailUiState(exercise, all.sessionsOf(id), getNextLoad(id), exercise?.let { baseOf(it) }, routines, similar, care, if (care == null) null else similar.firstOrNull { !it.exercise.strains(cares) }?.exercise, rivals, lacksBody)
+                val (rivals, lacks) = rivalsOf(id, all, gender, weight)
+                ExerciseDetailUiState(exercise, all.sessionsOf(id), getNextLoad(id), exercise?.let { baseOf(it) }, routines, similar, care, if (care == null) null else similar.firstOrNull { !it.exercise.strains(cares) }?.exercise, rivals, lacks)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExerciseDetailUiState())
 
     /** El máximo es el calculado de su mejor serie: quien entrena no suele probar una sola repetición. */
-    private suspend fun rivalsOf(id: String, all: List<WorkoutSessionWithSets>): Pair<CompetitorPlace?, Boolean> {
-        val lift = competitionLift(id) ?: return null to false
-        val max = all.flatMap { it.sets }.filter { it.exerciseId == id && it.weight > 0 && it.reps > 0 }.maxOfOrNull { estimatedOneRepMax(it.weight, it.reps.coerceAtMost(MOST_REPS)) } ?: return null to false
-        val profile = users.profile.first()
-        val isFemale = when (Gender.from(profile.gender)) { Gender.FEMALE -> true; Gender.MALE -> false; else -> null }
-        val weight = body.getAll().first().filter { it.metric == BodyMetric.WEIGHT }.maxByOrNull { it.day }?.value ?: profile.weight
-        if (isFemale == null || weight == null || weight <= 0) return null to true
-        return withContext(Dispatchers.IO) { competitors.table }.place(isFemale, weight, lift, max) to false
+    private suspend fun rivalsOf(id: String, all: List<WorkoutSessionWithSets>, gender: Gender?, weight: Double?): Pair<CompetitorPlace?, Lacks?> {
+        val lift = competitionLift(id) ?: return null to null
+        val max = all.flatMap { it.sets }.filter { it.exerciseId == id && it.weight > 0 && it.reps > 0 }.maxOfOrNull { estimatedOneRepMax(it.weight, it.reps.coerceAtMost(MOST_REPS)) } ?: return null to null
+        val isFemale = when (gender) { Gender.FEMALE -> true; Gender.MALE -> false; else -> null }
+        if (weight == null || weight <= 0) return null to Lacks.Weight
+        if (isFemale == null) return null to Lacks.Sex
+        return withContext(Dispatchers.IO) { competitors.table }.place(isFemale, weight, lift, max) to null
     }
 
     /** La etiqueta que ya traía la máquina: se recuerda de qué ejercicio es. */
