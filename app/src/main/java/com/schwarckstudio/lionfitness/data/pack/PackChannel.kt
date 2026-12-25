@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.data.pack
 
 import com.schwarckstudio.lionfitness.domain.logic.PackPlan
+import com.schwarckstudio.lionfitness.domain.logic.PackRoar
 import com.schwarckstudio.lionfitness.domain.logic.PackStatus
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.realtime.RealtimeChannel
@@ -25,6 +26,9 @@ sealed interface PackMessage {
 
     /** El entreno de quien abrió la sala, para hacer lo mismo. */
     data class Plan(val plan: PackPlan) : PackMessage
+
+    /** Alguien ruge para animar a los demás. */
+    data class Roar(val roar: PackRoar) : PackMessage
 }
 
 /** Por dónde se hablan. Hoy, por internet; por Bluetooth sería otra de estas. */
@@ -49,7 +53,7 @@ class SupabasePackChannels @Inject constructor(private val client: SupabaseClien
 
     private class Room(private val client: SupabaseClient, private val channel: RealtimeChannel) : PackChannel {
         override val messages: Flow<PackMessage> = merge(
-            channel.broadcastFlow<PackStatus>(STATUS).map { PackMessage.Status(it) }, channel.broadcastFlow<Greeting>(HELLO).map { PackMessage.Hello }, channel.broadcastFlow<PackPlan>(PLAN).map { PackMessage.Plan(it) }
+            channel.broadcastFlow<PackStatus>(STATUS).map { PackMessage.Status(it) }, channel.broadcastFlow<Greeting>(HELLO).map { PackMessage.Hello }, channel.broadcastFlow<PackRoar>(ROAR).map { PackMessage.Roar(it) }, channel.broadcastFlow<PackPlan>(PLAN).map { PackMessage.Plan(it) }
         )
 
         override val isOpen: Flow<Boolean> = channel.status.map { it == RealtimeChannel.Status.SUBSCRIBED }.distinctUntilChanged()
@@ -60,6 +64,7 @@ class SupabasePackChannels @Inject constructor(private val client: SupabaseClien
             is PackMessage.Status -> channel.broadcast(STATUS, message.status)
             PackMessage.Hello -> channel.broadcast(HELLO, Greeting(1))
             is PackMessage.Plan -> channel.broadcast(PLAN, message.plan)
+            is PackMessage.Roar -> channel.broadcast(ROAR, message.roar)
         }
 
         /** Sin sala no se deja ninguna conexión abierta: gastaría batería por nada. */
@@ -76,5 +81,6 @@ class SupabasePackChannels @Inject constructor(private val client: SupabaseClien
         const val STATUS = "status"
         const val HELLO = "hello"
         const val PLAN = "plan"
+        const val ROAR = "roar"
     }
 }

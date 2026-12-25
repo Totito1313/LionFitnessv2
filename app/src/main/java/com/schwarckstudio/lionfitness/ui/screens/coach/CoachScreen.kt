@@ -27,6 +27,7 @@ import com.schwarckstudio.lionfitness.ui.components.coach.TipOf
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -56,6 +57,10 @@ fun CoachScreen(viewModel: CoachViewModel = hiltViewModel()) {
         if (state.rests.isEmpty() && state.tips.isEmpty()) Box(Modifier.align(Alignment.CenterHorizontally).padding(vertical = LionSpace.x28)) {
             LionEmpty(UiIcons.Sparkle, stringResource(R.string.coach_empty_title), stringResource(R.string.coach_empty_message))
         }
-        LionRowGroup(null) { LionRow(stringResource(R.string.guide_title), icon = UiIcons.Heart, subtitle = stringResource(R.string.guide_row_note), onClick = { hasGuide = true }) }
+        LionRowGroup(null) {
+            LionRow(stringResource(R.string.trainer_title), icon = UiIcons.Sparkle, subtitle = stringResource(R.string.trainer_note), onClick = { navigator.navigate(Screen.Trainer) })
+            RowDivider()
+            LionRow(stringResource(R.string.guide_title), icon = UiIcons.Heart, subtitle = stringResource(R.string.guide_row_note), onClick = { hasGuide = true })
+        }
     }
 }

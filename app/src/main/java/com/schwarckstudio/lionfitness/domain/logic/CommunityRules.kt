@@ -24,6 +24,19 @@ fun recordsOf(report: WorkoutReport): List<PostedRecord> = report.records.mapNot
 /** El rugido se ve al momento, antes de que el servidor lo sepa. */
 fun List<FeedItem>.roared(id: String, on: Boolean): List<FeedItem> = map { if (it.id != id || it.roared == on) it else it.copy(roared = on, roars = (it.roars + if (on) 1 else -1).coerceAtLeast(0)) }
 
+/** Ir a un evento también se ve al momento. */
+fun List<FeedItem>.goesTo(id: String, on: Boolean): List<FeedItem> = map { if (it.id != id || it.goes == on) it else it.copy(goes = on, going = (it.going + if (on) 1 else -1).coerceAtLeast(0)) }
+
+/** De quién se quiere ver. */
+enum class FeedFilter { All, Friends, Gym }
+
+/** Lo de los amigos es lo que no va a un gimnasio; lo del gimnasio, lo que publica él y lo que su gente cuenta en él. */
+fun List<FeedItem>.from(filter: FeedFilter): List<FeedItem> = when (filter) {
+    FeedFilter.All -> this
+    FeedFilter.Friends -> filter { it.gym == null }
+    FeedFilter.Gym -> filter { it.gym != null }
+}
+
 /** Lo que llega más viejo se pone detrás, sin repetir. */
 fun List<FeedItem>.withOlder(older: List<FeedItem>): List<FeedItem> = (this + older).distinctBy { it.id }
 

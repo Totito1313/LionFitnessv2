@@ -3,10 +3,13 @@ package com.schwarckstudio.lionfitness.data.repository
 import android.content.Context
 import android.util.AtomicFile
 import android.util.Log
+import com.schwarckstudio.lionfitness.domain.logic.goesTo
 import com.schwarckstudio.lionfitness.domain.logic.roared
 import com.schwarckstudio.lionfitness.domain.logic.withOlder
 import com.schwarckstudio.lionfitness.domain.model.CommunityMe
+import com.schwarckstudio.lionfitness.domain.model.CommunityNews
 import com.schwarckstudio.lionfitness.domain.model.FeedItem
+import com.schwarckstudio.lionfitness.domain.model.FriendWeek
 import com.schwarckstudio.lionfitness.domain.model.PostComment
 import com.schwarckstudio.lionfitness.domain.model.PostKind
 import com.schwarckstudio.lionfitness.domain.model.ReportReason
@@ -17,6 +20,10 @@ import io.github.jan.supabase.postgrest.rpc
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +49,11 @@ class CommunityException(val problem: CommunityProblem, cause: Throwable? = null
 
 /** Lo último que se supo de Comunidad. [me]: null si aún no se ha entrado. */
 @Serializable
-data class CommunityState(val me: CommunityMe? = null, val feed: List<FeedItem> = emptyList(), val hasMore: Boolean = false)
+data class CommunityState(
+    val me: CommunityMe? = null, val feed: List<FeedItem> = emptyList(), val hasMore: Boolean = false, val week: List<FriendWeek> = emptyList(),
+    /** Si se avisa de lo que otros hacen con lo mío, y hasta cuándo se ha avisado ya. */
+    val alerts: Boolean = true, val told: String? = null
+)
 
 /**
  * Lo que cuenta la gente de uno. Se lee siempre lo guardado en el teléfono, y el servidor lo pone al día. Publicar, contestar y rugir sí piden conexión: son cosas que se le dicen a otros.
@@ -98,8 +109,25 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
         if (!hasAccount) return forget()
         val who = asking { postgrest.rpc("my_community").data }.let { if (it.isBlank() || it == "null") null else json.decodeFromString<CommunityMe>(it) }
         val feed = page(null)
-        keep { CommunityState(who, feed, feed.size >= PAGE) }
+        val week = if (who == null) emptyList() else asking { json.decodeFromString<List<FriendWeek>>(postgrest.rpc("community_week", buildJsonObject { put("since", LocalDate.now().with(DayOfWeek.MONDAY).atStartOfDay(ZoneId.systemDefault()).toInstant().toString()) }).data) }
+        // Quien acaba de entrar no necesita que le avisen de lo de antes
+        keep { it.copy(me = who, feed = feed, hasMore = feed.size >= PAGE, week = week, told = if (who == null) null else it.told ?: Instant.now().toString()) }
     }
+
+    /** Lo que otros han hecho con lo mío y aún no se ha avisado. Al pedirlo se da por avisado. */
+    suspend fun news(): List<CommunityNews> {
+        val now = state.first()
+        if (!hasAccount || now.me == null || !now.alerts) return emptyList()
+        val since = now.told ?: Instant.now().toString()
+        val all = asking { json.decodeFromString<List<CommunityNews>>(postgrest.rpc("community_news", buildJsonObject { put("since", since) }).data) }
+        all.maxOfOrNull { it.at }?.let { last -> keep { it.copy(told = last) } }
+        return all
+    }
+
+    /** Con la pantalla delante ya se está viendo: no hace falta avisar de ello después. */
+    suspend fun seen() = keep { if (it.me == null) it else it.copy(told = Instant.now().toString()) }
+
+    suspend fun setAlerts(on: Boolean) = keep { it.copy(alerts = on, told = Instant.now().toString()) }
 
     /** Lo que sigue hacia atrás. */
     suspend fun more() {
@@ -182,6 +210,20 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
             }
         } catch (e: CommunityException) {
             keep { it.copy(feed = it.feed.roared(postId, !on)) }
+            throw e
+        }
+    }
+
+    suspend fun go(postId: String, on: Boolean) {
+        val id = me()
+        keep { it.copy(feed = it.feed.goesTo(postId, on)) }
+        try {
+            asking {
+                if (on) postgrest.from("gym_event_goers").insert(buildJsonObject { put("post_id", postId); put("user_id", id) })
+                else postgrest.from("gym_event_goers").delete { filter { eq("post_id", postId); eq("user_id", id) } }
+            }
+        } catch (e: CommunityException) {
+            keep { it.copy(feed = it.feed.goesTo(postId, !on)) }
             throw e
         }
     }

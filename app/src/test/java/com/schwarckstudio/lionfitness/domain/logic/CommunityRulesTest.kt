@@ -4,6 +4,8 @@ import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.model.FeedItem
 import com.schwarckstudio.lionfitness.domain.model.PostKind
+import com.schwarckstudio.lionfitness.domain.model.PostGym
+import com.schwarckstudio.lionfitness.domain.model.PostedBadge
 import com.schwarckstudio.lionfitness.domain.model.PostedWork
 import com.schwarckstudio.lionfitness.domain.model.PostedWorkout
 import kotlinx.serialization.json.Json
@@ -41,6 +43,28 @@ class CommunityRulesTest {
         assertEquals(3, feed.roared("a", true).roared("a", true).first().roars)
         assertEquals(feed, feed.roared("a", true).roared("a", false))
         assertEquals(0, listOf(item("a", roars = 0, roared = true)).roared("a", false).first().roars)
+    }
+
+    @Test
+    fun `going to an event counts once and can be undone`() {
+        val feed = listOf(item("a", "event").copy(going = 3))
+        assertEquals(4 to true, feed.goesTo("a", true).goesTo("a", true).first().let { it.going to it.goes })
+        assertEquals(feed, feed.goesTo("a", true).goesTo("a", false))
+    }
+
+    @Test
+    fun `the feed can be looked at from one side`() {
+        val gym = PostGym("g", "Gym")
+        val feed = listOf(item("friend"), item("mate").copy(gym = gym), item("news", "news").copy(from = "gym", gym = gym))
+        assertEquals(listOf("friend"), feed.from(FeedFilter.Friends).map { it.id })
+        assertEquals(listOf("mate", "news"), feed.from(FeedFilter.Gym).map { it.id })
+        assertEquals(feed, feed.from(FeedFilter.All))
+    }
+
+    @Test
+    fun `a badge travels by its name`() {
+        val post = PostedBadge("Tonnes", 3, 72)
+        assertEquals(post, item("a", "badge").copy(data = Json.encodeToJsonElement(PostedBadge.serializer(), post).jsonObject).badge)
     }
 
     @Test

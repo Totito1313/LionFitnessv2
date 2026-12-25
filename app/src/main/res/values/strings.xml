@@ -3410,4 +3410,23 @@
     <string name="news_bring_text">De Strong o de Hevy, con el archivo que exportan</string>
     <string name="news_parts">Apaga lo que no uses</string>
     <string name="news_parts_text">Desaparece de la vista y no se borra nada</string>
+    <string name="feed_week">Esta semana</string>
+    <string name="feed_you">Tú</string>
+    <plurals name="feed_workouts"><item quantity="one">%1$d entreno</item><item quantity="many">%1$d entrenos</item><item quantity="other">%1$d entrenos</item></plurals>
+    <string name="feed_all">Todo</string>
+    <string name="feed_gym">Gimnasio</string>
+    <string name="feed_none_title">Nada por aquí todavía</string>
+    <string name="feed_none_note">Prueba con «Todo»: lo demás está ahí.</string>
+    <string name="feed_badge">Nivel %1$d: %2$s</string>
+    <string name="event_go">Me apunto</string>
+    <string name="event_going">Voy</string>
+    <plurals name="event_people"><item quantity="one">Va %1$d persona</item><item quantity="many">Van %1$d personas</item><item quantity="other">Van %1$d personas</item></plurals>
+    <string name="news_comment">%1$s te ha contestado</string>
+    <string name="news_roar">%1$s ha rugido a lo tuyo</string>
+    <plurals name="news_roars"><item quantity="one">%1$s y %2$d persona más han rugido a lo tuyo</item><item quantity="many">%1$s y %2$d personas más han rugido a lo tuyo</item><item quantity="other">%1$s y %2$d personas más han rugido a lo tuyo</item></plurals>
+    <string name="news_friend_text">Verás aquí lo que cuente a sus amigos</string>
+    <string name="community_alerts">Avisarme</string>
+    <string name="community_alerts_note">Cuando contesten o rujan a lo mío</string>
+    <string name="pack_roar">Rugir a la manada</string>
+    <string name="pack_roared">¡%1$s te ruge!</string>
 </resources>

@@ -36,7 +36,10 @@ import com.schwarckstudio.lionfitness.domain.logic.PackMate
 import com.schwarckstudio.lionfitness.domain.logic.PackMood
 import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterPill
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -56,6 +59,16 @@ fun PackStrip(modifier: Modifier = Modifier, viewModel: PackViewModel = hiltView
     var isOpen by rememberSaveable { mutableStateOf(false) }
     if (isOpen) PackSheet({ isOpen = false })
     val pack = state.pack
+    val haptics = rememberLionHaptics()
+    val toasts = LocalToasts.current
+    val nameless = stringResource(R.string.pack_nameless)
+    val roared = stringResource(R.string.pack_roared, "%s")
+    LaunchedEffect(Unit) {
+        viewModel.roars.collect { name ->
+            haptics.roar()
+            toasts.show(roared.replace("%s", name.ifEmpty { nameless }), LionTone.Accent)
+        }
+    }
     AnimatedVisibility(pack.isActive, modifier) {
         val now = rememberClock(pack.mates)
         val turn = Pack.turnAt(workout.next?.exercise, workout.restTimeRemaining, workout.isRestTimerRunning, pack.mates, now)
@@ -65,6 +78,7 @@ fun PackStrip(modifier: Modifier = Modifier, viewModel: PackViewModel = hiltView
                 Text(stringResource(if (pack.isJoined) R.string.pack_waiting else R.string.pack_joining), color = ink, style = LionType.control.copy(fontWeight = FontWeight.Bold))
             }
             // Con uno solo hay sitio para decir también en qué está
+            if (pack.mates.isNotEmpty()) PosterPill({ if (viewModel.roar()) haptics.roar() }, description = stringResource(R.string.pack_roar)) { ink -> Icon(UiIcons.Roar, null, Modifier.size(LionIcon.Row), ink) }
             pack.mates.forEach { mate -> key(mate.status.id) { MatePill(mate, now, isTurn = mate == turn, isFull = pack.mates.size == 1) { isOpen = true } } }
         }
     }

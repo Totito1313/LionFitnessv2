@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
+import android.os.SystemClock
 import android.util.Log
 import com.schwarckstudio.lionfitness.data.mapper.ExportMapper
 import com.schwarckstudio.lionfitness.data.pack.PackChannel
@@ -11,6 +12,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Pack
 import com.schwarckstudio.lionfitness.domain.logic.PackMate
 import com.schwarckstudio.lionfitness.domain.logic.PackMood
 import com.schwarckstudio.lionfitness.domain.logic.PackPlan
+import com.schwarckstudio.lionfitness.domain.logic.PackRoar
 import com.schwarckstudio.lionfitness.domain.logic.PackStatus
 import java.util.UUID
 import javax.inject.Inject
@@ -22,8 +24,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -49,6 +54,23 @@ class PackManager @Inject constructor(private val channels: PackChannels, privat
     private val scope = CoroutineScope(Dispatchers.Main)
     private val _state = MutableStateFlow(PackState())
     val state: StateFlow<PackState> = _state.asStateFlow()
+
+    private val _roars = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    /** Quién acaba de rugir. */
+    val roars: SharedFlow<String> = _roars.asSharedFlow()
+
+    private var room: PackChannel? = null
+    private var lastRoar = -ROAR_AGAIN
+
+    /** Anima a los demás. Falso si acaba de hacerlo o ahora mismo no hay señal: así no se dice que salió algo que no ha salido. */
+    fun roar(): Boolean {
+        val channel = room.takeIf { _state.value.isJoined } ?: return false
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastRoar < ROAR_AGAIN) return false
+        lastRoar = now
+        scope.launch { channel.tell(PackMessage.Roar(PackRoar(me, settings.packName.first()))) }
+        return true
+    }
 
     /** Quién soy en la sala. Cambia en cada una: no sirve para seguir a nadie. */
     private var me = ""
@@ -112,6 +134,7 @@ class PackManager @Inject constructor(private val channels: PackChannels, privat
             _state.update { it.copy(isJoined = isOpen) }
             if (!isOpen) return@collectLatest
             onJoined()
+            room = channel
             channel.tell(PackMessage.Hello)
             coroutineScope {
                 // Solo cuando cambia algo que a los demás les importa: el descanso lo cuenta cada teléfono
@@ -139,6 +162,7 @@ class PackManager @Inject constructor(private val channels: PackChannels, privat
                 say(channel)
                 if (isHost) offer(channel)
             }
+            is PackMessage.Roar -> if (message.roar.id != me) _roars.tryEmit(message.roar.name.trim().take(Pack.LONGEST_NAME))
             is PackMessage.Plan -> if (!isHost && Pack.accepts(message.plan)) _state.update { it.copy(plan = message.plan) }
         }
     }
@@ -177,6 +201,7 @@ class PackManager @Inject constructor(private val channels: PackChannels, privat
     private companion object {
         const val TAG = "Pack"
         const val HEARTBEAT = 45_000L
+        const val ROAR_AGAIN = 4_000L
         const val FIRST_WAIT = 2_000L
         const val LONGEST_WAIT = 60_000L
         const val GOODBYE_MILLIS = 3_000L

@@ -37,7 +37,9 @@ enum class PostKind(val key: String) {
 @Serializable
 data class FeedItem(
     val id: String, val from: String, val at: String, val kind: String, val title: String? = null, val body: String? = null, val data: JsonObject? = null, @SerialName("starts_at") val startsAt: String? = null,
-    val author: Person? = null, val gym: PostGym? = null, val roars: Int = 0, val roared: Boolean = false, val comments: Int = 0, val mine: Boolean = false, val removable: Boolean = false
+    val author: Person? = null, val gym: PostGym? = null, val roars: Int = 0, val roared: Boolean = false, val comments: Int = 0, val mine: Boolean = false, val removable: Boolean = false,
+    /** De un evento: cuántos van y si voy yo. */
+    val going: Int = 0, val goes: Boolean = false
 ) {
     val type: PostKind get() = PostKind.of(kind)
     val isFromGym: Boolean get() = from == "gym"
@@ -48,6 +50,7 @@ data class FeedItem(
     val workout: PostedWorkout? get() = read(PostKind.Workout, PostedWorkout.serializer())
     val routine: PostedRoutine? get() = read(PostKind.Routine, PostedRoutine.serializer())
     val record: PostedRecord? get() = read(PostKind.Record, PostedRecord.serializer())
+    val badge: PostedBadge? get() = read(PostKind.Badge, PostedBadge.serializer())
 
     private fun <T> read(kind: PostKind, shape: kotlinx.serialization.KSerializer<T>): T? = if (type != kind) null else data?.let { runCatching { Lenient.decodeFromJsonElement(shape, it) }.getOrNull() }
 }
@@ -84,6 +87,24 @@ data class PostedRoutine(val routine: RoutineExportDto, val work: PostedWork = P
 
 @Serializable
 data class PostedRecord(@SerialName("exercise_id") val exerciseId: String, val exercise: String, val kilos: Double, val reps: Int)
+
+/** Una insignia ganada: cuál, su nivel y lo que se llevaba. */
+@Serializable
+data class PostedBadge(val badge: String, val level: Int, val value: Int)
+
+/** Lo que alguien contó esta semana. Lo que no publicó no cuenta ni se sabe. */
+@Serializable
+data class FriendWeek(val id: String, val name: String, val color: String? = null, val workouts: Int = 0, val minutes: Int = 0, val kilos: Int = 0, val mine: Boolean = false) {
+    val person: Person get() = Person(id, name, color)
+}
+
+/** Lo que otro ha hecho con lo de uno. */
+enum class NewsKind(val key: String) { Comment("comment"), Roar("roar"), Friend("friend") }
+
+@Serializable
+data class CommunityNews(val kind: String, val at: String, val post: String? = null, val title: String? = null, val who: String, val text: String? = null, val many: Int = 1) {
+    val type: NewsKind? get() = NewsKind.entries.find { it.key == kind }
+}
 
 /** Por qué se denuncia algo. El nombre es el del servidor. */
 enum class ReportReason(val key: String) { Spam("spam"), Abuse("abuse"), Nudity("nudity"), Danger("danger"), Other("other") }

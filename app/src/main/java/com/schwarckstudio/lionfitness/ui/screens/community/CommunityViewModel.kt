@@ -17,6 +17,7 @@ import com.schwarckstudio.lionfitness.domain.logic.postOf
 import com.schwarckstudio.lionfitness.domain.logic.recordsOf
 import com.schwarckstudio.lionfitness.domain.model.PostComment
 import com.schwarckstudio.lionfitness.domain.model.PostKind
+import com.schwarckstudio.lionfitness.domain.model.PostedBadge
 import com.schwarckstudio.lionfitness.domain.model.PostedRecord
 import com.schwarckstudio.lionfitness.domain.model.PostedRoutine
 import com.schwarckstudio.lionfitness.domain.model.PostedWork
@@ -51,13 +52,14 @@ sealed interface Attachment {
     data class Workout(val post: PostedWorkout) : Attachment
     data class Record(val post: PostedRecord) : Attachment
     data class Routine(val post: PostedRoutine) : Attachment
+    data class Badge(val post: PostedBadge) : Attachment
 }
 
 /** Lo que hay a mano para contar: el último entreno, sus récords y las rutinas propias, por su id y su nombre. */
 data class ToTell(val workout: PostedWorkout? = null, val records: List<PostedRecord> = emptyList(), val routines: List<Pair<String, String>> = emptyList())
 
 data class CommunityUiState(
-    val isLoading: Boolean = true, val hasAccount: Boolean = false, val community: CommunityState = CommunityState(), val isWorking: Boolean = false, val isRefreshing: Boolean = false, @StringRes val problem: Int? = null,
+    val isLoading: Boolean = true, val hasAccount: Boolean = false, val community: CommunityState = CommunityState(), val isWorking: Boolean = false, val isRefreshing: Boolean = false, val isPulled: Boolean = false, @StringRes val problem: Int? = null,
     /** Los comentarios de la publicación abierta. Null mientras llegan. */
     val comments: List<PostComment>? = null
 ) {
@@ -69,12 +71,12 @@ class CommunityViewModel @Inject constructor(
     private val repository: CommunityRepository, private val getReports: GetWorkoutReportsUseCase, private val getLooks: GetRoutineLooksUseCase, private val routines: RoutinesRepository, private val saveRoutine: SaveSharedRoutineUseCase,
     private val qr: QrCodeGenerator, auth: Auth
 ) : ViewModel() {
-    private data class Work(val isWorking: Boolean = false, val isRefreshing: Boolean = false, val problem: Int? = null, val comments: List<PostComment>? = null)
+    private data class Work(val isWorking: Boolean = false, val isRefreshing: Boolean = false, val isPulled: Boolean = false, val problem: Int? = null, val comments: List<PostComment>? = null)
 
     private val work = MutableStateFlow(Work())
 
     val state: StateFlow<CommunityUiState> = combine(repository.state, auth.sessionStatus.map { it is SessionStatus.Authenticated }, work) { community, hasAccount, work ->
-        CommunityUiState(false, hasAccount, community, work.isWorking, work.isRefreshing, work.problem, work.comments)
+        CommunityUiState(false, hasAccount, community, work.isWorking, work.isRefreshing, work.isPulled, work.problem, work.comments)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CommunityUiState())
 
     val toTell: StateFlow<ToTell> = combine(getReports(), getLooks()) { reports, looks ->
@@ -82,17 +84,19 @@ class CommunityViewModel @Inject constructor(
         ToTell(last?.let(::postOf), last?.let(::recordsOf).orEmpty().take(3), looks.byId.values.filter { it.exercises.isNotEmpty() }.map { it.id to it.name }.take(MOST_ROUTINES))
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ToTell())
 
-    /** Sin conexión no se dice nada: se ve lo que ya había. */
-    fun refresh() {
+    /** Sin conexión no se dice nada, porque se ve lo que ya había; salvo a quien tiró de la lista para ponerla al día. */
+    fun refresh(isPulled: Boolean = false) {
         if (work.value.isRefreshing) return
-        work.update { it.copy(isRefreshing = true) }
+        work.update { it.copy(isRefreshing = true, isPulled = isPulled) }
         viewModelScope.launch {
             try {
                 repository.refresh()
+                repository.seen()
             } catch (e: CommunityException) {
                 Log.i("Community", "Sin poner al día: ${e.problem}")
+                if (isPulled) work.update { it.copy(problem = e.problem.text) }
             } finally {
-                work.update { it.copy(isRefreshing = false) }
+                work.update { it.copy(isRefreshing = false, isPulled = false) }
             }
         }
     }
@@ -122,6 +126,14 @@ class CommunityViewModel @Inject constructor(
         viewModelScope.launch { try { repository.roar(id, on) } catch (e: CommunityException) { work.update { it.copy(problem = e.problem.text) } } }
     }
 
+    fun go(id: String, on: Boolean) {
+        viewModelScope.launch { try { repository.go(id, on) } catch (e: CommunityException) { work.update { it.copy(problem = e.problem.text) } } }
+    }
+
+    fun setAlerts(on: Boolean) {
+        viewModelScope.launch { repository.setAlerts(on) }
+    }
+
     fun delete(id: String, onDone: () -> Unit) = act { repository.delete(id); onDone() }
     fun report(postId: String, commentId: String?, reason: ReportReason, onDone: () -> Unit) = act { repository.report(postId, commentId, reason); onDone() }
 
@@ -132,6 +144,7 @@ class CommunityViewModel @Inject constructor(
             is Attachment.Workout -> PostKind.Workout to Json.encodeToJsonElement(PostedWorkout.serializer(), attachment.post)
             is Attachment.Record -> PostKind.Record to Json.encodeToJsonElement(PostedRecord.serializer(), attachment.post)
             is Attachment.Routine -> PostKind.Routine to Json.encodeToJsonElement(PostedRoutine.serializer(), attachment.post)
+            is Attachment.Badge -> PostKind.Badge to Json.encodeToJsonElement(PostedBadge.serializer(), attachment.post)
         }
         repository.publish(kind, text, data?.jsonObject, gymId)
         onDone()

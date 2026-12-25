@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.Badge
 import com.schwarckstudio.lionfitness.domain.logic.FRIEND_LINK
 import com.schwarckstudio.lionfitness.domain.logic.spokenCode
 import com.schwarckstudio.lionfitness.domain.model.CommunityMe
@@ -36,6 +37,7 @@ import com.schwarckstudio.lionfitness.domain.model.FeedItem
 import com.schwarckstudio.lionfitness.domain.model.MyGym
 import com.schwarckstudio.lionfitness.domain.model.Person
 import com.schwarckstudio.lionfitness.domain.model.PostComment
+import com.schwarckstudio.lionfitness.domain.model.PostedBadge
 import com.schwarckstudio.lionfitness.domain.model.ReportReason
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -104,6 +106,7 @@ internal fun WriteSheet(gyms: List<MyGym>, viewModel: CommunityViewModel, first:
                 is Attachment.Workout -> WorkoutPoster(one.post)
                 is Attachment.Record -> RecordPoster(one.post)
                 is Attachment.Routine -> RoutinePoster(one.post, null)
+                is Attachment.Badge -> BadgePoster(one.post)
                 null -> FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                     if (picking) toTell.routines.forEach { (id, name) -> LionChip(name, false, { scope.launch { attached = viewModel.routineToTell(id); picking = false } }) }
                     else {
@@ -133,11 +136,11 @@ private const val MostTabs = 2
 
 /** Contar un entreno o una rutina desde su pantalla. Sin haber entrado en Comunidad, primero se entra. */
 @Composable
-fun TellSheet(workoutId: String? = null, routineId: String? = null, viewModel: CommunityViewModel = hiltViewModel(), gyms: GymViewModel = hiltViewModel(), onDismiss: () -> Unit) {
+fun TellSheet(workoutId: String? = null, routineId: String? = null, badge: Badge? = null, viewModel: CommunityViewModel = hiltViewModel(), gyms: GymViewModel = hiltViewModel(), onDismiss: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val gym by gyms.state.collectAsStateWithLifecycle()
     var attached by remember { mutableStateOf<Attachment?>(null) }
-    LaunchedEffect(workoutId, routineId) { attached = workoutId?.let { viewModel.workoutToTell(it) } ?: routineId?.let { viewModel.routineToTell(it) } }
+    LaunchedEffect(workoutId, routineId, badge) { attached = workoutId?.let { viewModel.workoutToTell(it) } ?: routineId?.let { viewModel.routineToTell(it) } ?: badge?.let { Attachment.Badge(PostedBadge(it.kind.name, it.level, it.value)) } }
     LaunchedEffect(state.hasAccount) { viewModel.refresh() }
     ProblemToast(state.problem, viewModel::problemShown)
     val first = attached

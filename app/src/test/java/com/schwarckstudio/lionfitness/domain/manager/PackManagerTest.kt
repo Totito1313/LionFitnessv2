@@ -37,6 +37,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import com.schwarckstudio.lionfitness.domain.logic.PackRoar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -174,6 +178,22 @@ class PackManagerTest {
         waitFor { room.closed == 1 }
         assertEquals(PackMood.Gone, room.statuses.last().mood)
         assertFalse(pack.state.value.isActive)
+    }
+
+    @Test
+    fun `a roar goes out only with a line and not twice in a row`() {
+        assertFalse("there is no room", pack.roar())
+        pack.join("ABCDEFGH")
+        waitFor { pack.state.value.isJoined && room.statuses.isNotEmpty() }
+        assertTrue(pack.roar())
+        assertFalse("too soon", pack.roar())
+        waitFor { room.said.any { it is PackMessage.Roar } }
+        val heard = mutableListOf<String>()
+        val listening = CoroutineScope(Dispatchers.Main).launch { pack.roars.collect { heard += it } }
+        idle()
+        hear(PackMessage.Roar(PackRoar("other", " Ana ")))
+        waitFor { heard == listOf("Ana") }
+        listening.cancel()
     }
 
     @Test

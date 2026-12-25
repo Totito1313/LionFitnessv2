@@ -3305,4 +3305,23 @@
     <string name="news_bring_text">From Strong or Hevy, with the file they export</string>
     <string name="news_parts">Turn off what you do not use</string>
     <string name="news_parts_text">It leaves the screen and nothing is deleted</string>
+    <string name="feed_week">This week</string>
+    <string name="feed_you">You</string>
+    <plurals name="feed_workouts"><item quantity="one">%1$d workout</item><item quantity="other">%1$d workouts</item></plurals>
+    <string name="feed_all">All</string>
+    <string name="feed_gym">Gym</string>
+    <string name="feed_none_title">Nothing here yet</string>
+    <string name="feed_none_note">Try “All”: the rest is there.</string>
+    <string name="feed_badge">Level %1$d: %2$s</string>
+    <string name="event_go">I am in</string>
+    <string name="event_going">Going</string>
+    <plurals name="event_people"><item quantity="one">%1$d person is going</item><item quantity="other">%1$d people are going</item></plurals>
+    <string name="news_comment">%1$s replied to you</string>
+    <string name="news_roar">%1$s roared at your post</string>
+    <plurals name="news_roars"><item quantity="one">%1$s and %2$d more person roared at your post</item><item quantity="other">%1$s and %2$d more people roared at your post</item></plurals>
+    <string name="news_friend_text">You will see here what they share with friends</string>
+    <string name="community_alerts">Let me know</string>
+    <string name="community_alerts_note">When someone replies or roars at my posts</string>
+    <string name="pack_roar">Roar at the pack</string>
+    <string name="pack_roared">%1$s roars at you!</string>
 </resources>

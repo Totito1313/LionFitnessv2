@@ -27,6 +27,10 @@ data class PackStatus(
     val seq: Long = 0
 )
 
+/** Un rugido, y de quién. */
+@Serializable
+data class PackRoar(val id: String, val name: String)
+
 /** El entreno de quien abrió la sala, para hacer lo mismo. [from]: quién es en la sala. */
 @Serializable
 data class PackPlan(val from: String, val name: String, val routine: RoutineExportDto)

@@ -29,6 +29,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Badge
 import com.schwarckstudio.lionfitness.domain.logic.BadgeKind
 import com.schwarckstudio.lionfitness.domain.logic.Challenge
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.ui.components.challenges.BadgeMark
 import com.schwarckstudio.lionfitness.ui.components.challenges.BadgePill
@@ -38,6 +39,8 @@ import com.schwarckstudio.lionfitness.ui.components.challenges.amount
 import com.schwarckstudio.lionfitness.ui.components.challenges.how
 import com.schwarckstudio.lionfitness.ui.components.challenges.label
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSegments
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
@@ -48,11 +51,13 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.community.TellSheet
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
@@ -66,7 +71,9 @@ fun ChallengesScreen(viewModel: ChallengesViewModel = hiltViewModel()) {
     val today = remember(state) { LocalDate.now() }
     var opened by rememberSaveable { mutableStateOf<BadgeKind?>(null) }
     ConfigureTopBar(stringResource(R.string.widget_challenges), onBackClick = { navigator.back() }, actions = listOf(TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { navigator.navigate(Screen.Share(ShareTopic.Month)) }))
-    state.badges.find { it.kind == opened }?.let { BadgeSheet(it) { opened = null } }
+    var telling by remember { mutableStateOf<Badge?>(null) }
+    telling?.let { TellSheet(badge = it) { telling = null } }
+    state.badges.find { it.kind == opened }?.let { BadgeSheet(it, { opened = null; telling = it }) { opened = null } }
     if (state.isLoading) return
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding()), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         state.badges.filter { it.next != null }.maxByOrNull { it.progress }?.let { NearestBadge(it) { opened = it.kind } }
@@ -100,12 +107,13 @@ private fun PastMonth(month: YearMonth, challenges: List<Challenge>) {
 
 /** Cómo se gana una insignia, qué día se ganó cada nivel y lo que piden los que faltan. */
 @Composable
-private fun BadgeSheet(badge: Badge, onDismiss: () -> Unit) {
+private fun BadgeSheet(badge: Badge, onTell: () -> Unit, onDismiss: () -> Unit) {
     val colors = LionTheme.colors
     LionSheet(onDismiss, title = badge.kind.label, subtitle = badge.kind.how, scrolls = false) {
         Column(Modifier.fillMaxWidth().fadingVerticalScroll(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             BadgeMark(badge, Modifier.padding(top = LionSpace.x12), size = LionSize.Tile * 1.6f)
             Text(stringResource(R.string.badge_so_far, badge.kind.amount(badge.value)), style = LionType.title, color = colors.TextPrimary)
+            if (badge.level > 0 && Module.Community.isOn) LionButton(stringResource(R.string.feed_tell), onTell, icon = UiIcons.Community, style = LionButtonStyle.Secondary)
             badge.kind.goals.forEachIndexed { index, goal ->
                 Hairline()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {

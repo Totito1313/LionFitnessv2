@@ -15,6 +15,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
@@ -61,6 +62,8 @@ internal fun CommunityPage(viewModel: CommunityViewModel = hiltViewModel(), gyms
         if (me != null) {
             RowDivider()
             LionRow(stringResource(R.string.friends_title), icon = UiIcons.Users, subtitle = pluralStringResource(R.plurals.friends_count, me.friends.size, me.friends.size), onClick = { sheet = CommunitySheet.Friends })
+            RowDivider()
+            LionSwitchRow(stringResource(R.string.community_alerts), state.community.alerts, viewModel::setAlerts, icon = UiIcons.Bell, subtitle = stringResource(R.string.community_alerts_note))
             RowDivider()
             LionRow(stringResource(R.string.friends_new_code), icon = UiIcons.Turn, subtitle = stringResource(R.string.friends_new_code_note), onClick = { viewModel.newCode { toasts.show(changed, LionTone.Success); sheet = CommunitySheet.Friends } })
         }

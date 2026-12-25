@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,7 +38,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.FeedFilter
 import com.schwarckstudio.lionfitness.domain.logic.GYM_LINK
+import com.schwarckstudio.lionfitness.domain.logic.from
 import com.schwarckstudio.lionfitness.domain.model.Membership
 import com.schwarckstudio.lionfitness.domain.model.MembershipState
 import com.schwarckstudio.lionfitness.domain.model.MyGym
@@ -49,8 +52,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRefresh
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
@@ -102,6 +107,7 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
     )
     if (state.isLoading || gym.isLoading) return
     val close = { sheet = null; open = null }
+    var filter by rememberSaveable { mutableStateOf(FeedFilter.All) }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val item = state.community.feed.find { it.id == open }
@@ -118,10 +124,13 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
     val toasts = LocalToasts.current
     val actions = FeedActions(
         onRoar = { if (state.me == null) sheet = ENTER else viewModel.roar(it.id, !it.roared) }, onComments = { open = it.id; sheet = COMMENTS }, onMenu = { open = it.id; sheet = MENU },
-        onKeep = { post -> viewModel.keepRoutine(post) { toasts.show(saved, LionTone.Success); navigator.navigate(Screen.RoutineDetail(it)) } }, onGym = { navigator.navigate(Screen.Gym(it)) }
+        onKeep = { post -> viewModel.keepRoutine(post) { toasts.show(saved, LionTone.Success); navigator.navigate(Screen.RoutineDetail(it)) } }, onGym = { navigator.navigate(Screen.Gym(it)) }, onGo = { viewModel.go(it.id, !it.goes) }
     )
     val withAccount = { next: String -> if (!state.hasAccount) navigator.navigate(Screen.Login) else sheet = if (state.me == null && next != JOIN_GYM) ENTER else next }
-    LazyColumn(Modifier.fillMaxSize(), list, contentPadding = barsPadding(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+    val hasGym = state.community.feed.any { it.gym != null }
+    val hasFriends = !state.me?.friends.isNullOrEmpty()
+    val shown = remember(state.community.feed, filter) { state.community.feed.from(filter) }
+    LionRefresh(state.isPulled, { viewModel.refresh(isPulled = true) }) { LazyColumn(Modifier.fillMaxSize(), list, contentPadding = barsPadding(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         item(key = "tiles") {
             CommunityTiles(gym.gyms, state.me?.friends?.size, onGym = { navigator.navigate(Screen.Gym(it)) }, onJoinGym = { withAccount(JOIN_GYM) }, onPack = { sheet = PACK }, onFriends = { withAccount(FRIENDS) }) { navigator.replaceAll(Screen.Routines) }
         }
@@ -134,12 +143,18 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
                 }
             }) { PosterArt(UiIcons.Community) }
         }
-        items(state.community.feed, key = { it.id }) { FeedCard(it, actions) }
+        if (state.community.week.size > 1) item(key = "week") { WeekCard(state.community.week) }
+        // Con gente de los dos lados, se puede mirar solo uno
+        if (hasGym && hasFriends) item(key = "filter") {
+            LionTabs(listOf(R.string.feed_all, R.string.friends_title, R.string.feed_gym).map { stringResource(it) }, filter.ordinal, { filter = FeedFilter.entries[it] })
+        }
+        items(shown, key = { it.id }) { FeedCard(it, actions, Modifier.animateItem()) }
+        if (shown.isEmpty() && state.community.feed.isNotEmpty()) item(key = "none") { LionEmpty(UiIcons.Community, stringResource(R.string.feed_none_title), stringResource(R.string.feed_none_note)) }
         if (me != null && state.community.feed.isEmpty() && !state.isRefreshing) item(key = "empty") {
             LionEmpty(UiIcons.Community, stringResource(R.string.feed_empty_title), stringResource(R.string.feed_empty_note)) { LionButton(stringResource(R.string.friends_add), { sheet = FRIENDS }, icon = UiIcons.Plus) }
         }
         if (state.community.hasMore) item(key = "more") { LionButton(stringResource(R.string.feed_more), viewModel::more, Modifier.fillMaxWidth(), LionButtonStyle.Ghost, loading = state.isRefreshing) }
-    }
+    } }
 }
 
 private const val JOIN_GYM = "gym"

@@ -71,6 +71,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Pack
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.logic.minutes
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.service.COMMUNITY_LINK
 import com.schwarckstudio.lionfitness.service.Door
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAction
@@ -365,6 +366,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
             val room = Pack.roomOf(link).takeIf { link.startsWith(Pack.LINK) }
             if (room != null) PackSheet({ mainViewModel.invite(null) }, room)
             else if (link.startsWith(FRIEND_LINK)) FriendInvite(link.removePrefix(FRIEND_LINK)) { mainViewModel.invite(null) }
+            else if (link.startsWith(COMMUNITY_LINK)) LaunchedEffect(link) { if (navigator.currentScreen != Screen.Community) navigator.navigate(Screen.Community); mainViewModel.invite(null) }
             else if (link.startsWith(GYM_LINK)) GymInvite(link.removePrefix(GYM_LINK), { mainViewModel.invite(null) })
         }
     }

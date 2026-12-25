@@ -44,6 +44,9 @@ class PackViewModel @Inject constructor(
 
     fun leave() = manager.leave()
 
+    val roars get() = manager.roars
+    fun roar(): Boolean = manager.roar()
+
     fun showWeight(on: Boolean) {
         viewModelScope.launch { settings.setPackShowsWeight(on) }
     }

@@ -30,6 +30,7 @@ import com.schwarckstudio.lionfitness.domain.logic.stickerStep
 import com.schwarckstudio.lionfitness.domain.logic.throughTheDoor
 import com.schwarckstudio.lionfitness.domain.logic.without
 import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
+import com.schwarckstudio.lionfitness.service.CommunityWorker
 import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
@@ -249,6 +250,7 @@ class MainViewModel @Inject constructor(
         // Fuera de la app Android no deja leer nada de salud: se cruza al abrirla
         viewModelScope.launch { health.sync() }
         viewModelScope.launch { if (gyms.gyms.first().isNotEmpty()) GymWorker.look(context) }
+        viewModelScope.launch { if (community.state.first().me != null) CommunityWorker.look(context) }
     }
 
     fun workoutOpened() {
@@ -279,6 +281,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { cloud.follow() }
         // Con el primer gimnasio empieza a mirar si hay avisos; al salir de la cuenta no queda nada de ellos
         viewModelScope.launch { gyms.gyms.map { it.isNotEmpty() }.distinctUntilChanged().collect { if (it) GymWorker.follow(context) } }
+        viewModelScope.launch { community.state.map { it.me != null && it.alerts }.distinctUntilChanged().collect { if (it) CommunityWorker.follow(context) } }
         viewModelScope.launch {
             authRepository.initialSessionStatus.collect { status ->
                 if (status is SessionStatus.NotAuthenticated) {
