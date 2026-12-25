@@ -50,6 +50,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.LoadRule
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.Mark
@@ -69,6 +70,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.setText
 import com.schwarckstudio.lionfitness.util.text
@@ -172,7 +174,7 @@ fun SetReferences(set: ActiveWorkoutSet, exercise: ActiveWorkoutExercise, onEffo
                 Text(if (left == 0) stringResource(R.string.record_with_this) else pluralStringResource(R.plurals.record_near, left, left), color = LionTheme.colors.GoldText, style = LionType.control.copy(fontWeight = FontWeight.Bold))
             }
         }
-        PanelPill(
+        if (Module.Effort.isOn) PanelPill(
             text = set.rpe?.let { effortText(it) } ?: stringResource(R.string.train_effort), icon = if (set.rpe == null) UiIcons.Plus else null,
             color = set.rpe?.let { effortColor(it) } ?: LionTheme.colors.TextPrimary, onClick = onEffort
         )

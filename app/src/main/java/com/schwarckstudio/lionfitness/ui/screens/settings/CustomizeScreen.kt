@@ -52,6 +52,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.lookIn
 import com.schwarckstudio.lionfitness.domain.logic.looks
 import com.schwarckstudio.lionfitness.domain.logic.moved
+import com.schwarckstudio.lionfitness.domain.logic.offIn
 import com.schwarckstudio.lionfitness.ui.components.blocks.BlocksViewModel
 import com.schwarckstudio.lionfitness.ui.components.blocks.customizeTitle
 import com.schwarckstudio.lionfitness.ui.components.blocks.icon
@@ -78,6 +79,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalModulesOff
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Qué bloques lleva una pantalla: ordenarlos, quitarlos y volver a ponerlos. */
@@ -173,6 +175,7 @@ private fun SizeButton(block: Block, size: BlockSize, onSize: (BlockSize) -> Uni
 
 @Composable
 private fun waitingNote(block: Block): String? = when {
+    block.offIn(LocalModulesOff.current) != null -> stringResource(R.string.module_off_note)
     block == Block.HomeYear -> stringResource(R.string.block_year_when)
     block == Block.HomeRecap -> stringResource(R.string.block_recap_when)
     block.waitsForData -> stringResource(R.string.block_with_data)

@@ -3141,4 +3141,32 @@
     <string name="rivals_between">from %1$s to %2$s</string>
     <string name="rivals_over">over %1$s</string>
     <string name="rivals_ask">Tell us your weight and sex to see where you stand</string>
+    <string name="settings_modules">Features</string>
+    <string name="find_modules">modules, turn off, remove, hide, simple</string>
+    <string name="find_health">health, watch, scale, heart rate, samsung health, google fit</string>
+    <string name="modules_all">All of them on</string>
+    <plurals name="modules_off"><item quantity="one">%1$d off</item><item quantity="other">%1$d off</item></plurals>
+    <string name="modules_everything">Everything</string>
+    <string name="modules_essential">Just logging</string>
+    <string name="modules_yours">What you want to see</string>
+    <string name="modules_note">Turning a feature off takes it out of sight and deletes nothing: turn it on and it is all still there.</string>
+    <string name="module_off_note">Off in Settings, under Features</string>
+    <string name="module_effort">Effort</string>
+    <string name="module_effort_note">How many reps you had left in each set</string>
+    <string name="module_loading">Plates and warm-up</string>
+    <string name="module_loading_note">What to put on the bar and what to start with</string>
+    <string name="module_strength">Strength</string>
+    <string name="module_strength_note">Your estimated max and the tools</string>
+    <string name="module_ranks">Ranks</string>
+    <string name="module_ranks_note">The level of each muscle and comparing yourself</string>
+    <string name="module_motivation">Motivation</string>
+    <string name="module_motivation_note">Streaks, challenges, badges and recaps</string>
+    <string name="module_coach">Advice</string>
+    <string name="module_coach_note">What suits you this week and when to rest</string>
+    <string name="module_journal">Journal</string>
+    <string name="module_journal_note">How you felt, sore spots and notes</string>
+    <string name="module_measures">Weight, measurements and photos</string>
+    <string name="module_measures_note">On Home and in the menu. They stay in Body</string>
+    <string name="module_community">Community</string>
+    <string name="module_community_note">Your gym and training as a pack</string>
 </resources>

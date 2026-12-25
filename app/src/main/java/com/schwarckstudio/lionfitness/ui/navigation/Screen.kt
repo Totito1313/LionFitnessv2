@@ -157,7 +157,7 @@ sealed interface Screen {
 }
 
 /** Las páginas de Ajustes. */
-enum class SettingsSection { Look, Training, Layout, Alerts, Data }
+enum class SettingsSection { Look, Training, Layout, Modules, Alerts, Data }
 
 /** Lo que se quiere hacer con un programa al abrirlo. */
 enum class ProgramAsk { ChangeWeek, Times }

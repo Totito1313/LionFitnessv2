@@ -139,7 +139,7 @@ private fun MembershipCard(membership: Membership, mine: MyGym) {
                 Text(left.toString(), color = ink, style = LionType.clock, maxLines = 1)
                 Text(pluralStringResource(R.plurals.gym_days_word, left), Modifier.padding(bottom = LionSpace.x14), ink, style = LionType.headline)
             } else Text(stringResource(when (state) { MembershipState.Paused -> R.string.gym_state_paused; MembershipState.Ended -> R.string.gym_ended_short; else -> R.string.gym_state_open_short }), color = ink, style = LionType.hero, maxLines = 1)
-            Text(membership.told(today), color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
+            Text(membership.told(today, counts = false), color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
             if (state == MembershipState.EndsSoon || state == MembershipState.Ended) Text(stringResource(R.string.gym_renew), color = ink, style = LionType.secondary)
         }
     }

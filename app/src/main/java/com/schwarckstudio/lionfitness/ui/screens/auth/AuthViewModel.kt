@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.auth
 
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import com.schwarckstudio.lionfitness.data.repository.AuthRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.exceptions.RestException
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 const val MIN_PASSWORD = 6
 
@@ -109,6 +110,10 @@ internal fun authErrorText(error: Throwable): Int {
         "weak_password" in text -> R.string.auth_error_weak
         "not_confirmed" in text || "not confirmed" in text -> R.string.auth_confirm_email
         "rate_limit" in text || "rate limit" in text -> R.string.auth_error_rate
-        else -> R.string.auth_error_generic
+        else -> {
+            // El código, para saber qué fue. Ni el correo ni nada de la persona
+            Log.w("Auth", "Error sin traducir: ${error.error}, ${error.statusCode}")
+            R.string.auth_error_generic
+        }
     }
 }

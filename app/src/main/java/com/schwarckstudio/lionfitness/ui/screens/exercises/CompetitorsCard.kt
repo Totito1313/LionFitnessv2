@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.CompetitorPlace
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
@@ -29,6 +30,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.weighed
@@ -36,6 +38,7 @@ import com.schwarckstudio.lionfitness.util.weighed
 /** Dónde queda uno entre quienes compiten de verdad, con su sexo y su peso. Se dice que compiten: compararse con ellos sin saberlo desanimaría a cualquiera. */
 @Composable
 internal fun CompetitorsCard(place: CompetitorPlace) {
+    if (!Module.Ranks.isOn) return
     val colors = LionTheme.colors
     LionCard(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         Text(stringResource(R.string.rivals_title), color = colors.TextPrimary, style = LionType.title)
@@ -65,6 +68,6 @@ private fun CompetitorPlace.groupText(): String = when {
 
 /** Sin saber cuánto se pesa o con quién compararse no hay con qué: se pide. */
 @Composable
-internal fun CompetitorsAsk(onTell: () -> Unit) = LionPill(onClick = onTell) {
-    PillHeader(stringResource(R.string.rivals_title), stringResource(R.string.rivals_ask)) { IconCircle(UiIcons.Trophy, color = LionTheme.colors.GoldText) }
+internal fun CompetitorsAsk(onTell: () -> Unit) {
+    if (Module.Ranks.isOn) LionPill(onClick = onTell) { PillHeader(stringResource(R.string.rivals_title), stringResource(R.string.rivals_ask)) { IconCircle(UiIcons.Trophy, color = LionTheme.colors.GoldText) } }
 }

@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BlockLook
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.BlockSize
 import com.schwarckstudio.lionfitness.domain.logic.lookIn
+import com.schwarckstudio.lionfitness.domain.logic.offIn
 import com.schwarckstudio.lionfitness.ui.components.kit.HoldToDrag
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
@@ -54,6 +55,7 @@ import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LocalModulesOff
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
@@ -86,7 +88,8 @@ fun BlockGrid(
     val current by rememberUpdatedState(placed)
     var held by rememberSaveable { mutableStateOf<Block?>(null) }
     val gap = LionTheme.tokens.card.gap.dp
-    val shown = BlockLayout.flow(placed.filter { hasContent(it.block) })
+    val off = LocalModulesOff.current
+    val shown = BlockLayout.flow(placed.filter { hasContent(it.block) && it.block.offIn(off) == null })
     val sizes = BlockLayout.sizes(shown, placed)
     val seen by rememberUpdatedState(shown)
     val order = rememberReorderableLazyGridState(grid, contentPadding) { from, to ->

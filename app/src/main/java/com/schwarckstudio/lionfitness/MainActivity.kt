@@ -37,6 +37,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LocalModulesOff
 import com.schwarckstudio.lionfitness.ui.theme.SystemBars
 import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.ui.theme.design
@@ -109,6 +110,7 @@ class MainActivity : ComponentActivity() {
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
             val appearance by remember { settingsRepository.appearance }.collectAsState(initial = Appearance())
             val effortAsRir by settingsRepository.effortAsRir.collectAsState(initial = false)
+            val modulesOff by remember { settingsRepository.modulesOff }.collectAsState(initial = emptySet())
             val seenHints by settingsRepository.seenHints.collectAsState(initial = null)
             val hints = androidx.compose.runtime.remember(seenHints) { Hints(seenHints) { key -> lifecycleScope.launch { settingsRepository.setHintSeen(key) } } }
             val language by settingsRepository.language.collectAsState(initial = null)
@@ -135,6 +137,7 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled,
                 com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir,
+                LocalModulesOff provides modulesOff,
                 LocalBodyForm provides bodyForm,
                 LocalHints provides hints,
                 LocalBackdropCovered provides remember { { opening != Opening.None } }

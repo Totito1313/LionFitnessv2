@@ -3246,4 +3246,32 @@
     <string name="rivals_between">de %1$s a %2$s</string>
     <string name="rivals_over">de más de %1$s</string>
     <string name="rivals_ask">Di tu peso y si eres hombre o mujer, y verás dónde quedas</string>
+    <string name="settings_modules">Funciones</string>
+    <string name="find_modules">módulos, apagar, quitar, esconder, simple, sencillo</string>
+    <string name="find_health">salud, reloj, báscula, pulso, samsung health, google fit</string>
+    <string name="modules_all">Todas encendidas</string>
+    <plurals name="modules_off"><item quantity="one">%1$d apagada</item><item quantity="many">%1$d apagadas</item><item quantity="other">%1$d apagadas</item></plurals>
+    <string name="modules_everything">Con todo</string>
+    <string name="modules_essential">Solo apuntar</string>
+    <string name="modules_yours">Lo que quieres ver</string>
+    <string name="modules_note">Apagar una función la quita de la vista y no borra nada: al encenderla, todo sigue ahí.</string>
+    <string name="module_off_note">Apagado en Ajustes, en Funciones</string>
+    <string name="module_effort">Esfuerzo</string>
+    <string name="module_effort_note">Cuántas repeticiones te quedaban en cada serie</string>
+    <string name="module_loading">Discos y calentamiento</string>
+    <string name="module_loading_note">Qué poner en la barra y con qué empezar</string>
+    <string name="module_strength">Fuerza</string>
+    <string name="module_strength_note">Tu máximo calculado y las herramientas</string>
+    <string name="module_ranks">Rangos</string>
+    <string name="module_ranks_note">El nivel de cada músculo y compararte con otros</string>
+    <string name="module_motivation">Motivación</string>
+    <string name="module_motivation_note">Rachas, retos, insignias y resúmenes</string>
+    <string name="module_coach">Consejos</string>
+    <string name="module_coach_note">Qué conviene esta semana y cuándo descansar</string>
+    <string name="module_journal">Diario</string>
+    <string name="module_journal_note">Cómo te sentiste, molestias y notas</string>
+    <string name="module_measures">Peso, medidas y fotos</string>
+    <string name="module_measures_note">En Inicio y en el menú. En Cuerpo siguen estando</string>
+    <string name="module_community">Comunidad</string>
+    <string name="module_community_note">Tu gimnasio y entrenar en manada</string>
 </resources>

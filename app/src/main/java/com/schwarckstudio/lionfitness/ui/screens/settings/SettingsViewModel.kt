@@ -17,6 +17,7 @@ import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
 import com.schwarckstudio.lionfitness.domain.logic.LiveLook
 import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
 import com.schwarckstudio.lionfitness.domain.logic.LivePlan
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.LiveDemo
 import com.schwarckstudio.lionfitness.ui.theme.Accent
@@ -141,6 +142,7 @@ class SettingsViewModel @Inject constructor(
     fun setBodyForm(form: BodyForm?) = change { setBodyForm(form?.name) }
     fun setFrost(on: Boolean) = change { setFrost(on) }
     fun setRestAdapts(on: Boolean) = change { setRestAdapts(on) }
+    fun setModulesOff(off: Set<Module>) = change { setModulesOff(off) }
     fun setOffersWarmup(on: Boolean) = change { setOffersWarmup(on) }
     fun setBigClock(on: Boolean) = change { setBigClock(on) }
 

@@ -46,6 +46,7 @@ internal val SettingsSection.title: Int
         SettingsSection.Look -> R.string.settings_look
         SettingsSection.Training -> R.string.settings_when_training
         SettingsSection.Layout -> R.string.settings_layout
+        SettingsSection.Modules -> R.string.settings_modules
         SettingsSection.Alerts -> R.string.settings_alerts
         SettingsSection.Data -> R.string.settings_your_data
     }
@@ -55,6 +56,7 @@ internal val SettingsSection.icon: ImageVector
         SettingsSection.Look -> UiIcons.Palette
         SettingsSection.Training -> UiIcons.Barbell
         SettingsSection.Layout -> UiIcons.Widgets
+        SettingsSection.Modules -> UiIcons.Layers
         SettingsSection.Alerts -> UiIcons.Bell
         SettingsSection.Data -> UiIcons.Save
     }
@@ -99,10 +101,12 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     ProgressBlocks(R.string.blocks_customize_progress, R.string.find_blocks, screen = Screen.Customize(BlockPage.Progress)),
     Bar(R.string.island_title, R.string.find_bar, screen = Screen.Island),
     YearInHome(R.string.year_cover, R.string.find_year, SettingsSection.Layout),
+    Modules(R.string.settings_modules, R.string.find_modules, SettingsSection.Modules),
     PhoneWidgets(R.string.phone_widgets, R.string.find_phone, SettingsSection.Layout),
     Sound(R.string.settings_sound, R.string.find_sound, SettingsSection.Alerts),
     Reminder(R.string.reminder_title, R.string.find_reminder, SettingsSection.Alerts),
     Backup(R.string.backup_title, R.string.find_backup, SettingsSection.Data),
+    Health(R.string.health_title, R.string.find_health, SettingsSection.Data),
     Images(R.string.settings_download, R.string.find_images, SettingsSection.Data),
     Ai(R.string.settings_ai, R.string.find_ai, screen = Screen.AiExport),
     Plates(R.string.gym_plates, R.string.find_plates, sheet = GymSheet.Plates),

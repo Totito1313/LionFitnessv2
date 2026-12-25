@@ -42,6 +42,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.LoadRule
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.repsLeft
 import com.schwarckstudio.lionfitness.domain.logic.rpeWith
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -62,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.setText
 import com.schwarckstudio.lionfitness.util.text
@@ -74,6 +76,7 @@ private val FigureColumn = 66.dp
 @Composable
 fun ExerciseTable(exercise: ActiveWorkoutExercise, current: Int?, color: Color, asksEffort: Int?, actions: ExerciseActions, onRepsLeft: (index: Int, rpe: Float?) -> Unit, modifier: Modifier = Modifier) {
     val colors = LionTheme.colors
+    val hasPlates = Module.Loading.isOn
     PosterCard(modifier) {
         val shown = exercise.sets.getOrNull(current ?: -1)
         Row(Modifier.padding(bottom = LionSpace.x4)) {
@@ -91,7 +94,7 @@ fun ExerciseTable(exercise: ActiveWorkoutExercise, current: Int?, color: Color, 
                 LionButtonGroup(
                     listOfNotNull(
                         GroupPiece(actions.onHistory, icon = UiIcons.History, description = stringResource(R.string.train_history)),
-                        GroupPiece({ actions.onPlates(current ?: exercise.sets.lastIndex) }, icon = UiIcons.Plates, description = stringResource(R.string.train_plates)).takeIf { exercise.measure == Measure.WEIGHT && exercise.sets.isNotEmpty() },
+                        GroupPiece({ actions.onPlates(current ?: exercise.sets.lastIndex) }, icon = UiIcons.Plates, description = stringResource(R.string.train_plates)).takeIf { hasPlates && exercise.measure == Measure.WEIGHT && exercise.sets.isNotEmpty() },
                         GroupPiece(actions.onNote, icon = UiIcons.Note, description = stringResource(if (exercise.note.isNullOrBlank()) R.string.train_note_add else R.string.train_note_edit), active = !exercise.note.isNullOrBlank()),
                         GroupPiece(actions.onReplace, icon = UiIcons.Turn, description = stringResource(R.string.train_replace))
                     ), Modifier.padding(top = LionSpace.x8), fill = true
@@ -103,7 +106,7 @@ fun ExerciseTable(exercise: ActiveWorkoutExercise, current: Int?, color: Color, 
         val load = exercise.rememberLoad()
         exercise.sets.forEachIndexed { index, set ->
             if (index == current) ActiveRow(set, index, exercise.measure, load, actions) else SetRow(set, exercise.measure, load) { actions.onSelectSet(set) }
-            AnimatedVisibility(index == asksEffort) {
+            AnimatedVisibility(index == asksEffort && Module.Effort.isOn) {
                 Column(Modifier.padding(vertical = LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                     Text(stringResource(R.string.train_left_question), Modifier.padding(start = LionSpace.x6), colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
                     RepsLeft(repsLeft(set.rpe)) { left -> onRepsLeft(index, left?.let(::rpeWith)) }

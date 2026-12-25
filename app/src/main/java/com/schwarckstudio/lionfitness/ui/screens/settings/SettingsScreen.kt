@@ -61,6 +61,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalModulesOff
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
@@ -157,6 +158,7 @@ private fun SettingsSection.now(state: SettingsUiState): String = when (this) {
         val blocks = state.blocks[BlockPage.Home] ?: 0
         listOf(pluralStringResource(R.plurals.layout_widgets, blocks, blocks), pluralStringResource(R.plurals.layout_sections, state.sections, state.sections)).joinToString(", ")
     }
+    SettingsSection.Modules -> LocalModulesOff.current.size.let { off -> if (off == 0) stringResource(R.string.modules_all) else pluralStringResource(R.plurals.modules_off, off, off) }
     SettingsSection.Alerts -> listOfNotNull(if (state.sounds) stringResource(R.string.alerts_rest) else null, state.reminder?.let { stringResource(R.string.alerts_days, hourText(it)) })
         .joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { stringResource(R.string.alerts_none) }
     SettingsSection.Data -> state.lastBackup?.let { stringResource(R.string.backup_last, dayText(it, appLocale)) } ?: stringResource(R.string.backup_never)

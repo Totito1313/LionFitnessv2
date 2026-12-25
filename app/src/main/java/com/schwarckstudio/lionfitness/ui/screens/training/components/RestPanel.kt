@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.logic.LoadChange
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.REPS_LEFT
 import com.schwarckstudio.lionfitness.domain.logic.extraRest
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
@@ -52,6 +53,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.planText
 import com.schwarckstudio.lionfitness.util.signedWeight
@@ -87,7 +89,7 @@ fun RestPanel(state: ActiveWorkoutState, color: Color, adapts: Boolean, onEffort
     val next = remember(state.exercises, state.openId) { state.next }
     Column {
         // En lo que se hace por tiempo o distancia no hay repeticiones que dejar
-        if (last != null && last.exercise.measure.hasReps) {
+        if (last != null && last.exercise.measure.hasReps && Module.Effort.isOn) {
             val rpe = last.exercise.sets[last.index].rpe
             Text(stringResource(R.string.train_left_question), Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x10), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
             RepsLeft(repsLeft(rpe)) { left -> onEffort(last.exercise.exerciseId, last.index, left?.let(::rpeWith)) }

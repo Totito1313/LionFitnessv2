@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.health.HealthSync
@@ -8,6 +9,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.repository.CloudRepository
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.GymException
 import com.schwarckstudio.lionfitness.data.repository.GymRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
@@ -25,6 +27,7 @@ import com.schwarckstudio.lionfitness.domain.logic.openingFor
 import com.schwarckstudio.lionfitness.domain.logic.pulse
 import com.schwarckstudio.lionfitness.domain.logic.stickerStep
 import com.schwarckstudio.lionfitness.domain.logic.throughTheDoor
+import com.schwarckstudio.lionfitness.domain.logic.without
 import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
@@ -123,11 +126,11 @@ class MainViewModel @Inject constructor(
         )
 
     /** Lo que lleva la isla de navegación, en su orden. */
-    val island = settingsRepository.island.map(IslandLayout::read)
+    val island = combine(settingsRepository.island, settingsRepository.modulesOff) { island, off -> IslandLayout.read(island).without(off) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, IslandLayout.default)
 
     /** Lo que lleva su menú, sin lo que ya va en la isla. */
-    val menu = combine(settingsRepository.menu, settingsRepository.island) { menu, island -> MenuLayout.read(menu, IslandLayout.read(island)).shown }
+    val menu = combine(settingsRepository.menu, settingsRepository.island, settingsRepository.modulesOff) { menu, island, off -> MenuLayout.read(menu, IslandLayout.read(island)).shown.without(off) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, MenuLayout.read(null, IslandLayout.default).shown)
 
     /** El cuerpo del mapa muscular. */
@@ -274,7 +277,12 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { cloud.follow() }
         // Con el primer gimnasio empieza a mirar si hay avisos; al salir de la cuenta no queda nada de ellos
         viewModelScope.launch { gyms.gyms.map { it.isNotEmpty() }.distinctUntilChanged().collect { if (it) GymWorker.follow(context) } }
-        viewModelScope.launch { authRepository.initialSessionStatus.collect { if (it is SessionStatus.NotAuthenticated) gyms.forget() } }
+        viewModelScope.launch {
+            authRepository.initialSessionStatus.collect { status ->
+                if (status is SessionStatus.NotAuthenticated) gyms.forget()
+                else if (status is SessionStatus.Authenticated) try { gyms.refresh() } catch (e: GymException) { Log.i("Gyms", "Sin poner al día: ${e.problem}") }
+            }
+        }
         viewModelScope.launch {
             if (workoutManager.restore() && !cameForElse) _openWorkout.value = true
         }

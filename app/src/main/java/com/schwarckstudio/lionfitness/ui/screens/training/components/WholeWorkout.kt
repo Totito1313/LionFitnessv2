@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.logic.shortNames
@@ -82,6 +83,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.planText
@@ -110,6 +112,7 @@ private val BarRoom = 150.dp
 fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, shownSet: Int?, color: Color, actions: ExerciseActions, workout: WorkoutActions, modifier: Modifier = Modifier) {
     val list = rememberLazyListState()
     val haptics = rememberLionHaptics()
+    val hasCompany = Module.Community.isOn
     val exercises = remember(state.exercises, current.exerciseId) { WorkoutOrder.arranged(state.exercises, current.exerciseId) }
     val pending = exercises.filter { !it.isCompleted && it.exerciseId != current.exerciseId }
     val done = exercises.filter { it.isCompleted && it.exerciseId != current.exerciseId }
@@ -146,7 +149,7 @@ fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, show
                     Text(stringResource(R.string.train_add_exercise), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
                 }
             }
-            item(key = "pack") {
+            if (hasCompany) item(key = "pack") {
                 var isOpen by rememberSaveable { mutableStateOf(false) }
                 if (isOpen) PackSheet({ isOpen = false })
                 PosterPill({ isOpen = true }, Modifier.fillMaxWidth(), height = LionSpace.touch) { ink ->
@@ -262,7 +265,7 @@ private fun BoxScope.LiveBar(state: ActiveWorkoutState, current: ActiveWorkoutEx
                         }
                         1 -> LionButton(stringResource(R.string.train_finish_workout), workout.onFinish, icon = UiIcons.Check, tone = colors.Cta)
                         else -> {
-                            if (current.measure == Measure.WEIGHT) LionIconButton(UiIcons.Plates, stringResource(R.string.train_plates), { actions.onPlates(shownSet ?: current.sets.lastIndex) }, size = LionSize.Thumb, background = colors.Cell)
+                            if (current.measure == Measure.WEIGHT && Module.Loading.isOn) LionIconButton(UiIcons.Plates, stringResource(R.string.train_plates), { actions.onPlates(shownSet ?: current.sets.lastIndex) }, size = LionSize.Thumb, background = colors.Cell)
                             LionIconButton(
                                 UiIcons.Check, stringResource(R.string.train_complete_set), {
                                     val mark = set?.toLog(current.measure)

@@ -65,6 +65,8 @@ fun CommunityScreen(viewModel: GymViewModel = hiltViewModel()) {
     var joining by rememberSaveable { mutableStateOf(false) }
     var opening by rememberSaveable { mutableStateOf(false) }
     var training by rememberSaveable { mutableStateOf(false) }
+    // Al volver aquí tras entrar con la cuenta, o un rato después
+    LaunchedEffect(state.hasAccount) { viewModel.refresh() }
     ProblemToast(state.problem, viewModel::problemShown)
     ConfigureTopBar(stringResource(R.string.nav_community), onBackClick = { navigator.back() })
     val withAccount = { action: () -> Unit -> { if (state.hasAccount) action() else navigator.navigate(Screen.Login) } }
@@ -98,13 +100,13 @@ private fun GymPill(mine: MyGym, onClick: () -> Unit) = LionPill(onClick = onCli
 
 /** «Hasta el 3 de enero», «Se acaba en 4 días», «Venció el 3 de enero». */
 @Composable
-internal fun Membership.told(today: LocalDate = LocalDate.now()): String {
+internal fun Membership.told(today: LocalDate = LocalDate.now(), counts: Boolean = true): String {
     val ends = ends ?: return stringResource(if (paused) R.string.gym_state_paused else R.string.gym_state_open)
     val day = ends.text(if (ends.year == today.year) "dMMMM" else "dMMMMy", appLocale)
     return when (state(today)) {
         MembershipState.Paused -> stringResource(R.string.gym_state_paused)
         MembershipState.Ended -> stringResource(R.string.gym_state_ended, day)
-        MembershipState.EndsSoon -> if (ends == today) stringResource(R.string.gym_ends_today) else pluralStringResource(R.plurals.gym_ends_in, daysLeft(today) ?: 0, daysLeft(today) ?: 0)
+        MembershipState.EndsSoon -> if (!counts) stringResource(R.string.gym_state_until, day) else if (ends == today) stringResource(R.string.gym_ends_today) else pluralStringResource(R.plurals.gym_ends_in, daysLeft(today) ?: 0, daysLeft(today) ?: 0)
         MembershipState.Active -> stringResource(R.string.gym_state_until, day)
     }
 }

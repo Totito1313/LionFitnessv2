@@ -23,6 +23,7 @@ import com.schwarckstudio.lionfitness.domain.logic.CoachWish
 import com.schwarckstudio.lionfitness.domain.logic.Experience
 import com.schwarckstudio.lionfitness.domain.logic.HealthPart
 import com.schwarckstudio.lionfitness.domain.logic.HeatBy
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.model.GymShare
 import com.schwarckstudio.lionfitness.util.AppLanguage
@@ -103,6 +104,10 @@ interface SettingsRepository {
     val experience: Flow<Experience?>
     suspend fun setExperience(experience: Experience?)
     val care: Flow<List<Care>>
+
+    /** Lo que la persona no quiere ver. De fábrica, nada. */
+    val modulesOff: Flow<Set<Module>>
+    suspend fun setModulesOff(off: Set<Module>)
 
     /** Las etiquetas que ya traía una máquina, por su número, y de qué ejercicio son. */
     val stickers: Flow<Map<String, String>>
@@ -260,6 +265,7 @@ class SettingsRepositoryImpl @Inject constructor(
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
+        val MODULES_OFF = stringSetPreferencesKey("modules_off")
         val STICKERS = stringPreferencesKey("stickers")
         val HEALTH_PARTS = stringSetPreferencesKey("health_parts")
         val HEALTH_MARK = stringPreferencesKey("health_mark")
@@ -599,6 +605,12 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setExperience(experience: Experience?) {
         dataStore.edit { if (experience == null) it.remove(Keys.EXPERIENCE) else it[Keys.EXPERIENCE] = experience.name }
+    }
+
+    override val modulesOff: Flow<Set<Module>> = settings.map { it[Keys.MODULES_OFF].orEmpty().mapNotNull(Module::of).toSet() }.distinctUntilChanged()
+
+    override suspend fun setModulesOff(off: Set<Module>) {
+        dataStore.edit { it[Keys.MODULES_OFF] = off.map { one -> one.name }.toSet() }
     }
 
     override val stickers: Flow<Map<String, String>> = settings.map { saved -> saved[Keys.STICKERS]?.let { runCatching { Json.decodeFromString<Map<String, String>>(it) }.getOrNull() }.orEmpty() }.distinctUntilChanged()

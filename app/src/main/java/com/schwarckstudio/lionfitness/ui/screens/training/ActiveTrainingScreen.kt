@@ -74,6 +74,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.IntervalBlock
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
@@ -149,6 +150,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
@@ -590,14 +592,14 @@ private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: Ex
         set = set, total = exercise.sets.size, measure = exercise.measure, load = exercise.rememberLoad(), canDelete = exercise.sets.size > 1,
         onValuesChange = { actions.onValuesChange(index, it) }, onTypeChange = { actions.onTypeChange(index, it) }, onToggleCompleted = { actions.onToggleSet(index, it) },
         onDelete = { actions.onDeleteSet(index) }, onHistory = actions.onHistory,
-        onPlates = { actions.onPlates(index) }.takeIf { exercise.measure == Measure.WEIGHT }
+        onPlates = { actions.onPlates(index) }.takeIf { exercise.measure == Measure.WEIGHT && Module.Loading.isOn }
     ) {
         Column(Modifier.padding(start = LionSpace.x4, end = LionSpace.x4, bottom = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             if (exercise.nextLoad != null && exercise.completedSets == 0) TryLoad(
                 exercise.nextLoad, actions.onUseLoad.takeIf { exercise.sets.any { it.type != SetType.WARMUP && (it.weightToLog != exercise.nextLoad.kilos || it.repsToLog != exercise.nextLoad.reps) } }, actions.onForgetLoad
             )
             // De una en una: primero con cuánto se va a trabajar y luego cómo llegar a ello
-            else if (offersWarmup && actions.warmup.isNotEmpty()) TryWarmup(actions.warmup, actions.onWarmup, onNoWarmup)
+            else if (offersWarmup && Module.Loading.isOn && actions.warmup.isNotEmpty()) TryWarmup(actions.warmup, actions.onWarmup, onNoWarmup)
             SetReferences(set, exercise, { actions.onEffort(index) })
             if (!exercise.note.isNullOrBlank()) Row(
                 Modifier.fillMaxWidth().pressable(actions.onNote, scaleDown = LionTheme.tokens.motion.pressWide).padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)

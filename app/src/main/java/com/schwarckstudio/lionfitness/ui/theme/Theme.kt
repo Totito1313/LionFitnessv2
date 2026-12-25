@@ -18,12 +18,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.schwarckstudio.lionfitness.domain.logic.Module
 
 val LocalLionColors = staticCompositionLocalOf { LightLionColors }
 val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
 
 /** El esfuerzo se lee en repeticiones en reserva (RIR) y no en RPE. Guardado va siempre en RPE. */
 val LocalEffortAsRir = staticCompositionLocalOf { false }
+
+/** Lo que la persona apagó en Ajustes, en Funciones. */
+val LocalModulesOff = staticCompositionLocalOf { emptySet<Module>() }
+
+val Module.isOn: Boolean @Composable @ReadOnlyComposable get() = this !in LocalModulesOff.current
 val LocalBlurEnabled = staticCompositionLocalOf { false }
 
 /** El tema de la app: los colores según el modo y el acento, la letra elegida y las medidas de cada pieza ([tokens]). */

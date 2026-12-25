@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseComfort
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -38,6 +39,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
@@ -47,6 +49,7 @@ private const val NotesShown = 3
 /** Cómo fue un entreno: si no se ha contado, las caras para contarlo; si sí, lo que se dijo. */
 @Composable
 fun WorkoutFeeling(sessionId: String, modifier: Modifier = Modifier, inPanel: Boolean = false, viewModel: FeelingViewModel = hiltViewModel(key = "feeling:$sessionId")) {
+    if (!Module.Journal.isOn) return
     LaunchedEffect(sessionId) { viewModel.show(FeelingSubject(sessionId = sessionId)) }
     val state = viewModel.uiState.collectAsStateWithLifecycle().value ?: return
     var opened by rememberSaveable { mutableStateOf(false) }
@@ -90,6 +93,7 @@ fun Told(entry: JournalEntryEntity?, byExercise: List<JournalEntryEntity>, nameO
 /** Cómo sienta un ejercicio, lo último que se escribió de él y dónde apuntar algo más. */
 @Composable
 fun ExerciseFeeling(exerciseId: String, modifier: Modifier = Modifier, viewModel: FeelingViewModel = hiltViewModel(key = "feeling:$exerciseId")) {
+    if (!Module.Journal.isOn) return
     var opened by rememberSaveable { mutableStateOf(false) }
     var entryId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(exerciseId, entryId) { viewModel.show(FeelingSubject(exerciseId = exerciseId, entryId = entryId)) }
