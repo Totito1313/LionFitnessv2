@@ -26,8 +26,9 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 **Comprobado:** 707 pruebas. En el emulador (Android 17), las pantallas principales en claro, oscuro, inglés, letra grande y en horizontal; los avisos de Comunidad y el rugido, con un
 compañero simulado por el servidor de verdad.
 
-**Medido en el emulador (60 Hz, R8 y perfil base):** abrir en frío, de 1,2 a 1,4 s con Inicio ya con datos. Al deslizar, ya en caliente, la mitad de los fotogramas en 17 ms y el
-95 % por debajo de 20 ms en Comunidad, Ejercicios y Diario. Sin caídas ni avisos de la app en el registro.
+**Medido en el emulador (60 Hz, R8 y perfil base):** abrir en frío, de 1,2 a 1,9 s con Inicio ya con datos (Ajustes de Android, 0,9 s). Al deslizar una lista por primera vez recién
+abierta la app, uno de cada cuatro fotogramas llega tarde, igual en Ejercicios que en Diario; ya en caliente, de un 5 a un 15 %. Entrenando y quieto dibuja 2 fotogramas por segundo. Al
+girar y cambiar de sección no queda nada en memoria. Sin caídas ni errores de la app en el registro. **Falta medirlo en el teléfono**: el emulador no dice cuánto se nota.
 
 **Decisiones que conviene recordar**
 - El nombre de un ejercicio se busca en un índice ya hecho (`figures.bin`, solo huellas de los nombres) y, si es nuevo, con las reglas de `ExerciseFigures.kt`.
