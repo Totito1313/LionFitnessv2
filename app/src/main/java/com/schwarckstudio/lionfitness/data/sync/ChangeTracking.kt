@@ -70,7 +70,7 @@ object ChangeTracking : RoomDatabase.Callback() {
     private fun String.onRow(row: String) = MARK_COLUMNS.fold(this) { text, column -> text.replace(Regex("\\b$column\\b"), "$row.$column") }
 
     /** Lo de la persona en un ejercicio del catálogo. */
-    val MARK_COLUMNS = listOf("isFavorite", "user_notes")
-    const val MARKED = "(isFavorite = 1 OR user_notes IS NOT NULL)"
+    val MARK_COLUMNS = listOf("isFavorite", "user_notes", "loadRule", "trainingMax")
+    const val MARKED = "(isFavorite = 1 OR user_notes IS NOT NULL OR loadRule IS NOT NULL OR trainingMax IS NOT NULL)"
     private const val NOW = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)"
 }

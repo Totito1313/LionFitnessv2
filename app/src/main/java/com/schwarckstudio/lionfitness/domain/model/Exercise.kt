@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.domain.model
 import com.schwarckstudio.lionfitness.data.local.STRETCHING
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 
 data class Exercise(
@@ -28,9 +29,19 @@ data class Exercise(
     val compound: Boolean? = null,
     val isFavorite: Boolean = false,
     /** El que ya enseña esto mismo, si está repetido. */
-    val sameAs: String? = null
+    val sameAs: String? = null,
+    /** Cómo se cuentan sus kilos, si la persona lo cambió. */
+    val loadRule: String? = null,
+    /** Lo que la persona dijo que es su máximo de entrenamiento, en kilos. */
+    val trainingMax: Double? = null
 ) {
+    /** Cuánto se mueve de verdad con lo que se apunta. */
+    val load: LoadRule by lazy(LazyThreadSafetyMode.PUBLICATION) { LoadRule.of(loadRule, id, name, equipment, measure) }
+
     val isStretch: Boolean get() = category == STRETCHING
+
+    /** Lo que se estira, si es un estiramiento: no trabaja nada, pero hay que decir dónde se nota. */
+    val stretched: BodyWork by lazy(LazyThreadSafetyMode.PUBLICATION) { if (isStretch) bodyWork(target, bodyPart, secondaryMuscles, parts) else BodyWork() }
 
     /** Lo que trabaja en una serie. Se lee una vez: elegir una rutina lo mira miles de veces. */
     val work: BodyWork by lazy(LazyThreadSafetyMode.PUBLICATION) { if (isStretch) BodyWork() else bodyWork(target, bodyPart, secondaryMuscles, parts) }

@@ -237,7 +237,38 @@ def measure(key, equipment):
     return "BODYWEIGHT" if equipment in NO_LOAD else "WEIGHT"
 
 
+def own():
+    """Los que escribió la app: no están en free-exercise-db."""
+    # Los que acompañan se escriben aquí por su nombre de destino («upper back» lleva un espacio)
+    two_words = "upper back"
+    for line in (ROOT / "scripts/catalogo_propios.txt").read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        key, es, en, target, equipment, helpers, own_parts, level, category, how, compound, steps_es, steps_en = line.split("|")
+        helpers = [name.replace("_", " ") for name in helpers.replace(two_words, "upper_back").split()]
+        whole = " ".join(PARTS.get(target, "").split())
+        PARTS_OF[key] = expand(own_parts) if own_parts else whole
+        yield {
+            "id": f"lf_{key}", "es": es, "en": en, "bodyPart": next(body for body, name in MUSCLES.values() if name == target), "target": target, "equipment": equipment, "secondary": helpers,
+            "parts": parts_of(f"lf_{key}", target, helpers), "difficulty": level, "category": category, "measure": how, "compound": compound == "yes", "gif": None,
+            "stepsEs": [step.strip() for step in steps_es.split(" / ")], "stepsEn": [step.strip() for step in steps_en.split(" / ")],
+        }
+
+
+def write(catalog):
+    assert len({it["id"] for it in catalog}) == len(catalog), "ids repetidos"
+    out = ROOT / "app/src/main/assets/exercises.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("[\n" + ",\n".join(json.dumps(it, ensure_ascii=False, separators=(",", ":")) for it in catalog) + "\n]\n", encoding="utf-8", newline="\n")
+    print(f"{len(catalog)} ejercicios, {out.stat().st_size // 1024} KB")
+
+
 def main():
+    if sys.argv[1:] == ["--propios"]:  # sin conexión: cambia solo los de la app y deja los demás como están
+        mine = list(own())
+        ids = {it["id"] for it in mine}
+        kept = json.loads((ROOT / "app/src/main/assets/exercises.json").read_text(encoding="utf-8"))
+        return write([it for it in kept if it["id"] not in ids] + mine)
     if len(sys.argv) > 1:
         source = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     else:
@@ -287,11 +318,7 @@ def main():
             "stepsEs": [step.strip() for step in steps.split(" / ")],
             "stepsEn": [step.strip() for step in it["instructions"] if step.strip()],
         })
-    assert len({it["id"] for it in catalog}) == len(catalog), "ids repetidos"
-    out = ROOT / "app/src/main/assets/exercises.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("[\n" + ",\n".join(json.dumps(it, ensure_ascii=False, separators=(",", ":")) for it in catalog) + "\n]\n", encoding="utf-8", newline="\n")
-    print(f"{len(catalog)} ejercicios, {out.stat().st_size // 1024} KB")
+    write(catalog + list(own()))
 
 
 if __name__ == "__main__":

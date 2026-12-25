@@ -105,11 +105,11 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekDayName
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.weightWords
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -285,7 +285,7 @@ private fun DayWords(plan: TodayPlan, day: Int, actions: DayActions, modifier: M
             Text(listOfNotNull(name, routine?.minutes?.takeIf { it > 0 && state != DayState.Done }?.let { "$it min" }).joinToString(", "), style = bold, color = ink, maxLines = 1)
             Text(routine?.name ?: stringResource(R.string.home_rest_day), (if (travels) Modifier.travelsName(routine?.id) else Modifier).fillMaxWidth(0.8f), ink, style = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val note = when (state) {
-                DayState.Done -> last?.takeIf { it.kilos > 0 }?.let { stringResource(R.string.home_done_kilos, it.kilos.localText(0)) } ?: stringResource(R.string.plans_done)
+                DayState.Done -> last?.takeIf { it.kilos > 0 }?.let { stringResource(R.string.home_done_kilos, it.kilos.weightWords()) } ?: stringResource(R.string.plans_done)
                 DayState.Missed -> stringResource(R.string.home_day_missed)
                 DayState.Rest -> plan.after(day) ?: stringResource(R.string.home_week_done)
                 else -> last?.let { ChronoUnit.DAYS.between(it.day, LocalDate.now()).toInt() }?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_days_since, it, it) } ?: stringResource(R.string.home_first_time)

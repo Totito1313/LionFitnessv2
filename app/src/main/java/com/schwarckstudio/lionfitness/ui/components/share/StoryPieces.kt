@@ -80,6 +80,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.lionColors
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.told
 import com.schwarckstudio.lionfitness.util.weekDayLetter
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -299,7 +300,7 @@ private fun Lines(lines: List<ShareLine>, most: Int, words: ShareWords, icon: Im
 @Composable
 private fun Strength(data: ShareData, words: ShareWords) {
     val lift = data.lift ?: return
-    val now = "${words.number(lift.now, 1)} ${ShareWords.KG}"
+    val now = lift.told(1)
     val ink = LionTheme.colors.TextPrimary
     Column(Modifier.width(PanelWidth), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         LionSparkline(lift.points.map { it.max }, now, Modifier.fillMaxWidth().height(SparkHeight), lift.points.map { it.day.toEpochDay() }, ink)
@@ -317,9 +318,9 @@ private val SparkHeight = 72.dp
 private fun Weight(data: ShareData, words: ShareWords) {
     val weight = data.weight ?: return
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-        Text(figureWithUnit(words.number(weight, 1), ShareWords.KG), style = LionType.headline, color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(words.kilos(weight, 1), ShareWords.KG), style = LionType.headline, color = LionTheme.colors.TextPrimary)
         data.weightChange?.takeIf { abs(it) >= 0.05 }?.let {
-            LionTag("${if (it > 0) "+" else "−"}${words.number(abs(it), 1)} ${ShareWords.KG}", color = LionTheme.colors.AccentText)
+            LionTag("${if (it > 0) "+" else "−"}${words.kilos(abs(it), 1)} ${ShareWords.KG}", color = LionTheme.colors.AccentText)
         }
     }
 }

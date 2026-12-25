@@ -65,7 +65,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.dayText
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -118,7 +118,7 @@ private fun Sections(state: SettingsUiState, onOpen: (Screen) -> Unit, onSheet: 
         }
         LionGroup(stringResource(R.string.settings_your_gym)) {
             LionRow(
-                stringResource(R.string.gym_plates), icon = UiIcons.Plates, subtitle = stringResource(R.string.gym_plates_now, state.bar.localText(1), (state.plates.maxOrNull() ?: 0.0).localText(2)), onClick = { onSheet(GymSheet.Plates) }
+                stringResource(R.string.gym_plates), icon = UiIcons.Plates, subtitle = stringResource(R.string.gym_plates_now, state.bar.weighed(1), (state.plates.maxOrNull() ?: 0.0).weighed(2)), onClick = { onSheet(GymSheet.Plates) }
             )
             RowDivider()
             LionRow(stringResource(R.string.recommend_gear), icon = UiIcons.Level, subtitle = gearText(state.gear), onClick = { onSheet(GymSheet.Gear) })

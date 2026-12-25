@@ -38,6 +38,7 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Muscle
+import com.schwarckstudio.lionfitness.domain.logic.Interval
 import com.schwarckstudio.lionfitness.domain.logic.draftOf
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.BothSides
@@ -179,7 +180,9 @@ fun CreateRoutineScreen(
                             exercise, color, opened == exercise.exerciseId, { opened = if (opened == exercise.exerciseId) null else exercise.exerciseId },
                             PlannedEditor(
                                 onSetChange = { at, set -> viewModel.updateSet(exercise.id, at, set) }, onAddSet = { viewModel.addSet(exercise.id) }, onDeleteSet = { viewModel.removeSet(exercise.id, it) },
-                                onRestChange = { viewModel.setRest(exercise.id, it) }, onRemove = { viewModel.removeExercise(exercise.id) }, onLink = { viewModel.linkWithNext(exercise.id) }.takeIf { next != null && !isTied }
+                                onRestChange = { viewModel.setRest(exercise.id, it) }, onPercent = { viewModel.setPercent(exercise.id, it) }, onRemove = { viewModel.removeExercise(exercise.id) }, onLink = { viewModel.linkWithNext(exercise.id) }.takeIf { next != null && !isTied },
+                                // En una superserie el reloj es uno: se pone desde el primero
+                                onInterval = { value: Interval? -> viewModel.setInterval(exercise.id, value) }.takeIf { exercise.supersetId == null || state.exercises.first { it.supersetId == exercise.supersetId }.id == exercise.id }
                             ),
                             handle = Modifier.draggableHandle(onDragStarted = { haptics.tap() }, onDragStopped = viewModel::tidySupersets)
                         )

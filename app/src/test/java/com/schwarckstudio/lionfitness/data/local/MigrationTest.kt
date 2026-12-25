@@ -183,6 +183,27 @@ class MigrationTest {
         again.close()
     }
 
+    @Test
+    fun version28KeepsItsSetsAndLearnsHowEachExerciseCounts() = runBlocking {
+        create(28) {
+            execSQL("INSERT INTO workout_sessions (id, name, startTime, endTime, source, totalCalories, avgHeartRate, maxHeartRate, totalVolumeKg, durationSeconds, isSynced, updatedAt) VALUES ('w', 'Empuje', 1, 2, 'PHONE', 0, 0, 0, 900, 3600, 0, 1)")
+            execSQL(
+                "INSERT INTO exercises (id, name, bodyPart, equipment, target, secondaryMuscles, instructions, category, difficulty, language, isCustom, isFavorite) " +
+                    "VALUES ('lf_a', 'Press', 'chest', 'dumbbell', 'chest', '[]', '[]', 'strength', '', 'es', 0, 0)"
+            )
+            execSQL("INSERT INTO workout_sets (id, sessionId, exerciseId, setNumber, type, weight, reps, completedAt, isPersonalRecord) VALUES (1, 'w', 'lf_a', 1, 'NORMAL', 20, 10, 1, 0)")
+        }
+
+        val db = open()
+        val set = db.workoutDao().getAllSessionsWithSets().first().single().sets.single()
+        assertEquals(listOf(20.0, 10, null), listOf(set.weight, set.reps, set.supersetId))
+        db.syncDao().forget(db.syncDao().getChanges(100).map { it.seq })
+        db.exerciseDao().setLoadRule("lf_a", "1l")
+        assertEquals("1l", db.exerciseDao().getExerciseById("lf_a").first()!!.loadRule)
+        assertEquals("changing how it counts goes up with the rest", listOf("mark lf_a"), db.syncDao().getChanges(100).map { "${it.kind} ${it.itemId}" })
+        db.close()
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }

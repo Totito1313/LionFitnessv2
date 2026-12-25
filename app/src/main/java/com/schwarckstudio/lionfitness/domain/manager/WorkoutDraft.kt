@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
+import com.schwarckstudio.lionfitness.domain.logic.IntervalRun
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import kotlinx.serialization.Serializable
 
@@ -16,7 +17,8 @@ data class WorkoutDraft(
     val restEndsAt: Long?,
     val restTotal: Int,
     val savedAt: Long,
-    val openId: String? = null
+    val openId: String? = null,
+    val interval: IntervalRun? = null
 ) {
     /**
      * Cómo queda al volver a [now]. El reloj siguió corriendo con la app cerrada, así que ese rato
@@ -25,8 +27,8 @@ data class WorkoutDraft(
     fun resumedAt(now: Long): WorkoutDraft {
         val away = (now - savedAt).coerceAtLeast(0) / 1000
         return when {
-            isPaused -> copy(restEndsAt = null, savedAt = now)
-            away > MAX_AWAY_SECONDS -> copy(isPaused = true, restEndsAt = null, savedAt = now)
+            isPaused -> copy(restEndsAt = null, savedAt = now, interval = interval?.paused(savedAt))
+            away > MAX_AWAY_SECONDS -> copy(isPaused = true, restEndsAt = null, savedAt = now, interval = interval?.paused(savedAt))
             else -> copy(durationSeconds = durationSeconds + away, restEndsAt = restEndsAt?.takeIf { it > now }, savedAt = now)
         }
     }

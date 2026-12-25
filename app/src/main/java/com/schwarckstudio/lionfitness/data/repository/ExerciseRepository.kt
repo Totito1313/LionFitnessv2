@@ -8,6 +8,7 @@ import com.schwarckstudio.lionfitness.data.mapper.toDomain
 import com.schwarckstudio.lionfitness.data.mapper.toEntity
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.remote.dto.ExerciseDto
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -21,7 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /** Un ejercicio que llega dentro de una rutina compartida y puede no estar en este teléfono. */
-data class MissingExercise(val id: String, val name: String, val measure: Measure? = null)
+data class MissingExercise(val id: String, val name: String, val measure: Measure? = null, val equipment: String? = null)
 
 @Singleton
 class ExerciseRepository @Inject constructor(
@@ -46,6 +47,12 @@ class ExerciseRepository @Inject constructor(
 
     suspend fun setFavorite(id: String, favorite: Boolean) = exerciseDao.setFavorite(id, favorite)
 
+    /** Su máximo de entrenamiento, en kilos; null, el que se le estima. */
+    suspend fun setTrainingMax(id: String, kilos: Double?) = exerciseDao.setTrainingMax(id, kilos)
+
+    /** Cómo se cuentan sus kilos; null, como salga del ejercicio. */
+    suspend fun setLoadRule(id: String, rule: LoadRule?) = exerciseDao.setLoadRule(id, rule?.write())
+
     suspend fun upsertExercise(exercise: Exercise) {
         // We use the toEntity mapper here
         exerciseDao.upsertExercise(exercise.toEntity())
@@ -57,9 +64,9 @@ class ExerciseRepository @Inject constructor(
      */
     suspend fun addMissing(exercises: List<MissingExercise>, language: String) {
         val known = exerciseDao.getExercisesByIds(exercises.map { it.id }).map { it.id }.toSet()
-        exerciseDao.upsertExercises(exercises.filter { it.id !in known }.map { (id, name, measure) ->
+        exerciseDao.upsertExercises(exercises.filter { it.id !in known }.map { (id, name, measure, equipment) ->
             ExerciseEntity(
-                id = id, name = name, bodyPart = "other", equipment = "other", target = "other", gifUrl = null, secondaryMuscles = emptyList(),
+                id = id, name = name, bodyPart = "other", equipment = equipment ?: "other", target = "other", gifUrl = null, secondaryMuscles = emptyList(),
                 instructions = emptyList(), category = "strength", description = null, difficulty = "", language = language, isCustom = true,
                 measure = measure
             )

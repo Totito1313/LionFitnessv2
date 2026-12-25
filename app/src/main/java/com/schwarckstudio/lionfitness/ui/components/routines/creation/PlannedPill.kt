@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.Interval
 import com.schwarckstudio.lionfitness.domain.model.PlannedLine
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
@@ -67,6 +69,8 @@ import com.schwarckstudio.lionfitness.ui.components.routines.PlannedSet
 import com.schwarckstudio.lionfitness.ui.components.routines.SetNumber
 import com.schwarckstudio.lionfitness.ui.components.routines.planText
 import com.schwarckstudio.lionfitness.ui.components.routines.repsText
+import com.schwarckstudio.lionfitness.ui.components.workouts.IntervalSheet
+import com.schwarckstudio.lionfitness.ui.components.workouts.told
 import com.schwarckstudio.lionfitness.ui.screens.training.components.EffortSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortColor
 import com.schwarckstudio.lionfitness.ui.screens.training.components.effortText
@@ -78,6 +82,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.fitsFigure
@@ -86,6 +91,7 @@ import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.toRepsOrNull
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
+import com.schwarckstudio.lionfitness.util.weightNumber
 
 /** Lo que se puede cambiar de un ejercicio al armar una rutina. */
 class PlannedEditor(
@@ -94,9 +100,13 @@ class PlannedEditor(
     val onDeleteSet: (index: Int) -> Unit,
     /** El descanso entre sus series, en segundos; null, el de siempre. */
     val onRestChange: (Int?) -> Unit,
+    /** Decir el peso como parte del máximo de entrenamiento, o en kilos. */
+    val onPercent: (Boolean) -> Unit,
     val onRemove: () -> Unit,
     /** Superserie con el de abajo. Null si no hay con quién, o si ya van juntos. */
-    val onLink: (() -> Unit)? = null
+    val onLink: (() -> Unit)? = null,
+    /** Hacerlo con el reloj, o dejar de hacerlo. */
+    val onInterval: ((Interval?) -> Unit)? = null
 )
 
 /** Un ejercicio de la rutina que se arma: en una línea, qué se le pide y, al tocarlo, sus series. [handle] es el modificador del asa de la que se arrastra. */
@@ -112,10 +122,16 @@ fun PlannedPill(exercise: RoutineExercise, color: Color, open: Boolean, onToggle
         }
     ) {
         Column(Modifier.fillMaxWidth().clip(LionShapes.Cell).background(LionTheme.colors.Cell).padding(horizontal = LionSpace.x10, vertical = LionSpace.x8)) {
-            Sets(exercise.sets, exercise.measure, editor)
+            exercise.interval?.let { Text(it.told(), Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x4), LionTheme.colors.InfoText, style = LionType.control.copy(fontWeight = FontWeight.Bold)) }
+            // Con el reloj, todas las vueltas piden lo mismo: con una basta
+            if (exercise.interval != null) Sets(exercise.sets.take(1), exercise.measure, PlannedEditor({ _, set -> exercise.sets.indices.forEach { editor.onSetChange(it, set.copy(number = it + 1)) } }, {}, {}, {}, editor.onPercent, {}))
+            else Sets(exercise.sets, exercise.measure, editor)
             Row(Modifier.padding(top = LionSpace.x6), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-                LionButton(stringResource(R.string.create_set), editor.onAddSet, style = LionButtonStyle.Secondary, size = LionButtonSize.Medium, icon = UiIcons.Plus)
-                Rest(exercise.sets.firstNotNullOfOrNull { it.restSeconds }, editor.onRestChange)
+                if (exercise.interval == null) LionButton(stringResource(R.string.create_set), editor.onAddSet, style = LionButtonStyle.Secondary, size = LionButtonSize.Medium, icon = UiIcons.Plus)
+                if (exercise.interval == null) Rest(exercise.sets.firstNotNullOfOrNull { it.restSeconds }, editor.onRestChange)
+                var timing by remember { mutableStateOf(false) }
+                if (timing) IntervalSheet(exercise.interval, { editor.onInterval?.invoke(it); timing = false }) { timing = false }
+                if (editor.onInterval != null) LionIconButton(UiIcons.Bolt, stringResource(R.string.interval_title), { timing = true }, size = LionSize.Medium)
                 Spacer(Modifier.weight(1f))
                 editor.onLink?.let { LionIconButton(UiIcons.Link, stringResource(R.string.train_superset_link), it, size = LionSize.Medium) }
                 LionIconButton(UiIcons.Trash, stringResource(R.string.plan_remove_exercise), editor.onRemove, size = LionSize.Medium, tint = LionTheme.colors.NegativeText)
@@ -127,7 +143,7 @@ fun PlannedPill(exercise: RoutineExercise, color: Color, open: Boolean, onToggle
 /** «3 × 6-8, 72,5 kg» o, si no se le ha pedido nada, cuántas series. */
 @Composable
 private fun RoutineExercise.summary(): String {
-    val asks = sets.any { it.weight != null || it.repsText != null || it.durationSeconds != null || it.distance != null }
+    val asks = sets.any { it.weight != null || it.percent != null || it.repsText != null || it.durationSeconds != null || it.distance != null }
     return if (asks) PlannedLine(exerciseId, name, work, measure, toEntities("")).planText(appLocale) else pluralStringResource(R.plurals.train_sets_count, sets.size, sets.size)
 }
 
@@ -159,9 +175,9 @@ private fun Sets(sets: List<PlannedSet>, measure: Measure, editor: PlannedEditor
         Row(Modifier.fillMaxWidth().padding(vertical = LionSpace.x4), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             SetMenu(set, canDelete = sets.size > 1, { change(set.copy(type = it)) }, { editor.onDeleteSet(index) })
             when (measure) {
-                Measure.WEIGHT -> { Kilos(set, change, "kg"); Reps(set, change) }
-                Measure.BODYWEIGHT -> { Reps(set, change); Kilos(set, change, "+kg") }
-                Measure.TIME -> { Time(set, false, change); Kilos(set, change, "+kg") }
+                Measure.WEIGHT -> { if (set.percent != null) Percent(set, change) { editor.onPercent(false) } else Kilos(set, change, Units.weight) { editor.onPercent(true) }; Reps(set, change) }
+                Measure.BODYWEIGHT -> { Reps(set, change); Kilos(set, change, "+${Units.weight}") }
+                Measure.TIME -> { Time(set, false, change); Kilos(set, change, "+${Units.weight}") }
                 Measure.DISTANCE -> { Distance(set, change); Time(set, true, change) }
             }
             Effort(set.rpe) { effortFor = index }
@@ -174,9 +190,28 @@ private fun Sets(sets: List<PlannedSet>, measure: Measure, editor: PlannedEditor
 }
 
 @Composable
-private fun RowScope.Kilos(set: PlannedSet, onChange: (PlannedSet) -> Unit, unit: String) = FigureSlot(1f) { focus ->
-    FigureField(set.weight?.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, set.number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toKilosOrNull())) }
+private fun RowScope.Kilos(set: PlannedSet, onChange: (PlannedSet) -> Unit, unit: String, onSwap: (() -> Unit)? = null) = FigureSlot(1f) { focus ->
+    FigureField(set.weight?.takeIf { it > 0 }?.weightNumber(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, set.number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toKilosOrNull())) }
+    if (onSwap != null) SwapUnit(unit, stringResource(R.string.plan_use_percent), onSwap) else FigureUnit(unit)
+}
+
+/** El peso, como parte del máximo de entrenamiento. */
+@Composable
+private fun RowScope.Percent(set: PlannedSet, onChange: (PlannedSet) -> Unit, onSwap: () -> Unit) = FigureSlot(1f) { focus ->
+    FigureField(set.percent?.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_percent_of, set.number), focus) { onChange(set.copy(percent = (it.trim().toIntOrNull() ?: 0).coerceIn(0, MostPercent))) }
+    SwapUnit("%", stringResource(R.string.plan_use_weight), onSwap)
+}
+
+/** En un peso máximo de verdad a veces se pasa del de entrenamiento. */
+private const val MostPercent = 120
+
+/** La unidad, que al tocarla cambia por la otra. */
+@Composable
+private fun SwapUnit(unit: String, label: String, onClick: () -> Unit) = Row(
+    Modifier.clip(LionShapes.Pill).clickable(onClickLabel = label, role = Role.Button, onClick = onClick).padding(horizontal = LionSpace.x4, vertical = LionSpace.x6), verticalAlignment = Alignment.CenterVertically
+) {
     FigureUnit(unit)
+    Icon(UiIcons.ChevronDown, null, Modifier.padding(start = LionSpace.x2).size(LionSpace.x12), LionTheme.colors.TextTertiary)
 }
 
 @Composable

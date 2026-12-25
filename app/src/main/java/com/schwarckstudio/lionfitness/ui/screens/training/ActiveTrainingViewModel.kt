@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
+import com.schwarckstudio.lionfitness.domain.logic.Interval
 import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
@@ -144,6 +145,12 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.PostponeExercise -> activeWorkoutManager.postponeExercise(event.exerciseId)
             is ActiveTrainingEvent.MoveExercise -> activeWorkoutManager.moveExercise(event.exerciseId, event.toId, event.currentId)
             is ActiveTrainingEvent.StartRest -> activeWorkoutManager.startRest()
+            is ActiveTrainingEvent.SetInterval -> activeWorkoutManager.setInterval(event.exerciseId, event.interval)
+            is ActiveTrainingEvent.StartInterval -> activeWorkoutManager.startInterval(event.exerciseId)
+            is ActiveTrainingEvent.UpdatePendingSets -> activeWorkoutManager.updatePendingSets(event.exerciseId, event.input)
+            is ActiveTrainingEvent.PauseInterval -> activeWorkoutManager.pauseInterval()
+            is ActiveTrainingEvent.LapInterval -> activeWorkoutManager.lapInterval()
+            is ActiveTrainingEvent.StopInterval -> activeWorkoutManager.stopInterval()
             is ActiveTrainingEvent.LinkWithNext -> activeWorkoutManager.linkWithNext(event.exerciseId)
             is ActiveTrainingEvent.Unlink -> activeWorkoutManager.unlink(event.exerciseId)
             is ActiveTrainingEvent.UpdateExerciseNote -> activeWorkoutManager.updateExerciseNote(event.exerciseId, event.note)
@@ -198,6 +205,13 @@ sealed class ActiveTrainingEvent {
     data class PostponeExercise(val exerciseId: String) : ActiveTrainingEvent()
     data class MoveExercise(val exerciseId: String, val toId: String, val currentId: String?) : ActiveTrainingEvent()
     data object StartRest : ActiveTrainingEvent()
+    /** Null le quita el reloj. */
+    data class SetInterval(val exerciseId: String, val interval: Interval?) : ActiveTrainingEvent()
+    data class StartInterval(val exerciseId: String) : ActiveTrainingEvent()
+    data class UpdatePendingSets(val exerciseId: String, val input: SetInput) : ActiveTrainingEvent()
+    data object PauseInterval : ActiveTrainingEvent()
+    data object LapInterval : ActiveTrainingEvent()
+    data object StopInterval : ActiveTrainingEvent()
     /** Superset with the exercise below. */
     data class LinkWithNext(val exerciseId: String) : ActiveTrainingEvent()
     data class Unlink(val exerciseId: String) : ActiveTrainingEvent()

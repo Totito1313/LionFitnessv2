@@ -36,7 +36,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Los días de un mes, para decir cuántos se miran. */
 private const val MonthDays = 30
@@ -61,7 +64,7 @@ fun RankScaleSheet(board: RankBoard?, nameOf: (String) -> String?, onDismiss: ()
             Row(Modifier.fillMaxWidth().fadingHorizontalScroll(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 Ranks.muscles.forEach { one -> LionChip(one.label, one == muscle, { muscle = one }) }
             }
-            val measured = nameOf(exercise)?.let { name -> if (board != null) stringResource(R.string.scale_with, name, board.weight.localText(1)) else "$name." }
+            val measured = nameOf(exercise)?.let { name -> if (board != null) stringResource(R.string.scale_with, name, board.weight.weighed(1)) else "$name." }
             val body = if (standard.addsBody) stringResource(R.string.scale_body) else null
             Text(listOfNotNull(measured, body).joinToString(" "), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
             Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
@@ -99,7 +102,7 @@ private fun ScaleRow(rank: Rank, times: Double?, weight: Double?, isHere: Boolea
         }
         if (isHere) Text(stringResource(R.string.scale_here), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary)
         if (weight != null && times != null) Text(
-            figureWithUnit((weight * times).localText(0), "kg"), style = LionType.stat, color = LionTheme.colors.TextPrimary, maxLines = 1
+            figureWithUnit((weight * times).localWeight(0), Units.weight), style = LionType.stat, color = LionTheme.colors.TextPrimary, maxLines = 1
         )
     }
 }

@@ -10,6 +10,7 @@ import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlin.math.abs
 
 /** Un récord que está a mano: con [weight] kilos hacen falta [needed] repeticiones, y la última vez faltaron [missing]. */
 data class NearRecord(val exercise: ExerciseReport, val weight: Double, val needed: Int, val missing: Int)
@@ -88,11 +89,11 @@ fun nearRecords(reports: List<WorkoutReport>, today: LocalDate): List<NearRecord
     val done = reports.flatMap { it.exercises }.filter { it.measure == Measure.WEIGHT || it.measure == Measure.BODYWEIGHT }.groupBy { it.exerciseId }
     val recent = reports.filter { it.startTime.toLocalDate() > today.minusDays(NEAR_DAYS) }.flatMap { it.exercises }.distinctBy { it.exerciseId }
     return recent.mapNotNull { last ->
-        val toBeat = Records.toBeat(done[last.exerciseId].orEmpty().flatMap { one -> one.workingSets.map { it.mark } })
+        val toBeat = Records.toBeat(done[last.exerciseId].orEmpty().flatMap { one -> one.workingSets.map { one.load.ranked(it.mark) } })
         val top = toBeat.maxOfOrNull { it.weight } ?: return@mapNotNull null
         val needed = Records.repsNeeded(last.measure, top, toBeat) ?: return@mapNotNull null
-        val reached = last.workingSets.filter { it.weight >= top }.maxOfOrNull { it.reps } ?: return@mapNotNull null
-        NearRecord(last, top, needed, needed - reached).takeIf { it.missing in 1..NEAR_REPS }
+        val reached = last.workingSets.filter { last.load.ranked(it.mark).weight >= top }.maxOfOrNull { it.reps } ?: return@mapNotNull null
+        NearRecord(last, abs(top), needed, needed - reached).takeIf { it.missing in 1..NEAR_REPS }
     }.sortedBy { it.missing }.take(MOST_NEAR)
 }
 

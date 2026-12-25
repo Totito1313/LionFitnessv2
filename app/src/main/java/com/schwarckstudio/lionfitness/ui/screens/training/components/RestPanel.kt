@@ -53,9 +53,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.planText
-import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.signedWeight
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Con menos alto que esto, el reloj se encoge y lo que solo acompaña se quita: sumar y restar tiempo tiene que caber siempre. */
 private val RoomForAll = 320.dp
@@ -111,7 +111,7 @@ fun RestPanel(state: ActiveWorkoutState, color: Color, adapts: Boolean, onEffort
                     Text(
                         when (change) {
                             LoadChange.Keep -> stringResource(R.string.train_keep_load)
-                            is LoadChange.To -> stringResource(R.string.train_change_load, change.kilos.localText(2), change.by.signedText(2))
+                            is LoadChange.To -> stringResource(R.string.train_change_load, change.kilos.weighed(2), change.by.signedWeight(2))
                             null -> if (same) next.exercise.exerciseName else listOf(number, plan).filter { it.isNotEmpty() }.joinToString(", ")
                         },
                         style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis

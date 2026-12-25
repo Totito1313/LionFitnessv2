@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.util.Units
+import com.schwarckstudio.lionfitness.util.tidyKilos
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
@@ -43,9 +45,10 @@ data class LoadRules(
 /** Las series de trabajo de un día, de la primera a la última. */
 data class LoadDay(val day: LocalDate, val sets: List<WorkoutSetEntity>)
 
-/** De cuánto en cuánto se puede cargar: con barra, dos veces el disco más pequeño; con mancuernas, de dos en dos. */
-fun loadStep(equipment: String, plates: Collection<Double>): Double = when {
-    "barbell" in equipment.lowercase() -> (plates.minOrNull() ?: 1.25) * 2
+/** De cuánto en cuánto se puede cargar: con barra, dos veces el disco más pequeño; con mancuernas, de dos en dos o, si se marcan en libras ([pounds]), de cinco en cinco. */
+fun loadStep(equipment: String, plates: Collection<Double>, pounds: Boolean = Units.isImperial): Double = when {
+    "barbell" in equipment.lowercase() -> (plates.minOrNull() ?: if (pounds) 2.5 * Units.POUND else 1.25) * 2
+    pounds -> 5 * Units.POUND
     "dumbbell" in equipment.lowercase() || "kettlebell" in equipment.lowercase() -> 2.0
     else -> 2.5
 }
@@ -88,4 +91,4 @@ private fun raised(kilos: Double, step: Double, percent: Int): Double = (toStep(
 
 private fun lowered(kilos: Double, step: Double, percent: Int): Double = toStep(kilos * (1 - percent / 100.0), step).coerceIn(minOf(step, kilos), kilos)
 
-private fun toStep(kilos: Double, step: Double): Double = (kilos / step).roundToInt() * step
+private fun toStep(kilos: Double, step: Double): Double = ((kilos / step).roundToInt() * step).tidyKilos()

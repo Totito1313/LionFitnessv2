@@ -24,6 +24,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.util.Units
+import com.schwarckstudio.lionfitness.util.inShownWeight
 import com.schwarckstudio.lionfitness.util.localText
 import kotlin.math.ceil
 
@@ -44,7 +46,7 @@ fun goalText(goal: SetGoal): String = when (goal.from) {
 fun nextRankText(lift: RankedLift): String {
     val next = lift.score.rank.next
     val left = lift.toNext
-    return if (next == null || left == null) stringResource(R.string.rank_top) else stringResource(R.string.rank_to_next, ceil(left).localText(0), next.label)
+    return if (next == null || left == null) stringResource(R.string.rank_top) else stringResource(R.string.rank_to_next, "${ceil(left.inShownWeight()).localText(0)} ${Units.weight}", next.label)
 }
 
 /** Un trozo del cuerpo y sus series, comparadas con las del que más. */

@@ -1,18 +1,23 @@
 package com.schwarckstudio.lionfitness.domain.usecase
 
+import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
+import com.schwarckstudio.lionfitness.data.mapper.howMeasured
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
-import kotlinx.coroutines.flow.firstOrNull
-import javax.inject.Inject
+import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.util.inLanguage
-import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
-import com.schwarckstudio.lionfitness.data.mapper.howMeasured
+import javax.inject.Inject
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 
 class StartRoutineUseCase @Inject constructor(
     private val routinesRepository: RoutinesRepository,
-    private val activeWorkoutManager: ActiveWorkoutManager
+    private val activeWorkoutManager: ActiveWorkoutManager,
+    private val workouts: WorkoutRepository,
+    private val settings: SettingsRepository
 ) {
     /** Returns false if the routine no longer exists. */
     suspend operator fun invoke(routineId: String?): Boolean {
@@ -37,7 +42,10 @@ class StartRoutineUseCase @Inject constructor(
             val exerciseId = detail.exercise.id
             
             // Try to find detailed sets first
-            val specificSets = detailedSets.filter { it.exerciseId == exerciseId }.sortedBy { it.setNumber }
+            val planned = detailedSets.filter { it.exerciseId == exerciseId }.sortedBy { it.setNumber }
+            // Los porcentajes se convierten en kilos al empezar, con lo que se levanta hoy
+            val base = if (planned.any { it.percent != null }) LoadBase.of(detail.exercise, workouts.getWorkingSets(exerciseId), settings.availablePlates.first(), System.currentTimeMillis()) else null
+            val specificSets = if (base != null) planned.map(base::fill) else planned
             
             val activeSets = if (specificSets.isNotEmpty()) {
                 // Use detailed sets
@@ -49,6 +57,7 @@ class StartRoutineUseCase @Inject constructor(
                         weight = null,
                         reps = null,
                         targetWeight = routineSet.targetWeight,
+                        percent = routineSet.percent,
                         targetReps = when {
                             routineSet.repsType == RepsTargetType.RANGE -> "${routineSet.repsMin}-${routineSet.repsMax ?: "?"}"
                             routineSet.repsMin > 0 -> routineSet.repsMin.toString()
@@ -86,8 +95,10 @@ class StartRoutineUseCase @Inject constructor(
                 parts = detail.exercise.parts,
                 measure = detail.exercise.howMeasured,
                 equipment = detail.exercise.equipment,
+                loadRule = detail.exercise.loadRule,
                 sets = activeSets,
                 supersetId = detail.supersetGroupId,
+                timing = detail.timing,
                 note = detail.exercise.userNotes
             )
         }

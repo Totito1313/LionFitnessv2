@@ -34,6 +34,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.ExerciseGuide
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.logic.bestByReps
@@ -93,8 +95,8 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
         item(key = "tabs") {
             LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = LionSpace.x4))
         }
-        if (tab == 0) technique(exercise, state, { tab = 1 }, { navigator.navigate(Screen.RoutineDetail(it)) }) { navigator.navigate(Screen.ExerciseDetail(it)) }
-        else log(exerciseId, state.sessions, exercise.measure, state.nextLoad) { navigator.navigate(Screen.WorkoutDetail(it)) }
+        if (tab == 0) technique(exercise, state, viewModel::setLoadRule, { tab = 1 }, { navigator.navigate(Screen.RoutineDetail(it)) }) { navigator.navigate(Screen.ExerciseDetail(it)) }
+        else log(exercise, state, viewModel::setTrainingMax) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
 }
 
@@ -129,15 +131,18 @@ private fun ExerciseHeader(exercise: Exercise) {
     }
 }
 
-private fun LazyListScope.technique(exercise: Exercise, state: ExerciseDetailUiState, onLog: () -> Unit, onRoutine: (id: String) -> Unit, onExercise: (id: String) -> Unit) {
+private fun LazyListScope.technique(exercise: Exercise, state: ExerciseDetailUiState, onLoadRule: (LoadRule?) -> Unit, onLog: () -> Unit, onRoutine: (id: String) -> Unit, onExercise: (id: String) -> Unit) {
     val steps = exercise.instructions.filter { it.isNotBlank() }
     val work = exercise.work
     val notes = listOfNotNull(exercise.description, exercise.userNotes).filter { it.isNotBlank() }
     if (notes.isNotEmpty()) item(key = "notes") {
         notes.forEach { Text(it, style = LionType.body, color = LionTheme.colors.TextSecondary) }
     }
+    state.care?.let { care -> item(key = "care") { CareCard(care, state.instead, onExercise) } }
     state.sessions?.firstOrNull()?.let { last -> item(key = "last") { LastTimeCard(last, onLog) } }
     if (!work.isEmpty) item(key = "muscles") { MusclesCard(work) }
+    else if (exercise.isStretch) item(key = "muscles") { MusclesCard(exercise.stretched, stringResource(R.string.exercise_stretches)) }
+    if (exercise.measure.hasReps && !exercise.isStretch) item(key = "load") { LoadCard(exercise, onLoadRule) }
     if (steps.isNotEmpty()) item(key = "steps") {
         Column(Modifier.padding(top = LionSpace.x4), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             SectionTitle(stringResource(R.string.exercise_how_to))
@@ -153,6 +158,7 @@ private fun LazyListScope.technique(exercise: Exercise, state: ExerciseDetailUiS
             }
         }
     }
+    ExerciseGuide.of(exercise)?.let { guide -> item(key = "guide") { GuideSection(guide) } }
     if (steps.isEmpty() && notes.isEmpty()) item(key = "no_steps") {
         LionEmpty(UiIcons.Note, stringResource(R.string.exercise_no_steps_title), stringResource(R.string.exercise_no_steps_message))
     }
@@ -160,8 +166,12 @@ private fun LazyListScope.technique(exercise: Exercise, state: ExerciseDetailUiS
     if (state.similar.isNotEmpty()) item(key = "similar") { SimilarOnes(state.similar, onExercise) }
 }
 
-private fun LazyListScope.log(exerciseId: String, sessions: List<ExerciseSession>?, measure: Measure, next: NextLoad?, onOpenWorkout: (String) -> Unit) {
-    if (sessions == null) return
+private fun LazyListScope.log(exercise: Exercise, state: ExerciseDetailUiState, onTrainingMax: (Double?) -> Unit, onOpenWorkout: (String) -> Unit) {
+    val sessions = state.sessions ?: return
+    val exerciseId = exercise.id
+    val measure = exercise.measure
+    val load = exercise.load
+    val next = state.nextLoad
     if (sessions.isEmpty()) {
         item(key = "empty") {
             Box(Modifier.fillMaxWidth().padding(vertical = LionSpace.x24), contentAlignment = Alignment.Center) {
@@ -176,13 +186,14 @@ private fun LazyListScope.log(exerciseId: String, sessions: List<ExerciseSession
             NextLoadCard(next, color = LionTheme.colors.CardBackground)
         }
     }
+    state.base?.let { base -> item(key = "training_max") { TrainingMaxCard(exercise, base, onTrainingMax) } }
     item(key = "stats") { ExerciseHistoryStats(sessions, measure, LionTheme.colors.CardBackground) }
     val measured = sessions.filter { it.figure(measure) > 0 }.sortedBy { it.date }
-    if (measured.size > 1) item(key = "progress") { ProgressCard(measured, measure) }
+    if (measured.size > 1) item(key = "progress") { ProgressCard(measured, measure, load) }
     val days = sessions.map { it.toDay() }
     val best = if (measure == Measure.WEIGHT) bestByReps(days) else emptyList()
     if (best.isNotEmpty()) item(key = "best") { BestByReps(best) }
-    totalsOf(days)?.let { totals -> item(key = "totals") { ExerciseTotalsCard(totals, measure) } }
+    totalsOf(days, load)?.let { totals -> item(key = "totals") { ExerciseTotalsCard(totals, measure) } }
     item(key = "feeling") { ExerciseFeeling(exerciseId, Modifier.padding(top = LionSpace.x6)) }
     item(key = "sessions_title") { SectionTitle(stringResource(R.string.exercise_sessions), Modifier.padding(top = LionSpace.x6)) }
     items(sessions, key = { it.id }) { ExerciseSessionCard(it, color = LionTheme.colors.CardBackground) { onOpenWorkout(it.id) } }

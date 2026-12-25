@@ -3,12 +3,15 @@ package com.schwarckstudio.lionfitness.data.repository
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
-import io.github.jan.supabase.auth.user.UserInfo
 import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.auth.user.UserInfo
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -51,6 +54,31 @@ class AuthRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private val recovering = MutableStateFlow(false)
+    override val isRecovering: StateFlow<Boolean> = recovering.asStateFlow()
+
+    private val rejected = MutableStateFlow(0)
+    override val badLinks: StateFlow<Int> = rejected.asStateFlow()
+
+    override fun rejectLink() {
+        rejected.value++
+    }
+
+    override suspend fun sendRecovery(email: String) = auth.resetPasswordForEmail(email)
+
+    override fun beginRecovery() {
+        recovering.value = true
+    }
+
+    override fun endRecovery() {
+        recovering.value = false
+    }
+
+    override suspend fun changePassword(password: String) {
+        auth.updateUser { this.password = password }
+        endRecovery()
     }
 
     override suspend fun signOut() {

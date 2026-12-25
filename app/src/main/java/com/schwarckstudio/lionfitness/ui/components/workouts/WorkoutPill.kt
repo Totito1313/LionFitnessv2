@@ -59,10 +59,11 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.distanceText
 import com.schwarckstudio.lionfitness.util.durationText
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -124,9 +125,9 @@ fun RowScope.WorkoutLine(report: WorkoutReport, change: Double?, leading: (@Comp
     val whenText = "${dayText(start.toLocalDate())}, ${start.toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))} · ${durationText(report.seconds)}"
     val meters = report.exercises.sumOf { one -> one.workingSets.sumOf { it.distance ?: 0.0 } }
     // En un día de correr, la carrera dice más que los kilos del calentamiento
-    val value = if (meters > 0 && report.volumeKg < SomeKilos) distanceText(meters, locale) else if (report.volumeKg > 0) "${report.volumeKg.localText(0)} kg" else pluralStringResource(R.plurals.train_sets_count, report.workingSets, report.workingSets)
+    val value = if (meters > 0 && report.volumeKg < SomeKilos) distanceText(meters, locale) else if (report.volumeKg > 0) report.volumeKg.weighed(0) else pluralStringResource(R.plurals.train_sets_count, report.workingSets, report.workingSets)
     PillHeader(
-        report.name, whenText, value, change?.takeIf { abs(it) >= 1 && report.volumeKg > 0 }?.signedText(0), if ((change ?: 0.0) > 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary,
+        report.name, whenText, value, change?.takeIf { abs(it) >= 1 && report.volumeKg > 0 }?.signedWeight(0), if ((change ?: 0.0) > 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary,
         leading = leading ?: { LionBadge(report.records.size.takeIf { it > 0 }?.toString(), color = LionTheme.colors.Gold) { RoutineMedal(remember(report) { report.toLook() }) } }
     )
 }
@@ -170,7 +171,7 @@ fun WorkoutsTable(now: WorkoutReport, before: WorkoutReport, modifier: Modifier 
             Spacer(Modifier.weight(ChangeShare))
         }
         if (now.volumeKg + before.volumeKg > 0) Line(
-            stringResource(R.string.log_kilos_row), before.volumeKg.localText(0), now.volumeKg.localText(0), if (before.volumeKg > 0) (now.volumeKg - before.volumeKg) / before.volumeKg * 100 else null, "%"
+            stringResource(R.string.log_kilos_row), before.volumeKg.weighed(0), now.volumeKg.weighed(0), if (before.volumeKg > 0) (now.volumeKg - before.volumeKg) / before.volumeKg * 100 else null, "%"
         )
         inBoth(now, before).forEach { (one, other) ->
             Line(one.displayName(), other.best?.mark?.text(locale).orEmpty(), one.best?.mark?.text(locale).orEmpty(), one.best?.weight?.minus(other.best?.weight ?: 0.0)?.takeIf { one.measure == Measure.WEIGHT }, "")

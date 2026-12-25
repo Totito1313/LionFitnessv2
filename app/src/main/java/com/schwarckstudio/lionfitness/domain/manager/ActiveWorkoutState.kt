@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.manager
 
+import com.schwarckstudio.lionfitness.domain.logic.IntervalRun
 import com.schwarckstudio.lionfitness.domain.logic.NextSet
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -20,6 +21,12 @@ data class ActiveWorkoutState(
     /** El ejercicio que se eligió fuera de orden (la máquina estaba ocupada). Null: el que toca. Al hacerle una serie se vuelve al orden. */
     val openId: String? = null,
 
+    /** El trabajo por tiempo en marcha, si hay uno, y los segundos que lleva: negativos mientras se prepara. */
+    val interval: IntervalRun? = null,
+    val intervalSeconds: Int = 0,
+    /** Sube en uno cada vez que ese reloj cambia de trozo: a trabajar, a parar o a la vuelta siguiente. */
+    val intervalCues: Int = 0,
+
     // Timer State
     val isRestTimerRunning: Boolean = false,
     val restTimeRemaining: Int = 0,
@@ -39,6 +46,9 @@ data class ActiveWorkoutState(
     // WearOS Connection
     val isWatchConnected: Boolean = false
 ) {
+    /** A qué hora se acaba el trabajo por tiempo que está corriendo; null si no hay o está en pausa. */
+    val intervalEndsAt: Long? get() = interval?.takeIf { it.pausedAt == null }?.let { run -> exercises.find { it.exerciseId == run.leaderId }?.interval?.let { run.startedAt + it.totalSeconds * 1000L } }
+
     val completedSets: Int get() = exercises.sumOf { it.completedSets }
     val pendingSets: Int get() = exercises.sumOf { it.sets.size - it.completedSets }
 

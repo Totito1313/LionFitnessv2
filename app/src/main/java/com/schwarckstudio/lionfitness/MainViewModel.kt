@@ -20,6 +20,7 @@ import com.schwarckstudio.lionfitness.service.PhoneSurfaces
 import com.schwarckstudio.lionfitness.service.TrainingReminder
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.design
+import com.schwarckstudio.lionfitness.util.Units
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.status.SessionStatus
 import javax.inject.Inject
@@ -35,7 +36,9 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -54,6 +57,11 @@ class MainViewModel @Inject constructor(
     private val cloud: CloudRepository,
     userRepository: UserRepository
 ) : ViewModel() {
+
+    init {
+        // Al recuperar una copia llega el ajuste sin pasar por Ajustes
+        settingsRepository.unitSystem.onEach { if ((it == Units.IMPERIAL) != Units.isImperial) settingsRepository.setUnitSystem(it) }.launchIn(viewModelScope)
+    }
 
     /** Sigue puesta la pantalla de carga. */
     private val _isLoading = MutableStateFlow(true)

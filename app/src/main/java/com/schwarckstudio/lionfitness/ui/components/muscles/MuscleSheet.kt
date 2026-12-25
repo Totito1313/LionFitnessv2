@@ -28,6 +28,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.GoalProgress
 import com.schwarckstudio.lionfitness.domain.logic.MuscleLift
@@ -55,8 +56,11 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.shown
+import com.schwarckstudio.lionfitness.util.shownUnit
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 
 /** Cuántos ejercicios se listan, y cuántos se nombran al decir cómo tener rango. */
@@ -133,7 +137,7 @@ private fun Facts(profile: MuscleProfile) {
         )
         Fact(stringResource(R.string.muscle_last_day), profile.lastDay?.let { dayName(it) }, null, profile.lastWorkout ?: stringResource(R.string.muscle_never), fact)
         profile.muscle.measuredBy?.let { metric ->
-            Fact(metric.label(), profile.measures.lastOrNull()?.value?.localText(1), metric.unit, profile.measures.changeNote(metric.unit), fact)
+            Fact(metric.label(), profile.measures.lastOrNull()?.value?.let { metric.shown(it).localText(1) }, metric.shownUnit, profile.measures.changeNote(metric), fact)
         }
     }
 }
@@ -150,10 +154,10 @@ private fun GoalProgress.goalNote(): String = when {
 
 /** «+0,5 cm» en el último mes o, si no hay con qué comparar, cuándo se midió. */
 @Composable
-private fun List<BodyMeasurementEntity>.changeNote(unit: String): String {
+private fun List<BodyMeasurementEntity>.changeNote(metric: BodyMetric): String {
     val last = lastOrNull() ?: return stringResource(R.string.muscle_unmeasured)
     val before = reference() ?: return dayName(LocalDate.ofEpochDay(last.day))
-    return "${(last.value - before.value).signedText()} $unit"
+    return "${metric.shown(last.value - before.value).signedText()} ${metric.shownUnit}"
 }
 
 @Composable
@@ -178,7 +182,7 @@ private fun Lifts(lifts: List<MuscleLift>, onOpenExercise: (String) -> Unit) {
             LionRow(
                 lift.exercise.displayName(), Modifier.padding(horizontal = LionSpace.x4),
                 subtitle = if (lift.givesRank) stringResource(R.string.muscle_gives_rank, mark) else mark,
-                value = stringResource(R.string.muscle_kilos, lift.max.localText(0)),
+                value = lift.max.weighed(0),
                 onClick = if (lift.exercise.name != null) ({ onOpenExercise(lift.exercise.exerciseId) }) else null
             )
         }

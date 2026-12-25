@@ -4,6 +4,7 @@ import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Gear
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
+import com.schwarckstudio.lionfitness.util.tidyKilos
 import kotlin.math.roundToInt
 
 /** Una serie de calentamiento: cuánto y cuántas veces. */
@@ -33,7 +34,7 @@ fun warmupFor(kilos: Double, equipment: String?, bar: Double, plates: Collection
     val hasBar = gear == Gear.Barbell
     val floor = if (hasBar) bar else 0.0
     val wanted = if (hasBar) listOf(WarmupStep(bar, 10)) + WithBar.map { (share, reps) -> WarmupStep(kilos * share, reps) } else Others.map { (share, reps) -> WarmupStep(kilos * share, reps) }
-    return wanted.map { it.copy(kilos = floor + ((it.kilos - floor) / step).roundToInt().coerceAtLeast(0) * step) }
+    return wanted.map { it.copy(kilos = (floor + ((it.kilos - floor) / step).roundToInt().coerceAtLeast(0) * step).tidyKilos()) }
         .filter { it.kilos > 0 && it.kilos <= kilos * CLOSEST }
         .fold(emptyList()) { all, next -> if (all.isEmpty() || next.kilos >= all.last().kilos + kilos * LEAST_JUMP) all + next else all }
 }

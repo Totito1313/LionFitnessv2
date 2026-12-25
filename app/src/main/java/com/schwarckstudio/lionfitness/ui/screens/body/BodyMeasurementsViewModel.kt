@@ -18,6 +18,7 @@ import com.schwarckstudio.lionfitness.domain.logic.sidesOf
 import com.schwarckstudio.lionfitness.domain.logic.tapeFat
 import com.schwarckstudio.lionfitness.domain.logic.waistToHeight
 import com.schwarckstudio.lionfitness.domain.usecase.GetBodyUseCase
+import com.schwarckstudio.lionfitness.util.stored
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
@@ -94,4 +95,4 @@ fun bmi(weightKg: Double?, heightCm: Double?): Double? {
 }
 
 /** Lo que se escribió en un campo: admite coma o punto. Null si no es una medida posible. */
-fun BodyMetric.parse(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it <= max }
+fun BodyMetric.parse(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.let(::stored)?.takeIf { it > 0 && it <= max }

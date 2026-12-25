@@ -32,6 +32,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Pegar lo que respondió la IA, ver qué rutinas trae y guardarlas. */
 @Composable
@@ -91,7 +92,7 @@ private fun DraftCell(draft: RoutineDraft) = LionCell(Modifier.fillMaxWidth(), v
     Text(draft.name, style = LionType.title, color = colors.TextPrimary)
     if (draft.note.isNotBlank()) Text(draft.note, style = LionType.secondary, color = colors.TextSecondary)
     draft.exercises.forEach { exercise ->
-        val kilos = exercise.kilos?.let { "${it.localText(1)} kg" }
+        val kilos = exercise.kilos?.let { it.weighed(1) }
         val amount = if (exercise.reps != null) "${exercise.sets} × ${exercise.repsText}" else listOfNotNull("${exercise.sets} ×", exercise.seconds?.let { "$it s" }, exercise.meters?.let { "${it.localText(0)} m" }).joinToString(" ")
         Column {
             Text(exercise.exercise.name, style = LionType.body, color = colors.TextPrimary)

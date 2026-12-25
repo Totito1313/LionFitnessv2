@@ -41,7 +41,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.*
         SyncChangeEntity::class,
         SyncStateEntity::class
     ],
-    version = 28,
+    version = 30,
     exportSchema = true
 )
 @TypeConverters(StringListConverter::class, ComplexTypeConverters::class, EnumTypeConverters::class)

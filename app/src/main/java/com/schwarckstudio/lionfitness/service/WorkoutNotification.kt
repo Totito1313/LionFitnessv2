@@ -21,10 +21,11 @@ import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.liveStretches
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.Mark
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.distanceText
 import com.schwarckstudio.lionfitness.util.planText
-import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weightNumber
 import java.time.Instant
 
 /**
@@ -146,7 +147,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
         fun text(value: String, label: Int, unit: String? = null) = Notification.Metric(Notification.Metric.FixedText(value, unit), context.getString(label))
         val mark = next.mark
         val asked = listOfNotNull(
-            mark.weight.takeIf { it > 0 }?.let { text(it.toLocalText(locale), if (isResting) R.string.notif_figure_next else R.string.notif_figure_weight, "kg") },
+            mark.weight.takeIf { it > 0 }?.let { text(it.weightNumber(locale), if (isResting) R.string.notif_figure_next else R.string.notif_figure_weight, Units.weight) },
             mark.meters?.takeIf { it > 0 }?.let { text(distanceText(it, locale), R.string.tool_find_distance) },
             mark.seconds?.takeIf { it > 0 }?.let { text(clockText(it.toLong()), R.string.report_time) },
             (next.set.reps?.toString() ?: next.set.targetReps ?: mark.reps.takeIf { it > 0 }?.toString())?.takeIf { next.exercise.measure.hasReps }?.let { text(it, R.string.notif_figure_reps) }

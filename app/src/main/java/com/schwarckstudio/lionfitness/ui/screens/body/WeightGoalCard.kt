@@ -35,8 +35,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -76,7 +77,7 @@ private fun Pace(plan: WeightPlan, speed: Double) {
         LionGoalBar(speed.coerceAtLeast(0.0).toFloat(), from.toFloat(), to.toFloat())
         Row(Modifier.fillMaxWidth()) {
             Mark(stringResource(R.string.goal_slow), TextAlign.Start, Modifier.weight(1f))
-            Mark(stringResource(R.string.goal_zone, from.localText(1), to.localText(1)), TextAlign.Center, Modifier.weight(2f))
+            Mark(stringResource(R.string.goal_zone, from.localWeight(1), to.weighed(1)), TextAlign.Center, Modifier.weight(2f))
             Mark(stringResource(R.string.goal_fast), TextAlign.End, Modifier.weight(1f))
         }
         if (plan.state == PaceState.Fast) Text(
@@ -91,7 +92,7 @@ private fun Mark(text: String, align: TextAlign, modifier: Modifier) =
 
 @Composable
 private fun WeightPlan.leftText(): String =
-    if (state == PaceState.Reached) stringResource(R.string.goal_reached, goal.localText(1)) else stringResource(R.string.goal_left, abs(left).localText(1), goal.localText(1))
+    if (state == PaceState.Reached) stringResource(R.string.goal_reached, goal.weighed(1)) else stringResource(R.string.goal_left, abs(left).weighed(1), goal.localWeight(1))
 
 /** Cuándo se llegaría siguiendo igual o qué falta para saberlo. */
 @Composable
@@ -113,7 +114,7 @@ private fun WeightPlan.paceText(): String {
             else -> R.string.goal_verdict_slow
         }
     )
-    return stringResource(if (pace < 0) R.string.goal_pace_down else R.string.goal_pace_up, abs(pace).localText(1), verdict)
+    return stringResource(if (pace < 0) R.string.goal_pace_down else R.string.goal_pace_up, abs(pace).weighed(1), verdict)
 }
 
 @Composable

@@ -10,6 +10,8 @@ import com.schwarckstudio.lionfitness.domain.model.PlannedLine
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.model.toLook
+import com.schwarckstudio.lionfitness.util.Units
+import com.schwarckstudio.lionfitness.util.poundsToKilos
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.Instant
@@ -207,18 +209,21 @@ private const val TREND_DAYS = 28L
 /** Más lejos que esto, poner fecha sería inventarla. */
 private const val FURTHEST_DAYS = 365
 
-/** Lo que falta para los 60, los 80 o los 100 en los ejercicios de [barbells], los más cercanos primero. */
-fun roundNumbers(reports: List<WorkoutReport>, barbells: Set<String>, today: LocalDate): List<RoundNumber> =
+/** En libras, lo redondo es lo que sale con discos enteros: con uno de 45 por lado, 135. */
+private val PlateGoals = listOf(45, 95, 135, 185, 225, 275, 315, 365, 405, 455, 495, 545, 585, 635, 675, 725, 765, 815, 855, 905, 1005).map { poundsToKilos(it.toDouble()) }
+
+/** Lo que falta para los 60, los 80 o los 100 en los ejercicios de [barbells], los más cercanos primero. En libras, para las 135, las 185 o las 225. */
+fun roundNumbers(reports: List<WorkoutReport>, barbells: Set<String>, today: LocalDate, pounds: Boolean = Units.isImperial): List<RoundNumber> =
     heaviestByDay(reports).filterKeys { it in barbells }.values.mapNotNull { days ->
         val now = days.filter { it.first > today.minusDays(NOW_DAYS) }.maxOfOrNull { it.second } ?: return@mapNotNull null
         val step = if (now >= HEAVY_FROM) BIG_STEP else SMALL_STEP
-        val goal = (floor(now / step) + 1) * step
+        val goal = if (pounds) PlateGoals.firstOrNull { it > now + 0.01 } ?: return@mapNotNull null else (floor(now / step) + 1) * step
         val from = days.first { it.first >= today.minusDays(THEN_DAYS) }
         val top = days.last { it.second == now }
         val passed = ChronoUnit.DAYS.between(from.first, top.first)
         val perDay = if (passed >= TREND_DAYS) (now - from.second) / passed else 0.0
         val left = if (perDay > 0) ((goal - now) / perDay).roundToInt().takeIf { it <= FURTHEST_DAYS } else null
-        RoundNumber(days.last().third, now, goal, generateSequence(goal - step) { it - step }.takeWhile { it > 0 }.take(PASSED).toList().reversed(), left?.let { today.plusDays(it.toLong()) })
+        RoundNumber(days.last().third, now, goal, (if (pounds) PlateGoals.filter { it <= now }.takeLast(PASSED) else generateSequence(goal - step) { it - step }.takeWhile { it > 0 }.take(PASSED).toList().reversed()), left?.let { today.plusDays(it.toLong()) })
     }.sortedWith(compareByDescending<RoundNumber> { it.exercise.exerciseId in Ranks.standards }.thenBy { it.missing / it.goal }).take(LIFTS)
 
 private const val HOURS_DAYS = 90L

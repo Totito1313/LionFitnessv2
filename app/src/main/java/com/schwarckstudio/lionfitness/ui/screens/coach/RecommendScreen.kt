@@ -120,8 +120,14 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.inShownWeight
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.shownToKilos
+import com.schwarckstudio.lionfitness.util.weighed
+import kotlin.math.roundToInt
 
 private val Minutes = listOf(30, 45, 60, 75, 90)
 private const val WeekShown = 8
@@ -268,7 +274,7 @@ private fun Exercises(draft: RoutineDraft, plan: CoachPlan, look: RoutineLook, o
             "${pluralStringResource(R.plurals.detail_exercises, draft.exercises.size, draft.exercises.size)}, ${pluralStringResource(R.plurals.train_sets_count, draft.sets, draft.sets)}",
             Modifier.weight(1f).semantics { heading() }, colors.TextPrimary, style = LionType.title
         )
-        if (look.plannedKilos > 0) Text("${look.plannedKilos.localText(0)} kg", style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextSecondary)
+        if (look.plannedKilos > 0) Text(look.plannedKilos.weighed(0), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextSecondary)
     }
     val told = mutableSetOf<Muscle>()
     draft.exercises.forEachIndexed { index, one ->
@@ -299,7 +305,7 @@ private fun Exercise.mainText(): String = work.muscles.entries.sortedByDescendin
 
 /** «4 × 92,5 kg»; sin peso, «3 × 8-12». */
 @Composable
-private fun DraftExercise.shortAmount(): String = kilos?.takeIf { it > 0 }?.let { "$sets × ${it.localText(1)}" } ?: if (reps != null) "$sets × $repsText" else seconds?.let { "$sets × $it s" } ?: sets.toString()
+private fun DraftExercise.shortAmount(): String = kilos?.takeIf { it > 0 }?.let { "$sets × ${it.localWeight(1)}" } ?: if (reps != null) "$sets × $repsText" else seconds?.let { "$sets × $it s" } ?: sets.toString()
 
 /** Cómo se quiere: qué entrenar, de dónde salen los ejercicios y con qué se cuenta. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -330,7 +336,7 @@ private fun WishSheet(wish: CoachWish, onWish: (CoachWish.() -> CoachWish) -> Un
 /** «3 × 6-10 · 62,5 kg · RPE 8». */
 @Composable
 private fun DraftExercise.amount(): String = listOfNotNull(
-    if (reps != null) "$sets × $repsText" else seconds?.let { "$sets × $it s" } ?: pluralStringResource(R.plurals.muscles_sets, sets, sets.toString()), kilos?.takeIf { it > 0 }?.let { "${it.localText(1)} kg" }, rpe?.let { "RPE ${it.toDouble().localText(1)}" }
+    if (reps != null) "$sets × $repsText" else seconds?.let { "$sets × $it s" } ?: pluralStringResource(R.plurals.muscles_sets, sets, sets.toString()), kilos?.takeIf { it > 0 }?.let { it.weighed(1) }, rpe?.let { "RPE ${it.toDouble().localText(1)}" }
 ).joinToString(" · ")
 
 /** Cambiar cuánto se hace, ponerlo por otro o quitarlo. */
@@ -347,9 +353,10 @@ private fun ExerciseSheet(exercise: DraftExercise, others: List<DraftExercise>, 
                 Asked(to) { LionStepper(reps.last, { onChange(exercise.copy(reps = minOf(it, reps.first)..it)) }, 1..DraftExercise.MOST_REPS_ASKED, to) }
             }
             exercise.kilos?.let { kilos ->
-                // De medio en medio kilo no se acabaría nunca: de 2,5 en 2,5
+                // De medio en medio kilo no se acabaría nunca
                 Asked(stringResource(R.string.tool_weight)) {
-                    LionStepper((kilos / KiloStep).toInt(), { onChange(exercise.copy(kilos = it * KiloStep)) }, 0..MostKiloSteps, stringResource(R.string.tool_weight), valueText = kilos.localText(1), unit = "kg")
+                    val step = Units.weightStep
+                    LionStepper((kilos.inShownWeight() / step).roundToInt(), { onChange(exercise.copy(kilos = (it * step).shownToKilos())) }, 0..MostKiloSteps, stringResource(R.string.tool_weight), valueText = kilos.localWeight(1), unit = Units.weight)
                 }
             }
             if (others.isNotEmpty()) SectionTitle(stringResource(R.string.recommend_swap), Modifier.padding(top = LionSpace.x4))
@@ -365,7 +372,6 @@ private fun ExerciseSheet(exercise: DraftExercise, others: List<DraftExercise>, 
     }
 }
 
-private const val KiloStep = 2.5
 private const val MostKiloSteps = 200
 
 @Composable

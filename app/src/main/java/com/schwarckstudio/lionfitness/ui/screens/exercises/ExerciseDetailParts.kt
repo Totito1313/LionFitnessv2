@@ -44,6 +44,7 @@ import com.schwarckstudio.lionfitness.data.model.parts
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseDay
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseTotals
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.RepBest
 import com.schwarckstudio.lionfitness.domain.logic.SimilarExercise
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
@@ -69,6 +70,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.glow
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAgoText
+import com.schwarckstudio.lionfitness.ui.components.routines.planText
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -76,14 +78,15 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.dayText
 import com.schwarckstudio.lionfitness.util.equipmentLabel
-import com.schwarckstudio.lionfitness.ui.components.routines.planText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weightNumber
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
@@ -103,11 +106,11 @@ internal fun LastTimeCard(last: ExerciseSession, onClick: () -> Unit) = LionPill
 
 /** Dónde se nota: el dibujo y, al lado, lo que suma cada serie a cada músculo y por qué parte. */
 @Composable
-internal fun MusclesCard(work: BodyWork) = LionCard(Modifier.fillMaxWidth()) {
+internal fun MusclesCard(work: BodyWork, title: String = stringResource(R.string.exercise_each_set_adds)) = LionCard(Modifier.fillMaxWidth()) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         BodyMap(work, Modifier.height(BodyHeight).glow(LionTheme.colors.Chart))
         Column(Modifier.weight(1f).padding(start = LionSpace.x16), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-            Text(stringResource(R.string.exercise_each_set_adds), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
+            Text(title, color = LionTheme.colors.TextSecondary, style = LionType.secondary)
             work.muscles.entries.sortedByDescending { it.value }.take(MusclesShown).forEach { (muscle, share) -> MuscleShare(muscle, share, work) }
         }
     }
@@ -163,10 +166,10 @@ internal fun SimilarOnes(similar: List<SimilarExercise>, onOpen: (id: String) ->
 private val SimilarWidth = 148.dp
 
 /** Lo que se puede seguir de un ejercicio con peso, cada día que se hizo. */
-private enum class LoadFigure(@StringRes val tab: Int, @StringRes val title: Int, val of: (ExerciseSession) -> Double) {
-    Max(R.string.exercise_figure_max, R.string.exercise_one_rm_estimate, { it.oneRepMax }),
-    Heaviest(R.string.exercise_figure_weight, R.string.exercise_heaviest, { day -> day.marks.maxOfOrNull { it.weight } ?: 0.0 }),
-    Volume(R.string.exercise_figure_volume, R.string.exercise_volume, { day -> day.marks.sumOf { it.weight * it.reps } })
+private enum class LoadFigure(@StringRes val tab: Int, @StringRes val title: Int, val of: (ExerciseSession, LoadRule) -> Double) {
+    Max(R.string.exercise_figure_max, R.string.exercise_one_rm_estimate, { day, _ -> day.oneRepMax }),
+    Heaviest(R.string.exercise_figure_weight, R.string.exercise_heaviest, { day, _ -> day.marks.maxOfOrNull { it.weight } ?: 0.0 }),
+    Volume(R.string.exercise_figure_volume, R.string.exercise_volume, { day, load -> day.marks.sumOf { load.volume(it, null) } })
 }
 
 /**
@@ -174,12 +177,12 @@ private enum class LoadFigure(@StringRes val tab: Int, @StringRes val title: Int
  * todo lo movido. Sin ellos, las repeticiones, el tiempo o la distancia.
  */
 @Composable
-internal fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure) {
+internal fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure, load: LoadRule) {
     var figure by rememberSaveable { mutableStateOf(LoadFigure.Max) }
     var selected by remember(sessions) { mutableStateOf<Int?>(null) }
     val locale = appLocale
     val shown = sessions[selected ?: sessions.lastIndex]
-    val value = { day: ExerciseSession -> if (measure == Measure.WEIGHT) figure.of(day) else day.figure(measure) }
+    val value = { day: ExerciseSession -> if (measure == Measure.WEIGHT) figure.of(day, load) else day.figure(measure) }
     val title = stringResource(
         when (measure) {
             Measure.WEIGHT -> figure.title
@@ -188,8 +191,8 @@ internal fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure) {
             Measure.DISTANCE -> R.string.exercise_day_distance
         }
     )
-    val unit = when (measure) { Measure.WEIGHT -> "kg"; Measure.BODYWEIGHT -> "reps"; Measure.TIME -> ""; Measure.DISTANCE -> "km" }
-    val text = { number: Double, decimals: Int -> if (measure == Measure.TIME) clockText(number.toLong()) else number.toLocalText(locale, decimals, grouping = true) }
+    val unit = when (measure) { Measure.WEIGHT -> Units.weight; Measure.BODYWEIGHT -> "reps"; Measure.TIME -> ""; Measure.DISTANCE -> "km" }
+    val text = { number: Double, decimals: Int -> when (measure) { Measure.TIME -> clockText(number.toLong()); Measure.WEIGHT -> number.weightNumber(locale, decimals, grouping = true); else -> number.toLocalText(locale, decimals, grouping = true) } }
     LionCard(Modifier.fillMaxWidth()) {
         if (measure == Measure.WEIGHT) LionTabs(LoadFigure.entries.map { stringResource(it.tab) }, figure.ordinal, { figure = LoadFigure.entries[it] }, Modifier.padding(bottom = LionSpace.x14))
         Text(if (selected == null) title else dayText(shown.date, locale), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
@@ -244,8 +247,8 @@ internal fun ExerciseTotalsCard(totals: ExerciseTotals, measure: Measure) = Colu
         if (totals.reps > 0) Triple(stringResource(R.string.exercise_total_reps), totals.reps.toDouble().toLocalText(locale, 0, grouping = true), null) else null,
         when {
             measure == Measure.TIME && totals.seconds > 0 -> Triple(stringResource(R.string.exercise_total_time), (totals.seconds / 60.0).toLocalText(locale, 0, grouping = true), "min")
-            totals.kilos >= Tonne * 10 -> Triple(stringResource(R.string.exercise_total_kilos), (totals.kilos / Tonne).toLocalText(locale, 1), "t")
-            totals.kilos > 0 -> Triple(stringResource(R.string.exercise_total_kilos), totals.kilos.toLocalText(locale, 0, grouping = true), "kg")
+            totals.kilos >= Tonne * 10 && !Units.isImperial -> Triple(stringResource(R.string.exercise_total_kilos), (totals.kilos / Tonne).toLocalText(locale, 1), "t")
+            totals.kilos > 0 -> Triple(stringResource(R.string.exercise_total_kilos), totals.kilos.weightNumber(locale, 0, grouping = true), Units.weight)
             else -> null
         },
         totals.everyDays?.let { Triple(stringResource(R.string.exercise_every), it.toString(), pluralStringResource(R.plurals.exercise_every_days, it)) },

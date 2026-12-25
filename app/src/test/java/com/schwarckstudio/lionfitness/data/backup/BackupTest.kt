@@ -174,9 +174,13 @@ class BackupTest {
                 it.execSQL("DROP TABLE sync_changes")
                 it.execSQL("DROP TABLE sync_state")
                 it.execSQL("ALTER TABLE exercises DROP COLUMN measure")
-                listOf("parts", "compound", "sameAs", "isFavorite").forEach { column -> it.execSQL("ALTER TABLE exercises DROP COLUMN $column") }
+                listOf("parts", "compound", "sameAs", "isFavorite", "loadRule", "trainingMax").forEach { column -> it.execSQL("ALTER TABLE exercises DROP COLUMN $column") }
                 it.execSQL("ALTER TABLE body_measurements DROP COLUMN source")
                 it.execSQL("ALTER TABLE routines DROP COLUMN color")
+                it.execSQL("ALTER TABLE routines DROP COLUMN folder")
+                it.execSQL("ALTER TABLE routine_sets DROP COLUMN percent")
+                it.execSQL("ALTER TABLE routine_exercise_cross_ref DROP COLUMN timing")
+                it.execSQL("ALTER TABLE workout_sets DROP COLUMN supersetId")
                 it.execSQL("DROP TABLE journal_entries")
                 it.execSQL("DROP TABLE progress_photos")
                 it.version = 23

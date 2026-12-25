@@ -8,7 +8,6 @@ fun String.toDecimalOrNull(): Double? =
 const val MostKilos = 1500.0
 const val MostReps = 999
 
-fun String.toKilosOrNull(): Double? = toDecimalOrNull()?.coerceIn(0.0, MostKilos)
 fun String.toRepsOrNull(): Int? = trim().toIntOrNull()?.coerceIn(0, MostReps)
 
 private val Decimal = Regex("""\d{0,4}([.,]\d{0,2})?""")

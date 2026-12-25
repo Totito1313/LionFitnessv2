@@ -55,7 +55,7 @@ class ReadyRoutinesTest {
     fun `every filter leaves something and home needs no gym`() {
         val all = ReadyRoutine.entries.associateWith(::draft)
         ReadyFilter.entries.forEach { filter -> assertTrue("$filter", all.values.any(filter::accepts)) }
-        assertEquals(listOf(ReadyRoutine.HomeDumbbells, ReadyRoutine.NoGear), all.filterValues(ReadyFilter.Home::accepts).keys.toList())
+        assertEquals(listOf(ReadyRoutine.HomeDumbbells, ReadyRoutine.NoGear, ReadyRoutine.Mobility), all.filterValues(ReadyFilter.Home::accepts).keys.toList())
         all.filterValues(ReadyFilter.Short::accepts).values.forEach { assertTrue(it.name, it.minutes < 45) }
     }
 

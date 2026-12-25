@@ -71,6 +71,8 @@ import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
+import com.schwarckstudio.lionfitness.util.inShownWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.weekDayLetter
@@ -152,7 +154,7 @@ class PhoneArt(private val context: Context, private val colors: LionColors, pri
 
     /** Los kilos de la semana, frente a los de las anteriores. */
     fun kilos(glance: PhoneGlance, size: DpSize): ImageBitmap = figure(
-        size, R.string.phone_kilos, (glance.kilos.lastOrNull() ?: 0.0).said(0), "kg", glance.kilosChange?.let { context.getString(R.string.phone_than_last_week, it.signed()) }, glance.kilosChange
+        size, R.string.phone_kilos, (glance.kilos.lastOrNull() ?: 0.0).inShownWeight().said(0), Units.weight, glance.kilosChange?.let { context.getString(R.string.phone_than_last_week, it.signed()) }, glance.kilosChange
     ) { area -> bars(glance.kilos, area) }
 
     /** Cómo va la fuerza: cuánto ha cambiado y la curva. */
@@ -333,7 +335,7 @@ class PhoneArt(private val context: Context, private val colors: LionColors, pri
     fun said(piece: PhonePiece, glance: PhoneGlance): String {
         val value = when (piece) {
             PhonePiece.Week -> context.resources.getQuantityString(R.plurals.phone_workouts, glance.workouts, glance.workouts)
-            PhonePiece.Kilos -> "${(glance.kilos.lastOrNull() ?: 0.0).said(0)} kg"
+            PhonePiece.Kilos -> "${(glance.kilos.lastOrNull() ?: 0.0).inShownWeight().said(0)} ${Units.weight}"
             PhonePiece.Strength -> glance.strengthChange?.signed() ?: context.getString(R.string.phone_strength_empty)
             PhonePiece.Muscles -> context.getString(R.string.recap_of, glance.work.muscles.count { it.value >= 1f }, Muscle.entries.size)
             PhonePiece.Month -> context.resources.getQuantityString(R.plurals.phone_workouts, glance.heat.size, glance.heat.size)

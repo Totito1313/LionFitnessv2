@@ -8,6 +8,8 @@ import com.schwarckstudio.lionfitness.domain.logic.ChallengeKind
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.weighed
 
 val BadgeKind.label: String
     get() = when (this) {
@@ -78,6 +80,6 @@ val ChallengeKind.icon: ImageVector
 /** «7 de 12». */
 @Composable
 fun Challenge.countText(): String {
-    val unit = if (kind == ChallengeKind.Kilos) " kg" else ""
-    return value.toDouble().localText(0) + inLanguage(" de ", " of ") + goal.toDouble().localText(0) + unit
+    val of = inLanguage(" de ", " of ")
+    return if (kind == ChallengeKind.Kilos) value.toDouble().localWeight(0) + of + goal.toDouble().weighed(0) else value.toDouble().localText(0) + of + goal.toDouble().localText(0)
 }

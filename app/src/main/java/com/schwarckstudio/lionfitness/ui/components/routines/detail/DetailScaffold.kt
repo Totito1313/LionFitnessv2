@@ -93,6 +93,8 @@ class DetailActions(
     val onPause: (() -> Unit)? = null,
     /** Elegir su color. Null en lo que no lo tiene. */
     val onColor: (() -> Unit)? = null,
+    /** Ponerla en una carpeta. Null en lo que no va en ninguna. */
+    val onFolder: (() -> Unit)? = null,
     /** Qué más pasa al dejarlo, si pasa algo más. */
     val stopNote: String? = null
 )
@@ -140,6 +142,7 @@ fun DetailScaffold(
         menuItems = listOfNotNull(
             TopBarMenuItem(stringResource(R.string.detail_duplicate), actions.onDuplicate, UiIcons.Copy),
             actions.onColor?.let { TopBarMenuItem(stringResource(R.string.routine_color), it, UiIcons.Palette) },
+            actions.onFolder?.let { TopBarMenuItem(stringResource(R.string.folder_move), it, UiIcons.Layers) },
             TopBarMenuItem(
                 stringResource(if (isFavorite) R.string.detail_remove_favorite else R.string.detail_add_favorite),
                 actions.onToggleFavorite,

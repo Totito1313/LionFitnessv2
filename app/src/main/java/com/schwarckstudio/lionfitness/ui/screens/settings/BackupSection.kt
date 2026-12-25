@@ -20,6 +20,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
+import com.schwarckstudio.lionfitness.ui.screens.bring.rememberBringHistory
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.dayText
@@ -82,6 +83,12 @@ fun BackupSection(viewModel: BackupViewModel = hiltViewModel()) {
                 onClick = viewModel::openPrevious.takeIf { idle }
             )
         }
+        RowDivider()
+        val bring = rememberBringHistory()
+        LionRow(
+            stringResource(R.string.bring_row), icon = UiIcons.ArrowDown, subtitle = stringResource(if (bring.isWorking) R.string.backup_working else R.string.bring_row_note),
+            onClick = bring.start.takeIf { idle && !bring.isWorking }
+        )
         RowDivider()
         LionRow(
             stringResource(R.string.backup_export), icon = UiIcons.Share,

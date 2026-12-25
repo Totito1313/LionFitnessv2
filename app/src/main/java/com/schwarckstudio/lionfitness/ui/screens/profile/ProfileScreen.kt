@@ -105,11 +105,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.heightText
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -157,7 +159,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
 private fun Hero(state: ProfileUiState, profile: UserEntity, viewModel: ProfileViewModel, onEdit: () -> Unit) {
     val colors = LionTheme.colors
     val navigator = LocalNavigator.current
-    val facts = listOfNotNull(profile.age?.let { stringResource(R.string.profile_years, it) }, profile.height?.let { "${it.localText(0)} cm" }, state.weight?.let { "${it.localText(1)} kg" })
+    val facts = listOfNotNull(profile.age?.let { stringResource(R.string.profile_years, it) }, profile.height?.let { heightText(it) }, state.weight?.let { it.weighed(1) })
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = LionSpace.x16)) {
         Row(Modifier.padding(start = LionSpace.x18, end = LionSpace.x12), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -268,7 +270,7 @@ private fun Yours(state: ProfileUiState, onOpen: (Screen) -> Unit) = LionGroup(s
     }
     LionRow(
         stringResource(R.string.nav_body_metrics), icon = UiIcons.Ruler, onClick = { onOpen(Screen.BodyMeasurements) },
-        subtitle = state.change?.let { (kilos, since) -> stringResource(R.string.profile_weight_change, kilos.signedText(), since.text("dMMMM", locale)) } ?: stringResource(R.string.profile_body_note)
+        subtitle = state.change?.let { (kilos, since) -> stringResource(R.string.profile_weight_change, "${kilos.signedWeight()} ${Units.weight}", since.text("dMMMM", locale)) } ?: stringResource(R.string.profile_body_note)
     )
 }
 
@@ -318,7 +320,7 @@ private fun ProfileFields(state: ProfileForm, edit: (ProfileForm.() -> ProfileFo
                 invalid.takeIf { state.age.isNotBlank() && state.ageValue == null }, Modifier.weight(1f)
             ) { edit { copy(age = it) } }
             NumberField(
-                stringResource(R.string.body_height), "cm", state.height, "170",
+                stringResource(R.string.body_height), if (Units.isImperial) "ft" else "cm", state.height, if (Units.isImperial) "5'7\"" else "170",
                 invalid.takeIf { state.height.isNotBlank() && state.heightValue == null }, Modifier.weight(1f)
             ) { edit { copy(height = it) } }
         }
@@ -328,7 +330,7 @@ private fun ProfileFields(state: ProfileForm, edit: (ProfileForm.() -> ProfileFo
 @Composable
 private fun NumberField(label: String, unit: String, value: String, hint: String, error: String?, modifier: Modifier, onChange: (String) -> Unit) {
     LionTextField(
-        value, { text -> onChange(text.filter { it.isDigit() || it == ',' || it == '.' }.take(5)) }, modifier, label = label, placeholder = hint, suffix = unit, error = error,
+        value, { text -> onChange(text.filter { it.isDigit() || it in ",.'\"" }.take(5)) }, modifier, label = label, placeholder = hint, suffix = unit, error = error,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
     )
 }

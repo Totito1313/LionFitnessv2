@@ -87,7 +87,7 @@ fun aiPackage(facts: AiFacts, parts: Set<AiPart>, span: AiSpan, today: LocalDate
         "workouts" to if (AiPart.Training in parts) list(dated) { (day, report) -> workout(day, report) } else null,
         "strength" to if (AiPart.Strength in parts) list(liftsOf(facts.reports, start, today)) { lift ->
             obj(
-                "exercise" to lift.exercise.name, "estimated_max_kg" to lift.now, "change_percent" to lift.change, "state" to lift.state.name.lowercase(),
+                "exercise" to lift.exercise.name, "estimated_max_kg" to lift.now.takeIf { lift.reps == null }, "best_reps_at_bodyweight" to lift.reps, "change_percent" to lift.change, "state" to lift.state.name.lowercase(),
                 "weeks_since_best" to lift.weeksSinceBest, "history" to list(lift.points) { obj("date" to it.day, "estimated_max_kg" to it.max) }
             )
         } else null,

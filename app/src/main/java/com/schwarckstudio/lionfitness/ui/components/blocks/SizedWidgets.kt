@@ -55,10 +55,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
+import com.schwarckstudio.lionfitness.util.figure
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 
 // Los tamaños pequeños de lo que antes solo salía a página entera: lo primero que se miraría de cada sección.
@@ -90,7 +93,7 @@ fun RecentWidget(size: BlockSize, recent: List<WorkoutReport>, onOpen: (id: Stri
 
 /** Los kilos o, si no hubo, las series. */
 @Composable
-private fun WorkoutReport.told(): String = if (volumeKg > 0) "${volumeKg.localText(0)} kg" else pluralStringResource(R.plurals.widget_sets_count, workingSets, workingSets)
+private fun WorkoutReport.told(): String = if (volumeKg > 0) volumeKg.weighed(0) else pluralStringResource(R.plurals.widget_sets_count, workingSets, workingSets)
 
 /** Las rutinas a un toque: pequeño, la primera en su cartel; ancho, las cuatro primeras en sus medallas. */
 @Composable
@@ -183,7 +186,7 @@ fun LiftsWidget(size: BlockSize, lifts: List<Lift>, onOpen: (exerciseId: String)
             if (best.points.size > 1) LionArea(best.points.map { it.max }, best.exercise.displayName(), Modifier.align(Alignment.BottomStart).fillMaxWidth().height(SmallChart), days = best.points.map { it.day.toEpochDay() })
             Column(Modifier.padding(Inside)) {
                 Name(shortName(best.exercise.displayName()))
-                Big(best.now.localText(0), size, unit = "kg")
+                best.figure(appLocale).let { (number, unit) -> Big(number, size, unit = unit) }
                 if (best.points.size < 2) best.change?.let { Note("${it.signedText()} %", color = LionTheme.colors.PositiveText) }
             }
         } else Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {

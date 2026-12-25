@@ -75,7 +75,7 @@ class SyncDocs @Inject constructor(private val db: LionDatabase) {
         val data = doc.data
         if (data == null) {
             when (kind) {
-                SyncKind.MARK -> execSQL("UPDATE exercises SET isFavorite = 0, user_notes = NULL WHERE id = ?", arrayOf(key))
+                SyncKind.MARK -> execSQL("UPDATE exercises SET isFavorite = 0, user_notes = NULL, loadRule = NULL, trainingMax = NULL WHERE id = ?", arrayOf(key))
                 SyncKind.PROFILE -> Unit
                 else -> execSQL("DELETE FROM `${kind.root.name}` WHERE ${kind.root.key} = ?", arrayOf(key))
             }

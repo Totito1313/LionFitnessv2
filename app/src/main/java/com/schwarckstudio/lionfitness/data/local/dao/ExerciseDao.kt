@@ -15,13 +15,13 @@ interface ExerciseDao {
     @Upsert
     suspend fun upsertExercise(exercise: ExerciseEntity)
 
-    /** Pone al día el catálogo sin perder lo que la persona añadió a cada ejercicio: su nota, su imagen descargada y si es favorito. */
+    /** Pone al día el catálogo sin perder lo que la persona añadió a cada ejercicio: su nota, su imagen descargada, si es favorito y cómo se cuenta. */
     @Transaction
     suspend fun refreshCatalog(exercises: List<ExerciseEntity>) {
         exercises.chunked(500).forEach { chunk ->
             val known = getExercisesByIds(chunk.map { it.id }).associateBy { it.id }
             val changed = chunk
-                .map { new -> known[new.id]?.let { new.copy(userNotes = it.userNotes, localMediaPath = it.localMediaPath, isFavorite = it.isFavorite) } ?: new }
+                .map { new -> known[new.id]?.let { new.copy(userNotes = it.userNotes, localMediaPath = it.localMediaPath, isFavorite = it.isFavorite, loadRule = it.loadRule, trainingMax = it.trainingMax) } ?: new }
                 .filter { it != known[it.id] }
             if (changed.isNotEmpty()) upsertExercises(changed)
         }
@@ -46,6 +46,12 @@ interface ExerciseDao {
 
     @Query("UPDATE exercises SET isFavorite = :favorite WHERE id = :id")
     suspend fun setFavorite(id: String, favorite: Boolean)
+
+    @Query("UPDATE exercises SET trainingMax = :kilos WHERE id = :id")
+    suspend fun setTrainingMax(id: String, kilos: Double?)
+
+    @Query("UPDATE exercises SET loadRule = :rule WHERE id = :id")
+    suspend fun setLoadRule(id: String, rule: String?)
 
     @Query("SELECT * FROM exercises")
     fun getAllExercises(): Flow<List<ExerciseEntity>>

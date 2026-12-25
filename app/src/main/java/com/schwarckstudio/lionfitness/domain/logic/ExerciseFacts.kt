@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
+import com.schwarckstudio.lionfitness.data.model.Gear
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.domain.model.Mark
@@ -35,14 +36,15 @@ data class ExerciseTotals(
 /** Con menos días, decir cada cuánto se hace sería adivinar. */
 private const val EnoughDays = 3
 
-fun totalsOf(days: List<ExerciseDay>): ExerciseTotals? {
+/** [load]: cómo se cuentan sus kilos. */
+fun totalsOf(days: List<ExerciseDay>, load: LoadRule = LoadRule()): ExerciseTotals? {
     val done = days.filter { it.marks.isNotEmpty() }
     if (done.isEmpty()) return null
     val marks = done.flatMap { it.marks }
     val dates = done.map { it.day }.distinct().sorted()
     val efforts = done.flatMap { it.efforts }
     return ExerciseTotals(
-        marks.size, marks.sumOf { it.reps }, marks.sumOf { it.weight * it.reps }, marks.sumOf { it.seconds ?: 0 }, dates.first(),
+        marks.size, marks.sumOf { it.reps }, marks.sumOf { load.volume(it, null) }, marks.sumOf { it.seconds ?: 0 }, dates.first(),
         if (dates.size < EnoughDays) null else (ChronoUnit.DAYS.between(dates.first(), dates.last()) / (dates.size - 1.0)).roundToInt().coerceAtLeast(1),
         efforts.takeIf { it.isNotEmpty() }?.average()
     )
@@ -60,13 +62,13 @@ private const val MostOfSameKit = 2
 /** Hecho tantas veces, ya no cuenta más que se haga otra. */
 private const val OftenEnough = 20
 
-/** Los que trabajan lo mismo, del más parecido al que menos: primero, los que se han hecho y los de toda la vida. */
-fun similarTo(exercise: Exercise, all: List<Exercise>, times: Map<String, Int>, count: Int = 8): List<SimilarExercise> {
+/** Los que trabajan lo mismo, del más parecido al que menos: primero los que se han hecho, los que se pueden hacer con lo que se tiene ([gear]) y los de toda la vida. */
+fun similarTo(exercise: Exercise, all: List<Exercise>, times: Map<String, Int>, count: Int = 8, gear: Set<Gear> = emptySet()): List<SimilarExercise> {
     val main = exercise.mainMuscle ?: return emptyList()
     val kits = mutableMapOf<String, Int>()
     return all.asSequence().filter { it.id != exercise.id && it.sameAs == null && it.name != exercise.name && it.isStretch == exercise.isStretch && it.mainMuscle == main }
         .map { it to exercise.work.likeness(it.work) }.filter { it.second >= LeastAlike }
-        .sortedByDescending { (other, alike) -> alike + (times[other.id]?.let { 0.2f + 0.3f * it.coerceAtMost(OftenEnough) / OftenEnough } ?: 0f) + (if (other.isStaple) 0.25f else 0f) + (if (other.compound == exercise.compound) 0.1f else 0f) + (if (other.isFavorite) 0.1f else 0f) }
+        .sortedByDescending { (other, alike) -> alike + (times[other.id]?.let { 0.2f + 0.3f * it.coerceAtMost(OftenEnough) / OftenEnough } ?: 0f) + (if (other.isStaple) 0.25f else 0f) + (if (Gear.of(other.equipment) in gear) 0.3f else 0f) + (if (other.compound == exercise.compound) 0.1f else 0f) + (if (other.isFavorite) 0.1f else 0f) }
         .filter { (other) -> (kits.merge(other.equipment, 1, Int::plus) ?: 0) <= MostOfSameKit }
         .take(count).map { SimilarExercise(it.first, times[it.first.id] ?: 0) }.toList()
 }

@@ -63,6 +63,9 @@ class RoutinesViewModel @Inject constructor(
     val uiState: StateFlow<RoutinesUiState> = combine(plans, proposals.onStart { emit(Proposals()) }) { plans, made -> RoutinesUiState(false, plans, made.makesRoutines, made.suggestion, made.ready, made.short) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RoutinesUiState())
 
+    /** Con [new] nulo se deshace. */
+    fun renameFolder(old: String, new: String?) = launchOn { repository.renameFolder(old, new) }
+
     fun pause(programId: String) = launchOn { pauseProgram(programId) }
     fun resume(programId: String) = launchOn { resumeProgram(programId) }
 

@@ -74,6 +74,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.durationText
@@ -83,6 +84,7 @@ import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.toRepsOrNull
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
+import com.schwarckstudio.lionfitness.util.weightNumber
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -148,8 +150,8 @@ private fun DoneSet(index: Int, set: WorkoutSetEntity, measure: Measure, onChang
             FigureField(set.distance?.takeIf { it > 0 }?.let { (it / 1000).toLocalText(appLocale) }.orEmpty(), stringResource(R.string.plan_distance_of, number), focus, KeyboardType.Decimal) { onChange(set.copy(distance = it.toDecimalOrNull()?.let { km -> km * 1000 })) }
             FigureUnit("km")
         } else FigureSlot(1f) { focus ->
-            FigureField(set.weight.takeIf { it > 0 }?.toLocalText(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toKilosOrNull() ?: 0.0)) }
-            FigureUnit(if (measure == Measure.WEIGHT) "kg" else "+kg")
+            FigureField(set.weight.takeIf { it > 0 }?.weightNumber(appLocale).orEmpty(), stringResource(R.string.plan_weight_of, number), focus, KeyboardType.Decimal) { onChange(set.copy(weight = it.toKilosOrNull() ?: 0.0)) }
+            FigureUnit(if (measure == Measure.WEIGHT) Units.weight else "+${Units.weight}")
         }
         if (measure.hasReps) FigureSlot(1f) { focus ->
             FigureField(set.reps.takeIf { it > 0 }?.toString().orEmpty(), stringResource(R.string.plan_reps_of, number), focus) { onChange(set.copy(reps = it.toRepsOrNull() ?: 0)) }

@@ -92,7 +92,14 @@ class GuestProfileTest {
         account.value = UserInfo(id = "u1", aud = "")
     }
 
-    private class FakeAuth(private val account: MutableStateFlow<UserInfo?>) : AuthRepository {
+    internal class FakeAuth(private val account: MutableStateFlow<UserInfo?>) : AuthRepository {
+        override val isRecovering = MutableStateFlow(false)
+        override suspend fun sendRecovery(email: String) = Unit
+        override val badLinks = MutableStateFlow(0)
+        override fun rejectLink() = Unit
+        override fun beginRecovery() = Unit
+        override fun endRecovery() = Unit
+        override suspend fun changePassword(password: String) = Unit
         override val currentUser: Flow<UserInfo?> = account
         override val sessionStatus: Flow<Boolean> = account.map { it != null }
         override val initialSessionStatus: Flow<SessionStatus> = emptyFlow()

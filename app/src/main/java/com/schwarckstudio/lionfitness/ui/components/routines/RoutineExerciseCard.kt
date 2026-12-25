@@ -44,7 +44,9 @@ data class PlannedSet(
     /** En metros. */
     val distance: Double? = null,
     // No se edita aquí, pero no se puede perder al guardar
-    val restSeconds: Int? = null
+    val restSeconds: Int? = null,
+    /** El peso como parte del máximo de entrenamiento. 0: se va a decir así, pero aún no se ha escrito cuánto. */
+    val percent: Int? = null
 ) {
     val repsType: RepsTargetType get() = if (repsRange != null) RepsTargetType.RANGE else RepsTargetType.FIXED
     private val repsRange: Int? get() = repsMax?.takeIf { it > (repsMin ?: 0) }
@@ -63,6 +65,7 @@ internal fun RoutineSetEntity.toPlannedSet(number: Int) = PlannedSet(
     number = number,
     type = type,
     weight = targetWeight?.takeIf { it > 0 },
+    percent = percent,
     repsMin = repsMin.takeIf { it > 0 },
     repsMax = repsMax,
     rpe = targetRpe,

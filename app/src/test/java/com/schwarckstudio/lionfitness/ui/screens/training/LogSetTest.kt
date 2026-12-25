@@ -99,7 +99,7 @@ class LogSetTest {
         viewModel = ActiveTrainingViewModel(
             manager,
             FinishWorkoutUseCase(workouts, manager, routines, CompleteRoutineInPlanUseCase(routines)),
-            StartRoutineUseCase(routines, manager),
+            StartRoutineUseCase(routines, manager, workouts, settings),
             settings,
             routines
         )

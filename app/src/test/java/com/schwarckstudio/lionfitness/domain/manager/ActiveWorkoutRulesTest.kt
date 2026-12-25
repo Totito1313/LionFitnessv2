@@ -315,6 +315,23 @@ class ActiveWorkoutRulesTest {
     }
 
     @Test
+    fun repeatingAWorkoutKeepsItsSupersets() {
+        runBlocking { db.exerciseDao().upsertExercise(plank) }
+        start(sets = 1, others = listOf(plank, row))
+        manager.linkWithNext(press.id)
+        waitFor { manager.state.value.exercises.first().supersetId != null }
+        manager.state.value.exercises.forEach { manager.completeSet(it.exerciseId, 0, Mark(50.0, 10, 30), null) }
+        val past = finishWorkout()
+        manager.cancelWorkout()
+
+        manager.startFromPreviousSession(past)
+        waitFor { manager.state.value.isActive }
+        val groups = manager.state.value.exercises.associate { it.exerciseId to it.supersetId }
+        assertTrue(groups[press.id] != null && groups[press.id] == groups[plank.id])
+        assertEquals("the one on its own stays on its own", null, groups[row.id])
+    }
+
+    @Test
     fun aWorkoutThatWasOpenBeforeTheUpdateStillLoads() {
         val old = """{"exerciseId":"0025","exerciseName":"Press","sets":[
             {"exerciseId":"0025","setNumber":1,"type":"NORMAL","weight":60.0,"reps":10,"isCompleted":true}]}"""

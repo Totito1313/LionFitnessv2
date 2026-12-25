@@ -1,10 +1,11 @@
 package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
+import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.Muscle
-import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.Interval
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.TrainedSets
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
@@ -24,7 +25,9 @@ data class PlannedLine(
     val work: BodyWork,
     val measure: Measure,
     val sets: List<RoutineSetEntity>,
-    val supersetId: String? = null
+    val supersetId: String? = null,
+    /** Si se hace por tiempo, cómo. */
+    val interval: Interval? = null
 ) {
     /** Las de calentamiento no cuentan para lo que se trabaja. */
     val workingSets: List<RoutineSetEntity> get() = sets.filter { it.type != SetType.WARMUP }
@@ -59,6 +62,8 @@ data class RoutineLook(
     val minutes: Int = 0,
     val isFavorite: Boolean = false,
     val isImported: Boolean = false,
+    /** La carpeta en la que está, si está en alguna. */
+    val folder: String? = null,
     val exercises: List<PlannedLine> = emptyList(),
     val last: LastTime? = null
 ) {

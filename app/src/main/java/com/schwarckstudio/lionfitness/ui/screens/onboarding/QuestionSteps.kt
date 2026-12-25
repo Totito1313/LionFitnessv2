@@ -100,10 +100,15 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.feetText
+import com.schwarckstudio.lionfitness.util.shownToKilos
 import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekDayName
+import com.schwarckstudio.lionfitness.util.weightNumber
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Qué cambia en la app con lo que se acaba de contestar. */
 @Composable
@@ -171,20 +176,29 @@ private val TitleWide = 110.dp
 
 // Quién es
 
-private val Heights = (120..220).toList()
-private val Weights = (60..440).map { it / 2.0 }
+/** En centímetros y en kilos siempre; en pies y libras, los que caen justos. */
+private val Heights: List<Int> get() = if (Units.isImperial) (48..86).map { (it * Units.INCH).roundToInt() } else (120..220).toList()
+private val Weights: List<Double> get() = if (Units.isImperial) (66..970).map { it.toDouble().shownToKilos() } else (60..440).map { it / 2.0 }
 private val Ages = (12..100).toList()
 
 @Composable
-internal fun ColumnScope.YouStep(state: OnboardingUiState, onEdit: (OnboardingUiState.() -> OnboardingUiState) -> Unit) {
+internal fun ColumnScope.YouStep(state: OnboardingUiState, onUnits: (String) -> Unit, onEdit: (OnboardingUiState.() -> OnboardingUiState) -> Unit) {
     val locale = appLocale
     StartTitle(stringResource(R.string.start_you_title), stringResource(R.string.start_you_note))
     LionTabs(listOf(Gender.MALE, Gender.FEMALE, Gender.OTHER).map { stringResource(it.label) }, listOf(Gender.MALE, Gender.FEMALE, Gender.OTHER).indexOf(state.gender), { at -> onEdit { copy(gender = listOf(Gender.MALE, Gender.FEMALE, Gender.OTHER)[at]) } })
     Row(Modifier.fillMaxWidth().padding(top = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
         CompositionLocalProvider(LocalBodyForm provides BodyForm.of(null, state.gender?.value)) { MeasuredBody(state.height, Modifier.weight(1f).height(YouTall)) }
         Column(Modifier.width(WheelWide), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-            Turn(stringResource(R.string.start_height), stringResource(R.string.start_cm), Heights, state.height, 170, { it.toString() }) { onEdit { copy(height = it) } }
-            Turn(stringResource(R.string.start_weight), stringResource(R.string.start_kg), Weights, state.weight, 70.0, { it.toLocalText(locale, 1) }) { onEdit { copy(weight = it) } }
+            val isImperial = Units.isImperial
+            val heights = remember(isImperial) { Heights }
+            val weights = remember(isImperial) { Weights }
+            LionTabs(listOf("kg", "lb"), if (isImperial) 1 else 0, { at ->
+                onUnits(if (at == 1) Units.IMPERIAL else Units.METRIC)
+                // Lo que ya se dijo pasa a lo más cercano de la rueda nueva
+                onEdit { copy(height = height?.let { said -> Heights.minBy { abs(it - said) } }, weight = weight?.let { said -> Weights.minBy { abs(it - said) } }) }
+            })
+            Turn(stringResource(R.string.start_height), if (isImperial) "ft" else "cm", heights, state.height, heights.minBy { abs(it - 170) }, { if (isImperial) feetText(it.toDouble()) else it.toString() }) { onEdit { copy(height = it) } }
+            Turn(stringResource(R.string.start_weight), Units.weight, weights, state.weight, weights.minBy { abs(it - 70.0) }, { it.weightNumber(locale, 1) }) { onEdit { copy(weight = it) } }
             Turn(stringResource(R.string.start_age), stringResource(R.string.start_years), Ages, state.age, 28, { it.toString() }) { onEdit { copy(age = it) } }
         }
     }

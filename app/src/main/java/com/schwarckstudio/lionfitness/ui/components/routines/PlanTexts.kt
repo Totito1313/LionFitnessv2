@@ -10,12 +10,14 @@ import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.domain.model.LastTime
 import com.schwarckstudio.lionfitness.domain.model.PlannedLine
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.distanceText
-import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.signedText
-import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.signedWeight
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightNumber
+import com.schwarckstudio.lionfitness.util.weightText
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
@@ -35,21 +37,23 @@ val RoutineSetEntity.repsText: String?
 fun PlannedLine.valueText(locale: Locale): String {
     val set = main ?: return ""
     val sets = workingSets.size.coerceAtLeast(1)
-    val kilos = set.targetWeight?.takeIf { it > 0 }?.toLocalText(locale)
+    val kilos = set.percent?.let { "$it %" } ?: set.targetWeight?.takeIf { it > 0 }?.weightNumber(locale)
     val meters = set.distance?.takeIf { it > 0 }
     val seconds = set.timeDuration?.takeIf { it > 0 }
     return when {
         meters != null -> distanceText(meters, locale)
         seconds != null -> "$sets × ${clockText(seconds.toLong())}"
         set.repsText != null -> "${kilos ?: sets} × ${set.repsText}"
-        else -> kilos?.let { "$sets × $it kg" }.orEmpty()
+        else -> kilos?.let { "$sets × $it" + if (set.percent == null) " ${Units.weight}" else "" }.orEmpty()
     }
 }
 
-/** Lo mismo, entero: «3 × 6-8, 72,5 kg». */
+/** Lo mismo, entero: «3 × 6-8, 72,5 kg». El reloj, si lo lleva, se dice aparte. */
 fun PlannedLine.planText(locale: Locale): String {
     val set = main ?: return ""
-    val kilos = set.targetWeight?.takeIf { it > 0 }?.let { "${it.toLocalText(locale)} kg" }
+    // Por porcentaje, y lo que sale si ya se sabe el máximo
+    val weight = set.targetWeight?.takeIf { it > 0 }?.weightText(locale)
+    val kilos = set.percent?.let { listOfNotNull("$it %", weight).joinToString(", ") } ?: weight
     val sets = this.sets.size
     return when {
         set.distance != null && set.distance > 0 -> listOfNotNull(distanceText(set.distance, locale), set.timeDuration?.takeIf { it > 0 }?.let { clockText(it.toLong()) }).joinToString(", ")
@@ -94,7 +98,7 @@ private val LastTime.tellsKilos: Boolean get() = kilos > 0 && (meters <= 0 || ki
 /** Lo que mejor cuenta esa vez: los kilos, los kilómetros o, sin nada de eso, las series. */
 @Composable
 fun LastTime.valueText(): String = when {
-    tellsKilos -> "${kilos.localText(0)} kg"
+    tellsKilos -> kilos.weighed(0)
     meters > 0 -> distanceText(meters, appLocale)
     else -> pluralStringResource(R.plurals.train_sets_count, sets, sets)
 }
@@ -107,7 +111,7 @@ fun LastTime.note(): Pair<String, Color> {
     val change = change?.takeIf { !long && tellsKilos && Math.abs(it) >= 1 }
     return when {
         long -> daysAgoText(day) to colors.WarningText
-        change != null -> change.signedText(0) to if (change > 0) colors.PositiveText else colors.TextSecondary
+        change != null -> change.signedWeight(0) to if (change > 0) colors.PositiveText else colors.TextSecondary
         else -> daysAgoText(day) to colors.TextSecondary
     }
 }

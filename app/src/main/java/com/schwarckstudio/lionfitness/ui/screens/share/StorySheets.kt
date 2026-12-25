@@ -87,7 +87,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.toHex
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightText
 
 /** Los colores de un texto o una figura. El primero, nada: el que mejor se lee sobre el fondo. */
 @Composable
@@ -171,7 +172,7 @@ private val StickersHeight = 420.dp
 internal fun CompareSheet(data: ShareData, look: ShareLook, onDismiss: () -> Unit, onSpan: (CompareSpan) -> Unit, onPick: (HeavyThing?) -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.share_compare_title)) {
     if (data.spans.size > 1) LionTabs(data.spans.map { it.label(data.topic) }, data.spans.indexOf(look.span).coerceAtLeast(0), { onSpan(data.spans[it]) })
     val kilos = data.kilosIn(look.span)
-    Text(stringResource(R.string.share_compare_kilos, kilos.localText(0)), Modifier.padding(horizontal = LionSpace.x4, vertical = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.secondary)
+    Text(stringResource(R.string.share_compare_kilos, kilos.weighed(0)), Modifier.padding(horizontal = LionSpace.x4, vertical = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.secondary)
     val chosen = look.thing
     val best = HeavyThing.of(kilos)?.first
     HeavyThing.optionsFor(kilos).sortedByDescending { it.kilos }.forEach { thing ->

@@ -68,6 +68,9 @@ class MainActivity : ComponentActivity() {
     @javax.inject.Inject
     lateinit var workoutManager: ActiveWorkoutManager
 
+    @javax.inject.Inject
+    lateinit var authRepository: com.schwarckstudio.lionfitness.data.repository.AuthRepository
+
     /** Ya no está la pantalla de carga de Android. */
     private var splashGone by mutableStateOf(false)
 
@@ -179,6 +182,9 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val SPLASH_EXIT = 180L
+
+        /** Lo que dice el enlace de quien olvidó su contraseña. */
+        private const val RECOVERY = "recovery"
         private const val SPLASH_PATIENCE = 500L
         private val android.content.Intent.isFromIcon get() = action == android.content.Intent.ACTION_MAIN && hasCategory(android.content.Intent.CATEGORY_LAUNCHER)
         const val ACTION_OPEN_WORKOUT = "com.schwarckstudio.lionfitness.OPEN_WORKOUT"
@@ -199,7 +205,7 @@ class MainActivity : ComponentActivity() {
     /** El enlace con el que vuelve el acceso con Google. Lleva la llave de la sesión: no se escribe en ningún registro. */
     private fun signInFrom(intent: android.content.Intent) {
         try {
-            supabaseClient.handleDeeplinks(intent)
+            supabaseClient.handleDeeplinks(intent, onSessionSuccess = { session -> if (session.type == RECOVERY) authRepository.beginRecovery() }, onError = { authRepository.rejectLink() })
         } catch (e: Exception) {
             android.util.Log.e("MainActivity", "No se pudo usar el enlace de acceso: ${e.javaClass.simpleName}")
         }

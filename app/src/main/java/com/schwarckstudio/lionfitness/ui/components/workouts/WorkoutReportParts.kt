@@ -54,11 +54,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.setText
-import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
-import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weightText
+import com.schwarckstudio.lionfitness.util.weightWord
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
@@ -73,13 +75,13 @@ fun ReportHero(report: WorkoutReport, previous: WorkoutReport?, modifier: Modifi
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(report.startTime.toLocalDate().text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() }, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = colors.TextSecondary)
-                Text(if (hasKilos) report.volumeKg.localText(0) else report.workingSets.toString(), style = LionType.hero, color = colors.TextPrimary, maxLines = 1)
+                Text(if (hasKilos) report.volumeKg.localWeight(0) else report.workingSets.toString(), style = LionType.hero, color = colors.TextPrimary, maxLines = 1)
                 Text(
-                    if (hasKilos) stringResource(R.string.log_kilos_in, durationText(report.seconds)) else stringResource(R.string.log_sets_in, durationText(report.seconds)), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary
+                    if (hasKilos) stringResource(R.string.log_kilos_in, durationText(report.seconds), weightWord()) else stringResource(R.string.log_sets_in, durationText(report.seconds)), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary
                 )
                 val change = previous?.takeIf { hasKilos && it.volumeKg > 0 }?.let { report.volumeKg - it.volumeKg }
                 if (change != null) LionTag(
-                    if (abs(change) < 1) stringResource(R.string.report_same_volume) else stringResource(R.string.log_than_last, change.signedText(0)), Modifier.padding(top = LionSpace.x10), if (change >= 1) colors.PositiveText else if (change <= -1) colors.WarningText else colors.InfoText
+                    if (abs(change) < 1) stringResource(R.string.report_same_volume) else stringResource(R.string.log_than_last, change.signedWeight(0)), Modifier.padding(top = LionSpace.x10), if (change >= 1) colors.PositiveText else if (change <= -1) colors.WarningText else colors.InfoText
                 )
             }
             BothSides(look.shape, look.tint, Modifier.height(HeroBodies))
@@ -99,7 +101,7 @@ fun ReportExercisePill(exercise: ExerciseReport, before: ExerciseReport?, before
         open, { open = !open }, modifier,
         header = {
             PillHeader(
-                exercise.displayName(), pluralStringResource(R.plurals.train_sets_count, exercise.sets.size, exercise.sets.size), exercise.totalText(appLocale), change?.signedText(0), if ((change ?: 0.0) > 0) colors.PositiveText else colors.TextSecondary,
+                exercise.displayName(), pluralStringResource(R.plurals.train_sets_count, exercise.sets.size, exercise.sets.size), exercise.totalText(appLocale), change?.signedWeight(0), if ((change ?: 0.0) > 0) colors.PositiveText else colors.TextSecondary,
                 leading = { LionBadge(if (exercise.record != null) "1" else null, color = colors.Gold) { ExerciseMark(exercise.displayName(), exercise.work, color, size = LionSize.Thumb) } }
             )
         }
@@ -144,7 +146,7 @@ private fun ExerciseReport.totalText(locale: Locale): String {
     val marks = workingSets.map { it.mark }
     val seconds = marks.sumOf { it.seconds ?: 0 }
     return when {
-        volumeKg > 0 -> "${volumeKg.toLocalText(locale, 0, grouping = true)} kg"
+        volumeKg > 0 -> volumeKg.weightText(locale, 0, grouping = true)
         seconds > 0 || marks.any { (it.meters ?: 0.0) > 0 } -> setText(locale, null, null, seconds, marks.sumOf { it.meters ?: 0.0 })
         marks.isNotEmpty() -> "${marks.sumOf { it.reps }} reps"
         else -> ""

@@ -39,6 +39,8 @@ data class RoutineEntity(
     val iconKey: String? = null, // Icon key for routine customization (e.g., "ICON_909")
     /** El color que le puso la persona, «2468F2»; null si es el de lo que más trabaja. */
     val color: String? = null,
+    /** La carpeta en la que la guardó la persona; null si va suelta. */
+    val folder: String? = null,
     // Favorites & Soft-Delete
     @androidx.room.ColumnInfo(defaultValue = "0")
     val isFavorite: Boolean = false,

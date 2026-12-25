@@ -8,5 +8,6 @@ data class RoutineExerciseDetails(
     val sets: Int,
     val reps: String,
     val orderIndex: Int,
-    val supersetGroupId: String? = null
+    val supersetGroupId: String? = null,
+    val timing: String? = null
 )

@@ -31,13 +31,19 @@ class RestAlert @Inject constructor(
         if (settings.soundEffects.first() && canSound()) sound()
     }
 
+    /** Un toque corto: cambia el trozo de un trabajo por tiempo. */
+    suspend fun cue() {
+        if (settings.hapticFeedback.first()) vibrate(longArrayOf(0, 220))
+        if (settings.soundEffects.first() && canSound()) sound()
+    }
+
     /** Con el teléfono en silencio solo suena por los audífonos: en el gimnasio lo oiría todo el mundo. */
     private fun canSound(): Boolean = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL ||
         audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in HEADPHONES }
 
-    private fun vibrate() {
+    private fun vibrate(times: LongArray = longArrayOf(0, 180, 120, 180, 120, 320)) {
         val vibrator = context.getSystemService(Vibrator::class.java)?.takeIf { it.hasVibrator() } ?: return
-        val pattern = VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180, 120, 320), -1)
+        val pattern = VibrationEffect.createWaveform(times, -1)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             vibrator.vibrate(pattern, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_NOTIFICATION))
         } else {

@@ -12,7 +12,7 @@ import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
  * [reps] es texto porque puede ser un rango ("8-12"). Las unidades se escriben igual en los dos idiomas.
  */
 fun setText(locale: Locale, weight: Double?, reps: String?, seconds: Int? = null, meters: Double? = null): String {
-    val kilos = weight?.takeIf { it > 0 }?.let { "${it.toLocalText(locale)} kg" }
+    val kilos = weight?.takeIf { it > 0 }?.let { it.weightText(locale) }
     val time = seconds?.takeIf { it > 0 }?.let { clockText(it.toLong()) }
     val distance = meters?.takeIf { it > 0 }?.let { distanceText(it, locale) }
     return when {

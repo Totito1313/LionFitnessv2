@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
 import java.time.LocalDate
@@ -53,7 +54,7 @@ fun wholeHistoryOf(reports: List<WorkoutReport>, today: LocalDate): WholeHistory
     val milestones = buildList {
         add(Milestone.First(first.day(), first))
         WorkoutSteps.mapNotNull { step -> all.getOrNull(step - 1)?.let { Milestone.Workouts(it.day(), step, it.name) } }.takeLast(MOST_EACH).let(::addAll)
-        KiloSteps.mapNotNull { step -> totals.firstOrNull { it.second >= step }?.let { Milestone.Kilos(it.first.day(), step) } }.takeLast(MOST_EACH).let(::addAll)
+        KiloSteps.map { it * Units.kilos }.mapNotNull { step -> totals.firstOrNull { it.second >= step }?.let { Milestone.Kilos(it.first.day(), step) } }.takeLast(MOST_EACH).let(::addAll)
         all.lastOrNull { it.records.isNotEmpty() }?.let { add(Milestone.Record(it.day(), it.records.first())) }
         liftsOf(reports, first.day(), today).filter { (it.change ?: 0.0) > 0 && it.points.size > 1 }.maxByOrNull { it.points.maxOf { point -> point.max } / it.points.first().max }
             ?.let { lift -> add(Milestone.Lifted(lift.points.maxBy { it.max }.day, lift)) }

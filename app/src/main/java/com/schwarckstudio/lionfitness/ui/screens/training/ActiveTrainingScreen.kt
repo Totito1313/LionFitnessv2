@@ -73,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.IntervalBlock
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
@@ -105,6 +106,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.swipeTabs
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
+import com.schwarckstudio.lionfitness.ui.components.workouts.IntervalSheet
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -116,6 +118,9 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseAct
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseTitle
 import com.schwarckstudio.lionfitness.ui.screens.training.components.FoldedSet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.HistorySheet
+import com.schwarckstudio.lionfitness.ui.screens.training.components.IntervalActions
+import com.schwarckstudio.lionfitness.ui.screens.training.components.IntervalClock
+import com.schwarckstudio.lionfitness.ui.screens.training.components.IntervalPanel
 import com.schwarckstudio.lionfitness.ui.screens.training.components.NewRecord
 import com.schwarckstudio.lionfitness.ui.screens.training.components.OrderPill
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PanelHandle
@@ -134,6 +139,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.TryWarmup
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WholeWorkout
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutActions
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
+import com.schwarckstudio.lionfitness.ui.screens.training.components.rememberLoad
 import com.schwarckstudio.lionfitness.ui.screens.training.components.rememberStillness
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -155,6 +161,7 @@ private sealed interface TrainingSheet {
     data class History(val exercise: ActiveWorkoutExercise) : TrainingSheet
     data class Note(val exercise: ActiveWorkoutExercise) : TrainingSheet
     data class Remove(val exercise: ActiveWorkoutExercise) : TrainingSheet
+    data class Timing(val exerciseId: String) : TrainingSheet
 }
 
 /**
@@ -186,8 +193,10 @@ fun ActiveTrainingScreen(
     if (state.isActive) AskForNotifications()
 
     val view = LocalView.current
-    DisposableEffect(view, keepScreenOn) {
-        view.keepScreenOn = keepScreenOn
+    // Mientras corre el reloj de un trabajo por tiempo no se toca el teléfono: que no se apague
+    val staysOn = keepScreenOn || state.interval != null
+    DisposableEffect(view, staysOn) {
+        view.keepScreenOn = staysOn
         onDispose { view.keepScreenOn = false }
     }
 
@@ -328,8 +337,11 @@ private fun TrainingContent(
     val isResting = state.isRestTimerRunning && !peeking
     val isDone = exercises.isNotEmpty() && state.pendingSets == 0 && selectedSetId == null && !peeking
     val color = routineColor(ownColor, state.kind)
+    val block = remember(exercises, current?.exerciseId) { IntervalBlock.of(exercises, current?.exerciseId) }
     val stage = when {
         exercises.isEmpty() -> TrainingStage.Empty
+        // El reloj en marcha manda sobre todo lo demás
+        state.interval != null -> TrainingStage.Interval
         isResting -> TrainingStage.Rest
         isDone -> TrainingStage.Done
         else -> TrainingStage.Set
@@ -347,6 +359,7 @@ private fun TrainingContent(
         filled = when (stage) {
             TrainingStage.Rest -> { { if (state.restTimeTotal > 0) 1f - state.restTimeRemaining / state.restTimeTotal.toFloat() else 1f } }
             TrainingStage.Done -> { { 1f } }
+            TrainingStage.Interval -> block?.interval?.at(state.intervalSeconds)?.let { moment -> { if (state.intervalSeconds < 0) 0f else 1f - moment.secondsLeft / moment.phaseSeconds.toFloat() } }
             else -> null
         }
     )
@@ -414,6 +427,7 @@ private fun TrainingContent(
                             TrainingStage.Empty -> PosterWords(stringResource(R.string.train_empty_title), stringResource(R.string.train_empty_message))
                             TrainingStage.Rest -> RestClock(state.restTimeRemaining, { onEvent(ActiveTrainingEvent.AddRestTime(it)) }, Modifier.fillMaxSize().padding(top = LionSpace.x10))
                             TrainingStage.Done -> PosterWords(stringResource(R.string.train_done_title), null)
+                            TrainingStage.Interval -> { val run = state.interval; if (block != null && run != null) IntervalClock(block, run, state.intervalSeconds, Modifier.fillMaxSize().padding(top = LionSpace.x10)) }
                             // Con el teclado abierto no hay sitio para más que el panel
                             TrainingStage.Set -> if (exercise != null && actions != null && !typing) Column(Modifier.fillMaxSize()) {
                                 val position = exercises.indexOf(exercise)
@@ -444,7 +458,9 @@ private fun TrainingContent(
                                         onSeeSets = { peeking = true }, onSkip = { onEvent(ActiveTrainingEvent.CancelRestTimer) }
                                     )
                                     TrainingStage.Done -> DonePanel(state.completedSets, finish, addExercise, { selectedSetId = current?.sets?.lastOrNull()?.id })
-                                    TrainingStage.Set -> if (current != null && actions != null) {
+                                    TrainingStage.Interval -> if (block != null) IntervalPanel(block, state.interval, state.intervalSeconds, color, intervalActions(block, onEvent) { sheet = TrainingSheet.Timing(it) })
+                                    TrainingStage.Set -> if (current != null && block != null && !block.isDone && block.members.all { it.completedSets == 0 }) IntervalPanel(block, null, 0, color, intervalActions(block, onEvent) { sheet = TrainingSheet.Timing(it) })
+                                    else if (current != null && actions != null) {
                                         if (shownSet != null) key(current.exerciseId) { if (isFolded) FoldedSet(current, shownSet, actions) { folded = false } else SetPanelFor(current, shownSet, actions, help.offersWarmup && current.exerciseId !in coldOnes && wantsWarmup(exercises, current)) { coldOnes = coldOnes + current.exerciseId } }
                                         else ExerciseDone(exercises.firstOrNull { !it.isCompleted }) { open(it) }
                                     }
@@ -475,7 +491,7 @@ private fun TrainingContent(
 }
 
 /** En qué momento está el entrenamiento, y con ello qué se enseña. */
-private enum class TrainingStage { Empty, Set, Rest, Done }
+private enum class TrainingStage { Empty, Set, Rest, Interval, Done }
 
 /** Lo que se espera antes de mirar si el teléfono está quieto. */
 private const val TimeToAnswer = 7_000L
@@ -518,6 +534,11 @@ private fun PosterWords(title: String, text: String?) {
     }
 }
 
+private fun intervalActions(block: IntervalBlock, onEvent: (ActiveTrainingEvent) -> Unit, onChange: (exerciseId: String) -> Unit) = IntervalActions(
+    onStart = { onEvent(ActiveTrainingEvent.StartInterval(block.leader.exerciseId)) }, onPause = { onEvent(ActiveTrainingEvent.PauseInterval) }, onLap = { onEvent(ActiveTrainingEvent.LapInterval) },
+    onStop = { onEvent(ActiveTrainingEvent.StopInterval) }, onChange = { onChange(block.leader.exerciseId) }, onValues = { id, input -> onEvent(ActiveTrainingEvent.UpdatePendingSets(id, input)) }
+)
+
 /** Todo lo que se puede hacer con el ejercicio abierto. [onToggled] llega después de marcar o desmarcar una serie. */
 private fun exerciseActions(
     exercise: ActiveWorkoutExercise, exercises: List<ActiveWorkoutExercise>, help: TrainingHelp, onEvent: (ActiveTrainingEvent) -> Unit, onSheet: (TrainingSheet) -> Unit,
@@ -550,6 +571,7 @@ private fun exerciseActions(
         onPostpone = { onEvent(ActiveTrainingEvent.PostponeExercise(id)); onPostponed() }.takeIf { !exercise.isCompleted && WorkoutOrder.group(exercises, id).last() != exercises.last() },
         onLink = { onEvent(ActiveTrainingEvent.LinkWithNext(id)) }.takeIf { below != null && (!inSuperset || below.supersetId != exercise.supersetId) },
         onUnlink = { onEvent(ActiveTrainingEvent.Unlink(id)) }.takeIf { inSuperset },
+        onTiming = { onSheet(TrainingSheet.Timing(id)) }.takeIf { WorkoutOrder.group(exercises, id).all { it.completedSets == 0 } },
         onRemove = { if (exercise.completedSets == 0) onEvent(ActiveTrainingEvent.RemoveExercise(id)) else onSheet(TrainingSheet.Remove(exercise)) }
     )
 }
@@ -559,7 +581,7 @@ private fun exerciseActions(
 private fun SetPanelFor(exercise: ActiveWorkoutExercise, index: Int, actions: ExerciseActions, offersWarmup: Boolean, onNoWarmup: () -> Unit) {
     val set = exercise.sets[index]
     SetPanel(
-        set = set, total = exercise.sets.size, measure = exercise.measure, canDelete = exercise.sets.size > 1,
+        set = set, total = exercise.sets.size, measure = exercise.measure, load = exercise.rememberLoad(), canDelete = exercise.sets.size > 1,
         onValuesChange = { actions.onValuesChange(index, it) }, onTypeChange = { actions.onTypeChange(index, it) }, onToggleCompleted = { actions.onToggleSet(index, it) },
         onDelete = { actions.onDeleteSet(index) }, onHistory = actions.onHistory,
         onPlates = { actions.onPlates(index) }.takeIf { exercise.measure == Measure.WEIGHT }
@@ -648,6 +670,7 @@ private fun TrainingSheets(
             }, onClose)
         }
         is TrainingSheet.History -> HistorySheet(sheet.exercise.exerciseId, sheet.exercise.exerciseName, sheet.exercise.measure, onClose)
+        is TrainingSheet.Timing -> IntervalSheet(IntervalBlock.of(state.exercises, sheet.exerciseId)?.interval, { onEvent(ActiveTrainingEvent.SetInterval(sheet.exerciseId, it)); onClose() }, onClose)
         is TrainingSheet.Note -> NoteSheet(
             exercise = sheet.exercise,
             onSave = { onEvent(ActiveTrainingEvent.UpdateExerciseNote(sheet.exercise.exerciseId, it)); onClose() },

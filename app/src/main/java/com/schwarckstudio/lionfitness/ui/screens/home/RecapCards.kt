@@ -51,10 +51,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.signedText
-import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.signedWeight
+import com.schwarckstudio.lionfitness.util.weightNumber
+import com.schwarckstudio.lionfitness.util.weightWord
 
 /**
  * La semana que se acaba, en tres cifras, y lo único que se propone para la siguiente: una lista de pendientes no la hace nadie.
@@ -75,10 +78,10 @@ fun WeekRecapCard(recap: WeekRecap, onHide: () -> Unit, onOpen: () -> Unit, onFi
             // Con entrenos de más, «5 de 4» no se entiende
             val planned = recap.planned?.takeIf { it >= recap.workouts }
             Told(if (planned != null) stringResource(R.string.recap_of, recap.workouts, planned) else recap.workouts.toString(), pluralStringResource(R.plurals.workouts_unit, planned ?: recap.workouts), Modifier.weight(1f))
-            Told(recap.kilos.localText(0), stringResource(R.string.widget_kilos), Modifier.weight(1.2f))
+            Told(recap.kilos.localWeight(0), weightWord(), Modifier.weight(1.2f))
             Told(recap.records.toString(), pluralStringResource(R.plurals.year_records_unit, recap.records), Modifier.weight(0.8f), if (recap.records > 0) colors.GoldText else colors.TextPrimary)
         }
-        recap.change?.takeIf { it > 0 }?.let { Text(stringResource(R.string.recap_more, "${it.signedText(0)} kg"), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.PositiveText) }
+        recap.change?.takeIf { it > 0 }?.let { Text(stringResource(R.string.recap_more, "${it.signedWeight(0)} ${Units.weight}"), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.PositiveText) }
         val gap = recap.gap
         if (gap != null) Row(
             Modifier.fillMaxWidth().clip(LionShapes.RowPill).background(colors.Cell).padding(LionSpace.x10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
@@ -120,7 +123,7 @@ fun YearCard(year: YearRecap, size: BlockSize = BlockSize.Wide, onOpen: () -> Un
             if (size == BlockSize.Large) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 val locale = appLocale
                 YearFigure(year.workouts.toString(), pluralStringResource(R.plurals.workouts_unit, year.workouts))
-                if (year.kilos > 0) YearFigure(year.kilos.toLocalText(locale, 0, grouping = true), "kg")
+                if (year.kilos > 0) YearFigure(year.kilos.weightNumber(locale, 0, grouping = true), Units.weight)
                 if (year.records > 0) YearFigure(year.records.toString(), pluralStringResource(R.plurals.year_records_unit, year.records))
             }
             val big = if (isSmall) LionType.display else LionType.clock

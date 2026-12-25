@@ -69,6 +69,11 @@ class OnboardingViewModel @Inject constructor(
     private val _state = MutableStateFlow(OnboardingUiState())
     val state: StateFlow<OnboardingUiState> = _state.asStateFlow()
 
+    /** Kilos o libras: vale para toda la app desde ese momento. */
+    fun setUnits(system: String) {
+        viewModelScope.launch { settings.setUnitSystem(system) }
+    }
+
     private var facts: CoachFacts? = null
     private var rules = CoachRules()
 

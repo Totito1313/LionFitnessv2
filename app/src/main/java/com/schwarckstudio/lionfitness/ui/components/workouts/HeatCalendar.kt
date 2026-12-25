@@ -59,9 +59,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.weightWords
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
@@ -89,7 +89,7 @@ fun HeatCalendar(
         Row(Modifier.padding(start = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(month.atDay(1).text(if (month.year == today.year) "LLLL" else "LLLLy", appLocale).replaceFirstChar { it.uppercase() }, style = LionType.title, color = colors.TextPrimary)
-                Text(stringResource(R.string.log_kilos, kilos.localText(0)), style = LionType.secondary, color = colors.TextSecondary)
+                Text(kilos.weightWords(), style = LionType.secondary, color = colors.TextSecondary)
             }
             if (hasEffort) LionTabs(listOf(stringResource(R.string.log_volume), if (LocalEffortAsRir.current) "RIR" else "RPE"), shown.ordinal, { onBy(HeatBy.entries[it]) }, Modifier.width(TabsWidth))
         }

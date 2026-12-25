@@ -113,9 +113,12 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.weightText
+import com.schwarckstudio.lionfitness.util.weightWord
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
@@ -228,13 +231,13 @@ private fun TotalPage(report: WorkoutReport, previous: WorkoutReport?) {
     val ink = LionTheme.colors.OnDark
     // Un entreno con el peso del cuerpo no mueve kilos: ahí cuentan las series
     val lifted = report.volumeKg > 0
-    val total = (if (lifted) report.volumeKg else report.workingSets.toDouble()).localText(0)
+    val total = if (lifted) report.volumeKg.localWeight(0) else report.workingSets.toDouble().localText(0)
     Text(report.name, style = strong, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     RollingFigure(total, if (total.length > 5 || LocalDensity.current.fontScale > 1.15f) LionType.celebration else LionType.clock, color = ink, enterKey = report.id)
-    Text(stringResource(if (lifted) R.string.summary_kilos_in else R.string.summary_sets_in, durationText(report.seconds)), style = strong, color = ink)
+    Text(stringResource(if (lifted) R.string.summary_kilos_in else R.string.summary_sets_in, durationText(report.seconds), weightWord()), style = strong, color = ink)
     val change = previous?.takeIf { lifted && it.volumeKg > 0 }?.let { report.volumeKg - it.volumeKg }
     if (change != null && Math.abs(change) >= 1) LionTag(
-        stringResource(R.string.summary_change, change.signedText(0)), Modifier.padding(top = LionSpace.x12), color = LionTheme.colors.Ink, background = ink
+        stringResource(R.string.summary_change, change.signedWeight(0)), Modifier.padding(top = LionSpace.x12), color = LionTheme.colors.Ink, background = ink
     )
     val (thing, count) = HeavyThing.of(report.volumeKg).takeIf { lifted } ?: return
     Column(Modifier.fillMaxWidth(0.6f).padding(top = LionSpace.x14), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {

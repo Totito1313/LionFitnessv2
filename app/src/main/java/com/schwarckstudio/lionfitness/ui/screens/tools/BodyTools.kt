@@ -35,35 +35,38 @@ import com.schwarckstudio.lionfitness.ui.screens.body.bmi
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
+import com.schwarckstudio.lionfitness.util.inShownLength
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
+import com.schwarckstudio.lionfitness.util.weightNumber
 
 /** IMC, FFMI y la grasa de la cinta, con lo mismo escrito una sola vez. */
 @Composable
 internal fun BodyTool(state: ToolsUiState) {
     val locale = appLocale
     var form by rememberSaveable { mutableStateOf(state.form) }
-    var weight by rememberSaveable { mutableStateOf(state.weight?.toLocalText(locale, 1).orEmpty()) }
-    var height by rememberSaveable { mutableStateOf(state.height?.toLocalText(locale, 1).orEmpty()) }
-    var neck by rememberSaveable { mutableStateOf(state.neck?.toLocalText(locale, 1).orEmpty()) }
-    var waist by rememberSaveable { mutableStateOf(state.waist?.toLocalText(locale, 1).orEmpty()) }
-    var hips by rememberSaveable { mutableStateOf(state.hips?.toLocalText(locale, 1).orEmpty()) }
+    var weight by rememberSaveable { mutableStateOf(state.weight?.weightNumber(locale, 1).orEmpty()) }
+    var height by rememberSaveable { mutableStateOf(state.height?.inShownLength()?.toLocalText(locale, 1).orEmpty()) }
+    var neck by rememberSaveable { mutableStateOf(state.neck?.inShownLength()?.toLocalText(locale, 1).orEmpty()) }
+    var waist by rememberSaveable { mutableStateOf(state.waist?.inShownLength()?.toLocalText(locale, 1).orEmpty()) }
+    var hips by rememberSaveable { mutableStateOf(state.hips?.inShownLength()?.toLocalText(locale, 1).orEmpty()) }
     var fat by rememberSaveable { mutableStateOf(state.fat?.toLocalText(locale, 1).orEmpty()) }
-    val centimeters = height.toNumber()
-    val taped = if (centimeters != null && neck.toNumber() != null && waist.toNumber() != null) tapeFat(form, centimeters, neck.toNumber()!!, waist.toNumber()!!, hips.toNumber()) else null
+    val centimeters = height.toCentimeters()
+    val taped = if (centimeters != null && neck.toNumber() != null && waist.toNumber() != null) tapeFat(form, centimeters, neck.toCentimeters()!!, waist.toCentimeters()!!, hips.toCentimeters()) else null
     // Lo que se escriba manda; si no, la de la cinta
     val shownFat = fat.toNumber() ?: taped
-    val index = bmi(weight.toNumber(), centimeters)
-    val lean = leanIndex(weight.toNumber(), centimeters, shownFat)
+    val index = bmi(weight.toKilos(), centimeters)
+    val lean = leanIndex(weight.toKilos(), centimeters, shownFat)
 
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         FormTabs(form) { form = it }
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-            NumberField(stringResource(R.string.body_weight), weight, { weight = it }, "kg", Modifier.weight(1f))
-            NumberField(stringResource(R.string.body_height), height, { height = it }, "cm", Modifier.weight(1f))
+            NumberField(stringResource(R.string.body_weight), weight, { weight = it }, Units.weight, Modifier.weight(1f))
+            NumberField(stringResource(R.string.body_height), height, { height = it }, Units.length, Modifier.weight(1f))
         }
     }
     Result(
@@ -82,10 +85,10 @@ internal fun BodyTool(state: ToolsUiState) {
     SectionTitle(stringResource(R.string.tool_navy), Modifier.padding(top = LionSpace.x8))
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-            NumberField(stringResource(R.string.body_metric_neck), neck, { neck = it }, "cm", Modifier.weight(1f))
-            NumberField(stringResource(R.string.body_metric_waist), waist, { waist = it }, "cm", Modifier.weight(1f))
+            NumberField(stringResource(R.string.body_metric_neck), neck, { neck = it }, Units.length, Modifier.weight(1f))
+            NumberField(stringResource(R.string.body_metric_waist), waist, { waist = it }, Units.length, Modifier.weight(1f))
         }
-        if (form == BodyForm.Female) NumberField(stringResource(R.string.body_metric_hips), hips, { hips = it }, "cm", Modifier.fillMaxWidth())
+        if (form == BodyForm.Female) NumberField(stringResource(R.string.body_metric_hips), hips, { hips = it }, Units.length, Modifier.fillMaxWidth())
         Text(figureWithUnit(taped?.localText(1) ?: "—", "%"), style = LionType.display, color = LionTheme.colors.TextPrimary)
         Text(stringResource(if (taped == null) R.string.tool_navy_missing else R.string.tool_navy_note), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
     }

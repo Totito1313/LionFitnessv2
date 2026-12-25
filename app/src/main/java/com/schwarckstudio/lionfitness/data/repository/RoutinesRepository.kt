@@ -131,6 +131,12 @@ interface RoutinesRepository {
     /** Null le devuelve el de lo que más trabaja. */
     suspend fun setRoutineColor(id: String, color: String?)
 
+    /** Null la saca de donde esté. Una carpeta es el nombre que comparten sus rutinas: sin ninguna, ya no hay carpeta. */
+    suspend fun setRoutineFolder(id: String, folder: String?)
+
+    /** Con [new] nulo se deshace, y sus rutinas quedan sueltas. */
+    suspend fun renameFolder(old: String, new: String?)
+
     /** El color de cada rutina, por su id: el que se le puso, en hexadecimal, o el nombre de lo que más trabaja (`toneIn`). */
     val routineColors: Flow<Map<String, String>>
     suspend fun toggleWeeklyRoutineFavorite(id: String)

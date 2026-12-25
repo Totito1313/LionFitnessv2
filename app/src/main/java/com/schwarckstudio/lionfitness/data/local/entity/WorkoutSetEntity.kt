@@ -46,5 +46,7 @@ data class WorkoutSetEntity(
     
     val completedAt: Long = System.currentTimeMillis(),
     
-    val isPersonalRecord: Boolean = false
+    val isPersonalRecord: Boolean = false,
+    /** El grupo con el que se hizo en superserie, para repetirlo igual. */
+    val supersetId: String? = null
 )

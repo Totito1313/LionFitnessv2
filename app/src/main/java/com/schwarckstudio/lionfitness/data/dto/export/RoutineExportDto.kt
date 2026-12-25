@@ -32,7 +32,8 @@ data class RoutineExerciseExportDto(
     val supersetGroupId: String? = null,
     val setsDetails: List<RoutineSetExportDto> = emptyList(), // Detailed set info
     /** Para quien no tenga el ejercicio. Falta en lo compartido por versiones anteriores. */
-    val measure: com.schwarckstudio.lionfitness.data.model.Measure? = null
+    val measure: com.schwarckstudio.lionfitness.data.model.Measure? = null,
+    val timing: String? = null
 )
 
 @Serializable
@@ -47,5 +48,6 @@ data class RoutineSetExportDto(
     val targetRpe: Float? = null,
     val timeDuration: Int? = null,
     /** En metros. */
-    val distance: Double? = null
+    val distance: Double? = null,
+    val percent: Int? = null
 )

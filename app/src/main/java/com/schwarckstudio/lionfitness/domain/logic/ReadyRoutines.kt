@@ -57,6 +57,10 @@ enum class ReadyRoutine(private val es: String, private val en: String, private 
     )),
     NoGear("Sin nada", "No equipment", "Donde estés, con tu peso", "Wherever you are, body weight only", listOf(
         ("bodyweight_squat" by 3)[12..20, 60], ("pushups" by 4)[8..15, 60], ("bodyweight_walking_lunge" by 3)[10..14, 60], ("butt_lift_bridge" by 3)[12..20, 45], ("plank" by 3).held(40, 40)
+    )),
+    Mobility("Movilidad", "Mobility", "Diez minutos para soltar el cuerpo", "Ten minutes to loosen up", listOf(
+        ("cat_cow" by 1)[8..10, 15], ("worlds_greatest_stretch" by 1)[6..8, 15], ("thread_the_needle" by 1)[6..8, 15], ("hip_90_90" by 1)[8..10, 15], ("deep_squat_hold" by 2).held(30, 15),
+        ("kneeling_hip_flexor_stretch" by 2).held(30, 10), ("doorway_chest_stretch" by 2).held(30, 10), ("seated_hamstring_stretch" by 2).held(30, 10)
     ));
 
     val label: String get() = inLanguage(es, en)

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.Mark
@@ -93,6 +94,7 @@ fun SetPanel(
     set: ActiveWorkoutSet,
     total: Int,
     measure: Measure,
+    load: LoadRule,
     canDelete: Boolean,
     onValuesChange: (SetInput) -> Unit,
     onTypeChange: (SetType) -> Unit,
@@ -117,7 +119,7 @@ fun SetPanel(
             if (previous.isNotEmpty()) PanelPill(previous, onHistory, icon = UiIcons.History, onClickLabel = stringResource(R.string.train_history), description = stringResource(R.string.train_previous) + " " + previous)
         }
         Row(Modifier.padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-            setFigures(set, measure, onValuesChange, running = stopwatch?.seconds, error = nothingYet).forEach { WheelInput(it, Modifier.weight(1f)) }
+            setFigures(set, measure, load, onValuesChange, running = stopwatch?.seconds, error = nothingYet).forEach { WheelInput(it, Modifier.weight(1f)) }
         }
         extra()
         val complete = {
@@ -148,16 +150,18 @@ private const val NEAR = 3
 /** Las repeticiones que faltan, con lo que hay puesto, para que la serie sea récord: 0 si ya lo sería. Null si queda lejos o no puede serlo. */
 fun ActiveWorkoutExercise.repsToRecord(set: ActiveWorkoutSet): Int? {
     if (set.type == SetType.WARMUP || set.isCompleted || set.repsToLog <= 0) return null
+    val load = load
     // Lo hecho hoy también hay que batirlo
-    val today = Records.toBeat(sets.filter { it.isCompleted && it.type != SetType.WARMUP }.map { it.toLog(measure) })
-    val needed = Records.repsNeeded(measure, set.weightToLog, if (toBeat.isEmpty()) emptyList() else toBeat + today) ?: return null
+    val today = Records.toBeat(sets.filter { it.isCompleted && it.type != SetType.WARMUP }.map { load.ranked(it.toLog(measure)) })
+    val needed = Records.repsNeeded(measure, load.ranked(set.toLog(measure)).weight, if (toBeat.isEmpty()) emptyList() else toBeat + today) ?: return null
     return (needed - set.repsToLog).coerceAtLeast(0).takeIf { it <= NEAR }
 }
 
 /** Lo que se busca en esta serie o, si está cerca, lo que falta para el récord; y a la derecha, cuánto costó. */
 @Composable
 fun SetReferences(set: ActiveWorkoutSet, exercise: ActiveWorkoutExercise, onEffort: () -> Unit, modifier: Modifier = Modifier) {
-    val target = setText(appLocale, null, set.targetReps.takeIf { exercise.measure.hasReps }, set.targetSeconds, set.targetMeters)
+    val asked = setText(appLocale, null, set.targetReps.takeIf { exercise.measure.hasReps }, set.targetSeconds, set.targetMeters)
+    val target = listOfNotNull(set.percent?.let { "$it %" }, asked.ifEmpty { null }).joinToString(" × ")
     val missing = exercise.repsToRecord(set)
     val motion = LionTheme.tokens.motion
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {

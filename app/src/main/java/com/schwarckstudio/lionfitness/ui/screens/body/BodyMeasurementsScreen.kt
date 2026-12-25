@@ -61,8 +61,11 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.shown
+import com.schwarckstudio.lionfitness.util.shownUnit
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
@@ -161,8 +164,8 @@ private fun metricFigure(metric: BodyMetric, entries: List<BodyMeasurementEntity
     return HeaderFigure(
         key = "body",
         label = if (selected == null) metric.label() else date,
-        value = shown.value.localText(1),
-        unit = metric.unit,
+        value = metric.shown(shown.value).localText(1),
+        unit = metric.shownUnit,
         detail = if (selected == null) entries.changeText(metric, appLocale) ?: date else metric.label()
     )
 }
@@ -192,9 +195,9 @@ private fun MetricChart(metric: BodyMetric, entries: List<BodyMeasurementEntity>
         selected = selected,
         onSelect = onSelect,
         description = "${metric.label()}. ${entries.changeText(metric, locale).orEmpty()}",
-        format = { it.toLocalText(locale, 1) },
+        format = { metric.shown(it).toLocalText(locale, 1) },
         goal = goal,
-        goalLabel = goal?.let { stringResource(R.string.goal_line, it.localText(1)) }.orEmpty()
+        goalLabel = goal?.let { stringResource(R.string.goal_line, it.weighed(1)) }.orEmpty()
     )
 }
 
@@ -222,7 +225,7 @@ private fun MetricTile(size: BlockSize, metric: BodyMetric, state: BodyUiState, 
     val locale = appLocale
     FigureTile(
         metric.label(), if (metric == BodyMetric.WATER) UiIcons.Drop else if (metric == BodyMetric.FAT) UiIcons.Flame else UiIcons.Barbell,
-        entries.lastOrNull()?.value?.localText(1), metric.unit,
+        entries.lastOrNull()?.value?.let { metric.shown(it).localText(1) }, metric.shownUnit,
         entries.changeText(metric, locale) ?: entries.lastOrNull()?.date?.text("dMMM", locale) ?: stringResource(R.string.body_add), size = size,
         onClick = { onOpen(metric) }, visual = trail(size, metric.label(), entries.map { it.day to it.value })
     )
@@ -241,7 +244,7 @@ private fun List<BodyMeasurementEntity>.changeText(metric: BodyMetric, locale: L
     val delta = last().value - before.value
     val since = before.date.text("dMMM", locale)
     if (abs(delta) < 0.05) return stringResource(R.string.body_no_change, since)
-    return stringResource(R.string.body_change, (if (delta > 0) "+" else "−") + abs(delta).localText(1), metric.unit, since)
+    return stringResource(R.string.body_change, (if (delta > 0) "+" else "−") + metric.shown(abs(delta)).localText(1), metric.shownUnit, since)
 }
 
 internal val BodyMeasurementEntity.date: LocalDate get() = LocalDate.ofEpochDay(day)

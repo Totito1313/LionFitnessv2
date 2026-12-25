@@ -55,6 +55,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.shown
+import com.schwarckstudio.lionfitness.util.shownUnit
 import com.schwarckstudio.lionfitness.util.text
 
 /** Registrar lo de hoy: nada es obligatorio, y lo último medido se ve de guía en cada campo. Con [withTape] salen ya los de la cinta. */
@@ -152,7 +154,7 @@ internal fun MetricSheet(
                 Hairline()
                 Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Row), verticalAlignment = Alignment.CenterVertically) {
                     Text(entry.date.text("EEEdMMMy", appLocale), Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.TextSecondary)
-                    Text(figureWithUnit(entry.value.localText(1), metric.unit), style = LionType.number, color = LionTheme.colors.TextPrimary)
+                    Text(figureWithUnit(metric.shown(entry.value).localText(1), metric.shownUnit), style = LionType.number, color = LionTheme.colors.TextPrimary)
                     LionIconButton(
                         UiIcons.Trash, stringResource(R.string.common_delete), { onDelete(entry) }, Modifier.padding(start = LionSpace.x10),
                         size = LionSize.Medium, tint = LionTheme.colors.TextSecondary
@@ -178,8 +180,8 @@ internal fun MetricField(metric: BodyMetric, text: String, onChange: (String) ->
         onValueChange = { new -> onChange(new.filter { it.isDigit() || it == ',' || it == '.' }.take(6)) },
         modifier = modifier,
         label = label,
-        placeholder = guide?.localText(1) ?: "0",
-        suffix = metric.unit,
+        placeholder = guide?.let { metric.shown(it).localText(1) } ?: "0",
+        suffix = metric.shownUnit,
         error = if (text.isNotBlank() && metric.parse(text) == null) stringResource(R.string.body_invalid) else null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
     )

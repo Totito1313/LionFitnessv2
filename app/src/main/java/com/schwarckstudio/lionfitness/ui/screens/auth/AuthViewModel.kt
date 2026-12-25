@@ -30,8 +30,10 @@ data class AuthState(
     val isError: Boolean = false
 ) {
     val canSubmit: Boolean
-        get() = Regex("\\S+@\\S+\\.\\S+").matches(email.trim()) && (if (isSignUp) name.isNotBlank() && password.length >= MIN_PASSWORD else password.isNotEmpty())
+        get() = isEmail(email.trim()) && (if (isSignUp) name.isNotBlank() && password.length >= MIN_PASSWORD else password.isNotEmpty())
 }
+
+private fun isEmail(text: String): Boolean = Regex("\\S+@\\S+\\.\\S+").matches(text)
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
@@ -58,6 +60,16 @@ class AuthViewModel @Inject constructor(
                 if (repository.getCurrentUser() == null) _state.update { it.copy(isSignUp = false, message = R.string.auth_confirm_email, isError = false) }
             }
             _state.update { it.copy(password = "") }
+        }
+    }
+
+    /** Con el correo escrito basta. Se dice lo mismo tenga cuenta o no: así nadie averigua quién la tiene. */
+    fun recover() {
+        val email = _state.value.email.trim()
+        if (!isEmail(email)) return _state.update { it.copy(message = R.string.auth_recover_needs_email, isError = true) }
+        attempt {
+            repository.sendRecovery(email)
+            _state.update { it.copy(message = R.string.auth_recover_sent, isError = false) }
         }
     }
 

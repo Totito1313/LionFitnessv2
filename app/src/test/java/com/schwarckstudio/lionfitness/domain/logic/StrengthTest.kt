@@ -66,4 +66,31 @@ class StrengthTest {
         assertNull(emptyList<Lift>().strengthChange())
         assertTrue(liftsOf(reports, LocalDate.of(2027, 1, 1), TODAY).isEmpty())
     }
+
+    @Test
+    fun `lifting oneself is told in reps and compared by strength`() {
+        val pullUp = LoadRule(body = 1f)
+        fun day(ago: Long, extra: Double, reps: Int, body: Double? = 80.0) = workoutOn(TODAY.minusDays(ago), lifted("dominadas", extra, reps, measure = Measure.BODYWEIGHT).copy(load = pullUp, bodyKg = body))
+        val lift = liftsOf(listOf(day(20, 0.0, 6), day(2, 0.0, 9)), from, TODAY).single()
+
+        assertEquals(9, lift.reps)
+        assertEquals("1.3 times oneself after 1.2", 8.333, lift.change!!, 0.001)
+        // (80 + 20) kg a cinco son 1,458 veces uno mismo: casi catorce sin lastre
+        assertEquals(14, liftsOf(listOf(day(2, 20.0, 5)), from, TODAY).single().reps)
+        assertEquals("without a weight only the reps count", 5, liftsOf(listOf(day(2, 20.0, 5, body = null)), from, TODAY).single().reps)
+        assertEquals("nothing is told of what does not lift", emptyList<Lift>(), liftsOf(listOf(workoutOn(TODAY, lifted("crunch", 0.0, 20, measure = Measure.BODYWEIGHT))), from, TODAY))
+    }
+
+    @Test
+    fun `with a machine that helps less help is more strength`() {
+        val assisted = LoadRule(body = 1f, isHelp = true)
+        fun done(help: Double) = lifted("asistidas", help, 8, measure = Measure.BODYWEIGHT).copy(load = assisted, bodyKg = 80.0)
+        val lift = liftsOf(listOf(workoutOn(TODAY.minusDays(9), done(40.0)), workoutOn(TODAY, done(30.0))), from, TODAY).single()
+
+        assertEquals("fifty kilos of oneself", 50 * (1 + 8 / 30.0), lift.now, 0.001)
+        assertEquals(LiftState.Rising, lift.state)
+        assertNull(lift.reps)
+        val twoSets = done(40.0).let { it.copy(sets = listOf(it.sets[0], it.sets[1].copy(weight = 25.0))) }
+        assertEquals("the best is the one with the least help", 25.0, twoSets.best!!.weight, 0.0)
+    }
 }

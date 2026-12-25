@@ -30,6 +30,7 @@ import com.schwarckstudio.lionfitness.ui.screens.body.label
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Lo que toca saber en una pantalla. En Inicio, además, dónde pedir una rutina. */
 @Composable
@@ -109,7 +110,7 @@ fun Tip.title(): String = when (kind) {
 fun Tip.text(): String = when (kind) {
     TipKind.Behind -> stringResource(R.string.tip_behind, value.localText(1), other.localText(0))
     TipKind.TooHard -> stringResource(R.string.tip_hard, value.localText(1))
-    TipKind.FastLoss -> stringResource(R.string.tip_loss, value.localText(1), other.localText(1))
+    TipKind.FastLoss -> stringResource(R.string.tip_loss, value.localText(1), other.weighed(1))
     TipKind.Over -> stringResource(R.string.tip_over, value.localText(0), other.localText(0))
     TipKind.Stalled -> pluralStringResource(R.plurals.tip_stalled, value.toInt(), value.toInt())
     TipKind.Untouched -> stringResource(R.string.tip_untouched, names().replaceFirstChar { it.uppercase() })

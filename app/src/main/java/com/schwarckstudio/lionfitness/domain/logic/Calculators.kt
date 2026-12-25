@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.model.BodyForm
+import com.schwarckstudio.lionfitness.util.tidyKilos
 import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -18,7 +19,7 @@ fun shareAt(reps: Int, rpe: Float): Double {
 }
 
 /** El peso que de verdad se puede poner, de [step] en [step]. */
-fun loadable(kilos: Double, step: Double): Double = (kilos / step).roundToInt() * step
+fun loadable(kilos: Double, step: Double): Double = ((kilos / step).roundToInt() * step).tidyKilos()
 
 /** Los puntos comparan el total de sentadilla, banca y peso muerto entre personas de distinto peso. */
 data class StrengthPoints(val total: Double, val dots: Double, val wilks: Double, val gl: Double)

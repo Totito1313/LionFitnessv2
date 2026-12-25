@@ -97,8 +97,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
 import kotlin.math.abs
@@ -267,7 +269,7 @@ private fun SummaryCard(
             selected = selected,
             onSelect = onSelect,
             description = stringResource(
-                if (range.monthly) R.string.stats_chart_months else R.string.stats_chart_weeks, metric.label(), average.localText(0), metric.unit().orEmpty()
+                if (range.monthly) R.string.stats_chart_months else R.string.stats_chart_weeks, metric.label(), metric.told(average), metric.unit().orEmpty()
             )
         )
         Spacer(Modifier.height(LionSpace.x14))
@@ -291,7 +293,7 @@ private fun MetricOption(metric: StatsMetric, value: Double, isSelected: Boolean
             .padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)
     ) {
         Text(metric.label(), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1)
-        Text(figureWithUnit(value.localText(0), metric.unit()), style = LionType.stat, color = LionTheme.colors.TextPrimary, maxLines = 1)
+        Text(figureWithUnit(metric.told(value), metric.unit()), style = LionType.stat, color = LionTheme.colors.TextPrimary, maxLines = 1)
     }
 }
 
@@ -318,8 +320,11 @@ private fun StatsMetric.label(): String = stringResource(
     }
 )
 
+@Composable
+private fun StatsMetric.told(value: Double): String = if (this == StatsMetric.Volume) value.localWeight(0) else value.localText(0)
+
 private fun StatsMetric.unit(): String? = when (this) {
-    StatsMetric.Volume -> "kg"
+    StatsMetric.Volume -> Units.weight
     StatsMetric.Time -> "min"
     else -> null
 }

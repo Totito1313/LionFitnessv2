@@ -23,6 +23,14 @@ interface WorkoutDao {
         insertSets(sets)
     }
 
+    /** Un historial que llega de golpe: entra entero o no entra. [others], las series de aquí que dejan de ser récord con él. */
+    @Transaction
+    suspend fun saveWorkouts(sessions: List<WorkoutSessionEntity>, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>) {
+        sessions.forEach { insertSession(it) }
+        insertSets(sets)
+        updateSets(others)
+    }
+
     @Update
     suspend fun updateSession(session: WorkoutSessionEntity)
 

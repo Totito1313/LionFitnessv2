@@ -75,11 +75,15 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 
 // Los widgets que salen de lo que los entrenos ya decían y no se contaba en ningún sitio. En los pequeños, el dibujo es el dato: un título con
@@ -322,20 +326,20 @@ fun NearWidget(size: BlockSize, look: BlockLook?, near: List<NearRecord>, plates
     when (look) {
         BlockLook.Stairs -> {
             Stairs(first.exercise.displayName(), first.missing, Modifier.fillMaxSize().padding(horizontal = LionSpace.x14))
-            Column(Modifier.padding(Inside).fillMaxWidth(0.62f)) { Name(stringResource(R.string.widget_near_short)); Note(called, lines = 1); if (first.weight > 0) Note("${first.weight.localText()} kg", color = LionTheme.colors.GoldText) }
+            Column(Modifier.padding(Inside).fillMaxWidth(0.62f)) { Name(stringResource(R.string.widget_near_short)); Note(called, lines = 1); if (first.weight > 0) Note(first.weight.weighed(), color = LionTheme.colors.GoldText) }
         }
         BlockLook.Loaded -> {
             if (first.weight > 0) Barbell(plates(first.weight), Modifier.align(Alignment.BottomEnd).padding(bottom = LionSpace.x12).width(HalfBar).height(HalfBarTall), isHalf = true)
             Column(Modifier.padding(Inside)) {
                 Name(called)
-                if (first.weight > 0) Big(first.weight.localText(1), size, unit = "kg")
+                if (first.weight > 0) Big(first.weight.localWeight(1), size, unit = Units.weight)
                 Note(stringResource(R.string.widget_near_of, first.needed - first.missing, first.needed), Modifier.padding(top = LionSpace.x2), LionTheme.colors.GoldText)
             }
         }
         else -> Column(Modifier.fillMaxSize().padding(Inside)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
                 ExerciseMark(first.exercise.displayName(), first.exercise.work, LionTheme.colors.RoutineOchre, size = LionSize.Medium)
-                Column { Strong(called); if (first.weight > 0) Name("${first.weight.localText()} kg") }
+                Column { Strong(called); if (first.weight > 0) Name(first.weight.weighed()) }
             }
             Spacer(Modifier.weight(1f))
             RepDots(first.needed - first.missing, first.missing)
@@ -351,7 +355,7 @@ internal val HalfBarTall = 68.dp
 private fun NearLine(one: NearRecord) = Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
     ExerciseMark(one.exercise.displayName(), one.exercise.work, LionTheme.colors.RoutineOchre, size = LionSize.Medium)
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-        Row { Strong(shortName(one.exercise.displayName()), Modifier.weight(1f)); if (one.weight > 0) Name("${one.weight.localText()} kg") }
+        Row { Strong(shortName(one.exercise.displayName()), Modifier.weight(1f)); if (one.weight > 0) Name(one.weight.weighed()) }
         RepDots(one.needed - one.missing, one.missing, height = 9.dp)
     }
     val told = pluralStringResource(R.plurals.widget_near_bare, one.missing, one.missing)
@@ -416,14 +420,14 @@ fun MonthWidget(size: BlockSize, look: BlockLook?, insights: Insights, facts: Wo
     val ahead = facts.race.ahead
     val isAhead = ahead >= 0
     val tone = if (change != null && isAhead) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary
-    val value = change?.let { "${it.signedText(0)} %" } ?: "${now.kilos.localText(0)} kg"
+    val value = change?.let { "${it.signedText(0)} %" } ?: now.kilos.weighed(0)
     // Sin un mes con el que compararse, solo se dice cuánto se lleva
     val gap = if (change == null) stringResource(R.string.widget_month_first) else stringResource(if (isAhead) R.string.widget_month_ahead else R.string.widget_month_behind, last)
     when (size) {
         BlockSize.Small -> Column(Modifier.fillMaxSize().padding(Inside)) { Name(stringResource(R.string.widget_month)); Big(value, size); Note(if (change == null) gap else stringResource(R.string.widget_month_kilos, last), color = tone, lines = 2) }
         BlockSize.Wide -> if (look == BlockLook.Piles) Row(Modifier.fillMaxSize().padding(Inside), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             val each = plateWorth(maxOf(now.kilos, before.kilos))
-            Column(Modifier.weight(1f)) { Name(stringResource(R.string.widget_month)); Big(value, size); Text(stringResource(R.string.widget_month_each, each.localText(0)), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 2) }
+            Column(Modifier.weight(1f)) { Name(stringResource(R.string.widget_month)); Big(value, size); Text(stringResource(R.string.widget_month_each, each.weighed(0)), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 2) }
             val most = (maxOf(now.kilos, before.kilos) / each).toFloat()
             listOf(last to before.kilos, month to now.kilos).forEachIndexed { index, (label, kilos) ->
                 Column(Modifier.width(PileWidth), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
@@ -433,11 +437,11 @@ fun MonthWidget(size: BlockSize, look: BlockLook?, insights: Insights, facts: Wo
             }
         } else {
             RaceChart(facts.race.now, facts.race.before, Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.58f).fillMaxHeight().padding(LionSpace.x10))
-            Column(Modifier.padding(Inside).fillMaxWidth(0.44f)) { Name(month); Headline((if (change == null) now.kilos.localText(0) else ahead.signedText(0)) + " kg", style = LionType.figure); Note(gap, color = tone, lines = 2) }
+            Column(Modifier.padding(Inside).fillMaxWidth(0.44f)) { Name(month); Headline((if (change == null) now.kilos.localWeight(0) else ahead.signedWeight(0)) + " ${Units.weight}", style = LionType.figure); Note(gap, color = tone, lines = 2) }
         }
         BlockSize.Large -> if (look == BlockLook.Poster) MonthPoster(month, now, facts.race.records, change, last) else Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             Row {
-                Column(Modifier.weight(1f)) { Name(month); Text("${now.kilos.localText(0)} kg", style = LionType.figure, color = LionTheme.colors.TextPrimary, maxLines = 1) }
+                Column(Modifier.weight(1f)) { Name(month); Text(now.kilos.weighed(0), style = LionType.figure, color = LionTheme.colors.TextPrimary, maxLines = 1) }
                 Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) { Legend(month, LionTheme.colors.Chart); if (change != null) Legend(last, LionTheme.colors.TextTertiary) }
             }
             RaceChart(facts.race.now, facts.race.before, Modifier.fillMaxWidth().weight(1f))
@@ -455,7 +459,10 @@ fun MonthWidget(size: BlockSize, look: BlockLook?, insights: Insights, facts: Wo
 private val PileWidth = 62.dp
 
 /** Lo que vale cada disco de una pila, para que salgan ni uno solo ni cien. */
-private fun plateWorth(kilos: Double): Double = listOf(100.0, 250.0, 500.0, 1_000.0, 2_500.0, 5_000.0, 10_000.0, 25_000.0, 50_000.0, 100_000.0).let { all -> all.firstOrNull { kilos / it <= MostPlates } ?: all.last() }
+/** En números redondos de lo que se dice: de mil kilos o de mil libras. */
+private fun plateWorth(kilos: Double): Double = Units.kilos * roundWorth(kilos / Units.kilos)
+
+private fun roundWorth(kilos: Double): Double = listOf(100.0, 250.0, 500.0, 1_000.0, 2_500.0, 5_000.0, 10_000.0, 25_000.0, 50_000.0, 100_000.0).let { all -> all.firstOrNull { kilos / it <= MostPlates } ?: all.last() }
 
 private const val MostPlates = 14
 
@@ -485,7 +492,7 @@ private fun BoxScope.MonthPoster(month: String, now: MonthTotals, records: Int, 
             Headline(month, color = ink, style = LionType.display)
             Row(Modifier.padding(top = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
                 Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) { Giant(now.workouts.toString(), stringResource(R.string.nav_workouts_short)); Giant(durationText(now.minutes * 60L), stringResource(R.string.report_time)) }
-                Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) { Giant(now.kilos.localText(0), "kg"); Giant(records.toString(), stringResource(R.string.stats_records)) }
+                Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) { Giant(now.kilos.localWeight(0), Units.weight); Giant(records.toString(), stringResource(R.string.stats_records)) }
             }
             Spacer(Modifier.weight(1f))
             if (change != null) Text(stringResource(R.string.widget_month_in_kilos, change.signedText(0)), Modifier.clip(LionShapes.Pill).background(ink).padding(horizontal = LionSpace.x10, vertical = LionSpace.x4), LionTheme.colors.Ink, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1)

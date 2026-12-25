@@ -24,6 +24,8 @@ data class ActiveWorkoutSet(
     
     // Planning Data
     val targetWeight: Double? = null,
+    /** Si el peso sale de un porcentaje del máximo de entrenamiento, cuál. */
+    val percent: Int? = null,
     val targetReps: String? = null, // "8" or "8-12"
     val targetSeconds: Int? = null,
     val targetMeters: Double? = null,

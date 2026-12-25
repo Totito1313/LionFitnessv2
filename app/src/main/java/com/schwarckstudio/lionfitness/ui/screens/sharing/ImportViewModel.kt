@@ -104,7 +104,7 @@ class ImportViewModel @Inject constructor(
         routinesRepository.saveRoutine(
             entity,
             dto.exercises.map {
-                RoutineExerciseCrossRef(newId, it.exerciseId, it.orderIndex, it.sets, it.reps, it.supersetGroupId)
+                RoutineExerciseCrossRef(newId, it.exerciseId, it.orderIndex, it.sets, it.reps, it.supersetGroupId, it.timing)
             },
             dto.exercises.flatMap { exercise ->
                 exercise.setsDetails.map { set ->
@@ -120,7 +120,8 @@ class ImportViewModel @Inject constructor(
                         targetRpe = set.targetRpe,
                         restTimeSeconds = set.restTimeSeconds,
                         timeDuration = set.timeDuration,
-                        distance = set.distance
+                        distance = set.distance,
+                        percent = set.percent
                     )
                 }
             }

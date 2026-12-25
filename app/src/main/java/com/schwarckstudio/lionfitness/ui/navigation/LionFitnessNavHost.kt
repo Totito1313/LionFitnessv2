@@ -104,6 +104,7 @@ import com.schwarckstudio.lionfitness.ui.components.routines.LocalDoing
 import com.schwarckstudio.lionfitness.ui.screens.admin.AdminScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.AuthRouterScreen
 import com.schwarckstudio.lionfitness.ui.screens.auth.LoginScreen
+import com.schwarckstudio.lionfitness.ui.screens.auth.NewPassword
 import com.schwarckstudio.lionfitness.ui.screens.body.BodyMeasurementsScreen
 import com.schwarckstudio.lionfitness.ui.screens.challenges.ChallengesScreen
 import com.schwarckstudio.lionfitness.ui.screens.coach.CoachScreen
@@ -210,7 +211,7 @@ private fun stateKey(index: Int, screen: Screen) = "$index:$screen"
 @Composable
 fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) {
     val toasts = remember { LionToasts() }
-    CompositionLocalProvider(LocalToasts provides toasts) { LionSheetHost { ScreensAndBars(navigator) } }
+    CompositionLocalProvider(LocalToasts provides toasts) { LionSheetHost { ScreensAndBars(navigator); NewPassword() } }
 }
 
 /** Las pantallas y las barras que flotan encima de ellas. */

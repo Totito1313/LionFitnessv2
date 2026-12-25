@@ -2,13 +2,19 @@ package com.schwarckstudio.lionfitness.domain.manager
 
 import android.os.SystemClock
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
+import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
-import com.schwarckstudio.lionfitness.domain.logic.previousFor
+import com.schwarckstudio.lionfitness.domain.logic.Interval
+import com.schwarckstudio.lionfitness.domain.logic.IntervalBlock
+import com.schwarckstudio.lionfitness.domain.logic.IntervalKind
+import com.schwarckstudio.lionfitness.domain.logic.IntervalRun
 import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.adaptedRest
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
+import com.schwarckstudio.lionfitness.domain.logic.previousFor
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
@@ -42,13 +48,17 @@ class ActiveWorkoutManager @Inject constructor(
     private val exerciseRepository: com.schwarckstudio.lionfitness.data.repository.ExerciseRepository,
     private val wearableManager: WearableManager,
     private val settingsRepository: SettingsRepository,
-    private val draftStore: WorkoutDraftStore
+    private val draftStore: WorkoutDraftStore,
+    /** De dónde sale lo que pesa la persona, para contar unas dominadas. En las pruebas puede faltar. */
+    private val body: BodyDao? = null
 ) {
 
     private val getNextLoad = GetNextLoadUseCase(workoutRepository, exerciseRepository, settingsRepository)
     private val _state = MutableStateFlow(ActiveWorkoutState())
     val state: StateFlow<ActiveWorkoutState> = _state.asStateFlow()
     
+    private var bodyKg: Double? = null
+    private var intervalJob: Job? = null
     private var timerJob: Job? = null
     private var restTimerJob: Job? = null
     private var restEndsAt = 0L
@@ -58,7 +68,7 @@ class ActiveWorkoutManager @Inject constructor(
     init {
         // Cada cambio se guarda al momento. La duración no hace falta: se guarda con su hora.
         scope.launch {
-            state.map { DraftKey(it.sessionId.takeIf { _ -> it.isActive }, it.routineName, it.exercises, it.openId, it.isPaused, it.isRestTimerRunning, it.restEndsAt) }
+            state.map { DraftKey(it.sessionId.takeIf { _ -> it.isActive }, it.routineName, it.exercises, it.openId, it.isPaused, it.isRestTimerRunning, it.restEndsAt, it.interval) }
                 .distinctUntilChanged()
                 .collectLatest { if (it.sessionId != null) draft()?.let { draft -> draftStore.save(draft) } }
         }
@@ -66,7 +76,7 @@ class ActiveWorkoutManager @Inject constructor(
 
     private data class DraftKey(
         val sessionId: String?, val name: String, val exercises: List<ActiveWorkoutExercise>, val openId: String?,
-        val isPaused: Boolean, val isResting: Boolean, val restEndsAt: Long
+        val isPaused: Boolean, val isResting: Boolean, val restEndsAt: Long, val interval: IntervalRun?
     )
 
     private fun draft(): WorkoutDraft? {
@@ -83,7 +93,8 @@ class ActiveWorkoutManager @Inject constructor(
             restEndsAt = s.restEndsAt.takeIf { s.isRestTimerRunning },
             restTotal = s.restTimeTotal,
             savedAt = now,
-            openId = s.openId
+            openId = s.openId,
+            interval = s.interval
         )
     }
 
@@ -94,6 +105,7 @@ class ActiveWorkoutManager @Inject constructor(
     suspend fun restore(): Boolean {
         val job = restoring ?: scope.launch {
             val saved = draftStore.load() ?: return@launch
+            weigh()
             // Se cerró justo después de guardarse en el historial: ya no está a medias
             if (workoutRepository.getSessionWithSets(saved.sessionId).first() != null) return@launch draftStore.clear()
             if (_state.value.isActive) return@launch
@@ -107,12 +119,14 @@ class ActiveWorkoutManager @Inject constructor(
                 startTime = draft.startTime,
                 exercises = draft.exercises,
                 openId = draft.openId,
+                interval = draft.interval,
                 isPaused = draft.isPaused,
                 liveStats = LiveWorkoutStats(durationSeconds = draft.durationSeconds),
                 wasRestored = true
             )
             recalculateStats()
             startGlobalTimer()
+            if (draft.interval != null) runInterval()
             draft.restEndsAt?.let { runRest(((it - now + 999) / 1000).toInt(), draft.restTotal) }
         }.also { restoring = it }
         job.join()
@@ -129,6 +143,7 @@ class ActiveWorkoutManager @Inject constructor(
         scope.launch {
             restore()
             if (_state.value.isActive) return@launch
+            weigh()
             val exercisesWithHistory = exercises.map { withHistory(it, routineId) }
             // Mientras se buscaba el historial pudo empezar otro
             if (_state.value.isActive) return@launch
@@ -155,7 +170,7 @@ class ActiveWorkoutManager @Inject constructor(
         val lastSets = previousFor(exercise.sets.map { it.type }, lastSession.sets.filter { it.exerciseId == exercise.exerciseId })
         return exercise.copy(
             previousAt = lastSession.session.startTime,
-            toBeat = Records.toBeat(workoutRepository.getWorkingSets(exercise.exerciseId).map { it.mark }),
+            toBeat = exercise.load.let { load -> Records.toBeat(workoutRepository.getWorkingSets(exercise.exerciseId).map { load.ranked(it.mark) }) },
             sets = exercise.sets.mapIndexed { index, set ->
                 val last = lastSets[index]
                 set.copy(
@@ -167,7 +182,8 @@ class ActiveWorkoutManager @Inject constructor(
     }
 
     private suspend fun ActiveWorkoutExercise.withNextLoad(): ActiveWorkoutExercise =
-        copy(nextLoad = getNextLoad(exerciseId, sets.firstOrNull { it.type != SetType.WARMUP }?.askedReps))
+        // Un plan por porcentajes ya dice cuánto toca
+        if (sets.any { it.percent != null }) this else copy(nextLoad = getNextLoad(exerciseId, sets.firstOrNull { it.type != SetType.WARMUP }?.askedReps))
 
     /** Pone el peso propuesto en las series que faltan; las de calentamiento se quedan como están. */
     fun useNextLoad(exerciseId: String) = updateExercise(exerciseId) { exercise ->
@@ -189,6 +205,7 @@ class ActiveWorkoutManager @Inject constructor(
             if (_state.value.isActive) return@launch
             val sessionWithSets = workoutRepository.getSessionWithSets(sessionId).firstOrNull()
             if (sessionWithSets == null) return@launch
+            weigh()
             
             val session = sessionWithSets.session
             
@@ -244,8 +261,11 @@ class ActiveWorkoutManager @Inject constructor(
                     parts = exercise.parts,
                     measure = exercise.measure,
                     equipment = exercise.equipment,
+                    loadRule = exercise.loadRule,
                     previousAt = sessionWithSets.session.startTime,
-                    toBeat = Records.toBeat(workoutRepository.getWorkingSets(exercise.id).map { it.mark }),
+                    // Lo que se hizo en superserie se repite en superserie
+                    supersetId = previousSets.firstNotNullOfOrNull { it.supersetId },
+                    toBeat = Records.toBeat(workoutRepository.getWorkingSets(exercise.id).map { exercise.load.ranked(it.mark) }),
                     sets = sets
                 ).withNextLoad()
             }
@@ -285,6 +305,7 @@ class ActiveWorkoutManager @Inject constructor(
                     parts = exercise.parts,
                     measure = exercise.measure,
                     equipment = exercise.equipment,
+                    loadRule = exercise.loadRule,
                     sets = List(if (lastSetCount > 0) lastSetCount else exercise.measure.usualSets) { index ->
                         ActiveWorkoutSet(
                             exerciseId = exercise.id,
@@ -327,6 +348,7 @@ class ActiveWorkoutManager @Inject constructor(
                     parts = exercise.parts,
                     measure = exercise.measure,
                     equipment = exercise.equipment,
+                    loadRule = exercise.loadRule,
                     // El peso no se hereda: era el del otro ejercicio
                     sets = pending.mapIndexed { index, set ->
                         ActiveWorkoutSet(
@@ -375,7 +397,8 @@ class ActiveWorkoutManager @Inject constructor(
 
     /** Pausa o reanuda. */
     fun pauseWorkout() {
-        _state.update { if (it.isActive) it.copy(isPaused = !it.isPaused) else it }
+        val now = System.currentTimeMillis()
+        _state.update { if (it.isActive) it.copy(isPaused = !it.isPaused, interval = if (it.isPaused) it.interval?.resumed(now) else it.interval?.paused(now)) else it }
     }
 
     /** Lo cierra cuando ya está en el historial; de guardarlo se encarga FinishWorkoutUseCase. */
@@ -389,6 +412,91 @@ class ActiveWorkoutManager @Inject constructor(
         stopTimers()
         _state.value = ActiveWorkoutState() // Reset
         scope.launch { draftStore.clear() }
+    }
+
+    // --- Por tiempo ---
+
+    /** Le pone reloj a un ejercicio, o a la superserie en la que está; con null se lo quita. */
+    fun setInterval(exerciseId: String, interval: Interval?) {
+        _state.update { it.copy(exercises = IntervalBlock.timed(it.exercises, exerciseId, interval)) }
+        recalculateStats()
+    }
+
+    /** Lo mismo en todas las series que faltan de un ejercicio. */
+    fun updatePendingSets(exerciseId: String, input: SetInput) = updateExercise(exerciseId) { exercise ->
+        exercise.copy(sets = exercise.sets.map { if (it.isCompleted || it.type == SetType.WARMUP) it else it.copy(weight = input.weight, reps = input.reps, seconds = input.seconds, meters = input.meters) })
+    }
+
+    /** Echa a andar el reloj del bloque, tras unos segundos para ponerse en el sitio. */
+    fun startInterval(exerciseId: String) {
+        val block = IntervalBlock.of(_state.value.exercises, exerciseId) ?: return
+        cancelRestTimer()
+        _state.update { it.copy(interval = IntervalRun(block.leader.exerciseId, System.currentTimeMillis() + GET_READY * 1000L), intervalSeconds = -GET_READY, openId = block.leader.exerciseId) }
+        runInterval()
+    }
+
+    fun pauseInterval() {
+        val now = System.currentTimeMillis()
+        _state.update { state -> state.copy(interval = state.interval?.let { if (it.pausedAt == null) it.paused(now) else it.resumed(now) }) }
+    }
+
+    /** Una vuelta más, contra el reloj. */
+    fun lapInterval() = _state.update { state -> state.copy(interval = state.interval?.let { it.copy(laps = it.laps + 1) }) }
+
+    /** Se para antes de tiempo: lo hecho queda hecho y lo demás, por hacer. */
+    fun stopInterval() = endInterval(finished = false)
+
+    private fun runInterval() {
+        intervalJob?.cancel()
+        intervalJob = scope.launch {
+            while (isActive && tickInterval()) delay(INTERVAL_TICK)
+        }
+    }
+
+    /** Pone el reloj al día y da por hechas las vueltas que se acaban de cumplir. False si ya no hay nada que contar. */
+    private fun tickInterval(): Boolean {
+        val state = _state.value
+        val run = state.interval ?: return false
+        // Se quitó el ejercicio con el reloj en marcha
+        val block = IntervalBlock.of(state.exercises, run.leaderId) ?: return false.also { _state.update { it.copy(interval = null) } }
+        val now = System.currentTimeMillis()
+        val elapsed = run.elapsed(now)
+        if (elapsed == state.intervalSeconds) return true
+        val before = block.interval.at(state.intervalSeconds)
+        val moment = block.interval.at(elapsed)
+        val hasBegun = state.intervalSeconds < 0 && elapsed >= 0
+        val finished = block.interval.finishedAt(elapsed)
+        val isNewRound = finished > block.interval.finishedAt(state.intervalSeconds)
+        _state.update {
+            it.copy(
+                intervalSeconds = elapsed, exercises = if (isNewRound) block.finish(it.exercises, finished, now) else it.exercises,
+                intervalCues = if (elapsed >= 0 && !moment.isDone && (hasBegun || moment.round != before.round || moment.isWork != before.isWork)) it.intervalCues + 1 else it.intervalCues
+            )
+        }
+        if (isNewRound) {
+            recalculateStats()
+            block.members.forEach { refreshRecord(it.exerciseId) }
+        }
+        if (moment.isDone) endInterval(finished = true)
+        return !moment.isDone
+    }
+
+    private fun endInterval(finished: Boolean) {
+        val state = _state.value
+        val run = state.interval ?: return
+        intervalJob?.cancel()
+        val block = IntervalBlock.of(state.exercises, run.leaderId)
+        val now = System.currentTimeMillis()
+        _state.update {
+            it.copy(
+                interval = null, intervalSeconds = 0, openId = null,
+                exercises = if (block?.interval?.kind == IntervalKind.Amrap) block.finishLaps(it.exercises, run.laps, now) else it.exercises,
+                // El mismo aviso que al acabarse un descanso: se oye aunque no se mire
+                restsFinished = if (finished) it.restsFinished + 1 else it.restsFinished
+            )
+        }
+        recalculateStats()
+        block?.members?.forEach { refreshRecord(it.exerciseId) }
     }
 
     // --- Set Management ---
@@ -497,10 +605,11 @@ class ActiveWorkoutManager @Inject constructor(
     /** Marca la serie que supera todo lo anterior, si hay una: ver [Records]. */
     private fun refreshRecord(exerciseId: String) {
         scope.launch {
-            val before = workoutRepository.getWorkingSets(exerciseId).map { it.mark }
+            val saved = workoutRepository.getWorkingSets(exerciseId).map { it.mark }
             updateExercise(exerciseId) { exercise ->
+                val load = exercise.load
                 val done = exercise.sets.filter { it.isCompleted && it.type != SetType.WARMUP }
-                val best = Records.find(exercise.measure, done.map { it.toLog(exercise.measure) }, before)?.let { done[it].id }
+                val best = Records.find(exercise.measure, done.map { load.ranked(it.toLog(exercise.measure)) }, saved.map(load::ranked))?.let { done[it].id }
                 exercise.copy(sets = exercise.sets.map { it.copy(isPersonalRecord = it.id == best) })
             }
         }
@@ -568,6 +677,11 @@ class ActiveWorkoutManager @Inject constructor(
     }
 
     // --- Stats Calculation ---
+
+    /** Lo último que pesó la persona, para contar lo que levanta de sí misma. */
+    private suspend fun weigh() {
+        bodyKg = body?.getAll()?.first()?.filter { it.metric == BodyMetric.WEIGHT }?.maxByOrNull { it.day }?.value
+    }
     
     private fun recalculateStats() {
         val s = _state.value
@@ -576,12 +690,13 @@ class ActiveWorkoutManager @Inject constructor(
         var totalReps = 0
         
         s.exercises.forEach { ex ->
+            val load = ex.load
             ex.sets.forEach { set ->
                 if (set.isCompleted) {
                     val w = set.weight ?: 0.0
                     val r = set.reps ?: 0
                     if (set.type != SetType.WARMUP) {
-                        totalVolume += (w * r)
+                        totalVolume += load.volume(Mark(w, r), bodyKg)
                         totalSets++
                         totalReps += r
                     }
@@ -698,6 +813,7 @@ class ActiveWorkoutManager @Inject constructor(
     private fun stopTimers() {
         timerJob?.cancel()
         restTimerJob?.cancel()
+        intervalJob?.cancel()
     }
     
     // --- WearOS Updates ---
@@ -716,5 +832,9 @@ class ActiveWorkoutManager @Inject constructor(
     private companion object {
         /** Lo que se tarda en cambiar los discos. */
         const val WARMUP_REST = 45
+
+        /** Lo que se deja para ponerse en el sitio antes de que corra el reloj. */
+        const val GET_READY = 5
+        const val INTERVAL_TICK = 100L
     }
 }

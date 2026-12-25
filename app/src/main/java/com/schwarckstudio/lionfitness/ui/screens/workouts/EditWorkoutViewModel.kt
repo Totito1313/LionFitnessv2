@@ -8,6 +8,7 @@ import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.recordsAfterFix
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.util.toLocalDate
@@ -77,10 +78,12 @@ class EditWorkoutViewModel @Inject constructor(private val getReports: GetWorkou
             val start = state.day.atTime(state.time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val moved = start - report.startTime
             val sets = state.exercises.flatMap { one -> one.sets.mapIndexed { index, set -> set.copy(setNumber = index + 1, completedAt = set.completedAt + moved) } }
+            val before = report.exercises.associateBy { it.exerciseId }
+            val volume = sets.filter { it.type != SetType.WARMUP }.sumOf { set -> before[set.exerciseId]?.let { it.load.volume(set.mark, it.bodyKg) } ?: (set.weight * set.reps) }
             val fixed = recordsAfterFix(report.id, start, sets, getReports().first())
             val seconds = if (state.minutes == wholeMinutes(report.seconds).toInt()) report.seconds else state.minutes * 60L
             workouts.updateWorkout(
-                report.session.copy(name = state.name.trim(), startTime = start, endTime = start + seconds * 1000, durationSeconds = seconds, totalVolumeKg = sets.filter { it.type != SetType.WARMUP }.sumOf { it.weight * it.reps }), fixed.sets, fixed.others
+                report.session.copy(name = state.name.trim(), startTime = start, endTime = start + seconds * 1000, durationSeconds = seconds, totalVolumeKg = volume), fixed.sets, fixed.others
             )
             original = null
             onSaved()

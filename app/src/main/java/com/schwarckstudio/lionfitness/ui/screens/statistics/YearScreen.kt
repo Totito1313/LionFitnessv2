@@ -111,9 +111,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
+import com.schwarckstudio.lionfitness.util.inShownWeight
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.told
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.weightWord
 import java.time.LocalDate
 import java.time.Month
 import java.time.YearMonth
@@ -329,7 +333,7 @@ private fun Page(page: YearPage, year: YearRecap) {
         YearPage.Kilos -> {
             val heavy = moreThan(year.kilos)
             Frame(
-                stringResource(R.string.year_kilos), heavy?.let { (_, more) -> stringResource(R.string.year_kilos_like, more.replaceFirstChar { it.lowercase() }) } ?: stringResource(R.string.widget_kilos), { Number(year.kilos) }
+                stringResource(R.string.year_kilos), heavy?.let { (_, more) -> "${weightWord()}, ${more.replaceFirstChar { it.lowercase() }}" } ?: weightWord(), { Number(year.kilos.inShownWeight()) }
             ) {
                 val thing = heavy?.first ?: return@Frame
                 // Un cohete manda por alto y un tren, por ancho
@@ -348,7 +352,7 @@ private fun Page(page: YearPage, year: YearRecap) {
         YearPage.Lift -> year.lift?.let { lift ->
             val change = lift.change ?: 0.0
             Frame(
-                stringResource(R.string.year_lift), stringResource(R.string.year_lift_line, lift.exercise.displayName(), (lift.now / (1 + change / 100)).localText(0), lift.now.localText(0)),
+                stringResource(R.string.year_lift), stringResource(R.string.year_lift_line, lift.exercise.displayName(), lift.points.first().told(appLocale), lift.told()),
                 { Giant("${change.signedText(0)} %") { "${(change * it).signedText(0)} %" } }
             ) { LionArea(lift.points.map { it.max }, "", Modifier.fillMaxSize().clearAndSetSemantics {}, days = lift.points.map { it.day.toEpochDay() }, color = ink, stroke = LionSpace.x4) }
         }
@@ -373,7 +377,7 @@ private fun Page(page: YearPage, year: YearRecap) {
             val style = if (maxHeight > RoomForLines * LocalDensity.current.fontScale) LionType.hero else LionType.section
             Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 Line(style, year.workouts.toString(), pluralStringResource(R.plurals.workouts_unit, year.workouts))
-                Line(style, year.kilos.localText(0), stringResource(R.string.widget_kilos))
+                Line(style, year.kilos.localWeight(0), weightWord())
                 if (year.records > 0) Line(style, year.records.toString(), pluralStringResource(R.plurals.year_records_unit, year.records))
                 if (year.streak > 1) Line(style, year.streak.toString(), stringResource(R.string.year_streak_unit))
             }

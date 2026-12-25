@@ -79,9 +79,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.clockText
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.planText
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weightWord
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -171,8 +172,8 @@ private fun SoFar(state: ActiveWorkoutState, exercises: List<ActiveWorkoutExerci
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             val kilos = state.liveStats.totalVolumeKg
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-                Text(if (kilos > 0) kilos.localText(0) else state.completedSets.toString(), style = LionType.headline, color = ink, maxLines = 1)
-                Text(if (kilos > 0) stringResource(R.string.train_kilos) else pluralStringResource(R.plurals.train_sets_word, state.completedSets), Modifier.padding(bottom = LionSpace.x4), ink, style = LionType.title.copy(fontWeight = FontWeight.Bold))
+                Text(if (kilos > 0) kilos.localWeight(0) else state.completedSets.toString(), style = LionType.headline, color = ink, maxLines = 1)
+                Text(if (kilos > 0) weightWord() else pluralStringResource(R.plurals.train_sets_word, state.completedSets), Modifier.padding(bottom = LionSpace.x4), ink, style = LionType.title.copy(fontWeight = FontWeight.Bold))
             }
             val before = exercises.takeWhile { it.exerciseId != current.exerciseId }.sumOf { it.sets.size }
             Text(

@@ -32,5 +32,7 @@ data class RoutineExerciseCrossRef(
     val orderIndex: Int,
     val sets: Int,
     val reps: String, // "10-12" or "8"
-    val supersetGroupId: String? = null // UUID for grouping exercises into supersets
+    val supersetGroupId: String? = null, // UUID for grouping exercises into supersets
+    /** Si se hace por tiempo, cómo: lo escribe [com.schwarckstudio.lionfitness.domain.logic.Interval]. En una superserie lo lleva el primero. */
+    val timing: String? = null
 )

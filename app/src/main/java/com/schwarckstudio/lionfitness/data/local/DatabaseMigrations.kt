@@ -286,6 +286,26 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 28 a la 29: cómo se cuentan los kilos de un ejercicio, si la persona lo cambia, y en qué superserie se hizo cada serie */
+    val MIGRATION_28_29 =
+            object : Migration(28, 29) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN loadRule TEXT")
+                    db.execSQL("ALTER TABLE workout_sets ADD COLUMN supersetId TEXT")
+                }
+            }
+
+    /** De la 29 a la 30: las carpetas de las rutinas, los pesos por porcentaje con su máximo de entrenamiento y los trabajos por tiempo. */
+    val MIGRATION_29_30 =
+            object : Migration(29, 30) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE routines ADD COLUMN folder TEXT")
+                    db.execSQL("ALTER TABLE routine_sets ADD COLUMN percent INTEGER")
+                    db.execSQL("ALTER TABLE routine_exercise_cross_ref ADD COLUMN timing TEXT")
+                    db.execSQL("ALTER TABLE exercises ADD COLUMN trainingMax REAL")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -305,6 +325,8 @@ object DatabaseMigrations {
                     MIGRATION_24_25,
                     MIGRATION_25_26,
                     MIGRATION_26_27,
-                    MIGRATION_27_28
+                    MIGRATION_27_28,
+                    MIGRATION_28_29,
+                    MIGRATION_29_30
             )
 }

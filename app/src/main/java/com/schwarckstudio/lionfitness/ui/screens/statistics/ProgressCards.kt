@@ -55,8 +55,11 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.figure
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -96,7 +99,7 @@ private fun LiftPill(lift: Lift, name: String, onClick: () -> Unit) {
             Text(lift.stateText(), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = lift.state.color(), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (lift.points.size > 1) LionSparkline(lift.points.map { it.max }, "", Modifier.width(SparkWidth).height(LionSize.Dot).clearAndSetSemantics {}, days = lift.points.map { it.day.toEpochDay() }, color = lift.state.lineColor())
-        Text(figureWithUnit(lift.now.localText(0), "kg"), Modifier.widthIn(min = LionSize.Tile).padding(start = LionSpace.x8), LionTheme.colors.TextPrimary, style = LionType.number, textAlign = TextAlign.End, maxLines = 1)
+        Text(lift.figure(appLocale).let { (number, unit) -> figureWithUnit(number, unit) }, Modifier.widthIn(min = LionSize.Tile).padding(start = LionSpace.x8), LionTheme.colors.TextPrimary, style = LionType.number, textAlign = TextAlign.End, maxLines = 1)
     }
 }
 
@@ -179,7 +182,7 @@ private const val SAME = 0.5
 /** «Bajaste 2,2 kg y tu fuerza subió un 5,8 %». */
 @Composable
 private fun Highlight.WeightAndStrength.text(): String {
-    val kilos = abs(weight).localText(1)
+    val kilos = abs(weight).weighed(1)
     val percent = abs(strength).localText(1)
     return stringResource(
         R.string.insight_crossed,

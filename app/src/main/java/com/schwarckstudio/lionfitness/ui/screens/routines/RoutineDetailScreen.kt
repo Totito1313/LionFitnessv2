@@ -63,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.travelsName
+import com.schwarckstudio.lionfitness.ui.components.routines.FolderSheet
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineColorSheet
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAgoText
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.DetailActions
@@ -89,8 +90,8 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.dayText
 import com.schwarckstudio.lionfitness.util.durationText
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.weekDayName
+import com.schwarckstudio.lionfitness.util.weighed
 
 private const val LAST_TIMES = 3
 
@@ -109,6 +110,8 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
     // Mientras se lee lo demás, lo que ya se vio de ella en la lista
     val look = state.look ?: LocalPosterTravel.current?.lookOf(routineId).takeIf { state.error == null }
     val color = look?.color ?: RoutineKind.Other.color
+    var filing by rememberSaveable { mutableStateOf(false) }
+    if (filing) FolderSheet(look?.folder, state.folders, { viewModel.setFolder(routineId, it); filing = false }) { filing = false }
     var coloring by rememberSaveable { mutableStateOf(false) }
     // El músculo que se tocó: sus ejercicios suben en la lista y el cuerpo se da la vuelta si hace falta para verlo
     var muscle by rememberSaveable { mutableStateOf<Muscle?>(null) }
@@ -132,7 +135,7 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
             onShare = { viewModel.shareRoutine(routineId) },
             onToggleFavorite = { viewModel.toggleFavorite(routineId) },
             onDelete = { viewModel.softDeleteRoutine(routineId) { navigator.back() } },
-            onColor = { coloring = true }
+            onColor = { coloring = true }, onFolder = { filing = true }
         ),
         usedIn = state.usedIn.map { it.name },
         shareState = shareState,
@@ -217,7 +220,7 @@ private fun NextTime(exercise: String, load: NextLoad) {
     Row(Modifier.fillMaxWidth().padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         Icon(UiIcons.Flame, null, tint = LionTheme.colors.GoldText, modifier = Modifier.padding(top = LionSpace.x2).size(LionIcon.Row))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.detail_next_load, exercise, load.kilos.localText(2), load.reps), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
+            Text(stringResource(R.string.detail_next_load, exercise, load.kilos.weighed(2), load.reps), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
             Text(load.why(), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         }
     }
@@ -244,7 +247,7 @@ private fun History(sessions: List<WorkoutSessionEntity>, color: Color, onOpen: 
                     Text(dayText(session.startTime, appLocale), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
                     Text(durationText(session.durationSeconds), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
                 }
-                if (session.totalVolumeKg > 0) Text("${session.totalVolumeKg.localText(0)} kg", style = LionType.number, color = LionTheme.colors.TextPrimary)
+                if (session.totalVolumeKg > 0) Text(session.totalVolumeKg.weighed(0), style = LionType.number, color = LionTheme.colors.TextPrimary)
                 Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.size(LionIcon.Small))
             }
         }

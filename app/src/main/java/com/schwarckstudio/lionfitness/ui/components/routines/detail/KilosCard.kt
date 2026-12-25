@@ -33,9 +33,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import kotlin.math.abs
@@ -55,7 +56,7 @@ fun KilosCard(sessions: List<WorkoutSessionEntity>, color: Color, onOpen: (id: S
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.detail_kilos), Modifier.weight(1f).semantics { heading() }, colors.TextPrimary, style = LionType.title)
             val change = sessions[0].totalVolumeKg - sessions[1].totalVolumeKg
-            if (abs(change) >= 1) Text("${change.signedText(0)} kg", style = LionType.number, color = if (change > 0) colors.PositiveText else colors.TextSecondary)
+            if (abs(change) >= 1) Text("${change.signedWeight(0)} ${Units.weight}", style = LionType.number, color = if (change > 0) colors.PositiveText else colors.TextSecondary)
         }
         BoxWithConstraints(Modifier.padding(top = LionSpace.x10)) {
             val shown = sessions.take((maxWidth / (RoomForOne * LocalDensity.current.fontScale)).toInt().coerceIn(LeastTimes, MostTimes)).reversed()
@@ -63,10 +64,10 @@ fun KilosCard(sessions: List<WorkoutSessionEntity>, color: Color, onOpen: (id: S
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.Bottom) {
                 shown.forEachIndexed { index, session ->
                     val isLast = index == shown.lastIndex
-                    val kilos = session.totalVolumeKg.localText(0)
+                    val kilos = session.totalVolumeKg.localWeight(0)
                     val day = session.startTime.toLocalDate().text("dMMM", appLocale)
                     Column(
-                        Modifier.weight(1f).pressable({ onOpen(session.id) }).semantics(mergeDescendants = true) { contentDescription = "$day, $kilos kg" }, horizontalAlignment = Alignment.CenterHorizontally,
+                        Modifier.weight(1f).pressable({ onOpen(session.id) }).semantics(mergeDescendants = true) { contentDescription = "$day, $kilos ${Units.weight}" }, horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(LionSpace.x4)
                     ) {
                         Text(kilos, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary, maxLines = 1, softWrap = false)

@@ -42,7 +42,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Lo que se puede hacer con un ejercicio del entrenamiento en curso. */
 class ExerciseActions(
@@ -67,6 +68,8 @@ class ExerciseActions(
     val onPostpone: (() -> Unit)?,
     val onLink: (() -> Unit)?,
     val onUnlink: (() -> Unit)?,
+    /** Hacerlo con el reloj. Null si ya se empezó de la otra manera. */
+    val onTiming: (() -> Unit)?,
     val onRemove: () -> Unit
 )
 
@@ -76,7 +79,7 @@ fun TryLoad(load: NextLoad, onUse: (() -> Unit)?, onDismiss: () -> Unit, modifie
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         Icon(UiIcons.Flame, null, tint = LionTheme.colors.GoldText, modifier = Modifier.size(LionIcon.Row))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.load_try, load.kilos.localText(2), load.reps), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
+            Text(stringResource(R.string.load_try, load.kilos.weighed(2), load.reps), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
             Text(load.why(), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         val description = stringResource(R.string.load_use)
@@ -92,7 +95,7 @@ fun TryWarmup(steps: List<WarmupStep>, onAdd: () -> Unit, onDismiss: () -> Unit,
         Icon(UiIcons.Barbell, null, tint = LionTheme.colors.WarningText, modifier = Modifier.size(LionIcon.Row))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.warmup_try), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary)
-            Text(steps.map { "${it.kilos.localText(2)} × ${it.reps}" }.joinToString(", "), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(steps.map { "${it.kilos.localWeight(2)} × ${it.reps}" }.joinToString(", "), style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         val description = stringResource(R.string.warmup_add)
         LionButton(stringResource(R.string.warmup_put), onAdd, Modifier.semantics { contentDescription = description }, LionButtonStyle.Secondary, LionButtonSize.Small)
@@ -117,6 +120,7 @@ fun ExerciseMenu(exercise: ActiveWorkoutExercise, actions: ExerciseActions, modi
             )
             LionDropdownMenuItem(stringResource(R.string.train_replace), { choose(actions.onReplace) }, icon = UiIcons.Repeat)
             if (actions.warmup.isNotEmpty()) LionDropdownMenuItem(stringResource(R.string.warmup_add), { choose(actions.onWarmup) }, icon = UiIcons.Flame)
+            actions.onTiming?.let { LionDropdownMenuItem(stringResource(R.string.interval_title), { choose(it) }, icon = UiIcons.Timer) }
             actions.onLink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_link), { choose(it) }, icon = UiIcons.Link) }
             actions.onUnlink?.let { LionDropdownMenuItem(stringResource(R.string.train_superset_unlink), { choose(it) }, icon = UiIcons.Undo) }
             actions.onPostpone?.let { LionDropdownMenuItem(stringResource(R.string.train_later), { choose(it) }, icon = UiIcons.Skip) }

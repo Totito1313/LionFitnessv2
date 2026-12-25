@@ -31,10 +31,12 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.dayText
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalText
 
@@ -45,13 +47,13 @@ fun ExerciseHistoryStats(sessions: List<ExerciseSession>, measure: Measure, colo
     val locale = appLocale
     val stats: List<Triple<Int, String, String?>> = when (measure) {
         Measure.WEIGHT -> listOf(
-            Triple(R.string.history_best, (marks.maxOfOrNull { it.weight } ?: 0.0).localText(), "kg"),
-            Triple(R.string.history_one_rm, (sessions.maxOfOrNull { it.oneRepMax } ?: 0.0).localText(0), "kg")
+            Triple(R.string.history_best, (marks.maxOfOrNull { it.weight } ?: 0.0).localWeight(), Units.weight),
+            Triple(R.string.history_one_rm, (sessions.maxOfOrNull { it.oneRepMax } ?: 0.0).localWeight(0), Units.weight)
         )
         Measure.BODYWEIGHT -> listOf(
             Triple(R.string.history_most_reps, (marks.maxOfOrNull { it.reps } ?: 0).toString(), null),
             marks.maxOf { it.weight }.let { extra ->
-                if (extra > 0) Triple(R.string.history_most_extra, extra.localText(), "kg")
+                if (extra > 0) Triple(R.string.history_most_extra, extra.localWeight(), Units.weight)
                 else Triple(R.string.history_total_reps, marks.sumOf { it.reps }.toDouble().localText(0), null)
             }
         )

@@ -33,5 +33,9 @@ data class ExerciseEntity(
     val compound: Boolean? = null,
     /** El ejercicio que ya enseña esto mismo: no se lista dos veces, pero sigue ahí para lo que se entrenó con él. */
     val sameAs: String? = null,
+    /** Cómo se cuentan sus kilos, si la persona lo cambió: lo escribe [com.schwarckstudio.lionfitness.domain.logic.LoadRule]. Null, como salga del ejercicio. */
+    val loadRule: String? = null,
+    /** El máximo con el que la persona echa las cuentas de los porcentajes, en kilos. Null, el que se le estima. */
+    val trainingMax: Double? = null,
     @androidx.room.ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false
 )

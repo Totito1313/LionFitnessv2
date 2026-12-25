@@ -49,5 +49,7 @@ data class RoutineSetEntity(
     
     // Time-based exercises (Timer/Cardio)
     val timeDuration: Int? = null, // Target duration in seconds (for Timer/Cardio types)
-    val distance: Double? = null // Target distance in meters (for Cardio type)
+    val distance: Double? = null, // Target distance in meters (for Cardio type)
+    /** El peso, como parte del máximo de entrenamiento, de 1 a 100 y pico. Con él, [targetWeight] se calcula al enseñarla. */
+    val percent: Int? = null
 )

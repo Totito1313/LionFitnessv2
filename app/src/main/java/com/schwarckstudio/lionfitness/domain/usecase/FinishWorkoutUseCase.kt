@@ -48,7 +48,8 @@ class FinishWorkoutUseCase @Inject constructor(
                             timeDuration = set.seconds,
                             distance = set.meters,
                             completedAt = set.completedAt ?: System.currentTimeMillis(),
-                            isPersonalRecord = set.isPersonalRecord
+                            isPersonalRecord = set.isPersonalRecord,
+                            supersetId = exercise.supersetId
                         )
                     )
                 }

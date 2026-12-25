@@ -107,13 +107,20 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.util.told
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightWord
+import com.schwarckstudio.lionfitness.util.weightWords
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -171,7 +178,7 @@ fun StrengthWidget(size: BlockSize, change: Double?, curve: List<Double>, lifts:
     val name = stringResource(R.string.stats_strength)
     // Sin con qué comparar se dice de dónde se parte: una raya no le cuenta nada a nadie
     val first = lifts.firstOrNull()?.takeIf { change == null }
-    val value = change?.signedText()?.let { "$it %" } ?: first?.let { "${it.now.localText(0)} kg" } ?: "–"
+    val value = change?.signedText()?.let { "$it %" } ?: first?.told() ?: "–"
     val compared = lifts.count { it.change != null }
     val note = if (first != null) stringResource(R.string.widget_strength_first, shortName(first.exercise.displayName()).lowercase()) else if (change == null) stringResource(R.string.widget_strength_none) else told ?: pluralStringResource(R.plurals.detail_exercises, compared, compared)
     val area: @Composable (Modifier) -> Unit = { if (curve.size > 1) LionArea(curve, "$name, $value", it, least = 4.0) }
@@ -220,7 +227,7 @@ internal fun LiftLine(lift: Lift) = Row(Modifier.fillMaxWidth().heightIn(min = L
         lift.change?.let { Text("${it.signedText()} %", style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (it > 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary) }
     }
     if (lift.points.size > 1) LionSparkline(lift.points.map { it.max }, "", Modifier.width(LionSize.Tile).height(LionSize.Dot).clearAndSetSemantics {}, days = lift.points.map { it.day.toEpochDay() })
-    Text("${lift.now.localText(0)} kg", Modifier.widthIn(min = LionSize.Tile), LionTheme.colors.TextPrimary, style = LionType.number, textAlign = TextAlign.End, maxLines = 1)
+    Text(lift.told(), Modifier.widthIn(min = LionSize.Tile), LionTheme.colors.TextPrimary, style = LionType.number, textAlign = TextAlign.End, maxLines = 1)
 }
 
 private val LineHeight = 40.dp
@@ -230,24 +237,24 @@ private val LineHeight = 40.dp
 /** Lo levantado: [volume] es de lo más antiguo a lo de ahora. Ancho y grande, con algo que pesa lo mismo. [period] dice de cuándo es [total]. */
 @Composable
 fun KilosWidget(size: BlockSize, look: BlockLook?, period: String, total: Double, volume: List<Double>, labels: List<String>, onClick: () -> Unit) = Widget(size, onClick) {
-    val chart = stringResource(R.string.home_volume_chart, volume.size, total.localText(0))
+    val chart = stringResource(R.string.home_volume_chart, volume.size, total.weighed(0))
     val heavy = moreThan(total)
-    val kilos = stringResource(R.string.widget_kilos)
-    val like = heavy?.let { (_, more) -> stringResource(R.string.widget_kilos_like, more.replaceFirstChar { it.lowercase() }) } ?: kilos
+    val kilos = weightWord()
+    val like = heavy?.let { (_, more) -> "$kilos, ${more.replaceFirstChar { it.lowercase() }}" } ?: kilos
     if (size == BlockSize.Small) {
         val drawn = heavy?.first?.takeIf { it.isDrawn }
         if (drawn == null) Column(Modifier.fillMaxSize().padding(Inside)) {
             Name(kilos.replaceFirstChar { it.uppercase() })
-            Big(total.localText(0), size)
+            Big(total.localWeight(0), size)
             LionBlocks(volume, chart, Modifier.fillMaxWidth().weight(1f).padding(top = LionSpace.x6))
         } else if (look == BlockLook.Seesaw && drawn.drawingRatio > SeesawRatio) {
             Seesaw(Modifier.align(Alignment.BottomCenter).padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x10).fillMaxWidth().height(SeesawTall)) { VehicleDrawing(drawn, vehicleColors(), it) }
-            Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) { Big(total.localText(0), size, unit = "kg") }
+            Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) { Big(total.localWeight(0), size, unit = Units.weight) }
         } else {
             VehicleDrawing(drawn, vehicleColors(), Modifier.align(Alignment.BottomEnd).padding(end = LionSpace.x12, bottom = LionSpace.x12).then(if (drawn.drawingRatio > TruckWide / TruckTall) Modifier.width(TruckWide) else Modifier.height(TruckTall)))
             Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) {
                 Name(period)
-                Text("${total.localText(0)} kg", style = LionType.tile, color = LionTheme.colors.TextPrimary, maxLines = 1)
+                Text(total.weighed(0), style = LionType.tile, color = LionTheme.colors.TextPrimary, maxLines = 1)
                 // Dos o más dicen más que «más que uno»
                 val times = drawn.countIn(total)
                 Note(if (times > 1) drawn.countText(times) else like.removePrefix("$kilos, ").replaceFirstChar { it.uppercase() }, lines = 2)
@@ -258,7 +265,7 @@ fun KilosWidget(size: BlockSize, look: BlockLook?, period: String, total: Double
     if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(if (size == BlockSize.Wide) Alignment.CenterEnd else BiasAlignment(1f, 0.05f)).padding(end = LionSpace.x12).then(heavy.first.fit(size)))
     Column(Modifier.padding(Inside)) {
         Name(period)
-        Big(total.localText(0), size)
+        Big(total.localWeight(0), size)
         Note(like, Modifier.fillMaxWidth(if (size == BlockSize.Wide) 0.58f else 0.9f), lines = 2)
     }
     if (size == BlockSize.Large) LionBlocks(volume, chart, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BlocksHeight).padding(horizontal = LionSpace.x14).padding(bottom = LionSpace.x12), labels)
@@ -285,17 +292,17 @@ fun HeavyWidget(size: BlockSize, kilos: Double, onClick: () -> Unit) = Widget(si
     val heavy = moreThan(kilos)
     if (size == BlockSize.Small) {
         if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(Alignment.BottomCenter).padding(bottom = LionSpace.x14).then(if (heavy.first.drawingRatio > 2f) Modifier.fillMaxWidth(0.72f) else Modifier.height(SmallChart)))
-        Column(Modifier.padding(Inside)) { Name(stringResource(R.string.log_kilos, kilos.localText(0))); Headline(heavy?.second ?: stringResource(R.string.heavy_month), style = LionType.title, lines = 2) }
+        Column(Modifier.padding(Inside)) { Name(kilos.weightWords()); Headline(heavy?.second ?: stringResource(R.string.heavy_month), style = LionType.title, lines = 2) }
         return@Widget
     }
     if (size == BlockSize.Large) {
         val next = HeavyThing.entries.firstOrNull { it.kilos > kilos }
         Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
-            Column { Name(stringResource(R.string.log_kilos, kilos.localText(0))); Headline(heavy?.second ?: stringResource(R.string.heavy_month), lines = 1) }
+            Column { Name(kilos.weightWords()); Headline(heavy?.second ?: stringResource(R.string.heavy_month), lines = 1) }
             if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(Alignment.CenterHorizontally).then(heavy.first.fit(size)))
             if (next != null) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
                 LionProgressBar((kilos / next.kilos).toFloat(), color = LionTheme.colors.Chart, height = LionSpace.x8)
-                Note(stringResource(R.string.widget_heavy_next, next.label.lowercase(), (next.kilos - kilos).localText(0)), color = LionTheme.colors.TextSecondary)
+                Note(stringResource(R.string.widget_heavy_next, next.label.lowercase(), (next.kilos - kilos).weighed(0)), color = LionTheme.colors.TextSecondary)
             }
         }
         return@Widget
@@ -303,9 +310,9 @@ fun HeavyWidget(size: BlockSize, kilos: Double, onClick: () -> Unit) = Widget(si
     if (heavy?.first?.isDrawn == true) VehicleDrawing(heavy.first, vehicleColors(), Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x14).then(heavy.first.fit(BlockSize.Wide)))
     else if (heavy != null) Icon(heavy.first.icon, null, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x24).size(LionSize.Tile), LionTheme.colors.TextPrimary)
     Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.Center) {
-        Name(stringResource(R.string.log_kilos, kilos.localText(0)))
+        Name(kilos.weightWords())
         Headline(heavy?.second ?: stringResource(R.string.heavy_month), Modifier.fillMaxWidth(0.56f), lines = 2, style = LionType.section)
-        heavy?.let { (thing) -> Note(stringResource(R.string.heavy_weighs, thing.kilos.localText(0)), Modifier.fillMaxWidth(0.56f), LionTheme.colors.TextSecondary) }
+        heavy?.let { (thing) -> Note(stringResource(R.string.heavy_weighs, thing.kilos.weighed(0)), Modifier.fillMaxWidth(0.56f), LionTheme.colors.TextSecondary) }
     }
 }
 
@@ -410,7 +417,7 @@ fun WeightWidget(size: BlockSize, weights: List<BodyMeasurementEntity>, goal: Do
     val name = stringResource(R.string.body_weight)
     val change = if (last != null && before != null) last.value - before.value else null
     val days = if (last != null && before != null) (last.day - before.day).toInt() else 0
-    val changeText = change?.let { if (abs(it) < 0.05) stringResource(R.string.home_weight_same) else pluralStringResource(R.plurals.home_weight_change, days, it.signedText(), days) }
+    val changeText = change?.let { if (abs(it) < 0.05) stringResource(R.string.home_weight_same) else pluralStringResource(R.plurals.home_weight_change, days, "${it.signedWeight()} ${Units.weight}", days) }
     val area: @Composable (Modifier) -> Unit = { if (shown.size > 1) LionArea(shown.map { it.value }, name, it, days = shown.map { it.day }, least = 1.0) }
     when (size) {
         BlockSize.Small -> area(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(SmallChart))
@@ -420,14 +427,14 @@ fun WeightWidget(size: BlockSize, weights: List<BodyMeasurementEntity>, goal: Do
     Column(Modifier.padding(Inside)) {
         Name(name)
         if (last == null) Headline(stringResource(R.string.widget_weight_none), Modifier.fillMaxWidth(0.62f).padding(top = LionSpace.x4), style = LionType.section, lines = 2)
-        else Big(last.value.localText(1), size, unit = if (size == BlockSize.Small) null else "kg")
+        else Big(last.value.localWeight(1), size, unit = if (size == BlockSize.Small) null else Units.weight)
         if (last == null) Unit
         else if (size != BlockSize.Small && changeText != null) Note(changeText, color = LionTheme.colors.PositiveText)
     }
     LionIconButton(UiIcons.Plus, stringResource(R.string.body_log), onAdd, Modifier.align(Alignment.TopEnd).padding(LionSpace.x10), LionSize.Medium, background = LionTheme.colors.Cta, tint = LionTheme.colors.OnCta)
     if (size == BlockSize.Large) Row(Modifier.align(Alignment.BottomCenter).padding(LionSpace.x12), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        Told(stringResource(R.string.widget_goal), goal?.let { "${it.localText(1)} kg" } ?: "–", Modifier.weight(1f))
-        Told(stringResource(R.string.widget_each_week), if (change != null && days >= 7) "${(change / days * 7).signedText(2)} kg" else "–", Modifier.weight(1f))
+        Told(stringResource(R.string.widget_goal), goal?.let { it.weighed(1) } ?: "–", Modifier.weight(1f))
+        Told(stringResource(R.string.widget_each_week), if (change != null && days >= 7) "${(change / days * 7).signedWeight(2)} ${Units.weight}" else "–", Modifier.weight(1f))
     }
 }
 
@@ -501,7 +508,7 @@ fun WeekWidget(
             val byKilos = look == BlockLook.ByKilos
             Row(Modifier.padding(horizontal = LionSpace.x4)) {
                 Name(stringResource(R.string.widget_your_week), Modifier.weight(1f))
-                Note(if (byKilos) "${kilos.sum().localText(0)} kg" else if (asked > 0) stringResource(R.string.log_of, made, asked) else made.toString())
+                Note(if (byKilos) kilos.sum().weighed(0) else if (asked > 0) stringResource(R.string.log_of, made, asked) else made.toString())
             }
             // Lo que falta se espera como la última vez: así se ve también lo que queda por levantar
             val sizes = List(7) { day -> if (week[day]) kilos.getOrNull(day) ?: 0.0 else plan?.getOrNull(day)?.let { it.last?.kilos ?: it.plannedKilos } ?: 0.0 }
@@ -606,7 +613,7 @@ fun ChallengesWidget(size: BlockSize, look: BlockLook?, challenges: List<Challen
                     Column(Modifier.fillMaxSize().padding(Inside)) {
                         Name(closest.kind.label)
                         Headline(if (closest.kind == ChallengeKind.Kilos) "${(closest.progress * 100).toInt()} %" else closest.value.toString(), Modifier.fillMaxWidth(0.54f), style = LionType.figure)
-                        Name(stringResource(R.string.widget_of, closest.goal.toDouble().localText(0) + if (closest.kind == ChallengeKind.Kilos) " kg" else ""))
+                        Name(stringResource(R.string.widget_of, if (closest.kind == ChallengeKind.Kilos) closest.goal.toDouble().weighed(0) else closest.goal.toDouble().localText(0)))
                         Spacer(Modifier.weight(1f))
                         Note(if (closest.isDone) stringResource(R.string.widget_challenges_all) else leftText)
                     }

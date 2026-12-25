@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -40,14 +42,17 @@ import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.SUGGESTION
 import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PagerSync
+import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberListHold
@@ -60,6 +65,8 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPinnedHeader
+import com.schwarckstudio.lionfitness.ui.components.routines.FolderEditSheet
+import com.schwarckstudio.lionfitness.ui.components.routines.FolderPill
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramActions
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramCard
 import com.schwarckstudio.lionfitness.ui.components.routines.ProgramsCalendar
@@ -77,7 +84,10 @@ import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.navigation.newPlanScreen
 import com.schwarckstudio.lionfitness.ui.screens.share.AiPlanSheet
 import com.schwarckstudio.lionfitness.ui.theme.ColorGroup.Routines
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
+import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
+import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 private const val SHARE_LINK = "lionfitness://share/"
@@ -142,7 +152,14 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader, viewModel: R
         )
     }
     val openReady: (ReadyRoutine) -> Unit = { navigator.navigate(Screen.ReadyRoutines(it)) }
-    val others = routines.filter { it.look.id != next?.what?.id }
+    var openFolder by rememberSaveable { mutableStateOf<String?>(null) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    editing?.let { folder ->
+        FolderEditSheet(folder, { viewModel.renameFolder(folder, it); openFolder = it; editing = null }, { viewModel.renameFolder(folder, null); editing = null }) { editing = null }
+    }
+    val folders = routines.filter { it.look.folder != null }.groupBy({ it.look.folder!! }, { it.look }).toSortedMap(String.CASE_INSENSITIVE_ORDER)
+    // Lo que toca hoy se ve siempre, esté donde esté; lo demás de una carpeta, dentro de ella
+    val others = routines.filter { it.look.id != next?.what?.id && it.look.folder == null }
     val sections = others.groupBy {
         when {
             it.isInPlan -> R.string.plans_in_plan
@@ -175,10 +192,15 @@ private fun RoutineList(state: RoutinesUiState, tabs: PinnedHeader, viewModel: R
             }
         }
         if (state.ready.isNotEmpty()) item(key = "ready") { ReadyCarousel(state.ready, openReady, { navigator.navigate(Screen.ReadyRoutines()) }, entrance().padding(top = LionSpace.x4)) }
+        if (folders.isNotEmpty()) item(key = "folders") { ListLabel(stringResource(R.string.folder_title), entrance().padding(top = LionSpace.x10), folders.size.toString()) }
+        folders.forEach { (folder, inside) ->
+            item(key = "folder $folder") { FolderPill(folder, inside, openFolder == folder, { openFolder = folder.takeIf { it != openFolder } }, { editing = folder }, entrance()) }
+            if (openFolder == folder) items(inside.filter { it.id != next?.what?.id }.sortedBy { it.name }, key = { it.id }) { card(it, Modifier.padding(start = LionSpace.x20).animateItem(), null) }
+        }
         listOf(R.string.plans_in_plan, R.string.plans_favorites, R.string.plans_mine, R.string.plans_imported).forEach { section ->
             val rows = sections[section] ?: return@forEach
             // Con una sola parte no hace falta título
-            if (next != null || sections.size > 1) item(key = section) { ListLabel(stringResource(section), entrance().padding(top = LionSpace.x10), rows.size.toString()) }
+            if (next != null || sections.size > 1 || folders.isNotEmpty()) item(key = section) { ListLabel(stringResource(section), entrance().padding(top = LionSpace.x10), rows.size.toString()) }
             items(rows, key = { it.look.id }) { card(it.look, entrance(), null) }
         }
     }
@@ -208,7 +230,9 @@ private fun ProgramList(programs: List<ProgramItem>, tabs: PinnedHeader, viewMod
     val navigator = LocalNavigator.current
     val list = rememberLazyListState()
     val opened = rememberOpened(programs.find { it.isActive }?.id, list)
-    PlanList(list, programs.isEmpty(), EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }) { entrance ->
+    var cycling by rememberSaveable { mutableStateOf(false) }
+    if (cycling) CycleSheet({ cycling = false; navigator.navigate(Screen.ProgramDetail(it)) }, { cycling = false })
+    PlanList(list, programs.isEmpty(), EmptyPlans.Programs, tabs, { navigator.navigate(newPlanScreen(2)) }, more = { CyclePill { cycling = true } }) { entrance ->
         if (programs.any { it.span != null }) item(key = "calendar") { ProgramsCalendar(programs, { navigator.navigate(Screen.ProgramDetail(it)) }, entrance()) }
         // El que se sigue, los que esperan, los que no se han empezado y, al final, los que ya se acabaron
         items(programs.sortedBy { if (it.isActive) 0 else if (it.pausedWeek != null) 1 else if (it.finishedOn == null) 2 else 3 }, key = { it.id }) { program ->
@@ -221,6 +245,15 @@ private fun ProgramList(programs: List<ProgramItem>, tabs: PinnedHeader, viewMod
                 ), entrance()
             )
         }
+        item(key = "cycle") { CyclePill(entrance().padding(top = LionSpace.x10)) { cycling = true } }
+    }
+}
+
+/** El ciclo de fuerza que la app sabe armar. */
+@Composable
+private fun CyclePill(modifier: Modifier = Modifier, onClick: () -> Unit) = LionPill(modifier, onClick) {
+    PillHeader(stringResource(R.string.cycle_title), stringResource(R.string.cycle_subtitle), trailing = { Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Row), LionTheme.colors.TextTertiary) }) {
+        IconCircle(UiIcons.Barbell, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = RoutineKind.Legs.color)
     }
 }
 

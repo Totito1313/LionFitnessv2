@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.repsLeft
 import com.schwarckstudio.lionfitness.domain.logic.rpeWith
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -99,8 +100,9 @@ fun ExerciseTable(exercise: ActiveWorkoutExercise, current: Int?, color: Color, 
         }
         if (!exercise.note.isNullOrBlank()) Text(exercise.note, Modifier.padding(LionSpace.x6), colors.TextSecondary, style = LionType.secondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         TableHead(exercise)
+        val load = exercise.rememberLoad()
         exercise.sets.forEachIndexed { index, set ->
-            if (index == current) ActiveRow(set, index, exercise.measure, actions) else SetRow(set, exercise.measure) { actions.onSelectSet(set) }
+            if (index == current) ActiveRow(set, index, exercise.measure, load, actions) else SetRow(set, exercise.measure, load) { actions.onSelectSet(set) }
             AnimatedVisibility(index == asksEffort) {
                 Column(Modifier.padding(vertical = LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                     Text(stringResource(R.string.train_left_question), Modifier.padding(start = LionSpace.x6), colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
@@ -112,11 +114,15 @@ fun ExerciseTable(exercise: ActiveWorkoutExercise, current: Int?, color: Color, 
     }
 }
 
+/** Sale de mirar el nombre: con una vez por ejercicio basta. */
+@Composable
+internal fun ActiveWorkoutExercise.rememberLoad(): LoadRule = remember(exerciseId, loadRule) { load }
+
 @Composable
 private fun TableHead(exercise: ActiveWorkoutExercise) {
     val first = exercise.sets.firstOrNull() ?: return
     val style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold)
-    val names = setFigures(first, exercise.measure, {}).map { it.label }
+    val names = setFigures(first, exercise.measure, exercise.rememberLoad(), {}).map { it.label }
     // Es el rótulo de lo de abajo, y cada fila ya lo dice entero al lector
     Row(Modifier.fillMaxWidth().clearAndSetSemantics { }.padding(horizontal = LionSpace.x6, vertical = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(NumberColumn))
@@ -146,9 +152,9 @@ private fun previousText(set: ActiveWorkoutSet): String = setText(appLocale, set
 
 /** Una serie hecha o que aún no toca. Tocarla la pone a punto para corregirla. */
 @Composable
-private fun SetRow(set: ActiveWorkoutSet, measure: Measure, onClick: () -> Unit) {
+private fun SetRow(set: ActiveWorkoutSet, measure: Measure, load: LoadRule, onClick: () -> Unit) {
     val colors = LionTheme.colors
-    val figures = setFigures(set, measure, {})
+    val figures = setFigures(set, measure, load, {})
     val state = if (set.isCompleted) stringResource(R.string.train_set_completed) else null
     Row(
         Modifier.fillMaxWidth().pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).semantics(mergeDescendants = true) { if (state != null) contentDescription = state }
@@ -176,12 +182,12 @@ private fun CheckCircle(isDone: Boolean, isCurrent: Boolean) {
 
 /** La serie que toca: sus dos cifras se escriben o se ajustan a pasos, y se marca. */
 @Composable
-private fun ActiveRow(set: ActiveWorkoutSet, index: Int, measure: Measure, actions: ExerciseActions) {
+private fun ActiveRow(set: ActiveWorkoutSet, index: Int, measure: Measure, load: LoadRule, actions: ExerciseActions) {
     val colors = LionTheme.colors
     val haptics = rememberLionHaptics()
     val focus = LocalFocusManager.current
     var missing by remember(set.id) { mutableStateOf(false) }
-    val figures = setFigures(set, measure, { actions.onValuesChange(index, it) }, error = missing && set.toLog(measure).isEmpty)
+    val figures = setFigures(set, measure, load, { actions.onValuesChange(index, it) }, error = missing && set.toLog(measure).isEmpty)
     val texts = figures.map { it.text }
     val drafts = remember(set.id) { texts.map(::NumberDraft) }
     val name = stringResource(R.string.train_set, set.setNumber)

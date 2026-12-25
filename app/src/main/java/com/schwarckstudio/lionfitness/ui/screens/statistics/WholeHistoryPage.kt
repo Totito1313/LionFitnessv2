@@ -67,8 +67,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
-import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.told
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightWords
 import java.time.Month
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -121,7 +123,7 @@ private fun Total(history: WholeHistory) {
             }
             if (heavy != null && heavy.first.isDrawn) VehicleDrawing(heavy.first, vehicleColors(), if (heavy.first.drawingRatio < 1f) Modifier.height(DrawingHeight) else Modifier.width(DrawingWidth))
         }
-        val kilos = stringResource(R.string.log_kilos, history.kilos.localText(0))
+        val kilos = history.kilos.weightWords()
         Text(heavy?.let { (_, more) -> "$kilos: ${more.replaceFirstChar { it.lowercase() }}" } ?: kilos, Modifier.padding(top = LionSpace.x4), colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
         Text(stringResource(R.string.history_time, durationText(history.seconds)), style = LionType.secondary, color = colors.TextSecondary)
     }
@@ -186,10 +188,10 @@ private fun MilestoneMark(milestone: Milestone) {
 
 @Composable
 private fun Milestone.told(): Pair<String, String> = when (this) {
-    is Milestone.First -> stringResource(R.string.history_first) to "${durationText(report.seconds)}, ${report.volumeKg.localText(0)} kg"
+    is Milestone.First -> stringResource(R.string.history_first) to "${durationText(report.seconds)}, ${report.volumeKg.weighed(0)}"
     is Milestone.Workouts -> pluralStringResource(R.plurals.share_total_workouts_short, count, count) to stringResource(R.string.history_with, name)
-    is Milestone.Kilos -> stringResource(R.string.log_kilos, kilos.localText(0)) to (HeavyThing.of(kilos)?.let { (thing, count) -> thing.countText(count) } ?: "")
+    is Milestone.Kilos -> kilos.weightWords() to (HeavyThing.of(kilos)?.let { (thing, count) -> thing.countText(count) } ?: "")
     is Milestone.Record -> "${exercise.displayName()}, ${exercise.record?.mark?.text().orEmpty()}" to stringResource(R.string.history_last_record)
-    is Milestone.Lifted -> stringResource(R.string.history_lifted, lift.exercise.displayName(), lift.points.maxOf { it.max }.localText(0)) to stringResource(R.string.history_started_with, lift.points.first().max.localText(0))
+    is Milestone.Lifted -> stringResource(R.string.history_lifted, lift.exercise.displayName(), lift.points.maxBy { it.max }.told(appLocale)) to stringResource(R.string.history_started_with, lift.points.first().told(appLocale))
     is Milestone.Streak -> stringResource(R.string.history_streak) to pluralStringResource(if (isNow) R.plurals.history_weeks_now else R.plurals.history_weeks, weeks, weeks)
 }

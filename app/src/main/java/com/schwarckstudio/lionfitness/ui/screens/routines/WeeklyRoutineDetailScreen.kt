@@ -72,10 +72,11 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightWord
 import java.time.LocalDate
 
 private const val FITS_IN_BAR = 14
@@ -199,7 +200,7 @@ private fun Times(state: WeeklyDetailUiState, item: WeeklyItem) {
             val full = state.weeks.count { it.done >= planned }
             Text(pluralStringResource(R.plurals.week_full, full, full), Modifier.padding(top = LionSpace.x12), colors.TextSecondary, style = LionType.secondary)
         }
-        ListLabel(stringResource(R.string.week_by_week), Modifier.padding(top = LionSpace.x10), stringResource(R.string.week_kilos))
+        ListLabel(stringResource(R.string.week_by_week), Modifier.padding(top = LionSpace.x10), weightWord())
         LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x14, vertical = LionSpace.x6)) {
             state.weeks.indices.reversed().forEach { index -> WeekRow(state.weeks[index], state.weeks.getOrNull(index - 1), item, isNow = item.isActive && state.weeks[index].monday == monday) }
         }
@@ -222,10 +223,10 @@ private fun WeekRow(week: WeekDone, before: WeekDone?, item: WeeklyItem, isNow: 
         }
         Column(horizontalAlignment = Alignment.End) {
             val change = before?.takeIf { it.kilos > 0 && week.kilos > 0 && !isNow }?.let { week.kilos - it.kilos }
-            if (week.kilos > 0) Text("${week.kilos.localText(0)} kg", style = LionType.number, color = colors.TextPrimary, maxLines = 1)
+            if (week.kilos > 0) Text(week.kilos.weighed(0), style = LionType.number, color = colors.TextPrimary, maxLines = 1)
             val planned = item.week.trainingDays
             Text(
-                if (isNow) stringResource(R.string.week_going, week.done, planned) else change?.signedText(0) ?: stringResource(R.string.week_going, week.done, planned),
+                if (isNow) stringResource(R.string.week_going, week.done, planned) else change?.signedWeight(0) ?: stringResource(R.string.week_going, week.done, planned),
                 style = LionType.secondary, color = if (change != null && change > 0) colors.PositiveText else colors.TextSecondary, maxLines = 1
             )
         }

@@ -113,9 +113,16 @@ class ActiveWorkoutService : Service() {
                 }
             }
             launch {
-                manager.state.map { if (it.isRestTimerRunning) it.restEndsAt else null }.distinctUntilChanged().collect { endsAt ->
+                manager.state.map { if (it.isRestTimerRunning) it.restEndsAt else it.intervalEndsAt }.distinctUntilChanged().collect { endsAt ->
                     val left = (endsAt ?: 0) - System.currentTimeMillis()
                     if (left > 0) wakeLock?.acquire(left + 5_000) else releaseWakeLock()
+                }
+            }
+            launch {
+                var cued = manager.state.value.intervalCues
+                manager.state.map { it.intervalCues }.distinctUntilChanged().collect {
+                    if (it > cued) restAlert.cue()
+                    cued = it
                 }
             }
             var announced = manager.state.value.restsFinished

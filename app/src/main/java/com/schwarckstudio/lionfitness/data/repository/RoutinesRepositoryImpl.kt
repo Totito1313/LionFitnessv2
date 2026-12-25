@@ -432,6 +432,9 @@ class RoutinesRepositoryImpl @Inject constructor(
         routineDao.toggleRoutineFavorite(id)
     }
 
+    override suspend fun setRoutineFolder(id: String, folder: String?) = routineDao.setRoutineFolder(id, folder?.trim()?.ifEmpty { null })
+    override suspend fun renameFolder(old: String, new: String?) = routineDao.renameFolder(old, new?.trim()?.ifEmpty { null })
+
     override suspend fun setRoutineColor(id: String, color: String?) = routineDao.setRoutineColor(id, color)
 
     override val routineColors: Flow<Map<String, String>> = combine(

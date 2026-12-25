@@ -23,6 +23,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Experience
 import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.util.AppLanguage
+import com.schwarckstudio.lionfitness.util.Units
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,7 +38,8 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "se
 
 interface SettingsRepository {
     val language: Flow<String> // "es" or "en"
-    val unitSystem: Flow<String> // "metric" or "imperial"
+    /** Kilos y centímetros, o libras y pulgadas: ver [Units]. */
+    val unitSystem: Flow<String>
     val themeMode: Flow<String> // "system", "light", "dark"
     val keepScreenOn: Flow<Boolean>
     val notificationsEnabled: Flow<Boolean>
@@ -303,7 +305,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val unitSystem: Flow<String> = settings.map { preferences ->
-        preferences[Keys.UNIT_SYSTEM] ?: "metric"
+        preferences[Keys.UNIT_SYSTEM] ?: Units.METRIC
     }
 
     override val themeMode: Flow<String> = settings.map { preferences ->
@@ -339,6 +341,8 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun setUnitSystem(unitSystem: String) {
+        // Antes que el ajuste: lo que cuelga de él ya se lee en la unidad nueva
+        Units.set(context, unitSystem)
         dataStore.edit { it[Keys.UNIT_SYSTEM] = unitSystem }
     }
 
@@ -384,9 +388,9 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val previousFromSameRoutine: Flow<Boolean> = settings.map { it[Keys.PREVIOUS_SAME_ROUTINE] ?: false }
     override val effortAsRir: Flow<Boolean> = settings.map { it[Keys.EFFORT_AS_RIR] ?: false }
-    override val barWeight: Flow<Double> = settings.map { it[Keys.BAR_WEIGHT] ?: PlateCalculator.BARS.first() }
+    override val barWeight: Flow<Double> = settings.map { PlateCalculator.barOf(it[Keys.BAR_WEIGHT]) }
     override val availablePlates: Flow<Set<Double>> = settings.map { preferences ->
-        preferences[Keys.PLATES]?.mapNotNull { it.toDoubleOrNull() }?.toSet()?.ifEmpty { null } ?: PlateCalculator.PLATES.toSet()
+        PlateCalculator.platesOf(preferences[Keys.PLATES]?.mapNotNull { it.toDoubleOrNull() })
     }
 
     override val accent: Flow<String?> = settings.map { it[Keys.ACCENT] }

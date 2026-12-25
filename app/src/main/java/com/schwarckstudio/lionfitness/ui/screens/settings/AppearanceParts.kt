@@ -93,6 +93,7 @@ import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 import com.schwarckstudio.lionfitness.ui.theme.toHsv
 import com.schwarckstudio.lionfitness.ui.theme.visibleAsAccent
 import com.schwarckstudio.lionfitness.ui.theme.withAccent
+import com.schwarckstudio.lionfitness.util.Units
 
 /** Los ocho acentos y el propio, a la vista: se elige con un toque y la app entera cambia en el momento. */
 @Composable
@@ -104,8 +105,11 @@ private fun AccentDots(look: Appearance, onSelect: (Accent) -> Unit, onOwn: () -
     }
 }
 
+@Composable
+private fun unitsText(system: String): String = stringResource(if (system == Units.IMPERIAL) R.string.settings_units_imperial else R.string.settings_units_metric)
+
 /** Lo que se elige en una hoja. */
-private enum class Choice { Accent, Edges, Language, Fonts, Body }
+private enum class Choice { Accent, Edges, Language, Units, Fonts, Body }
 
 /** Cómo se ve la app. Todo cambia al tocarlo, así que la muestra es la propia pantalla. */
 @Composable
@@ -116,6 +120,7 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         Choice.Accent -> AccentSheet(look, viewModel::setOwnAccent) { choosing = null }
         Choice.Edges -> EdgeSheet(look.edges, viewModel::setEdges) { choosing = null }
         Choice.Language -> ChoiceSheet(stringResource(R.string.settings_language), LANGUAGES.keys.toList(), state.language, { LANGUAGES.getValue(it) }, { choosing = null }, viewModel::setLanguage)
+        Choice.Units -> ChoiceSheet(stringResource(R.string.settings_units), listOf(Units.METRIC, Units.IMPERIAL), state.units, { unitsText(it) }, { choosing = null }, viewModel::setUnits)
         Choice.Fonts -> FontSheet(look, viewModel::setTitleFont, viewModel::setBodyFont) { choosing = null }
         Choice.Body -> ChoiceSheet(stringResource(R.string.settings_body_form), listOf(null) + BodyForm.entries, state.bodyForm, { bodyFormText(it) }, { choosing = null }, viewModel::setBodyForm)
         null -> Unit
@@ -144,6 +149,8 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         LionRow(stringResource(R.string.settings_font), icon = UiIcons.Note, subtitle = stringResource(R.string.recommend_two, look.titleFont.label, look.bodyFont.label), onClick = { choosing = Choice.Fonts })
         RowDivider()
         LionRow(stringResource(R.string.settings_language), icon = UiIcons.News, subtitle = LANGUAGES[state.language], onClick = { choosing = Choice.Language })
+        RowDivider()
+        LionRow(stringResource(R.string.settings_units), icon = UiIcons.Ruler, subtitle = unitsText(state.units), onClick = { choosing = Choice.Units })
         RowDivider()
         LionRow(stringResource(R.string.settings_body_form), icon = UiIcons.Scale, subtitle = bodyFormText(state.bodyForm), onClick = { choosing = Choice.Body })
         RowDivider()

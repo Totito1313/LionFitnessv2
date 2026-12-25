@@ -111,15 +111,17 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.forSearch
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
-import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightText
 import com.schwarckstudio.lionfitness.util.wholeMinutes
 import java.time.LocalDate
 import java.util.Locale
@@ -202,7 +204,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
             if (history.isEmpty()) item(key = "nothing") { LionEmpty(UiIcons.Search, stringResource(R.string.log_nothing_title), stringResource(R.string.log_nothing_message)) }
             history.forEach { (period, workouts) ->
                 item(key = period.toString()) {
-                    val kilos = "${workouts.sumOf { it.volumeKg }.localText(0)} kg"
+                    val kilos = workouts.sumOf { it.volumeKg }.weighed(0)
                     val done = if (period == HistoryPeriod.ThisWeek && state.planDays > 0) stringResource(R.string.log_of, workouts.size, state.planDays) else workouts.size.toString()
                     ListLabel(period.title(), Modifier.staggerIn(cascade).padding(top = LionSpace.x10), "$done · $kilos")
                 }
@@ -249,14 +251,14 @@ private fun workoutsFigure(week: WeekSummary, byDay: Map<LocalDate, List<Workout
         "week", stringResource(R.string.workouts_this_week), week.workouts.toString(),
         // Con entrenos de más, «5 de 4» no se entiende
         if (planDays >= week.workouts && planDays > 0) pluralStringResource(R.plurals.home_of_goal, planDays, planDays) else pluralStringResource(R.plurals.workouts_unit, week.workouts),
-        if (week.workouts > 0) "${week.volumeKg.localText(0)} kg  ·  ${durationText(week.seconds)}" else stringResource(R.string.home_week_empty),
+        if (week.workouts > 0) "${week.volumeKg.weighed(0)}  ·  ${durationText(week.seconds)}" else stringResource(R.string.home_week_empty),
         extra = HeaderExtra(WeekMedalsHeight, collapsedWidth = 176.dp, scales = true) { collapsed -> WeekMedals(days, today.dayOfWeek.value - 1, lettersAlpha = { 1f - collapsed() * 2 }) }
     )
 }
 
 /** Varios entrenos en palabras, para un chat. */
 private fun List<WorkoutReport>.asText(locale: Locale): String = joinToString("\n\n") { report ->
-    "${report.name} · ${report.startTime.toLocalDate().text("EEEEdMMMM", locale)}\n${report.volumeKg.toLocalText(locale, 0, grouping = true)} kg · ${durationText(report.seconds)}\n" +
+    "${report.name} · ${report.startTime.toLocalDate().text("EEEEdMMMM", locale)}\n${report.volumeKg.weightText(locale, 0, grouping = true)} · ${durationText(report.seconds)}\n" +
         report.exercises.joinToString("\n") { one -> "${one.name.orEmpty()}: ${one.best?.mark?.text(locale).orEmpty()}" }
 }
 
@@ -311,7 +313,7 @@ fun weekFigure(
     week: WeekSummary,
     key: String = "week",
     unit: String = pluralStringResource(R.plurals.workouts_unit, week.workouts),
-    detail: String? = "${week.volumeKg.localText(0)} kg  ·  ${durationText(week.seconds)}".takeIf { week.workouts > 0 },
+    detail: String? = "${week.volumeKg.weighed(0)}  ·  ${durationText(week.seconds)}".takeIf { week.workouts > 0 },
     detailColor: Color = Color.Unspecified,
     planned: List<Boolean>? = null
 ) = HeaderFigure(
@@ -336,7 +338,7 @@ fun WeekCard(week: WeekSummary, modifier: Modifier = Modifier, onClick: (() -> U
         Spacer(Modifier.height(LionSpace.x14))
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             StatCell(stringResource(R.string.nav_workouts_short), week.workouts.toString(), Modifier.weight(1f))
-            StatCell(stringResource(R.string.report_volume), week.volumeKg.localText(0), Modifier.weight(1.3f), "kg")
+            StatCell(stringResource(R.string.report_volume), week.volumeKg.localWeight(0), Modifier.weight(1.3f), Units.weight)
             StatCell(stringResource(R.string.report_time), wholeMinutes(week.seconds).toString(), Modifier.weight(1f), "min")
         }
     }

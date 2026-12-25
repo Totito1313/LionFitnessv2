@@ -7,6 +7,7 @@ import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 /** Repetición máxima estimada (Epley). Con una sola repetición es el propio peso. */
 fun estimatedOneRepMax(weight: Double, reps: Int): Double = if (reps <= 1) weight else weight * (1 + reps / 30.0)
@@ -15,15 +16,33 @@ fun estimatedOneRepMax(weight: Double, reps: Int): Double = if (reps <= 1) weigh
 const val MOST_REPS = 15
 
 /** El mejor máximo estimado de ese día; null si ninguna serie dice nada de la fuerza. [body]: lo que se levanta del propio cuerpo. */
-fun ExerciseReport.estimatedMax(body: Double = 0.0): Double? = strongestSet(body)?.maxWith(body)
+fun ExerciseReport.estimatedMax(body: Double = 0.0): Double? = strongestSet(body)?.let { maxWith(it, body) }
 
 /** La serie de la que sale ese máximo. */
-fun ExerciseReport.strongestSet(body: Double = 0.0): WorkoutSetEntity? = workingSets.filter { it.weight + body > 0 && it.reps > 0 }.maxByOrNull { it.maxWith(body) }
+fun ExerciseReport.strongestSet(body: Double = 0.0): WorkoutSetEntity? = workingSets.filter { lifted(it, body) > 0 && it.reps > 0 }.maxByOrNull { maxWith(it, body) }
 
-private fun WorkoutSetEntity.maxWith(body: Double): Double = estimatedOneRepMax(weight + body, reps.coerceAtMost(MOST_REPS))
+/** En una máquina que ayuda, lo apuntado es lo que quita. */
+private fun ExerciseReport.lifted(set: WorkoutSetEntity, body: Double): Double = if (load.isHelp) load.kilos(set.weight, bodyKg) else set.weight + body
 
-/** El mejor máximo estimado de un ejercicio, un día. */
-data class StrengthPoint(val day: LocalDate, val max: Double)
+private fun ExerciseReport.maxWith(set: WorkoutSetEntity, body: Double): Double = estimatedOneRepMax(lifted(set, body), set.reps.coerceAtMost(MOST_REPS))
+
+/**
+ * El mejor máximo estimado de un ejercicio, un día. Con el propio peso se dice en repeticiones ([reps]), las que saldrían sin lastre: nadie sabe cuánto es
+ * «110 kg de dominadas», y todo el mundo, cuánto son doce.
+ */
+data class StrengthPoint(val day: LocalDate, val max: Double, val reps: Int? = null)
+
+/** Lo que dice de la fuerza ese día; null si nada. */
+private fun ExerciseReport.strengthOn(day: LocalDate): StrengthPoint? {
+    if (measure != Measure.BODYWEIGHT || load.isHelp) return estimatedMax()?.let { StrengthPoint(day, it) }
+    // Sin saber lo que pesa la persona, solo se comparan las repeticiones
+    val own = bodyKg?.times(load.body)
+    val best = workingSets.filter { it.reps > 0 }.maxOfOrNull { estimatedOneRepMax(if (own != null) (own + it.weight) / own else 1.0, it.reps) } ?: return null
+    return StrengthPoint(day, best * (own ?: 1.0), if (best <= 1.0) 1 else ((best - 1) * 30).roundToInt())
+}
+
+/** Dice algo de la fuerza: lleva peso, o es uno mismo quien se levanta. */
+private val ExerciseReport.tellsStrength: Boolean get() = measure == Measure.WEIGHT || (measure == Measure.BODYWEIGHT && (load.needsBody || load.isHelp))
 
 /** Hacia dónde va un ejercicio. [New]: aún no hay con qué comparar. */
 enum class LiftState { New, Rising, Steady, Stalled, Falling }
@@ -39,7 +58,9 @@ data class Lift(
     val change: Double?,
     val state: LiftState,
     /** Cuántas semanas hace de su mejor marca. */
-    val weeksSinceBest: Int
+    val weeksSinceBest: Int,
+    /** Si es con el propio peso, [now] en repeticiones. */
+    val reps: Int? = null
 )
 
 /** Cuántas veces seguidas se juntan para decir cómo se está: un mal día no baja a nadie. */
@@ -53,12 +74,12 @@ private const val FALL = 3.0
 private const val STALLED_WEEKS = 4
 private const val STALLED_TIMES = 3
 
-/** Los ejercicios con peso que se hicieron desde [from]: los que dan rango primero y, entre ellos, los que más se hacen. */
+/** Los ejercicios con peso, o con el propio, que se hicieron desde [from]: los que dan rango primero y, entre ellos, los que más se hacen. */
 fun liftsOf(reports: List<WorkoutReport>, from: LocalDate, today: LocalDate): List<Lift> =
-    reports.flatMap { report -> report.exercises.filter { it.measure == Measure.WEIGHT }.map { report.startTime.toLocalDate() to it } }
+    reports.flatMap { report -> report.exercises.filter { it.tellsStrength }.map { report.startTime.toLocalDate() to it } }
         .groupBy { (_, exercise) -> exercise.exerciseId }.values.mapNotNull { times ->
             val points = times.groupBy({ it.first }, { it.second })
-                .mapNotNull { (day, same) -> same.mapNotNull { it.estimatedMax() }.maxOrNull()?.let { StrengthPoint(day, it) } }.sortedBy { it.day }
+                .mapNotNull { (day, same) -> same.mapNotNull { it.strengthOn(day) }.maxByOrNull { it.max } }.sortedBy { it.day }
             liftOf(times.maxBy { it.first }.second, points, from, today)
         }
         .sortedWith(compareByDescending<Lift> { it.exercise.exerciseId in Ranks.standards }.thenByDescending { it.points.size }.thenByDescending { it.points.last().day })
@@ -82,7 +103,8 @@ internal fun liftOf(exercise: ExerciseReport, points: List<StrengthPoint>, from:
             change >= RISE -> LiftState.Rising
             else -> LiftState.Steady
         },
-        weeksSinceBest = weeks
+        weeksSinceBest = weeks,
+        reps = (before.takeLast(RECENT) + inside).lastOrNull { it.max == (now ?: base) }?.reps
     )
 }
 

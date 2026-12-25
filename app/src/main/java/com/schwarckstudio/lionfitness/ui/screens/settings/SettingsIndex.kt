@@ -79,6 +79,7 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     BackdropKind(R.string.settings_backdrop, R.string.find_backdrop, SettingsSection.Look),
     BackdropMoves(R.string.settings_backdrop_moves, R.string.find_motion, SettingsSection.Look),
     Language(R.string.settings_language, R.string.find_language, SettingsSection.Look),
+    Units(R.string.settings_units, R.string.find_units, SettingsSection.Look),
     Fonts(R.string.settings_font, R.string.find_font, SettingsSection.Look),
     Body(R.string.settings_body_form, R.string.find_body, SettingsSection.Look),
     Edges(R.string.settings_edges, R.string.find_edges, SettingsSection.Look),

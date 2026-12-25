@@ -9,10 +9,13 @@ import com.schwarckstudio.lionfitness.domain.logic.ShareData
 import com.schwarckstudio.lionfitness.domain.logic.ShareLine
 import com.schwarckstudio.lionfitness.domain.logic.ShareLook
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
+import com.schwarckstudio.lionfitness.util.figure
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weightNumber
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
@@ -47,9 +50,9 @@ internal class ShareWords(private val data: ShareData, private val resources: Re
     val figures: List<ShareFigure>
         get() = listOfNotNull(
             if (data.topic == ShareTopic.Ranks) data.board?.overall?.let { ShareFigure(it.rank.label, null, of(R.string.share_figure_rank)) } else null,
-            if (data.topic == ShareTopic.Exercise) data.lift?.let { ShareFigure(number(it.now, 1), KG, of(R.string.share_figure_max)) } else null,
+            if (data.topic == ShareTopic.Exercise) data.lift?.figure(locale, 1)?.let { (number, unit) -> ShareFigure(number, unit, of(R.string.share_figure_max)) } else null,
             if (data.topic != ShareTopic.Workout) ShareFigure(data.workouts.toString(), null, of(R.string.share_figure_workouts)) else null,
-            if (data.volumeKg > 0) ShareFigure(number(data.volumeKg, 0), KG, of(R.string.share_figure_volume)) else null,
+            if (data.volumeKg > 0) ShareFigure(kilos(data.volumeKg, 0), KG, of(R.string.share_figure_volume)) else null,
             if (data.topic != ShareTopic.Exercise && data.topic != ShareTopic.Ranks) ShareFigure(durationText(data.seconds), null, of(R.string.share_figure_time)) else null,
             ShareFigure(number(data.sets.toDouble(), 0), null, of(R.string.share_figure_sets)),
             if (data.topic == ShareTopic.Workout && data.records.isNotEmpty()) ShareFigure(data.records.size.toString(), null, of(R.string.share_figure_records)) else null
@@ -58,15 +61,20 @@ internal class ShareWords(private val data: ShareData, private val resources: Re
     /** La cifra que más dice y qué es; null si no hay ninguna que valga la pena en grande. */
     fun total(): Pair<String, String>? = when {
         data.topic == ShareTopic.Ranks -> data.board?.overall?.let { it.rank.label to of(R.string.share_total_rank) }
-        data.topic == ShareTopic.Exercise && data.lift != null -> number(data.lift.now, 1) to of(R.string.share_total_max)
-        data.volumeKg > 0 -> number(data.volumeKg, 0) to
-            if (data.topic == ShareTopic.Workout) of(R.string.share_total_minutes, durationText(data.seconds)) else resources.getQuantityString(R.plurals.share_total_workouts, data.workouts, data.workouts)
+        data.topic == ShareTopic.Exercise && data.lift != null -> data.lift.figure(locale, 1).let { (number, unit) -> number to "$unit ${of(if (data.lift.reps == null) R.string.share_total_max else R.string.lift_reps_note)}" }
+        data.volumeKg > 0 -> kilos(data.volumeKg, 0) to
+            if (data.topic == ShareTopic.Workout) of(R.string.share_total_minutes, durationText(data.seconds), word) else resources.getQuantityString(R.plurals.share_total_workouts, data.workouts, data.workouts, word)
         else -> durationText(data.seconds) to of(R.string.share_figure_time)
     }
 
     fun name(line: ShareLine): String = line.exercise.name ?: of(R.string.report_unknown_exercise)
 
-    fun value(line: ShareLine): String = line.mark?.text(locale) ?: line.max?.let { "${number(it, 1)} $KG" }.orEmpty()
+    fun value(line: ShareLine): String = line.mark?.text(locale) ?: (line.reps?.let { "$it reps" } ?: line.max?.let { "${kilos(it, 1)} $KG" }).orEmpty()
+
+    /** «kilos» o «libras». */
+    private val word: String get() = of(if (Units.isImperial) R.string.unit_pounds else R.string.unit_kilos)
+
+    fun kilos(value: Double, decimals: Int): String = value.weightNumber(locale, decimals, grouping = true)
 
     fun number(value: Double, decimals: Int): String = value.toLocalText(locale, decimals, grouping = true)
 
@@ -86,7 +94,7 @@ internal class ShareWords(private val data: ShareData, private val resources: Re
     }.joinToString("\n")
 
     companion object {
-        const val KG = "kg"
+        val KG: String get() = Units.weight
         private const val PlainLines = 20
     }
 }

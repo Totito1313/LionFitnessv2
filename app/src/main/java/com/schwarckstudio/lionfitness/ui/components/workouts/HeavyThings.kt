@@ -21,7 +21,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Lo mismo en su propia tarjeta. */
 @Composable
@@ -44,7 +44,7 @@ fun HeavyThing.countText(count: Int): String = pluralStringResource(this.count, 
 
 /** «Un autobús vacío pesa unos 12.000 kg». */
 @Composable
-fun HeavyThing.weightText(): String = stringResource(note, kilos.localText(0))
+fun HeavyThing.weightText(): String = stringResource(note, kilos.weighed(0))
 
 val HeavyThing.icon: ImageVector
     get() = when (this) {

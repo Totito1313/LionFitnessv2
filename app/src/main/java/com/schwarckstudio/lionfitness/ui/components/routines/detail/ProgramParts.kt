@@ -69,8 +69,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightWords
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -175,7 +177,7 @@ private fun ProgramWeek.stateText(item: ProgramItem, now: Int, kilos: WeekKilos?
     return when {
         planned == 0 -> stringResource(R.string.program_week_rest) to colors.TextSecondary
         now == 0 || (number > now && !isLast && !(item.isActive && number == now + 1)) -> pluralStringResource(R.plurals.plans_days, planned, planned) to colors.TextSecondary
-        number < now -> listOfNotNull(stringResource(R.string.week_going, done, planned), kilos?.done?.takeIf { it > 0 }?.let { "${it.localText(0)} kg" }).joinToString(", ") to if (done >= planned) colors.PositiveText else colors.TextSecondary
+        number < now -> listOfNotNull(stringResource(R.string.week_going, done, planned), kilos?.done?.takeIf { it > 0 }?.let { it.weighed(0) }).joinToString(", ") to if (done >= planned) colors.PositiveText else colors.TextSecondary
         number == now -> stringResource(R.string.program_week_going, done, planned) to colors.TextSecondary
         item.isActive && number == now + 1 -> item.datesOf(number)?.let { ChronoUnit.DAYS.between(LocalDate.now(), it.start).toInt() }?.let { pluralStringResource(R.plurals.program_week_starts, it, it) }.orEmpty() to colors.TextSecondary
         else -> stringResource(R.string.program_week_last) to colors.TextSecondary
@@ -198,12 +200,12 @@ fun ProgramKilos(weeks: List<WeekKilos>, now: Int, color: Color, modifier: Modif
         val wide = weeks.size > 5
         Row(Modifier.fillMaxWidth().then(if (wide) Modifier.fadingHorizontalScroll() else Modifier), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             weeks.forEach { week ->
-                val label = stringResource(R.string.program_kilos_week, week.week, week.done.localText(0), week.planned.localText(0))
+                val label = stringResource(R.string.program_kilos_week, week.week, week.done.weightWords(), week.planned.localWeight(0))
                 val dash = colors.TextPrimary.copy(alpha = LionVeil.Strong)
                 Column(
                     (if (wide) Modifier.width(NarrowestWeek) else Modifier.weight(1f)).clearAndSetSemantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)
                 ) {
-                    Text(if (week.done > 0) week.done.localText(0) else "–", style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary, maxLines = 1, softWrap = false)
+                    Text(if (week.done > 0) week.done.localWeight(0) else "–", style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary, maxLines = 1, softWrap = false)
                     Box(
                         Modifier.fillMaxWidth().height(KilosRoom).clip(LionShapes.Tile).background(colors.TextPrimary.copy(alpha = LionVeil.Faint)).drawBehind {
                             val filled = size.height * (week.done / most).toFloat()

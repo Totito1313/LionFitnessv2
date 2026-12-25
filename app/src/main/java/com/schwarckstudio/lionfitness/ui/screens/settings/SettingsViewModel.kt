@@ -29,6 +29,7 @@ import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.util.AppLanguage
+import com.schwarckstudio.lionfitness.util.Units
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -45,6 +46,7 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: String = AppLanguage.deviceDefault,
+    val units: String = Units.METRIC,
     val appearance: Appearance = Appearance(),
     val keepScreenOn: Boolean = false,
     val haptics: Boolean = true,
@@ -101,8 +103,8 @@ class SettingsViewModel @Inject constructor(
 
     private val download = MutableStateFlow<Download?>(null)
 
-    private val state: Flow<SettingsUiState> = combine(settings.themeMode, settings.language) { theme, language ->
-        SettingsUiState(ThemeMode.from(theme), language)
+    private val state: Flow<SettingsUiState> = combine(settings.themeMode, settings.language, settings.unitSystem) { theme, language, units ->
+        SettingsUiState(ThemeMode.from(theme), language, units)
     }.combine(combine(settings.keepScreenOn, settings.hapticFeedback, settings.restTimerDuration, ::Triple)) { state, (screen, haptics, rest) ->
         state.copy(keepScreenOn = screen, haptics = haptics, restSeconds = rest)
     }.combine(combine(settings.soundEffects, settings.previousFromSameRoutine, settings.effortAsRir, ::Triple)) { state, (sounds, previous, rir) ->
@@ -126,6 +128,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setTheme(mode: ThemeMode) = change { setThemeMode(mode.value) }
     fun setLanguage(language: String) = change { setLanguage(language) }
+    fun setUnits(system: String) = change { setUnitSystem(system) }
     fun setTitleFont(font: TitleFont) = change { setTitleFont(font.label) }
     fun setBodyFont(font: BodyFont) = change { setBodyFont(font.label) }
     fun setEdges(style: EdgeStyle) = change { setEdgeStyle(style.name) }

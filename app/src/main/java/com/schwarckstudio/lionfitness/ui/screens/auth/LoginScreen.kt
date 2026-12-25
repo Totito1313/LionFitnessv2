@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
@@ -94,6 +95,7 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
                 stringResource(if (state.isSignUp) R.string.auth_create_account_button else R.string.auth_enter_button), viewModel::submit,
                 Modifier.fillMaxWidth(), enabled = state.canSubmit, loading = state.isLoading
             )
+            if (!state.isSignUp) LionButton(stringResource(R.string.auth_forgot), viewModel::recover, Modifier.padding(top = LionSpace.x4), LionButtonStyle.Ghost, LionButtonSize.Small, enabled = !state.isLoading)
             Row(Modifier.padding(vertical = LionSpace.x18), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
                 Hairline(Modifier.weight(1f))
                 Text(stringResource(R.string.auth_or), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
@@ -114,8 +116,20 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
 }
 
 @Composable
+internal fun PasswordField(value: String, onChange: (String) -> Unit, placeholder: String, help: String?, onDone: () -> Unit) {
+    var isShown by remember { mutableStateOf(false) }
+    LionTextField(
+        value, onChange, placeholder = placeholder, icon = UiIcons.Lock, help = help, visualTransformation = if (isShown) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), keyboardActions = KeyboardActions { onDone() }
+    ) {
+        LionIconButton(
+            if (isShown) UiIcons.EyeOff else UiIcons.Eye, stringResource(if (isShown) R.string.auth_hide_password else R.string.auth_show_password), { isShown = !isShown }, size = LionSize.Small
+        )
+    }
+}
+
+@Composable
 private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, onSubmit: () -> Unit) {
-    var showPassword by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         AnimatedVisibility(state.isSignUp) {
@@ -128,18 +142,7 @@ private fun Form(state: AuthState, edit: (AuthState.() -> AuthState) -> Unit, on
             state.email, { edit { copy(email = it.trim()) } }, placeholder = stringResource(R.string.auth_email_hint), icon = UiIcons.Mail,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
         )
-        LionTextField(
-            state.password, { edit { copy(password = it) } }, placeholder = stringResource(R.string.auth_password_hint), icon = UiIcons.Lock,
-            help = if (state.isSignUp) stringResource(R.string.auth_password_rule) else null,
-            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions { focus.clearFocus(); onSubmit() }
-        ) {
-            LionIconButton(
-                if (showPassword) UiIcons.EyeOff else UiIcons.Eye, stringResource(if (showPassword) R.string.auth_hide_password else R.string.auth_show_password),
-                { showPassword = !showPassword }, size = LionSize.Small
-            )
-        }
+        PasswordField(state.password, { edit { copy(password = it) } }, stringResource(R.string.auth_password_hint), if (state.isSignUp) stringResource(R.string.auth_password_rule) else null) { focus.clearFocus(); onSubmit() }
         val note = state.message
         if (note != null) Text(
             stringResource(note), style = LionType.secondary,

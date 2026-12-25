@@ -29,6 +29,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.util.Units
+import com.schwarckstudio.lionfitness.util.inShownLength
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.signedText
 import kotlin.math.abs
@@ -72,7 +74,7 @@ private fun RowScope.Bar(share: Float, color: Color, from: Alignment) {
 @Composable
 internal fun Sides.text(): String = when {
     isEven -> stringResource(R.string.side_even)
-    else -> stringResource(if (difference > 0) R.string.side_more_right else R.string.side_more_left, abs(difference).localText(1), percent.localText(1))
+    else -> stringResource(if (difference > 0) R.string.side_more_right else R.string.side_more_left, "${abs(difference).inShownLength().localText(1)} ${Units.length}", percent.localText(1))
 }
 
 /** Unos perímetros frente a otros. Se dice lo que son, no cuáles habría que tener. */

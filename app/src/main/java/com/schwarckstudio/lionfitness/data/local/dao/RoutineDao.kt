@@ -47,7 +47,8 @@ interface RoutineDao {
             cref.sets, 
             cref.reps, 
             cref.orderIndex,
-            cref.supersetGroupId
+            cref.supersetGroupId,
+            cref.timing
         FROM exercises e
         INNER JOIN routine_exercise_cross_ref cref ON e.id = cref.exerciseId
         WHERE cref.routineId = :routineId
@@ -62,6 +63,12 @@ interface RoutineDao {
 
     @Query("UPDATE routines SET color = :color, isSynced = 0 WHERE id = :id")
     suspend fun setRoutineColor(id: String, color: String?)
+
+    @Query("UPDATE routines SET folder = :folder WHERE id = :id")
+    suspend fun setRoutineFolder(id: String, folder: String?)
+
+    @Query("UPDATE routines SET folder = :new WHERE folder = :old")
+    suspend fun renameFolder(old: String, new: String?)
 
     /** También las de la papelera: lo entrenado con ellas sigue siendo de su color. */
     @Query("SELECT id, color FROM routines WHERE color IS NOT NULL")

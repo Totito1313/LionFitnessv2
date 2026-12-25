@@ -79,13 +79,17 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.plateColor
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.tidyKilos
 import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightNumber
 
 /** Las barras y cómo las llaman en el gimnasio. */
-private val BAR_NAMES = PlateCalculator.BARS.zip(
+private val BAR_NAMES get() = PlateCalculator.BARS.zip(
     listOf(
         R.string.plates_bar_olympic, R.string.plates_bar_women, R.string.plates_bar_ez,
         R.string.plates_bar_short, R.string.plates_bar_technique, R.string.plates_bar_dumbbell
@@ -95,13 +99,13 @@ private val BAR_NAMES = PlateCalculator.BARS.zip(
 private class Plate(val height: Dp, val width: Dp, val color: Color)
 
 private fun LionColors.plate(weight: Double): Plate {
-    val (height, width) = when (weight) {
-        25.0 -> 132.dp to 26.dp
-        20.0 -> 132.dp to 24.dp
-        15.0 -> 116.dp to 22.dp
-        10.0 -> 98.dp to 22.dp
-        5.0 -> 80.dp to 20.dp
-        2.5 -> 64.dp to 20.dp
+    val (height, width) = when {
+        weight >= 22 -> 132.dp to 26.dp
+        weight >= 18 -> 132.dp to 24.dp
+        weight >= 15 -> 116.dp to 22.dp
+        weight >= 10 -> 98.dp to 22.dp
+        weight >= 4.5 -> 80.dp to 20.dp
+        weight >= 2.2 -> 64.dp to 20.dp
         else -> 52.dp to 26.dp
     }
     return Plate(height, width, plateColor(weight))
@@ -122,12 +126,12 @@ fun PlateCalculatorSheet(
     // Lo que se ha puesto a mano manda hasta que se gira la rueda: dos de 10 pesan lo mismo que uno de 20, pero no son lo mismo
     var byHand by remember { mutableStateOf<List<Double>?>(null) }
     val plates = byHand ?: remember(target, bar, available) { PlateCalculator.calculatePlates(target, bar, available.toList()) }
-    val loaded = bar + plates.sum() * 2
+    val loaded = (bar + plates.sum() * 2).tidyKilos()
     val total = if (byHand != null) loaded else target
     fun load(next: List<Double>) {
         haptics.tick()
         byHand = next.sortedDescending()
-        target = bar + next.sum() * 2
+        target = (bar + next.sum() * 2).tidyKilos()
     }
     fun aim(kilos: Double) = kilos.also { byHand = null; target = it }
 
@@ -136,9 +140,9 @@ fun PlateCalculatorSheet(
     Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x10), verticalAlignment = Alignment.CenterVertically) {
         WheelInput(
             SetFigure(
-                label = stringResource(R.string.plates_total), unit = "kg", text = total.toLocalText(locale), lessDescription = stringResource(R.string.train_weight_less), moreDescription = stringResource(R.string.train_weight_more),
+                label = stringResource(R.string.plates_total, Units.weight), unit = Units.weight, text = total.weightNumber(locale), lessDescription = stringResource(R.string.train_weight_less), moreDescription = stringResource(R.string.train_weight_more),
                 keyboard = KeyboardType.Decimal, ime = ImeAction.Done, onType = { typed -> aim(typed.toKilosOrNull() ?: 0.0) },
-                after = { total.after(it, WeightStep, bar)?.toLocalText(locale) }, put = { aim(total.after(it, WeightStep, bar) ?: bar).toLocalText(locale) }, step = WeightStep.toLocalText(locale)
+                after = { total.weightAfter(it, bar)?.weightNumber(locale) }, put = { aim(total.weightAfter(it, bar) ?: bar).weightNumber(locale) }, step = Units.weightStep.toLocalText(locale)
             ), Modifier.weight(1.3f)
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
@@ -148,17 +152,17 @@ fun PlateCalculatorSheet(
     }
     AnimatedVisibility(total > 0 && loaded != total) {
         Text(
-            stringResource(if (total < bar) R.string.plates_below_bar else R.string.plates_closest, loaded.localText()), Modifier.fillMaxWidth().padding(top = LionSpace.x8),
+            stringResource(if (total < bar) R.string.plates_below_bar else R.string.plates_closest, loaded.weighed()), Modifier.fillMaxWidth().padding(top = LionSpace.x8),
             colors.WarningText, style = LionType.secondary, textAlign = TextAlign.Center
         )
     }
     PlateRack(available, Modifier.padding(top = LionSpace.x16)) { if (plates.size < MostPerSide) load(plates + it) else haptics.reject() }
     Text(stringResource(R.string.plates_by_hand), Modifier.fillMaxWidth().padding(top = LionSpace.x8), colors.TextSecondary, style = LionType.caption, textAlign = TextAlign.Center)
-    if (onUse != null) LionButton(stringResource(R.string.plates_use, loaded.localText()), { onUse(loaded) }, Modifier.fillMaxWidth().padding(top = LionSpace.x16), icon = UiIcons.Check)
+    if (onUse != null) LionButton(stringResource(R.string.plates_use, loaded.weighed()), { onUse(loaded) }, Modifier.fillMaxWidth().padding(top = LionSpace.x16), icon = UiIcons.Check)
     // Lo que hay en el gimnasio se dice una vez: no estorba lo de cada día
     LionAccordion(
         listOf(
-            AccordionItem(stringResource(R.string.gym_plates), UiIcons.Barbell, stringResource(R.string.gym_plates_now, "${bar.localText()} kg", "${available.max().localText()} kg")) {
+            AccordionItem(stringResource(R.string.gym_plates), UiIcons.Barbell, stringResource(R.string.gym_plates_now, bar.weighed(), available.max().weighed())) {
                 Eyebrow(stringResource(R.string.plates_bar), Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x8))
                 BarChips(bar) { byHand = null; onBarChange(it) }
                 Eyebrow(stringResource(R.string.plates_available), Modifier.padding(start = LionSpace.x4, top = LionSpace.x16, bottom = LionSpace.x8))
@@ -170,7 +174,6 @@ fun PlateCalculatorSheet(
 
 /** Con lo que se empieza si no hay peso puesto. */
 private const val StartWeight = 60.0
-private const val WeightStep = 2.5
 
 /** Lo que cabe en la manga de una barra. */
 private const val MostPerSide = 10
@@ -181,7 +184,7 @@ private fun LoadLine(label: String, kilos: Double) = Row(
     Modifier.fillMaxWidth().clip(LionShapes.Pill).background(LionTheme.colors.Cell).padding(horizontal = LionSpace.x16, vertical = LionSpace.x10), Arrangement.SpaceBetween, Alignment.CenterVertically
 ) {
     Text(label, color = LionTheme.colors.TextSecondary, style = LionType.secondary, maxLines = 1)
-    Text("${kilos.localText()} kg", color = LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+    Text(kilos.weighed(), color = LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
 }
 
 /** Lo mismo con palabras: cuántos de cada uno, con su color delante. */
@@ -194,7 +197,7 @@ private fun PlateTally(plates: List<Double>, modifier: Modifier = Modifier) = Fl
     plates.groupingBy { it }.eachCount().forEach { (weight, count) ->
         Row(Modifier.clip(LionShapes.Pill).background(LionTheme.colors.Cell).padding(horizontal = LionSpace.x12, vertical = LionSpace.x6), Arrangement.spacedBy(LionSpace.x6), Alignment.CenterVertically) {
             Box(Modifier.size(LionSpace.x10).clip(CircleShape).background(LionTheme.colors.plate(weight).color).border(1.dp, LionTheme.colors.TextPrimary.copy(alpha = LionVeil.Light), CircleShape))
-            Text("$count × ${weight.localText()}", color = LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
+            Text("$count × ${weight.localWeight()}", color = LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.Bold))
         }
     }
 }
@@ -205,7 +208,7 @@ private fun PlateRack(available: Set<Double>, modifier: Modifier = Modifier, onA
     available.sortedDescending().forEach { weight ->
         val color = LionTheme.colors.plate(weight).color
         val ink = if (color.luminance() > 0.35f) LionTheme.colors.Ink else LionTheme.colors.OnDark
-        val label = stringResource(R.string.plates_add, weight.localText())
+        val label = stringResource(R.string.plates_add, weight.weighed())
         val rim = LionTheme.colors.TextPrimary.copy(alpha = LionVeil.Light)
         Box(
             Modifier.weight(1f, fill = false).widthIn(max = LionSize.Tile).aspectRatio(1f).pressable({ onAdd(weight) }).clearAndSetSemantics { contentDescription = label; role = Role.Button; onClick { onAdd(weight); true } }.drawBehind {
@@ -213,14 +216,14 @@ private fun PlateRack(available: Set<Double>, modifier: Modifier = Modifier, onA
                 drawCircle(rim, style = Stroke(1.dp.toPx()), radius = size.minDimension / 2 - 0.5.dp.toPx())
                 drawCircle(ink.copy(alpha = 0.22f), size.minDimension * 0.4f, style = Stroke(1.5.dp.toPx()))
             }, Alignment.Center
-        ) { Text(weight.localText(), color = ink, style = LionType.micro.copy(fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false) }
+        ) { Text(weight.localWeight(), color = ink, style = LionType.micro.copy(fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false) }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BarChips(bar: Double, onChange: (Double) -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-    BAR_NAMES.forEach { (weight, name) -> LionChip("${stringResource(name)} · ${weight.localText()} kg", selected = bar == weight, onClick = { onChange(weight) }) }
+    BAR_NAMES.forEach { (weight, name) -> LionChip("${stringResource(name)} · ${weight.weighed()}", selected = bar == weight, onClick = { onChange(weight) }) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -229,7 +232,7 @@ private fun PlateChips(available: Set<Double>, onChange: (Set<Double>) -> Unit) 
     PlateCalculator.PLATES.forEach { weight ->
         val has = weight in available
         // Sin ningún disco no hay nada que calcular: el último no se puede quitar
-        LionChip(weight.localText(), selected = has, onClick = { if (!has) onChange(available + weight) else if (available.size > 1) onChange(available - weight) })
+        LionChip(weight.localWeight(), selected = has, onClick = { if (!has) onChange(available + weight) else if (available.size > 1) onChange(available - weight) })
     }
 }
 
@@ -286,7 +289,7 @@ private fun steelBrush(steel: Color, alpha: Float) = Brush.verticalGradient(0f t
 private fun PlateOnBar(weight: Double, fit: Float, onRemove: ((Double) -> Unit)?) {
     val plate = LionTheme.colors.plate(weight)
     val ink = if (plate.color.luminance() > 0.35f) LionTheme.colors.Ink else LionTheme.colors.OnDark
-    val label = stringResource(R.string.plates_remove, weight.localText())
+    val label = stringResource(R.string.plates_remove, weight.weighed())
     val touch = if (onRemove == null) Modifier.clearAndSetSemantics { } else Modifier.pressable({ onRemove(weight) }).clearAndSetSemantics { contentDescription = label; role = Role.Button; onClick { onRemove(weight); true } }
     Box(Modifier.padding(start = PlateGap * fit).then(touch), Alignment.Center) {
         Box(
@@ -296,6 +299,6 @@ private fun PlateOnBar(weight: Double, fit: Float, onRemove: ((Double) -> Unit)?
                 drawLine(ink.copy(alpha = 0.2f), Offset(inset, inset * 2), Offset(inset, size.height - inset * 2), 1.dp.toPx())
                 drawLine(ink.copy(alpha = 0.2f), Offset(size.width - inset, inset * 2), Offset(size.width - inset, size.height - inset * 2), 1.dp.toPx())
             }, Alignment.Center
-        ) { Text(weight.localText(), color = ink, style = LionType.micro, softWrap = false, maxLines = 1) }
+        ) { Text(weight.localWeight(), color = ink, style = LionType.micro, softWrap = false, maxLines = 1) }
     }
 }

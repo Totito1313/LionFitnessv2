@@ -90,7 +90,7 @@ fun OnboardingScreen(exits: OnboardingExits, viewModel: OnboardingViewModel = hi
             Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(horizontal = LionSpace.x16).padding(top = LionSpace.x8, bottom = LionSpace.x16)) {
                 when (shown) {
                     StartStep.Goal -> GoalStep(state.answers.goal) { viewModel.answer { copy(goal = it) } }
-                    StartStep.You -> YouStep(state, viewModel::edit)
+                    StartStep.You -> YouStep(state, viewModel::setUnits, viewModel::edit)
                     StartStep.Level -> LevelStep(state.answers.experience) { viewModel.answer { copy(experience = it) } }
                     StartStep.Gear -> GearStep(state, viewModel::train) { viewModel.answer { copy(gear = if (it in gear) gear - it else gear + it) } }
                     StartStep.Days -> DaysStep(state.answers, { viewModel.answer { copy(days = if (it in days) days - it else days + it) } }) { viewModel.answer { copy(minutes = it) } }

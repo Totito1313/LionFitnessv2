@@ -90,10 +90,15 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.inShownLength
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -169,7 +174,7 @@ fun NextBarWidget(size: BlockSize, bar: NextBar, onClick: () -> Unit) = Widget(s
             Barbell(first.plates, Modifier.align(Alignment.BottomEnd).padding(bottom = LionSpace.x12).fillMaxWidth(0.62f).height(HalfBarTall), isHalf = true)
             Column(Modifier.fillMaxSize().padding(Inside)) {
                 Name("$called, $day")
-                Big(first.kilos.localText(1), size, unit = "kg")
+                Big(first.kilos.localWeight(1), size, unit = Units.weight)
                 Spacer(Modifier.weight(1f))
                 Text(stringResource(R.string.widget_per_side), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary, maxLines = 1)
             }
@@ -177,8 +182,8 @@ fun NextBarWidget(size: BlockSize, bar: NextBar, onClick: () -> Unit) = Widget(s
         BlockSize.Wide -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Name(stringResource(R.string.widget_bar_first, day)); Text(called, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                Text(first.kilos.localText(1), style = LionType.figure, color = LionTheme.colors.TextPrimary, maxLines = 1)
-                Name(" kg")
+                Text(first.kilos.localWeight(1), style = LionType.figure, color = LionTheme.colors.TextPrimary, maxLines = 1)
+                Name(" ${Units.weight}")
             }
             Barbell(first.plates, Modifier.fillMaxWidth().height(WholeBar))
         }
@@ -189,8 +194,8 @@ fun NextBarWidget(size: BlockSize, bar: NextBar, onClick: () -> Unit) = Widget(s
                 Column(Modifier.fillMaxWidth().weight(1f).semantics(mergeDescendants = true) {}, Arrangement.SpaceEvenly) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) { Text(shortName(load.line.name), style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis); Name(told(load.plates)) }
-                        Text(load.kilos.localText(1), style = if (bar.loads.size == 1) LionType.display else LionType.figure, color = LionTheme.colors.TextPrimary, maxLines = 1)
-                        Name(" kg")
+                        Text(load.kilos.localWeight(1), style = if (bar.loads.size == 1) LionType.display else LionType.figure, color = LionTheme.colors.TextPrimary, maxLines = 1)
+                        Name(" ${Units.weight}")
                     }
                     Barbell(load.plates, Modifier.fillMaxWidth().height(if (bar.loads.size == 1) BigBar else SecondBar))
                 }
@@ -202,7 +207,7 @@ fun NextBarWidget(size: BlockSize, bar: NextBar, onClick: () -> Unit) = Widget(s
                         Text(told(load.plates), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Barbell(load.plates, Modifier.width(LineBar).height(LineBarTall), isHalf = true)
-                    Text(load.kilos.localText(1), Modifier.widthIn(min = LionSize.Small), LionTheme.colors.TextPrimary, style = LionType.title, textAlign = TextAlign.End, maxLines = 1)
+                    Text(load.kilos.localWeight(1), Modifier.widthIn(min = LionSize.Small), LionTheme.colors.TextPrimary, style = LionType.title, textAlign = TextAlign.End, maxLines = 1)
                 }
             }
         }
@@ -211,7 +216,7 @@ fun NextBarWidget(size: BlockSize, bar: NextBar, onClick: () -> Unit) = Widget(s
 
 /** «25 + 10 + 2,5». */
 @Composable
-private fun told(plates: List<Double>): String = if (plates.isEmpty()) stringResource(R.string.widget_bar_empty) else plates.map { it.localText() }.joinToString(" + ")
+private fun told(plates: List<Double>): String = if (plates.isEmpty()) stringResource(R.string.widget_bar_empty) else plates.map { it.localWeight() }.joinToString(" + ")
 
 private val WholeBar = 56.dp
 private val BigBar = 112.dp
@@ -225,12 +230,12 @@ private val BarLine = 66.dp
 /** Los kilos de esta semana contra los de la pasada. [ahead] compara con ella a estas alturas, no entera. */
 @Composable
 fun VersusWidget(size: BlockSize, versus: Versus, onClick: () -> Unit) = Widget(size, onClick) {
-    val gap = versus.ahead.signedText(0)
+    val gap = versus.ahead.signedWeight(0)
     val tone = if (versus.ahead >= 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary
     val most = maxOf(versus.total, versus.lastTotal).coerceAtLeast(1.0)
     val lanes: @Composable (Dp, Boolean) -> Unit = { height, isTold ->
         @Composable
-        fun text(kilos: Double) = kilos.localText(0).takeIf { isTold }
+        fun text(kilos: Double) = kilos.localWeight(0).takeIf { isTold }
         Lane((versus.total / most).toFloat(), LionTheme.colors.RoutinePush, text(versus.total), height)
         // La pasada corre hasta donde iba a estas alturas; más claro, hasta donde llegó
         Lane((versus.sameDay / most).toFloat(), LionTheme.colors.RoutineGraphite, text(versus.sameDay), height, whole = (versus.lastTotal / most).toFloat(), wholeTold = text(versus.lastTotal))
@@ -238,11 +243,11 @@ fun VersusWidget(size: BlockSize, versus: Versus, onClick: () -> Unit) = Widget(
     when (size) {
         BlockSize.Small -> Column(Modifier.fillMaxSize().padding(horizontal = LionSpace.x14, vertical = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             Name(stringResource(R.string.widget_versus_short))
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { Text(gap, style = LionType.tile, color = tone, maxLines = 1); Name(" kg") }
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { Text(gap, style = LionType.tile, color = tone, maxLines = 1); Name(" ${Units.weight}") }
             lanes(LionSpace.x20, false)
         }
         BlockSize.Wide -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-            Row { Name(stringResource(R.string.widget_versus), Modifier.weight(1f)); Strong(stringResource(R.string.widget_versus_now, gap), color = tone) }
+            Row { Name(stringResource(R.string.widget_versus), Modifier.weight(1f)); Strong(stringResource(R.string.widget_versus_now, "$gap ${Units.weight}"), color = tone) }
             Spacer(Modifier.weight(1f))
             lanes(LaneTall, true)
         }
@@ -251,13 +256,13 @@ fun VersusWidget(size: BlockSize, versus: Versus, onClick: () -> Unit) = Widget(
             Name(stringResource(R.string.block_versus))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 Text(gap, style = LionType.figure, color = tone, maxLines = 1)
-                Note(if (left > 0) pluralStringResource(R.plurals.widget_versus_left, left, left) else "kg", lines = 2)
+                Note(if (left > 0) pluralStringResource(R.plurals.widget_versus_left, left, left, Units.weight) else Units.weight, lines = 2)
             }
             VersusChart(versus, Modifier.fillMaxWidth().weight(1f))
             Row { repeat(7) { day -> Text(dayLetter(day), Modifier.weight(1f), if (day == versus.now.lastIndex) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, style = LionType.control.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center) } }
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-                Told(stringResource(R.string.widget_versus_then), "${versus.sameDay.localText(0)} kg", Modifier.weight(1f))
-                Told(stringResource(R.string.widget_versus_best), "${versus.best.localText(0)} kg", Modifier.weight(1f))
+                Told(stringResource(R.string.widget_versus_then), versus.sameDay.weighed(0), Modifier.weight(1f))
+                Told(stringResource(R.string.widget_versus_best), versus.best.weighed(0), Modifier.weight(1f))
             }
         }
     }
@@ -312,9 +317,9 @@ fun ThenWidget(size: BlockSize, lifts: List<ThenAndNow>, plates: (Double) -> Lis
             Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x12)) {
                 Name(called)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                    Text(first.before.localText(1), style = LionType.title, color = LionTheme.colors.TextSecondary, maxLines = 1)
+                    Text(first.before.localWeight(1), style = LionType.title, color = LionTheme.colors.TextSecondary, maxLines = 1)
                     Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextSecondary, modifier = Modifier.size(LionIcon.Small))
-                    Text(first.now.localText(1), style = LionType.tile, color = LionTheme.colors.TextPrimary, maxLines = 1)
+                    Text(first.now.localWeight(1), style = LionType.tile, color = LionTheme.colors.TextPrimary, maxLines = 1)
                 }
             }
         }
@@ -326,7 +331,7 @@ fun ThenWidget(size: BlockSize, lifts: List<ThenAndNow>, plates: (Double) -> Lis
                         val isNow = kilos == first.now
                         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-                                Text(kilos.localText(1), style = LionType.tile, color = if (isNow) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, maxLines = 1)
+                                Text(kilos.localWeight(1), style = LionType.tile, color = if (isNow) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, maxLines = 1)
                                 Text(stringResource(label), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Barbell(plates(kilos), Modifier.fillMaxWidth().height(LaneTall + LionSpace.x6).alpha(if (isNow) 1f else LionVeil.Strong))
@@ -348,7 +353,7 @@ private val ThenBar = 78.dp
 private fun ThenLine(lift: ThenAndNow, modifier: Modifier) = Row(modifier.fillMaxWidth().height(LionSize.Tile).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
     ExerciseMark(lift.exercise.displayName(), lift.exercise.work, lift.exercise.tone, size = LionSize.Medium)
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-        Row { Strong(shortName(lift.exercise.displayName()), Modifier.weight(1f)); Note("${(lift.now - lift.before).signedText(1)} kg", color = LionTheme.colors.PositiveText) }
+        Row { Strong(shortName(lift.exercise.displayName()), Modifier.weight(1f)); Note("${(lift.now - lift.before).signedWeight(1)} ${Units.weight}", color = LionTheme.colors.PositiveText) }
         val tone = lift.exercise.tone
         val track = LionTheme.colors.Track
         val card = LionTheme.colors.CardBackground
@@ -365,7 +370,7 @@ private fun ThenLine(lift: ThenAndNow, modifier: Modifier) = Row(modifier.fillMa
             listOf(Triple(at(lift.before), big * 0.72f, before), Triple(at(lift.now), big * 0.92f, now)).forEach { (point, radius, color) -> drawCircle(card, radius + 2.5.dp.toPx(), point); drawCircle(color, radius, point) }
         }
     }
-    Text(lift.now.localText(1), Modifier.widthIn(min = LionSize.Small), LionTheme.colors.TextPrimary, style = LionType.number.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.End, maxLines = 1)
+    Text(lift.now.localWeight(1), Modifier.widthIn(min = LionSize.Small), LionTheme.colors.TextPrimary, style = LionType.number.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.End, maxLines = 1)
 }
 
 // El próximo número redondo
@@ -375,16 +380,16 @@ private fun ThenLine(lift: ThenAndNow, modifier: Modifier) = Row(modifier.fillMa
 fun RoundWidget(size: BlockSize, rounds: List<RoundNumber>, plates: (Double) -> List<Double>, onOpen: (exerciseId: String) -> Unit) = Widget(size, rounds.firstOrNull()?.let { { onOpen(it.exercise.exerciseId) } }) {
     val first = rounds.firstOrNull() ?: return@Widget
     val called = shortName(first.exercise.displayName())
-    val goal = first.goal.localText(0)
+    val goal = first.goal.localWeight(0)
     when (size) {
         BlockSize.Small -> {
             // Los discos de la meta: los que aún no se cargan, punteados
             val wanted = plates(first.goal)
             Barbell(wanted, Modifier.align(Alignment.BottomEnd).padding(bottom = LionSpace.x10).width(HalfBar).height(HalfBarTall + LionSpace.x8), isHalf = true, pending = if (wanted.isEmpty()) 0 else 1)
-            Column(Modifier.padding(Inside).fillMaxWidth(0.72f)) { Name(called); Big(first.now.localText(1), size, unit = "kg"); Note(stringResource(R.string.widget_round_missing, first.missing.localText(1), goal), lines = 2) }
+            Column(Modifier.padding(Inside).fillMaxWidth(0.72f)) { Name(called); Big(first.now.localWeight(1), size, unit = Units.weight); Note(stringResource(R.string.widget_round_missing, first.missing.localWeight(1), goal), lines = 2) }
         }
         BlockSize.Wide -> Column(Modifier.fillMaxSize().padding(Inside)) {
-            Row { Name(stringResource(R.string.widget_round_road, called, goal), Modifier.weight(1f)); Note(stringResource(R.string.widget_round_left, first.missing.localText(1))) }
+            Row { Name(stringResource(R.string.widget_round_road, called, goal), Modifier.weight(1f)); Note(stringResource(R.string.widget_round_left, first.missing.localWeight(1))) }
             RoundRoad(first, Modifier.fillMaxWidth().weight(1f))
         }
         BlockSize.Large -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
@@ -394,11 +399,11 @@ fun RoundWidget(size: BlockSize, rounds: List<RoundNumber>, plates: (Double) -> 
                     LionRing((round.now / round.goal).toFloat(), size = LionSize.Tile, color = round.exercise.tone) { ExerciseMark(round.exercise.displayName(), round.exercise.work, round.exercise.tone, size = LionSize.Large) }
                     Column(Modifier.weight(1f)) {
                         Strong(shortName(round.exercise.displayName()))
-                        Text(round.around?.let { stringResource(R.string.widget_round_around, monthOf(it)) } ?: stringResource(R.string.widget_round_now, round.now.localText(1)), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 2)
+                        Text(round.around?.let { stringResource(R.string.widget_round_around, monthOf(it)) } ?: stringResource(R.string.widget_round_now, round.now.weighed(1)), style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 2)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Row(verticalAlignment = Alignment.Bottom) { Text(round.goal.localText(0), style = LionType.section, color = LionTheme.colors.TextPrimary, maxLines = 1); Name(" kg") }
-                        Text(stringResource(R.string.widget_round_left, round.missing.localText(1)), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary, maxLines = 1)
+                        Row(verticalAlignment = Alignment.Bottom) { Text(round.goal.localWeight(0), style = LionType.section, color = LionTheme.colors.TextPrimary, maxLines = 1); Name(" ${Units.weight}") }
+                        Text(stringResource(R.string.widget_round_left, round.missing.localWeight(1)), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary, maxLines = 1)
                     }
                 }
             }
@@ -580,8 +585,8 @@ fun TapeWidget(size: BlockSize, tape: List<TapeChange>, onClick: () -> Unit) = W
             TapedTorso(listOf(first.metric), Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.56f).offset(x = LionSpace.x12))
             Column(Modifier.padding(Inside).fillMaxWidth(0.6f)) {
                 Name(first.metric.label())
-                Big(first.now.localText(1), size, unit = "cm")
-                Note(first.change.signedText(1), color = tone(first))
+                Big(first.now.inShownLength().localText(1), size, unit = Units.length)
+                Note(first.change.inShownLength().signedText(1), color = tone(first))
                 Text(since, Modifier.fillMaxWidth(0.8f), LionTheme.colors.TextSecondary, style = LionType.caption, maxLines = 2)
             }
         }
@@ -593,8 +598,8 @@ fun TapeWidget(size: BlockSize, tape: List<TapeChange>, onClick: () -> Unit) = W
                     tape.take(3).forEach { one ->
                         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                             Name(one.metric.label())
-                            Headline(one.now.localText(1), style = LionType.section)
-                            Note(one.change.signedText(1), color = tone(one))
+                            Headline(one.now.inShownLength().localText(1), style = LionType.section)
+                            Note(one.change.inShownLength().signedText(1), color = tone(one))
                         }
                     }
                 }
@@ -606,7 +611,7 @@ fun TapeWidget(size: BlockSize, tape: List<TapeChange>, onClick: () -> Unit) = W
                 val one = tape.first { it.metric == metric }
                 Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = if (isLeft) Alignment.End else Alignment.Start) {
                     Text(metric.label(), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextSecondary, maxLines = 1)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) { Text(one.now.localText(1), style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1); Text(one.change.signedText(1), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = tone(one), maxLines = 1) }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) { Text(one.now.inShownLength().localText(1), style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1); Text(one.change.inShownLength().signedText(1), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = tone(one), maxLines = 1) }
                 }
             }
         }

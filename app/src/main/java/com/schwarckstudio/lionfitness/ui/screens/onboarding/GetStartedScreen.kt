@@ -48,6 +48,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
+import com.schwarckstudio.lionfitness.ui.screens.bring.rememberBringHistory
 import com.schwarckstudio.lionfitness.ui.screens.settings.BackupTask
 import com.schwarckstudio.lionfitness.ui.screens.settings.BackupViewModel
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -76,7 +77,7 @@ fun GetStartedScreen(onStart: () -> Unit, onAccount: () -> Unit, onRestored: () 
             Text(stringResource(R.string.start_private), Modifier.fillMaxWidth().padding(top = LionSpace.x14), ink, style = LionType.secondary, textAlign = TextAlign.Center)
         }
     }
-    if (asks) OriginSheet({ asks = false }, onAccount = { viewModel.begin(asGuest = false, isDone = true, onAccount) }, onRestored = { viewModel.begin(asGuest = true, isDone = true, onRestored) })
+    if (asks) OriginSheet({ asks = false }, onAccount = { viewModel.begin(asGuest = false, isDone = true, onAccount) }, onBrought = { viewModel.begin(asGuest = true, isDone = false, onStart) }, onRestored = { viewModel.begin(asGuest = true, isDone = true, onRestored) })
 }
 
 private val PosterBody = 1180.dp
@@ -86,7 +87,7 @@ private val Whole = BodyWork.ofMuscles(
 
 /** De dónde se viene, para no empezar de cero. */
 @Composable
-private fun OriginSheet(onClose: () -> Unit, onAccount: () -> Unit, onRestored: () -> Unit, backups: BackupViewModel = hiltViewModel()) {
+private fun OriginSheet(onClose: () -> Unit, onAccount: () -> Unit, onBrought: () -> Unit, onRestored: () -> Unit, backups: BackupViewModel = hiltViewModel()) {
     val state by backups.uiState.collectAsStateWithLifecycle()
     val toasts = LocalToasts.current
     val open = rememberLauncherForActivityResult(OpenDocument()) { uri -> uri?.let(backups::open) }
@@ -107,6 +108,9 @@ private fun OriginSheet(onClose: () -> Unit, onAccount: () -> Unit, onRestored: 
             Origin(UiIcons.ArrowDown, LionTheme.colors.RoutineCore, stringResource(R.string.start_origin_copy), stringResource(if (state.running == BackupTask.Restore) R.string.backup_working else R.string.start_origin_copy_note)) {
                 try { open.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) } catch (e: ActivityNotFoundException) { toasts.show(noFiles, LionTone.Warning) }
             }
+            // Con el historial puesto faltan aún las preguntas: el plan sale mejor sabiendo lo que se levanta
+            val bring = rememberBringHistory(onDone = onBrought)
+            Origin(UiIcons.History, LionTheme.colors.RoutineLegs, stringResource(R.string.start_origin_apps), stringResource(if (bring.isWorking) R.string.backup_working else R.string.start_origin_apps_note)) { if (!bring.isWorking) bring.start() }
             Origin(UiIcons.User, LionTheme.colors.RoutinePush, stringResource(R.string.start_origin_account), stringResource(R.string.start_origin_account_note), onAccount)
         }
     }

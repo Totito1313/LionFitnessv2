@@ -7,20 +7,25 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutSet
 import com.schwarckstudio.lionfitness.domain.model.SetInput
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
+import com.schwarckstudio.lionfitness.util.inShownWeight
+import com.schwarckstudio.lionfitness.util.shownToKilos
 import com.schwarckstudio.lionfitness.util.toDecimalOrNull
 import com.schwarckstudio.lionfitness.util.toKilosOrNull
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.toRepsOrNull
 import com.schwarckstudio.lionfitness.util.toSecondsOrNull
+import com.schwarckstudio.lionfitness.util.weightNumber
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToLong
 
-private const val WEIGHT_STEP = 2.5
 private const val KM_STEP = 0.5
 
 /**
@@ -51,34 +56,37 @@ internal fun Double.after(steps: Int, size: Double, least: Double): Double? {
     return value
 }
 
+/** Lo mismo con un peso: los pasos van en lo que se diga, y vuelve en kilos. */
+internal fun Double.weightAfter(steps: Int, least: Double): Double? = ((inShownWeight() * 1_000).roundToLong() / 1_000.0).after(steps, Units.weightStep, (least.inShownWeight() * 1_000).roundToLong() / 1_000.0)?.shownToKilos()
+
 /** Las dos cifras de una serie según en qué se mida el ejercicio. [running] es lo que lleva el cronómetro, si está en marcha. */
 @Composable
-internal fun setFigures(set: ActiveWorkoutSet, measure: Measure, onChange: (SetInput) -> Unit, running: Int? = null, error: Boolean = false): List<SetFigure> = when (measure) {
-    Measure.WEIGHT -> listOf(weight(set, R.string.train_weight_label, ImeAction.Next, onChange), reps(set, error, ImeAction.Done, onChange))
-    Measure.BODYWEIGHT -> listOf(reps(set, error, ImeAction.Next, onChange), weight(set, R.string.train_extra_weight_label, ImeAction.Done, onChange))
+internal fun setFigures(set: ActiveWorkoutSet, measure: Measure, load: LoadRule, onChange: (SetInput) -> Unit, running: Int? = null, error: Boolean = false): List<SetFigure> = when (measure) {
+    Measure.WEIGHT -> listOf(weight(set, if (load.times > 1) R.string.train_weight_each_label else R.string.train_weight_label, ImeAction.Next, onChange, isMain = true), reps(set, load, error, ImeAction.Done, onChange))
+    Measure.BODYWEIGHT -> listOf(reps(set, load, error, ImeAction.Next, onChange), weight(set, if (load.isHelp) R.string.train_help_label else R.string.train_extra_weight_label, ImeAction.Done, onChange))
     Measure.TIME -> listOf(time(set, running, error, inMinutes = false, onChange), weight(set, R.string.train_extra_weight_label, ImeAction.Done, onChange))
     Measure.DISTANCE -> listOf(distance(set, error, onChange), time(set, null, error, inMinutes = true, onChange))
 }
 
 @Composable
-private fun weight(set: ActiveWorkoutSet, @StringRes label: Int, ime: ImeAction, onChange: (SetInput) -> Unit): SetFigure {
+private fun weight(set: ActiveWorkoutSet, @StringRes label: Int, ime: ImeAction, onChange: (SetInput) -> Unit, isMain: Boolean = false): SetFigure {
     val locale = appLocale
     val kilos = set.weightToLog
     return SetFigure(
-        label = stringResource(label), unit = stringResource(label).lowercase(),
-        text = kilos.takeIf { it > 0 || (set.weight != null && label == R.string.train_weight_label) }?.toLocalText(locale) ?: "",
+        label = stringResource(label, Units.weight.replaceFirstChar { it.uppercase() }), unit = stringResource(label, Units.weight).lowercase(),
+        text = kilos.takeIf { it > 0 || (set.weight != null && isMain) }?.weightNumber(locale) ?: "",
         lessDescription = stringResource(R.string.train_weight_less), moreDescription = stringResource(R.string.train_weight_more), keyboard = KeyboardType.Decimal, ime = ime,
         onType = { onChange(set.input.copy(weight = it.toKilosOrNull())) },
-        after = { kilos.after(it, WEIGHT_STEP, 0.0)?.toLocalText(locale) },
-        put = { steps -> (kilos.after(steps, WEIGHT_STEP, 0.0) ?: 0.0).also { onChange(set.input.copy(weight = it)) }.toLocalText(locale) }, step = WEIGHT_STEP.toLocalText(locale)
+        after = { kilos.weightAfter(it, 0.0)?.weightNumber(locale) },
+        put = { steps -> (kilos.weightAfter(steps, 0.0) ?: 0.0).also { onChange(set.input.copy(weight = it)) }.weightNumber(locale) }, step = Units.weightStep.toLocalText(locale)
     )
 }
 
 @Composable
-private fun reps(set: ActiveWorkoutSet, error: Boolean, ime: ImeAction, onChange: (SetInput) -> Unit): SetFigure {
+private fun reps(set: ActiveWorkoutSet, load: LoadRule, error: Boolean, ime: ImeAction, onChange: (SetInput) -> Unit): SetFigure {
     val reps = set.repsToLog
     return SetFigure(
-        label = stringResource(R.string.train_reps_label), unit = stringResource(R.string.train_reps_label).lowercase(), text = reps.takeIf { it > 0 }?.toString() ?: "",
+        label = stringResource(if (load.isSided) R.string.train_reps_side_label else R.string.train_reps_label), unit = stringResource(R.string.train_reps_label).lowercase(), text = reps.takeIf { it > 0 }?.toString() ?: "",
         lessDescription = stringResource(R.string.train_reps_less), moreDescription = stringResource(R.string.train_reps_more), keyboard = KeyboardType.Number, ime = ime, error = error,
         onType = { onChange(set.input.copy(reps = it.toRepsOrNull())) },
         after = { steps -> (reps + steps).takeIf { it > 0 }?.toString() }, put = { steps -> (reps + steps).coerceAtLeast(1).also { onChange(set.input.copy(reps = it)) }.toString() }, step = "1"

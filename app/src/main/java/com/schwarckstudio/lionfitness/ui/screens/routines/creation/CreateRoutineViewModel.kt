@@ -1,42 +1,43 @@
 package com.schwarckstudio.lionfitness.ui.screens.routines.creation
 
-import com.schwarckstudio.lionfitness.domain.logic.DraftExercise
-import com.schwarckstudio.lionfitness.domain.model.PlannedLine
-import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
+import com.schwarckstudio.lionfitness.data.mapper.howMeasured
+import com.schwarckstudio.lionfitness.data.mapper.work
 import com.schwarckstudio.lionfitness.data.model.Difficulty
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.DraftExercise
+import com.schwarckstudio.lionfitness.domain.logic.Interval
 import com.schwarckstudio.lionfitness.domain.logic.Supersets
+import com.schwarckstudio.lionfitness.domain.logic.totalWork
 import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.domain.model.PlannedLine
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.routines.PlannedSet
 import com.schwarckstudio.lionfitness.ui.components.routines.creation.RoutineExercise
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.groupMuscles
 import com.schwarckstudio.lionfitness.ui.navigation.EditorSession
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.util.inLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
+import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.util.UUID
-import javax.inject.Inject
-import com.schwarckstudio.lionfitness.util.inLanguage
-import com.schwarckstudio.lionfitness.data.mapper.work
-import com.schwarckstudio.lionfitness.domain.logic.BodyWork
-import com.schwarckstudio.lionfitness.domain.logic.totalWork
-import com.schwarckstudio.lionfitness.data.mapper.howMeasured
-import com.schwarckstudio.lionfitness.data.model.Measure
 
 data class CreateRoutineState(
     val name: String = "",
@@ -131,7 +132,8 @@ class CreateRoutineViewModel @Inject constructor(
                     rpe = set.targetRpe,
                     restSeconds = set.restTimeSeconds,
                     durationSeconds = set.timeDuration,
-                    distance = set.distance
+                    distance = set.distance,
+                    percent = set.percent
                 )
             }
             RoutineExercise(
@@ -146,7 +148,8 @@ class CreateRoutineViewModel @Inject constructor(
                 sets = planned.ifEmpty { List(detail.sets.coerceAtLeast(1)) { PlannedSet(it + 1, repsMin = detail.reps.toIntOrNull()) } },
                 gifUrl = exercise.gifUrl,
                 localMediaPath = exercise.localMediaPath,
-                supersetId = detail.supersetGroupId
+                supersetId = detail.supersetGroupId,
+                interval = Interval.read(detail.timing)
             )
         }
         _state.value = CreateRoutineState(
@@ -204,6 +207,20 @@ class CreateRoutineViewModel @Inject constructor(
         if (exerciseIds.isEmpty()) return
         _state.update { state -> state.copy(exercises = state.exercises.filter { it.exerciseId !in exerciseIds }) }
         tidySupersets()
+    }
+
+    /** El peso de todas sus series, en kilos o como parte del máximo. */
+    fun setPercent(id: String, on: Boolean) = editSets(id) { sets -> sets.map { if (on) it.copy(percent = it.percent ?: 0, weight = null) else it.copy(percent = null) } }
+
+    /** Le pone reloj a un ejercicio, y a los que van con él en superserie las vueltas que les tocan. Null se lo quita. */
+    fun setInterval(id: String, interval: Interval?) = _state.update { state ->
+        val leader = state.exercises.find { it.id == id } ?: return@update state
+        val members = if (leader.supersetId == null) listOf(id) else state.exercises.filter { it.supersetId == leader.supersetId }.map { it.id }
+        state.copy(exercises = state.exercises.map { exercise ->
+            val member = members.indexOf(exercise.id).takeIf { it >= 0 } ?: return@map exercise
+            val sets = if (interval == null) exercise.sets else List(interval.setsOf(member, members.size)) { at -> (exercise.sets.getOrNull(at) ?: exercise.sets.last()).copy(number = at + 1) }
+            exercise.copy(interval = interval.takeIf { member == 0 }, sets = sets)
+        })
     }
 
     fun setRest(id: String, seconds: Int?) = editSets(id) { sets -> sets.map { it.copy(restSeconds = seconds) } }
@@ -282,7 +299,8 @@ class CreateRoutineViewModel @Inject constructor(
                         orderIndex = order,
                         sets = exercise.sets.size,
                         reps = exercise.sets.firstOrNull()?.repsText ?: "0",
-                        supersetGroupId = supersets[order]
+                        supersetGroupId = supersets[order],
+                        timing = exercise.interval?.write()
                     )
                 },
                 state.exercises.flatMap { it.toEntities(id) }

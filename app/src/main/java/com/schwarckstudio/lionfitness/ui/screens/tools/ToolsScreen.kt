@@ -39,6 +39,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.paceText
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Las cuentas que se hacen en un gimnasio. El nombre va en la dirección de la pantalla. */
 enum class Tool(@param:StringRes val title: Int, @param:StringRes val note: Int, val icon: ImageVector, val kind: RoutineKind) {
@@ -85,7 +86,7 @@ fun ToolsScreen(tool: Tool?, exerciseId: String?, viewModel: ToolsViewModel = hi
 /** El resultado con lo que ya se sabe de la persona; null si falta algo. */
 @Composable
 private fun ToolsUiState.summary(tool: Tool): String? = when (tool) {
-    Tool.Percent -> lifts.firstOrNull()?.let { stringResource(R.string.tool_percent_yours, it.name, it.max.localText(0)) }
+    Tool.Percent -> lifts.firstOrNull()?.let { stringResource(R.string.tool_percent_yours, it.name, it.max.weighed(0)) }
     Tool.Effort, Tool.Pace -> if (tool == Tool.Pace) run?.let { (seconds, meters) -> stringResource(R.string.tool_pace_yours, paceText(seconds, meters), (meters / 1000).localText(1)) } else null
     Tool.Points -> weight?.let { strengthPoints(form, it, squat ?: 0.0, bench ?: 0.0, deadlift ?: 0.0) }?.let { stringResource(R.string.tool_points_yours, it.dots.localText(0), it.wilks.localText(0), it.gl.localText(1)) }
     Tool.Body -> bmi(weight, height)?.let { bmi ->

@@ -71,7 +71,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import java.io.File
@@ -168,7 +168,7 @@ fun CompareWorkoutsScreen(first: String, second: String, viewModel: WorkoutsView
                 val look = remember(report) { report.toLook() }
                 LionCard(Modifier.weight(1f), onClick = { navigator.navigate(Screen.WorkoutDetail(report.id)) }) {
                     Text(report.startTime.toLocalDate().text("dMMM", appLocale).replace(".", ""), style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextSecondary)
-                    Text(report.volumeKg.localText(0), style = LionType.display, color = LionTheme.colors.TextPrimary, maxLines = 1)
+                    Text(report.volumeKg.localWeight(0), style = LionType.display, color = LionTheme.colors.TextPrimary, maxLines = 1)
                     Text(report.name, style = LionType.body.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     BothSides(look.shape, look.tint, Modifier.padding(top = LionSpace.x12).height(ShotHeight).align(Alignment.CenterHorizontally))
                 }

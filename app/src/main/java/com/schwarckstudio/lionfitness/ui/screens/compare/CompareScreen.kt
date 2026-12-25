@@ -67,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -203,12 +204,12 @@ private fun shareName(share: Float): Int = if (share >= 1f) R.string.compare_mai
 private fun Numbers(a: ExerciseNumbers, b: ExerciseNumbers) {
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         val rows = listOfNotNull(
-            if (a.max != null || b.max != null) Line(stringResource(R.string.exercise_one_rm_estimate), a.max?.let { "${it.localText(0)} kg" }, b.max?.let { "${it.localText(0)} kg" }, 0) else null,
+            if (a.max != null || b.max != null) Line(stringResource(R.string.exercise_one_rm_estimate), a.max?.let { it.weighed(0) }, b.max?.let { it.weighed(0) }, 0) else null,
             if (a.growth != null || b.growth != null) Line(stringResource(R.string.compare_growth), a.growth?.percent(), b.growth?.percent(), 0) else null,
             if (a.monthlyGrowth != null || b.monthlyGrowth != null) Line(stringResource(R.string.compare_monthly), a.monthlyGrowth?.percent(), b.monthlyGrowth?.percent(), compared(a.monthlyGrowth, b.monthlyGrowth)) else null,
             Line(stringResource(R.string.compare_times), a.times.toString(), b.times.toString(), a.times.compareTo(b.times)),
             Line(stringResource(R.string.report_sets), a.sets.toString(), b.sets.toString(), a.sets.compareTo(b.sets)),
-            if (a.kilos + b.kilos > 0) Line(stringResource(R.string.compare_kilos), "${a.kilos.localText(0)} kg", "${b.kilos.localText(0)} kg", a.kilos.compareTo(b.kilos)) else null,
+            if (a.kilos + b.kilos > 0) Line(stringResource(R.string.compare_kilos), a.kilos.weighed(0), b.kilos.weighed(0), a.kilos.compareTo(b.kilos)) else null,
             if (a.effort != null || b.effort != null) Line(stringResource(R.string.compare_effort), a.effort?.localText(1), b.effort?.localText(1), 0) else null,
             if (a.told + b.told > 0) Line(
                 stringResource(R.string.compare_pain), if (a.told > 0) stringResource(R.string.challenges_of, a.hurt, a.told) else null, if (b.told > 0) stringResource(R.string.challenges_of, b.hurt, b.told) else null, b.hurt.compareTo(a.hurt)

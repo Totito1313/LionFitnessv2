@@ -11,6 +11,7 @@ import com.schwarckstudio.lionfitness.data.model.Measure
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.local.BundledCatalog
+import com.schwarckstudio.lionfitness.data.mapper.toDomain
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.ServerCatalog
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
@@ -73,10 +74,12 @@ class BundledCatalogTest {
         catalog.install("es")
         dao.getExercises("es").first().forEach { exercise ->
             val saved = exercise.parts.orEmpty()
-            assertEquals(exercise.id, saved, writeParts(exercise.work.parts).orEmpty())
+            // Un estiramiento no trabaja nada, pero se sabe qué estira
+            val work = exercise.toDomain().let { if (it.isStretch) it.stretched else it.work }
+            assertEquals(exercise.id, saved, writeParts(work.parts).orEmpty())
             // Con partes o sin ellas, un ejercicio trabaja los mismos músculos y lo mismo
-            assertEquals(exercise.id, bodyWork(exercise.target, exercise.bodyPart, exercise.secondaryMuscles).muscles, exercise.work.muscles)
-            assertTrue(exercise.id, exercise.work.loose.isEmpty())
+            assertEquals(exercise.id, bodyWork(exercise.target, exercise.bodyPart, exercise.secondaryMuscles).muscles, work.muscles)
+            assertTrue(exercise.id, work.loose.isEmpty())
         }
     }
 

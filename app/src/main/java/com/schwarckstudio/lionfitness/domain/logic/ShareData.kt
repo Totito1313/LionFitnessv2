@@ -71,7 +71,7 @@ enum class SharePiece(private val es: String, private val en: String) {
 }
 
 /** Un ejercicio en una tarjeta: su mejor serie y, si se mira su fuerza, el máximo estimado y cuánto cambió. */
-data class ShareLine(val exercise: ExerciseReport, val mark: Mark?, val max: Double? = null, val change: Double? = null, val isRecord: Boolean = false)
+data class ShareLine(val exercise: ExerciseReport, val mark: Mark?, val max: Double? = null, val change: Double? = null, val isRecord: Boolean = false, val reps: Int? = null)
 
 /** Todo lo que una tarjeta puede enseñar. */
 data class ShareData(
@@ -176,7 +176,7 @@ fun shareDataOf(topic: ShareTopic, id: String?, reports: List<WorkoutReport>, bo
         volumeChange = if (topic == ShareTopic.Month) volumeChange(dated, from, to) else null,
         lines = when (topic) {
             ShareTopic.Workout -> done.map { ShareLine(it, it.best?.mark, isRecord = it.record != null) }.filter { it.mark != null }
-            ShareTopic.Progress, ShareTopic.Gym -> lifts.map { ShareLine(it.exercise, null, it.now, it.change) }
+            ShareTopic.Progress, ShareTopic.Gym -> lifts.map { ShareLine(it.exercise, null, it.now, it.change, reps = it.reps) }
             else -> done.bestLines()
         },
         records = done.mapNotNull { exercise -> exercise.record?.let { ShareLine(exercise, it.mark, isRecord = true) } }

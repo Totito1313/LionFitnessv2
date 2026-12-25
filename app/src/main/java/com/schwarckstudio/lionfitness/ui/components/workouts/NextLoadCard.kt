@@ -28,7 +28,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.inLanguage
-import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.weighed
 
 /** Qué peso probar y por qué. Con [onUse], para ponerlo en las series; sin él, solo se dice. */
 @Composable
@@ -40,7 +40,7 @@ fun NextLoadCard(next: NextLoad, modifier: Modifier = Modifier, color: Color = L
                 when (next.reason) { LoadReason.Up -> UiIcons.ArrowUp; LoadReason.Reps -> UiIcons.Repeat; LoadReason.Down -> UiIcons.ArrowDown; LoadReason.Back -> UiIcons.Clock },
                 color = if (next.reason == LoadReason.Up) colors.PositiveText else colors.InfoText
             )
-            Text(stringResource(R.string.load_try, next.kilos.localText(2), next.reps), Modifier.weight(1f), style = LionType.title, color = colors.TextPrimary)
+            Text(stringResource(R.string.load_try, next.kilos.weighed(2), next.reps), Modifier.weight(1f), style = LionType.title, color = colors.TextPrimary)
             if (onDismiss != null) LionIconButton(UiIcons.Close, stringResource(R.string.load_dismiss), onDismiss, size = LionSize.Medium)
         }
         Column(Modifier.padding(top = LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
@@ -53,7 +53,7 @@ fun NextLoadCard(next: NextLoad, modifier: Modifier = Modifier, color: Color = L
 @Composable
 internal fun NextLoad.why(): String {
     val done = lastReps.map { it.toString() }.let { if (it.size > 1) it.dropLast(1).joinToString(", ") + inLanguage(" y ", " and ") + it.last() else it.first() }
-    val kilos = lastKilos.localText(2)
+    val kilos = lastKilos.weighed(2)
     return when (reason) {
         LoadReason.Up -> stringResource(R.string.load_why_up, done, kilos)
         LoadReason.Reps -> stringResource(R.string.load_why_reps, done, kilos, reps)

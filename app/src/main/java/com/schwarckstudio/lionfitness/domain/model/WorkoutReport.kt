@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.totalWork
 
 /** Un entrenamiento terminado, con sus series ya agrupadas por ejercicio. Las cifras salen de las series. */
@@ -42,11 +43,15 @@ data class ExerciseReport(
     val gifUrl: String?,
     val localMediaPath: String?,
     val sets: List<WorkoutSetEntity>,
-    val measure: Measure = Measure.WEIGHT
+    val measure: Measure = Measure.WEIGHT,
+    val load: LoadRule = LoadRule(),
+    /** Lo que pesaba la persona ese día, si se sabe. */
+    val bodyKg: Double? = null
 ) {
     /** Las de calentamiento no cuentan para el volumen ni para los récords. */
     val workingSets: List<WorkoutSetEntity> get() = sets.filter { it.type != SetType.WARMUP }
-    val volumeKg: Double get() = workingSets.sumOf { it.weight * it.reps }
-    val record: WorkoutSetEntity? get() = sets.filter { it.isPersonalRecord }.minWithOrNull(compareBy(bestFirst) { it.mark })
-    val best: WorkoutSetEntity? get() = workingSets.minWithOrNull(compareBy(bestFirst) { it.mark })
+    /** Los kilos movidos de verdad: dos mancuernas son dos, y en unas dominadas se levanta uno mismo. */
+    val volumeKg: Double get() = workingSets.sumOf { load.volume(it.mark, bodyKg) }
+    val record: WorkoutSetEntity? get() = sets.filter { it.isPersonalRecord }.minWithOrNull(compareBy(bestFirst) { load.ranked(it.mark) })
+    val best: WorkoutSetEntity? get() = workingSets.minWithOrNull(compareBy(bestFirst) { load.ranked(it.mark) })
 }

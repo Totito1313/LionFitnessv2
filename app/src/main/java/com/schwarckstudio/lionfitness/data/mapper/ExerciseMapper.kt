@@ -41,7 +41,9 @@ fun ExerciseEntity.toDomain(): Exercise {
         parts = parts,
         compound = compound,
         isFavorite = isFavorite,
-        sameAs = sameAs
+        sameAs = sameAs,
+        loadRule = loadRule,
+        trainingMax = trainingMax
     )
 }
 
@@ -66,6 +68,8 @@ fun Exercise.toEntity(): ExerciseEntity {
         parts = parts,
         compound = compound,
         isFavorite = isFavorite,
-        sameAs = sameAs
+        sameAs = sameAs,
+        loadRule = loadRule,
+        trainingMax = trainingMax
     )
 }

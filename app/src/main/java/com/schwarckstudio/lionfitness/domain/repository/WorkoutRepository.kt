@@ -9,6 +9,8 @@ interface WorkoutRepository {
     /** La sesión con todas sus series, en una sola transacción. */
     suspend fun saveWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>)
     /** Corrige un entreno guardado. [others]: las series de otros días que cambian con ello, por los récords. */
+    /** Un historial que llega de golpe, entero o nada. [others], las series de aquí que dejan de ser récord. */
+    suspend fun saveWorkouts(sessions: List<WorkoutSessionEntity>, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>)
     suspend fun updateWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>)
     suspend fun deleteSession(sessionId: String)
     

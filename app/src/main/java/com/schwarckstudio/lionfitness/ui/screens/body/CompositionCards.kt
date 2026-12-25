@@ -33,8 +33,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
-import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitBar
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
@@ -42,11 +42,14 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
-import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
-import com.schwarckstudio.lionfitness.util.toLocalText
+import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightNumber
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -75,15 +78,15 @@ internal fun ChangeCard(points: List<Composition>, onOpen: () -> Unit) {
 /** «De los 2,2 kg que bajaste, 1,7 fueron grasa». */
 @Composable
 private fun CompositionChange.sentence(): String {
-    val total = abs(weight).localText(1)
+    val total = abs(weight).weighed(1)
     return when (kind) {
         ChangeKind.Same -> stringResource(R.string.change_same)
         ChangeKind.Recomposed -> stringResource(R.string.change_recomposed)
         ChangeKind.LostFat -> stringResource(R.string.change_lost_fat, total)
-        ChangeKind.LostBoth -> stringResource(R.string.change_lost_both, total, abs(fat).localText(1))
+        ChangeKind.LostBoth -> stringResource(R.string.change_lost_both, total, abs(fat).localWeight(1))
         ChangeKind.LostLean -> stringResource(R.string.change_lost_lean, total)
         ChangeKind.GainedLean -> stringResource(R.string.change_gained_lean, total)
-        ChangeKind.GainedBoth -> stringResource(R.string.change_gained_both, total, abs(fat).localText(1))
+        ChangeKind.GainedBoth -> stringResource(R.string.change_gained_both, total, abs(fat).localWeight(1))
         ChangeKind.GainedFat -> stringResource(R.string.change_gained_fat, total)
     }
 }
@@ -98,9 +101,9 @@ private fun Part(color: Color, label: String, kilos: Double, percent: Double, ch
             Box(Modifier.size(LionSpace.x10).background(color, LionShapes.Pill))
             Text(label, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         }
-        Text(figureWithUnit(kilos.localText(1), "kg"), style = LionType.section, color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(kilos.localWeight(1), Units.weight), style = LionType.section, color = LionTheme.colors.TextPrimary)
         val share = "${percent.localText(1)} %"
-        Text(if (change != null) "$share, ${change.signedText()} kg" else share, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        Text(if (change != null) "$share, ${change.signedWeight()} ${Units.weight}" else share, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
     }
 }
 
@@ -123,15 +126,15 @@ private fun PartHistory(title: String, points: List<Composition>, color: Color, 
     var selected by remember(points) { mutableStateOf<Int?>(null) }
     val locale = appLocale
     val shown = points[selected?.coerceAtMost(points.lastIndex) ?: points.lastIndex]
-    val change = stringResource(R.string.body_change, (value(points.last()) - value(points.first())).signedText(), "kg", dayText(points.first().day))
+    val change = stringResource(R.string.body_change, (value(points.last()) - value(points.first())).signedWeight(), Units.weight, dayText(points.first().day))
     Column {
         Text(title, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
-        Text(figureWithUnit(value(shown).localText(1), "kg"), style = LionType.figure, color = LionTheme.colors.TextPrimary)
+        Text(figureWithUnit(value(shown).localWeight(1), Units.weight), style = LionType.figure, color = LionTheme.colors.TextPrimary)
         Text(if (selected == null) change else dayText(shown.day), style = LionType.body, color = LionTheme.colors.TextSecondary)
         Spacer(Modifier.height(LionSpace.x12))
         LionLineChart(
             values = points.map(value), days = points.map { it.day }, startLabel = dayText(points.first().day), endLabel = dayText(points.last().day),
-            selected = selected, onSelect = { selected = it }, description = "$title. $change", format = { it.toLocalText(locale, 1) }, color = color, height = ChartHeight
+            selected = selected, onSelect = { selected = it }, description = "$title. $change", format = { it.weightNumber(locale, 1) }, color = color, height = ChartHeight
         )
     }
 }

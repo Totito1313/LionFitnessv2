@@ -4,6 +4,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.model.ExerciseReport
+import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.domain.model.Records
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 import com.schwarckstudio.lionfitness.domain.model.mark
@@ -55,14 +56,41 @@ fun recordsAfterFix(sessionId: String, startTime: Long, fixed: List<WorkoutSetEn
     touched.forEach { exerciseId ->
         class Day(val isFixed: Boolean, val start: Long, val sets: List<WorkoutSetEntity>, val measure: Measure)
         val measure = history.firstNotNullOfOrNull { report -> report.exercises.find { it.exerciseId == exerciseId }?.measure } ?: Measure.WEIGHT
+        val load = history.firstNotNullOfOrNull { report -> report.exercises.find { it.exerciseId == exerciseId }?.load } ?: LoadRule()
         val days = (history.filter { it.id != sessionId }.mapNotNull { report -> report.exercises.find { it.exerciseId == exerciseId }?.let { Day(false, report.startTime, it.workingSets, measure) } } +
             Day(true, startTime, fixed.filter { it.exerciseId == exerciseId && it.type != SetType.WARMUP }, measure)).sortedBy { it.start }
         val first = days.indexOfFirst { it.isFixed }
         days.drop(first).forEachIndexed { index, day ->
-            val before = days.take(first + index).flatMap { it.sets }.map { it.mark }
-            val best = Records.find(measure, day.sets.map { it.mark }, before)?.let { day.sets[it] }
+            val before = days.take(first + index).flatMap { it.sets }.map { load.ranked(it.mark) }
+            val best = Records.find(measure, day.sets.map { load.ranked(it.mark) }, before)?.let { day.sets[it] }
             if (day.isFixed) best?.let { record -> sets.indexOfFirst { it === record || (it.setNumber == record.setNumber && it.exerciseId == record.exerciseId) }.takeIf { it >= 0 }?.let { sets[it] = sets[it].copy(isPersonalRecord = true) } }
             else day.sets.forEach { set -> (set === best).let { isRecord -> if (set.isPersonalRecord != isRecord) others += set.copy(isPersonalRecord = isRecord) } }
+        }
+    }
+    return FixedRecords(sets, others)
+}
+
+/**
+ * Qué series son récord cuando entra de golpe un historial ([imported]: cuándo empezó cada entreno y sus series). Se repasan en orden todas las de cada ejercicio, las que
+ * llegan y las que ya había. [kindOf] dice en qué se mide un ejercicio y cómo se cuentan sus kilos.
+ */
+fun recordsAfterImport(imported: List<Pair<Long, List<WorkoutSetEntity>>>, history: List<WorkoutReport>, kindOf: (exerciseId: String) -> Pair<Measure, LoadRule>): FixedRecords {
+    class Day(val isNew: Boolean, val start: Long, val sets: List<WorkoutSetEntity>)
+    val sets = mutableListOf<WorkoutSetEntity>()
+    val others = mutableListOf<WorkoutSetEntity>()
+    val arriving = imported.flatMap { (start, all) -> all.groupBy { it.exerciseId }.map { (id, same) -> id to Day(true, start, same) } }.groupBy({ it.first }, { it.second })
+    val here = history.flatMap { report -> report.exercises.map { it.exerciseId to Day(false, report.startTime, it.sets) } }.groupBy({ it.first }, { it.second })
+    arriving.forEach { (exerciseId, new) ->
+        val (measure, load) = kindOf(exerciseId)
+        var before = emptyList<Mark>()
+        (new + here[exerciseId].orEmpty()).sortedBy { it.start }.forEach { day ->
+            val working = day.sets.filter { it.type != SetType.WARMUP }
+            val marks = working.map { load.ranked(it.mark) }
+            val best = Records.find(measure, marks, before)?.let { working[it] }
+            if (day.isNew) sets += day.sets.map { it.copy(isPersonalRecord = it === best) }
+            else day.sets.forEach { set -> if (set.isPersonalRecord != (set === best)) others += set.copy(isPersonalRecord = set === best) }
+            // De las repeticiones basta con las marcas que ninguna otra supera: en años de historial, unas pocas
+            before = (before + marks).let { all -> if (measure.hasReps) Records.toBeat(all).map { Mark(it.weight, it.reps) } else all }
         }
     }
     return FixedRecords(sets, others)

@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
+import com.schwarckstudio.lionfitness.domain.logic.Interval
+import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
 import com.schwarckstudio.lionfitness.domain.logic.bodyWork
 import kotlinx.serialization.Serializable
@@ -31,8 +33,14 @@ data class ActiveWorkoutExercise(
     /** Con qué se hace, como lo dice el catálogo. */
     val equipment: String? = null,
     /** Lo que hay que batir para que una serie sea récord. */
-    val toBeat: List<RecordLine> = emptyList()
+    val toBeat: List<RecordLine> = emptyList(),
+    val loadRule: String? = null,
+    /** Si se hace por tiempo, cómo: ver [Interval]. En una superserie lo lleva el primero. */
+    val timing: String? = null
 ) {
+    val interval: Interval? get() = Interval.read(timing)
+
+    val load: LoadRule get() = LoadRule.of(loadRule, exerciseId, exerciseName, equipment.orEmpty(), measure)
     val work: BodyWork get() = bodyWork(target, parts = parts)
     val completedSets: Int get() = sets.count { it.isCompleted }
     val isCompleted: Boolean get() = sets.isNotEmpty() && sets.all { it.isCompleted }

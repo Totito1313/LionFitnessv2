@@ -59,7 +59,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.shown
+import com.schwarckstudio.lionfitness.util.shownUnit
 import com.schwarckstudio.lionfitness.util.signedText
+import com.schwarckstudio.lionfitness.util.weighed
 import java.io.File
 import java.time.LocalDate
 
@@ -141,7 +144,7 @@ private fun Comparison(before: ProgressPhotoEntity, after: ProgressPhotoEntity, 
             Row(Modifier.fillMaxWidth()) {
                 Text(change.metric.label(), Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.TextSecondary)
                 Text(
-                    stringResource(R.string.photos_change, change.before.localText(1), change.after.localText(1), change.metric.unit, change.delta.signedText()), style = LionType.number, color = LionTheme.colors.TextPrimary
+                    stringResource(R.string.photos_change, change.metric.shown(change.before).localText(1), change.metric.shown(change.after).localText(1), change.metric.shownUnit, change.metric.shown(change.delta).signedText()), style = LionType.number, color = LionTheme.colors.TextPrimary
                 )
             }
         }
@@ -157,7 +160,7 @@ private fun PhotoSheet(
     if (removing) return LionConfirmSheet(
         stringResource(R.string.photos_remove_title), stringResource(R.string.photos_remove_message), stringResource(R.string.common_delete), onRemove, { removing = false }, icon = UiIcons.Trash, destructive = true
     )
-    LionSheet(onDismiss, title = photo.dayText(), subtitle = listOfNotNull(photo.muscle?.label, photo.pose.label, weight?.let { "${it.localText(1)} kg" }).joinToString(" · "), scrolls = false) {
+    LionSheet(onDismiss, title = photo.dayText(), subtitle = listOfNotNull(photo.muscle?.label, photo.pose.label, weight?.let { it.weighed(1) }).joinToString(" · "), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             ProgressPhoto(photo, file, Modifier.fillMaxWidth().aspectRatio(PhotoRatio), label = null)
             photo.note?.let { Text(it, style = LionType.body, color = LionTheme.colors.TextPrimary) }
