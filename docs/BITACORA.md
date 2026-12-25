@@ -20,6 +20,12 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - Al cambiar de idioma, Ejercicios se abría a media lista.
 - Tres filas que se deslizan de lado se cortaban antes del borde de la pantalla.
 
+- Con un entreno en marcha se llamaba al reloj cada segundo aunque no hubiera ninguno con la app. Ahora solo si lo hay (`CAPABILITY_WATCH`): **la app del reloj tiene que decir ese nombre
+  en su `wear.xml`** (LF-701).
+
+**Comprobado:** 707 pruebas. En el emulador (Android 17), las pantallas principales en claro, oscuro, inglés, letra grande y en horizontal; los avisos de Comunidad y el rugido, con un
+compañero simulado por el servidor de verdad.
+
 **Medido en el emulador (60 Hz, R8 y perfil base):** abrir en frío, de 1,2 a 1,4 s con Inicio ya con datos. Al deslizar, ya en caliente, la mitad de los fotogramas en 17 ms y el
 95 % por debajo de 20 ms en Comunidad, Ejercicios y Diario. Sin caídas ni avisos de la app en el registro.
 
