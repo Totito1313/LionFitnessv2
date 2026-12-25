@@ -16,7 +16,9 @@ notificación en vivo con sus botones, cerrar la app a la fuerza y volver, el r�
 - Con pocos entrenos: el cuerpo cortado en la tarjeta de Músculos y media tarjeta de Fuerza vacía.
 - Los títulos de dos líneas se reparten, para no dejar una palabra sola.
 
-**Fluidez en ese teléfono, a 60 Hz:** entre el 0 y el 5 % de fotogramas tarde al deslizar Inicio, Progreso, Entrenos, Cuerpo y Ejercicios recién abierta la app.
+**Fluidez en ese teléfono, a 60 Hz:** entre el 0 y el 5 % de fotogramas tarde al deslizar Inicio, Progreso, Entrenos, Cuerpo y Ejercicios recién abierta la app. Lo más pesado es entrar en el descanso: del 12 al 15 %.
+
+**Comprobado:** 725 pruebas. En el teléfono, ya con el arreglo: en silencio y desde el escritorio, Android registra la vibración del descanso como alarma y la da entera.
 
 **Sin comprobar:** el sonido con música, escanear un QR y grabar una pegatina de verdad, Health Connect con permiso, la pantalla bloqueada y todo lo que pide otra persona.
 
