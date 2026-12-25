@@ -9,6 +9,7 @@ import com.schwarckstudio.lionfitness.data.local.dao.GymVisitDao
 import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.repository.CloudRepository
+import com.schwarckstudio.lionfitness.data.repository.CommunityException
 import com.schwarckstudio.lionfitness.data.repository.CommunityRepository
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.GymException
@@ -30,6 +31,7 @@ import com.schwarckstudio.lionfitness.domain.logic.pulse
 import com.schwarckstudio.lionfitness.domain.logic.stickerStep
 import com.schwarckstudio.lionfitness.domain.logic.throughTheDoor
 import com.schwarckstudio.lionfitness.domain.logic.without
+import com.schwarckstudio.lionfitness.domain.manager.ChallengeTeller
 import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import com.schwarckstudio.lionfitness.service.CommunityWorker
 import com.schwarckstudio.lionfitness.service.GymWorker
@@ -51,6 +53,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -64,6 +67,9 @@ import kotlinx.coroutines.launch
 
 /** Lo que se espera a Inicio, como mucho, antes de enseñarlo como esté. */
 private const val LAUNCH_PATIENCE = 1_200L
+
+/** Lo que tarda un entreno en estar guardado, de sobra. */
+private const val SAVED_BY = 2_000L
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -82,6 +88,7 @@ class MainViewModel @Inject constructor(
     private val visits: GymVisitDao,
     private val startRoutine: StartRoutineUseCase,
     private val faults: FaultStore,
+    private val challenges: ChallengeTeller,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     userRepository: UserRepository
 ) : ViewModel() {
@@ -293,6 +300,13 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { cloud.follow() }
         // Con el primer gimnasio empieza a mirar si hay avisos; al salir de la cuenta no queda nada de ellos
         viewModelScope.launch { gyms.gyms.map { it.isNotEmpty() }.distinctUntilChanged().collect { if (it) GymWorker.follow(context) } }
+        // Al acabar un entreno, los retos con otros se ponen al día
+        viewModelScope.launch {
+            workoutManager.state.map { it.isActive }.distinctUntilChanged().drop(1).filter { !it }.collect {
+                delay(SAVED_BY)
+                try { challenges.tell() } catch (e: CommunityException) { Log.i("Community", "Reto sin contar: ${e.problem}") }
+            }
+        }
         viewModelScope.launch { community.state.map { it.me != null && it.alerts }.distinctUntilChanged().collect { if (it) CommunityWorker.follow(context) } }
         viewModelScope.launch {
             authRepository.initialSessionStatus.collect { status ->

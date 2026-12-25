@@ -5,11 +5,14 @@ import android.util.AtomicFile
 import android.util.Log
 import com.schwarckstudio.lionfitness.domain.logic.goesTo
 import com.schwarckstudio.lionfitness.domain.logic.roared
+import com.schwarckstudio.lionfitness.domain.logic.withMine
 import com.schwarckstudio.lionfitness.domain.logic.withOlder
 import com.schwarckstudio.lionfitness.domain.model.CommunityMe
 import com.schwarckstudio.lionfitness.domain.model.CommunityNews
 import com.schwarckstudio.lionfitness.domain.model.FeedItem
 import com.schwarckstudio.lionfitness.domain.model.FriendWeek
+import com.schwarckstudio.lionfitness.domain.model.GroupChallenge
+import com.schwarckstudio.lionfitness.domain.model.GroupMetric
 import com.schwarckstudio.lionfitness.domain.model.PostComment
 import com.schwarckstudio.lionfitness.domain.model.PostKind
 import com.schwarckstudio.lionfitness.domain.model.ReportReason
@@ -50,7 +53,7 @@ class CommunityException(val problem: CommunityProblem, cause: Throwable? = null
 /** Lo último que se supo de Comunidad. [me]: null si aún no se ha entrado. */
 @Serializable
 data class CommunityState(
-    val me: CommunityMe? = null, val feed: List<FeedItem> = emptyList(), val hasMore: Boolean = false, val week: List<FriendWeek> = emptyList(),
+    val me: CommunityMe? = null, val feed: List<FeedItem> = emptyList(), val hasMore: Boolean = false, val week: List<FriendWeek> = emptyList(), val challenges: List<GroupChallenge> = emptyList(),
     /** Si se avisa de lo que otros hacen con lo mío, y hasta cuándo se ha avisado ya. */
     val alerts: Boolean = true, val told: String? = null
 )
@@ -110,8 +113,9 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
         val who = asking { postgrest.rpc("my_community").data }.let { if (it.isBlank() || it == "null") null else json.decodeFromString<CommunityMe>(it) }
         val feed = page(null)
         val week = if (who == null) emptyList() else asking { json.decodeFromString<List<FriendWeek>>(postgrest.rpc("community_week", buildJsonObject { put("since", LocalDate.now().with(DayOfWeek.MONDAY).atStartOfDay(ZoneId.systemDefault()).toInstant().toString()) }).data) }
+        val challenges = if (who == null) emptyList() else challenges()
         // Quien acaba de entrar no necesita que le avisen de lo de antes
-        keep { it.copy(me = who, feed = feed, hasMore = feed.size >= PAGE, week = week, told = if (who == null) null else it.told ?: Instant.now().toString()) }
+        keep { it.copy(me = who, feed = feed, hasMore = feed.size >= PAGE, week = week, challenges = challenges, told = if (who == null) null else it.told ?: Instant.now().toString()) }
     }
 
     /** Lo que otros han hecho con lo mío y aún no se ha avisado. Al pedirlo se da por avisado. */
@@ -226,6 +230,46 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
             keep { it.copy(feed = it.feed.goesTo(postId, !on)) }
             throw e
         }
+    }
+
+    // Los retos en grupo
+
+    private suspend fun challenges(): List<GroupChallenge> = asking { json.decodeFromString<List<GroupChallenge>>(postgrest.rpc("my_challenges").data) }.filter { it.measures != null }
+
+    /** [goal]: lo que hay que juntar entre todos; sin él, gana quien más. [gymId]: para la gente de ese gimnasio, y solo quien lo lleva. */
+    suspend fun createChallenge(title: String, metric: GroupMetric, goal: Int?, starts: LocalDate, ends: LocalDate, gymId: String?) {
+        asking {
+            postgrest.rpc("create_challenge", buildJsonObject {
+                put("title", title.trim()); put("metric", metric.key); put("goal", goal); put("starts", starts.toString()); put("ends", ends.toString()); put("gym", gymId)
+            })
+        }
+        reloadChallenges()
+    }
+
+    suspend fun joinChallenge(id: String, on: Boolean) {
+        asking { postgrest.rpc("join_challenge", buildJsonObject { put("challenge", id); put("joining", on) }) }
+        reloadChallenges()
+    }
+
+    /** Lo que llevo en un reto. Se ve al momento, y el servidor se lo cuenta a los demás. */
+    suspend fun tellChallenge(id: String, value: Int) {
+        asking { postgrest.rpc("tell_challenge", buildJsonObject { put("challenge", id); put("reached", value) }) }
+        keep { state -> state.copy(challenges = state.challenges.map { if (it.id == id) it.withMine(value) else it }) }
+    }
+
+    suspend fun deleteChallenge(id: String) {
+        asking { postgrest.rpc("delete_challenge", buildJsonObject { put("challenge", id) }) }
+        keep { state -> state.copy(challenges = state.challenges.filter { it.id != id }) }
+    }
+
+    suspend fun reportChallenge(id: String, reason: ReportReason) {
+        asking { postgrest.rpc("report_challenge", buildJsonObject { put("challenge", id); put("why", reason.key) }) }
+        keep { state -> state.copy(challenges = state.challenges.filter { it.id != id }) }
+    }
+
+    private suspend fun reloadChallenges() {
+        val all = challenges()
+        keep { it.copy(challenges = all) }
     }
 
     suspend fun delete(postId: String) {

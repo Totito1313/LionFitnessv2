@@ -201,16 +201,8 @@ internal fun WeekCard(week: List<FriendWeek>) = LionCard(Modifier.fillMaxWidth()
     val most = week.maxOf { it.workouts }.coerceAtLeast(1)
     val told = week.take(MostInWeek).let { top -> if (top.any { it.mine }) top else top.dropLast(1) + week.filter { it.mine } }
     told.forEach { one ->
-        Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-            Avatar(one.person, LionSize.Medium)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-                Row {
-                    Text(if (one.mine) stringResource(R.string.feed_you) else one.name, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(listOfNotNull(pluralStringResource(R.plurals.feed_workouts, one.workouts, one.workouts), durationText(one.minutes * 60L).takeIf { one.minutes > 0 }).joinToString(" · "), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
-                }
-                LionProgressBar(one.workouts.toFloat() / most, color = one.color?.let(::parseHexColor)?.readableOn(LionTheme.colors.CardBackground, 3f) ?: LionTheme.colors.Chart, height = LionSpace.x6)
-            }
-        }
+        val done = listOfNotNull(pluralStringResource(R.plurals.feed_workouts, one.workouts, one.workouts), durationText(one.minutes * 60L).takeIf { one.minutes > 0 }).joinToString(" · ")
+        PersonBar(one.person, one.mine, done, one.workouts.toFloat() / most)
     }
 }
 

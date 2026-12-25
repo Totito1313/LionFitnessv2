@@ -21,6 +21,7 @@ import com.schwarckstudio.lionfitness.MainActivity
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.repository.CommunityException
 import com.schwarckstudio.lionfitness.data.repository.CommunityRepository
+import com.schwarckstudio.lionfitness.domain.manager.ChallengeTeller
 import com.schwarckstudio.lionfitness.domain.model.CommunityNews
 import com.schwarckstudio.lionfitness.domain.model.NewsKind
 import com.schwarckstudio.lionfitness.util.AppLanguage
@@ -38,18 +39,21 @@ class CommunityWorker(context: Context, params: WorkerParameters) : CoroutineWor
     @InstallIn(SingletonComponent::class)
     interface Needs {
         fun community(): CommunityRepository
+        fun challenges(): ChallengeTeller
     }
 
     override suspend fun doWork(): Result {
-        val community = EntryPointAccessors.fromApplication<Needs>(applicationContext).community()
+        val needs = EntryPointAccessors.fromApplication<Needs>(applicationContext)
+        val community = needs.community()
         val state = community.state.first()
-        if (state.me == null || !state.alerts) {
-            WorkManager.getInstance(applicationContext).cancelUniqueWork(NAME)
-            return Result.success()
-        }
         try {
+            if (state.me != null) needs.challenges().tell()
+            if (state.me == null || !state.alerts) {
+                WorkManager.getInstance(applicationContext).cancelUniqueWork(NAME)
+                return Result.success()
+            }
             val news = community.news().take(MOST)
-            news.forEach { show(applicationContext, it) }
+            news.forEach { show(applicationContext, it, state.me.name) }
             if (news.size > 1) gather(applicationContext)
         } catch (e: CommunityException) {
             // Lo que no se pudo preguntar sigue ahí para la próxima
@@ -77,12 +81,14 @@ class CommunityWorker(context: Context, params: WorkerParameters) : CoroutineWor
             WorkManager.getInstance(context).enqueueUniqueWork("$NAME-now", ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<CommunityWorker>().setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED)).build())
         }
 
-        private fun show(context: Context, news: CommunityNews) {
+        private fun show(context: Context, news: CommunityNews, me: String) {
             val words = AppLanguage.wrap(context)
             val (title, text) = when (news.type) {
                 NewsKind.Comment -> words.getString(R.string.news_comment, news.who) to news.text.orEmpty()
                 NewsKind.Roar -> (if (news.many > 1) words.resources.getQuantityString(R.plurals.news_roars, news.many - 1, news.who, news.many - 1) else words.getString(R.string.news_roar, news.who)) to news.title.orEmpty()
                 NewsKind.Friend -> words.getString(R.string.friends_added, news.who) to words.getString(R.string.news_friend_text)
+                NewsKind.Joined -> (if (news.many > 1) words.resources.getQuantityString(R.plurals.news_joined, news.many - 1, news.who, news.many - 1) else words.getString(R.string.news_joined_one, news.who)) to news.title.orEmpty()
+                NewsKind.Over -> words.getString(R.string.news_over, news.title.orEmpty()) to (if (news.who.isEmpty()) words.getString(R.string.news_over_text) else if (news.who == me) words.getString(R.string.challenge_won_me) else words.getString(R.string.challenge_won, news.who))
                 null -> return
             }
             // Los rugidos de una misma publicación se juntan en un solo aviso

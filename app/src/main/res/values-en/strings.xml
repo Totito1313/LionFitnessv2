@@ -3345,4 +3345,49 @@
     <string name="credits_google_note">It reads QR codes and talks to the watch. It is used under Google’s terms, which are on its page.</string>
     <string name="credits_open">Open its page</string>
     <string name="font_phone">Your phone’s</string>
+    <string name="challenge_tile">Start a challenge</string>
+    <string name="challenge_tile_note">Against or together</string>
+    <string name="challenge_new">A new challenge</string>
+    <string name="challenge_versus">Most wins</string>
+    <string name="challenge_together">All together</string>
+    <string name="challenge_name">Name</string>
+    <string name="challenge_days">Training days</string>
+    <string name="challenge_kilos">Weight moved</string>
+    <string name="challenge_minutes">Time</string>
+    <string name="challenge_who_days">Who trains more days?</string>
+    <string name="challenge_who_kilos">Who moves more weight?</string>
+    <string name="challenge_who_minutes">Who trains longer?</string>
+    <string name="challenge_title_together">All for one</string>
+    <string name="challenge_goal">What to add up</string>
+    <string name="challenge_week">Until Sunday</string>
+    <string name="challenge_seven">7 days</string>
+    <string name="challenge_thirty">30 days</string>
+    <string name="challenge_month">This month</string>
+    <string name="challenge_until">Until %1$s</string>
+    <string name="challenge_note">Whoever joins shows their number in this challenge, and nothing else about their workouts</string>
+    <string name="challenge_go">Start it</string>
+    <string name="challenge_rule_days">Whoever trains more days wins</string>
+    <string name="challenge_rule_kilos">Whoever moves more weight wins</string>
+    <string name="challenge_rule_minutes">Whoever trains longer wins</string>
+    <string name="challenge_rule_together">Everyone’s adds up</string>
+    <plurals name="challenge_day_count"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
+    <plurals name="challenge_people"><item quantity="one">%1$d person in</item><item quantity="other">%1$d people in</item></plurals>
+    <plurals name="challenge_left"><item quantity="one">%1$d day left</item><item quantity="other">%1$d days left</item></plurals>
+    <string name="challenge_last_day">Last day</string>
+    <string name="challenge_from">From %1$s</string>
+    <string name="challenge_over">Finished</string>
+    <string name="challenge_so_far">%1$s of %2$s</string>
+    <string name="challenge_reached">Done!</string>
+    <string name="challenge_missed">Not this time</string>
+    <string name="challenge_nobody">Nobody got to train</string>
+    <string name="challenge_won">%1$s won</string>
+    <string name="challenge_won_me">You won!</string>
+    <string name="challenge_by">Started by %1$s</string>
+    <string name="challenge_leave">Leave the challenge</string>
+    <string name="challenge_delete">Delete the challenge</string>
+    <string name="challenge_delete_note">It disappears for everyone</string>
+    <string name="news_joined_one">%1$s joined your challenge</string>
+    <plurals name="news_joined"><item quantity="one">%1$s and %2$d more person joined your challenge</item><item quantity="other">%1$s and %2$d more people joined your challenge</item></plurals>
+    <string name="news_over">“%1$s” is over</string>
+    <string name="news_over_text">See how it ended</string>
 </resources>

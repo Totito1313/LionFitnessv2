@@ -121,6 +121,8 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
         FRIENDS -> state.me?.let { FriendsSheet(it, state.isWorking, viewModel, close) }
         WRITE -> WriteSheet(gym.gyms, viewModel, onPosted = { scope.launch { list.animateScrollToItem(0) } }, onDismiss = close)
         COMMENTS -> if (item != null) CommentsSheet(item, state, viewModel, close)
+        CHALLENGE -> NewChallengeSheet(gym.gyms, state.isWorking, viewModel, close)
+        CHALLENGE_OPEN -> state.community.challenges.find { it.id == open }?.let { GroupChallengeSheet(it, state.isWorking, viewModel, close) }
         MENU -> if (item != null) PostMenuSheet(item, state.isWorking, viewModel, close)
     }
     val saved = stringResource(R.string.feed_kept)
@@ -135,7 +137,7 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
     val shown = remember(state.community.feed, filter) { state.community.feed.from(filter) }
     LionRefresh(state.isPulled, { viewModel.refresh(isPulled = true) }) { LazyColumn(Modifier.fillMaxSize(), list, contentPadding = barsPadding(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         item(key = "tiles") {
-            CommunityTiles(gym.gyms, state.me?.friends?.size, onGym = { navigator.navigate(Screen.Gym(it)) }, onJoinGym = { withAccount(JOIN_GYM) }, onPack = { sheet = PACK }, onFriends = { withAccount(FRIENDS) }) { navigator.replaceAll(Screen.Routines) }
+            CommunityTiles(gym.gyms, state.me?.friends?.size, onGym = { navigator.navigate(Screen.Gym(it)) }, onJoinGym = { withAccount(JOIN_GYM) }, onPack = { sheet = PACK }, onFriends = { withAccount(FRIENDS) }, onChallenge = { withAccount(CHALLENGE) }) { navigator.replaceAll(Screen.Routines) }
         }
         val me = state.me
         if (me != null) item(key = "write") { WritePill(me.person) { sheet = WRITE } }
@@ -147,6 +149,7 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
             }) { PosterArt(UiIcons.Community) }
         }
         if (state.community.week.size > 1) item(key = "week") { WeekCard(state.community.week) }
+        items(state.community.challenges, key = { "challenge-" + it.id }) { one -> GroupChallengeCard(one, state.isWorking, { viewModel.joinChallenge(one.id, true) }, Modifier.animateItem()) { open = one.id; sheet = CHALLENGE_OPEN } }
         // Con gente de los dos lados, se puede mirar solo uno
         if (hasGym && hasFriends) item(key = "filter") {
             LionTabs(listOf(R.string.feed_all, R.string.friends_title, R.string.feed_gym).map { stringResource(it) }, filter.ordinal, { filter = FeedFilter.entries[it] })
@@ -167,10 +170,12 @@ private const val FRIENDS = "friends"
 private const val WRITE = "write"
 private const val COMMENTS = "comments"
 private const val MENU = "menu"
+private const val CHALLENGE = "challenge"
+private const val CHALLENGE_OPEN = "challenge-open"
 
 /** Lo que se hace con otros, en widgets de una celda que se deslizan. El del gimnasio lleva su color y lo que queda de membresía. */
 @Composable
-private fun CommunityTiles(gyms: List<MyGym>, friends: Int?, onGym: (id: String) -> Unit, onJoinGym: () -> Unit, onPack: () -> Unit, onFriends: () -> Unit, onRoutines: () -> Unit) {
+private fun CommunityTiles(gyms: List<MyGym>, friends: Int?, onGym: (id: String) -> Unit, onJoinGym: () -> Unit, onPack: () -> Unit, onFriends: () -> Unit, onChallenge: () -> Unit, onRoutines: () -> Unit) {
     val list = rememberLazyListState()
     val side = LionTheme.tokens.topBar.side.dp
     LazyRow(Modifier.bleed(side).fadingEdges(list, vertical = false), list, PaddingValues(horizontal = side), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
@@ -180,6 +185,7 @@ private fun CommunityTiles(gyms: List<MyGym>, friends: Int?, onGym: (id: String)
         }
         if (gyms.isEmpty()) item(key = "join") { CommunityTile(UiIcons.Gym, stringResource(R.string.gym_mine), stringResource(R.string.feed_tile_join), null, onJoinGym) }
         item(key = "pack") { CommunityTile(UiIcons.Users, stringResource(R.string.feed_tile_pack), stringResource(R.string.feed_tile_pack_note), null, onPack) }
+        item(key = "challenge") { CommunityTile(UiIcons.Trophy, stringResource(R.string.challenge_tile), stringResource(R.string.challenge_tile_note), null, onChallenge) }
         item(key = "friends") {
             CommunityTile(UiIcons.User, stringResource(R.string.friends_title), if (friends == null || friends == 0) stringResource(R.string.friends_add) else pluralStringResource(R.plurals.friends_count, friends, friends), null, onFriends)
         }

@@ -15,6 +15,8 @@ import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.domain.logic.Pack
 import com.schwarckstudio.lionfitness.domain.logic.postOf
 import com.schwarckstudio.lionfitness.domain.logic.recordsOf
+import com.schwarckstudio.lionfitness.domain.manager.ChallengeTeller
+import com.schwarckstudio.lionfitness.domain.model.GroupMetric
 import com.schwarckstudio.lionfitness.domain.model.PostComment
 import com.schwarckstudio.lionfitness.domain.model.PostKind
 import com.schwarckstudio.lionfitness.domain.model.PostedBadge
@@ -31,6 +33,7 @@ import com.schwarckstudio.lionfitness.util.QrCodeGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.status.SessionStatus
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +72,7 @@ data class CommunityUiState(
 @HiltViewModel
 class CommunityViewModel @Inject constructor(
     private val repository: CommunityRepository, private val getReports: GetWorkoutReportsUseCase, private val getLooks: GetRoutineLooksUseCase, private val routines: RoutinesRepository, private val saveRoutine: SaveSharedRoutineUseCase,
-    private val qr: QrCodeGenerator, auth: Auth
+    private val challenges: ChallengeTeller, private val qr: QrCodeGenerator, auth: Auth
 ) : ViewModel() {
     private data class Work(val isWorking: Boolean = false, val isRefreshing: Boolean = false, val isPulled: Boolean = false, val problem: Int? = null, val comments: List<PostComment>? = null)
 
@@ -92,6 +95,7 @@ class CommunityViewModel @Inject constructor(
             try {
                 repository.refresh()
                 repository.seen()
+                challenges.tell()
             } catch (e: CommunityException) {
                 Log.i("Community", "Sin poner al día: ${e.problem}")
                 if (isPulled) work.update { it.copy(problem = e.problem.text) }
@@ -121,6 +125,17 @@ class CommunityViewModel @Inject constructor(
     fun addFriend(code: String, onAdded: (name: String) -> Unit) = act { onAdded(repository.addFriend(code)) }
     fun removeFriend(id: String, block: Boolean, onDone: () -> Unit = {}) = act { repository.removeFriend(id, block); onDone() }
     fun unblock(id: String) = act { repository.unblock(id) }
+
+    fun createChallenge(title: String, metric: GroupMetric, goal: Int?, ends: LocalDate, gymId: String?, onDone: () -> Unit) = act {
+        repository.createChallenge(title, metric, goal, LocalDate.now(), ends, gymId)
+        onDone()
+        challenges.tell()
+    }
+
+    /** Al apuntarse se cuenta ya lo que se llevaba desde que empezó. */
+    fun joinChallenge(id: String, on: Boolean) = act { repository.joinChallenge(id, on); if (on) challenges.tell() }
+    fun deleteChallenge(id: String, onDone: () -> Unit) = act { repository.deleteChallenge(id); onDone() }
+    fun reportChallenge(id: String, reason: ReportReason, onDone: () -> Unit) = act { repository.reportChallenge(id, reason); onDone() }
 
     fun roar(id: String, on: Boolean) {
         viewModelScope.launch { try { repository.roar(id, on) } catch (e: CommunityException) { work.update { it.copy(problem = e.problem.text) } } }

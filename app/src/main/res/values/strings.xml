@@ -3450,4 +3450,49 @@
     <string name="credits_google_note">Lee los códigos QR y habla con el reloj. Se usa con las condiciones de Google, que están en su página.</string>
     <string name="credits_open">Abrir su página</string>
     <string name="font_phone">La del teléfono</string>
+    <string name="challenge_tile">Lanzar un reto</string>
+    <string name="challenge_tile_note">A competir o a una</string>
+    <string name="challenge_new">Un reto nuevo</string>
+    <string name="challenge_versus">Gana quien más</string>
+    <string name="challenge_together">Entre todos</string>
+    <string name="challenge_name">Nombre</string>
+    <string name="challenge_days">Días de entreno</string>
+    <string name="challenge_kilos">Peso movido</string>
+    <string name="challenge_minutes">Tiempo</string>
+    <string name="challenge_who_days">¿Quién entrena más días?</string>
+    <string name="challenge_who_kilos">¿Quién mueve más peso?</string>
+    <string name="challenge_who_minutes">¿Quién entrena más rato?</string>
+    <string name="challenge_title_together">Todos a una</string>
+    <string name="challenge_goal">Lo que hay que juntar</string>
+    <string name="challenge_week">Hasta el domingo</string>
+    <string name="challenge_seven">7 días</string>
+    <string name="challenge_thirty">30 días</string>
+    <string name="challenge_month">Este mes</string>
+    <string name="challenge_until">Hasta el %1$s</string>
+    <string name="challenge_note">Quien se apunta enseña su número en este reto, y nada más de sus entrenos</string>
+    <string name="challenge_go">Lanzarlo</string>
+    <string name="challenge_rule_days">Gana quien entrene más días</string>
+    <string name="challenge_rule_kilos">Gana quien mueva más peso</string>
+    <string name="challenge_rule_minutes">Gana quien entrene más rato</string>
+    <string name="challenge_rule_together">Suma lo de todos</string>
+    <plurals name="challenge_day_count"><item quantity="one">%1$d día</item><item quantity="many">%1$d días</item><item quantity="other">%1$d días</item></plurals>
+    <plurals name="challenge_people"><item quantity="one">%1$d persona dentro</item><item quantity="many">%1$d personas dentro</item><item quantity="other">%1$d personas dentro</item></plurals>
+    <plurals name="challenge_left"><item quantity="one">Queda %1$d día</item><item quantity="many">Quedan %1$d días</item><item quantity="other">Quedan %1$d días</item></plurals>
+    <string name="challenge_last_day">Último día</string>
+    <string name="challenge_from">Desde el %1$s</string>
+    <string name="challenge_over">Terminado</string>
+    <string name="challenge_so_far">%1$s de %2$s</string>
+    <string name="challenge_reached">¡Conseguido!</string>
+    <string name="challenge_missed">No se llegó, por esta vez</string>
+    <string name="challenge_nobody">Nadie llegó a entrenar</string>
+    <string name="challenge_won">Ganó %1$s</string>
+    <string name="challenge_won_me">¡Ganaste!</string>
+    <string name="challenge_by">Lo lanzó %1$s</string>
+    <string name="challenge_leave">Salir del reto</string>
+    <string name="challenge_delete">Borrar el reto</string>
+    <string name="challenge_delete_note">Desaparece para todos</string>
+    <string name="news_joined_one">%1$s se ha apuntado a tu reto</string>
+    <plurals name="news_joined"><item quantity="one">%1$s y %2$d persona más se han apuntado a tu reto</item><item quantity="many">%1$s y %2$d personas más se han apuntado a tu reto</item><item quantity="other">%1$s y %2$d personas más se han apuntado a tu reto</item></plurals>
+    <string name="news_over">«%1$s» ha terminado</string>
+    <string name="news_over_text">Mira cómo quedó</string>
 </resources>

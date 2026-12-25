@@ -206,7 +206,7 @@ internal fun PostMenuSheet(item: FeedItem, isWorking: Boolean, viewModel: Commun
 }
 
 @Composable
-private fun ReportSheet(isWorking: Boolean, onReport: (ReportReason) -> Unit, onDismiss: () -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.feed_report), subtitle = stringResource(R.string.feed_report_why)) {
+internal fun ReportSheet(isWorking: Boolean, onReport: (ReportReason) -> Unit, onDismiss: () -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.feed_report), subtitle = stringResource(R.string.feed_report_why)) {
     ReportReason.entries.forEachIndexed { index, reason ->
         if (index > 0) RowDivider()
         LionRow(

@@ -5,6 +5,7 @@ import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -98,8 +99,30 @@ data class FriendWeek(val id: String, val name: String, val color: String? = nul
     val person: Person get() = Person(id, name, color)
 }
 
+/** Lo que se mide en un reto. El nombre es el del servidor. */
+enum class GroupMetric(val key: String) { Days("days"), Kilos("kilos"), Minutes("minutes") }
+
+/** Lo que lleva alguien en un reto: [value], en días, kilos o minutos. */
+@Serializable
+data class ChallengePerson(val id: String, val name: String, val color: String? = null, val value: Int = 0, val place: Int = 0, val mine: Boolean = false) {
+    val person: Person get() = Person(id, name, color)
+}
+
+/** Un reto con otros. Con [goal] se junta entre todos; sin él, gana quien más lejos llegue. [top]: los primeros y, siempre, uno mismo. */
+@Serializable
+data class GroupChallenge(
+    val id: String, val title: String, val metric: String, val goal: Int? = null, val starts: String, val ends: String, val author: Person? = null, val gym: PostGym? = null, val joined: Boolean = false, val mine: Boolean = false,
+    val removable: Boolean = false, val people: Int = 0, val total: Long = 0, val top: List<ChallengePerson> = emptyList()
+) {
+    /** Null si lo creó una versión más nueva con algo que esta no sabe contar. */
+    val measures: GroupMetric? get() = GroupMetric.entries.find { it.key == metric }
+    val first: LocalDate get() = LocalDate.parse(starts)
+    val last: LocalDate get() = LocalDate.parse(ends)
+    val me: ChallengePerson? get() = top.find { it.mine }
+}
+
 /** Lo que otro ha hecho con lo de uno. */
-enum class NewsKind(val key: String) { Comment("comment"), Roar("roar"), Friend("friend") }
+enum class NewsKind(val key: String) { Comment("comment"), Roar("roar"), Friend("friend"), Joined("joined"), Over("over") }
 
 @Serializable
 data class CommunityNews(val kind: String, val at: String, val post: String? = null, val title: String? = null, val who: String, val text: String? = null, val many: Int = 1) {
