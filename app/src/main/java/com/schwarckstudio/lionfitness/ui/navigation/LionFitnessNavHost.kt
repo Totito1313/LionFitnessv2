@@ -157,6 +157,7 @@ import com.schwarckstudio.lionfitness.ui.screens.sharing.ImportSheet
 import com.schwarckstudio.lionfitness.ui.screens.statistics.StatisticsScreen
 import com.schwarckstudio.lionfitness.ui.screens.statistics.YearScreen
 import com.schwarckstudio.lionfitness.ui.screens.tools.ToolsScreen
+import com.schwarckstudio.lionfitness.ui.screens.trainer.TrainerScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingViewModel
 import com.schwarckstudio.lionfitness.ui.screens.training.summary.WorkoutSummaryScreen
@@ -202,7 +203,7 @@ private val Screen.aura: Aura
             BlockPage.Progress -> Aura.Statistics
             BlockPage.Muscles, BlockPage.Body -> Aura.Body
         }
-        Screen.AiExport, Screen.Challenges, is Screen.Year -> Aura.Statistics
+        Screen.AiExport, Screen.Trainer, Screen.Challenges, is Screen.Year -> Aura.Statistics
         Screen.Journal, is Screen.Tools, Screen.Coach -> Aura.Workouts
         is Screen.Recommend, is Screen.ReadyRoutines -> Aura.Routines
         is Screen.Compare, is Screen.Photos -> Aura.Body
@@ -586,6 +587,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         is Screen.Customize -> CustomizeScreen(screen.page)
         is Screen.Share -> ShareScreen(screen.topic, screen.id)
         Screen.AiExport -> AiScreen()
+        Screen.Trainer -> TrainerScreen()
         Screen.Challenges -> ChallengesScreen()
         Screen.Journal -> JournalScreen()
         is Screen.Compare -> CompareScreen(screen.first, screen.second)

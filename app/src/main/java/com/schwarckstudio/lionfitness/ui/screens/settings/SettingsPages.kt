@@ -203,6 +203,8 @@ private fun DataPage(state: SettingsUiState, viewModel: SettingsViewModel) {
     LionGroup(stringResource(R.string.data_more)) {
         DownloadRow(state.download, viewModel::downloadImages)
         RowDivider()
+        LionRow(stringResource(R.string.trainer_title), icon = UiIcons.Bolt, subtitle = stringResource(R.string.trainer_note), onClick = { navigator.navigate(Screen.Trainer) })
+        RowDivider()
         LionRow(stringResource(R.string.settings_ai), icon = UiIcons.Sparkle, subtitle = stringResource(R.string.settings_ai_note), onClick = { navigator.navigate(Screen.AiExport) })
     }
 }

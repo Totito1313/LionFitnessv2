@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,7 +37,9 @@ import com.schwarckstudio.lionfitness.util.weighed
 
 /** Pegar lo que respondió la IA, ver qué rutinas trae y guardarlas. */
 @Composable
-fun AiPlanSheet(viewModel: AiPlanViewModel = hiltViewModel(), onDismiss: () -> Unit) {
+fun AiPlanSheet(answer: String? = null, viewModel: AiPlanViewModel = hiltViewModel(), onDismiss: () -> Unit) {
+    // Lo que contestó la IA dentro de la app ya está leído: se va derecho a lo que propone
+    LaunchedEffect(answer) { answer?.let(viewModel::read) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val navigator = LocalNavigator.current
@@ -47,7 +50,8 @@ fun AiPlanSheet(viewModel: AiPlanViewModel = hiltViewModel(), onDismiss: () -> U
         viewModel.read("")
         onDismiss()
     }
-    LionSheet(::close, title = stringResource(R.string.ai_bring), subtitle = stringResource(R.string.ai_plan_hint), scrolls = false) {
+    if (answer != null && plan == null) return
+    LionSheet(::close, title = stringResource(if (answer != null) R.string.trainer_plan else R.string.ai_bring), subtitle = stringResource(R.string.ai_plan_hint).takeIf { answer == null }, scrolls = false) {
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             if (plan == null) {
                 LionTextField(
@@ -72,7 +76,7 @@ fun AiPlanSheet(viewModel: AiPlanViewModel = hiltViewModel(), onDismiss: () -> U
                     },
                     Modifier.fillMaxWidth(), icon = UiIcons.Check, loading = state.isSaving
                 )
-                LionButton(stringResource(R.string.ai_plan_other), { viewModel.read("") }, Modifier.fillMaxWidth(), LionButtonStyle.Ghost)
+                if (answer == null) LionButton(stringResource(R.string.ai_plan_other), { viewModel.read("") }, Modifier.fillMaxWidth(), LionButtonStyle.Ghost)
             }
         }
     }

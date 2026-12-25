@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.schwarckstudio.lionfitness.data.health.HealthMark
 import com.schwarckstudio.lionfitness.domain.calculators.PlateCalculator
+import com.schwarckstudio.lionfitness.domain.logic.AiSetup
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Care
 import com.schwarckstudio.lionfitness.domain.logic.CloudPlan
@@ -104,6 +105,10 @@ interface SettingsRepository {
     val experience: Flow<Experience?>
     suspend fun setExperience(experience: Experience?)
     val care: Flow<List<Care>>
+
+    /** Con qué IA se habla y qué se le cuenta, sin la clave. Null: no se ha puesto ninguna. */
+    val aiSetup: Flow<AiSetup?>
+    suspend fun setAiSetup(setup: AiSetup?)
 
     /** Lo que la persona no quiere ver. De fábrica, nada. */
     val modulesOff: Flow<Set<Module>>
@@ -265,6 +270,7 @@ class SettingsRepositoryImpl @Inject constructor(
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
+        val AI_SETUP = stringPreferencesKey("ai_setup")
         val MODULES_OFF = stringSetPreferencesKey("modules_off")
         val STICKERS = stringPreferencesKey("stickers")
         val HEALTH_PARTS = stringSetPreferencesKey("health_parts")
@@ -325,7 +331,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val LAST_SYNC = longPreferencesKey("last_sync")
 
         /** Dicen cómo está este teléfono, no qué prefiere la persona. */
-        val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP, CLOUD_PLAN, LAST_SYNC, HEALTH_PARTS, HEALTH_MARK)
+        val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP, CLOUD_PLAN, LAST_SYNC, HEALTH_PARTS, HEALTH_MARK, AI_SETUP)
 
         /** Dicen quién la usa, no cómo está puesta la app: no van en un `preset`. */
         const val MOST_TOLD = 200
@@ -605,6 +611,12 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setExperience(experience: Experience?) {
         dataStore.edit { if (experience == null) it.remove(Keys.EXPERIENCE) else it[Keys.EXPERIENCE] = experience.name }
+    }
+
+    override val aiSetup: Flow<AiSetup?> = settings.map { saved -> saved[Keys.AI_SETUP]?.let { runCatching { Json.decodeFromString<AiSetup>(it) }.getOrNull() } }.distinctUntilChanged()
+
+    override suspend fun setAiSetup(setup: AiSetup?) {
+        dataStore.edit { if (setup == null) it.remove(Keys.AI_SETUP) else it[Keys.AI_SETUP] = Json.encodeToString(setup) }
     }
 
     override val modulesOff: Flow<Set<Module>> = settings.map { it[Keys.MODULES_OFF].orEmpty().mapNotNull(Module::of).toSet() }.distinctUntilChanged()

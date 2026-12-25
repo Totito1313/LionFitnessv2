@@ -108,6 +108,7 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     Backup(R.string.backup_title, R.string.find_backup, SettingsSection.Data),
     Health(R.string.health_title, R.string.find_health, SettingsSection.Data),
     Images(R.string.settings_download, R.string.find_images, SettingsSection.Data),
+    Trainer(R.string.trainer_title, R.string.find_ai, screen = Screen.Trainer),
     Ai(R.string.settings_ai, R.string.find_ai, screen = Screen.AiExport),
     Plates(R.string.gym_plates, R.string.find_plates, sheet = GymSheet.Plates),
     Equipment(R.string.recommend_gear, R.string.find_gear, sheet = GymSheet.Gear),

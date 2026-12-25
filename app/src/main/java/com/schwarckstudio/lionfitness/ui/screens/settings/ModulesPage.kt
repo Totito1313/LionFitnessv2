@@ -30,7 +30,7 @@ private enum class ModuleRow(val module: Module, val icon: ImageVector, @StringR
     Coach(Module.Coach, UiIcons.Sparkle, R.string.module_coach, R.string.module_coach_note),
     Journal(Module.Journal, UiIcons.Note, R.string.module_journal, R.string.module_journal_note),
     Measures(Module.Measures, UiIcons.Ruler, R.string.module_measures, R.string.module_measures_note),
-    Community(Module.Community, UiIcons.Users, R.string.module_community, R.string.module_community_note)
+    Community(Module.Community, UiIcons.Community, R.string.module_community, R.string.module_community_note)
 }
 
 /** Que cada quien vea solo lo que usa. Apagar algo lo quita de la vista y no borra nada. */

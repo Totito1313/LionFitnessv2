@@ -106,6 +106,9 @@ sealed interface Screen {
     /** Los datos de la persona, para contárselos a su IA. */
     @Serializable data object AiExport : Screen
 
+    /** Hablar con una IA, con la clave de cada quien. */
+    @Serializable data object Trainer : Screen
+
     /** Qué bloques lleva Inicio, Progreso o Cuerpo. */
     @Serializable data class Customize(val page: BlockPage) : Screen
 

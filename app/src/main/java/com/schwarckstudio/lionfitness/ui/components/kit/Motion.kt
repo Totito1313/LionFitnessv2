@@ -234,7 +234,7 @@ enum class IconGesture(internal val dx: Float = 0f, internal val dy: Float = 0f,
 
 /** Un reloj se sacude, una flecha se asoma hacia donde apunta; sin nada mejor, late. */
 fun gestureFor(icon: ImageVector): IconGesture = when (icon) {
-    UiIcons.Repeat, UiIcons.Undo, UiIcons.History, UiIcons.Plates -> IconGesture.Spin
+    UiIcons.Repeat, UiIcons.Undo, UiIcons.History -> IconGesture.Spin
     UiIcons.Trash, UiIcons.Bell, UiIcons.Lock, UiIcons.Timer -> IconGesture.Shake
     UiIcons.Play, UiIcons.Skip, UiIcons.ChevronRight -> IconGesture.Right
     UiIcons.Back -> IconGesture.Left
