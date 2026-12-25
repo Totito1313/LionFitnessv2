@@ -68,6 +68,7 @@ sealed interface Screen {
     /** Una de las páginas de Ajustes. */
     @Serializable data class SettingsPage(val section: SettingsSection) : Screen
     @Serializable data object License : Screen
+    @Serializable data object Credits : Screen
     @Serializable data object TrashBin : Screen
 
     /** Qué lleva la isla de navegación y en qué orden. */

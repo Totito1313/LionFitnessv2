@@ -90,6 +90,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalLionColors
 import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
+import com.schwarckstudio.lionfitness.ui.theme.shown
 import com.schwarckstudio.lionfitness.ui.theme.toHsv
 import com.schwarckstudio.lionfitness.ui.theme.visibleAsAccent
 import com.schwarckstudio.lionfitness.ui.theme.withAccent
@@ -146,7 +147,7 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         AccentReach.entries.forEach { reach -> LionRadioRow(reach.label, reach == look.accentReach, { viewModel.setAccentReach(reach) }, subtitle = reach.note) }
     }
     LionGroup(stringResource(R.string.look_reading)) {
-        LionRow(stringResource(R.string.settings_font), icon = UiIcons.Note, subtitle = stringResource(R.string.recommend_two, look.titleFont.label, look.bodyFont.label), onClick = { choosing = Choice.Fonts })
+        LionRow(stringResource(R.string.settings_font), icon = UiIcons.Note, subtitle = stringResource(R.string.recommend_two, look.titleFont.label, look.bodyFont.shown), onClick = { choosing = Choice.Fonts })
         RowDivider()
         LionRow(stringResource(R.string.settings_language), icon = UiIcons.News, subtitle = LANGUAGES[state.language], onClick = { choosing = Choice.Language })
         RowDivider()
@@ -192,7 +193,7 @@ private fun FontSheet(look: Appearance, onTitle: (TitleFont) -> Unit, onBody: (B
     Eyebrow(stringResource(R.string.settings_font_title), Modifier.padding(bottom = LionSpace.x4))
     TitleFont.entries.forEach { font -> FontRow(font.label, LionType.section.copy(fontFamily = font.family, fontWeight = font.weight, letterSpacing = font.spacing), font == look.titleFont) { onTitle(font) } }
     Eyebrow(stringResource(R.string.settings_font_body), Modifier.padding(top = LionSpace.x14, bottom = LionSpace.x4))
-    BodyFont.entries.forEach { font -> FontRow(font.label, LionType.title.copy(fontFamily = font.family), font == look.bodyFont) { onBody(font) } }
+    BodyFont.entries.forEach { font -> FontRow(font.shown, LionType.title.copy(fontFamily = font.family), font == look.bodyFont) { onBody(font) } }
 }
 
 @Composable

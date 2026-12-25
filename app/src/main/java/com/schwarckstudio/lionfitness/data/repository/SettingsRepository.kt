@@ -51,7 +51,7 @@ interface SettingsRepository {
     val soundEffects: Flow<Boolean>
     val hapticFeedback: Flow<Boolean>
     val titleFont: Flow<String> // "Anton" or "Bebas Neue"
-    val bodyFont: Flow<String> // "One UI Sans" or "Google Sans"
+    val bodyFont: Flow<String> // "Phone" or "Quicksand"
     val isFirstRun: Flow<Boolean>
 
     /** Ya se vio entera la apertura con el león: desde entonces basta la corta. */

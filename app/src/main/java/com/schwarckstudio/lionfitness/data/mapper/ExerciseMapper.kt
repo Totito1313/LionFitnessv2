@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.mapper
 
+import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.data.local.BUNDLED_PREFIX
 import com.schwarckstudio.lionfitness.data.local.STRETCHING
 import com.schwarckstudio.lionfitness.data.local.entity.ExerciseEntity
@@ -22,13 +23,7 @@ fun ExerciseEntity.toDomain(): Exercise {
         equipment = equipment,
         target = target,
         // Los del servidor tienen su GIF con su mismo id; los que vienen con la app dicen cuál es el suyo, si lo hay
-        gifUrl = if (localMediaPath != null) {
-            localMediaPath
-        } else if (!isCustom && !id.startsWith(BUNDLED_PREFIX)) {
-            gifOnServer(id)
-        } else {
-            gifUrl
-        },
+        gifUrl = (localMediaPath ?: if (!isCustom && !id.startsWith(BUNDLED_PREFIX)) gifOnServer(id) else gifUrl)?.takeIf { BuildConfig.EXERCISE_GIFS || !it.endsWith(".gif") },
         secondaryMuscles = secondaryMuscles,
         instructions = instructions,
         category = category,

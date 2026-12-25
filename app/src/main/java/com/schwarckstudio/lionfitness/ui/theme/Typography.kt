@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -23,10 +24,6 @@ import com.schwarckstudio.lionfitness.R
 @OptIn(ExperimentalTextApi::class)
 private fun variableFont(resId: Int, weight: FontWeight): Font =
     Font(resId, weight, FontStyle.Normal, variationSettings = FontVariation.Settings(weight, FontStyle.Normal))
-
-private val OneUiSans = FontFamily(
-    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold).map { variableFont(R.font.variable_one_ui_sans, it) }
-)
 
 private val Quicksand = FontFamily(
     listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { variableFont(R.font.quicksand_variable, it) }
@@ -49,13 +46,19 @@ enum class TitleFont(val label: String, val family: FontFamily, val weight: Font
 
 /** La letra de todo lo demás. */
 enum class BodyFont(val label: String, val family: FontFamily) {
-    OneUiSans("One UI Sans", com.schwarckstudio.lionfitness.ui.theme.OneUiSans),
+    /** La que traiga el teléfono o la que haya elegido la persona en sus ajustes: en un Samsung, la suya. */
+    Phone("Phone", FontFamily.Default),
     Quicksand("Quicksand", com.schwarckstudio.lionfitness.ui.theme.Quicksand);
 
     companion object {
-        fun from(name: String?): BodyFont = entries.find { it.label == name } ?: Quicksand
+        /** «One UI Sans» venía con la app antes: quien la eligió sigue con la de su teléfono. */
+        fun from(name: String?): BodyFont = if (name == "One UI Sans") Phone else entries.find { it.label == name } ?: Quicksand
     }
 }
+
+/** Su nombre propio o, si es la del teléfono, dicho en el idioma de la app. */
+val BodyFont.shown: String
+    @Composable get() = if (this == BodyFont.Phone) stringResource(R.string.font_phone) else label
 
 /**
  * Escala de texto de las pantallas. Cada texto usa un rol; las pantallas no escriben tamaños sueltos. Cuánto mide cada

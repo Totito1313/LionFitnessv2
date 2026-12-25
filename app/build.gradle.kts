@@ -9,7 +9,11 @@ plugins {
 // Con qué se firma lo que se instala en un teléfono. La llave no está en el repo, que es público:
 // se da con estas variables de entorno. Sin ellas se firma con la de depuración de cada máquina.
 val releaseKeystore = System.getenv("LION_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+// La de subir a Google Play es otra, y solo la tiene quien publica
+val uploadKeystore = System.getenv("LION_UPLOAD_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
 val commit = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }.standardOutput.asText.map { it.trim() }
+// Google Play pide un número que siempre suba: el de cambios guardados sube solo
+val changes = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.map { it.trim().toInt() }
 
 android {
     namespace = "com.schwarckstudio.lionfitness"
@@ -22,13 +26,14 @@ android {
         applicationId = "com.schwarckstudio.lionfitness"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
+        versionCode = changes.get()
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Solo el APK de prueba entra sin cuenta por su cuenta (ver el tipo "prueba")
         buildConfigField("Boolean", "SKIP_LOGIN", "false")
+        buildConfigField("Boolean", "EXERCISE_GIFS", "true")
         buildConfigField("String", "SUPABASE_URL", "\"https://piwqnjuzludqpsmevxjc.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_J5bc25BPVJ5jKlNE6oZSPA_riPifFpv\"")
     }
@@ -40,6 +45,12 @@ android {
             keyAlias = "lionfitness"
             keyPassword = System.getenv("LION_KEYSTORE_PASSWORD")
         }
+        if (uploadKeystore != null) create("upload") {
+            storeFile = uploadKeystore
+            storePassword = System.getenv("LION_UPLOAD_PASSWORD")
+            keyAlias = System.getenv("LION_UPLOAD_ALIAS") ?: "upload"
+            keyPassword = System.getenv("LION_UPLOAD_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -47,20 +58,25 @@ android {
             // Lo mismo que hace Play Store: quita lo que no se usa y optimiza lo que queda. Sin esto Compose va a tirones
             isMinifyEnabled = true
             isShrinkResources = true
+            // Las animaciones de los ejercicios no se publican hasta tener permiso de su dueño (LF-803)
+            buildConfigField("Boolean", "EXERCISE_GIFS", "false")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // Sin su llave sale sin firmar: mejor que firmado con la de pruebas y enterarse en Google Play
+            signingConfig = signingConfigs.findByName("upload")
         }
         // Lo mismo que se publicaría, para probarlo en el teléfono sin pasar por el acceso. Se instala
         // aparte de la app compilada en el PC, con su propio nombre y sus propios datos.
         create("prueba") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             applicationIdSuffix = ".prueba"
             versionNameSuffix = "-prueba.${commit.get()}"
             buildConfigField("Boolean", "SKIP_LOGIN", "true")
+            buildConfigField("Boolean", "EXERCISE_GIFS", "true")
             ndk { abiFilters += "arm64-v8a" }
         }
     }

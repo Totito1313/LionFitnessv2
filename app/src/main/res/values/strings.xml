@@ -192,7 +192,6 @@
     <string name="license_email">Correo</string>
     <string name="license_telegram">Telegram</string>
     <string name="license_error_link">No se pudo abrir el enlace</string>
-    <string name="license_open_source_notice">Hecha con librerías de código abierto.</string>
 
     <!-- ========== COMPONENTES DE ESTADÍSTICAS ========== -->
 
@@ -3432,4 +3431,23 @@
     <string name="pack_roar_sent">Has rugido a la manada</string>
     <string name="news_figures">Cada ejercicio, con su figura</string>
     <string name="news_figures_text">Los 1.300 del catálogo: se reconocen de un vistazo antes de leer el nombre</string>
+    <string name="fault_title">La última vez, la app se cerró sola</string>
+    <string name="fault_text">Con el informe se puede arreglar. Lleva la versión, el modelo del teléfono y en qué punto del código falló. Nada de tus entrenos.</string>
+    <string name="fault_subject">Informe de un fallo de LionFitness</string>
+    <string name="fault_send">Enviar por correo</string>
+    <string name="fault_see">Ver lo que se envía</string>
+    <string name="fault_hide">Ocultarlo</string>
+    <string name="credits_title">Licencias</string>
+    <string name="credits_made">Con qué está hecha</string>
+    <string name="credits_row">Datos, letras y librerías de otros</string>
+    <string name="credits_note">Lo que han hecho otras personas y usa LionFitness. Gracias a todas.</string>
+    <string name="credits_data">Datos</string>
+    <string name="credits_fonts">Letras</string>
+    <string name="credits_libraries">Librerías</string>
+    <string name="credits_public">Dominio público</string>
+    <string name="credits_public_note">Su autor lo dejó en el dominio público: se puede usar sin condiciones.</string>
+    <string name="credits_google">Condiciones de Google</string>
+    <string name="credits_google_note">Lee los códigos QR y habla con el reloj. Se usa con las condiciones de Google, que están en su página.</string>
+    <string name="credits_open">Abrir su página</string>
+    <string name="font_phone">La del teléfono</string>
 </resources>

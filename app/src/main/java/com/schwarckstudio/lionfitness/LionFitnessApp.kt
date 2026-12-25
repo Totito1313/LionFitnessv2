@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness
 
 import android.app.Application
+import com.schwarckstudio.lionfitness.data.FaultStore
 import com.schwarckstudio.lionfitness.util.Units
 import dagger.hilt.android.HiltAndroidApp
 
@@ -12,6 +13,7 @@ import dagger.hilt.android.HiltAndroidApp
 class LionFitnessApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        FaultStore.watch(this)
         Units.load(this)
     }
 }

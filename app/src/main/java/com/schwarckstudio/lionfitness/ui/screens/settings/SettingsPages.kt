@@ -28,9 +28,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.LiveMoment
 import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.NextWorkoutWidget
 import com.schwarckstudio.lionfitness.service.PhonePiece
@@ -202,8 +203,10 @@ private fun DataPage(state: SettingsUiState, viewModel: SettingsViewModel) {
     BackupSection()
     HealthSection()
     LionGroup(stringResource(R.string.data_more)) {
-        DownloadRow(state.download, viewModel::downloadImages)
-        RowDivider()
+        if (BuildConfig.EXERCISE_GIFS) {
+            DownloadRow(state.download, viewModel::downloadImages)
+            RowDivider()
+        }
         LionRow(stringResource(R.string.trainer_title), icon = UiIcons.Bolt, subtitle = stringResource(R.string.trainer_note), onClick = { navigator.navigate(Screen.Trainer) })
         RowDivider()
         LionRow(stringResource(R.string.settings_ai), icon = UiIcons.Sparkle, subtitle = stringResource(R.string.settings_ai_note), onClick = { navigator.navigate(Screen.AiExport) })

@@ -184,7 +184,6 @@
     <string name="license_email">Email</string>
     <string name="license_telegram">Telegram</string>
     <string name="license_error_link">Could not open link</string>
-    <string name="license_open_source_notice">Made with open source libraries.</string>
 
     <!-- ========== STATISTICS COMPONENTS ========== -->
 
@@ -3327,4 +3326,23 @@
     <string name="pack_roar_sent">You roared at the pack</string>
     <string name="news_figures">Every exercise has its figure</string>
     <string name="news_figures_text">All 1,300 in the catalog: you know them at a glance, before reading the name</string>
+    <string name="fault_title">Last time, the app closed by itself</string>
+    <string name="fault_text">With the report it can be fixed. It has the version, your phone model and where in the code it failed. Nothing about your workouts.</string>
+    <string name="fault_subject">LionFitness fault report</string>
+    <string name="fault_send">Send by email</string>
+    <string name="fault_see">See what is sent</string>
+    <string name="fault_hide">Hide it</string>
+    <string name="credits_title">Licenses</string>
+    <string name="credits_made">What it is made with</string>
+    <string name="credits_row">Data, fonts and libraries by others</string>
+    <string name="credits_note">What other people have made and LionFitness uses. Thanks to all of them.</string>
+    <string name="credits_data">Data</string>
+    <string name="credits_fonts">Fonts</string>
+    <string name="credits_libraries">Libraries</string>
+    <string name="credits_public">Public domain</string>
+    <string name="credits_public_note">Its author placed it in the public domain: it can be used with no conditions.</string>
+    <string name="credits_google">Google terms</string>
+    <string name="credits_google_note">It reads QR codes and talks to the watch. It is used under Google’s terms, which are on its page.</string>
+    <string name="credits_open">Open its page</string>
+    <string name="font_phone">Your phone’s</string>
 </resources>

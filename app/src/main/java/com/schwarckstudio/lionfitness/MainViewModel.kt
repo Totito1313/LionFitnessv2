@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.FaultStore
 import com.schwarckstudio.lionfitness.data.health.HealthSync
 import com.schwarckstudio.lionfitness.data.local.dao.GymVisitDao
 import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
@@ -80,6 +81,7 @@ class MainViewModel @Inject constructor(
     private val exercises: ExerciseRepository,
     private val visits: GymVisitDao,
     private val startRoutine: StartRoutineUseCase,
+    private val faults: FaultStore,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     userRepository: UserRepository
 ) : ViewModel() {
@@ -209,6 +211,15 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private val _fault = MutableStateFlow<String?>(null)
+    /** El informe de la última vez que la app se cerró sola, para ofrecer enviarlo. */
+    val fault = _fault.asStateFlow()
+
+    fun faultSeen() {
+        faults.seen()
+        _fault.value = null
+    }
+
     private val _healthNote = MutableStateFlow(false)
     /** Android pide explicar para qué son los permisos de salud. */
     val healthNote = _healthNote.asStateFlow()
@@ -278,6 +289,7 @@ class MainViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { surfaces.follow() }
+        viewModelScope.launch { _fault.value = faults.unseen() }
         viewModelScope.launch { cloud.follow() }
         // Con el primer gimnasio empieza a mirar si hay avisos; al salir de la cuenta no queda nada de ellos
         viewModelScope.launch { gyms.gyms.map { it.isNotEmpty() }.distinctUntilChanged().collect { if (it) GymWorker.follow(context) } }

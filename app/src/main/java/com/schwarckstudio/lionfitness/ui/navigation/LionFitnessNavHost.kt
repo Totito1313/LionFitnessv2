@@ -147,7 +147,9 @@ import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateProgram
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.CreateWeeklyRoutineScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.scanSharedPlan
+import com.schwarckstudio.lionfitness.ui.screens.settings.CreditsScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.CustomizeScreen
+import com.schwarckstudio.lionfitness.ui.screens.settings.FaultSheet
 import com.schwarckstudio.lionfitness.ui.screens.settings.HealthPrivacySheet
 import com.schwarckstudio.lionfitness.ui.screens.settings.IslandScreen
 import com.schwarckstudio.lionfitness.ui.screens.settings.LicenseScreen
@@ -200,7 +202,7 @@ private val Screen.aura: Aura
         is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
         Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
         Screen.Muscles, Screen.BodyMeasurements -> Aura.Body
-        Screen.Settings, is Screen.SettingsPage, Screen.Profile, Screen.News, Screen.License, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
+        Screen.Settings, is Screen.SettingsPage, Screen.Profile, Screen.News, Screen.License, Screen.Credits, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
         is Screen.Customize -> when (page) {
             BlockPage.Home -> Aura.Home
             BlockPage.Progress -> Aura.Statistics
@@ -361,6 +363,9 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         Stickers(mainViewModel, isTraining = navigator.currentScreen.let { it is Screen.ActiveTraining || it is Screen.ActiveWorkout || it is Screen.RepeatWorkout })
         val healthNote by mainViewModel.healthNote.collectAsStateWithLifecycle()
         if (healthNote) HealthPrivacySheet { mainViewModel.healthNote(false) }
+        val fault by mainViewModel.fault.collectAsStateWithLifecycle()
+        // A mitad de un entreno no se pregunta: ya se verá al acabar
+        fault?.takeIf { navigator.currentScreen == Screen.Home }?.let { FaultSheet(it, mainViewModel::faultSeen) }
         val invite by mainViewModel.invite.collectAsStateWithLifecycle()
         invite?.let { link ->
             val room = Pack.roomOf(link).takeIf { link.startsWith(Pack.LINK) }
@@ -599,6 +604,7 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.Settings -> SettingsScreen()
         is Screen.SettingsPage -> SettingsPageScreen(screen.section)
         Screen.License -> LicenseScreen()
+        Screen.Credits -> CreditsScreen()
         Screen.TrashBin -> TrashBinScreen()
         Screen.Island -> IslandScreen()
         is Screen.Customize -> CustomizeScreen(screen.page)

@@ -67,6 +67,9 @@ fun LicenseScreen() {
             LionGroup(stringResource(R.string.license_developed_by)) {
                 LionRow("Schwarck Studio", icon = UiIcons.Sparkle, subtitle = "Alan Schwarck")
             }
+            LionGroup(stringResource(R.string.credits_made)) {
+                LionRow(stringResource(R.string.credits_title), icon = UiIcons.Link, subtitle = stringResource(R.string.credits_row), onClick = { navigator.navigate(Screen.Credits) })
+            }
             LionGroup(stringResource(R.string.license_contact)) {
                 val subject = stringResource(R.string.license_contact_subject)
                 val noMail = stringResource(R.string.license_error_no_email_app)
@@ -80,7 +83,7 @@ fun LicenseScreen() {
         }
         Spacer(Modifier.height(LionSpace.x28))
         Text(
-            stringResource(R.string.license_rights, LocalDate.now().year) + "\n" + stringResource(R.string.license_open_source_notice), Modifier.fillMaxWidth(),
+            stringResource(R.string.license_rights, LocalDate.now().year), Modifier.fillMaxWidth(),
             style = LionType.caption, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
         )
     }
@@ -111,10 +114,10 @@ private fun AboutHeader(onAdmin: () -> Unit) {
 
 private const val ADMIN_TAPS = 5
 private const val TAP_PAUSE = 800L
-private const val CONTACT_EMAIL = "alanleones2013@gmail.com"
+internal const val CONTACT_EMAIL = "alanleones2013@gmail.com"
 private const val TELEGRAM = "https://t.me/+gEx5B3jPHu4zM2Ux"
 
-private fun Context.open(intent: Intent, onNoApp: () -> Unit) = try {
+internal fun Context.open(intent: Intent, onNoApp: () -> Unit) = try {
     startActivity(intent)
 } catch (e: ActivityNotFoundException) {
     onNoApp()

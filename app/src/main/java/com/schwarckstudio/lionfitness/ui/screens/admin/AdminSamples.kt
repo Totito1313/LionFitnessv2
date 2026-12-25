@@ -78,6 +78,7 @@ import com.schwarckstudio.lionfitness.ui.screens.body.label
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
+import com.schwarckstudio.lionfitness.ui.theme.shown
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -178,7 +179,7 @@ internal fun TypePreview(look: Appearance, onTitle: (TitleFont) -> Unit, onBody:
     LionRowGroup(AdminTexts.bodyFont) {
         BodyFont.entries.forEachIndexed { index, font ->
             if (index > 0) Hairline()
-            FontRow(font.label, LionType.title.copy(fontFamily = font.family), font == look.bodyFont) { onBody(font) }
+            FontRow(font.shown, LionType.title.copy(fontFamily = font.family), font == look.bodyFont) { onBody(font) }
         }
     }
 }
