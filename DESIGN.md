@@ -153,7 +153,7 @@ Frases con mayúscula solo al principio.
 | `LionArea`, `LionBlocks` | Las de un widget, que llegan al borde de su tarjeta. Se dibujan solas la primera vez que se ven |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), un cartel de color con su dibujo en grande (`EmptyPoster`). Si la pantalla entera está vacía, `EmptyPage`, que lo pone bajo la barra con su botón a lo ancho |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
-| `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
+| `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse. Una pantalla sin isla lo tiene abajo sola (`BarBackdrop`), salvo las que llevan su botón ahí (`fillsBottom`). Una fila de lado llega hasta el borde de la pantalla con `bleed`. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
 
 Los botones miden 36, 40 o 44 dp, con radio de 24 dp y letra mediana; el de acción de una pantalla es el de 44. Sus
 estilos: `Primary`, `Secondary` (neutro, con Frost), `Outline` (añadir al final de una lista), `Ghost`, `Link` (lleva a otra
@@ -318,7 +318,7 @@ sin partes, como uno propio, se sabe el músculo pero no la parte: el dibujo ti�
 | `RoutineMiniBody`, `ProgramGrid`, `WeekPanes` | El cuerpo de cada día con el color de su rutina: en fila, en rejilla de semanas o como un vitral |
 | `TouchPoster` | El mismo, que se toca: el músculo elegido se queda encendido, los demás se apagan y el cuerpo se da la vuelta si por ese lado no se ve |
 | `BodyPoster` | El cuerpo a tamaño de cartel. Enseña el lado que le da nombre a la rutina (`RoutineKind.face`) y, con `filled`, se llena desde los pies |
-| `ExerciseMark` | Un ejercicio en su círculo: alguien haciéndolo (`exerciseFigure`, por el nombre) o, si ninguna figura lo enseña bien, el músculo que trabaja. **Una figura equivocada es un dato falso: ante la duda, ninguna** |
+| `ExerciseMark` | Un ejercicio en su círculo: alguien haciéndolo (`exerciseFigure`, por el nombre) o, si es uno creado por la persona y ninguna figura lo enseña bien, el músculo que trabaja. **Una figura equivocada es un dato falso: ante la duda, ninguna** |
 
 El tono va en cuatro pasos, no en continuo: así se compara a simple vista y la leyenda dice la verdad.
 
@@ -372,9 +372,14 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 - Un entreno o una rutina se publican en su cartel (`WorkoutPoster`, `RoutinePoster`), del color que tienen en toda la app y con el cuerpo dibujado. Un récord, en dorado.
 - El «me gusta» es un rugido (`UiIcons.Lion`): se enciende en dorado y vibra como el de un récord.
 - Cada persona es su inicial sobre su color (`Avatar`). No hay fotos de perfil.
+- La semana entre amigos (`WeekCard`) son barras del color de cada quien, y sale a partir de dos personas. Un evento lleva «Me apunto» y cuántos van.
+- Con amigos y gimnasio, `LionTabs` deja ver solo un lado. Tirar de la lista la pone al día (`LionRefresh`).
 - Llevar un gimnasio no está aquí: es un ajuste (Ajustes › Comunidad).
 
 ## Iconos propios
 
 - Los de `UiIcons` que no trae la referencia se dibujan en su misma rejilla de 94, con trazo de 5,88 de puntas redondas y **un detalle macizo** (`drawn`).
   Así son Herramientas, Discos, Gimnasio y Comunidad. Nada de juegos de iconos de fuera.
+- **Ninguno acaba en punta.** Play, el rayo, la estrella, las flechas: toda esquina va redondeada. `scripts/figuras/redondea.py` redondea un trazo ya hecho.
+- **Cada ejercicio tiene su figura** (`exerciseFigure`): una persona haciéndolo, con la cabeza siempre entera y por delante de los brazos. Se escriben como posturas en
+  `scripts/figuras/figuras.txt` y se dibujan con `java scripts/figuras/Figuras.java`: ni los `fig_*.xml` ni `ExerciseFigure.kt` se editan a mano.

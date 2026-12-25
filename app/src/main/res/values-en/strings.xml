@@ -3324,4 +3324,7 @@
     <string name="community_alerts_note">When someone replies or roars at my posts</string>
     <string name="pack_roar">Roar at the pack</string>
     <string name="pack_roared">%1$s roars at you!</string>
+    <string name="pack_roar_sent">You roared at the pack</string>
+    <string name="news_figures">Every exercise has its figure</string>
+    <string name="news_figures_text">All 1,300 in the catalog: you know them at a glance, before reading the name</string>
 </resources>

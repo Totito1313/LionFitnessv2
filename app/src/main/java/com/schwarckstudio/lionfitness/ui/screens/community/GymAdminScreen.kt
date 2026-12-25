@@ -126,7 +126,7 @@ fun GymAdminScreen(gymId: String, viewModel: GymAdminViewModel = hiltViewModel()
         if (state.isOffline) LionAlert(stringResource(R.string.gym_problem_offline), Modifier.padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x10), tone = LionTone.Warning, action = stringResource(R.string.exercises_retry), onAction = viewModel::reload)
         when (tab) {
             AdminTab.Members -> MembersTab(state, role, viewModel)
-            AdminTab.Posts -> PostsTab(mine, state.isWorking, viewModel)
+            AdminTab.Posts -> PostsTab(mine, state.goers, state.isWorking, viewModel)
             AdminTab.Training -> TrainingTab(state.training)
             AdminTab.Page -> PageTab(mine.gym, state.isWorking, viewModel)
         }
@@ -244,7 +244,7 @@ private fun MemberSheet(member: Membership, isWorking: Boolean, onSave: (Members
 // Lo que publica
 
 @Composable
-private fun PostsTab(mine: MyGym, isWorking: Boolean, viewModel: GymAdminViewModel) {
+private fun PostsTab(mine: MyGym, goers: Map<String, Int>, isWorking: Boolean, viewModel: GymAdminViewModel) {
     var editing by remember { mutableStateOf<GymPost?>(null) }
     editing?.let { post -> PostEditor(post, isWorking, { viewModel.savePost(it) { editing = null } }, { viewModel.deletePost(post.id) { editing = null } }) { editing = null } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
@@ -252,7 +252,8 @@ private fun PostsTab(mine: MyGym, isWorking: Boolean, viewModel: GymAdminViewMod
         if (mine.posts.isEmpty()) item(key = "empty") { LionEmpty(UiIcons.News, stringResource(R.string.gym_posts_none), stringResource(R.string.gym_posts_none_note)) }
         items(mine.posts, key = { it.id }) { post ->
             LionPill(onClick = { editing = post }) {
-                PillHeader(post.title, post.whenText(appLocale) ?: listOfNotNull(stringResource(post.type.label), post.created?.localDate()?.text("dMMM", appLocale)).joinToString(". ")) {
+                val going = goers[post.id]?.takeIf { it > 0 && post.type == GymPostKind.Event }?.let { pluralStringResource(R.plurals.event_people, it, it) }
+                PillHeader(post.title, post.whenText(appLocale)?.let { listOfNotNull(it, going).joinToString(" · ") } ?: listOfNotNull(stringResource(post.type.label), post.created?.localDate()?.text("dMMM", appLocale)).joinToString(". ")) {
                     IconCircle(when (post.type) { GymPostKind.Event -> UiIcons.Calendar; GymPostKind.News -> UiIcons.News; GymPostKind.Notice -> UiIcons.Bell }, color = LionTheme.colors.InfoText, size = LionSize.Thumb)
                 }
             }

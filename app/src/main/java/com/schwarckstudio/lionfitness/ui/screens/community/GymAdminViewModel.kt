@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 
 /** [members] y [training], null hasta que llegan: no se guardan en el teléfono. */
 data class GymAdminUiState(
-    val mine: MyGym? = null, val members: List<Membership>? = null, val roles: Map<String, GymRole> = emptyMap(), val training: List<SharedTraining>? = null, val isWorking: Boolean = false, val isOffline: Boolean = false,
+    val mine: MyGym? = null, val members: List<Membership>? = null, val roles: Map<String, GymRole> = emptyMap(), val training: List<SharedTraining>? = null, val goers: Map<String, Int> = emptyMap(), val isWorking: Boolean = false, val isOffline: Boolean = false,
     @StringRes val problem: Int? = null
 )
 
@@ -56,7 +56,8 @@ class GymAdminViewModel @Inject constructor(private val repository: GymRepositor
                 if (role.runsIt) {
                     val members = repository.members(id)
                     val roles = repository.staff(id)
-                    own.update { it.copy(members = members, roles = roles) }
+                    val goers = repository.goers(id)
+                    own.update { it.copy(members = members, roles = roles, goers = goers) }
                 }
                 if (role.seesTraining) repository.training(id).let { training -> own.update { it.copy(training = training) } }
             } catch (e: GymException) {

@@ -3,6 +3,38 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 25 de diciembre de 2026 · Una figura para cada ejercicio, y Comunidad más completa
+
+**Hecho**
+- **Una figura para cada ejercicio (LF-922):** 672, y los 1.300 nombres del servidor más los propios tienen la suya en los dos idiomas. Se dibujan con un esqueleto articulado
+  (`scripts/figuras`), siempre con la cabeza entera, y salen en la lista de ejercicios, en su ficha y donde ya salían.
+- **Iconos sin puntas:** los 95 de `UiIcons` con las esquinas redondeadas, y Play, el rayo, la estrella, el corazón y el lápiz, redibujados.
+- Fuera del repositorio los iconos de Samsung y lo que ya nadie usaba (LF-803).
+- **Comunidad (LF-605):** la semana entre amigos, «Me apunto» en los eventos del gimnasio, insignias publicadas, ver solo un lado del feed, tirar para actualizar y avisos de lo que
+  contestan. En la **manada (LF-609)** se ruge para animar.
+- El borde de abajo se difumina también donde no hay isla.
+
+**Se encontró en el emulador, con logcat, y se arregló**
+- Abrir un entreno del final de la lista la desplazaba sin que el encabezado se enterara, y quedaba montado sobre el calendario (`rememberListHold`).
+- «Hace 12 minutos» salía en el idioma del teléfono y no en el de la app, y los porcentajes en inglés llevaban espacio.
+- Al cambiar de idioma, Ejercicios se abría a media lista.
+- Tres filas que se deslizan de lado se cortaban antes del borde de la pantalla.
+
+**Medido en el emulador (60 Hz, R8 y perfil base):** abrir en frío, de 1,2 a 1,4 s con Inicio ya con datos. Al deslizar, ya en caliente, la mitad de los fotogramas en 17 ms y el
+95 % por debajo de 20 ms en Comunidad, Ejercicios y Diario. Sin caídas ni avisos de la app en el registro.
+
+**Decisiones que conviene recordar**
+- El nombre de un ejercicio se busca en un índice ya hecho (`figures.bin`, solo huellas de los nombres) y, si es nuevo, con las reglas de `ExerciseFigures.kt`.
+- La semana entre amigos solo cuenta lo que cada quien publicó. Lo que no contó no se sabe.
+- El feed se mira lleno con datos inventados en un APK aparte que no se guarda: en la app no hay datos de ejemplo.
+
+**Sin comprobar**
+- En un teléfono, nada de esta tanda: se hizo todo en el emulador.
+- El rugido de la manada entre dos teléfonos de verdad y «Me apunto» con una cuenta de verdad (en el servidor sí se probó).
+- Lo de la sesión anterior que tiene que hacer el autor: QR y pegatina reales, Health Connect y el entrenador con una clave.
+
+**Por dónde seguir:** igual que abajo. Primero, la pausa.
+
 ## 24 de diciembre de 2026 · Todo lo que faltaba antes del reloj
 
 **Hecho**

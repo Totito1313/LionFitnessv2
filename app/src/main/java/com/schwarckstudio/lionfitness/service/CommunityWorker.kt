@@ -48,7 +48,9 @@ class CommunityWorker(context: Context, params: WorkerParameters) : CoroutineWor
             return Result.success()
         }
         try {
-            community.news().take(MOST).forEach { show(applicationContext, it) }
+            val news = community.news().take(MOST)
+            news.forEach { show(applicationContext, it) }
+            if (news.size > 1) gather(applicationContext)
         } catch (e: CommunityException) {
             // Lo que no se pudo preguntar sigue ahí para la próxima
         }
@@ -83,14 +85,21 @@ class CommunityWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 NewsKind.Friend -> words.getString(R.string.friends_added, news.who) to words.getString(R.string.news_friend_text)
                 null -> return
             }
-            val manager = context.getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(NotificationChannel(CHANNEL, words.getString(R.string.nav_community), NotificationManager.IMPORTANCE_DEFAULT))
-            val open = Intent(Intent.ACTION_VIEW, Uri.parse(COMMUNITY_LINK), context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             // Los rugidos de una misma publicación se juntan en un solo aviso
             val id = (news.kind + news.post.orEmpty() + if (news.type == NewsKind.Roar) "" else news.at).hashCode()
+            post(context, id) { setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text)) }
+        }
+
+        /** Varios juntos llevan también a Comunidad: si los agrupa Android por su cuenta, tocarlos abre Inicio. */
+        private fun gather(context: Context) = post(context, 0) { setContentTitle(AppLanguage.wrap(context).getString(R.string.nav_community)).setGroupSummary(true).setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN) }
+
+        private fun post(context: Context, id: Int, say: Notification.Builder.() -> Unit) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, AppLanguage.wrap(context).getString(R.string.nav_community), NotificationManager.IMPORTANCE_DEFAULT))
+            val open = Intent(Intent.ACTION_VIEW, Uri.parse(COMMUNITY_LINK), context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             manager.notify(
-                NAME, id, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_workout).setColor(context.getColor(R.color.notification_accent)).setCategory(Notification.CATEGORY_SOCIAL).setContentTitle(title).setContentText(text)
-                    .setStyle(Notification.BigTextStyle().bigText(text)).setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build()
+                NAME, id, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_workout).setColor(context.getColor(R.color.notification_accent)).setCategory(Notification.CATEGORY_SOCIAL).setGroup(NAME)
+                    .setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).apply(say).build()
             )
         }
     }

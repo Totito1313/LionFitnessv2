@@ -1,6 +1,9 @@
 package com.schwarckstudio.lionfitness.data.wearable
 
 object WearableConstants {
+    /** La app del reloj dice que está con este nombre, en su `wear.xml`. */
+    const val CAPABILITY_WATCH = "lionfitness_watch"
+
     // Paths
     const val PATH_ACTIVE_WORKOUT = "/active_workout"
     const val PATH_HEART_RATE = "/heart_rate"

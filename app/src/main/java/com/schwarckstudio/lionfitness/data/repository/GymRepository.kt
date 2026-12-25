@@ -180,6 +180,9 @@ class GymRepository @Inject constructor(
         refresh()
     }
 
+    /** Cuántos van a cada evento, para quien lleva el gimnasio. Quiénes son no lo dice el servidor. */
+    suspend fun goers(gymId: String): Map<String, Int> = asking { postgrest.rpc("gym_event_counts", buildJsonObject { put("gym", gymId) }).decodeAs<Map<String, Int>>() }
+
     /** Los socios no se guardan en el teléfono: son datos de otras personas. */
     suspend fun members(gymId: String): List<Membership> =
         asking { postgrest.from("gym_members").select { filter { eq("gym_id", gymId) }; order("expires_on", Order.ASCENDING, nullsFirst = false) }.decodeList<Membership>() }

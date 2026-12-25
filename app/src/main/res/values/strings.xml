@@ -3429,4 +3429,7 @@
     <string name="community_alerts_note">Cuando contesten o rujan a lo mío</string>
     <string name="pack_roar">Rugir a la manada</string>
     <string name="pack_roared">¡%1$s te ruge!</string>
+    <string name="pack_roar_sent">Has rugido a la manada</string>
+    <string name="news_figures">Cada ejercicio, con su figura</string>
+    <string name="news_figures_text">Los 1.300 del catálogo: se reconocen de un vistazo antes de leer el nombre</string>
 </resources>

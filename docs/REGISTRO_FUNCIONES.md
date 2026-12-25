@@ -150,11 +150,11 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | `SyncEngine` y `SupabaseCloud`, probados contra el servidor. Falta verlo entre dos teléfonos. [Cómo va](FASE_1.md) |
 | LF-603 | Recuperar la contraseña y borrar la cuenta | 🟡 | Repaso | Hechos los dos. El correo sale del servidor de Supabase, con tope: falta un SMTP propio |
 | LF-604 | Enlaces de compartir con la app cerrada | ✅ | App | Rutina, sala, gimnasio, amigo, ejercicio y puerta (`lionfitness://`) |
-| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). Retos y clasificaciones, sin hacer |
+| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos a los que apuntarse, la semana entre amigos y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). Retos en grupo, sin hacer |
 | LF-606 | Suscripción a la nube por Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | ⬜ | Docs, Pedido | Precios por decidir. [Cómo sería](FASE_1.md#3-suscripción) |
 | LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ✅ | Pedido | Página del gimnasio para el socio, y administración en Ajustes › Comunidad. [Cómo es](FASE_1.md#5-gimnasios) |
 | LF-608 | Comparar perfiles | 🧊 | Pedido | |
-| LF-609 | Entrena en manada: a la vez con otras personas, entrando con un QR, por servidor o sin internet | 🟡 | Pedido | Sala con QR o código por Supabase Realtime, sin cuenta. Falta sin internet (Nearby) y entre dos personas de verdad. [Cómo es](FASE_1.md#4-entrena-en-manada) |
+| LF-609 | Entrena en manada: a la vez con otras personas, entrando con un QR, por servidor o sin internet | 🟡 | Pedido | Sala con QR o código por Supabase Realtime, sin cuenta, y rugido para animar. Falta sin internet (Nearby) y entre dos personas de verdad. [Cómo es](FASE_1.md#4-entrena-en-manada) |
 
 ## 7xx · Reloj y pantalla de inicio
 
@@ -171,7 +171,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-806 | APK de prueba con firma release y sin pasar por el acceso | 🟡 | Pedido | Falta decidir dónde se guarda la llave para firmar siempre igual |
 | LF-801 | Firma propia, versión ligera e informes de fallos | ⬜ | Repaso | Hoy el release va con la llave de pruebas |
 | LF-802 | `targetSdk` 36 | ✅ | Repaso | Google Play lo exige a las apps nuevas |
-| LF-803 | Licencias de las animaciones, la letra One UI Sans y los iconos | ⬜ | Repaso | Sin aclararlas no se debe publicar |
+| LF-803 | Licencias de las animaciones, la letra One UI Sans y las fuentes de los datos | ⬜ | Repaso | Los iconos ya son propios. Sin aclarar lo demás no se debe publicar |
 | LF-804 | Repaso con TalkBack en un teléfono | ⬜ | Repaso | |
 | LF-807 | Compose, Kotlin, Gradle, Haze y el resto, en su última versión | ✅ | Pedido | Salieron las librerías que nadie usaba |
 | LF-805 | Limpiar la raíz del repo | ⬜ | Repaso | Archivos ajenos al código, uno de 15 MB |
@@ -202,7 +202,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-919 | Avisos propios (`LionToast`) en vez de los del sistema en toda la app | 🟡 | Repaso | Ya no queda ningún aviso del sistema |
 | LF-920 | Un solo Frost: menús, avisos y botones de la barra con el material de las tarjetas | ✅ | Pedido | Un solo mando, el tinte. La isla y las hojas conservan el suyo |
 | LF-921 | Toda hoja se desplaza sola con su sombra, y las filas horizontales también | ✅ | Pedido | Lo pone `LionSheet`; lo vigila `ProjectRulesTest` |
-| LF-922 | Los íconos de CeroFiao y las figuras de ejercicio propias en lugar de los de trazo genérico | 🟡 | Pedido | Los íconos y las figuras, en toda la app. Antes de publicar, mirar la licencia de los que vienen de Samsung (LF-803) |
+| LF-922 | Iconos redondeados y una figura propia para cada ejercicio | ✅ | Pedido | 95 iconos sin puntas y 672 figuras, todas con cabeza, para los 1.300 ejercicios en los dos idiomas. Se rehacen con `scripts/figuras`. Los de Samsung ya no están |
 | LF-924 | Módulos que se activan y desactivan en Ajustes | ✅ | Pedido | `Modules`: esfuerzo, discos, fuerza, rangos, retos, consejos, Diario, medidas y Comunidad. Apagarlos no borra nada |
 | LF-925 | Perfil y Ajustes como en CeroFiao, en tarjetas y con Aspecto en su propia página | 🟡 | Pedido | Como V1 a V3. Ajustes con buscador (`SettingsSearch`) y cinco páginas; el perfil, con foto propia que no sale del teléfono. Trae recordatorio de los días de entreno, menos animaciones y novedades |
 | LF-926 | Usar el resto del catálogo donde su función lo pida: globos que enseñan lo nuevo, casillas, frases que se tocan y barra al mantener pulsado | 🟡 | Pedido | Repasada la tabla K3 entera: globos, casillas, radios, frases, línea de tiempo con dibujos y rueda para la hora |

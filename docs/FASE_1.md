@@ -97,6 +97,9 @@ dónde va cada quien. Los pesos de uno se enseñan solo si quiere. No hace falta
 - **Los amigos se hacen con un QR o un código**, sin buscador de personas. El código se puede cambiar.
 - **Lo que se ve de alguien** es un nombre y un color. Un entreno publicado lleva su nombre, minutos, series, kilos, récords y músculos: ni las series una a
   una, ni notas, ni molestias. Una rutina viaja sin pesos.
+- **La semana entre amigos** compara entrenos y minutos, solo con lo que cada quien publicó.
+- **A un evento del gimnasio uno se apunta.** Se ve cuántos van, no quiénes; quien lleva el gimnasio, tampoco.
+- **Avisos:** cuando alguien contesta, ruge o acepta la amistad. La app pregunta cada tres horas y al abrirse; se apagan en Ajustes › Comunidad.
 - **Se puede denunciar y bloquear.** Lo denunciado deja de verse al momento; con tres denuncias se esconde a todos hasta que se revise. Google Play lo exige.
 - Los permisos los decide el servidor: qué ve cada quien sale de `community_feed`, no de la app.
 
