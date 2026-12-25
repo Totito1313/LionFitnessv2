@@ -19,3 +19,6 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Registros del teléfono: llevan su número de serie
+*.logcat
