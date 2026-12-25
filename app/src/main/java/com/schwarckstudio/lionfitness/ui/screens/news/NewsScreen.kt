@@ -45,6 +45,17 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Lo nuevo de esta versión, de lo más grande a lo más pequeño. El nombre se guarda para saber qué se ha visto: no se cambia. */
 enum class News(@StringRes val title: Int, @StringRes val text: Int, val icon: ImageVector, val kind: RoutineKind, val screen: Screen) {
+    Feed(R.string.news_feed, R.string.news_feed_text, UiIcons.Community, RoutineKind.Push, Screen.Community),
+    Pack(R.string.news_pack, R.string.news_pack_text, UiIcons.Users, RoutineKind.Core, Screen.Community),
+    Gym(R.string.news_gym, R.string.news_gym_text, UiIcons.Gym, RoutineKind.Pull, Screen.SettingsPage(SettingsSection.Community)),
+    Percent(R.string.news_percent, R.string.news_percent_text, UiIcons.Trend, RoutineKind.Legs, Screen.Routines),
+    Ai(R.string.trainer_title, R.string.news_ai_text, UiIcons.Bolt, RoutineKind.Full, Screen.Trainer),
+    Health(R.string.news_health, R.string.news_health_text, UiIcons.Heart, RoutineKind.Core, Screen.SettingsPage(SettingsSection.Data)),
+    Sticker(R.string.news_sticker, R.string.news_sticker_text, UiIcons.Link, RoutineKind.Pull, Screen.Exercises),
+    Rivals(R.string.rivals_title, R.string.news_rivals_text, UiIcons.Trophy, RoutineKind.Legs, Screen.Exercises),
+    Units(R.string.news_units, R.string.news_units_text, UiIcons.Plates, RoutineKind.Push, Screen.SettingsPage(SettingsSection.Look)),
+    Bring(R.string.news_bring, R.string.news_bring_text, UiIcons.Save, RoutineKind.Core, Screen.SettingsPage(SettingsSection.Data)),
+    Parts(R.string.news_parts, R.string.news_parts_text, UiIcons.Settings, RoutineKind.Other, Screen.SettingsPage(SettingsSection.Modules)),
     Live(R.string.news_live, R.string.news_live_text, UiIcons.Bell, RoutineKind.Core, Screen.SettingsPage(SettingsSection.Training)),
     Exercise(R.string.news_exercise, R.string.news_exercise_text, UiIcons.Barbell, RoutineKind.Push, Screen.Exercises),
     Menu(R.string.news_menu, R.string.news_menu_text, UiIcons.Menu, RoutineKind.Pull, Screen.Island),

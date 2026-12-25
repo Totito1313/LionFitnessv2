@@ -3285,4 +3285,24 @@
     <plurals name="gym_training_week"><item quantity="one">%1$d day in their latest week</item><item quantity="other">%1$d days in their latest week</item></plurals>
     <string name="feed_now">Just now</string>
     <string name="friends_code_changed">New code: show this one</string>
+    <string name="news_feed">Community, as a feed</string>
+    <string name="news_feed_text">What your friends and your gym share. Nothing is posted by itself</string>
+    <string name="news_pack">Train as a pack</string>
+    <string name="news_pack_text">Everyone on their own phone, seeing how the rest are doing. Join with a QR</string>
+    <string name="news_gym">Do you run a gym?</string>
+    <string name="news_gym_text">Its page, members, events and notices, from the app</string>
+    <string name="news_percent">Percentages and a 5/3/1 cycle</string>
+    <string name="news_percent_text">Weights come from your max. Also every minute or against the clock</string>
+    <string name="news_ai_text">Pick one and add your key: it answers with your numbers and builds routines</string>
+    <string name="news_health">Health Connect</string>
+    <string name="news_health_text">Your workouts and weight, with Samsung Health and others. And your pulse, here</string>
+    <string name="news_sticker">NFC stickers</string>
+    <string name="news_sticker_text">Stick one on the machine and hold your phone to it. Record it from each exercise’s menu</string>
+    <string name="news_rivals_text">Squat, bench and deadlift: where you stand among people of your weight</string>
+    <string name="news_units">Kilos or pounds</string>
+    <string name="news_units_text">All over the app, with your plates and measurements</string>
+    <string name="news_bring">Bring your history</string>
+    <string name="news_bring_text">From Strong or Hevy, with the file they export</string>
+    <string name="news_parts">Turn off what you do not use</string>
+    <string name="news_parts_text">It leaves the screen and nothing is deleted</string>
 </resources>

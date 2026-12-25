@@ -3390,4 +3390,24 @@
     <plurals name="gym_training_week"><item quantity="one">%1$d día en su última semana</item><item quantity="many">%1$d días en su última semana</item><item quantity="other">%1$d días en su última semana</item></plurals>
     <string name="feed_now">Ahora mismo</string>
     <string name="friends_code_changed">Código nuevo: enseña este</string>
+    <string name="news_feed">Comunidad, en un feed</string>
+    <string name="news_feed_text">Lo que cuentan tus amigos y tu gimnasio. Nada se publica solo</string>
+    <string name="news_pack">Entrena en manada</string>
+    <string name="news_pack_text">Cada quien en su teléfono, viendo por dónde va el resto. Se entra con un QR</string>
+    <string name="news_gym">¿Llevas un gimnasio?</string>
+    <string name="news_gym_text">Su página, sus socios, sus eventos y sus avisos, desde la app</string>
+    <string name="news_percent">Porcentajes y ciclo 5/3/1</string>
+    <string name="news_percent_text">Los pesos salen de tu máximo. También cada minuto o contra el reloj</string>
+    <string name="news_ai_text">Elige cuál y pon tu clave: contesta con tus números y te arma rutinas</string>
+    <string name="news_health">Health Connect</string>
+    <string name="news_health_text">Tus entrenos y tu peso, con Samsung Health y las demás. Y tu pulso, aquí</string>
+    <string name="news_sticker">Pegatinas NFC</string>
+    <string name="news_sticker_text">Pega una en la máquina y acércale el teléfono. Se graba desde el menú de cada ejercicio</string>
+    <string name="news_rivals_text">En sentadilla, banca y peso muerto: dónde quedas entre gente de tu peso</string>
+    <string name="news_units">Kilos o libras</string>
+    <string name="news_units_text">En toda la app, con tus discos y tus medidas</string>
+    <string name="news_bring">Trae tu historial</string>
+    <string name="news_bring_text">De Strong o de Hevy, con el archivo que exportan</string>
+    <string name="news_parts">Apaga lo que no uses</string>
+    <string name="news_parts_text">Desaparece de la vista y no se borra nada</string>
 </resources>
