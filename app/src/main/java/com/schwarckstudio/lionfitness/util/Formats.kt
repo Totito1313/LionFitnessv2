@@ -89,7 +89,7 @@ fun Instant.agoText(locale: Locale, now: Instant = Instant.now(), zone: ZoneId =
 }
 
 /** «30 %» en español y «30%» en inglés. */
-fun String.percent(): String = this + inLanguage(" %", "%")
+fun String.percent(locale: Locale = AppLanguage.locale): String = this + if (locale.language == "en") "%" else " %"
 
 /** El lunes de la semana de esta fecha. */
 fun LocalDate.weekStart(): LocalDate = minusDays((dayOfWeek.value - 1).toLong())

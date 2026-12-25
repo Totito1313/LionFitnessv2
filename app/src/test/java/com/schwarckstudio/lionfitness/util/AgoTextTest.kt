@@ -27,4 +27,10 @@ class AgoTextTest {
 
     @Test
     fun `a clock ahead of the server is not in the future`() = assertEquals("1 minute ago", ago("2026-12-25T00:25:00Z", "en"))
+
+    @Test
+    fun `a percentage is written in the language asked and not in that of the machine`() {
+        assertEquals("30 %", "30".percent(Locale.forLanguageTag("es")))
+        assertEquals("30%", "30".percent(Locale.US))
+    }
 }

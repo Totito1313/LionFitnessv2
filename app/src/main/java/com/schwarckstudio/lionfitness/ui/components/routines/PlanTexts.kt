@@ -48,8 +48,8 @@ private val PlannedLine.repsText: String?
 private const val FEW_SETS = 4
 
 /** «65-85 %» si el porcentaje cambia de una serie a otra. */
-private val PlannedLine.percentText: String?
-    get() = workingSets.mapNotNull { it.percent }.ifEmpty { null }?.let { if (it.min() == it.max()) "${it.first()}".percent() else "${it.min()}-${it.max()}".percent() }
+private fun PlannedLine.percentText(locale: Locale): String? =
+    workingSets.mapNotNull { it.percent }.ifEmpty { null }?.let { (if (it.min() == it.max()) "${it.first()}" else "${it.min()}-${it.max()}").percent(locale) }
 
 /** «60-77,5 kg» si el peso cambia de una serie a otra. */
 private fun PlannedLine.weightText(locale: Locale): String? {
@@ -61,7 +61,7 @@ private fun PlannedLine.weightText(locale: Locale): String? {
 fun PlannedLine.valueText(locale: Locale): String {
     val set = main ?: return ""
     val sets = workingSets.size.coerceAtLeast(1)
-    val kilos = percentText ?: set.targetWeight?.takeIf { it > 0 }?.weightNumber(locale)
+    val kilos = percentText(locale) ?: set.targetWeight?.takeIf { it > 0 }?.weightNumber(locale)
     val meters = set.distance?.takeIf { it > 0 }
     val seconds = set.timeDuration?.takeIf { it > 0 }
     return when {
@@ -76,7 +76,7 @@ fun PlannedLine.valueText(locale: Locale): String {
 fun PlannedLine.planText(locale: Locale): String {
     val set = main ?: return ""
     // Por porcentaje, y lo que sale si ya se sabe el máximo
-    val kilos = listOfNotNull(percentText, weightText(locale)).joinToString(", ").ifEmpty { null }
+    val kilos = listOfNotNull(percentText(locale), weightText(locale)).joinToString(", ").ifEmpty { null }
     val sets = this.sets.size
     return when {
         set.distance != null && set.distance > 0 -> listOfNotNull(distanceText(set.distance, locale), set.timeDuration?.takeIf { it > 0 }?.let { clockText(it.toLong()) }).joinToString(", ")

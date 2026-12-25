@@ -205,7 +205,7 @@ internal fun ProgressCard(sessions: List<ExerciseSession>, measure: Measure, loa
             val first = value(sessions.first())
             val change = if (first > 0) (value(shown) / first - 1) * 100 else 0.0
             if (abs(change) >= 0.5) LionTag(
-                "${if (change > 0) "+" else "−"}${abs(change).toLocalText(locale, 0)}".percent(), Modifier.padding(bottom = LionSpace.x4), color = if (change > 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary
+                "${if (change > 0) "+" else "−"}${abs(change).toLocalText(locale, 0)}".percent(locale), Modifier.padding(bottom = LionSpace.x4), color = if (change > 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary
             )
         }
         Spacer(Modifier.height(LionSpace.x8))
