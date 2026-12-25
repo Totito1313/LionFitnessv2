@@ -106,6 +106,8 @@ Anton para títulos y cifras (`display(tamaño)`), Quicksand para el resto: `tit
 `label`, `button` y `control` (lo que se toca), `number` (cifras que se alinean) y `micro` (solo dentro de un dibujo). Se pueden cambiar en Ajustes.
 Frases con mayúscula solo al principio.
 
+> Un título de dos líneas las reparte solo (`LineBreak.Heading` en `display`): nunca una palabra suelta debajo.
+
 > Anton trae mucho aire arriba y abajo. Si una cifra grande no cuadra, es eso: ver `FigureHeader`.
 
 ## Piezas (`ui/components/kit`)

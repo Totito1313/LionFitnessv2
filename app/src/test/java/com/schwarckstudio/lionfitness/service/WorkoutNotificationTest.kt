@@ -50,6 +50,16 @@ class WorkoutNotificationTest {
         assertTrue(shown.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
     }
 
+    /** With the gear in the name the line of the rest broke in two on a phone. */
+    @Test
+    fun restingItNamesTheExerciseWithoutItsGearUnlessAnotherOneIsCalledTheSame() {
+        val resting = training.copy(isRestTimerRunning = true, restEndsAt = System.currentTimeMillis() + 45_000)
+        val barbell = ActiveWorkoutExercise("a", "Press de banca con barra", sets = sets)
+        assertEquals("Sigue: Press de banca · Serie 1 de 3 · 62,5 kg × 8-12", notification.build(resting.copy(exercises = listOf(barbell))).text(Notification.EXTRA_TEXT))
+        val both = listOf(barbell, ActiveWorkoutExercise("b", "Press de banca con mancuernas", sets = sets.map { it.copy(exerciseId = "b") }))
+        assertEquals("Sigue: Press de banca con barra · Serie 1 de 3 · 62,5 kg × 8-12", notification.build(resting.copy(exercises = both)).text(Notification.EXTRA_TEXT))
+    }
+
     @Test
     fun restingItCountsDownToTheEnd() {
         val endsAt = System.currentTimeMillis() + 45_000

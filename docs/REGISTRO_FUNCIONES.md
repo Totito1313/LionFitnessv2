@@ -23,10 +23,10 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
-| LF-100 | Registrar peso, reps y RPE; tipos de serie; marcas anteriores a la vista | ✅ | App, Docs | |
+| LF-100 | Registrar peso, reps y RPE; tipos de serie; marcas anteriores a la vista | ✅ | App, Docs | Sin plan ni última vez, la serie siguiente parte de la que se acaba de hacer (`carriedFrom`) |
 | LF-101 | El entrenamiento sobrevive al cierre de la app | ✅ | Docs | Borrador en cada cambio y retomar al abrir |
 | LF-102 | Notificación en vivo con serie, descanso y botones, que cambia de forma con cada momento | 🟡 | Docs, Pedido | `LivePlan`: una forma al entrenar (músculo con las series que faltan, de fábrica; o tres cifras) y otra al descansar (descanso que se llena, por tramos o reloj). Se eligen en Ajustes › Al entrenar. El chip de arriba en un Samsung es un interruptor, apagado de fábrica: One UI solo se lo da a las apps de su lista o a lo que se marca como automatización, y eso lo firma como «Gemini Intelligence». Con el ajuste de desarrollador de Samsung saldría a su nombre; sin comprobar. Falta mirar la pantalla de bloqueo |
-| LF-103 | Aviso al acabar el descanso, con sonido opcional | 🟡 | Docs | Falta oírlo con música puesta |
+| LF-103 | Aviso al acabar el descanso: vibra, también en silencio, y suena si se quiere | 🟡 | Docs | Cada cosa con su interruptor. Falta oírlo con música puesta |
 | LF-104 | "La última vez" de la misma rutina o de cualquiera; RPE o RIR; discos que recuerda | ✅ | Docs | |
 | LF-105 | Cambiar un ejercicio o dejarlo para el final | ✅ | Docs, V1 | Primero salen los del mismo músculo |
 | LF-106 | Superseries al entrenar | ✅ | Docs | El descanso llega al cerrar la ronda |

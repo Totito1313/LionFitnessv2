@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -138,7 +139,9 @@ object LionType {
             fontSynthesis = FontSynthesis.None,
             fontSize = size,
             lineHeight = lineHeight,
-            letterSpacing = font.spacing
+            letterSpacing = font.spacing,
+            // Un título de dos líneas las reparte: sin esto, «Press militar con» deja «barra» sola
+            lineBreak = LineBreak.Heading
         )
     }
 

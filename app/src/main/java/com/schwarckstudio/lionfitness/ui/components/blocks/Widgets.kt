@@ -69,6 +69,7 @@ import com.schwarckstudio.lionfitness.ui.components.challenges.ChallengeLine
 import com.schwarckstudio.lionfitness.ui.components.challenges.color
 import com.schwarckstudio.lionfitness.ui.components.challenges.icon
 import com.schwarckstudio.lionfitness.ui.components.challenges.label
+import com.schwarckstudio.lionfitness.ui.components.exercises.BestSide
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPill
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.BothSides
@@ -205,7 +206,8 @@ fun StrengthWidget(size: BlockSize, change: Double?, curve: List<Double>, lifts:
                 }
             }
         }
-        else -> Column(Modifier.padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
+        // De arriba abajo: con dos ejercicios, la mitad de la tarjeta se quedaba vacía
+        else -> Column(Modifier.fillMaxHeight().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
             Row {
                 Column(Modifier.weight(1f)) { Name(name); Big(value, size); if (change == null) Note(note, color = LionTheme.colors.TextSecondary) }
                 area(Modifier.width(BestWidth).height(SmallChart + LionSpace.x10))
@@ -456,7 +458,8 @@ fun MusclesWidget(size: BlockSize, sets: List<GoalProgress>, work: BodyWork, onC
     val short = sets.filter { it.state == GoalState.Short }.sortedByDescending { it.sets / it.goal.from.coerceAtLeast(1) }
     when (size) {
         BlockSize.Small -> {
-            BothSides(work, null, Modifier.align(Alignment.CenterEnd).offset(x = BodiesOut).height(SmallBodies))
+            // Uno entero dice más que dos cortados por el borde
+            BestSide(work, null, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x18).height(SmallBodies))
             Column(Modifier.padding(Inside)) {
                 Name(stringResource(R.string.block_muscles_short))
                 Headline(stringResource(R.string.log_of, reached, sets.size), Modifier.fillMaxWidth(0.52f), style = LionType.figure)
@@ -481,7 +484,6 @@ fun MusclesWidget(size: BlockSize, sets: List<GoalProgress>, work: BodyWork, onC
 }
 
 private val SmallBodies = 100.dp
-private val BodiesOut = 26.dp
 private const val GoalsShown = 5
 
 @Composable

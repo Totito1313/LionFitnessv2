@@ -19,6 +19,7 @@ import com.schwarckstudio.lionfitness.domain.logic.LivePlan
 import com.schwarckstudio.lionfitness.domain.logic.NextSet
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.liveStretches
+import com.schwarckstudio.lionfitness.domain.logic.shortNames
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.domain.model.Mark
 import com.schwarckstudio.lionfitness.util.Units
@@ -52,7 +53,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
 
     fun build(state: ActiveWorkoutState, plan: LivePlan = LivePlan(), own: String? = null): Notification {
         val next = state.next
-        val nextText = next?.let(::describe)
+        val nextText = next?.let { describe(it, state) }
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_workout)
             .setColor(context.getColor(R.color.notification_accent))
@@ -114,7 +115,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
                 builder.setLargeIcon(medal)
                 val then = WorkoutOrder.arranged(state.exercises, next.exercise.exerciseId).firstOrNull { !it.isCompleted && it.exerciseId != next.exercise.exerciseId }
                 // Con el título ocupado por el descanso o la pausa, el ejercicio se dice aquí
-                val lines = listOfNotNull(if (isResting || state.isPaused) describe(next) else describeSet(next), then?.let { context.getString(R.string.notif_then, it.exerciseName) })
+                val lines = listOfNotNull(if (isResting || state.isPaused) describe(next, state) else describeSet(next), then?.let { context.getString(R.string.notif_then, it.exerciseName) })
                 builder.setStyle(Notification.BigTextStyle().bigText(lines.joinToString("\n")))
             }
             look == LiveLook.Figures && Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN -> builder.setLargeIcon(medal).setStyle(figures(state, next, isResting))
@@ -158,8 +159,8 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
         return style.addMetric(text("${next.index + 1}/${next.exercise.sets.size}", R.string.notif_figure_set)).setCriticalMetric(0)
     }
 
-    /** "Press de banca · Serie 2 de 4 · 62,5 kg × 8-12" */
-    private fun describe(next: NextSet): String = listOf(next.exercise.exerciseName, describeSet(next)).joinToString(" · ")
+    /** "Press de banca · Serie 2 de 4 · 62,5 kg × 8-12". El nombre va sin el aparato, que con él no cabe en una línea, salvo que haya otro igual. */
+    private fun describe(next: NextSet, state: ActiveWorkoutState): String = listOf(shortNames(state.exercises.map { it.exerciseName })[next.exercise.exerciseName] ?: next.exercise.exerciseName, describeSet(next)).joinToString(" · ")
 
     private fun describeSet(next: NextSet): String {
         val number = context.getString(R.string.train_set_of, next.index + 1, next.exercise.sets.size)

@@ -3,6 +3,25 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 25 de diciembre de 2026, tercera tanda · Probada en el teléfono del autor
+
+**Hecho en su Galaxy, con la versión de tienda y seis meses de datos en una copia aparte:** actualizar sin perder nada, un entreno con ruedas, descanso, reloj grande en el banco,
+notificación en vivo con sus botones, cerrar la app a la fuerza y volver, el récord, el resumen, abrir el lector de QR, la pegatina NFC y pedir el permiso de Health Connect.
+
+**Salió y se arregló**
+- **En silencio, el final del descanso no vibraba (LF-103):** iba como un aviso, y Android los calla. Ahora va como una alarma, con su propio interruptor en Avisos.
+- **La serie siguiente empezaba en blanco (LF-100)** en un entreno libre o en un ejercicio nuevo: parte de lo que se acaba de hacer (`carriedFrom`). El plan y la última vez mandan.
+- **El resumen cortaba «Como 3 motos deportivas» (LF-116):** los dibujos se quedan con el alto que dejan las cifras.
+- La notificación del descanso no cabía en una línea: el nombre va sin el aparato, salvo que haya otro ejercicio igual.
+- Con pocos entrenos: el cuerpo cortado en la tarjeta de Músculos y media tarjeta de Fuerza vacía.
+- Los títulos de dos líneas se reparten, para no dejar una palabra sola.
+
+**Fluidez en ese teléfono, a 60 Hz:** entre el 0 y el 5 % de fotogramas tarde al deslizar Inicio, Progreso, Entrenos, Cuerpo y Ejercicios recién abierta la app.
+
+**Sin comprobar:** el sonido con música, escanear un QR y grabar una pegatina de verdad, Health Connect con permiso, la pantalla bloqueada y todo lo que pide otra persona.
+
+**Para probar en el emulador con su pantalla:** `wm size 1440x3120`, `wm density 560` y letra a 0,9. Ahí salieron los cortes que en el Pixel no se ven.
+
 ## 25 de diciembre de 2026, segunda tanda · Preparar la publicación, retos en grupo y un enlace para otra IA
 
 **Hecho**

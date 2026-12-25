@@ -5,7 +5,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,10 +16,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
@@ -191,9 +195,15 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
                 PosterButton(UiIcons.Camera, stringResource(R.string.log_photo), { addingPhoto = true })
             }
             HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top, flingBehavior = lionPagerFling(pager)) { index ->
-                Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(horizontal = LionSpace.x20, vertical = LionSpace.x10)) {
+                // La primera cabe entera: los dibujos se quedan con el alto que dejen las cifras
+                if (pages[index] == SummaryPage.Total) BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val tall = maxOf(maxHeight, LeastTotal * LocalDensity.current.fontScale)
+                    Column(Modifier.fillMaxWidth().fadingVerticalScroll()) {
+                        Column(Modifier.heightIn(max = tall).padding(horizontal = LionSpace.x20, vertical = LionSpace.x10)) { TotalPage(report, previous) }
+                    }
+                } else Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(horizontal = LionSpace.x20, vertical = LionSpace.x10)) {
                     when (pages[index]) {
-                        SummaryPage.Total -> TotalPage(report, previous)
+                        SummaryPage.Total -> Unit
                         SummaryPage.Records -> RecordsPage(report)
                         SummaryPage.Week -> WeekPage(week)
                         SummaryPage.Badges -> BadgesPage(badges) { navigator.navigate(Screen.Challenges) }
@@ -236,7 +246,7 @@ private val strong: TextStyle
 
 /** Los kilos, cuánto más que la otra vez y como cuántas cosas pesan. */
 @Composable
-private fun TotalPage(report: WorkoutReport, previous: WorkoutReport?) {
+private fun ColumnScope.TotalPage(report: WorkoutReport, previous: WorkoutReport?) {
     val ink = LionTheme.colors.OnDark
     // Un entreno con el peso del cuerpo no mueve kilos: ahí cuentan las series
     val lifted = report.volumeKg > 0
@@ -249,8 +259,8 @@ private fun TotalPage(report: WorkoutReport, previous: WorkoutReport?) {
         stringResource(R.string.summary_change, change.signedWeight(0)), Modifier.padding(top = LionSpace.x12), color = LionTheme.colors.Ink, background = ink
     )
     val (thing, count) = HeavyThing.of(report.volumeKg).takeIf { lifted } ?: return
-    Column(Modifier.fillMaxWidth(0.6f).padding(top = LionSpace.x14), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-        if (thing.isDrawn) Vehicles(thing, count)
+    Column(Modifier.weight(1f, fill = false).fillMaxWidth(0.6f).padding(top = LionSpace.x14), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
+        if (thing.isDrawn) Vehicles(thing, count, Modifier.weight(1f, fill = false))
         else if (count <= MOST_THINGS) FlowRow(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             repeat(count) { Icon(thing.icon, null, tint = ink, modifier = Modifier.size(LionSize.Large)) }
         } else Icon(thing.icon, null, tint = ink, modifier = Modifier.size(LionSize.Row))
@@ -286,6 +296,9 @@ private fun RecordsPage(report: WorkoutReport) {
 }
 
 private const val RoomForWeek = 780f
+
+/** Con menos alto que este, la primera página se desplaza en vez de encoger más los dibujos. */
+private val LeastTotal = 380.dp
 private const val ShownInCard = 3
 
 /** «Meta cumplida» o «6 de 10». */
@@ -356,16 +369,23 @@ private fun BadgesPage(badges: List<Badge>, onOpen: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) { badges.forEach { NewBadgeCard(it, onClick = onOpen) } }
 }
 
-/** Lo levantado en vehículos, de dos en dos. Un cohete, que es alto, va de pie. */
+/** Lo levantado en vehículos. Un cohete, que es alto, va de pie. */
 @Composable
-private fun Vehicles(thing: HeavyThing, count: Int) {
+private fun Vehicles(thing: HeavyThing, count: Int, modifier: Modifier) = BoxWithConstraints(modifier) {
     val colors = vehicleColorsOn(LionTheme.colors.OnDark, LionTheme.colors.Ink)
     val shown = if (count <= MOST_VEHICLES) count else 1
-    if (thing.drawingRatio < 1f) Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) { repeat(shown) { VehicleDrawing(thing, colors, Modifier.height(120.dp)) } }
-    else (0 until shown).chunked(2).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12), verticalAlignment = Alignment.Bottom) {
-            row.forEach { _ -> VehicleDrawing(thing, colors, Modifier.weight(1f)) }
-            if (row.size == 1 && shown > 1) Spacer(Modifier.weight(1f))
+    val standing = minOf(120.dp, maxHeight)
+    if (thing.drawingRatio < 1f) Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) { repeat(shown) { VehicleDrawing(thing, colors, Modifier.height(standing)) } }
+    else {
+        val gap = LionSpace.x12
+        // Tantos por fila como los dejen más grandes, sin pasarse del alto que hay
+        val (across, wide) = (1..shown).map { across ->
+            val down = (shown + across - 1) / across
+            across to minOf((maxWidth - gap * (across - 1)) / across, (maxHeight - gap * (down - 1)) / down * thing.drawingRatio)
+        }.maxBy { it.second }
+        val rows = (0 until shown).chunked(across)
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            rows.forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) { row.forEach { _ -> VehicleDrawing(thing, colors, Modifier.width(wide.coerceAtLeast(0.dp))) } } }
         }
     }
 }

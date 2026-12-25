@@ -114,15 +114,26 @@ fun MusclePicker(work: BodyWork, counts: Map<Muscle, Int>, color: Color, onPick:
 @Composable
 fun BothSides(work: BodyWork, color: Color?, modifier: Modifier = Modifier) {
     val form = LocalBodyForm.current
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+        listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { WorkedSide(it, work, color, Modifier.fillMaxHeight()) }
+    }
+}
+
+/** Donde solo cabe un cuerpo: por el lado que más se ha trabajado. Dale altura en [modifier]. */
+@Composable
+fun BestSide(work: BodyWork, color: Color?, modifier: Modifier = Modifier) {
+    val form = LocalBodyForm.current
+    val side = remember(work, form) { bestSide(form, work.main()) }
+    WorkedSide(side, work, color, modifier)
+}
+
+@Composable
+private fun WorkedSide(side: BodyShapes, work: BodyWork, color: Color?, modifier: Modifier) {
     val colors = bodyColors(color ?: LionTheme.colors.Chart)
     val kinds = RoutineKind.entries.associateWith { it.color.readableOn(LionTheme.colors.CardBackground, 3f) }
     val helper = LionTheme.tokens.poster.helper
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-        listOf(BodyShapes.front(form), BodyShapes.back(form)).forEach { side ->
-            Canvas(Modifier.fillMaxHeight().aspectRatio(side.whole.width / side.whole.height).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-                drawBody(side, side.whole, colors, fibers = false, tint = { if (color != null) color else kinds.getValue(kindOf(it.muscle)) }) { work.strength(it, helper) }
-            }
-        }
+    Canvas(modifier.aspectRatio(side.whole.width / side.whole.height, matchHeightConstraintsFirst = true).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        drawBody(side, side.whole, colors, fibers = false, tint = { if (color != null) color else kinds.getValue(kindOf(it.muscle)) }) { work.strength(it, helper) }
     }
 }
 
