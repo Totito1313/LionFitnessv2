@@ -59,6 +59,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.weighed
 import com.schwarckstudio.lionfitness.util.weightWord
@@ -137,7 +138,7 @@ internal fun WorkoutPoster(post: PostedWorkout) {
                     Text(if (isLifted) weightWord() else pluralStringResource(R.plurals.train_sets_word, post.sets), Modifier.padding(bottom = LionSpace.x4), ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
                 }
                 Text(
-                    listOfNotNull(pluralStringResource(R.plurals.feed_sets, post.sets, post.sets).takeIf { isLifted }, stringResource(R.string.feed_minutes, post.minutes)).joinToString(" · "), color = ink,
+                    listOfNotNull(pluralStringResource(R.plurals.feed_sets, post.sets, post.sets).takeIf { isLifted }, durationText(post.minutes * 60L)).joinToString(" · "), color = ink,
                     style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold)
                 )
                 if (post.records > 0) Row(Modifier.padding(top = LionSpace.x4), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {

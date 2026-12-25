@@ -79,7 +79,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.muscles.RankMedal
 import com.schwarckstudio.lionfitness.ui.components.muscles.color
-import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAheadText
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.screens.body.label
@@ -98,6 +97,7 @@ import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
 import java.time.LocalTime
@@ -259,7 +259,7 @@ fun VersusWidget(size: BlockSize, versus: Versus, onClick: () -> Unit) = Widget(
                 Note(if (left > 0) pluralStringResource(R.plurals.widget_versus_left, left, left, Units.weight) else Units.weight, lines = 2)
             }
             VersusChart(versus, Modifier.fillMaxWidth().weight(1f))
-            Row { repeat(7) { day -> Text(dayLetter(day), Modifier.weight(1f), if (day == versus.now.lastIndex) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, style = LionType.control.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center) } }
+            Row { repeat(7) { day -> Text(weekDayLetter(day), Modifier.weight(1f), if (day == versus.now.lastIndex) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, style = LionType.control.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center) } }
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 Told(stringResource(R.string.widget_versus_then), versus.sameDay.weighed(0), Modifier.weight(1f))
                 Told(stringResource(R.string.widget_versus_best), versus.best.weighed(0), Modifier.weight(1f))
@@ -490,7 +490,7 @@ private fun HourGrid(hours: Hours, modifier: Modifier) {
     Column(modifier.clearAndSetSemantics { }) {
         repeat(7) { day ->
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                Text(dayLetter(day), Modifier.width(LionSpace.x20), LionTheme.colors.TextPrimary, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+                Text(weekDayLetter(day), Modifier.width(LionSpace.x20), LionTheme.colors.TextPrimary, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1)
                 Canvas(Modifier.weight(1f).fillMaxHeight()) {
                     val step = size.width / columns.size
                     columns.forEachIndexed { index, hour ->

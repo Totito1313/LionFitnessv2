@@ -51,7 +51,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
-import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -60,6 +59,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.contentColorOn
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
+import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekStart
 import com.schwarckstudio.lionfitness.util.weightWords
 import java.time.LocalDate
@@ -94,7 +94,7 @@ fun HeatCalendar(
             if (hasEffort) LionTabs(listOf(stringResource(R.string.log_volume), if (LocalEffortAsRir.current) "RIR" else "RPE"), shown.ordinal, { onBy(HeatBy.entries[it]) }, Modifier.width(TabsWidth))
         }
         Row(Modifier.padding(top = LionSpace.x10, bottom = LionSpace.x6)) {
-            repeat(7) { Text(dayLetter(it), Modifier.weight(1f), colors.TextSecondary, style = LionType.control, textAlign = TextAlign.Center) }
+            repeat(7) { Text(weekDayLetter(it), Modifier.weight(1f), colors.TextSecondary, style = LionType.control, textAlign = TextAlign.Center) }
         }
         HorizontalPager(pager, Modifier.fillMaxWidth().animateContentSize(), verticalAlignment = Alignment.Top, pageSpacing = LionSpace.x14, flingBehavior = lionPagerFling(pager)) { page -> Month(first.plusMonths(page.toLong()), days, today, planned, shown, open, onDay) }
         Row(Modifier.padding(top = LionSpace.x10, start = LionSpace.x4), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {

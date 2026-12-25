@@ -86,7 +86,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
-import com.schwarckstudio.lionfitness.ui.components.routines.creation.dayLetter
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAheadText
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.color as goalColor
 import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
@@ -117,6 +116,7 @@ import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.told
+import com.schwarckstudio.lionfitness.util.weekDayLetter
 import com.schwarckstudio.lionfitness.util.weekStart
 import com.schwarckstudio.lionfitness.util.weighed
 import com.schwarckstudio.lionfitness.util.weightWord
@@ -517,7 +517,7 @@ fun WeekWidget(
                 repeat(7) { day ->
                     val isDone = week[day]
                     val routine = (if (isDone) trained.getOrNull(day) else null) ?: plan?.getOrNull(day)?.takeUnless { done.getOrNull(day) == true && !isDone }
-                    DayPill(dayLetter(day), routine, isDone, day == today, Modifier.weight(1f).fillMaxHeight(if (!byKilos) 1f else if (routine == null) RestPill else (LeastPill + (1 - LeastPill) * (sizes[day] / most).toFloat())))
+                    DayPill(weekDayLetter(day), routine, isDone, day == today, Modifier.weight(1f).fillMaxHeight(if (!byKilos) 1f else if (routine == null) RestPill else (LeastPill + (1 - LeastPill) * (sizes[day] / most).toFloat())))
                 }
             }
         }
@@ -527,7 +527,7 @@ fun WeekWidget(
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                 repeat(7) { day ->
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
-                        Text(dayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (day == today) colors.TextPrimary else colors.TextSecondary)
+                        Text(weekDayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (day == today) colors.TextPrimary else colors.TextSecondary)
                         val routine = plan?.getOrNull(day)
                         if (routine != null) RoutineMedal(routine, size = LionSize.Medium, resting = done.getOrNull(day) != true, isDone = done.getOrNull(day) == true)
                         else DayDot(if (day == today) stringResource(R.string.home_today) else null, week[day], day == today, LionSize.Medium)

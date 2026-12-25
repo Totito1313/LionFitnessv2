@@ -5,6 +5,7 @@ import com.schwarckstudio.lionfitness.domain.model.PostedRecord
 import com.schwarckstudio.lionfitness.domain.model.PostedWork
 import com.schwarckstudio.lionfitness.domain.model.PostedWorkout
 import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.util.wholeMinutes
 import kotlin.math.roundToInt
 
 /** Lo que lleva el QR de alguien. */
@@ -12,7 +13,7 @@ const val FRIEND_LINK = "lionfitness://friend/"
 
 /** Lo que cuenta de un entreno quien lo publica. Con el peso del cuerpo no hay kilos que decir. */
 fun postOf(report: WorkoutReport): PostedWorkout = PostedWorkout(
-    report.name.take(LONGEST_NAME), (report.seconds / 60).toInt().coerceAtLeast(1), report.workingSets, report.volumeKg.roundToInt(), report.records.size, report.ownColor, PostedWork.of(report.muscleWork)
+    report.name.take(LONGEST_NAME), wholeMinutes(report.seconds).toInt().coerceAtLeast(1), report.workingSets, report.volumeKg.roundToInt(), report.records.size, report.ownColor, PostedWork.of(report.muscleWork)
 )
 
 /** Los récords de un entreno, de más a menos kilos. Los que no se miden en kilos no se comparan con los de otros. */

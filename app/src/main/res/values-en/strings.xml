@@ -3226,7 +3226,6 @@
     <string name="feed_comments">Comments</string>
     <string name="feed_no_comments">Nobody has replied yet.</string>
     <string name="feed_comment_hint">Say something back</string>
-    <string name="feed_minutes">%1$d min</string>
     <plurals name="feed_sets"><item quantity="one">%1$d set</item><item quantity="other">%1$d sets</item></plurals>
     <plurals name="feed_exercises"><item quantity="one">%1$d exercise</item><item quantity="other">%1$d exercises</item></plurals>
     <plurals name="feed_days_left"><item quantity="one">%1$d day left</item><item quantity="other">%1$d days left</item></plurals>

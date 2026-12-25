@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -87,8 +86,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
-import java.time.DayOfWeek
-import java.time.format.TextStyle
+import com.schwarckstudio.lionfitness.util.weekDayLetter
 import kotlin.math.roundToInt
 
 /** Lo que se lleva con el dedo mientras se arma una semana: qué rutina, de qué día sale si ya estaba puesta, y sobre cuál está. Las posiciones van en la ventana. */
@@ -149,7 +147,7 @@ fun PlanBoard(days: List<List<RoutineLook>>, drag: PlanDrag, onDay: (Int) -> Uni
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             days.forEachIndexed { day, routines ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
-                    Text(dayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary)
+                    Text(weekDayLetter(day), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary)
                     DayCapsule(day, routines, drag, { onDay(day) }, onDrop)
                 }
             }
@@ -277,11 +275,6 @@ fun DaySheet(day: Int, routines: List<RoutineLook>, onRemove: (String) -> Unit, 
 }
 
 private val DayNames = listOf(R.string.day_monday, R.string.day_tuesday, R.string.day_wednesday, R.string.day_thursday, R.string.day_friday, R.string.day_saturday, R.string.day_sunday)
-
-/** «L», «M», «X»… con el lunes en cero. */
-@Composable
-@ReadOnlyComposable
-fun dayLetter(day: Int): String = DayOfWeek.of(day + 1).getDisplayName(TextStyle.NARROW, appLocale).uppercase(appLocale)
 
 /** El nombre del día, con el lunes en cero. */
 @Composable

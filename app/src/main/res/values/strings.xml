@@ -3331,7 +3331,6 @@
     <string name="feed_comments">Comentarios</string>
     <string name="feed_no_comments">Nadie ha contestado aún.</string>
     <string name="feed_comment_hint">Contesta algo</string>
-    <string name="feed_minutes">%1$d min</string>
     <plurals name="feed_sets"><item quantity="one">%1$d serie</item><item quantity="many">%1$d series</item><item quantity="other">%1$d series</item></plurals>
     <plurals name="feed_exercises"><item quantity="one">%1$d ejercicio</item><item quantity="many">%1$d ejercicios</item><item quantity="other">%1$d ejercicios</item></plurals>
     <plurals name="feed_days_left"><item quantity="one">Queda %1$d día</item><item quantity="many">Quedan %1$d días</item><item quantity="other">Quedan %1$d días</item></plurals>
