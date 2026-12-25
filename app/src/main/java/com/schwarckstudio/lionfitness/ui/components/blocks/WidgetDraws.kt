@@ -434,7 +434,7 @@ internal fun HourDial(starts: Map<Pair<Int, Int>, Int>, usual: Int, modifier: Mo
     }
 }
 
-private const val FlamePath = "M50 4C58 24 82 34 82 64A32 32 0 0 1 18 64C18 50 25 42 31 34C33 43 38 47 43 47C48 36 43 20 50 4Z"
+private const val FlamePath = "M55.8 12.6C66.03 28.36 82 39.53 82 64C82 81.67 67.67 96 50 96C32.33 96 18 81.67 18 64C18 54.21 21.42 47.36 25.53 41.38C28.7 37.1 32.51 37.52 34.59 42.39C34.75 42.59 34.9 42.79 35.06 42.99C39.67 45.31 43.92 43.27 45.19 38.12C45.95 31.09 45.41 22.82 46.81 13.58C48.66 6.28 52.44 5.87 55.8 12.6Z"
 
 /** Una llama con lo que vaya dentro. */
 @Composable

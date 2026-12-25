@@ -58,6 +58,7 @@ import androidx.compose.ui.util.lerp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseFigureIcon
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
@@ -283,8 +284,8 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
                     style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
-            if (isSelected == null) Icon(UiIcons.ChevronRight, null, tint = LionTheme.colors.TextTertiary, modifier = Modifier.padding(end = LionSpace.x6).size(LionIcon.Medium))
-            else CheckMark(isSelected)
+            ExerciseFigureIcon(item.exercise.name, Modifier.padding(end = LionSpace.x4).size(LionSize.Medium))
+            if (isSelected != null) CheckMark(isSelected)
         }
     }
 }

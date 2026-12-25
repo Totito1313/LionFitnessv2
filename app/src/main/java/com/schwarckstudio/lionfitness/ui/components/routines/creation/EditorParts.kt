@@ -156,7 +156,7 @@ private fun FigureSheet(iconKey: String?, onPick: (String) -> Unit, onDismiss: (
     LazyVerticalGrid(
         columns = GridCells.Adaptive(54.dp), modifier = Modifier.heightIn(max = 420.dp).fadingEdges(grid), state = grid, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
-        gridItems(LionIcons.getAllIconResIds()) { (key, resource) ->
+        gridItems(LionIcons.all.map { it.name to it.drawable }) { (key, resource) ->
             val chosen = key == iconKey
             Box(
                 Modifier.pressable({ onPick(key) }).aspectRatio(1f).clip(CircleShape).background(if (chosen) LionTheme.colors.TextPrimary else LionTheme.colors.Cell).semantics { selected = chosen }, contentAlignment = Alignment.Center

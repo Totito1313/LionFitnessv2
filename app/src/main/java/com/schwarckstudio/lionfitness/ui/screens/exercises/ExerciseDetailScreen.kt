@@ -41,11 +41,14 @@ import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.logic.bestByReps
+import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.domain.logic.totalsOf
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseHistoryStats
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseImage
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseSessionCard
+import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.figure
 import com.schwarckstudio.lionfitness.ui.components.journal.ExerciseFeeling
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
@@ -125,7 +128,10 @@ private fun ExerciseHeader(exercise: Exercise) {
                 )
             }
         }
-        Text(exercise.name.replaceFirstChar { it.uppercase() }, style = LionType.figure, color = LionTheme.colors.TextPrimary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+            Text(exercise.name.replaceFirstChar { it.uppercase() }, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.figure)
+            ExerciseMark(exercise.name, exercise.work, kindOf(listOf(exercise.work to 1)).color, size = LionSize.Tile)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             LionTag(exercise.muscleGroup().label, color = LionTheme.colors.InfoText)
             if (exercise.equipment.isNotBlank()) LionTag(equipmentLabel(exercise.equipment), color = LionTheme.colors.TextPrimary)

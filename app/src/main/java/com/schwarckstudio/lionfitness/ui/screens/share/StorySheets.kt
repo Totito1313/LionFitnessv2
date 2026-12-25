@@ -155,7 +155,7 @@ private fun InkDot(color: Color, isChosen: Boolean, name: String, onClick: () ->
 internal fun StickerSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.share_stickers), scrolls = false) {
     val grid = rememberLazyGridState()
     LazyVerticalGrid(GridCells.Adaptive(72.dp), Modifier.fillMaxWidth().heightIn(max = StickersHeight).fadingEdges(grid), grid, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-        items(LionIcons.getAllKeys(), key = { it }) { key ->
+        items(LionIcons.all.map { it.name }, key = { it }) { key ->
             val figure = LionIcons.getDrawableResId(key) ?: return@items
             val name = stringResource(R.string.share_item_sticker)
             Box(Modifier.pressable({ onPick(key) }).height(72.dp).fillMaxWidth().clip(LionShapes.Tile).background(LionTheme.colors.Cell).semantics { contentDescription = name }, contentAlignment = Alignment.Center) {

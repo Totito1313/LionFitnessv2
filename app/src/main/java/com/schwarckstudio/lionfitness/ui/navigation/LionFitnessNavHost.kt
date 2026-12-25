@@ -460,6 +460,14 @@ private fun ActivePill(training: ActiveTrainingViewModel, onClick: () -> Unit) {
     TrainingActivePill(workout, ownColor, onClick)
 }
 
+/** Las que ponen algo suyo abajo: un botón, un panel o el campo de escribir. */
+private val Screen.fillsBottom: Boolean
+    get() = when (this) {
+        Screen.ActiveTraining, is Screen.ActiveWorkout, is Screen.RepeatWorkout, Screen.Login, Screen.GetStarted, Screen.Onboarding, Screen.WelcomeBack, Screen.AuthRouter, is Screen.WorkoutSummary, is Screen.ExerciseSelection, is Screen.CreateCustomExercise, is Screen.EditWorkout, Screen.Trainer, Screen.AiExport, is Screen.Share, is Screen.Recommend, is Screen.WorkoutDetail, is Screen.RoutineDetail, is Screen.WeeklyRoutineDetail, is Screen.ProgramDetail,
+        is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram, is Screen.Year -> true
+        else -> false
+    }
+
 /** La isla de navegación y, encima, lo que cambia con la sección: acción principal, entreno en marcha y píldora. */
 @Composable
 private fun BottomBars(navigator: LionNavigator, items: List<Destination>, menuItems: List<Destination>, action: QuickAction?, facePager: PagerState?, hazeState: HazeState, scrollingDown: Boolean) {
@@ -478,6 +486,10 @@ private fun BottomBars(navigator: LionNavigator, items: List<Destination>, menuI
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(section != null && fade.enabled, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
             BarBackdrop(hazeState, bottomInset + (island.bottom + island.height + fade.overhang).dp, fade.material, atBottom = true)
+        }
+        // Donde no hay isla, lo que se desplaza tampoco se corta en seco contra el borde del teléfono
+        AnimatedVisibility(section == null && fade.enabled && !screen.fillsBottom, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
+            BarBackdrop(hazeState, bottomInset + (island.clearance + fade.overhang).dp, fade.material, atBottom = true)
         }
         if (menuOpen) {
             Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null) { menuOpen = false })

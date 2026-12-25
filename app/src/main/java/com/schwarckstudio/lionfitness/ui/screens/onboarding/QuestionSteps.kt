@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.onboarding
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -83,6 +82,7 @@ import com.schwarckstudio.lionfitness.domain.logic.promise
 import com.schwarckstudio.lionfitness.domain.logic.weekOf
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyShapes
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseFigure
 import com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm
 import com.schwarckstudio.lionfitness.ui.components.exercises.bodyColors
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
@@ -272,7 +272,7 @@ internal fun ColumnScope.LevelStep(chosen: Experience?, onChoose: (Experience) -
                 verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AnimatedVisibility(on, enter = scaleIn(transformOrigin = TransformOrigin(0.5f, 1f)) + fadeIn(), exit = fadeOut()) {
-                    Icon(painterResource(R.drawable.ic_lion_1405), null, Modifier.requiredSize(LifterSize), LionTheme.colors.TextPrimary)
+                    Icon(painterResource(ExerciseFigure.SquatBb.drawable), null, Modifier.requiredSize(LifterSize), LionTheme.colors.TextPrimary)
                 }
                 Box(Modifier.fillMaxWidth().height(FirstStair + StairStep * index).clip(RoundedCornerShape(StairRound)).background(fill)) {
                     Chosen(on, Modifier.align(Alignment.TopCenter).padding(top = LionSpace.x12))
@@ -293,9 +293,9 @@ private val LifterSize = 92.dp
 // Con qué
 
 /** Lo que se puede marcar, con alguien usándolo. */
-private enum class GearMark(val gear: Gear, @DrawableRes val figure: Int) {
-    Bar(Gear.Barbell, R.drawable.ic_lion_1315), Dumbbell(Gear.Dumbbell, R.drawable.ic_lion_1314), Machine(Gear.Machine, R.drawable.ic_lion_1278), Cable(Gear.Cable, R.drawable.ic_lion_1374),
-    Body(Gear.Body, R.drawable.ic_lion_1303), Kettlebell(Gear.Kettlebell, R.drawable.ic_lion_1412), Band(Gear.Band, R.drawable.ic_lion_1357), Wheel(Gear.Wheel, R.drawable.ic_lion_1328)
+private enum class GearMark(val gear: Gear, val figure: ExerciseFigure) {
+    Bar(Gear.Barbell, ExerciseFigure.PressFlatBb), Dumbbell(Gear.Dumbbell, ExerciseFigure.PressInclineDb), Machine(Gear.Machine, ExerciseFigure.LegPress), Cable(Gear.Cable, ExerciseFigure.PushdownBar),
+    Body(Gear.Body, ExerciseFigure.PullUp), Kettlebell(Gear.Kettlebell, ExerciseFigure.SwingKb), Band(Gear.Band, ExerciseFigure.LateralBand), Wheel(Gear.Wheel, ExerciseFigure.AbWheel)
 }
 
 @Composable
@@ -318,7 +318,7 @@ private fun GearCircle(mark: GearMark, on: Boolean, modifier: Modifier, onClick:
         modifier.pressable(onClick, role = Role.Checkbox).semantics(mergeDescendants = true) { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
         Box {
-            Box(Modifier.size(GearSize).background(fill, CircleShape), Alignment.Center) { Icon(painterResource(mark.figure), null, Modifier.size(GearSize * 0.6f), ink) }
+            Box(Modifier.size(GearSize).background(fill, CircleShape), Alignment.Center) { Icon(painterResource(mark.figure.drawable), null, Modifier.size(GearSize * 0.6f), ink) }
             androidx.compose.animation.AnimatedVisibility(on, Modifier.align(Alignment.BottomEnd), enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                 Box(Modifier.background(LionTheme.colors.CardBackground, CircleShape).padding(LionSpace.x2).size(LionIcon.Large).background(LionTheme.colors.SuccessFill, CircleShape), Alignment.Center) { Icon(UiIcons.Check, null, Modifier.size(LionIcon.Tiny), LionTheme.colors.OnDark) }
             }

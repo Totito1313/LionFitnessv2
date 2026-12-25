@@ -1,229 +1,366 @@
 package com.schwarckstudio.lionfitness.ui.components.exercises
 
-import androidx.annotation.DrawableRes
-import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseFigure.*
+import java.io.DataInputStream
 import java.text.Normalizer
-import kotlinx.coroutines.flow.firstOrNull
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
-/** Las figuras propias de la app: alguien haciendo el ejercicio, en una sola tinta. */
-enum class ExerciseFigure(@DrawableRes val drawable: Int) {
-    LegPress(R.drawable.ic_lion_1278), DumbbellLunge(R.drawable.ic_lion_1279), Bridge(R.drawable.ic_lion_1280), StiffDeadlift(R.drawable.ic_lion_1281),
-    LegExtension(R.drawable.ic_lion_1282), DumbbellDeadlift(R.drawable.ic_lion_1283), BackExtension(R.drawable.ic_lion_1284), CalfRaise(R.drawable.ic_lion_1286),
-    SmithSquat(R.drawable.ic_lion_1287), HipMachine(R.drawable.ic_lion_1288), HackSquat(R.drawable.ic_lion_1291), Deadlift(R.drawable.ic_lion_1294),
-    OneLegDeadlift(R.drawable.ic_lion_1295), SmithLunge(R.drawable.ic_lion_1296), SissySquat(R.drawable.ic_lion_1297), BarbellLunge(R.drawable.ic_lion_1298),
-    TrapBar(R.drawable.ic_lion_1299), DumbbellRow(R.drawable.ic_lion_1301), MachineRow(R.drawable.ic_lion_1302), PullUp(R.drawable.ic_lion_1303),
-    TBarRow(R.drawable.ic_lion_1304), Rower(R.drawable.ic_lion_1305), CableRow(R.drawable.ic_lion_1306), AssistedPullUp(R.drawable.ic_lion_1307),
-    BodyRow(R.drawable.ic_lion_1309), PecDeck(R.drawable.ic_lion_1310), FloorPress(R.drawable.ic_lion_1311), Crossover(R.drawable.ic_lion_1313),
-    InclineDumbbellPress(R.drawable.ic_lion_1314), BenchPress(R.drawable.ic_lion_1315), ShoulderMachine(R.drawable.ic_lion_1316), InclinePress(R.drawable.ic_lion_1317),
-    DumbbellBenchPress(R.drawable.ic_lion_1318), RussianTwist(R.drawable.ic_lion_1319), VUp(R.drawable.ic_lion_1320), PushUp(R.drawable.ic_lion_1321),
-    ClapPushUp(R.drawable.ic_lion_1322), Lunge(R.drawable.ic_lion_1326), AbWheel(R.drawable.ic_lion_1328), HangingRaise(R.drawable.ic_lion_1329),
-    SidePlank(R.drawable.ic_lion_1332), Crunch(R.drawable.ic_lion_1333), Plank(R.drawable.ic_lion_1335), JumpRope(R.drawable.ic_lion_1336),
-    Run(R.drawable.ic_lion_1337), AirSquat(R.drawable.ic_lion_1338), JumpingJack(R.drawable.ic_lion_1339), BoxJump(R.drawable.ic_lion_1341),
-    Burpee(R.drawable.ic_lion_1342), PistolSquat(R.drawable.ic_lion_1344), BattleRopes(R.drawable.ic_lion_1345), BallSlam(R.drawable.ic_lion_1346),
-    MountainClimber(R.drawable.ic_lion_1347), StepUp(R.drawable.ic_lion_1348), Handstand(R.drawable.ic_lion_1352), TireFlip(R.drawable.ic_lion_1353),
-    RopeClimb(R.drawable.ic_lion_1354), LegRaise(R.drawable.ic_lion_1359), ConcentrationCurl(R.drawable.ic_lion_1371), InclineCurl(R.drawable.ic_lion_1372),
-    SkullCrusher(R.drawable.ic_lion_1373), Pushdown(R.drawable.ic_lion_1374), LyingExtension(R.drawable.ic_lion_1375), BenchDip(R.drawable.ic_lion_1376),
-    WristCurl(R.drawable.ic_lion_1377), DumbbellCurl(R.drawable.ic_lion_1379), FrontRaise(R.drawable.ic_lion_1380), MilitaryPress(R.drawable.ic_lion_1382),
-    SeatedPress(R.drawable.ic_lion_1384), LateralRaise(R.drawable.ic_lion_1386), UprightRow(R.drawable.ic_lion_1387), BarbellShrug(R.drawable.ic_lion_1390),
-    FacePull(R.drawable.ic_lion_1391), Bike(R.drawable.ic_lion_1392), Elliptical(R.drawable.ic_lion_1393), RecumbentBike(R.drawable.ic_lion_1394),
-    ChestMachine(R.drawable.ic_lion_1396), SeatedCalfRaise(R.drawable.ic_lion_1402), DumbbellPress(R.drawable.ic_lion_1403), SumoDeadlift(R.drawable.ic_lion_1404),
-    Squat(R.drawable.ic_lion_1405), OverheadSquat(R.drawable.ic_lion_1407), FarmerWalk(R.drawable.ic_lion_1408), PreacherCurl(R.drawable.ic_lion_1409),
-    Swing(R.drawable.ic_lion_1412), Superman(R.drawable.ic_lion_1414), PlateRaise(R.drawable.ic_lion_1415), BarbellCurl(R.drawable.ic_lion_1416),
-    OverheadExtension(R.drawable.ic_lion_1417), Pulldown(R.drawable.ic_lion_1418), BarbellRow(R.drawable.ic_lion_1422), LyingLegCurl(R.drawable.ic_lion_1425),
-    ChinUp(R.drawable.ic_lion_1426), SeatedLegCurl(R.drawable.ic_lion_1429), Stairs(R.drawable.ic_lion_1432), WallSit(R.drawable.ic_lion_1292), CableReverseFly(R.drawable.ic_lion_1312),
-    DeclineSitUp(R.drawable.ic_lion_1324), HalfKneeling(R.drawable.ic_lion_1325), DipMachine(R.drawable.ic_lion_1327), SumoSquat(R.drawable.ic_lion_1351), SideLunge(R.drawable.ic_lion_1356),
-    BandRaise(R.drawable.ic_lion_1357), SideLegRaise(R.drawable.ic_lion_1360), QuadStretch(R.drawable.ic_lion_1363), OneArmPress(R.drawable.ic_lion_1364), OneLegBridge(R.drawable.ic_lion_1365),
-    BirdDog(R.drawable.ic_lion_1366), PreacherMachine(R.drawable.ic_lion_1370), CubanPress(R.drawable.ic_lion_1383), Scaption(R.drawable.ic_lion_1385), SeatedWristCurl(R.drawable.ic_lion_1400),
-    NeutralPress(R.drawable.ic_lion_1401), Thruster(R.drawable.ic_lion_1406), ReachUp(R.drawable.ic_lion_1413), Jerk(R.drawable.ic_lion_1420), CalfPress(R.drawable.ic_lion_1421), SeatedReach(R.drawable.ic_lion_1428)
+/** Con qué se hace. El orden importa: «en polea con barra en V» es polea. */
+private enum class Gear(words: String) {
+    Smith("multipower|smith"), Cable("poleas?|cables?|pulley|crossover|cross over"), Band("bandas?|bands?"), Kettlebell("kettlebells?|pesas? rusas?"), Dumbbell("mancuernas?|dumbbells?|farmer"), Machine("maquina|machine|lever(?! row)|leverage|sled"),
+    Landmine("landmine|en esquina"), Barbell("barra(?! (vertical|fija|recta))|barbell|ez bar|olympic|bar curl"), Med("balon|medicine ball|medicinal"), Plate("lastre|con (mucho )?peso|discos?|weighted|plates?"), None("(?!)");
+
+    val regex = Regex("\\b($words)\\b")
 }
 
-private const val DUMBBELL = "mancuerna|dumbbell"
-private const val BARBELL = "barra|barbell"
-private const val CABLE = "polea|cable|pulley"
-private const val MACHINE = "maquina|machine|leverage"
-private const val SMITH = "multipower|smith"
+/** Un nombre, leído: con qué, cómo está puesto y con cuántas manos. En español y en inglés. */
+private class Said(val text: String) {
+    fun has(words: String) = Regex(words).containsMatchIn(text)
+    val gear: Gear = Gear.entries.firstOrNull { it.regex.containsMatchIn(text) } ?: Gear.None
+    val isOne = has("\\ba una mano|\\bun brazo|one arm|single arm|one hand|one arm")
+    val isOneLeg = has("a una pierna|one leg|single leg|one legged|una pierna")
+    val isSeated = has("sentad|seated")
+    val isLying = has("acostad|tumbad|lying|supine|boca (arriba|abajo)|\\bprone")
+    val isKneeling = has("de rodillas|arrodillad|kneeling|on knees|\\(knees\\)")
+    val isStanding = has("de pie|standing")
+    val isFloor = has("suelo|floor")
+    val onBall = has("pelota|fitball|(exercise|stability|swiss|gym) ball|physioball")
+    val onBosu = has("bosu")
+    val onInclineBench = has("(banco|bench) inclinad|incline|inclinad|apoyad[oa] en banco|supported")
+    val isDecline = has("declin")
+    val isHanging = has("suspension|suspended|correas|anillas|\\brings?\\b|straps|trx")
 
-/** Qué se busca en el nombre, en español y en inglés, y su figura. Manda la primera que cuadra; con null, ninguna le sirve. */
-private val rules: List<Pair<Regex, ExerciseFigure?>> = listOf(
-    // Estiramientos que sí tienen quien los enseñe: antes de descartar los demás
-    "estiramiento de cuadriceps|quad stretch" to ExerciseFigure.QuadStretch,
-    "flexor de la cadera|hip flexor stretch" to ExerciseFigure.HalfKneeling,
-    "aductores a un lado|side lunge stretch|zancada lateral|^(side|lateral) lunge" to ExerciseFigure.SideLunge,
-    "isquios sentado|seated hamstring stretch" to ExerciseFigure.SeatedReach,
-    "estiramiento de costado|overhead side stretch" to ExerciseFigure.ReachUp,
-    // Lo que junta dos ejercicios, o se hace en algo que ninguna figura enseña
-    "estira|stretch|\\by (press|remo|curl|envion|frontal)|\\bcon (press|remo|curl|giro|patada|extension|salto y)|curl con sentadilla|pelota|fitball|bosu|(exercise|stability|swiss) ball|physioball|anillas|\\brings?\\b|suspension|suspended|esquina|landmine" to null,
+    /** La que toca según el material, y [other] con cualquier otro. */
+    fun by(
+        other: ExerciseFigure, bb: ExerciseFigure = other, db: ExerciseFigure = other, kb: ExerciseFigure = db, cable: ExerciseFigure = other, band: ExerciseFigure = cable, smith: ExerciseFigure = bb, machine: ExerciseFigure = other, plate: ExerciseFigure = other,
+        none: ExerciseFigure = other
+    ) = when (gear) {
+        Gear.Barbell -> bb
+        Gear.Dumbbell -> db
+        Gear.Kettlebell -> kb
+        Gear.Cable -> cable
+        Gear.Band -> band
+        Gear.Smith -> smith
+        Gear.Machine -> machine
+        Gear.Plate, Gear.Med -> plate
+        Gear.Landmine -> other
+        Gear.None -> none
+    }
+}
 
-    // Aeróbico
-    "remo ergometro|rowing (machine|stationary)" to ExerciseFigure.Rower,
-    "\\bcorrer|running|(outdoor|treadmill) run|esprint|sprint|rodillas altas|high knees" to ExerciseFigure.Run,
-    "saltar la cuerda|rope jumping|jump rope" to ExerciseFigure.JumpRope,
-    "saltos de tijera|jumping jack" to ExerciseFigure.JumpingJack,
-    "burpee" to ExerciseFigure.Burpee,
-    "bicicleta reclinada|recumbent" to ExerciseFigure.RecumbentBike,
-    "bicicleta (estatica|de aire)|bicycling|(fan|air|stationary) bike" to ExerciseFigure.Bike,
-    "eliptica|elliptical" to ExerciseFigure.Elliptical,
-    "escaladora|stairmaster|stair (climb|machine)" to ExerciseFigure.Stairs,
-    "cuerdas de batalla|battling|battle rope" to ExerciseFigure.BattleRopes,
-    "(subir|trepar) la cuerda|rope climb" to ExerciseFigure.RopeClimb,
-    "voltear la rueda|tire flip" to ExerciseFigure.TireFlip,
-    "golpe.*(suelo|balon)|ball slam" to ExerciseFigure.BallSlam,
-    "escaladores|mountain climber" to ExerciseFigure.MountainClimber,
-    "salto al cajon|box jump" to ExerciseFigure.BoxJump,
+private class Move(words: String, val figure: Said.() -> ExerciseFigure?) { val regex = Regex(words) }
+private fun move(words: String, figure: Said.() -> ExerciseFigure?) = Move(words, figure)
+private fun move(words: String, figure: ExerciseFigure) = Move(words) { figure }
 
-    // Abdomen
-    "rueda abdominal|ab (roll|wheel)" to ExerciseFigure.AbWheel,
-    "plancha lateral|side (bridge|plank)" to ExerciseFigure.SidePlank,
-    "plancha (dorsal|boca arriba)|reverse plank" to null,
-    "plancha|\\bplank" to ExerciseFigure.Plank,
-    "giros? rusos?.*($CABLE)|($CABLE).*russian" to null,
-    "giros? rusos?|russian twist" to ExerciseFigure.RussianTwist,
-    "elevacion de (piernas|rodillas).*(colgado|paralelas|a la barra)|hanging (leg|knee|pike)|parallel bars|captain" to ExerciseFigure.HangingRaise,
-    "(banco|crunch) declinado|decline (crunch|sit)" to ExerciseFigure.DeclineSitUp,
-    "(crunch|abdominales).*($CABLE|$MACHINE|de pie|declinado|bicicleta|cruzado|oblicuo)|(cable|machine|decline|cross|oblique|standing|bicycle).*crunch|crunch machine" to null,
-    "elevacion de pierna de lado|side lying leg" to ExerciseFigure.SideLegRaise,
-    "elevacion de piernas|leg raise|(abdominales inversos|crunch inverso)|reverse crunch" to ExerciseFigure.LegRaise,
-    "navaja|jackknife|v up" to ExerciseFigure.VUp,
-    "crunch|abdominales|sit up" to ExerciseFigure.Crunch,
-    "superman" to ExerciseFigure.Superman,
+/** Qué se busca en el nombre y qué figura lo enseña. Manda el primero que encaja: lo raro va antes que lo corriente. */
+private val moves: List<Move> = listOf(
+    // ── Lo que junta dos ejercicios o tiene nombre propio
+    move("sprint lunge", SplitSmith), move("(zancada|lunge).*curl|curl.*(lunge|zancada)", LungeCurlDb), move("lunge pass through", LungeKb), move("rocking leg calf|gemelos con balanceo", CalfRaiseBb), move("cable squatting curl", CurlCableSquat), move("half knee bend", SquatBb),
+    move("air bike|bicicleta de aire", Bike), move("wind sprints|rodillas alternas|band bicycle", Bicycle), move("reverse dip|fondos inversos", DipBench), move("jack burpee|burpees?", BurpeeFloor), move("wall sit|march sit", SquatWall), move("arms overhead full sit", SitUpArms), move("alternate leg raise.*|sitted", LegRaiseSit),
+    move("planche push|plancha completa con piernas|flexiones en plancha completa|straddle planche|lean planche|plancha inclinada al frente", Planche), move("frog planche|plancha de rana", PlankFrog), move("^flag$|bandera", SidePlank), move("shoulder tap$", PlankTouch), move("power point", PlankTouch), move("butt ups?", PlankPike),
+    move("landmine lateral", LateralDb), move("pull ?down.*(brazos rectos|cuerda)|straight arm pull ?down|pushdown straight arm|incline pushdown", ({ if (onInclineBench) PulldownStraightIncline else PulldownStraight })), move("cross over lateral pulldown", Pulldown), move("rocky pull", PullUp), move("standing pulldown with rope", CurlCablePulldown),
+    move("pendlay", RowBbHang), move("cable rope crossover seated|remo sentado cruzado", RowCable), move("cara del pecho|rope elevated seated|high cable row", RowCableHigh), move("standing twist row|barra en v con giro", RowCableStand), move("high pulley row|polea alta$", ({ if (has("remo|row")) RowCableKneel else null })),
+    move("upright.*row", ({ by(UprightBb, db = if (isOne) UprightOneDb else UprightDb, cable = UprightCable, smith = UprightSmith) })), move("towel row", RowTowel), move("reverse (dumbbell )?(fl(y|yes|ies|yes))|reverse pec|pull apart|^aperturas con banda", ({ if (has("pec")) ReverseFlyMachine else if (has("apart|con banda")) ReverseFlyBand else if (has("reverse dumbbell")) ReverseFlyDb else null })),
+    move("waiter biceps|camarero", CurlBothDb), move("predicador|preacher|\\bscott\\b", ({ if (has("press")) null else if (onBall) PreacherBall else by(PreacherBb, db = PreacherDb, cable = PreacherCable, machine = PreacherMachine, none = if (isOne) PreacherDb else PreacherBb) })), move("over (an )?incline bench|sobre banco inclinado", ({ if (has("curl")) CurlSpiderDb else null })),
+    move("bicep curl.*exercise ball|curl.*en pelota con una pierna", CurlBallDb), move("glute kickback|patada de gluteo", ({ if (gear == Gear.Cable) GluteKickCable else GluteKick })), move("chest supported|con apoyo$", ({ if (!has("remo|row")) null else if (has("en t\\b|t bar")) RowTBar else if (gear == Gear.Barbell) RowInclineBb else RowInclineDb })),
+    move("prone hamstring", LegCurlLying), move("lying femoral", LegCurlLyingDb), move("leg wide press", LegPress), move("jack jump|scissor jump", JumpingJack), move("sledge", BallSlam), move("cross trainer", Elliptical), move("rollerout|body saw", ({ if (isHanging) FalloutSuspended else if (isStanding) AbWheelStand else if (gear == Gear.Barbell) RolloutBb else AbWheel })),
+    move("cocoons|otis", ({ if (has("otis")) SitUpWeight else Crunch })), move("gironda|side to side chin", PullUp), move("gorilla", PullUpKnees), move("rear drive", PushdownBack), move("one arm cable lateral", LateralCable), move("inner chest press", FlyMachine), move("copenhag|plancha de aductores", SidePlankLeg),
+    move("jerk", ({ if (has("squat")) PressPushBb else null })), move("seated rope rear|cara sentado", FacePull), move("floor stretch", SideStretchFloor), move("jump step rear lunge", SquatJumpBb), move("scapula push", PushUp), move("lower arms", PushUpElbows), move("toe tap|toques?.*talon|heel touch|oblicuo alternando", HeelTouch),
+    move("turc[oa]|turkish|get ups?\\b", TurkishGetUp), move("molino|windmill", WindmillKb), move("bent press", BentPressKb),
+    move("levantamiento de muerto y press|clean and jerk|clean and press|cargada y (envion|press)|dos tiempos") { if (gear == Gear.Kettlebell) JerkKb else Jerk },
+    move("thruster") { by(Thruster, kb = ThrusterKb, db = ThrusterKb) },
+    move("tiron alto|high pull\\b") { by(HangClean, kb = HighPullKb, db = HighPullKb) }, move("tiron de arrancada|snatch pull", HangClean),
+    move("arrancada|arranque|\\bsnatch") { by(Snatch, db = SnatchOneDb, kb = SnatchKb) },
+    move("cargada colgante|hang clean") { by(HangClean, kb = CleanOneKb, db = CleanDb) },
+    move("(?<!agarre de )cargad[ao]s?\\b|\\bcleans?\\b(?! grip)") { by(CleanBb, db = CleanDb, kb = if (isOne || has("alternando|alternating|boca abajo|bottoms")) CleanOneKb else CleanKb, smith = SquatSmith) },
+    move("envion|\\bjerk") { by(Jerk, kb = JerkKb, db = JerkKb) },
+    move("balanceo de lado|pirate|step with swing", SwingSide), move("balanceo de pierna|leg swing", LegSwing), move("^balanceo$|swing 360", MuscleUpSide), move("(?<!leg |kipping )\\bswings?\\b|balanceo", SwingKb),
+    move("curl con sentadilla o zancada|step up.*(bicep )?curl", CurlOneLegDb), move("(zancada|lunge).*curl|curl.*(lunge|zancada)", LungeCurlDb), move("(zancada|lunge).*tricep", LungeTricepsDb), move("sentadilla con curl|curl squat|squat.*curl(?!ing)", SquatCurlDb),
+    move("(sentadilla|squat|squatting).*(remo|row)\\b") { by(SquatRowTowel, cable = SquatRowCable, band = SquatRowBand) },
+    move("curl y press|curl (and|to).*press", CurlPressDb), move("abdominales con press|press sit ?up", SitUpPressBb), move("pullover con press|pullover to press", PullOverBb),
+    move("frontal con pullover|front raise and pullover", PullOverBb), move("flexion y carrera|push to run", BurpeeFloor), move("flexion y remo|push and pull", PushUp),
 
-    // Pierna
-    "sentadilla en la pared|wall sit" to ExerciseFigure.WallSit,
-    "sentadilla profunda|deep squat" to ExerciseFigure.SumoSquat,
-    "sentadilla sissy|sissy squat" to ExerciseFigure.SissySquat,
-    "sentadilla hack con barra|barbell hack" to null,
-    "sentadilla hack|hack squat" to ExerciseFigure.HackSquat,
-    "zancada cruzada|barbell (jump|side lunge)|sentadilla lateral con barra" to null,
-    "(zancada|bulgara|split squat|dividida|lunge).*($SMITH)|($SMITH).*(lunge|split)" to ExerciseFigure.SmithLunge,
-    "zancada.*($BARBELL)|($BARBELL).*lunge" to ExerciseFigure.BarbellLunge,
-    "zancada.*($DUMBBELL)|($DUMBBELL).*lunge|bulgar|split squat.*dumbbell" to ExerciseFigure.DumbbellLunge,
-    "zancada|lunge" to ExerciseFigure.Lunge,
-    "subidas? al cajon|step ups?" to ExerciseFigure.StepUp,
-    "sentadilla.*($SMITH)|($SMITH).*squat" to ExerciseFigure.SmithSquat,
-    "sobre la cabeza.*sentadilla|sentadilla.*sobre la cabeza|overhead squat" to ExerciseFigure.OverheadSquat,
-    "sentadilla a una pierna|pistol" to ExerciseFigure.PistolSquat,
-    "(sentadilla|squat).*(salto y barra|$DUMBBELL|goblet|kettlebell|zercher|sumo|lateral|jefferson|rodillas|banda|disco|dividida|split)|($DUMBBELL|goblet|kettlebell|zercher|plie|side|split).*squat" to null,
-    "sentadilla (sin peso|con salto$|al aire|libre)|(bodyweight|freehand|air).*squat|^jump squat" to ExerciseFigure.AirSquat,
-    "sentadilla|squat" to ExerciseFigure.Squat,
-    "(talones|gemelos?|calf).*(prensa|press)|leg press calf" to ExerciseFigure.CalfPress,
-    "(talones|gemelos?|calf).*(sentad|seated)|seated.*calf" to ExerciseFigure.SeatedCalfRaise,
-    "elevacion de (talon|talones|gemelos)\\b|gemelos? (de pie|en|con)|calf raise" to ExerciseFigure.CalfRaise,
-    "prensa|leg press" to ExerciseFigure.LegPress,
-    "extension de cuadriceps|leg extension" to ExerciseFigure.LegExtension,
-    "curl femoral.*(acostado|boca abajo)|lying leg curl" to ExerciseFigure.LyingLegCurl,
-    "curl femoral.*banda|band.*hamstring" to null,
-    "curl femoral.*sentado|seated leg curl" to ExerciseFigure.SeatedLegCurl,
-    "curl (femoral|nordico)|leg curl|ham raise" to null,
-    "(abduccion|aduccion).*maquina|thigh (ab|ad)ductor|hip (ab|ad)duction machine" to ExerciseFigure.HipMachine,
-    "puente de gluteos a una|(one|single) leg.*bridge" to ExerciseFigure.OneLegBridge,
-    "puente de gluteos|glute bridge|lift bridge" to ExerciseFigure.Bridge,
-    "peso muerto.*hexagonal|trap bar" to ExerciseFigure.TrapBar,
-    "peso muerto.*una pierna|(one|single) leg.*deadlift" to ExerciseFigure.OneLegDeadlift,
-    "(peso muerto|deadlift).*($DUMBBELL)|($DUMBBELL).*deadlift" to ExerciseFigure.DumbbellDeadlift,
-    "(peso muerto|deadlift).*($SMITH|$MACHINE|kettlebell|$CABLE)|($SMITH|kettlebell|cable).*deadlift" to null,
-    "peso muerto (rumano|con piernas)|romanian|stiff leg.*deadlift" to ExerciseFigure.StiffDeadlift,
-    "peso muerto sumo|sumo deadlift" to ExerciseFigure.SumoDeadlift,
-    "peso muerto|deadlift|rack pull" to ExerciseFigure.Deadlift,
+    // ── Movilidad
+    move("(?<!al )cuello|neck.*stretch|neck side") { if (has("empuj|push")) NeckPush else NeckSide }, 
+    move("front of shoulder stretch|pecho y hombro$", ({ if (has("rodillo")) null else ChestOpen })), move("hombro cruzado|estiramiento de deltoides|cross.?body shoulder|shoulder stretch|rear deltoid stretch|across the chest", ShoulderCross), move("circulos con los brazos|arm circles", ArmCircles), move("giro de antebrazo$|wrist circles", WristCircles),
+    move("paso de banda|pass through|pass over|dislocat", PassOver), move("(estira|stretch).*(antebrazo|muneca)|(wrist|forearm).*stretch", WristStretch), move("circulos de tobillo|ankle circles|tibial|peroneo|peroneal", AnkleCircles), move("circulos de rodilla|circles knee", KneeCircles),
+    move("estiramiento de triceps|triceps stretch") { if (onBall) TricepsStretchBall else TricepsStretch },
+    move("espalda y pecho|back pec", ChestBack), move("(estira|stretch).*pecho|(chest|pec|pectoralis).*stretch") { if (has("con ayuda|assisted")) ChestBallAssist else if (onBall) ChestBall else if (has("puerta|doorway|door")) ChestDoor else if (has("tras la cabeza|behind head")) ChestHands else ChestOpen },
+    move("roller.*lat", RollerLat), move("(estira|stretch).*dorsal|\\blat stretch|one arm against wall") { if (has("de lado|lying side|side lying")) LatBallSide else if (onBall) LatBall else if (has("pared|wall")) LatWall else LatKneel },
+    move("rodillo.*(dorsal(es)?$)|roller side lat", RollerLat), move("rodillo.*cadera|roller hip", RollerHip), move("rodillo.*(pecho|hombro)|roller.*shoulder", RollerShoulder), move("rodillo en la espalda|roller back|foam roll", RollerBack),
+    move("espalda baja en pelota|lower back stretch \\(?pyramid|lower back stretch pyramid|ball lower back", LatBall), move("espalda alta|upper back stretch", BackRound), move("espalda baja sentado|seated lower back", BackRoundSit), move("estiramiento de columna|spine stretch", SpineStretchSit),
+    move("postura del nino|child", ChildPose), move("gato|cat (cow|stretch)", CatCow), move("abdomen boca abajo|cobra|perro boca arriba|upward facing dog|abdominal stretch", Cobra), move("perro boca abajo|downward", DownDog), move("esfinge|sphinx", Sphinx),
+    move("espalda a cuatro patas|thread the needle|quadruped.*rotation", ThreadNeedle), move("giro de (espalda tumbado|cadera acostado|columna$)|spine twist|lying twist|lying spinal", SpineTwistLying), move("giro de cadera sentado|seated (spinal|hip|glute) twist|90 90", SpineTwistSit),
+    move("mariposa|butterfly", Butterfly), move("piernas abiertas sentado|wide angle", WideAngle), move("rana balance|rocking frog|frog stretch", Frog), move("aductores con ayuda|assisted.*adductor", AdductorAssist), move("aductores a un lado|side lunge stretch|adductor stretch|patinador estir", SquatSide),
+    move("all fours", QuadKneel), move("world s greatest lunge|zancada con giro", LungeTwist), move("mejor estiramiento|greatest stretch", ({ if (has("world s")) LungeTwist else WorldGreatest })), move("corredor|runners? stretch", RunnersStretch), move("(estira|stretch).*(piriforme|gluteo)|(piriformis|glutes?|gluteus).*stretch|figure four|figure 4") { if (has("ayuda|assisted")) GluteAssist else if (isSeated) GluteSit else GluteFigure },
+    move("flexor.*cadera|hip flexor") { if (onBall) HipFlexorBall else HipFlexorKneel }, move("recto femoral|rectus femoris", QuadProne), move("(estira|stretch).*cuadriceps|quads?(riceps)?( hip)? stretch") { if (has("cuatro patas")) QuadKneel else if (has("de lado|lying|side")) QuadSide else if (has("ayuda|assisted")) QuadProne else QuadStretch },
+    move("(estira|stretch).*(isquios|corva)|hamstring.*stretch|big toe pose") { if (has("cuerda|rope|big toe")) HamstringStrap else if (has("correa|strap")) HamstringStandStrap else if (has("pierna arriba|leg up")) HamstringUp else if (onBall) HamstringSitBall else if (has("ayuda|assisted")) HamstringAssist else HamstringSit },
+    move("(estira|stretch).*gemelo|cal(f|ves).*stretch") { if (has("pared|wall")) CalfWall else if (has("cuerda|rope|strap") || isSeated) CalfStrapSit else if (has("ayuda|assisted")) HamstringAssist else CalfStepStretch },
+    move("\\bcostado en el suelo|seated side stretch|side stretch.*floor", SideStretchFloor), move("lateral de pie|standing lateral stretch|estiramiento de costado|overhead side stretch|side stretch", SideStretch), move("estiramiento en cruz|iron cross stretch", CrossLying), move("pierna en silla|chair leg", ChairStretch),
+    move("puntas de lado a lado|side to side toe", ToeTouchSide), move("(tocar|toe touch).*circul|circular toe", ToeTouchCircle), move("cangrejo|crab", CrabToe), move("tocar las (dos )?puntas|(basic|two) toe touch|toe touch$", ToeTouch), move("arquero de pie|standing archer", SideArcher),
+    move("bascula de cadera de pie|standing pelvic", PelvicTiltStand), move("bascula de cadera a puente|pelvic tilt into", Bridge), move("bascula|pelvic tilt", PelvicTilt), move("^rodillas al pecho$|lower back curl|curl de espalda baja|hug knees|knees? to chest stretch|knee hug", KneesChest),
 
-    // Espalda
-    "extensiones? de espalda|back extension|hyperextensions" to ExerciseFigure.BackExtension,
-    "brazos rectos|pulldown con cuerda|straight arm pulldown" to ExerciseFigure.Pushdown,
-    "jalon a una|one arm lat" to null,
-    "jalon|pulldown" to ExerciseFigure.Pulldown,
-    "perro de muestra|bird dog" to ExerciseFigure.BirdDog,
-    "dominadas?.*(asistid|con ayuda|maquina)|assisted pull" to ExerciseFigure.AssistedPullUp,
-    "dominadas? supina|chin ups?$" to ExerciseFigure.ChinUp,
-    "dominada|pull ?ups?|\\bchins?\\b" to ExerciseFigure.PullUp,
-    "remo invertido|inverted row" to ExerciseFigure.BodyRow,
-    "remo en t\\b|t bar row" to ExerciseFigure.TBarRow,
-    "(remo al menton|upright).*($BARBELL)|($BARBELL).*upright" to ExerciseFigure.UprightRow,
-    "pajaros en polea|cable rear delt fly" to ExerciseFigure.CableReverseFly,
-    "remo al menton|upright|renegad|deltoides|rear delt|remo a la cara" to null,
-    "remo (de rodillas|alto)|high (pulley )?row|kneeling|remo.*de pie|remo.*supported|supported.*row|remo inclinado con apoyo" to null,
-    "remo.*sentado.*($CABLE)|remo en polea|seated.*cable.*row|cable rows?" to ExerciseFigure.CableRow,
-    "remo.*maquina|leverage.*row$|^machine row" to ExerciseFigure.MachineRow,
-    "smith machine.*row|remo.*(apoy|banco|$SMITH|pesa rusa|kettlebell)|(incline|bench|$SMITH|kettlebell).*(row|pull)" to null,
-    "remo.*mancuerna|dumbbell.*row" to ExerciseFigure.DumbbellRow,
-    "remo.*barra|barbell.*row|bent over rows" to ExerciseFigure.BarbellRow,
-    "encogimientos.*con barra|barbell shrug" to ExerciseFigure.BarbellShrug,
-    "encogimiento|shrug" to null,
+    // ── Aeróbico y saltos
+    move("bicicleta de brazos|hands? bike|arm ergometer", BikeHand), move("bicicleta reclinada|recumbent", BikeRecumbent), move("bicicleta.*ritmo|stationary bike run|stationary bike sprint", BikeFast), move("bicicleta (estatica|de aire|fija)|bicycling|(fan|stationary|assault|spin) bike|^cycling|spinning", Bike),
+    move("eliptica|elliptical", Elliptical), move("escaladora|stairmaster|stair (climb|machine|mill)|stepmill", Stairs), move("remo de esqui|ski erg", SkiErg), move("remo ergometro|rowing (machine|stationary)|^rowing|ergometro", Rower), move("paso de esqui|ski step|esqui de fondo", SkiStep),
+    move("cinta inclinada|incline treadmill", WalkIncline), move("(caminar|camina|walk).*(cinta|treadmill)|treadmill walk", WalkTreadmill), move("(correr|run).*(cinta|treadmill|equipment)|treadmill run|^treadmill", RunTreadmill), move("manos en ruedas|wheel run", MountainClimber),
+    move("rodillas arriba contra|high knee.*wall", HighKneesWall), move("rodillas altas|high knees|skipping", HighKnees), move("esprint|sprint", Sprint), move("caminata del oso|bear crawl", BearCrawl), move("caminata lateral|paso lateral con banda|monster walk|lateral band walk", MonsterWalk),
+    move("peso arriba|overhead (carry|walk)|waiter", OverheadCarry), move("granjero|farmer") { if (gear == Gear.Kettlebell) FarmerWalkKb else FarmerWalk }, move("paseo con una|suitcase", SuitcaseCarry), move("pinza con discos|plate pinch", PlatePinch),
+    move("patinador|skater|patinaje|skating", SkaterHop), move("\\bcorrer\\b|\\brunning|(?<!push up )\\brun$|carrera de paso|short stride|^jogging|trote", Run), move("pies rapidos|quick feet", QuickFeet), move("^caminata$|^walking$|^walk$|outdoor walk|^caminar", Walk),
+    move("saltar la cuerda|jump rope|rope jump|skipping rope|jumping rope", JumpRope), move("saltos? (en|de) estrella|star jump", StarJump), move("abriendo y cerrando|astride", JumpAstride), move("de tijera$|jumping jacks?$", JumpingJack), move("burpee|burpees", BurpeeFloor),
+    move("salto al cajon|box jumps?$|cajon con salto", BoxJump), move("saltos? a una pierna|one leg stabil|single leg hop", HopOne), move("salto adelante|forward jump|long jump|broad jump", JumpForward), move("salto atras|backward jump", JumpBack),
+    move("cuerdas de batalla|battl", BattleRopes), move("subir la cuerda|trepar|rope climb", RopeClimb), move("rueda$|tire flip", TireFlip), move("trineo|sled (push|drag)|prowler", SledPush), move("golpe al suelo|golpe.*balon|ball slam|overhead slam|\\bslam", BallSlam),
+    move("lanzamiento|overhead throw|throw$", ({ if (has("pecho acostado|supine chest")) BallChestPassLying else BallThrowUp })), move("pase de pecho|pases de pecho|chest (pass|push)") { if (isLying) BallChestPassLying else if (has("carrera|run")) BallChestPassRun else if (has("apoyos|3 point")) BallChestPassDown else if (has("seguidos|multiple")) BallChestPassWall else BallChestPass },
+    move("abrazo a la pelota|ball hug", BallHug), move("gancho|\\bhook", BoxingHook), move("boxeo|shadow box|boxing", BoxingJab), move("patada al frente|kick out sit", KickOut), move("equilibrio|balance board", BalanceBoard), move("adelante y atras|back and forth", StepBackForth), move("paso atras con brazos|posterior step", StepReach),
 
-    // Pecho
-    "cruce de poleas|crossover" to ExerciseFigure.Crossover,
-    "reverse (pec|machine)" to null,
-    "fondos en maquina|dip machine|machine dips?" to ExerciseFigure.DipMachine,
-    "aperturas en maquina|butterfly|pec deck" to ExerciseFigure.PecDeck,
-    "apertura|fly" to null,
-    "flexion(es)? (en pino|haciendo el pino)|handstand" to ExerciseFigure.Handstand,
-    "flexiones explosivas|plyo|clap" to ExerciseFigure.ClapPushUp,
-    "flexiones contra la|wall push" to null,
-    "flexiones|push ?ups?" to ExerciseFigure.PushUp,
-    "press en el suelo|floor press" to ExerciseFigure.FloorPress,
-    "declinad|decline" to null,
-    "press inclinado.*($CABLE|$MACHINE|$SMITH)|($CABLE|$MACHINE|$SMITH).*incline|incline.*($CABLE|$MACHINE)" to null,
-    "press inclinado.*($DUMBBELL)|incline dumbbell press|incline.*dumbbell.*bench" to ExerciseFigure.InclineDumbbellPress,
-    "press inclinado|incline.*press" to ExerciseFigure.InclinePress,
-    "press de pecho.*maquina|(leverage|machine).*chest press" to ExerciseFigure.ChestMachine,
-    "press (de banca|cerrado|con mancuernas).*(mancuerna|una mano)|press con mancuernas|($DUMBBELL).*bench press|dumbbell press.*close|close grip dumbbell" to ExerciseFigure.DumbbellBenchPress,
-    "press de banca.*polea" to null,
-    "press de banca|press cerrado|bench press" to ExerciseFigure.BenchPress,
+    // ── Habilidades
+    move("front lever", FrontLever), move("plancha dorsal|back lever", BackLever), move("vuelta en anillas|skin the cat", SkinTheCat), move("ascensor|elevator|muscle ?ups?") { if (has("vertical|impulso|kipping|ascensor|elevator")) MuscleUpSide else MuscleUp }, move("\\bl sit|escuadra", LSit), move("v sit en|v sit on floor", VSitFloor),
+    move("stalder|haciendo el pino|flexiones en pino|handstand push", HandstandPush), move("\\bpino\\b|handstand", HandstandWall), move("maltesa|maltese|planche|planc?ha completa en el aire|limpiaparabrisas en flexion|isometric wipers", Planche), move("colgarse|dead hang|hang from", DeadHang),
 
-    // Hombro
-    "face pull" to ExerciseFigure.FacePull,
-    "press cubano|cuban press" to ExerciseFigure.CubanPress,
-    "press de hombros a una mano|one arm.*shoulder press" to ExerciseFigure.OneArmPress,
-    "agarre neutro.*hombro|hombros? agarre neutro|palms in dumbbell press|neutral grip.*shoulder" to ExerciseFigure.NeutralPress,
-    "thruster" to ExerciseFigure.Thruster,
-    "dos tiempos|clean and jerk" to ExerciseFigure.Jerk,
-    "escapula|scaption" to ExerciseFigure.Scaption,
-    "tras nuca|behind (the )?neck|una mano.*press|press.*una mano|one arm.*press|kettlebell.*press|press.*(kettlebell|banda)|band.*press" to null,
-    "press (de hombros|militar).*($MACHINE|$SMITH)|($MACHINE|$SMITH).*(shoulder|military).*press" to ExerciseFigure.ShoulderMachine,
-    "press.*($CABLE)|cable.*press" to null,
-    "press de hombros sentado con barra|seated barbell (shoulder|military)" to ExerciseFigure.SeatedPress,
-    "press arnold|arnold|press de hombros|shoulder press|standing.*dumbbell press" to ExerciseFigure.DumbbellPress,
-    "press militar sentado" to ExerciseFigure.SeatedPress,
-    "press militar|military press|^overhead press|push press|press con impulso" to ExerciseFigure.MilitaryPress,
-    "elevacion(es)? lateral(es)? con banda|lateral raise.*bands?|bands? lateral raise" to ExerciseFigure.BandRaise,
-    "elevacion(es)? (lateral|frontal).*($CABLE|banda|una mano|acostado|banco)|(cable|bands?|one arm|pulley).*(lateral|front|deltoid)" to null,
-    "elevacion(es)? lateral.*cadera" to null,
-    "elevacion(es)? lateral|lateral raise" to ExerciseFigure.LateralRaise,
-    "elevacion frontal con disco|front plate raise" to ExerciseFigure.PlateRaise,
-    "elevacion(es)? frontal|front dumbbell raise" to ExerciseFigure.FrontRaise,
+    // ── Abdomen
+    move("rueda abdominal|abdominal rollout|ab roll|ab wheel|wheel rollo|roll ?outs?\\b|fallout|caida al frente") { if (isHanging) FalloutSuspended else if (isStanding) AbWheelStand else if (gear == Gear.Barbell) RolloutBb else if (onBall) RolloutBall else AbWheel },
+    move("pike.*ball|pica en pelota|ball pike", PikeBall), move("(rodillas al pecho|piernas) en pelota|(pull in|knee tuck|tuck|knee to chest).*ball|ball.*(pull in|knee tuck)|jackknife.*ball", KneeTuckBall), move("rodillas al pecho en banco|leg pull in|(flat bench|seated).*(leg pull|knee)", KneeTuckBench),
+    move("gusano|inchworm", InchwormWalk), move("bicho muerto|dead ?bug", DeadBug), move("aleteo|flutter", FlutterKick), move("nadador|swimmer", SupermanSwim), move("^barca|\\bboat\\b|hollow", Boat),
+    move("elevacion de brazos y piernas|bird ?dog|perro de muestra", BirdDog), move("superman", Superman), move("alterna de brazos sobre pelota|alternating arm ups", BackExtensionBallArms),
+    move("lateral de cadera en paralelas|side hip \\(?on parallel|side hip on parallel", CaptainRaise), move("(paralelas|captain|parallel bars?).*(raise|elevac)|elevacion.*(paralelas|silla romana)|captain|vertical.*(leg|knee) raise") { if (has("recta|straight")) CaptainLeg else CaptainRaise },
+    move("(elevacion|rectas).* a la barra|toes to bar|hanging pike|straight leg hip raise$|cadera con piernas rectas colgado", ToesToBar), move("colgado.*giro|hanging.*(oblique|twist)", HangingTwist),
+    move("hanging.*(knee|bent)|rodillas (colgado|en correas)|colgado con ayuda|assisted hanging|cadera colgado|^hanging leg hip|slingers.*bent", PullUpKnees), move("colgado|hanging|slingers|piernas rectas en correas", PullUpL),
+    move("bicicleta|bicycle|air bike", Bicycle), move("escaladores|mountain climb", MountainClimber), move("leg raise crunch|elevacion de piernas en maquina", CrunchMachine),
+    move("(crunch|abdominales).*(polea|cable)|(cable|pulley).*crunch") { if (has("inverso|reverse")) ReverseCrunchCable else if (has("bosu|oblicuo|side")) CrunchSideCable else if (isStanding) CrunchCableStand else if (isSeated) CrunchCableSit else CrunchCableKneel },
+    move("(crunch|abdominales).*maquina|(machine|lever).*crunch|crunch machine", CrunchMachine), move("toques? de talon|heel touch", HeelTouch), move("giro de torso de (pie|rodillas) con banda|band (standing|kneeling) twisting", TwistBand), move("crunch.*de pie|standing crunch", CrunchBandStand),
+    move("crunch inverso|abdominales inversos|reverse crunch") { if (isHanging) KneeTuckSuspended else ReverseCrunch }, move("bottoms up$|cadera con piernas arriba|cadera con rodillas|hip raise|elevacion de cadera") { if (gear == Gear.Smith) LegPressSmith else if (has("incline")) LegRaiseIncline else if (has("leg hip")) LegRaiseLying else HipRaise },
+    move("(crunch|sit ?up|abdominales).*(pelota|ball)|(ball|bosu).*crunch") { if (gear == Gear.Plate) CrunchBallWeight else if (has("brazos estirados|arms straight")) CrunchBallArms else CrunchBall }, move("(crunch|sit ?up|abdominales|giro).*(declin)|decline.*(crunch|sit)|incline twisting|giro de torso en banco inclinado", SitUpDecline),
+    move("crunch.*(cruzado|oblicuo)|(cross|oblique|side).*crunch|elbow to knee|codo a la rodilla|crunches floor") { if (has("cruzado|cross|codo|elbow|acostado|lying")) CrunchCross else CrunchSideFloor },
+    move("navaja|jackknife|jack ?knife|v ups?\\b|en v con banda|v sit$") { if (gear == Gear.Band) SitUpBand else Jackknife },
+    move("medios abdominales|half sit|crunch|curl ups?\\b|a un cuarto|quarter sit") { if (gear == Gear.Plate) CrunchWeight else if (has("pies juntos|frog|rana|groin|piernas|legs|rodillas al pecho|tuck")) CrunchLegsUp else if (has("brazos arriba|tocando|touch|hands over|overhead")) CrunchArms else Crunch },
+    move("abdominales empujando|abdominales.*banda|band.*sit ?up", SitUpBand), move("abdominales cortos", Crunch), move("abdominales|sit ?ups?\\b|janda") { if (gear == Gear.Plate) SitUpWeight else if (has("brazos|arms|ayuda|assisted")) SitUpArms else if (has("piernas|legs?")) CrunchLegsUp else SitUp },
+    move("elevacion.*pierna.*de lado|side lying leg|side leg raise|lying side leg", SideLegRaise), move("piernas con giro|twisted leg", LegRaiseTwist), move("limpiaparabrisas|windshield|wipers", Windshield),
+    move("(leg raise|elevacion de piernas).*|piernas y cadera|leg hip raise|lying leg") { if (gear == Gear.Band) LegRaiseBand else if (gear == Gear.Smith) LegPressSmith else if (isSeated) LegRaiseSit else if (onInclineBench) LegRaiseIncline else if (has("banco|bench")) LegRaiseBench else if (has("(curl|gemel)")) null else LegRaiseLying },
+    move("press pallof|pallof") { if (has("vertical")) PressStandBand else Pallof }, move("lenador|wood ?chop|up down") { if (has("bajo|down up|low to high")) WoodchopLow else Woodchop }, move("toque cruzado de pie|standing lift", WoodchopLow),
+    move("plank with twist", PlankTwist), move("(lunge|squat).*twist", ({ if (has("squat")) SquatReach else LungeTwist })), move("giros? rusos?|russian twist|balon medicinal con ayuda") { if (onBall) RussianTwistBall else if (gear == Gear.Cable) TwistCableSit else if (gear == Gear.None && !has("con ayuda|assisted")) RussianTwistFree else RussianTwist }, move("esquina|landmine", ({ if (has("giro|twist|180|rotation")) TwistLandmine else if (has("remo|row")) RowLandmine else PressLandmine })),
+    move("giro de torso boca abajo|prone twist|lower body rotation|giro de cadera boca abajo", LatBallSide), move("figure 8|en ocho|spell caster|torso con (kettlebell|mancuernas)", TwistKb),
+    move("giros? de torso|giros? con barra|\\btwists?$|(standing|seated|kneeling|cable) twist|judo flip|barbell twist|torso rotation|tiron en polea con giro|twisting pull") {
+        when { onBall && gear == Gear.Cable -> RussianTwistBall; onBall -> TwistBallWeight; gear == Gear.Machine -> if (isKneeling) TwistMachineKneel else TwistMachine; gear == Gear.Cable -> if (isSeated) TwistCableSit else TwistCable; gear == Gear.Band -> if (isSeated) TwistBandSit else TwistBand; gear == Gear.Barbell -> if (isSeated) TwistBbSit else TwistBb; else -> RussianTwistFree }
+    },
+    move("flexion lateral|side ben[dt]|(bosu|cable) side|inclinacion lateral") { if (onBall) SideBendBall else by(SideBend, db = SideBendDb, bb = SideBendBb, cable = SideBendCable, plate = SideBendDb) },
+    move("plancha lateral|side (bridge|plank)") { if (has("pajaro|fly|raise")) SidePlankFly else if (has("abduc|aduc|adduc")) SidePlankLeg else SidePlank },
+    move("plancha inversa|boca arriba$|reverse plank") { if (has("pierna|leg")) PlankReverseLeg else PlankReverse },
+    move("plancha|\\bplank") { if (gear == Gear.Plate) PlankWeight else if (has("completa|full|hombros|shoulder tap|pointing|senalando|jack")) (if (has("tocando|tap|senalando|pointing")) PlankTouch else PushUp) else if (has("rana|frog")) PlankFrog else if (isKneeling || has("rodillas")) PlankKnees else if (has("giro|twist")) PlankTwist else if (has("gluteos en|pike|glute")) PlankPike else Plank },
 
-    // Brazo
-    "muneca con barra|palms up barbell wrist|^barbell wrist curl" to ExerciseFigure.SeatedWristCurl,
-    "muneca|wrist" to ExerciseFigure.WristCurl,
-    "predicador en maquina|machine preacher" to ExerciseFigure.PreacherMachine,
-    "predicador|preacher" to ExerciseFigure.PreacherCurl,
-    "concentrado|concentration" to ExerciseFigure.ConcentrationCurl,
-    "arana|spider|arrastrado|drag|cruzado|cross body|curl.*(acostado|boca abajo)|curl.*($CABLE|$MACHINE|cruz)|($CABLE|$MACHINE).*curls?" to null,
-    "curl.*inclinado|incline.*curl" to ExerciseFigure.InclineCurl,
-    "curl.*($BARBELL|barra z)|(barbell|ez bar).*curl" to ExerciseFigure.BarbellCurl,
-    "curl.*($DUMBBELL|martillo|alterno|zottman)|($DUMBBELL|hammer|zottman).*curls?" to ExerciseFigure.DumbbellCurl,
-    "fondos en banco|bench dips?" to ExerciseFigure.BenchDip,
-    "patada|kickback|acostado en polea|cable lying|press (jm|tate)|jm press|tate press" to null,
-    "extension de triceps acostado|lying dumbbell tricep" to ExerciseFigure.LyingExtension,
-    "press frances de pie|frances sentado|standing overhead barbell|pullover" to null,
-    "press frances|skullcrusher|rompecraneos" to ExerciseFigure.SkullCrusher,
-    "extension de triceps.*(sobre la cabeza|a una mano).*polea|(cable|rope).*overhead|triceps.*maquina|machine triceps" to null,
-    "(one arm|single arm) cable triceps" to ExerciseFigure.Pushdown,
-    "extension de triceps.*(mancuerna|sobre la cabeza)|(standing|one arm).*(dumbbell|triceps?).*extension|dumbbell.*triceps extension" to ExerciseFigure.OverheadExtension,
-    "extension de triceps|pushdown" to ExerciseFigure.Pushdown,
+    // ── Flexiones y fondos (antes que el pecho: también son «press»)
+    move("flexiones|\\bpush ?ups?\\b|press ?ups?$|flexion a plancha|flexion inversa|reverse push") {
+        when {
+            has("inversa|elbow lift|reverse push up$") -> DipElbows; has("plancha lateral|side plank") -> SidePlank; has("superman") -> Superman; has("escalones") -> PushUpHandsUp; has("hindu|dive|dand") -> PushUpPike; has("cobra") -> Cobra
+            has("pica en pelota") -> PikeBall; isHanging -> PushUpSuspended; onBosu -> PushUpBosu; onBall -> if (has("pies|\\bfeet|on stability ball|on exercise ball") && !has("cerradas|narrow|close")) PushUpBallFeet else PushUpBallHands
+            has("pared|\\bwall") -> PushUpWall; has("\\bpica|pike") -> PushUpPike; has("explosiv|palmada|clap|plyo|salto|jump|caida|drop") -> PushUpClap; has("medicinal|medicine") -> PushUpMed; gear == Gear.Dumbbell || gear == Gear.Kettlebell -> PushUpDb
+            has("antebrazo|sphinx|forearm|sphynx") -> PushUpElbows; has("de rodillas|kneeling|knees\\b") && !has("rodilla arriba") -> PushUpKnees; has("patada|leg kick|pierna|leg raise|spider|arana") -> PushUpKick; has("pies elevados|decline|feet elevated|deep|profund") -> PushUpFeetUp
+            has("manos elevadas|manos en|incline|inclinad|elevated|on (box|bench)|hands on") -> PushUpHandsUp; has("levantando un brazo|raise single arm|chest tap|tocando|reloj|clock|raised arm|shoulder tap|arm raise|archer|arquero") -> PushUpHand; has("a una mano|one arm|single arm") -> PushUpOneArm; else -> PushUp
+        }
+    },
+    move("fondos en el suelo con antebrazos|body ?up$", BodyUp), move("escapular(es)?$|scapular dip", ({ if (has("dominada|pull")) DeadHang else if (has("fondos|dip")) DipBars else PushUp })),
+    move("fondos|\\bdips?\\b(?! cage)") {
+        when {
+            has("codos|elbow") -> DipElbows; isHanging -> DipRings; has("tres bancos|three bench") -> if (gear == Gear.Plate) DipTwoBenchWeight else DipTwoBench; has("dos bancos|between benches") -> DipTwoBench; onBall -> DipBall
+            has("con ayuda|assisted|asistid") -> DipAssisted; gear == Gear.Machine -> DipMachine; isFloor -> DipFloor; has("banco|bench") -> if (gear == Gear.Plate) DipTwoBenchWeight else DipBench; gear == Gear.Plate -> DipWeighted; has("pecho|chest|korean|straight bar|imposible|impossible") -> DipSide; else -> DipBars
+        }
+    },
 
-    // De una pieza
-    "granjero|farmer" to ExerciseFigure.FarmerWalk,
-    "(?<!leg )swing|balanceo con" to ExerciseFigure.Swing
-).map { (words, figure) -> Regex(words) to figure }
+    // ── Pecho
+    move("svend|chest squeeze|hand squeeze|apreton de mano de pie", SvendPress), move("pullover|pull over") { if (gear == Gear.Machine) PullOverMachine else if (gear == Gear.Cable) PullOverCable else if (onBall) PullOverBallDb else if (isDecline) PullOverDeclineBb else by(PullOverDb, bb = PullOverBb, smith = PullOverBb) },
+    move("cruces? (de|en) polea|(crossover|cross over)s?(?!.*(reverse|row))|cable cross(?!.*(reverse|row))|cruce a una|cruce de poleas|cable (standing|middle|low|high)( cable)? (fly|chest)|lateral bent over") { if (isOne || has("bent over")) CrossoverOne else if (has("abajo|superior|low|upper chest")) CrossoverLow else if (has("media altura|recto|middle|straight")) CrossoverMid else CrossoverHigh },
+    move("aperturas|\\bfl(y|yes|ye)s?\\b(?!.*(rever|rear|delt))|breeding|pec dec|butterfly machine") {
+        when {
+            has("rever|rear|inver") -> null; gear == Gear.Machine || has("pec dec|contractora") -> FlyMachine; gear == Gear.Barbell -> FlyFloorBb; onBall && gear == Gear.Cable -> FlyBallCable; onBall -> if (onInclineBench) FlyInclineBallDb else FlyBallDb
+            gear == Gear.Band -> FlyBand; gear == Gear.Cable -> if (isDecline) FlyDeclineCable else if (onInclineBench) FlyInclineCable else FlyFlatCable; isDecline -> FlyDeclineDb; onInclineBench -> FlyInclineDb; isOne -> FlyFlatOneDb; else -> FlyFlatDb
+        }
+    },
+
+    // ── Hombro: lo que no es empujar
+    move("a la cara|face pull", FacePull), move("cubano|cuban", CubanPress), move("cruz de hierro|iron cross", LateralFrontDb),
+    move("rotacion interna de cadera|hip internal|internal hip", HipInternalBand), move("rotacion interna|internal (shoulder )?rotation", RotateInCable), move("rotacion externa|external (shoulder )?rotation|antebrazo hacia") { if (has("antebrazo")) null else if (gear == Gear.Cable) RotateOutCable else if (gear == Gear.Band) RotateOutBand else if (isLying) RotateOutDb else RotateUpDb },
+    move("antebrazo|pronation|supination|arm rotate", WristTurnDb),
+    move("pajaros|rever(se|sa) fl(y|yes)|rear (delt|deltoid|fly|lateral|shoulder)|deltoides posterior|deltoid rear|bent over (lateral|raise)") {
+        val rows = has("remo|\\brow")
+        when {
+            gear == Gear.Machine -> ReverseFlyMachine; gear == Gear.Band -> ReverseFlyBand; gear == Gear.Cable -> if (rows || isSeated && !has("lateral|pajaros")) RearRowCable else ReverseFlyCable; gear == Gear.Barbell || gear == Gear.Smith || rows && gear == Gear.None && !isLying -> RearRowBb; rows -> RearRowDb
+            isFloor -> ReverseFlyFloor; onInclineBench || has("head|cabeza apoyada") -> ReverseFlyInclineDb; isLying || has("banco|bench") -> ReverseFlyLyingDb; isSeated -> ReverseFlySitDb; else -> ReverseFlyDb
+        }
+    },
+    move("en y\\b|\\by raise") { if (gear == Gear.Band) YRaiseBand else YRaiseIncline }, move("en t en banco|en t\\b.*inclinad|\\bt raise", TRaiseIncline), move("escapulares|scapular pull", ({ if (has("dominada|pull")) DeadHang else null })), move("(?<!con )escapulas?|scaption|full can|incline shoulder raise") { if (onInclineBench) ScaptionIncline else Scaption },
+    move("lateral y frontal|around (the )?world|round arm|lateral to front|front (and |to )?lateral|side to front", LateralFrontDb),
+    move("elevacion(es)? lateral|lateral raise|side lateral|side raise|(one hand|incline) raise|power partial|(?<!front )dumbbell (standing alternate )?raise$") {
+        when { has("cadera") -> null; gear == Gear.Machine -> LateralMachine; gear == Gear.Band -> LateralBand; gear == Gear.Cable -> if (isOne) LateralOneCable else LateralCable; isLying -> LateralLying; has("apoyo|support") -> LateralLeanDb; onInclineBench -> ScaptionIncline; isSeated -> LateralSitDb; isOne -> LateralOneDb; else -> LateralDb }
+    },
+    move("elevacion(es)? frontal|front (\\w+ )?(raise|shoulder)|forward raise|skier") { if (gear == Gear.Cable) FrontCable else if (gear == Gear.Band) FrontBand else if (gear == Gear.Barbell) FrontBb else if (gear == Gear.Plate) FrontPlate else if (isSeated) FrontSitDb else if (onInclineBench) FrontInclineDb else if (has("alterna")) FrontDb else FrontBothDb },
+    move("remo al menton|upright row") { by(UprightBb, db = if (isOne) UprightOneDb else UprightDb, cable = UprightCable, smith = UprightSmith, none = UprightBb) },
+    move("encogimiento|\\bshrugs?\\b") { if (has("tras la espalda|behind|back shrug")) ShrugBackBb else if (onInclineBench || isDecline) ShrugInclineDb else by(ShrugBb, db = ShrugDb, cable = ShrugCable, band = ShrugBand, smith = ShrugSmith, machine = ShrugMachine) },
+
+    // ── Brazo
+    move("munecas?|\\bwrist") { if (has("rodillo|roller")) WristRoller else if (has("palms up.*over|agarre supino con barra")) WristCurlBench else if (has("tras la espalda|behind")) WristCurlBack else if (has("de pie|standing") && gear != Gear.Cable) WristCurlStand else if (has("banco|bench|over") && !has("neutral")) WristCurlBench else by(WristCurlDb, bb = WristCurlBb, cable = WristCurlCable, band = WristCurlBand, smith = WristCurlSmith) },
+    move("curl de dedos|finger curl", FingerCurl), move("apreton|gripper|hand grip", HandGrip), move("jm\\b", JmPress), move("tate", TatePress), move("elbow press|press de codos", TatePress),
+    move("patada de triceps|kickbacks?(?!.*(glute|hip|donkey))|bent over.*(triceps extension|kickback)") { if (gear == Gear.Cable) KickbackCable else if (onBall) KickbackBallDb else if (isSeated) KickbackSitDb else if (isOne) KickbackOneDb else KickbackDb },
+    move("press frances|french press|skull|rompecraneos|decline close grip face|(lying|incline).*(alternate|single|two arm|across)? ?extension(?!.*(hip|back|pullover|shoulder))|(lying|incline|decline).*tricep|triceps? (extension )?(lying|acostado)|triceps acostado|bench extension|supine triceps") {
+        val overhead = has("sobre la cabeza|french press") && !has("press frances") || has("sentado|seated|de pie|standing|frances de pie|bench extension")
+        when {
+            overhead && gear == Gear.Cable -> OverExtCable; overhead && onBall -> OverExtBallDb; overhead && isSeated -> if (gear == Gear.Dumbbell) OverExtSitDb else OverExtSitBb; overhead -> if (gear == Gear.Dumbbell) OverExtDb else OverExtBb
+            gear == Gear.Cable -> if (onInclineBench) SkullInclineCable else SkullCable; gear == Gear.Smith -> SkullSmith; onBall -> SkullBallDb; isDecline -> if (gear == Gear.Dumbbell) SkullDeclineDb else SkullDeclineBb; onInclineBench -> if (gear == Gear.Dumbbell) SkullInclineDb else SkullInclineBb; isFloor -> SkullFloorBb; gear == Gear.Dumbbell -> SkullDb; else -> SkullBb
+        }
+    },
+    move("one arm extension|concentration extension", ({ if (gear == Gear.Cable) PushdownKneel else OverExtOneDb })), move("triceps|\\btricep\\b|pushdown|press ?down") {
+        val overhead = has("sobre la cabeza|overhead|high pulley|behind|standing one arm triceps|kneeling triceps") && !has("polea alta a|polea alta (con|agarre|hacia|alternando|$)|pushdown")
+        when {
+            (has("con el propio peso|body ?weight(?!.*overhead)") || has("^triceps press")) && !overhead -> TricepsBodyweight; gear == Gear.Machine -> TricepsMachine
+            overhead || has("(standing|one arm|seated|mancuerna|dumbbell).*extension|extension.*(mancuerna|toalla)") && gear != Gear.Cable && gear != Gear.Band -> when {
+                gear == Gear.Cable -> if (isKneeling) OverExtCableKneel else if (isOne) OverExtCableBack else OverExtCable; gear == Gear.Band || has("toalla|towel") -> OverExtBand; onBall -> OverExtBallDb; gear == Gear.Barbell -> if (isSeated) OverExtSitBb else OverExtBb; isOne -> OverExtOneDb; isSeated -> OverExtSitDb; gear == Gear.None && isKneeling -> TricepsBodyweight; else -> OverExtDb
+            }
+            gear == Gear.Band -> PushdownBand; isKneeling || has("concentrad") -> PushdownKneel; isOne -> PushdownOne; has("hacia atras|behind|back") -> PushdownBack; has("cuerda|rope") -> PushdownRope; else -> PushdownBar
+        }
+    },
+    move("curl (femoral|nordico|de espalda|femoral)|leg curl|hamstring curl|nordic|ham raise|gluteo e isquios|lower back curl|single leg platform|curl nordico") {
+        when {
+            has("espalda baja|lower back") -> KneesChest; onBall -> LegCurlBall; has("nordic|invertido|inverse") -> if (has("banco$|bench$")) GluteHam else NordicCurl; has("ham raise|gluteo e isquios") -> GluteHam; has("platform") || has("a una pierna$") && gear == Gear.None && !isStanding -> BridgeOne; gear == Gear.Band -> LegCurlBand; gear == Gear.Cable -> LegCurlCable
+            gear == Gear.Dumbbell -> LegCurlLyingDb; isSeated -> LegCurlSeated; isStanding || isKneeling -> if (gear == Gear.Machine || has("maquina|machine|lever")) LegCurlStanding else LegCurlStandingFree; else -> LegCurlLying
+        }
+    },
+    move("arana|spider|prone.*curl|curl.*(boca abajo|sobre banco inclinado)|incline.*prone") { if (gear == Gear.Barbell) CurlSpiderBb else CurlSpiderDb }, move("arrastrado|drag curl") { if (gear == Gear.Cable) CurlCable else CurlDrag },
+    move("concentra(?!.*reverse grip)") { if (gear == Gear.Cable) CurlConcentrationCable else if (isStanding) CurlConcentrationStand else CurlConcentration },
+    move("curl|biceps") {
+        when {
+            has("dominada|pull ?up|\\bchin") -> ChinUp
+            gear == Gear.Machine -> CurlMachine; gear == Gear.Smith -> CurlSmith
+            gear == Gear.Cable -> when { has("cruz|brazos arriba|overhead") -> CurlCableHigh; has("polea alta|pulldown") -> CurlCablePulldown; has("cuclillas|squatting") -> CurlCableSquat; isLying -> CurlCableLying; onInclineBench -> CurlCableIncline; isSeated -> CurlCableSit; isOne -> CurlCableOne; else -> CurlCable }
+            gear == Gear.Band -> if (has("overhead|arriba")) CurlCableHigh else if (isSeated) CurlBandSit else CurlBand
+            gear == Gear.Barbell -> if (isSeated) CurlBbSit else CurlBb; onBall && isKneeling -> CurlKneelDb; onBall || onBosu -> CurlBallDb; isKneeling -> CurlKneelDb; gear == Gear.Plate -> CurlPlate; isLying -> if (gear == Gear.None) CurlTowel else CurlLyingDb; onInclineBench -> CurlInclineDb; has("sobre un pie|one leg|stork") -> CurlOneLegDb
+            isSeated -> CurlSitDb; has("martillo|hammer|zottman|cross body") -> CurlHammer; isOne -> CurlOneDb; has("altern(a|o)") -> CurlDb; else -> CurlBothDb
+        }
+    },
+
+    // ── Espalda
+    move("jalon con brazos rectos|straight arm|brazos rectos con") { if (onInclineBench) PulldownStraightIncline else if (gear == Gear.Dumbbell) PullOverDb else PulldownStraight },
+    move("jalon|pull ?downs?\\b|lat pull") { if (gear == Gear.Machine) PulldownMachine else if (isKneeling || gear == Gear.Band) PulldownKneel else if (isOne) PulldownOne else if (has("cerrado|neutro|neutral|supino|en v|cuerda|close|parallel|underhand|reverse|v bar|rope")) PulldownClose else Pulldown },
+    move("dominadas?|pull ?ups?\\b|chin ?ups?\\b|\\bchins\\b") { if (has("banda|band")) PullUpBand else if (has("ayuda|assisted|asistid|maquina|machine")) PullUpAssisted else if (gear == Gear.Plate) PullUpWeight else if (has("en l\\b|l pull")) PullUpL else if (has("rodillas al pecho|knees?\\b|gorilla")) PullUpKnees else if (has("supin|reverse grip|chin|agarre cerrado|close grip|biceps|neutro|neutral|parallel|mixto|mixed")) ChinUp else PullUp },
+    move("remo invertido|inverted row|body row|australian") { if (isHanging) RowSuspended else RowInverted }, move("renegad", RowRenegade), move("kayak", RowKayak), move("en suspension|suspended row|trx row", ({ if (has("remo|row")) RowSuspended else null })),
+    move("(remo|row).*(toalla|towel)|bodyweight.*row|london bridge|^remo( agarre cerrado)?( a una mano)?( inclinado)? de pie$|^remo$|remo inclinado( agarre cerrado)? a una mano de pie$|remo agarre cerrado de pie", RowTowel),
+    move("en (barra )?t\\b|t bar", RowTBar),
+    move("remo|\\brows?\\b|\\browing") {
+        when {
+            gear == Gear.Landmine -> RowLandmine; isDecline -> RowCable
+            gear == Gear.Machine -> if (has("alto|high")) RowMachineHigh else RowMachine
+            gear == Gear.Smith -> RowSmith; gear == Gear.Band -> if (isSeated) RowBandSit else RowBandStand
+            gear == Gear.Cable -> when { has("en banco|incline") -> RowInclineCable; has("alto|high|alta") && isKneeling || isKneeling -> RowCableKneel; has("alto|high|alta|upper") -> RowCableHigh; isSeated && isFloor -> RowCableFloor; isOne && has("inclinado|bent") -> RowCableOneBent; isStanding -> RowCableStand; else -> RowCable }
+            has("apoyad|en banco|incline|acostado|lying|cambered") -> if (gear == Gear.Barbell) (if (has("acostado|lying")) RowProneBb else RowInclineBb) else if (has("inclinado con apoyo|acostado")) RowProneDb else RowInclineDb
+            gear == Gear.Kettlebell -> if (isOne || has("remo con pesa rusa$")) RowOneKb else RowKb; gear == Gear.Barbell -> if (has("pendlay")) RowBbHang else RowBb; isOne || has("one arm") -> RowOneDb; else -> RowDb
+        }
+    },
+    move("hiperextension inversa|reverse hyper") { if (onBall) ReverseHyperBall else if (gear == Gear.Machine) ReverseHyperMachine else ReverseHyperBench },
+    move("extension(es)? de espalda|back extension|hyperextension|hiperextension") { if (onBall) (if (has("brazos estirados|arms extended")) BackExtensionBallArms else BackExtensionBall) else if (has("banco|bench")) BackExtensionBench else if (gear == Gear.Machine) BackExtensionMachine else BackExtension },
+    move("prone leg raise|una pierna boca abajo en pelota", ReverseHyperBall),
+    move("buenos dias|good morning") { if (gear == Gear.Machine) GoodMorningMachine else if (gear == Gear.Smith) GoodMorningSmith else if (gear == Gear.Band) GoodMorningBand else if (isSeated) GoodMorningSitBb else GoodMorningBb },
+    move("entre las piernas|pull ?through") { by(PullThrough, db = PullThroughDb, band = PullThroughBand) },
+
+    // ── Pierna
+    move("(peso muerto|deadlift).*(una pierna|(one|single) leg)|(one|single) leg.*deadlift") { if (gear == Gear.Barbell) DeadliftOneBb else DeadliftOneDb }, move("hexagonal|trap bar", DeadliftTrap),
+    move("peso muerto|dead ?lift|rack pull") {
+        when { has("sumo") -> DeadliftSumo; gear == Gear.Smith -> DeadliftSmith; gear == Gear.Machine -> DeadliftMachine; gear == Gear.Cable -> DeadliftCable; gear == Gear.Band -> DeadliftBand; gear == Gear.Kettlebell -> DeadliftKb; gear == Gear.Dumbbell -> DeadliftDb; has("rumano|rigidas|piernas (rectas|rigidas|con)|romanian|stiff|straight leg|con piernas") -> DeadliftStiff; has("a una mano|parcial|rack|one arm") -> DeadliftSide; else -> Deadlift }
+    },
+    move("(gemelos?|talones|pantorrilla|calf|calves).*(estira|stretch)", CalfWall),
+    move("elevacion de puntas|reverse calf|toe raise|tibialis raise") { if (gear == Gear.Smith) ToeRaiseSmith else ToeRaise },
+    move("gemelos?|\\bcal(f|ves)\\b|\\btalon(es)?\\b|heel raise") {
+        when {
+            has("burro|donkey") -> CalfRaiseDonkey; has("prensa|press|forward angled") -> CalfPress; onBall -> CalfRaiseWall
+            isSeated -> by(CalfSeatedMachine, bb = CalfSeatedBb, db = CalfSeatedDb, smith = CalfSeatedSmith, machine = CalfSeatedMachine)
+            gear == Gear.Machine || has("hack") -> CalfRaiseMachine; gear == Gear.Cable || gear == Gear.Band -> CalfRaiseBand; isOneLeg -> CalfRaiseOne; gear == Gear.Smith -> CalfRaiseSmith; gear == Gear.Barbell -> CalfRaiseBb; gear == Gear.Dumbbell -> CalfRaiseDb; has("escalon|stair|step") -> CalfRaiseStep; else -> CalfRaise
+        }
+    },
+    move("empuje de cadera de rodillas|hip thrusts? on knees", HipThrustKneelBand), move("hip thrust|empuje de cadera|lifting \\(?on hip|puente de gluteos en banco|(glute )?bridge.*bench|bench.*bridge") { if (has("dos bancos|on bench \\(") && gear == Gear.None) HipThrust else if (gear == Gear.Barbell) HipThrustBb else HipThrust },
+    move("puente|bridge|hip lift|bridging") { if (onBall) BridgeBall else if (isOneLeg || has("marcha|march|outstretched")) BridgeOne else if (gear == Gear.Barbell) BridgeBb else if (gear == Gear.Band) BridgeBand else if (isDecline || has("pies elevados|elevated")) BridgeFeetUp else Bridge },
+    move("almeja|clam", Clamshell), move("patada de gluteo|donkey kick|glute kick|kick ?back") { if (gear == Gear.Cable) GluteKickCable else GluteKick },
+    move("aduccion|adduct") { if (gear == Gear.Machine || isSeated) HipAdductionMachine else if (gear == Gear.Cable) HipAdductionCable else HipAdductionLying },
+    move("abduccion|abduct|thigh abductor") { if (isSeated && gear == Gear.Band) HipAbductionBand else if (gear == Gear.Machine || isSeated) HipAbductionMachine else if (gear == Gear.Cable || gear == Gear.Band) HipAbductionCable else if (isLying || has("straight leg|side hip")) (if (has("side hip")) HipAbductionStand else HipAbductionLying) else HipAbductionStand },
+    move("extension de cadera|hip extension") { if (gear == Gear.Machine) HipExtensionMachine else if (gear == Gear.Band) HipExtensionBand else if (gear == Gear.Cable) HipExtensionCable else HipExtensionBench },
+    move("extension de cuadriceps|extension de pierna|leg extension|knee extension") { if (gear == Gear.Band) LegExtensionBand else LegExtension },
+    move("prensa|leg press") { if (gear == Gear.Smith) LegPressSmith else if (has("inclinada|45|sled|vertical") || gear == Gear.None) LegPress else LegPressSeated },
+    move("subidas? al cajon|step ?ups?") { by(StepUp, db = StepUpDb, bb = StepUpBb, band = StepUpBand) },
+    move("cruzada|curts") { LungeCurtsy }, move("sentadilla lateral|side (split )?squat|cossack|lateral lunge|side lunge|zancada lateral|side split") { if (gear == Gear.Barbell) SquatSideBb else SquatSide },
+    move("bulgar") { if (gear == Gear.Smith) SplitSmith else if (isHanging) SplitSuspended else by(SplitBulgarian, db = SplitBulgarianDb, bb = SplitBulgarianBb) },
+    move("dividida|split squat") {
+        when { isHanging -> SplitSuspended; gear == Gear.Smith -> SplitSmith; gear == Gear.Band -> SplitBand; isOneLeg -> by(SplitBulgarian, db = SplitBulgarianDb, bb = SplitBulgarianBb); else -> by(Split, db = SplitDb, bb = SplitBb) }
+    },
+    move("zancadas?|\\blunges?\\b") { if (has("giro|twist")) LungeTwist else if (has("salto|jump|plyo")) LungeJump else if (has("estiramiento|stretch")) SplitDb else by(Lunge, bb = SplitBb, db = SplitDb, kb = LungeKb, smith = SplitSmith, plate = SplitDb) },
+    move("sentadilla|\\bsquats?\\b") {
+        when {
+            has("pistola|pistol|a una pierna|(one|single) leg") -> by(SquatPistol, bb = SquatPistolBb, db = SquatPistolDb); has("pared|wall") -> SquatWall; has("sissy") -> SquatSissy; has("jefferson") -> SquatJefferson; has("zercher") -> SquatZercher; has("overhead|barra arriba|sobre la cabeza") && gear != Gear.None -> SquatOverhead
+            has("hack") -> if (gear == Gear.Barbell) SquatHackBb else if (gear == Gear.Smith) SquatSmith else SquatHackMachine; has("acostado|lying") -> SquatHackMachine; has("overhead squat") -> SquatOverhead; has("con giro|twist|brazos arriba|overhead") -> SquatReach
+            has("de rodillas|kneeling|on knees") -> SquatKneelBb; has("salto|jump|plyo|caida|drop|hop") -> by(SquatJump, bb = SquatJumpBb, db = SquatJumpDb); has("goblet") -> if (gear == Gear.Kettlebell) SquatGobletKb else SquatGobletDb; has("profunda|deep squat|potty|sumo squat|plie") && gear == Gear.None -> SquatSumo; has("sumo|plie") && gear != Gear.Smith -> SquatSumoDb
+            onBosu -> SquatBosu; gear == Gear.Kettlebell -> SquatKbFront; gear == Gear.Smith -> SquatSmith; gear == Gear.Machine -> SquatHackMachine; gear == Gear.Band -> SquatBand; has("frontal|front|frankenstein|cargada") -> if (has("banco|bench")) SquatBox else SquatFrontBb; has("banco|bench|\\bbox\\b|cajon") -> if (gear == Gear.Dumbbell) SquatBoxDb else SquatBox
+            gear == Gear.Dumbbell || gear == Gear.Plate -> SquatDb; gear == Gear.Barbell || has("barra (alta|baja)|high bar|low bar|quarter|rapida|^sentadilla$|^squats?$|full squat|media|medias|half") -> SquatBb; else -> SquatAir
+        }
+    },
+
+    // ── Empujar (lo último: «press» está en muchos nombres)
+    move("press.*prensa", LegPress),
+    move("tras nuca|behind (the )?(neck|head)|bradford") { if (gear == Gear.Smith) PressNeckSmith else if (isSeated) PressNeckSitBb else PressNeckBb },
+    move("en w\\b|\\bw press|scott press|press scott|dumbbell scott", PressW), move("press con impulso|push press") { by(PressPushBb, db = PressPushBb, kb = if (isOne) PressStandOneKb else PressStandKb) },
+    move("press (de hombros?|militar|arnold|en balancin)|(shoulder|military|overhead|arnold|seesaw|viking) press|kettlebell (seated )?press|(standing|seated|alternate).*(dumbbell|palms).*press|dumbbell (standing|seated|bench seated|alternate side|standing one arm palm).*press|seated alternate shoulder|kettlebell.*(alternating|seated|two arm).*press(?!.*floor)|twisting overhead") {
+        when {
+            gear == Gear.Machine -> PressSitMachine; gear == Gear.Smith -> if (isStanding) PressStandSmith else PressSitSmith; gear == Gear.Cable -> PressStandCable; gear == Gear.Band -> if (isSeated) PressSitBand else PressStandBand
+            gear == Gear.Kettlebell -> if (isSeated) PressSitKb else if (isOne) PressStandOneKb else PressStandKb
+            gear == Gear.Dumbbell || has("arnold|palms") || gear == Gear.None && !has("militar|military|overhead") -> when { has("neutro|neutral|parallel|palms? in|hammer") -> if (isSeated) PressSitNeutral else PressStandNeutral; isOne -> if (isSeated) PressSitOneDb else PressStandOneDb; isSeated -> PressSitDb; else -> PressStandDb }
+            else -> if (isSeated) PressSitBb else PressStandBb
+        }
+    },
+    move("press en el suelo|floor press|(press|extended range).*(floor|suelo)|one arm floor") { if (gear == Gear.Kettlebell) PressFloorKb else PressFloorBb },
+    move("\\bpress(es)?\\b|\\bchest press") {
+        when {
+            onBall -> if (gear == Gear.Cable) (if (onInclineBench) PressInclineBallCable else PressBallCable) else if (onInclineBench) PressInclineBallDb else PressBallDb
+            isDecline -> by(PressDeclineBb, db = PressDeclineDb, cable = PressDeclineCable, smith = PressDeclineSmith, machine = PressDeclineMachine)
+            onInclineBench || has("anti gravity|boca abajo") -> by(PressInclineBb, db = PressInclineDb, cable = PressInclineCable, smith = PressInclineSmith, machine = PressInclineMachine, none = PressInclineBb)
+            gear == Gear.Band && isSeated -> PressSeatedBand; gear == Gear.Cable && isSeated -> PressSeatedCable; gear == Gear.Band && !has("banca|bench") -> PressBandStand
+            gear == Gear.Machine -> PressMachine; else -> by(PressFlatBb, db = PressFlatDb, kb = PressFlatKb, cable = PressFlatCable, band = PressFlatBand, smith = PressFlatSmith, none = if (isOne) PressFlatDb else if (has("banca|bench")) PressFlatBb else PressStandDb)
+        }
+    }
+)
 
 private val accents = Regex("\\p{M}+")
 private val breaks = Regex("[^a-z0-9]+")
-private val known = java.util.concurrent.ConcurrentHashMap<String, Pair<ExerciseFigure?, Unit>>()
+private val known = ConcurrentHashMap<String, Pair<ExerciseFigure?, Unit>>()
+
+/** Lo que cuesta leer un nombre se nota al desplazar una lista: los de los catálogos vienen ya resueltos, en los dos idiomas. */
+private object Index {
+    private val names: IntArray
+    private val figures: Array<ExerciseFigure>
+
+    init {
+        var hashes = IntArray(0)
+        var found = emptyArray<ExerciseFigure>()
+        ExerciseFigure::class.java.getResourceAsStream(FILE)?.use { raw ->
+            val input = DataInputStream(raw.buffered())
+            val kinds = List(input.readShort().toInt()) { ExerciseFigure.valueOf(input.readUTF()) }
+            hashes = IntArray(input.readInt()) { input.readInt() }
+            found = Array(hashes.size) { kinds[input.readShort().toInt()] }
+        }
+        names = hashes
+        figures = found
+    }
+
+    operator fun get(name: String): ExerciseFigure? = names.binarySearch(key(name)).let { if (it >= 0) figures[it] else null }
+}
+
+private const val FILE = "/figures.bin"
+
+/** Con qué se busca un nombre en el índice. */
+internal fun key(name: String): Int = name.lowercase(Locale.ROOT).hashCode()
+
+/** Leyendo el nombre. Null si no dice qué es. */
+internal fun figureByRules(name: String): ExerciseFigure? {
+    val plain = Normalizer.normalize(name.lowercase(Locale.ROOT), Normalizer.Form.NFD).replace(accents, "").replace(breaks, " ").trim()
+    val said = Said(plain)
+    return moves.firstNotNullOfOrNull { if (it.regex.containsMatchIn(plain)) it.figure(said) else null }
+}
 
 /**
- * La figura de un ejercicio por su nombre, o null si ninguna lo enseña bien: entonces se dibuja lo que trabaja, que nunca engaña.
- * Vale también para los que crea la persona.
+ * La figura de un ejercicio por su nombre, en español o en inglés. Los dos catálogos la tienen entera; de los que crea la persona, los que se dejan reconocer.
+ * Null si el nombre no dice qué es: entonces se dibuja lo que trabaja, que nunca engaña.
  */
-fun exerciseFigure(name: String): ExerciseFigure? = known.getOrPut(name) {
-    val plain = Normalizer.normalize(name.lowercase(), Normalizer.Form.NFD).replace(accents, "").replace(breaks, " ").trim()
-    rules.firstOrNull { (words) -> words.containsMatchIn(plain) }?.second to Unit
-}.first
+fun exerciseFigure(name: String): ExerciseFigure? = Index[name] ?: known.getOrPut(name) { figureByRules(name) to Unit }.first

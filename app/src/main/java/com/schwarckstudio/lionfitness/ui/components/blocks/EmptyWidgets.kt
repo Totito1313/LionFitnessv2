@@ -22,11 +22,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -42,6 +44,8 @@ import com.schwarckstudio.lionfitness.domain.logic.PendingBlocks
 import com.schwarckstudio.lionfitness.ui.components.exercises.MiniBody
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
+import com.schwarckstudio.lionfitness.ui.components.muscles.MedalCanvas
+import com.schwarckstudio.lionfitness.ui.components.muscles.RankShield
 import com.schwarckstudio.lionfitness.ui.components.workouts.VehicleDrawing
 import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColors
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -146,7 +150,7 @@ private fun BoxScope.Drawing(block: Block) {
             val w = size.width
             val h = size.height
             drawPath(Path().apply {
-                moveTo(w * 0.5f, h * 0.04f); lineTo(w * 0.94f, h * 0.18f); lineTo(w * 0.94f, h * 0.5f); quadraticTo(w * 0.94f, h * 0.82f, w * 0.5f, h * 0.97f); quadraticTo(w * 0.06f, h * 0.82f, w * 0.06f, h * 0.5f); lineTo(w * 0.06f, h * 0.18f); close()
+                addPath(PathParser().parsePathString(RankShield).toPath().apply { transform(Matrix().apply { scale(w / MedalCanvas, h / MedalCanvas) }) })
             }, line, style = dashed(2.dp))
         }
         Block.HomeHour -> Art(86.dp, 86.dp) {

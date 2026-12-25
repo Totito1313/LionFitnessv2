@@ -209,6 +209,12 @@ private fun FigureCircle(drawable: Int, color: Color, size: Dp, resting: Boolean
     }
 }
 
+/** La figura suelta, sin círculo. No ocupa nada si el nombre no dice qué es. */
+@Composable
+fun ExerciseFigureIcon(name: String, modifier: Modifier = Modifier, tint: Color = LionTheme.colors.TextPrimary) {
+    remember(name) { exerciseFigure(name) }?.let { Icon(painterResource(it.drawable), null, modifier, tint) }
+}
+
 /** El cuerpo en muy pequeño con lo de una rutina teñido de su color. Dale altura en [modifier]. */
 @Composable
 fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting: Boolean = false) {
