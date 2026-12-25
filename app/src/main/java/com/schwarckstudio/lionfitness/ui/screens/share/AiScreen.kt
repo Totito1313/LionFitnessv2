@@ -70,6 +70,8 @@ fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
     ConfigureTopBar(stringResource(R.string.ai_title), onBackClick = { navigator.back() })
     var bringing by rememberSaveable { mutableStateOf(false) }
     if (bringing) AiPlanSheet { bringing = false }
+    var linking by rememberSaveable { mutableStateOf(false) }
+    if (linking) AiLinkSheet { linking = false }
     if (state.isLoading) return
 
     Box(Modifier.fillMaxSize().imePadding()) {
@@ -107,6 +109,11 @@ fun AiScreen(viewModel: AiViewModel = hiltViewModel()) {
             }
             LionRowGroup(stringResource(R.string.ai_back_section)) {
                 LionRow(stringResource(R.string.ai_bring), icon = UiIcons.Sparkle, subtitle = stringResource(R.string.ai_bring_note), onClick = { bringing = true })
+                // Lee de la nube: sin ella no habría nada que leer
+                if (state.hasCloud) {
+                    Hairline()
+                    LionRow(stringResource(R.string.ai_link_title), icon = UiIcons.Link, subtitle = stringResource(R.string.ai_link_row), onClick = { linking = true })
+                }
             }
         }
         BottomAction(Modifier.align(Alignment.BottomCenter)) { Send(state) }

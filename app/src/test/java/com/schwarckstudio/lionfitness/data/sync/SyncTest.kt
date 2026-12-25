@@ -22,6 +22,9 @@ import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.model.PhotoPose
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -133,6 +136,19 @@ class SyncTest {
         val saved = phone.workout("w")!!.sets
         phone.db.workoutDao().updateSets(listOf(saved.first().copy(reps = 9)))
         assertEquals(listOf("routine r", "workout w"), phone.pending())
+    }
+
+    @Test
+    fun aWorkoutAndARoutineTravelWithTheNamesOfTheirExercises() = runBlocking {
+        phone.fill()
+        val docs = SyncDocs(phone.db)
+        listOf(SyncKind.WORKOUT to "w", SyncKind.ROUTINE to "r").forEach { (kind, id) ->
+            val data = docs.read(kind, id, 1, "me").data!!
+            val used = data.values.flatMap { it.jsonArray }.mapNotNull { it.jsonObject["exerciseId"]?.jsonPrimitive?.content }.toSet()
+            val names = data.getValue("names").jsonArray.map { it.jsonObject }
+            assertEquals(used, names.map { it.getValue("id").jsonPrimitive.content }.toSet())
+            assertTrue(names.all { it.getValue("name").jsonPrimitive.content.isNotBlank() })
+        }
     }
 
     @Test

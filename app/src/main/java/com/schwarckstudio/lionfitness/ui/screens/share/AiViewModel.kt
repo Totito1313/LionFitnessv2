@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.ui.screens.share
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.repository.CloudRepository
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.domain.logic.AiFacts
 import com.schwarckstudio.lionfitness.domain.logic.AiPart
 import com.schwarckstudio.lionfitness.domain.logic.AiPlan
@@ -10,7 +12,6 @@ import com.schwarckstudio.lionfitness.domain.logic.RoutineDraft
 import com.schwarckstudio.lionfitness.domain.logic.aiPackage
 import com.schwarckstudio.lionfitness.domain.logic.has
 import com.schwarckstudio.lionfitness.domain.logic.readAiPlan
-import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.domain.usecase.GetAiFactsUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.SaveRoutineDraftUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,8 +22,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,24 +40,26 @@ data class AiUiState(
     val request: String = "",
     /** El archivo ya escrito. */
     val text: String = "",
-    val workouts: Int = 0
+    val workouts: Int = 0,
+    /** Si lo entrenado está también en la nube, que es de donde lee un enlace. */
+    val hasCloud: Boolean = false
 )
 
 private data class AiChoice(val left: Set<AiPart> = setOf(AiPart.Journal), val span: AiSpan = AiSpan.Quarter, val request: String = "")
 
 @HiltViewModel
-class AiViewModel @Inject constructor(private val getFacts: GetAiFactsUseCase) : ViewModel() {
+class AiViewModel @Inject constructor(private val getFacts: GetAiFactsUseCase, cloud: CloudRepository) : ViewModel() {
     private val facts = MutableStateFlow<AiFacts?>(null)
 
     // Lo que se escribe de uno mismo no va si no se pide
     private val choice = MutableStateFlow(AiChoice())
 
-    val uiState: StateFlow<AiUiState> = combine(facts, choice) { facts, choice ->
+    val uiState: StateFlow<AiUiState> = combine(facts, choice, cloud.status.map { it.isActive }.distinctUntilChanged()) { facts, choice, hasCloud ->
         if (facts == null) return@combine AiUiState(request = choice.request)
         val possible = AiPart.entries.filter(facts::has)
         val chosen = possible.toSet() - choice.left
         val file = aiPackage(facts, chosen, choice.span, LocalDate.now(), choice.request)
-        AiUiState(false, possible, chosen, choice.span, choice.request, file.toString(), (file["workouts"] as? List<*>)?.size ?: 0)
+        AiUiState(false, possible, chosen, choice.span, choice.request, file.toString(), (file["workouts"] as? List<*>)?.size ?: 0, hasCloud)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AiUiState())
 
     init {

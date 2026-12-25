@@ -42,7 +42,9 @@ class SyncDocs @Inject constructor(private val db: LionDatabase) {
         val rows = kind.tables.associate { table -> table.name to source.rows(kind, table, id, person) }
         val there = rows.getValue(kind.root.name).isNotEmpty()
         val used = if (!there) emptyList() else if (kind == SyncKind.MARK) listOf(id) else rows.values.flatten().mapNotNull { it["exerciseId"]?.jsonPrimitive?.content }.distinct()
-        val data = rows.mapValues { JsonArray(it.value) } + (NEEDS to JsonArray(used.flatMap { source.outsider(it) }))
+        // Los nombres no los lee la app, que ya los tiene: son para quien mira la nube desde fuera (supabase/functions/mcp)
+        val names = if (kind == SyncKind.WORKOUT || kind == SyncKind.ROUTINE) used.mapNotNull { source.named(it) } else emptyList()
+        val data = rows.mapValues { JsonArray(it.value) } + (NEEDS to JsonArray(used.flatMap { source.outsider(it) })) + (NAMES to JsonArray(names))
         return SyncDoc(kind.key, id, changedAt, version, JsonObject(data.filterValues { it.isNotEmpty() }).takeIf { there })
     }
 
@@ -141,6 +143,9 @@ class SyncDocs @Inject constructor(private val db: LionDatabase) {
     }
 
     /** Un ejercicio que otro teléfono puede no tener: los que vienen con la app están en todos, y el catálogo del servidor puede no haber bajado. */
+    private fun SupportSQLiteDatabase.named(id: String): JsonObject? =
+        query("SELECT id, name FROM exercises WHERE id = ?", arrayOf(id)).use { it.objects() }.firstOrNull()
+
     private fun SupportSQLiteDatabase.outsider(id: String): List<JsonObject> {
         if (id.startsWith("lf_")) return emptyList()
         val columns = columnsOf("exercises") - ChangeTracking.MARK_COLUMNS.toSet() - "localMediaPath"
@@ -169,5 +174,6 @@ class SyncDocs @Inject constructor(private val db: LionDatabase) {
 
     private companion object {
         const val NEEDS = "needs"
+        const val NAMES = "names"
     }
 }

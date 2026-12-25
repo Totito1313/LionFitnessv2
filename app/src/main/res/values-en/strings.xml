@@ -3390,4 +3390,15 @@
     <plurals name="news_joined"><item quantity="one">%1$s and %2$d more person joined your challenge</item><item quantity="other">%1$s and %2$d more people joined your challenge</item></plurals>
     <string name="news_over">“%1$s” is over</string>
     <string name="news_over_text">See how it ended</string>
+    <string name="ai_link_title">A link for your AI</string>
+    <string name="ai_link_row">So it reads your workouts when you ask</string>
+    <string name="ai_link_text">Paste it where your AI asks for a connector or MCP server. It can read your workouts, routines and measurements. It cannot change anything or see your Journal.</string>
+    <string name="ai_link_create">Create the link</string>
+    <string name="ai_link_copy">Copy it</string>
+    <string name="ai_link_copied">Link copied</string>
+    <string name="ai_link_care">You only see it this once. Whoever has it can read what your AI can: do not share it.</string>
+    <string name="ai_link_other">Create another and remove this one</string>
+    <string name="ai_link_drop">Remove the link</string>
+    <string name="ai_link_used">Your AI used it %1$s</string>
+    <string name="ai_link_unused">You created it %1$s and it has not been used yet</string>
 </resources>

@@ -3495,4 +3495,15 @@
     <plurals name="news_joined"><item quantity="one">%1$s y %2$d persona más se han apuntado a tu reto</item><item quantity="many">%1$s y %2$d personas más se han apuntado a tu reto</item><item quantity="other">%1$s y %2$d personas más se han apuntado a tu reto</item></plurals>
     <string name="news_over">«%1$s» ha terminado</string>
     <string name="news_over_text">Mira cómo quedó</string>
+    <string name="ai_link_title">Un enlace para tu IA</string>
+    <string name="ai_link_row">Que lea tus entrenos cuando le preguntes</string>
+    <string name="ai_link_text">Pégalo donde tu IA pida un conector o servidor MCP. Podrá leer tus entrenos, rutinas y medidas. No puede cambiar nada ni ve tu Diario.</string>
+    <string name="ai_link_create">Crear el enlace</string>
+    <string name="ai_link_copy">Copiarlo</string>
+    <string name="ai_link_copied">Enlace copiado</string>
+    <string name="ai_link_care">Se ve solo esta vez. Quien lo tenga puede leer lo mismo que tu IA: no lo compartas.</string>
+    <string name="ai_link_other">Crear otro y retirar este</string>
+    <string name="ai_link_drop">Retirar el enlace</string>
+    <string name="ai_link_used">Tu IA lo usó %1$s</string>
+    <string name="ai_link_unused">Lo creaste %1$s y aún no se ha usado</string>
 </resources>
