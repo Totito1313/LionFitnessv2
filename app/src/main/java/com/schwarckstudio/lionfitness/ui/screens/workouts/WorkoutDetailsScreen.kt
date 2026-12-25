@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
+import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -161,7 +163,8 @@ private fun PulseCard(average: Int, highest: Int) = LionPill {
 private fun Shots(photos: List<ProgressPhotoEntity>, fileOf: (ProgressPhotoEntity) -> File, onOpen: () -> Unit) {
     val scroll = rememberLazyListState()
     val label = stringResource(R.string.photos_title)
-    LazyRow(Modifier.fillMaxWidth().fadingEdges(scroll, vertical = false), scroll, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+    val side = LionTheme.tokens.topBar.side.dp
+    LazyRow(Modifier.bleed(side).fadingEdges(scroll, vertical = false), scroll, PaddingValues(horizontal = side), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         items(photos, key = { it.id }) { photo -> AsyncImage(fileOf(photo), label, Modifier.pressable(onOpen).height(ShotHeight).aspectRatio(0.75f).clip(LionShapes.Tile).background(LionTheme.colors.Cell), contentScale = ContentScale.Crop) }
     }
 }

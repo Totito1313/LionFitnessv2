@@ -86,9 +86,9 @@ class MorphingHeaderState internal constructor(
         gesture++
     }
 
-    /** Lo lleva hasta un extremo: a medias no se queda. */
-    suspend fun settle() {
-        val target = travel.snap(offset) ?: return
+    /** Lo lleva hasta un extremo: a medias no se queda. [closing]: al de encogido, porque hace falta su sitio. */
+    suspend fun settle(closing: Boolean = false) {
+        val target = travel.snap(offset)?.let { if (closing) travel.total else it } ?: return
         val mine = ++gesture
         AnimationState(offset).animateTo(target, settling) {
             if (gesture != mine) cancelAnimation() else moveBy(value - offset)

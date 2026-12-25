@@ -23,6 +23,6 @@ fun LionRefresh(isRefreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier
     val state = rememberPullToRefreshState()
     val under = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + LionTheme.tokens.topBar.height.dp
     PullToRefreshBox(isRefreshing, onRefresh, modifier.fillMaxSize(), state, indicator = {
-        PullToRefreshDefaults.Indicator(state, isRefreshing, Modifier.align(Alignment.TopCenter).padding(top = under), containerColor = LionTheme.colors.CardBackground, color = LionTheme.colors.AccentText)
+        PullToRefreshDefaults.Indicator(state, isRefreshing, Modifier.align(Alignment.TopCenter).padding(top = under), containerColor = LionTheme.colors.Menu, color = LionTheme.colors.AccentText)
     }) { Box(Modifier.fillMaxSize()) { content() } }
 }

@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.blocks.title
+import com.schwarckstudio.lionfitness.ui.components.navigation.MorphingHeaderState
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -167,20 +168,21 @@ fun rememberTopList(first: Any?): LazyListState {
 
 /**
  * Al abrir o cerrar algo de una lista, eso se queda donde se tocó. Si no, la lista se agarra a lo primero que se ve: cuando lo que se
- * pliega está más arriba, todo lo demás da un salto. Si lo que se abre no cabe por abajo, sube lo justo mientras crece. Devuelve con qué
- * avisarle, dándole la clave de lo que se toca, justo antes de cambiarlo.
+ * pliega está más arriba, todo lo demás da un salto. Si lo que se abre no cabe por abajo, sube lo justo mientras crece; con un [header]
+ * abierto encima, primero se encoge él. Devuelve con qué avisarle, dándole la clave de lo que se toca, justo antes de cambiarlo.
  */
 @Composable
-fun rememberListHold(list: LazyListState): (key: Any) -> Unit {
+fun rememberListHold(list: LazyListState, header: MorphingHeaderState? = null): (key: Any) -> Unit {
     val scope = rememberCoroutineScope()
     val long = LionTheme.tokens.motion.medium + SettleMillis
-    return remember(list, long) {
+    return remember(list, long, header) {
         var job: Job? = null
         { key: Any ->
             job?.cancel()
             job = scope.launch {
                 fun held() = list.layoutInfo.visibleItemsInfo.find { it.key == key }
                 var y = held()?.offset ?: return@launch
+                var gaveWay = false
                 val start = withFrameNanos { it }
                 // Se pide dentro del fotograma, junto con lo que avanza la animación: pedido después, lo gastaría una medida con los altos de
                 // antes, y la de verdad se haría sin él
@@ -190,12 +192,19 @@ fun rememberListHold(list: LazyListState): (key: Any) -> Unit {
                         val goesOn = item != null && !list.isScrollInProgress && now - start < long * 1_000_000L
                         if (goesOn) {
                             val info = list.layoutInfo
-                            val room = info.viewportEndOffset - info.afterContentPadding
-                            if (y + item.size > room) y = (room - item.size).coerceIn(minOf(0, y), y)
+                            // El encabezado abierto empuja la lista hacia abajo: es sitio que falta por ahí
+                            val room = info.viewportEndOffset - info.afterContentPadding - (header?.extraPx ?: 0f).roundToInt()
+                            val missing = y + item.size - room
+                            if (missing > 0) {
+                                val given = header?.moveBy(missing.toFloat())?.roundToInt() ?: 0
+                                if (given > 0) gaveWay = true
+                                y = (y - missing + given).coerceIn(minOf(0, y), y)
+                            }
                             list.requestScrollToItem(item.index, -y)
                         }
                         goesOn
                     }) Unit
+                if (gaveWay && !list.isScrollInProgress) header?.settle(closing = true)
             }
         }
     }

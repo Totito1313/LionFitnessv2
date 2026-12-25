@@ -189,7 +189,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
     }.filter { it.second.isNotEmpty() }
     val cascade = rememberStagger()
     val list = rememberLazyListState()
-    val hold = rememberListHold(list)
+    val hold = rememberListHold(list, header.takeIf { picking == null && query == null })
     // Buscar y dejar de buscar cambian lo que hay arriba: con la lista a medias, el encabezado abierto se montaría encima
     val isSearching by rememberUpdatedState(query != null)
     LaunchedEffect(list) { snapshotFlow { isSearching }.drop(1).collect { list.scrollToItem(0) } }

@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.ui.screens.community
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,6 +63,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.PosterArt
+import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
@@ -169,7 +171,8 @@ private const val MENU = "menu"
 @Composable
 private fun CommunityTiles(gyms: List<MyGym>, friends: Int?, onGym: (id: String) -> Unit, onJoinGym: () -> Unit, onPack: () -> Unit, onFriends: () -> Unit, onRoutines: () -> Unit) {
     val list = rememberLazyListState()
-    LazyRow(Modifier.fillMaxWidth().fadingEdges(list, vertical = false), list, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+    val side = LionTheme.tokens.topBar.side.dp
+    LazyRow(Modifier.bleed(side).fadingEdges(list, vertical = false), list, PaddingValues(horizontal = side), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         items(gyms, key = { it.gym.id }) { mine ->
             val left = mine.membership?.daysLeft(LocalDate.now())?.takeIf { it >= 0 && !mine.membership.paused }
             CommunityTile(UiIcons.Gym, mine.gym.name, left?.let { pluralStringResource(R.plurals.feed_days_left, it, it) } ?: mine.membership?.told() ?: mine.staff?.label.orEmpty(), mine.color()) { onGym(mine.gym.id) }

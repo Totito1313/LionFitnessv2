@@ -66,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.glow
@@ -149,7 +150,8 @@ internal fun InRoutines(exerciseId: String, routines: List<RoutineLook>, onOpen:
 internal fun SimilarOnes(similar: List<SimilarExercise>, onOpen: (id: String) -> Unit) = Column(Modifier.padding(top = LionSpace.x6), Arrangement.spacedBy(LionSpace.x10)) {
     SectionTitle(stringResource(R.string.exercise_similar))
     val list = rememberLazyListState()
-    LazyRow(Modifier.fillMaxWidth().fadingEdges(list, vertical = false), list, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+    val side = LionTheme.tokens.topBar.side.dp
+    LazyRow(Modifier.bleed(side).fadingEdges(list, vertical = false), list, PaddingValues(horizontal = side), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         items(similar, key = { it.exercise.id }) { (exercise, times) ->
             LionCard(Modifier.width(SimilarWidth).fillParentMaxHeight(), contentPadding = PaddingValues(LionSpace.x10), onClick = { onOpen(exercise.id) }) {
                 ExerciseThumb(exercise.gifUrl, exercise.localMediaPath, exercise.target, size = SimilarWidth - LionSpace.x20, work = exercise.work)
