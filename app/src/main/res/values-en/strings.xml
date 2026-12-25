@@ -3133,4 +3133,12 @@
     <string name="visit_sticker">Sticker for the door</string>
     <string name="visit_arrived">Arrival noted at %1$s</string>
     <string name="visit_left">You left at %1$s. You were there %2$s</string>
+    <string name="rivals_title">Among competitors</string>
+    <string name="rivals_beats">out of 100 lift less than you</string>
+    <string name="rivals_half">Half of them reach %1$s. Your estimated max is %2$s.</string>
+    <string name="rivals_note">These are %1$s people who compete in raw powerlifting, %2$s. Showing up here is already a lot. Public data from OpenPowerlifting, up to %3$s.</string>
+    <string name="rivals_up_to">up to %1$s</string>
+    <string name="rivals_between">from %1$s to %2$s</string>
+    <string name="rivals_over">over %1$s</string>
+    <string name="rivals_ask">Tell us your weight and sex to see where you stand</string>
 </resources>

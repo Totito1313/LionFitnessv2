@@ -3238,4 +3238,12 @@
     <string name="visit_sticker">Pegatina para la puerta</string>
     <string name="visit_arrived">Entrada apuntada a las %1$s</string>
     <string name="visit_left">Salida a las %1$s. Estuviste %2$s</string>
+    <string name="rivals_title">Entre quienes compiten</string>
+    <string name="rivals_beats">de cada 100 levantan menos que tú</string>
+    <string name="rivals_half">La mitad llega a %1$s. Tu máximo calculado es %2$s.</string>
+    <string name="rivals_note">Son %1$s personas que compiten en powerlifting sin equipación, %2$s. Aparecer aquí ya es mucho. Datos públicos de OpenPowerlifting, hasta %3$s.</string>
+    <string name="rivals_up_to">de hasta %1$s</string>
+    <string name="rivals_between">de %1$s a %2$s</string>
+    <string name="rivals_over">de más de %1$s</string>
+    <string name="rivals_ask">Di tu peso y si eres hombre o mujer, y verás dónde quedas</string>
 </resources>
