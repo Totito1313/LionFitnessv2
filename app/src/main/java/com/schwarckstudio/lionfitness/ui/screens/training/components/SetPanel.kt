@@ -72,6 +72,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.appLocale
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.setText
 import com.schwarckstudio.lionfitness.util.text
 import kotlinx.coroutines.delay
@@ -163,7 +164,7 @@ fun ActiveWorkoutExercise.repsToRecord(set: ActiveWorkoutSet): Int? {
 @Composable
 fun SetReferences(set: ActiveWorkoutSet, exercise: ActiveWorkoutExercise, onEffort: () -> Unit, modifier: Modifier = Modifier) {
     val asked = setText(appLocale, null, set.targetReps.takeIf { exercise.measure.hasReps }, set.targetSeconds, set.targetMeters)
-    val target = listOfNotNull(set.percent?.let { "$it %" }, asked.ifEmpty { null }).joinToString(" × ")
+    val target = listOfNotNull(set.percent?.let { "$it".percent() }, asked.ifEmpty { null }).joinToString(" × ")
     val missing = exercise.repsToRecord(set)
     val motion = LionTheme.tokens.motion
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {

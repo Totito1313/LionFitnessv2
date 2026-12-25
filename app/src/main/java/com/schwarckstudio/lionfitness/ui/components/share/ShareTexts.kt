@@ -13,6 +13,7 @@ import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.figure
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.weightNumber
@@ -107,4 +108,4 @@ internal fun monthText(month: YearMonth, locale: Locale): String = month.atDay(1
 
 /** «+6 %»; null si no llegó a cambiar. */
 internal fun changeText(percent: Double?): String? =
-    percent?.roundToInt()?.takeIf { it != 0 }?.let { "${if (it > 0) "+" else "−"}${abs(it)} %" }
+    percent?.roundToInt()?.takeIf { it != 0 }?.let { "${if (it > 0) "+" else "−"}${abs(it)}".percent() }

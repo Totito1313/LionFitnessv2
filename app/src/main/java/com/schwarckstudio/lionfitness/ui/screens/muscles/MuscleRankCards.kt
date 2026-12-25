@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.util.percent
 
 /** Los músculos por su rango, de más a menos, y los que aún no tienen. Sin [board] falta saber cuánto se pesa. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -149,7 +150,7 @@ internal fun ShareCard(state: MusclesUiState) {
     val before = remember(state.setsBefore, state.goals) { state.setsBefore.goalShare(state.goals) }
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         LionRadar(
-            share.keys.map { it.label }, share.values.toList(), stringResource(R.string.share_zones_description, share.entries.joinToString(", ") { "${it.key.label} ${Math.round(it.value * 100)} %" }),
+            share.keys.map { it.label }, share.values.toList(), stringResource(R.string.share_zones_description, share.entries.joinToString(", ") { "${it.key.label} ${Math.round(it.value * 100)}".percent() }),
             before = before.values.toList().takeIf { state.setsBefore.isNotEmpty() }
         )
         Text(

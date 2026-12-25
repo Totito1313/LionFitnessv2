@@ -14,6 +14,7 @@ import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.distanceText
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.weighed
 import com.schwarckstudio.lionfitness.util.weightNumber
@@ -48,7 +49,7 @@ private const val FEW_SETS = 4
 
 /** «65-85 %» si el porcentaje cambia de una serie a otra. */
 private val PlannedLine.percentText: String?
-    get() = workingSets.mapNotNull { it.percent }.ifEmpty { null }?.let { if (it.min() == it.max()) "${it.first()} %" else "${it.min()}-${it.max()} %" }
+    get() = workingSets.mapNotNull { it.percent }.ifEmpty { null }?.let { if (it.min() == it.max()) "${it.first()}".percent() else "${it.min()}-${it.max()}".percent() }
 
 /** «60-77,5 kg» si el peso cambia de una serie a otra. */
 private fun PlannedLine.weightText(locale: Locale): String? {

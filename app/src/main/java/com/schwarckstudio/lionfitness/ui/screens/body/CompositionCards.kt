@@ -46,6 +46,7 @@ import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weighed
@@ -102,7 +103,7 @@ private fun Part(color: Color, label: String, kilos: Double, percent: Double, ch
             Text(label, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
         }
         Text(figureWithUnit(kilos.localWeight(1), Units.weight), style = LionType.section, color = LionTheme.colors.TextPrimary)
-        val share = "${percent.localText(1)} %"
+        val share = "${percent.localText(1)}".percent()
         Text(if (change != null) "$share, ${change.signedWeight()} ${Units.weight}" else share, style = LionType.secondary, color = LionTheme.colors.TextSecondary)
     }
 }

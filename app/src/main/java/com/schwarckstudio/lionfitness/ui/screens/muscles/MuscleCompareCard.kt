@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.percent
 
 /** Dos ejercicios del mismo músculo, uno al lado del otro: cuál sube más. */
 @Composable
@@ -47,7 +48,7 @@ private fun Half(numbers: ExerciseNumbers, color: Color, modifier: Modifier) {
             numbers.points.map { it.max }, stringResource(R.string.compare_trend, name), Modifier.fillMaxWidth().height(LionSize.Large), days = numbers.points.map { it.day.toEpochDay() }, color = color
         )
         val growth = numbers.monthlyGrowth
-        Text(growth?.let { (if (it > 0) "+" else "") + it.localText(1) + " %" } ?: numbers.times.toString(), style = LionType.stat, color = colors.TextPrimary)
+        Text(growth?.let { ((if (it > 0) "+" else "") + it.localText(1)).percent() } ?: numbers.times.toString(), style = LionType.stat, color = colors.TextPrimary)
         Text(stringResource(if (growth != null) R.string.compare_monthly else R.string.compare_times), style = LionType.caption, color = colors.TextSecondary)
     }
 }

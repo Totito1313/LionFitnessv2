@@ -59,6 +59,7 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.figure
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.weekStart
 import com.schwarckstudio.lionfitness.util.weighed
@@ -187,7 +188,7 @@ fun LiftsWidget(size: BlockSize, lifts: List<Lift>, onOpen: (exerciseId: String)
             Column(Modifier.padding(Inside)) {
                 Name(shortName(best.exercise.displayName()))
                 best.figure(appLocale).let { (number, unit) -> Big(number, size, unit = unit) }
-                if (best.points.size < 2) best.change?.let { Note("${it.signedText()} %", color = LionTheme.colors.PositiveText) }
+                if (best.points.size < 2) best.change?.let { Note(it.signedText().percent(), color = LionTheme.colors.PositiveText) }
             }
         } else Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
             Name(stringResource(R.string.block_strength))

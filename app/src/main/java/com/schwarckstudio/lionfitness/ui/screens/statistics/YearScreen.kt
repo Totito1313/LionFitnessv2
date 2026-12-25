@@ -114,6 +114,7 @@ import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.inShownWeight
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.told
 import com.schwarckstudio.lionfitness.util.weekStart
@@ -353,7 +354,7 @@ private fun Page(page: YearPage, year: YearRecap) {
             val change = lift.change ?: 0.0
             Frame(
                 stringResource(R.string.year_lift), stringResource(R.string.year_lift_line, lift.exercise.displayName(), lift.points.first().told(appLocale), lift.told()),
-                { Giant("${change.signedText(0)} %") { "${(change * it).signedText(0)} %" } }
+                { Giant(change.signedText(0).percent()) { (change * it).signedText(0).percent() } }
             ) { LionArea(lift.points.map { it.max }, "", Modifier.fillMaxSize().clearAndSetSemantics {}, days = lift.points.map { it.day.toEpochDay() }, color = ink, stroke = LionSpace.x4) }
         }
         YearPage.Muscles -> {

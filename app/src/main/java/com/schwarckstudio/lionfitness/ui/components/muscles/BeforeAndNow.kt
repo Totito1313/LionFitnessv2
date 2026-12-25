@@ -28,6 +28,7 @@ import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.inShownLength
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
@@ -58,7 +59,7 @@ internal fun BeforeAndNow(state: MuscleSheetState, onLook: (Int) -> Unit, onPhot
 private fun Figures(then: MuscleThen, tape: String?) {
     LionCell(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         Text(stringResource(R.string.then_since, then.since.text("dMMMy", appLocale)), style = LionType.caption, color = LionTheme.colors.TextSecondary)
-        then.lift?.let { (name, pair) -> Change(name, pair, Units.weight, 0, "${pair.percent.signedText(0)} %", 1 / Units.kilos) }
+        then.lift?.let { (name, pair) -> Change(name, pair, Units.weight, 0, pair.percent.signedText(0).percent(), 1 / Units.kilos) }
         if (then.lift != null && then.tape != null) Hairline()
         if (tape != null) then.tape?.let { Change(tape, it, Units.length, 1, it.delta.inShownLength().signedText(), 1 / Units.centimeters) }
         if (then.sets != null && (then.lift != null || then.tape != null)) Hairline()

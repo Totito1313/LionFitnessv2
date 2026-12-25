@@ -73,6 +73,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.inShownWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalText
 import com.schwarckstudio.lionfitness.util.weekDayLetter
@@ -348,7 +349,7 @@ class PhoneArt(private val context: Context, private val colors: LionColors, pri
 
     private fun Double.said(decimals: Int) = toLocalText(locale, decimals, grouping = true)
 
-    private fun Double.signed() = "${if (this > 0) "+" else if (this < 0) "−" else ""}${abs(this).said(if (abs(this) < 10) 1 else 0)} %"
+    private fun Double.signed() = "${if (this > 0) "+" else if (this < 0) "−" else ""}${abs(this).said(if (abs(this) < 10) 1 else 0)}".percent()
 
     /** El ícono de un acceso: lo que trabaja la rutina, sobre su color. El teléfono lo recorta a su manera, y solo asegura el centro. */
     fun shortcut(routine: RoutineLook): ImageBitmap = picture(DpSize(ShortcutSide, ShortcutSide)) {

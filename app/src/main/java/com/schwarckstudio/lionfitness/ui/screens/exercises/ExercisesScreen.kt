@@ -73,6 +73,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberTopList
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -107,7 +108,8 @@ fun ExercisesScreen(isSelectionMode: Boolean = false, replacing: String? = null,
     val selected by viewModel.selectedIds.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val focus = LocalFocusManager.current
-    val list = rememberLazyListState()
+    // Al cambiar de idioma cambian de nombre y de orden: quien estaba arriba sigue arriba
+    val list = rememberTopList(state.exercises.firstOrNull()?.id)
     val leave: () -> Unit = { viewModel.reset(); navigator.back() }
 
     androidx.activity.compose.BackHandler(enabled = !isRootSection(), onBack = leave)

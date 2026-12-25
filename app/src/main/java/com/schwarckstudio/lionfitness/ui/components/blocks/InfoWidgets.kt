@@ -80,6 +80,7 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
@@ -420,7 +421,7 @@ fun MonthWidget(size: BlockSize, look: BlockLook?, insights: Insights, facts: Wo
     val ahead = facts.race.ahead
     val isAhead = ahead >= 0
     val tone = if (change != null && isAhead) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary
-    val value = change?.let { "${it.signedText(0)} %" } ?: now.kilos.weighed(0)
+    val value = change?.let { it.signedText(0).percent() } ?: now.kilos.weighed(0)
     // Sin un mes con el que compararse, solo se dice cuánto se lleva
     val gap = if (change == null) stringResource(R.string.widget_month_first) else stringResource(if (isAhead) R.string.widget_month_ahead else R.string.widget_month_behind, last)
     when (size) {
@@ -474,7 +475,7 @@ internal fun Legend(label: String, color: Color) = Row(verticalAlignment = Align
 
 @Composable
 private fun RowScope.MonthTold(label: String, value: String, change: Double?, more: Int? = null) = Column(Modifier.weight(1f).clip(LionShapes.Tile).background(LionTheme.colors.Cell).padding(horizontal = LionSpace.x8, vertical = LionSpace.x6).semantics(mergeDescendants = true) {}) {
-    val told = change?.let { "${it.signedText(0)} %" } ?: more?.toDouble()?.signedText(0)
+    val told = change?.let { it.signedText(0).percent() } ?: more?.toDouble()?.signedText(0)
     val isUp = (change ?: more?.toDouble() ?: 0.0) > 0
     Text(label, style = LionType.caption, color = LionTheme.colors.TextSecondary, maxLines = 1)
     Headline(value, style = LionType.number.copy(fontWeight = FontWeight.Bold))
@@ -568,7 +569,7 @@ private fun ReserveBars(reserve: List<Int>, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         reserve.forEachIndexed { index, count ->
             val label = if (index == reserve.lastIndex) "$index+" else "$index"
-            val share = "${count * 100 / total} %"
+            val share = "${count * 100 / total}".percent()
             Column(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x2, Alignment.Bottom)) {
                 Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x2, Alignment.Bottom)) {
                     Text(share, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (index in 1..3) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, maxLines = 1)
@@ -590,7 +591,7 @@ private fun EffortWeeks(weeks: List<EffortWeek>, modifier: Modifier) {
             Column(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 listOf(week.limit to tones[0], week.good to tones[2], week.easy to tones[4]).forEachIndexed { part, (count, tone) ->
                     if (count > 0) Box(Modifier.weight(count.toFloat()).fillMaxWidth().clip(RoundedCornerShape(LionSpace.x6)).background(tone), Alignment.Center) {
-                        if (part == 1 && count * 4 > week.total) Text("${count * 100 / week.total} %", style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = if (tone.luminance() > 0.25f) LionTheme.colors.Ink else LionTheme.colors.OnDark, maxLines = 1)
+                        if (part == 1 && count * 4 > week.total) Text("${count * 100 / week.total}".percent(), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = if (tone.luminance() > 0.25f) LionTheme.colors.Ink else LionTheme.colors.OnDark, maxLines = 1)
                     }
                 }
                 Text(week.monday.dayOfMonth.toString(), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = if (index == weeks.lastIndex) LionTheme.colors.TextPrimary else LionTheme.colors.TextSecondary, maxLines = 1)
@@ -654,7 +655,7 @@ private fun ZoneColumn(zones: List<Triple<String, Int, Float>>, tones: List<Colo
     zones.forEachIndexed { index, (label, percent, share) ->
         Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(LionSpace.x2), side) {
             val name: @Composable () -> Unit = { Text(label, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary, maxLines = 1) }
-            val figure: @Composable () -> Unit = { Text("$percent %", style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextSecondary, maxLines = 1) }
+            val figure: @Composable () -> Unit = { Text("$percent".percent(), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextSecondary, maxLines = 1) }
             Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) { if (side == Alignment.End) { figure(); name() } else { name(); figure() } }
             Box(Modifier.fillMaxWidth(), if (side == Alignment.End) Alignment.CenterEnd else Alignment.CenterStart) { Box(Modifier.fillMaxWidth(share.coerceIn(0.08f, 1f)).height(LionSpace.x8).clip(LionShapes.Pill).background(tones[index])) }
         }

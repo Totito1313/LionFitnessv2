@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.community
 
-import android.text.format.DateUtils
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -71,11 +69,13 @@ import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
+import com.schwarckstudio.lionfitness.util.agoText
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.weighed
 import com.schwarckstudio.lionfitness.util.weightWord
+import java.time.Duration
 import java.time.Instant
 
 /** Lo que se puede hacer con una publicación. */
@@ -248,10 +248,10 @@ internal fun Avatar(person: Person, size: Dp = LionSize.Thumb) = Box(Modifier.si
 @Composable
 internal fun PostGym.tint(): Color = color?.let(::parseHexColor) ?: LionTheme.colors.RoutinePush
 
-/** «hace 5 minutos», «ayer». */
+/** «Hace 5 minutos», «Ayer». */
 @Composable
 internal fun ago(time: Instant): String {
-    val context = LocalContext.current
-    if (System.currentTimeMillis() - time.toEpochMilli() < DateUtils.MINUTE_IN_MILLIS) return stringResource(R.string.feed_now)
-    return remember(time) { DateUtils.getRelativeDateTimeString(context, time.toEpochMilli().coerceAtMost(System.currentTimeMillis()), DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0).toString().substringBeforeLast(",").trim() }
+    if (Duration.between(time, Instant.now()) < Duration.ofMinutes(1)) return stringResource(R.string.feed_now)
+    val locale = appLocale
+    return remember(time, locale) { time.agoText(locale) }
 }

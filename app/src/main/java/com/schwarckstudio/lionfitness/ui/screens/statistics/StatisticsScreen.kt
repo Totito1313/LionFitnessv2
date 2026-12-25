@@ -101,6 +101,7 @@ import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.text
 import java.time.LocalDate
 import kotlin.math.abs
@@ -229,7 +230,7 @@ private fun changeText(stats: Stats, metric: StatsMetric): String {
     val delta = current - previous
     if (abs(delta) < 0.5) return stringResource(R.string.stats_same_as_before)
     val sign = if (delta > 0) "+" else "−"
-    val amount = if (metric == StatsMetric.Workouts || previous <= 0) abs(delta).localText(0) else "${(abs(delta) / previous * 100).roundToInt()} %"
+    val amount = if (metric == StatsMetric.Workouts || previous <= 0) abs(delta).localText(0) else "${(abs(delta) / previous * 100).roundToInt()}".percent()
     return "$sign$amount ${stringResource(R.string.stats_vs_before)}"
 }
 

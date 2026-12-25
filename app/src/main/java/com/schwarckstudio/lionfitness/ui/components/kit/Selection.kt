@@ -151,7 +151,7 @@ fun LionTag(
     modifier: Modifier = Modifier,
     color: Color = LionTheme.colors.TextSecondary,
     icon: ImageVector? = null,
-    background: Color = color.copy(alpha = LionVeil.Light)
+    background: Color = if (color == LionTheme.colors.TextPrimary) LionTheme.colors.Cell else color.copy(alpha = LionVeil.Light)
 ) {
     Row(
         modifier = modifier

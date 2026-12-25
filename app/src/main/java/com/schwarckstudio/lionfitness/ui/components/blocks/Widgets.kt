@@ -111,6 +111,7 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
@@ -178,7 +179,7 @@ fun StrengthWidget(size: BlockSize, change: Double?, curve: List<Double>, lifts:
     val name = stringResource(R.string.stats_strength)
     // Sin con qué comparar se dice de dónde se parte: una raya no le cuenta nada a nadie
     val first = lifts.firstOrNull()?.takeIf { change == null }
-    val value = change?.signedText()?.let { "$it %" } ?: first?.told() ?: "–"
+    val value = change?.signedText()?.let { it.percent() } ?: first?.told() ?: "–"
     val compared = lifts.count { it.change != null }
     val note = if (first != null) stringResource(R.string.widget_strength_first, shortName(first.exercise.displayName()).lowercase()) else if (change == null) stringResource(R.string.widget_strength_none) else told ?: pluralStringResource(R.plurals.detail_exercises, compared, compared)
     val area: @Composable (Modifier) -> Unit = { if (curve.size > 1) LionArea(curve, "$name, $value", it, least = 4.0) }
@@ -224,7 +225,7 @@ internal fun LiftLine(lift: Lift) = Row(Modifier.fillMaxWidth().heightIn(min = L
     ExerciseMark(lift.exercise.displayName(), lift.exercise.work, kindOf(listOf(lift.exercise.work to 1)).color, size = LionSize.Small)
     Column(Modifier.weight(1f)) {
         Text(lift.exercise.displayName(), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = LionTheme.colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        lift.change?.let { Text("${it.signedText()} %", style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (it > 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary) }
+        lift.change?.let { Text(it.signedText().percent(), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (it > 0) LionTheme.colors.PositiveText else LionTheme.colors.TextSecondary) }
     }
     if (lift.points.size > 1) LionSparkline(lift.points.map { it.max }, "", Modifier.width(LionSize.Tile).height(LionSize.Dot).clearAndSetSemantics {}, days = lift.points.map { it.day.toEpochDay() })
     Text(lift.told(), Modifier.widthIn(min = LionSize.Tile), LionTheme.colors.TextPrimary, style = LionType.number, textAlign = TextAlign.End, maxLines = 1)
@@ -612,7 +613,7 @@ fun ChallengesWidget(size: BlockSize, look: BlockLook?, challenges: List<Challen
                     FillingMedal(closest.kind.icon, closest.kind.color, closest.progress, MedalSize, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x14))
                     Column(Modifier.fillMaxSize().padding(Inside)) {
                         Name(closest.kind.label)
-                        Headline(if (closest.kind == ChallengeKind.Kilos) "${(closest.progress * 100).toInt()} %" else closest.value.toString(), Modifier.fillMaxWidth(0.54f), style = LionType.figure)
+                        Headline(if (closest.kind == ChallengeKind.Kilos) "${(closest.progress * 100).toInt()}".percent() else closest.value.toString(), Modifier.fillMaxWidth(0.54f), style = LionType.figure)
                         Name(stringResource(R.string.widget_of, if (closest.kind == ChallengeKind.Kilos) closest.goal.toDouble().weighed(0) else closest.goal.toDouble().localText(0)))
                         Spacer(Modifier.weight(1f))
                         Note(if (closest.isDone) stringResource(R.string.widget_challenges_all) else leftText)

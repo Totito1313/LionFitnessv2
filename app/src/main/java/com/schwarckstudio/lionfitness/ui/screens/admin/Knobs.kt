@@ -9,6 +9,7 @@ import com.schwarckstudio.lionfitness.ui.theme.IslandStyle
 import com.schwarckstudio.lionfitness.ui.theme.IslandTokens
 import com.schwarckstudio.lionfitness.ui.theme.TypeTokens
 import com.schwarckstudio.lionfitness.util.inLanguage
+import com.schwarckstudio.lionfitness.util.percent
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -32,7 +33,7 @@ internal sealed class Knob(private val es: String, private val en: String) {
 internal enum class KnobUnit(val shown: (Float) -> String) {
     Dp({ "${number(it)} dp" }),
     Sp({ "${number(it)} sp" }),
-    Percent({ "${(it * 100).roundToInt()} %" }),
+    Percent({ "${(it * 100).roundToInt()}".percent() }),
     Millis({ "${it.roundToInt()} ms" }),
     Times({ "×${number(it)}" }),
     Plain({ number(it) })

@@ -66,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weighed
 import java.time.LocalDate
@@ -160,7 +161,7 @@ private fun forgotten(a: ExerciseNumbers, b: ExerciseNumbers): String? {
 private fun ExerciseNumbers.name(): String = exercise.displayName().replaceFirstChar { it.uppercase() }
 
 @Composable
-private fun Double.percent(): String = (if (this > 0) "+" else "") + localText(1) + " %"
+private fun Double.percent(): String = (if (this > 0) "+" else "") + localText(1) + "".percent()
 
 @Composable
 private fun Muscles(a: ExerciseNumbers, b: ExerciseNumbers) {

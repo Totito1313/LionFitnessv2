@@ -1,5 +1,9 @@
 package com.schwarckstudio.lionfitness.util
 
+import android.icu.text.RelativeDateTimeFormatter
+import android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit
+import android.icu.text.RelativeDateTimeFormatter.Direction
+import android.icu.text.RelativeDateTimeFormatter.RelativeUnit
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -9,6 +13,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 
@@ -67,6 +72,24 @@ fun dayText(millis: Long, locale: Locale): String {
 }
 
 fun Long.toLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
+
+/** «Hace 5 minutos», «Ayer», «Hace 3 días» o, de más de una semana, el día. En el idioma de la app y no en el del teléfono, que es el que usa `DateUtils`. */
+fun Instant.agoText(locale: Locale, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): String {
+    val minutes = ChronoUnit.MINUTES.between(this, now).coerceAtLeast(1)
+    val days = ChronoUnit.DAYS.between(atZone(zone).toLocalDate(), now.atZone(zone).toLocalDate())
+    val words = RelativeDateTimeFormatter.getInstance(locale)
+    val text = when {
+        minutes < 60 -> words.format(minutes.toDouble(), Direction.LAST, RelativeUnit.MINUTES)
+        days <= 0 -> words.format((minutes / 60).toDouble(), Direction.LAST, RelativeUnit.HOURS)
+        days == 1L -> words.format(Direction.LAST, AbsoluteUnit.DAY)
+        days < 7 -> words.format(days.toDouble(), Direction.LAST, RelativeUnit.DAYS)
+        else -> dayText(toEpochMilli(), locale)
+    }
+    return text.replaceFirstChar { it.titlecase(locale) }
+}
+
+/** «30 %» en español y «30%» en inglés. */
+fun String.percent(): String = this + inLanguage(" %", "%")
 
 /** El lunes de la semana de esta fecha. */
 fun LocalDate.weekStart(): LocalDate = minusDays((dayOfWeek.value - 1).toLong())

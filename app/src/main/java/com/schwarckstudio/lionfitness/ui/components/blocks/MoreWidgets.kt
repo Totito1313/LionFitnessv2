@@ -94,6 +94,7 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.inShownLength
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.signedText
 import com.schwarckstudio.lionfitness.util.signedWeight
 import com.schwarckstudio.lionfitness.util.text
@@ -325,7 +326,7 @@ fun ThenWidget(size: BlockSize, lifts: List<ThenAndNow>, plates: (Double) -> Lis
         }
         BlockSize.Wide -> {
             Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
-                Row { Name(called, Modifier.weight(1f)); Strong("${((first.now / first.before - 1) * 100).signedText(0)} %", color = LionTheme.colors.PositiveText) }
+                Row { Name(called, Modifier.weight(1f)); Strong(((first.now / first.before - 1) * 100).signedText(0).percent(), color = LionTheme.colors.PositiveText) }
                 Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
                     listOf(first.before to R.string.widget_three_months, first.now to R.string.widget_then_now).forEach { (kilos, label) ->
                         val isNow = kilos == first.now

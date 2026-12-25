@@ -57,6 +57,7 @@ import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
+import com.schwarckstudio.lionfitness.util.percent
 import com.schwarckstudio.lionfitness.util.shownToCentimeters
 import com.schwarckstudio.lionfitness.util.shownToKilos
 import com.schwarckstudio.lionfitness.util.toLocalText
@@ -128,7 +129,7 @@ internal fun PercentTool(state: ToolsUiState, exerciseId: String?) = MaxPicker(s
         Percents.forEachIndexed { index, percent ->
             if (index > 0) Hairline()
             val reps = repsAt(percent / 100.0)
-            TableRow("$percent %", loadable(max * percent / 100, step * Units.kilos).weighed(1), pluralStringResource(R.plurals.tool_about_reps, reps, reps))
+            TableRow("$percent".percent(), loadable(max * percent / 100, step * Units.kilos).weighed(1), pluralStringResource(R.plurals.tool_about_reps, reps, reps))
         }
     }
     Text(stringResource(R.string.tool_percent_foot), style = LionType.caption, color = LionTheme.colors.TextSecondary)
@@ -162,7 +163,7 @@ internal fun EffortTool(state: ToolsUiState, exerciseId: String?) = MaxPicker(st
         (1..12).forEachIndexed { index, count ->
             if (index > 0) Hairline()
             val part = shareAt(count, rpe)
-            TableRow(pluralStringResource(R.plurals.tool_reps_count, count, count), loadable(max * part, step * Units.kilos).weighed(1), "${(part * 100).localText(0)} %")
+            TableRow(pluralStringResource(R.plurals.tool_reps_count, count, count), loadable(max * part, step * Units.kilos).weighed(1), "${(part * 100).localText(0)}".percent())
         }
     }
     Text(stringResource(R.string.tool_effort_foot), style = LionType.caption, color = LionTheme.colors.TextSecondary)
