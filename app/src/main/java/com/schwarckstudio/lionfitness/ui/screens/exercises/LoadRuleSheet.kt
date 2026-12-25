@@ -16,6 +16,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.ui.components.kit.AskedRow
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -60,9 +61,7 @@ private fun LoadRuleSheet(exercise: Exercise, onChange: (LoadRule?) -> Unit, onD
             LionTabs(listOf(stringResource(R.string.load_rule_one), stringResource(R.string.load_rule_two)), if (rule.times == 2) 1 else 0, { onChange(rule.copy(times = it + 1)) })
             Text(stringResource(if (rule.times == 2) R.string.load_rule_two_note else R.string.load_rule_one_note), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
         } else {
-            LionStepper(
-                (rule.body * 100).toInt(), { onChange(rule.copy(body = it / 100f)) }, 0..100, stringResource(R.string.load_rule_body), Modifier.fillMaxWidth(), step = 5, valueText = "${(rule.body * 100).toInt()} %"
-            )
+            AskedRow(stringResource(R.string.load_rule_body)) { label -> LionStepper((rule.body * 100).toInt(), { onChange(rule.copy(body = it / 100f)) }, 0..100, label, step = 5, valueText = "${(rule.body * 100).toInt()} %") }
             Text(stringResource(R.string.load_rule_body_note), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
             LionSwitchRow(stringResource(R.string.load_rule_help), rule.isHelp, { onChange(if (it) rule.copy(body = 1f, isHelp = true) else rule.copy(isHelp = false)) }, subtitle = stringResource(R.string.load_rule_help_note))
         }

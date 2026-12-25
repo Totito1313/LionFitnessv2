@@ -63,7 +63,9 @@ import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.domain.logic.GYM_LINK
 import com.schwarckstudio.lionfitness.domain.logic.IslandLayout
+import com.schwarckstudio.lionfitness.domain.logic.Pack
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.service.Door
@@ -110,6 +112,9 @@ import com.schwarckstudio.lionfitness.ui.screens.challenges.ChallengesScreen
 import com.schwarckstudio.lionfitness.ui.screens.coach.CoachScreen
 import com.schwarckstudio.lionfitness.ui.screens.coach.RecommendScreen
 import com.schwarckstudio.lionfitness.ui.screens.community.CommunityScreen
+import com.schwarckstudio.lionfitness.ui.screens.community.GymAdminScreen
+import com.schwarckstudio.lionfitness.ui.screens.community.GymInvite
+import com.schwarckstudio.lionfitness.ui.screens.community.GymScreen
 import com.schwarckstudio.lionfitness.ui.screens.compare.CompareScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.CreateCustomExerciseScreen
 import com.schwarckstudio.lionfitness.ui.screens.exercises.ExerciseDetailScreen
@@ -122,6 +127,7 @@ import com.schwarckstudio.lionfitness.ui.screens.onboarding.GetStartedScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingExits
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.OnboardingScreen
 import com.schwarckstudio.lionfitness.ui.screens.onboarding.WelcomeScreen
+import com.schwarckstudio.lionfitness.ui.screens.pack.PackSheet
 import com.schwarckstudio.lionfitness.ui.screens.photos.PhotosScreen
 import com.schwarckstudio.lionfitness.ui.screens.profile.ProfileScreen
 import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramDetailScreen
@@ -257,6 +263,11 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         mainViewModel.workoutOpened()
         if (navigator.currentScreen.lets(Door.Free)) navigator.navigate(Screen.ActiveTraining)
     }
+    val gym by mainViewModel.openGym.collectAsStateWithLifecycle()
+    LaunchedEffect(gym) {
+        gym?.let { navigator.navigate(Screen.Gym(it)) }
+        mainViewModel.openGym(null)
+    }
     val knock by mainViewModel.knock.collectAsStateWithLifecycle()
     LaunchedEffect(knock) {
         val asked = knock ?: return@LaunchedEffect
@@ -335,6 +346,12 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         // Fuera de lo que toma el Frost: así el aviso desenfoca también las barras que tapa
         LionToastHost(LocalToasts.current)
         ImportSheet(mainViewModel.shareImportEvent)
+        val invite by mainViewModel.invite.collectAsStateWithLifecycle()
+        invite?.let { link ->
+            val room = Pack.roomOf(link).takeIf { link.startsWith(Pack.LINK) }
+            if (room != null) PackSheet({ mainViewModel.invite(null) }, room)
+            else if (link.startsWith(GYM_LINK)) GymInvite(link.removePrefix(GYM_LINK), { mainViewModel.invite(null) })
+        }
     }
 }
 
@@ -523,6 +540,8 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
 
         Screen.Profile -> ProfileScreen()
         Screen.Community -> CommunityScreen()
+        is Screen.Gym -> GymScreen(screen.gymId)
+        is Screen.GymAdmin -> GymAdminScreen(screen.gymId)
         Screen.News -> NewsScreen()
         is Screen.Year -> YearScreen(screen.year)
         Screen.Settings -> SettingsScreen()

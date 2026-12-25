@@ -33,7 +33,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +74,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.orderActions
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.screens.pack.PackSheet
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -140,6 +144,14 @@ fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, show
                 PosterPill(workout.onAdd, Modifier.fillMaxWidth(), height = LionSpace.touch) { ink ->
                     Icon(UiIcons.Plus, null, tint = ink, modifier = Modifier.size(LionIcon.Row))
                     Text(stringResource(R.string.train_add_exercise), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
+                }
+            }
+            item(key = "pack") {
+                var isOpen by rememberSaveable { mutableStateOf(false) }
+                if (isOpen) PackSheet({ isOpen = false })
+                PosterPill({ isOpen = true }, Modifier.fillMaxWidth(), height = LionSpace.touch) { ink ->
+                    Icon(UiIcons.Users, null, tint = ink, modifier = Modifier.size(LionIcon.Row))
+                    Text(stringResource(R.string.pack_title), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
                 }
             }
         }

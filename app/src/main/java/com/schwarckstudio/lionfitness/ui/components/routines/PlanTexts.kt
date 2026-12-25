@@ -33,17 +33,40 @@ val RoutineSetEntity.repsText: String?
         return if (repsMin <= 0) most?.toString() else if (most != null) "$repsMin-$most" else repsMin.toString()
     }
 
+/** «5/3/1» si cada serie pide lo suyo y son pocas; si no, de las que menos a las que más. Null si ninguna pide repeticiones. */
+private val PlannedLine.repsText: String?
+    get() {
+        val asked = workingSets.ifEmpty { sets }.map { it.repsText ?: return main?.repsText }
+        return when {
+            asked.distinct().size <= 1 -> asked.firstOrNull()
+            asked.size <= FEW_SETS && asked.all { it.toIntOrNull() != null } -> asked.joinToString("/")
+            else -> main?.repsText
+        }
+    }
+
+private const val FEW_SETS = 4
+
+/** «65-85 %» si el porcentaje cambia de una serie a otra. */
+private val PlannedLine.percentText: String?
+    get() = workingSets.mapNotNull { it.percent }.ifEmpty { null }?.let { if (it.min() == it.max()) "${it.first()} %" else "${it.min()}-${it.max()} %" }
+
+/** «60-77,5 kg» si el peso cambia de una serie a otra. */
+private fun PlannedLine.weightText(locale: Locale): String? {
+    val asked = workingSets.mapNotNull { set -> set.targetWeight?.takeIf { it > 0 } }.ifEmpty { return main?.targetWeight?.takeIf { it > 0 }?.weightText(locale) }
+    return if (asked.min() == asked.max()) asked.first().weightText(locale) else "${asked.min().weightNumber(locale)}-${asked.max().weightText(locale)}"
+}
+
 /** Lo que pide un ejercicio en lo que ocupa una cifra: «72,5 × 6-8», «3 × 1:00», «5 km». */
 fun PlannedLine.valueText(locale: Locale): String {
     val set = main ?: return ""
     val sets = workingSets.size.coerceAtLeast(1)
-    val kilos = set.percent?.let { "$it %" } ?: set.targetWeight?.takeIf { it > 0 }?.weightNumber(locale)
+    val kilos = percentText ?: set.targetWeight?.takeIf { it > 0 }?.weightNumber(locale)
     val meters = set.distance?.takeIf { it > 0 }
     val seconds = set.timeDuration?.takeIf { it > 0 }
     return when {
         meters != null -> distanceText(meters, locale)
         seconds != null -> "$sets × ${clockText(seconds.toLong())}"
-        set.repsText != null -> "${kilos ?: sets} × ${set.repsText}"
+        set.repsText != null -> repsText?.takeIf { '/' in it } ?: "${kilos ?: sets} × ${set.repsText}"
         else -> kilos?.let { "$sets × $it" + if (set.percent == null) " ${Units.weight}" else "" }.orEmpty()
     }
 }
@@ -52,13 +75,12 @@ fun PlannedLine.valueText(locale: Locale): String {
 fun PlannedLine.planText(locale: Locale): String {
     val set = main ?: return ""
     // Por porcentaje, y lo que sale si ya se sabe el máximo
-    val weight = set.targetWeight?.takeIf { it > 0 }?.weightText(locale)
-    val kilos = set.percent?.let { listOfNotNull("$it %", weight).joinToString(", ") } ?: weight
+    val kilos = listOfNotNull(percentText, weightText(locale)).joinToString(", ").ifEmpty { null }
     val sets = this.sets.size
     return when {
         set.distance != null && set.distance > 0 -> listOfNotNull(distanceText(set.distance, locale), set.timeDuration?.takeIf { it > 0 }?.let { clockText(it.toLong()) }).joinToString(", ")
         set.timeDuration != null && set.timeDuration > 0 -> listOfNotNull("$sets × ${clockText(set.timeDuration.toLong())}", kilos).joinToString(", ")
-        set.repsText != null -> listOfNotNull("$sets × ${set.repsText}", kilos).joinToString(", ")
+        repsText != null -> listOfNotNull(if ('/' in repsText.orEmpty()) repsText else "$sets × $repsText", kilos).joinToString(", ")
         else -> listOfNotNull("$sets ×", kilos).joinToString(" ")
     }
 }

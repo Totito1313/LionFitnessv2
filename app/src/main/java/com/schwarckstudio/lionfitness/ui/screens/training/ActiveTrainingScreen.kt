@@ -110,6 +110,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.IntervalSheet
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.NavigationResultManager
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.pack.PackStrip
 import com.schwarckstudio.lionfitness.ui.screens.training.components.BigRest
 import com.schwarckstudio.lionfitness.ui.screens.training.components.BodyPins
 import com.schwarckstudio.lionfitness.ui.screens.training.components.DonePanel
@@ -372,6 +373,7 @@ private fun TrainingContent(
             onRest = { peeking = false; selectedSetId = null },
             onFinish = finish
         )
+        if (!typing) PackStrip()
         val motion = LionTheme.tokens.motion
         val fade = fadeIn(tween(motion.medium)) togetherWith fadeOut(tween(motion.short))
         val shownSet = current?.let { exercise -> exercise.sets.indexOfFirst { it.id == selectedSetId }.takeIf { it >= 0 } ?: exercise.nextSetIndex }
@@ -548,7 +550,8 @@ private fun exerciseActions(
     val below = exercises.getOrNull(exercises.indexOf(exercise) + 1)
     val inSuperset = exercise.supersetId != null
     val canWarmUp = exercise.completedSets == 0 && !inSuperset && exercise.measure == Measure.WEIGHT && exercise.sets.none { it.type == SetType.WARMUP }
-    val warmup = if (canWarmUp) warmupFor(exercise.sets.maxOfOrNull { it.weightToLog } ?: 0.0, exercise.equipment, help.bar, help.plates) else emptyList()
+    // Hasta la primera, no hasta la más pesada: si las series van subiendo, ellas mismas siguen calentando
+    val warmup = if (canWarmUp) warmupFor(exercise.sets.firstNotNullOfOrNull { it.weightToLog } ?: 0.0, exercise.equipment, help.bar, help.plates) else emptyList()
     return ExerciseActions(
         onSelectSet = onSelectSet,
         onValuesChange = { index, input -> onEvent(ActiveTrainingEvent.UpdateSetValues(id, index, input)) },

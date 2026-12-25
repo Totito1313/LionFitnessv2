@@ -3,26 +3,20 @@ package com.schwarckstudio.lionfitness.ui.screens.sharing
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.dto.remote.SharedContentDto
-import com.schwarckstudio.lionfitness.data.local.entity.RoutineExerciseCrossRef
-import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.model.Resource
-import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
-import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.SharedContentRepository
+import com.schwarckstudio.lionfitness.domain.usecase.sharing.SaveSharedRoutineUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.schwarckstudio.lionfitness.data.repository.MissingExercise
 
 @HiltViewModel
 class ImportViewModel @Inject constructor(
     private val sharedContentRepository: SharedContentRepository,
     private val routinesRepository: com.schwarckstudio.lionfitness.data.repository.RoutinesRepository,
-    private val exerciseRepository: ExerciseRepository,
-    private val settings: SettingsRepository
+    private val saveRoutine: SaveSharedRoutineUseCase
 ) : ViewModel() {
 
     private val _importState = MutableStateFlow<Resource<SharedContentDto>?>(null)
@@ -66,67 +60,6 @@ class ImportViewModel @Inject constructor(
     private suspend fun importRoutine(jsonElement: kotlinx.serialization.json.JsonElement) {
         val dto = json.decodeFromJsonElement(com.schwarckstudio.lionfitness.data.dto.export.RoutineExportDto.serializer(), jsonElement)
         saveRoutine(dto)
-    }
-
-    private suspend fun saveRoutine(dto: com.schwarckstudio.lionfitness.data.dto.export.RoutineExportDto): String {
-        val newId = java.util.UUID.randomUUID().toString()
-        // RoutineEntity fields (from entity file):
-        // id, name, isAiCreated, isSynced, isImported, executionCount, userNotes, description,
-        // muscleGroups, equipmentUsed, lastPerformed, difficulty, recordsInRoutine, weightVolume,
-        // setVolume, achievedRecords, caloriesBurned, userBpm, avgRir, activeDuration, userDuration, suggestedDuration
-        val entity = com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity(
-            id = newId,
-            name = dto.name,
-            isAiCreated = false,
-            isSynced = false,
-            isImported = true,
-            executionCount = 0,
-            userNotes = dto.notes,
-            description = dto.description,
-            muscleGroups = dto.muscleGroups,
-            equipmentUsed = dto.equipmentUsed,
-            lastPerformed = null,
-            difficulty = dto.difficulty,
-            recordsInRoutine = emptyList(),
-            weightVolume = 0.0,
-            setVolume = dto.exercises.sumOf { it.sets },
-            achievedRecords = emptyList(),
-            caloriesBurned = 0,
-            userBpm = 0,
-            avgRir = 0f,
-            activeDuration = 0L,
-            userDuration = 0L,
-            suggestedDuration = dto.estimatedDurationMs,
-            iconKey = dto.iconKey,
-            color = dto.color
-        )
-        exerciseRepository.addMissing(dto.exercises.map { MissingExercise(it.exerciseId, it.exerciseName, it.measure) }, settings.language.first())
-        routinesRepository.saveRoutine(
-            entity,
-            dto.exercises.map {
-                RoutineExerciseCrossRef(newId, it.exerciseId, it.orderIndex, it.sets, it.reps, it.supersetGroupId, it.timing)
-            },
-            dto.exercises.flatMap { exercise ->
-                exercise.setsDetails.map { set ->
-                    RoutineSetEntity(
-                        routineId = newId,
-                        exerciseId = exercise.exerciseId,
-                        setNumber = set.setNumber,
-                        type = set.type,
-                        repsType = set.repsType,
-                        repsMin = set.repsMin,
-                        repsMax = set.repsMax,
-                        targetWeight = set.targetWeight,
-                        targetRpe = set.targetRpe,
-                        restTimeSeconds = set.restTimeSeconds,
-                        timeDuration = set.timeDuration,
-                        distance = set.distance,
-                        percent = set.percent
-                    )
-                }
-            }
-        )
-        return newId
     }
 
     private suspend fun importWeeklyRoutine(jsonElement: kotlinx.serialization.json.JsonElement) {

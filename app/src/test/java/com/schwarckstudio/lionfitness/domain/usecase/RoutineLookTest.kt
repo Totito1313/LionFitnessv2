@@ -42,6 +42,16 @@ class RoutineLookTest {
     }
 
     @Test
+    fun `sets that change are told with their ends`() {
+        fun wave(vararg sets: Triple<Int, Int, Double>) = line("chest", *sets.mapIndexed { at, (percent, reps, kilos) -> set(at + 1, min = reps, kilos = kilos).copy(percent = percent) }.toTypedArray())
+        assertEquals("3 × 5, 65-85 %, 60-77,5 kg", wave(Triple(65, 5, 60.0), Triple(75, 5, 70.0), Triple(85, 5, 77.5)).planText(spanish))
+        val heavy = wave(Triple(75, 5, 70.0), Triple(85, 3, 77.5), Triple(95, 1, 87.5))
+        assertEquals("5/3/1, 75-95 %, 70-87,5 kg", heavy.planText(spanish))
+        assertEquals("5/3/1", heavy.valueText(spanish))
+        assertEquals("3 × 8, 60-70 kg", line("chest", set(1, min = 8, kilos = 60.0), set(2, min = 8, kilos = 65.0), set(3, min = 8, kilos = 70.0)).planText(spanish))
+    }
+
+    @Test
     fun `the last time is compared with the one before and never with nothing`() {
         val day = LocalDate.of(2026, 12, 21)
         val last = workoutOn(day, lifted("bench", 72.5, 8, sets = 2))

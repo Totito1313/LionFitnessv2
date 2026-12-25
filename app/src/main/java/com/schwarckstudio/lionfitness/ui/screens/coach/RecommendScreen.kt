@@ -79,6 +79,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.kit.AskedRow
 import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPage
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
@@ -345,16 +346,16 @@ private fun ExerciseSheet(exercise: DraftExercise, others: List<DraftExercise>, 
     LionSheet(onDismiss, title = exercise.exercise.name.replaceFirstChar { it.uppercase() }, subtitle = exercise.amount(), scrolls = false) {
         Column(Modifier.weight(1f, fill = false).fadingVerticalScroll(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             if (exercise.why.isNotBlank()) Text(exercise.why, Modifier.fillMaxWidth().clip(LionShapes.Tile).background(LionTheme.colors.Cell).padding(LionSpace.x14), LionTheme.colors.TextPrimary, style = LionType.body)
-            Asked(stringResource(R.string.report_sets)) { LionStepper(exercise.sets, { onChange(exercise.copy(sets = it)) }, 1..DraftExercise.MOST_SETS, stringResource(R.string.report_sets)) }
+            AskedRow(stringResource(R.string.report_sets)) { LionStepper(exercise.sets, { onChange(exercise.copy(sets = it)) }, 1..DraftExercise.MOST_SETS, stringResource(R.string.report_sets)) }
             exercise.reps?.let { reps ->
                 val from = stringResource(R.string.recommend_reps_from)
                 val to = stringResource(R.string.recommend_reps_to)
-                Asked(from) { LionStepper(reps.first, { onChange(exercise.copy(reps = it..maxOf(it, reps.last))) }, 1..DraftExercise.MOST_REPS_ASKED, from) }
-                Asked(to) { LionStepper(reps.last, { onChange(exercise.copy(reps = minOf(it, reps.first)..it)) }, 1..DraftExercise.MOST_REPS_ASKED, to) }
+                AskedRow(from) { LionStepper(reps.first, { onChange(exercise.copy(reps = it..maxOf(it, reps.last))) }, 1..DraftExercise.MOST_REPS_ASKED, from) }
+                AskedRow(to) { LionStepper(reps.last, { onChange(exercise.copy(reps = minOf(it, reps.first)..it)) }, 1..DraftExercise.MOST_REPS_ASKED, to) }
             }
             exercise.kilos?.let { kilos ->
                 // De medio en medio kilo no se acabaría nunca
-                Asked(stringResource(R.string.tool_weight)) {
+                AskedRow(stringResource(R.string.tool_weight)) {
                     val step = Units.weightStep
                     LionStepper((kilos.inShownWeight() / step).roundToInt(), { onChange(exercise.copy(kilos = (it * step).shownToKilos())) }, 0..MostKiloSteps, stringResource(R.string.tool_weight), valueText = kilos.localWeight(1), unit = Units.weight)
                 }
@@ -373,15 +374,6 @@ private fun ExerciseSheet(exercise: DraftExercise, others: List<DraftExercise>, 
 }
 
 private const val MostKiloSteps = 200
-
-@Composable
-private fun Asked(label: String, control: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.TextPrimary)
-        control()
-    }
-}
-
 /** Cómo queda la semana de cada músculo si se hace. */
 @Composable
 private fun WeekAfter(plan: CoachPlan, effective: Int) {

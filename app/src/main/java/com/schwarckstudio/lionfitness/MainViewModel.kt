@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.repository.CloudRepository
+import com.schwarckstudio.lionfitness.data.repository.GymRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
@@ -15,6 +16,7 @@ import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoments
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
 import com.schwarckstudio.lionfitness.domain.logic.openingFor
 import com.schwarckstudio.lionfitness.domain.logic.pulse
+import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
 import com.schwarckstudio.lionfitness.service.TrainingReminder
@@ -24,6 +26,7 @@ import com.schwarckstudio.lionfitness.util.Units
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.status.SessionStatus
 import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +42,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -55,6 +59,8 @@ class MainViewModel @Inject constructor(
     private val reminder: TrainingReminder,
     private val surfaces: PhoneSurfaces,
     private val cloud: CloudRepository,
+    private val gyms: GymRepository,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     userRepository: UserRepository
 ) : ViewModel() {
 
@@ -120,15 +126,30 @@ class MainViewModel @Inject constructor(
         emitAll(workoutManager.state.map { it.pulse to moments.next(it) })
     }.distinctUntilChanged { before, now -> now.second == null && before.first == now.first }
 
-    private val _shareImportEvent = kotlinx.coroutines.flow.MutableSharedFlow<String>()
-    val shareImportEvent = _shareImportEvent.asSharedFlow()
+    // Con la app cerrada, el enlace llega antes de que haya pantalla: espera a que la haya
+    private val _shareImportEvent = Channel<String>(Channel.BUFFERED)
+    val shareImportEvent = _shareImportEvent.receiveAsFlow()
 
     fun handleShareDeepLink(uuid: String?) {
         if (uuid != null) {
-            viewModelScope.launch {
-                _shareImportEvent.emit(uuid)
-            }
+            _shareImportEvent.trySend(uuid)
         }
+    }
+
+    private val _invite = MutableStateFlow<String?>(null)
+    /** El enlace de una sala o de un gimnasio que se tocó fuera de la app. */
+    val invite = _invite.asStateFlow()
+
+    fun invite(link: String?) {
+        _invite.value = link
+    }
+
+    private val _openGym = MutableStateFlow<String?>(null)
+    /** El gimnasio del que se tocó un aviso. */
+    val openGym = _openGym.asStateFlow()
+
+    fun openGym(id: String?) {
+        _openGym.value = id
     }
 
     private val _openWorkout = MutableStateFlow(false)
@@ -173,6 +194,9 @@ class MainViewModel @Inject constructor(
     init {
         viewModelScope.launch { surfaces.follow() }
         viewModelScope.launch { cloud.follow() }
+        // Con el primer gimnasio empieza a mirar si hay avisos; al salir de la cuenta no queda nada de ellos
+        viewModelScope.launch { gyms.gyms.map { it.isNotEmpty() }.distinctUntilChanged().collect { if (it) GymWorker.follow(context) } }
+        viewModelScope.launch { authRepository.initialSessionStatus.collect { if (it is SessionStatus.NotAuthenticated) gyms.forget() } }
         viewModelScope.launch {
             if (workoutManager.restore() && !cameForElse) _openWorkout.value = true
         }

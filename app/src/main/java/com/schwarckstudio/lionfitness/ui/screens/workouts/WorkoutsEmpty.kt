@@ -35,6 +35,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.screens.bring.rememberBringHistory
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -71,6 +72,8 @@ internal fun WorkoutsEmpty(padding: PaddingValues, today: LocalDate, onFree: () 
         ListLabel(stringResource(R.string.workouts_empty_how))
         Way(UiIcons.Play, colors.RoutinePush, R.string.workouts_empty_free, R.string.workouts_empty_free_note, onFree)
         Way(UiIcons.Bolt, colors.RoutinePull, R.string.recommend_make, R.string.workouts_empty_make_note, onMake)
+        val bring = rememberBringHistory()
+        Way(UiIcons.History, colors.RoutineLegs, R.string.workouts_empty_bring, R.string.workouts_empty_bring_note, bring.start)
         Way(UiIcons.Save, colors.RoutineCore, R.string.workouts_empty_backup, R.string.workouts_empty_backup_note, onBackup)
     }
 }

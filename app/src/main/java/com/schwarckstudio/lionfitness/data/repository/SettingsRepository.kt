@@ -22,6 +22,7 @@ import com.schwarckstudio.lionfitness.domain.logic.CoachWish
 import com.schwarckstudio.lionfitness.domain.logic.Experience
 import com.schwarckstudio.lionfitness.domain.logic.HeatBy
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.model.GymShare
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import com.schwarckstudio.lionfitness.util.Units
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -100,6 +101,26 @@ interface SettingsRepository {
     val experience: Flow<Experience?>
     suspend fun setExperience(experience: Experience?)
     val care: Flow<List<Care>>
+
+    /** Cómo se me llama en la manada. Vacío si no se ha dicho. */
+    val packName: Flow<String>
+
+    /** Si los de la manada ven lo que levanto. */
+    val packShowsWeight: Flow<Boolean>
+    suspend fun setPackName(name: String)
+    suspend fun setPackShowsWeight(on: Boolean)
+
+    /** Lo que se le enseña a cada gimnasio, por su id. Sin nada, no está. */
+    val gymShares: Flow<Map<String, GymShare>>
+
+    /** De qué gimnasios no se quieren anuncios. */
+    val gymsMuted: Flow<Set<String>>
+
+    /** Los avisos de gimnasios que ya sonaron. */
+    val gymTold: Flow<Set<String>>
+    suspend fun setGymShare(gymId: String, share: GymShare?)
+    suspend fun setGymMuted(gymId: String, on: Boolean)
+    suspend fun setGymTold(keys: Set<String>)
     suspend fun setCare(care: List<Care>)
     /** Cómo se ve el borde de lo que se desplaza (null, el de fábrica). */
     val edgeStyle: Flow<String?>
@@ -227,6 +248,11 @@ class SettingsRepositoryImpl @Inject constructor(
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val UNIT_SYSTEM = stringPreferencesKey("unit_system")
+        val PACK_NAME = stringPreferencesKey("pack_name")
+        val PACK_WEIGHT = booleanPreferencesKey("pack_weight")
+        val GYM_SHARES = stringPreferencesKey("gym_shares")
+        val GYMS_MUTED = stringSetPreferencesKey("gyms_muted")
+        val GYM_TOLD = stringSetPreferencesKey("gym_told")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
@@ -281,7 +307,8 @@ class SettingsRepositoryImpl @Inject constructor(
         val OF_THIS_PHONE = setOf(FIRST_RUN, OPENING_SEEN, GUEST, LAST_BACKUP, CLOUD_PLAN, LAST_SYNC)
 
         /** Dicen quién la usa, no cómo está puesta la app: no van en un `preset`. */
-        val OF_THE_PERSON = setOf(LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, EXPERIENCE, CARE, REMINDER, SEEN_HINTS)
+        const val MOST_TOLD = 200
+        val OF_THE_PERSON = setOf(PACK_NAME, PACK_WEIGHT, GYM_SHARES, GYMS_MUTED, GYM_TOLD, LANGUAGE, UNIT_SYSTEM, BODY_FORM, SET_GOALS, WEIGHT_GOAL, COACH_WISH, EXPERIENCE, CARE, REMINDER, SEEN_HINTS)
     }
 
     override val isFirstRun: Flow<Boolean> = settings.map { preferences ->
@@ -557,6 +584,36 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setExperience(experience: Experience?) {
         dataStore.edit { if (experience == null) it.remove(Keys.EXPERIENCE) else it[Keys.EXPERIENCE] = experience.name }
+    }
+
+    override val packName: Flow<String> = settings.map { it[Keys.PACK_NAME].orEmpty() }.distinctUntilChanged()
+    override val packShowsWeight: Flow<Boolean> = settings.map { it[Keys.PACK_WEIGHT] ?: false }.distinctUntilChanged()
+
+    override suspend fun setPackName(name: String) {
+        dataStore.edit { it[Keys.PACK_NAME] = name.trim() }
+    }
+
+    override suspend fun setPackShowsWeight(on: Boolean) {
+        dataStore.edit { it[Keys.PACK_WEIGHT] = on }
+    }
+
+    override val gymShares: Flow<Map<String, GymShare>> = settings.map { readShares(it[Keys.GYM_SHARES]) }.distinctUntilChanged()
+    override val gymsMuted: Flow<Set<String>> = settings.map { it[Keys.GYMS_MUTED].orEmpty() }.distinctUntilChanged()
+    override val gymTold: Flow<Set<String>> = settings.map { it[Keys.GYM_TOLD].orEmpty() }.distinctUntilChanged()
+
+    private fun readShares(saved: String?): Map<String, GymShare> = saved?.let { runCatching { Json.decodeFromString<Map<String, GymShare>>(it) }.getOrNull() }.orEmpty()
+
+    override suspend fun setGymShare(gymId: String, share: GymShare?) {
+        dataStore.edit { it[Keys.GYM_SHARES] = Json.encodeToString(readShares(it[Keys.GYM_SHARES]).let { old -> if (share == null) old - gymId else old + (gymId to share) }) }
+    }
+
+    override suspend fun setGymMuted(gymId: String, on: Boolean) {
+        dataStore.edit { it[Keys.GYMS_MUTED] = it[Keys.GYMS_MUTED].orEmpty().let { old -> if (on) old + gymId else old - gymId } }
+    }
+
+    // De los de hace mucho no hace falta acordarse: ya no pueden volver a sonar
+    override suspend fun setGymTold(keys: Set<String>) {
+        dataStore.edit { it[Keys.GYM_TOLD] = (it[Keys.GYM_TOLD].orEmpty().toList().takeLast(Keys.MOST_TOLD) + keys).toSet() }
     }
 
     override val care: Flow<List<Care>> = settings.map { Care.read(it[Keys.CARE]) }.distinctUntilChanged()

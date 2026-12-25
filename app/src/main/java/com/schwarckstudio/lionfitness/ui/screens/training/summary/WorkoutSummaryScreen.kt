@@ -101,6 +101,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColorsOn
 import com.schwarckstudio.lionfitness.ui.components.workouts.weightText
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.screens.pack.PackStrip
 import com.schwarckstudio.lionfitness.ui.screens.photos.AddPhotoSheet
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterCard
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPanel
@@ -205,6 +206,8 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
             AnimatedVisibility(isRoomy && week.isNotEmpty() && pages[pager.currentPage] == SummaryPage.Total) {
                 WeekCard(week, color, Modifier.padding(start = LionSpace.x10, end = LionSpace.x10, bottom = LionSpace.x8)) { scope.launch { pager.animateScrollToPage(pages.indexOf(SummaryPage.Week)) } }
             }
+            // Los que entrenan contigo, por dónde van
+            PackStrip(Modifier.padding(bottom = LionSpace.x4))
             TrainingPanel(Modifier.padding(horizontal = LionSpace.x10)) {
                 WorkoutFeeling(report.id, inPanel = true)
                 Row(Modifier.padding(top = LionSpace.x16), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalAlignment = Alignment.CenterVertically) {

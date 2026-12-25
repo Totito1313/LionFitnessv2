@@ -116,10 +116,7 @@ private fun LiftRow(day: CycleDay, max: Double?, step: Double, onChange: (Double
         Column(Modifier.weight(1f)) {
             Text(day.label, color = LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.SemiBold))
             val top = StrengthCycle.setsOf(1).last()
-            Text(
-                percentLoad(top.percent, max, step)?.let { stringResource(R.string.cycle_first, it.weighed(1), top.reps) } ?: stringResource(R.string.training_max_unknown),
-                color = LionTheme.colors.TextSecondary, style = LionType.secondary
-            )
+            percentLoad(top.percent, max, step)?.let { Text(stringResource(R.string.cycle_first, it.weighed(1), top.reps), color = LionTheme.colors.TextSecondary, style = LionType.secondary) }
         }
         val shown = (max ?: EmptyBar).inShownWeight()
         val by = step.inShownWeight()

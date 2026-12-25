@@ -177,6 +177,8 @@ class MainActivity : ComponentActivity() {
         // Volver desde las apps recientes trae el mismo encargo, que ya se atendió
         if (intent == null || intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         if (intent.action == ACTION_OPEN_WORKOUT) viewModel.openWorkout()
+        if (intent.action == ACTION_OPEN_GYM) intent.getStringExtra(GYM)?.let(viewModel::openGym)
+        intent.data?.takeIf { it.scheme == "lionfitness" }?.let { link -> if (link.host == "share") viewModel.handleShareDeepLink(link.lastPathSegment) else viewModel.invite(link.toString()) }
         Door.of(intent.action)?.let { viewModel.knock(Knock(it, intent.getStringExtra(Door.ROUTINE))) }
     }
 
@@ -188,18 +190,17 @@ class MainActivity : ComponentActivity() {
         private const val SPLASH_PATIENCE = 500L
         private val android.content.Intent.isFromIcon get() = action == android.content.Intent.ACTION_MAIN && hasCategory(android.content.Intent.CATEGORY_LAUNCHER)
         const val ACTION_OPEN_WORKOUT = "com.schwarckstudio.lionfitness.OPEN_WORKOUT"
+
+        /** Un aviso de un gimnasio: [GYM] dice cuál. */
+        const val ACTION_OPEN_GYM = "com.schwarckstudio.lionfitness.OPEN_GYM"
+        const val GYM = "gym"
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         openIfAsked(intent)
-        val data = intent.data
-        if (data != null && data.scheme == "lionfitness" && data.host == "share") {
-            viewModel.handleShareDeepLink(data.lastPathSegment)
-        } else {
-            signInFrom(intent)
-        }
+        if (intent.data?.scheme != "lionfitness") signInFrom(intent)
     }
 
     /** El enlace con el que vuelve el acceso con Google. Lleva la llave de la sesión: no se escribe en ningún registro. */

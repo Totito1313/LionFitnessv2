@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,7 +88,8 @@ fun LionStepper(
             contentDescription = label
             stateDescription = listOfNotNull(valueText, unit).joinToString(" ")
         }.frostControl(LionShapes.Button).height(LionTheme.tokens.field.height.dp).padding(horizontal = LionSpace.x4),
-        verticalAlignment = Alignment.CenterVertically
+        // A todo lo ancho, un botón en cada punta y la cifra en medio
+        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
     ) {
         StepperButton(UiIcons.Minus, stringResource(R.string.kit_less), enabled && value > range.first) { move(-step) }
         // El sitio es siempre el del número más largo: al pasar de 9 a 10 los botones no se mueven
@@ -212,4 +215,11 @@ private fun RangeThumb(at: Int, range: IntRange, held: Boolean, label: String, t
     ) {
         Box(Modifier.size(toggle.thumb.dp - LionSpace.x4, toggle.track.dp - LionSpace.x4).shadow(2.dp, LionShapes.Pill).background(contentColorOn(color), LionShapes.Pill))
     }
+}
+
+/** Lo que se pregunta a la izquierda y con qué se contesta a la derecha. */
+@Composable
+fun AskedRow(label: String, control: @Composable (label: String) -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Text(label, Modifier.weight(1f).padding(end = LionSpace.x10), LionTheme.colors.TextPrimary, style = LionType.body)
+    control(label)
 }

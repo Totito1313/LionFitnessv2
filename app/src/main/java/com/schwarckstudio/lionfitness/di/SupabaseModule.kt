@@ -1,18 +1,19 @@
 package com.schwarckstudio.lionfitness.di
 
+import com.schwarckstudio.lionfitness.BuildConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.storage.Storage
 import io.github.jan.supabase.storage.storage
-import com.schwarckstudio.lionfitness.BuildConfig
 import javax.inject.Singleton
 
 @Module
@@ -32,6 +33,8 @@ object SupabaseModule {
             }
             install(Postgrest)
             install(Storage)
+            // No abre ninguna conexión hasta que alguien entra en una sala
+            install(Realtime)
         }
     }
 

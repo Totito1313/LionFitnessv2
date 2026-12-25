@@ -114,6 +114,10 @@ sealed interface Screen {
     @Serializable data object Exercises : Screen
     @Serializable data object Community : Screen
     @Serializable data object News : Screen
+    @Serializable data class Gym(val gymId: String) : Screen
+
+    /** Solo para quien lleva ese gimnasio. */
+    @Serializable data class GymAdmin(val gymId: String) : Screen
     
     @Serializable 
     data class ExerciseDetail(val exerciseId: String) : Screen

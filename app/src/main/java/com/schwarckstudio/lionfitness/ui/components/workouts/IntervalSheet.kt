@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.Interval
 import com.schwarckstudio.lionfitness.domain.logic.IntervalKind
+import com.schwarckstudio.lionfitness.ui.components.kit.AskedRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
@@ -51,24 +52,18 @@ fun IntervalSheet(current: Interval?, onChange: (Interval?) -> Unit, onDismiss: 
             Text(shown.kind.note, color = LionTheme.colors.TextSecondary, style = LionType.secondary)
             when (shown.kind) {
                 IntervalKind.Emom -> {
-                    Asked(stringResource(R.string.interval_rounds_ask)) { LionStepper(shown.rounds, { edit(shown.copy(rounds = it)) }, 2..MostRounds, it) }
-                    Asked(stringResource(R.string.interval_every_ask)) { LionStepper(shown.workSeconds, { edit(shown.copy(workSeconds = it)) }, 30..300, it, step = 15, valueText = clockText(shown.workSeconds.toLong())) }
+                    AskedRow(stringResource(R.string.interval_rounds_ask)) { LionStepper(shown.rounds, { edit(shown.copy(rounds = it)) }, 2..MostRounds, it) }
+                    AskedRow(stringResource(R.string.interval_every_ask)) { LionStepper(shown.workSeconds, { edit(shown.copy(workSeconds = it)) }, 30..300, it, step = 15, valueText = clockText(shown.workSeconds.toLong())) }
                 }
-                IntervalKind.Amrap -> Asked(stringResource(R.string.interval_minutes_ask)) { LionStepper(shown.workSeconds / 60, { edit(shown.copy(workSeconds = it * 60)) }, 1..MostMinutes, it, unit = "min") }
+                IntervalKind.Amrap -> AskedRow(stringResource(R.string.interval_minutes_ask)) { LionStepper(shown.workSeconds / 60, { edit(shown.copy(workSeconds = it * 60)) }, 1..MostMinutes, it, unit = "min") }
                 IntervalKind.Tabata -> {
-                    Asked(stringResource(R.string.interval_rounds_ask)) { LionStepper(shown.rounds, { edit(shown.copy(rounds = it)) }, 2..MostRounds, it) }
-                    Asked(stringResource(R.string.interval_work_ask)) { LionStepper(shown.workSeconds, { edit(shown.copy(workSeconds = it)) }, 5..300, it, step = 5, unit = "s") }
-                    Asked(stringResource(R.string.interval_rest_ask)) { LionStepper(shown.restSeconds, { edit(shown.copy(restSeconds = it)) }, 5..300, it, step = 5, unit = "s") }
+                    AskedRow(stringResource(R.string.interval_rounds_ask)) { LionStepper(shown.rounds, { edit(shown.copy(rounds = it)) }, 2..MostRounds, it) }
+                    AskedRow(stringResource(R.string.interval_work_ask)) { LionStepper(shown.workSeconds, { edit(shown.copy(workSeconds = it)) }, 5..300, it, step = 5, unit = "s") }
+                    AskedRow(stringResource(R.string.interval_rest_ask)) { LionStepper(shown.restSeconds, { edit(shown.copy(restSeconds = it)) }, 5..300, it, step = 5, unit = "s") }
                 }
             }
             LionButton(stringResource(R.string.interval_use), { onChange(shown) }, Modifier.fillMaxWidth().padding(top = LionSpace.x4))
             if (current != null) LionButton(stringResource(R.string.interval_none), { onChange(null) }, Modifier.fillMaxWidth(), LionButtonStyle.Ghost)
         }
     }
-}
-
-@Composable
-private fun Asked(label: String, control: @Composable (label: String) -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Text(label, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body)
-    control(label)
 }

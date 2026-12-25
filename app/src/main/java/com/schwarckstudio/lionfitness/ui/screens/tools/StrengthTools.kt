@@ -38,6 +38,7 @@ import com.schwarckstudio.lionfitness.domain.logic.repsAt
 import com.schwarckstudio.lionfitness.domain.logic.shareAt
 import com.schwarckstudio.lionfitness.domain.logic.strengthPoints
 import com.schwarckstudio.lionfitness.ui.components.coach.SourceLink
+import com.schwarckstudio.lionfitness.ui.components.kit.AskedRow
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
@@ -98,7 +99,7 @@ private fun MaxPicker(state: ToolsUiState, exerciseId: String?, content: @Compos
         }
         if (lift == null) {
             NumberField(stringResource(R.string.tool_weight), kilos, { kilos = it }, Units.weight, Modifier.fillMaxWidth())
-            Asked(stringResource(R.string.tool_reps)) { LionStepper(reps, { reps = it }, 1..MOST_REPS, stringResource(R.string.tool_reps)) }
+            AskedRow(stringResource(R.string.tool_reps)) { LionStepper(reps, { reps = it }, 1..MOST_REPS, stringResource(R.string.tool_reps)) }
         }
         Column {
             Text(stringResource(R.string.exercise_one_rm_estimate), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
@@ -140,8 +141,8 @@ internal fun EffortTool(state: ToolsUiState, exerciseId: String?) = MaxPicker(st
     var rpe by rememberSaveable { mutableFloatStateOf(8f) }
     var step by rememberSaveable { mutableStateOf(Units.weightStep) }
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
-        Asked(stringResource(R.string.tool_reps)) { LionStepper(reps, { reps = it }, 1..MOST_REPS, stringResource(R.string.tool_reps)) }
-        Asked(stringResource(R.string.tool_rpe)) { Text(rpe.toDouble().localText(1), style = LionType.stat, color = LionTheme.colors.TextPrimary) }
+        AskedRow(stringResource(R.string.tool_reps)) { LionStepper(reps, { reps = it }, 1..MOST_REPS, stringResource(R.string.tool_reps)) }
+        AskedRow(stringResource(R.string.tool_rpe)) { Text(rpe.toDouble().localText(1), style = LionType.stat, color = LionTheme.colors.TextPrimary) }
         // De medio en medio: la barra va de entero en entero
         LionSlider((rpe * 2).toInt(), { rpe = it / 2f }, 12..20, stringResource(R.string.tool_rpe), valueText = rpe.toDouble().localText(1))
         val share = shareAt(reps, rpe)
@@ -166,15 +167,6 @@ internal fun EffortTool(state: ToolsUiState, exerciseId: String?) = MaxPicker(st
     }
     Text(stringResource(R.string.tool_effort_foot), style = LionType.caption, color = LionTheme.colors.TextSecondary)
     SourceLink(Study.Effort)
-}
-
-/** Lo que se pregunta y, a la derecha, con qué se contesta. */
-@Composable
-private fun Asked(label: String, control: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), style = LionType.body, color = LionTheme.colors.TextPrimary)
-        control()
-    }
 }
 
 @Composable
