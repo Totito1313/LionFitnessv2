@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -191,8 +192,10 @@ private fun CommunityTile(icon: ImageVector, title: String, note: String, color:
     val colors = LionTheme.colors
     val ink = if (color != null) colors.OnDark else colors.TextPrimary
     val shape = LionShapes.Card
+    // Crece con la letra del teléfono: con la grande, la nota no cabía
+    val side = TileWidth * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)
     Column(
-        Modifier.width(TileWidth).height(TileWidth * 0.86f).pressable(onClick).then(if (color != null) Modifier.clip(shape).background(color) else Modifier.frostControl(shape, colors.CardBackground)).padding(LionSpace.x14)
+        Modifier.width(side).height(side * 0.86f).pressable(onClick).then(if (color != null) Modifier.clip(shape).background(color) else Modifier.frostControl(shape, colors.CardBackground)).padding(LionSpace.x14)
             .semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.SpaceBetween
     ) {
         Icon(icon, null, Modifier.size(LionIcon.Large), if (color != null) ink else colors.AccentText)
