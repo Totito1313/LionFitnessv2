@@ -15,10 +15,9 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
 | 1 | Pausa: que se pruebe todo en el teléfono | LF-504, LF-506, LF-605, LF-607, LF-609, LF-942 | Es mucho de golpe; lo que falle se arregla antes de seguir |
-| 2 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada |
+| 2 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada. Queda la llave de subida, las animaciones y limpiar la raíz |
 | 3 | Suscripción | LF-606 | Necesita la Play Console y los precios |
-| 4 | Servidor propio y MCP | LF-507 | Que otra IA lea los entrenos con permiso |
-| 5 | Reloj | LF-701 | A propósito al final, con lo demás asentado |
+| 4 | Reloj | LF-701 | A propósito al final, con lo demás asentado |
 
 ## 1xx · Entrenar
 
@@ -139,7 +138,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-503 | Traer el historial de Strong o Hevy | ✅ | Docs | `HistoryImport`: también desde Entrenos vacío. Lo que no se reconoce se pregunta |
 | LF-504 | Health Connect | 🟡 | Docs, Pedido | `HealthSync`: deja los entrenos, comparte peso y grasa en los dos sentidos y lee el pulso de cada entreno. Falta verlo con el permiso dado |
 | LF-506 | Entrenador con IA, con la que cada quien elija | 🟡 | Pedido | `ui/screens/trainer`: chat con Claude, ChatGPT, Gemini, OpenRouter u otra, con la clave de cada quien cifrada en el teléfono. Falta probarlo con una clave de verdad |
-| LF-507 | Servidor propio y MCP | 🧊 | Pedido | |
+| LF-507 | Un enlace para que otra IA lea los entrenos (servidor MCP) | 🟡 | Pedido | Función [`mcp`](../supabase/functions/mcp/index.ts), probada en el servidor. En la app, Compartir con tu IA, solo con la nube activa. El servidor propio de cada quien queda para más adelante |
 
 ## 6xx · Cuenta y servidor
 
@@ -150,7 +149,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | `SyncEngine` y `SupabaseCloud`, probados contra el servidor. Falta verlo entre dos teléfonos. [Cómo va](FASE_1.md) |
 | LF-603 | Recuperar la contraseña y borrar la cuenta | 🟡 | Repaso | Hechos los dos. El correo sale del servidor de Supabase, con tope: falta un SMTP propio |
 | LF-604 | Enlaces de compartir con la app cerrada | ✅ | App | Rutina, sala, gimnasio, amigo, ejercicio y puerta (`lionfitness://`) |
-| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos a los que apuntarse, la semana entre amigos y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). Retos en grupo, sin hacer |
+| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos, la semana entre amigos, **retos en grupo** (gana quien más, o entre todos) y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). Falta usarlo entre personas de verdad |
 | LF-606 | Suscripción a la nube por Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | ⬜ | Docs, Pedido | Precios por decidir. [Cómo sería](FASE_1.md#3-suscripción) |
 | LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ✅ | Pedido | Página del gimnasio para el socio, y administración en Ajustes › Comunidad. [Cómo es](FASE_1.md#5-gimnasios) |
 | LF-608 | Comparar perfiles | 🧊 | Pedido | |
@@ -169,10 +168,10 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 |---|---|---|---|---|
 | LF-800 | Pruebas y APK en cada push | ✅ | Pedido | |
 | LF-806 | APK de prueba con firma release y sin pasar por el acceso | 🟡 | Pedido | Falta decidir dónde se guarda la llave para firmar siempre igual |
-| LF-801 | Firma propia, versión ligera e informes de fallos | ⬜ | Repaso | Hoy el release va con la llave de pruebas |
+| LF-801 | Firma propia, versión ligera e informes de fallos | 🟡 | Repaso | Informe que envía la persona (`FaultStore`) y número de versión que sube solo. Falta crear la llave de subida: la hace el autor, con `LION_UPLOAD_KEYSTORE` |
 | LF-802 | `targetSdk` 36 | ✅ | Repaso | Google Play lo exige a las apps nuevas |
-| LF-803 | Licencias de las animaciones, la letra One UI Sans y las fuentes de los datos | ⬜ | Repaso | Los iconos ya son propios. Sin aclarar lo demás no se debe publicar |
-| LF-804 | Repaso con TalkBack en un teléfono | ⬜ | Repaso | |
+| LF-803 | Licencias de las animaciones, la letra y los datos | 🟡 | Repaso | Página de licencias hecha; iconos, letra y datos, en regla. **Las animaciones de ejercicios no tienen permiso:** la versión de tienda sale sin ellas (`EXERCISE_GIFS`) y enseña la figura |
+| LF-804 | Repaso con TalkBack en un teléfono | 🟡 | Repaso | Revisadas 25 pantallas con el árbol de accesibilidad: ningún botón sin nombre. Falta oírlo en un teléfono |
 | LF-807 | Compose, Kotlin, Gradle, Haze y el resto, en su última versión | ✅ | Pedido | Salieron las librerías que nadie usaba |
 | LF-805 | Limpiar la raíz del repo | ⬜ | Repaso | Archivos ajenos al código, uno de 15 MB |
 

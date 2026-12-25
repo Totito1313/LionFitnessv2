@@ -147,7 +147,7 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         AccentReach.entries.forEach { reach -> LionRadioRow(reach.label, reach == look.accentReach, { viewModel.setAccentReach(reach) }, subtitle = reach.note) }
     }
     LionGroup(stringResource(R.string.look_reading)) {
-        LionRow(stringResource(R.string.settings_font), icon = UiIcons.Note, subtitle = stringResource(R.string.recommend_two, look.titleFont.label, look.bodyFont.shown), onClick = { choosing = Choice.Fonts })
+        LionRow(stringResource(R.string.settings_font), icon = UiIcons.Note, subtitle = stringResource(R.string.recommend_two, look.titleFont.label, look.bodyFont.shown.let { if (look.bodyFont == BodyFont.Phone) it.replaceFirstChar(Char::lowercase) else it }), onClick = { choosing = Choice.Fonts })
         RowDivider()
         LionRow(stringResource(R.string.settings_language), icon = UiIcons.News, subtitle = LANGUAGES[state.language], onClick = { choosing = Choice.Language })
         RowDivider()

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +62,7 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.weighed
+import com.schwarckstudio.lionfitness.util.weightNumber
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
@@ -69,7 +71,7 @@ import kotlin.math.roundToInt
 internal fun PersonBar(person: Person, isMe: Boolean, told: String, share: Float, place: Int? = null) = Row(
     Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)
 ) {
-    if (place != null) Text(place.toString(), color = LionTheme.colors.TextSecondary, style = LionType.number.copy(fontWeight = FontWeight.Bold))
+    if (place != null) Text(place.toString(), Modifier.widthIn(min = LionSpace.x10), color = LionTheme.colors.TextSecondary, style = LionType.number.copy(fontWeight = FontWeight.Bold))
     Avatar(person, LionSize.Medium)
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
@@ -112,7 +114,7 @@ private fun Together(challenge: GroupChallenge, metric: GroupMetric) {
     val isDone = challenge.total >= goal
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
         Row {
-            Text(stringResource(R.string.challenge_so_far, metric.told(challenge.total), metric.told(goal.toLong())), Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
+            Text(stringResource(R.string.challenge_so_far, metric.bare(challenge.total), metric.told(goal.toLong())), Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
             if (isDone) Text(stringResource(R.string.challenge_reached), color = LionTheme.colors.PositiveText, style = LionType.secondary.copy(fontWeight = FontWeight.Bold))
         }
         LionProgressBar((challenge.total.toFloat() / goal).coerceIn(0f, 1f), color = if (isDone) LionTheme.colors.PositiveText else metric.color.readableOn(LionTheme.colors.CardBackground, 3f))
@@ -207,8 +209,16 @@ private val GroupMetric.question: Int get() = when (this) { GroupMetric.Days -> 
 @Composable
 private fun GroupMetric.told(value: Long): String = when (this) {
     GroupMetric.Days -> pluralStringResource(R.plurals.challenge_day_count, value.toInt(), value.toInt())
-    GroupMetric.Kilos -> "${value.toDouble().weighed(0)} ${Units.weight}"
+    GroupMetric.Kilos -> value.toDouble().weighed(0)
     GroupMetric.Minutes -> durationText(value * 60)
+}
+
+/** Lo juntado, delante de la meta: «72 de 100 días» y no «72 días de 100 días». */
+@Composable
+private fun GroupMetric.bare(value: Long): String = when (this) {
+    GroupMetric.Days -> value.toString()
+    GroupMetric.Kilos -> value.toDouble().weightNumber(appLocale, 0, grouping = true)
+    GroupMetric.Minutes -> told(value)
 }
 
 /** La meta se mueve a saltos redondos en lo que ve la persona, sean kilos o libras. */

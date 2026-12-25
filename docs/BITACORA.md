@@ -3,6 +3,32 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 25 de diciembre de 2026, segunda tanda · Preparar la publicación, retos en grupo y un enlace para otra IA
+
+**Hecho**
+- **Informes de fallos (LF-801):** si la app se cierra sola o se queda parada, al volver a Inicio ofrece enviar el informe por correo, y enseña antes lo que lleva: versión, teléfono y
+  punto del código. Sin los mensajes de los errores, que podrían llevar dentro una nota.
+- **Publicar (LF-801):** la versión de tienda se firma con su propia llave y, sin ella, sale sin firmar. El número de versión es el de cambios guardados.
+- **Licencias (LF-803):** página con los datos, las letras y las librerías. Free Exercise DB y OpenPowerlifting son de dominio público, comprobado en su origen. Fuera la letra One UI Sans,
+  que es de Samsung: en su lugar, la del teléfono.
+- **Retos en grupo (LF-605):** con los amigos o los de un gimnasio, en días, peso o tiempo; gana quien más o se junta entre todos.
+- **Un enlace para otra IA (LF-507):** servidor MCP en Supabase, de solo lectura.
+- **Accesibilidad (LF-804):** 25 pantallas revisadas con el árbol que lee TalkBack.
+- Fuera del repositorio el registro de un teléfono, y los `.logcat` ya no se pueden subir.
+
+**Decisiones que conviene recordar**
+- **Las animaciones de los ejercicios no se publican** hasta tener permiso: las condiciones de ExerciseDB prohíben guardarlas. `EXERCISE_GIFS` las quita de la versión de tienda y deja las de
+  la prueba. Sin ellas, la ficha enseña la figura en cartel.
+- En un reto cada teléfono cuenta su número: el servidor no ve los entrenos y no puede comprobarlo. Es entre amigos.
+- La clave del enlace para la IA va en la dirección, porque así se pega sin más en cualquier programa. En el servidor queda solo su huella. Cuando haya una web se puede pasar a OAuth.
+- Las pruebas corren también con el ordenador en inglés: GitHub lo está, y una fallaba solo allí.
+
+**Comprobado:** 718 pruebas. En el servidor, los retos y el enlace haciendo trampas (otra persona, sin cuenta, bloqueada, clave falsa). En el emulador, lo que se ve.
+
+**Sin comprobar:** los retos entre personas de verdad, el enlace desde Claude o ChatGPT (hace falta la nube activa), y nada de esto en un teléfono.
+
+**Lo que necesita al autor:** la llave de subida, el permiso de las animaciones o prescindir de ellas, y qué archivos de la raíz se pueden borrar (LF-805).
+
 ## 25 de diciembre de 2026 · Una figura para cada ejercicio, y Comunidad más completa
 
 **Hecho**

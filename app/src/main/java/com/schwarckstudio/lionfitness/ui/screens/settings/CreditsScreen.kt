@@ -53,7 +53,7 @@ class Credit(val name: String, val by: String, val license: License, val url: St
 enum class CreditGroup(@StringRes val title: Int, val credits: List<Credit>) {
     Data(
         R.string.credits_data, listOf(
-            Credit("Free Exercise DB", "yuhonas y wrkout/exercises.json", License.PublicDomain, "https://github.com/yuhonas/free-exercise-db"),
+            Credit("Free Exercise DB", "yuhonas, wrkout/exercises.json", License.PublicDomain, "https://github.com/yuhonas/free-exercise-db"),
             Credit("OpenPowerlifting", "The OpenPowerlifting Project", License.PublicDomain, "https://www.openpowerlifting.org")
         )
     ),
@@ -67,26 +67,26 @@ enum class CreditGroup(@StringRes val title: Int, val credits: List<Credit>) {
     ),
     Libraries(
         R.string.credits_libraries, listOf(
-            Credit("AndroidX y Jetpack Compose", "The Android Open Source Project", License.Apache, "https://developer.android.com/jetpack/androidx"),
-            Credit("Kotlin, coroutines y serialization", "JetBrains", License.Apache, "https://kotlinlang.org"),
-            Credit("Dagger y Hilt", "The Dagger Authors", License.Apache, "https://dagger.dev"),
+            Credit("AndroidX, Jetpack Compose", "The Android Open Source Project", License.Apache, "https://developer.android.com/jetpack/androidx"),
+            Credit("Kotlin, coroutines, serialization", "JetBrains", License.Apache, "https://kotlinlang.org"),
+            Credit("Dagger, Hilt", "The Dagger Authors", License.Apache, "https://dagger.dev"),
             Credit("Haze", "Chris Banes", License.Apache, "https://github.com/chrisbanes/haze"),
             Credit("Reorderable", "Calvin Liang", License.Apache, "https://github.com/Calvin-LL/Reorderable"),
             Credit("Coil", "Coil Contributors", License.Apache, "https://github.com/coil-kt/coil"),
             Credit("supabase-kt", "© 2025 Jan Tennert", License.Mit, "https://github.com/supabase-community/supabase-kt"),
             Credit("Ktor", "JetBrains", License.Apache, "https://ktor.io"),
-            Credit("OkHttp y Okio", "Square, Inc.", License.Apache, "https://square.github.io/okhttp"),
+            Credit("OkHttp, Okio", "Square, Inc.", License.Apache, "https://square.github.io/okhttp"),
             Credit("ZXing", "ZXing authors", License.Apache, "https://github.com/zxing/zxing"),
-            Credit("Accompanist, Guava y Material", "Google LLC", License.Apache, "https://github.com/google"),
+            Credit("Accompanist, Guava, Material", "Google LLC", License.Apache, "https://github.com/google"),
             Credit("Multiplatform Settings", "Russell Wolf", License.Apache, "https://github.com/russhwolf/multiplatform-settings"),
-            Credit("Kermit y Stately", "Touchlab", License.Apache, "https://github.com/touchlab"),
+            Credit("Kermit, Stately", "Touchlab", License.Apache, "https://github.com/touchlab"),
             Credit("cryptography-kotlin", "Oleg Yukhnevich", License.Apache, "https://github.com/whyoleg/cryptography-kotlin"),
-            Credit("kaml y SnakeYAML Engine KMP", "Charles Korn, Krzeminski", License.Apache, "https://github.com/charleskorn/kaml"),
+            Credit("kaml, SnakeYAML Engine KMP", "Charles Korn, Krzeminski", License.Apache, "https://github.com/charleskorn/kaml"),
             Credit("urlencoder", "Erik C. Thauvin", License.Apache, "https://github.com/ethauvin/urlencoder"),
             Credit("SLF4J", "© 2004-2022 QOS.ch Sarl", License.Mit, "https://www.slf4j.org"),
             Credit("Checker Framework", "© The Checker Framework developers", License.Mit, "https://checkerframework.org"),
             Credit("Protocol Buffers", "© 2008 Google Inc.", License.Bsd, "https://github.com/protocolbuffers/protobuf"),
-            Credit("Google Play services y ML Kit", "Google LLC", License.Google, "https://developers.google.com/ml-kit/terms")
+            Credit("Google Play services, ML Kit", "Google LLC", License.Google, "https://developers.google.com/ml-kit/terms")
         )
     )
 }

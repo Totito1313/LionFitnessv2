@@ -3506,4 +3506,6 @@
     <string name="ai_link_drop">Retirar el enlace</string>
     <string name="ai_link_used">Tu IA lo usó %1$s</string>
     <string name="ai_link_unused">Lo creaste %1$s y aún no se ha usado</string>
+    <string name="news_challenge">Reta a tus amigos</string>
+    <string name="news_challenge_text">A ver quién entrena más, o sumando entre todos. Cada quien enseña solo su número</string>
 </resources>

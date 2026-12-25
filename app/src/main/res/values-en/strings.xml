@@ -3401,4 +3401,6 @@
     <string name="ai_link_drop">Remove the link</string>
     <string name="ai_link_used">Your AI used it %1$s</string>
     <string name="ai_link_unused">You created it %1$s and it has not been used yet</string>
+    <string name="news_challenge">Challenge your friends</string>
+    <string name="news_challenge_text">See who trains more, or add up all together. Each one shows only their number</string>
 </resources>

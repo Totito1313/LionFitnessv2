@@ -98,6 +98,8 @@ dónde va cada quien. Los pesos de uno se enseñan solo si quiere. No hace falta
 - **Lo que se ve de alguien** es un nombre y un color. Un entreno publicado lleva su nombre, minutos, series, kilos, récords y músculos: ni las series una a
   una, ni notas, ni molestias. Una rutina viaja sin pesos.
 - **La semana entre amigos** compara entrenos y minutos, solo con lo que cada quien publicó.
+- **Los retos** los lanza cualquiera a sus amigos, y a un gimnasio, quien lo lleva. Quien se apunta enseña un solo número: sus días, su peso o su tiempo en ese reto. Lo cuenta su teléfono, así que no
+  hay premio que ganar haciendo trampas.
 - **A un evento del gimnasio uno se apunta.** Se ve cuántos van, no quiénes; quien lleva el gimnasio, tampoco.
 - **Avisos:** cuando alguien contesta, ruge o acepta la amistad. La app pregunta cada tres horas y al abrirse; se apagan en Ajustes › Comunidad.
 - **Se puede denunciar y bloquear.** Lo denunciado deja de verse al momento; con tres denuncias se esconde a todos hasta que se revise. Google Play lo exige.

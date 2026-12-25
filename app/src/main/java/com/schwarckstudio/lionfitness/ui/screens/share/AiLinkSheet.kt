@@ -80,8 +80,9 @@ fun AiLinkSheet(viewModel: AiLinkViewModel = hiltViewModel(), onDismiss: () -> U
     val copied = stringResource(R.string.ai_link_copied)
     val failed = stringResource(R.string.gym_problem_offline)
     LaunchedEffect(state.failed) { if (state.failed) toasts.show(failed, LionTone.Warning) }
-    LionSheet(onDismiss, title = stringResource(R.string.ai_link_title), subtitle = stringResource(R.string.ai_link_text)) {
+    LionSheet(onDismiss, title = stringResource(R.string.ai_link_title)) {
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+            Text(stringResource(R.string.ai_link_text), color = LionTheme.colors.TextSecondary, style = LionType.body)
             val url = state.url
             val link = state.link
             if (url != null) {

@@ -71,7 +71,7 @@ Cada versión final, y cada tanda de cambios que haya que probar, termina con un
 
 Se instala aparte, como «LionFitness Prueba», con sus propios datos. La llave va en `LION_KEYSTORE` y
 `LION_KEYSTORE_PASSWORD`, **nunca en el repo**. Tiene que ser siempre la misma: con otra, Android obliga a
-desinstalar y se pierden los datos de la prueba.
+desinstalar y se pierden los datos de la prueba. La de publicar es otra (`LION_UPLOAD_KEYSTORE`, `LION_UPLOAD_PASSWORD`): sin ella, `bundleRelease` sale sin firmar.
 
 ### Al cerrar una sesión
 

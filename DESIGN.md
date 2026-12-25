@@ -374,6 +374,7 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 - Cada persona es su inicial sobre su color (`Avatar`). No hay fotos de perfil.
 - La semana entre amigos (`WeekCard`) son barras del color de cada quien, y sale a partir de dos personas. Un evento lleva «Me apunto» y cuántos van.
 - Con amigos y gimnasio, `LionTabs` deja ver solo un lado. Tirar de la lista la pone al día (`LionRefresh`).
+- Un reto (`GroupChallengeCard`) lleva el color de lo que mide y, a la derecha, lo que queda. Quien compite ve los tres primeros y su puesto; quien suma, una sola barra.
 - Llevar un gimnasio no está aquí: es un ajuste (Ajustes › Comunidad).
 
 ## Iconos propios

@@ -40,8 +40,9 @@ fun FaultSheet(report: String, onDone: () -> Unit) {
     val subject = stringResource(R.string.fault_subject)
     val noMail = stringResource(R.string.license_error_no_email_app)
     var shows by rememberSaveable { mutableStateOf(false) }
-    LionSheet(onDone, title = stringResource(R.string.fault_title), subtitle = stringResource(R.string.fault_text)) {
+    LionSheet(onDone, title = stringResource(R.string.fault_title)) {
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+            Text(stringResource(R.string.fault_text), Modifier.padding(bottom = LionSpace.x4), LionTheme.colors.TextSecondary, style = LionType.body)
             if (shows) SelectionContainer(Modifier.fillMaxWidth().clip(LionShapes.Cell).background(LionTheme.colors.Cell).heightIn(max = ReportHeight).fadingVerticalScroll().padding(LionSpace.x14)) {
                 Text(report, color = LionTheme.colors.TextSecondary, style = LionType.caption)
             }
