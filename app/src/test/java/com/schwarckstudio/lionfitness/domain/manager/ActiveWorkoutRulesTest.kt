@@ -230,12 +230,16 @@ class ActiveWorkoutRulesTest {
     @Test
     fun theButtonInTheNotificationLogsTheNextSet() {
         start(sets = 2)
+        manager.completeNextSet()
+        assertEquals("without reps there is nothing to log", 0, manager.state.value.completedSets)
+
         manager.updateSetValues(press.id, 0, SetInput(60.0, 10))
         manager.completeNextSet()
         assertEquals(1, manager.state.value.completedSets)
 
         manager.completeNextSet()
-        assertEquals("without reps there is nothing to log", 1, manager.state.value.completedSets)
+        assertEquals(2, manager.state.value.completedSets)
+        assertEquals("the same as the one before", Mark(60.0, 10), manager.state.value.exercises.single().sets.last().toLog(Measure.WEIGHT))
     }
 
     @Test

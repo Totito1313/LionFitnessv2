@@ -31,7 +31,7 @@ fun Mark.text(): String = text(appLocale)
 
 /** Lo que se espera de una serie que aún no se hace, o vacío si no hay ninguna referencia. */
 fun ActiveWorkoutSet.planText(measure: Measure, locale: Locale): String = toLog(measure).let { mark ->
-    val range = if (measure.hasReps) reps?.toString() ?: targetReps ?: previousReps?.toString() else null
+    val range = if (measure.hasReps) reps?.toString() ?: targetReps ?: previousReps?.toString() ?: carried?.reps?.takeIf { it > 0 }?.toString() else null
     setText(locale, mark.weight, range, mark.seconds, mark.meters)
 }
 

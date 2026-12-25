@@ -39,14 +39,17 @@ data class ActiveWorkoutSet(
     val previousWeight: Double? = null,
     val previousReps: Int? = null,
     val previousSeconds: Int? = null,
-    val previousMeters: Double? = null
+    val previousMeters: Double? = null,
+
+    /** Lo que se hizo en la serie de antes, hoy: de dónde partir si no hay plan ni última vez. */
+    val carried: Mark? = null
 ) {
-    /** What to log when the set is completed: what the user typed or, failing that, the target or the last time. */
-    val weightToLog: Double get() = weight ?: targetWeight ?: previousWeight ?: 0.0
+    /** What to log when the set is completed: what the user typed or, failing that, the target, the last time or the set just done. */
+    val weightToLog: Double get() = weight ?: targetWeight ?: previousWeight ?: carried?.weight ?: 0.0
 
     /** For a "8-12" target this is the lower bound. */
     val repsToLog: Int
-        get() = reps ?: targetReps?.substringBefore('-')?.trim()?.toIntOrNull() ?: previousReps ?: 0
+        get() = reps ?: targetReps?.substringBefore('-')?.trim()?.toIntOrNull() ?: previousReps ?: carried?.reps ?: 0
 
     /** «8-12» o «8», como intervalo; null si la rutina no pide ninguna. */
     val askedReps: IntRange?
@@ -55,8 +58,8 @@ data class ActiveWorkoutSet(
             return ends.first()..maxOf(ends.first(), ends.last())
         }
 
-    val secondsToLog: Int get() = seconds ?: targetSeconds ?: previousSeconds ?: 0
-    val metersToLog: Double get() = meters ?: targetMeters ?: previousMeters ?: 0.0
+    val secondsToLog: Int get() = seconds ?: targetSeconds ?: previousSeconds ?: carried?.seconds ?: 0
+    val metersToLog: Double get() = meters ?: targetMeters ?: previousMeters ?: carried?.meters ?: 0.0
 
     /** Lo que se guarda al darla por hecha, según en qué se mida el ejercicio. */
     fun toLog(measure: Measure): Mark = when (measure) {

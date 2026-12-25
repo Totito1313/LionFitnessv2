@@ -5,6 +5,7 @@ import com.schwarckstudio.lionfitness.data.model.Measure
 import kotlinx.serialization.Serializable
 
 /** Lo que se hizo en una serie. Según el ejercicio cuentan unas cifras u otras; las demás quedan vacías. */
+@Serializable
 data class Mark(val weight: Double = 0.0, val reps: Int = 0, val seconds: Int? = null, val meters: Double? = null) {
     /** No hay nada que guardar: faltan las repeticiones, el tiempo o la distancia. */
     val isEmpty: Boolean get() = reps <= 0 && (seconds ?: 0) <= 0 && (meters ?: 0.0) <= 0

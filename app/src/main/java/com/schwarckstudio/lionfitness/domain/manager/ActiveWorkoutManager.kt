@@ -13,6 +13,7 @@ import com.schwarckstudio.lionfitness.domain.logic.IntervalRun
 import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.adaptedRest
+import com.schwarckstudio.lionfitness.domain.logic.carriedFrom
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.logic.previousFor
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -520,7 +521,7 @@ class ActiveWorkoutManager @Inject constructor(
                             isPersonalRecord = false // Reset initially
                         )
                     }
-                    exercise.copy(sets = updatedSets)
+                    exercise.copy(sets = updatedSets.carriedFrom(setIndex))
                 } else {
                     exercise
                 }
