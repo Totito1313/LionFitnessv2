@@ -545,7 +545,10 @@ data class MotionTokens(
     /** Lo que espera cada fila detrás de la anterior al entrar, y lo que tarda. */
     val stagger: Int = 40,
     val enter: Int = 420,
+    /** Lo que tarda en dibujarse una gráfica la primera vez. */
     val roll: Int = 650,
+    /** A qué paso caen las cifras: más es más lento. */
+    val dropPace: Float = 1f,
     val screenEnter: Int = 260,
     /** Lo que se le espera, como mucho, a que esté montada antes de moverla: si no, se saltaría el principio. */
     val screenSettle: Int = 140,

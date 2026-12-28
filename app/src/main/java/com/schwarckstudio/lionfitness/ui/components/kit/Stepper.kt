@@ -94,7 +94,7 @@ fun LionStepper(
         StepperButton(UiIcons.Minus, stringResource(R.string.kit_less), enabled && value > range.first) { move(-step) }
         // El sitio es siempre el del número más largo: al pasar de 9 a 10 los botones no se mueven
         Box(Modifier.weight(1f, fill = false).widthIn(min = LionSpace.touch * 1.5f), contentAlignment = Alignment.Center) {
-            RollingFigure(valueText, LionType.tile, unit = unit)
+            FallingFigure(valueText, LionType.tile, unit = unit)
         }
         StepperButton(UiIcons.Plus, stringResource(R.string.kit_more), enabled && value < range.last) { move(step) }
     }

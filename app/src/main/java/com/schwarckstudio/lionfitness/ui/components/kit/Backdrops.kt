@@ -12,8 +12,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -104,6 +106,8 @@ class BackdropState {
     internal var phase = 0f
     internal val training = TrainingMotion()
     internal val wake = Channel<Unit>(Channel.CONFLATED)
+    /** Quieto mientras cambia la pantalla: nadie lo mira, y moverlo a la vez hacía ir a tirones a lo que sí se mira. */
+    var isHeld by mutableStateOf(false)
     private var follows = false
     private var lastTouch = Offset.Zero
     private var lastTouchAt = 0L
@@ -290,8 +294,8 @@ fun rememberBackdropState(allowed: Boolean = true, style: Backdrop = LocalAppear
         var last = -1L
         while (true) {
             // Tapado no se ve, y cada paso suyo hace desenfocar de nuevo todo lo que tiene encima
-            if (last >= 0 && covered()) {
-                snapshotFlow(covered).first { !it }
+            if (last >= 0 && (state.isHeld || covered())) {
+                snapshotFlow { state.isHeld || covered() }.first { !it }
                 last = -1L
             }
             withInfiniteAnimationFrameNanos { now ->

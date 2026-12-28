@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.DropMotion
 import com.schwarckstudio.lionfitness.util.inLanguage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -90,6 +91,20 @@ enum class EdgeStyle(private val es: String, private val en: String, private val
     }
 }
 
+/** Cómo llega una cifra grande a su sitio. */
+enum class FigureDrop(private val es: String, private val en: String, private val esNote: String, private val enNote: String, val motion: DropMotion?) {
+    Iron("Hierro", "Iron", "Caen a plomo y cada golpe sacude a las demás", "They drop dead weight and each hit shakes the rest", DropMotion.Iron),
+    Tilted("Ladeada", "Tilted", "Llegan torcidas y se asientan al tocar", "They come in tilted and settle as they land", DropMotion.Tilted),
+    None("Sin animación", "No animation", "El número está ahí desde el principio", "The number is there from the start", null);
+
+    val label: String get() = inLanguage(es, en)
+    val note: String get() = inLanguage(esNote, enNote)
+
+    companion object {
+        fun from(name: String?): FigureDrop = entries.find { it.name == name } ?: Iron
+    }
+}
+
 /** Lo que se elige en Ajustes › Apariencia, además del tema. */
 data class Appearance(
     val accent: Accent = Accent.Cyan,
@@ -106,7 +121,8 @@ data class Appearance(
     /** El fondo acompaña al entrenamiento en curso. */
     val backdropTrains: Boolean = true,
     /** Nada rebota, entra ni ondea: lo mismo que quitar las animaciones del teléfono, solo en la app. */
-    val lessMotion: Boolean = false
+    val lessMotion: Boolean = false,
+    val figures: FigureDrop = FigureDrop.Iron
 ) {
     val accentLabel: String get() = if (ownAccent == null) accent.label else inLanguage("Propio", "Your own")
 
@@ -125,7 +141,7 @@ val SettingsRepository.appearance: Flow<Appearance>
         look.copy(edges = EdgeStyle.from(edges), titleFont = TitleFont.from(title), bodyFont = BodyFont.from(body))
     }.combine(combine(ownAccent, accentReach, backdropTrains, ::Triple)) { look, (own, reach, trains) ->
         look.copy(ownAccent = own?.let(::parseHexColor), accentReach = AccentReach.from(reach), backdropTrains = trains)
-    }.combine(lessMotion) { look, less -> look.copy(lessMotion = less) }
+    }.combine(combine(lessMotion, figureDrop, ::Pair)) { look, (less, figures) -> look.copy(lessMotion = less, figures = FigureDrop.from(figures)) }
 
 val LocalAppearance = compositionLocalOf { Appearance() }
 

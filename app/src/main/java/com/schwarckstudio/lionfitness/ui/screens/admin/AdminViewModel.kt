@@ -128,6 +128,7 @@ class AdminViewModel @Inject constructor(private val settings: SettingsRepositor
             setBackdropTrains(look.backdropTrains)
             setFrost(look.frost)
             setEdgeStyle(look.edges.name)
+            setFigureDrop(look.figures.name)
             setTitleFont(look.titleFont.label)
             setBodyFont(look.bodyFont.label)
             setCoachRules(setup.coach)

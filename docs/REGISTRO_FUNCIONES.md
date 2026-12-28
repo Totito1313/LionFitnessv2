@@ -14,10 +14,9 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
-| 1 | Pausa: que se pruebe todo en el teléfono | LF-504, LF-506, LF-605, LF-607, LF-609, LF-942 | Es mucho de golpe; lo que falle se arregla antes de seguir |
-| 2 | Preparar la publicación | LF-801 a LF-805 | Antes de la beta cerrada. Queda la llave de subida y las animaciones |
+| 1 | La 1.0 en Google Play | LF-801 a LF-805 | El autor la probó en su teléfono: «la mayoría de las cosas funcionan muy bien». [Qué falta](PUBLICACION.md) |
+| 2 | Reloj | LF-701 | Ya hay un Galaxy Watch6 Classic para probar. Puede ir a la par que la prueba cerrada |
 | 3 | Suscripción | LF-606 | Necesita la Play Console y los precios |
-| 4 | Reloj | LF-701 | A propósito al final, con lo demás asentado |
 
 ## 1xx · Entrenar
 
@@ -216,4 +215,5 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-940 | Apertura con el logo: el león ruge y descubre la app | ✅ | Pedido | `LionOpening` y `OpeningPlan`. Entera la primera vez y corta a diario; se quita en Ajustes › Aspecto. Medida en un S24 Ultra: a 120 Hz de principio a fin |
 | LF-941 | Widgets menos básicos, diez más para llenar Inicio y un selector de variantes | ✅ | Pedido | Los corregidos (W1), sus otras maneras (W2) como variantes (`BlockLook`) y los diez nuevos (W3), en los tres tamaños. Se eligen en la hoja que sale al mantener pulsado (`BlockSheet`) y en «Personalizar». Cinco de los nuevos están también en Progreso. Reglas en `WidgetFacts` y `BlockLooks`, con prueba |
 | LF-942 | Onboarding nuevo: siete preguntas que cargan una barra y acaban en un plan hecho | 🟡 | Pedido | `ui/screens/onboarding`. Falta verlo en inglés y en claro en el teléfono |
+| LF-943 | Las cifras grandes caen como una pesa, a elegir: hierro, ladeada o sin animación | ✅ | Pedido | `DropMotion` y `FallingFigure`, en Aspecto con su muestra. Afinadas en un artefacto con once versiones |
 | LF-935 | Datos de seis meses para probar la app llena | ✅ | Pedido | `scripts/datos_prueba.py` hace una copia que se recupera desde Ajustes › Tus datos. Inventados enteros |

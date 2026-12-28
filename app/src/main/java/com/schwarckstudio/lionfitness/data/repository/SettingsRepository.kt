@@ -147,6 +147,7 @@ interface SettingsRepository {
     suspend fun setCare(care: List<Care>)
     /** Cómo se ve el borde de lo que se desplaza (null, el de fábrica). */
     val edgeStyle: Flow<String?>
+    val figureDrop: Flow<String?>
     /** Lo cambiado en Administración, tal como lo escribe el tema (null, nada). */
     val designJson: Flow<String?>
     /** Lo que lleva la isla de navegación, como lo escribe `IslandLayout` (null, la de fábrica). */
@@ -200,6 +201,7 @@ interface SettingsRepository {
     suspend fun setBackdropTrains(enabled: Boolean)
     suspend fun setFrost(enabled: Boolean)
     suspend fun setEdgeStyle(name: String)
+    suspend fun setFigureDrop(name: String)
     suspend fun setDesignJson(json: String?)
     suspend fun setIsland(items: String?)
     /** Lo que se ha cambiado del menú de la barra; null, como viene. */
@@ -319,6 +321,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val EXPERIENCE = stringPreferencesKey("experience")
         val CARE = stringPreferencesKey("care")
         val EDGE_STYLE = stringPreferencesKey("edge_style")
+        val FIGURE_DROP = stringPreferencesKey("figure_drop")
         val DESIGN = stringPreferencesKey("design")
         val ISLAND = stringPreferencesKey("island")
         val LIVE_PLAN = stringPreferencesKey("live_plan")
@@ -503,6 +506,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val edgeStyle: Flow<String?> = settings.map { it[Keys.EDGE_STYLE] }
+    override val figureDrop: Flow<String?> = settings.map { it[Keys.FIGURE_DROP] }
     override val designJson: Flow<String?> = settings.map { it[Keys.DESIGN] }
 
     override val island: Flow<String?> = settings.map { it[Keys.ISLAND] }
@@ -561,6 +565,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setEdgeStyle(name: String) {
         dataStore.edit { it[Keys.EDGE_STYLE] = name }
+    }
+
+    override suspend fun setFigureDrop(name: String) {
+        dataStore.edit { it[Keys.FIGURE_DROP] = name }
     }
 
     override suspend fun setDesignJson(json: String?) {

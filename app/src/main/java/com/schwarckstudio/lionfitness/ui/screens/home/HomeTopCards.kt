@@ -230,7 +230,7 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
     val move = rememberPosterMove(plan.days[day].takeIf { isChosen }, cardPose(LionTheme.tokens.poster.body.dp, corner = corner))
     val travelling = if (isChosen) modifier.travels(plan.days[day], move) else modifier
     Box(travelling.clip(RoundedCornerShape(corner)).background(color)) {
-        DayBody(plan.days[day], move.pose)
+        DayBody(plan.days[day], move.pose, move.isMoving)
         DayWords(plan, day, actions, Modifier.staysWith(move).fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14), LionType.display, travels = isChosen)
         if (plan.completed[day] && plan.days[day] != null) Box(Modifier.align(Alignment.TopEnd).padding(LionSpace.x16).size(LionSize.Medium).clip(CircleShape).background(LionTheme.colors.OnDark), contentAlignment = Alignment.Center) {
             Icon(UiIcons.Check, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(LionIcon.Large))
@@ -243,7 +243,7 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
  * de al lado se desvanece, para que la figura no quede cortada a cuchillo.
  */
 @Composable
-internal fun BoxScope.DayBody(routine: RoutineLook?, pose: () -> BodyPose, aside: (() -> Float)? = null) {
+internal fun BoxScope.DayBody(routine: RoutineLook?, pose: () -> BodyPose, isMoving: () -> Boolean = { false }, aside: (() -> Float)? = null) {
     Box(
         Modifier.matchParentSize().then(
             if (aside == null) Modifier else Modifier.graphicsLayer { compositingStrategy = if (aside() == 0f) CompositingStrategy.Auto else CompositingStrategy.Offscreen }.drawWithContent {
@@ -264,7 +264,7 @@ internal fun BoxScope.DayBody(routine: RoutineLook?, pose: () -> BodyPose, aside
                 drawRect(Brush.horizontalGradient(0.2f to Mask.copy(alpha = 0.18f), 0.72f to Mask), blendMode = BlendMode.DstIn)
             }
         ) {
-            if (routine != null) BodyPoster(routine.shape, pose, kind = routine.kind, isKept = false)
+            if (routine != null) BodyPoster(routine.shape, pose, kind = routine.kind, isKept = false, isMoving = isMoving)
             else BodyPoster(BodyWork(), { pose().copy(focusY = 0.4f) }, isKept = false)
         }
     }

@@ -27,12 +27,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
@@ -65,6 +70,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.markOf
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
+import kotlin.math.ceil
 
 /** El color de una rutina, para rellenos con [LionColors.OnDark] encima. */
 val RoutineKind.color: Color
@@ -246,22 +252,26 @@ fun lerp(from: BodyPose, to: BodyPose, share: Float) = BodyPose(
     lerp(from.height, to.height, share), lerp(from.centerX, to.centerX, share), lerp(from.focusY, to.focusY, share), lerp(from.headroom, to.headroom, share), lerp(from.corner, to.corner, share)
 )
 
-/** El mismo, con una [pose] que puede ir cambiando: se lee al dibujar. */
+/** El mismo, con una [pose] que puede ir cambiando: se lee al dibujar. Mientras [isMoving], el cuerpo ya va dibujado y solo se mueve. */
 @Composable
-fun BodyPoster(work: BodyWork, pose: () -> BodyPose, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, filled: (() -> Float)? = null, isKept: Boolean = filled == null) {
+fun BodyPoster(
+    work: BodyWork, pose: () -> BodyPose, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, filled: (() -> Float)? = null, isKept: Boolean = filled == null, isMoving: () -> Boolean = { false }
+) {
     val main = rememberFocus(work, kind)
     val side = rememberSide(work, main)
     val ink = posterColors()
     val helper = LionTheme.tokens.poster.helper
     val white = LionTheme.colors.OnDark
-    Canvas(modifier.fillMaxSize().then(if (isKept) Modifier.drawnOnce() else Modifier)) {
+    val print = rememberBodyPrint(side, ink, work)
+    Canvas(modifier.fillMaxSize().then(if (isKept) Modifier.drawnOnceStill(isMoving) else Modifier)) {
         val now = pose()
         val scale = now.height.toPx() / BodyShapes.HEIGHT
         val at = side.placeIn(size, main, scale, now.centerX, now.focusY, now.headroom.toPx())
         val top = at.y
         clipRect {
             val level = filled?.invoke()?.coerceIn(0f, 1f)
-            onBody(at, scale) { pieces(side, ink, if (level != null) { _ -> 0f } else { part -> work.strength(part, helper) }) }
+            if (level == null) print.draw(this, isMoving(), at, scale) { pieces(side, ink) { part -> work.strength(part, helper) } }
+            else onBody(at, scale) { pieces(side, ink) { 0f } }
             if (level != null && level > 0f) {
                 val feet = top + BodyShapes.HEIGHT * scale
                 // Se llena lo que se ve, no lo que queda bajo el panel
@@ -272,6 +282,33 @@ fun BodyPoster(work: BodyWork, pose: () -> BodyPose, modifier: Modifier = Modifi
             }
         }
     }
+}
+
+/** Lo mismo que [drawnOnce] mientras está quieto. Moviéndose cambia de tamaño en cada fotograma, y guardarlo dibujado sería empezar de nuevo cada vez. */
+private fun Modifier.drawnOnceStill(isMoving: () -> Boolean): Modifier = graphicsLayer { compositingStrategy = if (isMoving()) CompositingStrategy.Auto else CompositingStrategy.Offscreen }
+
+/** El cuerpo ya dibujado, para llevarlo de un sitio a otro: trazar cada músculo en cada fotograma costaba más que todo lo demás junto. */
+private class BodyPrint(private val layer: GraphicsLayer) {
+    private var printed = 0f
+
+    fun draw(scope: DrawScope, isMoving: Boolean, at: Offset, scale: Float, body: DrawScope.() -> Unit) = with(scope) {
+        if (!isMoving) {
+            printed = 0f
+            return@with onBody(at, scale, body)
+        }
+        if (printed == 0f) {
+            printed = scale
+            layer.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+            layer.record(IntSize(ceil(BodyShapes.WIDTH * scale).toInt(), ceil(BodyShapes.HEIGHT * scale).toInt())) { onBody(Offset.Zero, scale, body) }
+        }
+        onBody(at, scale / printed) { drawLayer(layer) }
+    }
+}
+
+@Composable
+private fun rememberBodyPrint(vararg keys: Any?): BodyPrint {
+    val layer = rememberGraphicsLayer()
+    return remember(layer, *keys) { BodyPrint(layer) }
 }
 
 /** Dónde va el cuerpo de un [BodyPoster] para que [main] caiga a [focusY] de la altura sin que la cabeza baje de [headroom]. */
@@ -321,7 +358,7 @@ private const val Untrained = 0.4f
 
 /** Un [BodyPoster] que se toca: cada músculo responde, el elegido se queda encendido y el cuerpo se da la vuelta. */
 @Composable
-fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full) {
+fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, isMoving: () -> Boolean = { false }) {
     val form = LocalBodyForm.current
     val motion = LionTheme.tokens.motion
     val ink = posterColors()
@@ -336,6 +373,7 @@ fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier
     val tap by rememberUpdatedState(touch.onTap)
     val side = if (turn > 90f) BodyShapes.back(form) else BodyShapes.front(form)
     val seen by rememberUpdatedState(side)
+    val print = rememberBodyPrint(side, ink, work, touch.chosen)
     // El sitio lo decide el lado bueno: al darle la vuelta, el cuerpo no salta
     fun Density.place(size: Size): Pair<Offset, Float> {
         val now = pose()
@@ -358,7 +396,7 @@ fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier
             }
     ) {
         val (at, scale) = place(size)
-        clipRect { onBody(at, scale) { pieces(side, ink) { part -> levels[part.ordinal].value } } }
+        clipRect { print.draw(this, isMoving(), at, scale) { pieces(side, ink) { part -> levels[part.ordinal].value } } }
     }
 }
 

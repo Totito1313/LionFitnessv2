@@ -26,6 +26,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.FigureDrop
 import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.ui.theme.toHex
@@ -135,6 +136,7 @@ class SettingsViewModel @Inject constructor(
     fun setTitleFont(font: TitleFont) = change { setTitleFont(font.label) }
     fun setBodyFont(font: BodyFont) = change { setBodyFont(font.label) }
     fun setEdges(style: EdgeStyle) = change { setEdgeStyle(style.name) }
+    fun setFigures(drop: FigureDrop) = change { setFigureDrop(drop.name) }
     fun setAccent(accent: Accent) = change { setAccent(accent.name) }
     fun setOwnAccent(color: Color) = change { setOwnAccent(color.toHex()) }
     fun setAccentReach(reach: AccentReach) = change { setAccentReach(reach.name) }

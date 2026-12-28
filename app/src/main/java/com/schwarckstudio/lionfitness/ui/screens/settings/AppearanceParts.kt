@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
+import com.schwarckstudio.lionfitness.ui.components.kit.FallingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.HueStops
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -81,6 +84,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.FigureDrop
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -95,6 +99,7 @@ import com.schwarckstudio.lionfitness.ui.theme.toHsv
 import com.schwarckstudio.lionfitness.ui.theme.visibleAsAccent
 import com.schwarckstudio.lionfitness.ui.theme.withAccent
 import com.schwarckstudio.lionfitness.util.Units
+import com.schwarckstudio.lionfitness.util.localText
 
 /** Los ocho acentos y el propio, a la vista: se elige con un toque y la app entera cambia en el momento. */
 @Composable
@@ -110,7 +115,7 @@ private fun AccentDots(look: Appearance, onSelect: (Accent) -> Unit, onOwn: () -
 private fun unitsText(system: String): String = stringResource(if (system == Units.IMPERIAL) R.string.settings_units_imperial else R.string.settings_units_metric)
 
 /** Lo que se elige en una hoja. */
-private enum class Choice { Accent, Edges, Language, Units, Fonts, Body }
+private enum class Choice { Accent, Edges, Figures, Language, Units, Fonts, Body }
 
 /** Cómo se ve la app. Todo cambia al tocarlo, así que la muestra es la propia pantalla. */
 @Composable
@@ -120,6 +125,7 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
     when (choosing) {
         Choice.Accent -> AccentSheet(look, viewModel::setOwnAccent) { choosing = null }
         Choice.Edges -> EdgeSheet(look.edges, viewModel::setEdges) { choosing = null }
+        Choice.Figures -> FigureSheet(look.figures, viewModel::setFigures) { choosing = null }
         Choice.Language -> ChoiceSheet(stringResource(R.string.settings_language), LANGUAGES.keys.toList(), state.language, { LANGUAGES.getValue(it) }, { choosing = null }, viewModel::setLanguage)
         Choice.Units -> ChoiceSheet(stringResource(R.string.settings_units), listOf(Units.METRIC, Units.IMPERIAL), state.units, { unitsText(it) }, { choosing = null }, viewModel::setUnits)
         Choice.Fonts -> FontSheet(look, viewModel::setTitleFont, viewModel::setBodyFont) { choosing = null }
@@ -154,6 +160,8 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         LionRow(stringResource(R.string.settings_units), icon = UiIcons.Ruler, subtitle = unitsText(state.units), onClick = { choosing = Choice.Units })
         RowDivider()
         LionRow(stringResource(R.string.settings_body_form), icon = UiIcons.Scale, subtitle = bodyFormText(state.bodyForm), onClick = { choosing = Choice.Body })
+        RowDivider()
+        LionRow(stringResource(R.string.settings_figures), icon = UiIcons.Weight, subtitle = look.figures.label, onClick = { choosing = Choice.Figures })
         RowDivider()
         LionRow(stringResource(R.string.settings_edges), icon = UiIcons.UpDown, subtitle = look.edges.label, onClick = { choosing = Choice.Edges })
         RowDivider()
@@ -307,6 +315,29 @@ private fun BackdropOption(style: Backdrop, selected: Boolean, onClick: () -> Un
         )
     }
 }
+
+/** Cómo caen las cifras grandes, con una de verdad encima: cae al elegir y al tocarla. */
+@Composable
+private fun FigureSheet(selected: FigureDrop, onSelect: (FigureDrop) -> Unit, onDismiss: () -> Unit) {
+    val opened = remember { System.nanoTime() }
+    var round by remember { mutableIntStateOf(0) }
+    LionSheet(onDismiss, title = stringResource(R.string.settings_figures), subtitle = stringResource(R.string.settings_figures_note)) {
+        val ink = LionTheme.colors.OnDark
+        val again = stringResource(R.string.settings_figures_again)
+        Column(
+            Modifier.fillMaxWidth().pressable({ round++ }, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = again).clip(LionShapes.Card).background(LionTheme.colors.RoutinePush)
+                .padding(horizontal = LionSpace.x22, vertical = LionSpace.x18)
+        ) {
+            Text(stringResource(R.string.settings_figures_sample), style = LionType.title, color = ink)
+            key(round, selected) { FallingFigure(SAMPLE_KILOS.localText(0), LionType.celebration, color = ink, enterKey = "sample-$opened-$round-${selected.name}", drop = selected) }
+            Text(stringResource(R.string.settings_figures_sample_note), style = LionType.title, color = ink)
+        }
+        Spacer(Modifier.height(LionSpace.x10))
+        FigureDrop.entries.forEach { drop -> LionRadioRow(drop.label, drop == selected, { round++; onSelect(drop) }, subtitle = drop.note) }
+    }
+}
+
+private const val SAMPLE_KILOS = 4360.0
 
 /** El borde de lo que se desplaza, con una muestra de cada uno. */
 @Composable

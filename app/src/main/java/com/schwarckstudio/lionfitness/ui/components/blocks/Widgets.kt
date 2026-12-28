@@ -677,7 +677,7 @@ internal fun PosterCell(size: BlockSize, routine: RoutineLook, note: String, onS
     val isSmall = size == BlockSize.Small
     val move = rememberPosterMove(routine, BodyPose(if (isSmall) 330.dp else 420.dp, if (isSmall) 0.86f else 0.76f, 0.5f, corner = LionTheme.tokens.card.radius.dp))
     Box(Modifier.travels(routine, move).fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
-        BodyPoster(routine.shape, move.pose, kind = routine.kind)
+        BodyPoster(routine.shape, move.pose, kind = routine.kind, isMoving = move.isMoving)
         Column(Modifier.staysWith(move).padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)) {
             Text(note, style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
             Headline(routine.name, Modifier.fillMaxWidth(if (size == BlockSize.Small) 0.68f else 0.6f), ink, if (size == BlockSize.Small) LionType.tile else LionType.figure)

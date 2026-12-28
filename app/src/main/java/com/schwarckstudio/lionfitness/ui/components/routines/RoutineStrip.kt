@@ -55,7 +55,7 @@ fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modif
     val corner = (LionTheme.tokens.card.pillRadius - 8).coerceAtLeast(0f).dp
     val move = rememberPosterMove(routine.takeIf { travels }, BodyPose(poster.body.dp * if (big) 1f else SmallStrip, 0.72f, 0.5f, corner = corner))
     Box((if (travels) modifier.travels(routine, move) else modifier).fillMaxWidth().heightIn(min = height).clip(RoundedCornerShape(corner)).background(color)) {
-        Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, move.pose, kind = routine.kind) }
+        Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, move.pose, kind = routine.kind, isMoving = move.isMoving) }
         // El nombre va a la izquierda: que un músculo en blanco no lo deje sin leer. El color llega hasta donde llegue el nombre
         var named by remember(routine.name) { mutableFloatStateOf(0f) }
         Box(

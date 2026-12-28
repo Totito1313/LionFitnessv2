@@ -36,6 +36,7 @@ import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.NextWorkoutWidget
 import com.schwarckstudio.lionfitness.service.PhonePiece
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
+import com.schwarckstudio.lionfitness.ui.components.kit.FallingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
@@ -45,7 +46,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTimeWheel
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
-import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -120,7 +120,7 @@ private fun TrainingPage(state: SettingsUiState, viewModel: SettingsViewModel) {
 private fun RestRow(seconds: Int, onChange: (Int) -> Unit) {
     val label = stringResource(R.string.settings_rest)
     LionRow(label, icon = UiIcons.Timer, subtitle = stringResource(R.string.settings_rest_note)) {
-        RollingFigure(clockText(seconds.toLong()), LionType.tile)
+        FallingFigure(clockText(seconds.toLong()), LionType.tile)
     }
     LionSlider(seconds, onChange, REST_SECONDS, label, step = 15, valueText = clockText(seconds.toLong()))
     Spacer(Modifier.height(LionSpace.x8))

@@ -44,6 +44,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +75,7 @@ import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.service.COMMUNITY_LINK
 import com.schwarckstudio.lionfitness.service.Door
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
+import com.schwarckstudio.lionfitness.ui.components.kit.BackdropState
 import com.schwarckstudio.lionfitness.ui.components.kit.LionAction
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
@@ -321,7 +323,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
             val posters = remember { PosterMemory() }
-            SharedTransitionLayout(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { rememberScreenTurn(currentScreen).AnimatedContent(
+            SharedTransitionLayout(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { rememberScreenTurn(currentScreen, backdrop).AnimatedContent(
                 transitionSpec = {
                     // Lo viejo se va rápido y lo nuevo llega detrás, del lado del que se viene
                     val shift = (motion.screenShift * density.density).roundToInt() * from.x
@@ -410,7 +412,7 @@ private fun Stickers(viewModel: MainViewModel, isTraining: Boolean) {
  * acabe la anterior no se le hace esperar.
  */
 @Composable
-private fun rememberScreenTurn(screen: Screen): Transition<Screen> {
+private fun rememberScreenTurn(screen: Screen, backdrop: BackdropState): Transition<Screen> {
     val turn = remember { SeekableTransitionState(screen) }
     val most = LionTheme.tokens.motion.screenSettle
     LaunchedEffect(screen) {
@@ -420,6 +422,7 @@ private fun rememberScreenTurn(screen: Screen): Transition<Screen> {
         }
         if (turn.currentState != screen || turn.targetState != screen) turn.animateTo(screen)
     }
+    LaunchedEffect(turn, backdrop) { snapshotFlow { turn.currentState != turn.targetState }.collect { backdrop.isHeld = it } }
     return rememberTransition(turn, label = "screen")
 }
 

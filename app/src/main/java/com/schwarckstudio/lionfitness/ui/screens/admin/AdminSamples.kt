@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.data.model.MuscleGroup
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
 import com.schwarckstudio.lionfitness.ui.components.kit.Eyebrow
+import com.schwarckstudio.lionfitness.ui.components.kit.FallingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -63,7 +64,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
-import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.SlideState
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
@@ -78,7 +78,6 @@ import com.schwarckstudio.lionfitness.ui.screens.body.label
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
-import com.schwarckstudio.lionfitness.ui.theme.shown
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -89,6 +88,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.shown
 import kotlinx.coroutines.delay
 
 /** Una muestra que cambia con los mandos de abajo. */
@@ -200,7 +200,7 @@ internal fun MotionSample() {
     var round by remember { mutableIntStateOf(0) }
     var on by remember { mutableStateOf(true) }
     LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-        RollingFigure(if (round % 2 == 0) "12.480" else "9.735", LionType.hero, unit = "kg")
+        FallingFigure(if (round % 2 == 0) "12.480" else "9.735", LionType.hero, unit = "kg")
         LionProgressBar(if (round % 2 == 0) 0.8f else 0.35f)
         key(round) {
             val stagger = rememberStagger()

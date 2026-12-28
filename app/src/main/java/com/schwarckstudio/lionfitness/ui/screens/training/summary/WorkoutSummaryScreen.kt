@@ -76,6 +76,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.PosterBodies
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
 import com.schwarckstudio.lionfitness.ui.components.journal.WorkoutFeeling
+import com.schwarckstudio.lionfitness.ui.components.kit.FallingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfetti
@@ -87,7 +88,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
-import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
@@ -252,7 +252,7 @@ private fun ColumnScope.TotalPage(report: WorkoutReport, previous: WorkoutReport
     val lifted = report.volumeKg > 0
     val total = if (lifted) report.volumeKg.localWeight(0) else report.workingSets.toDouble().localText(0)
     Text(report.name, style = strong, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    RollingFigure(total, if (total.length > 5 || LocalDensity.current.fontScale > 1.15f) LionType.celebration else LionType.clock, color = ink, enterKey = report.id)
+    FallingFigure(total, if (total.length > 5 || LocalDensity.current.fontScale > 1.15f) LionType.celebration else LionType.clock, color = ink, enterKey = report.id)
     Text(stringResource(if (lifted) R.string.summary_kilos_in else R.string.summary_sets_in, durationText(report.seconds), weightWord()), style = strong, color = ink)
     val change = previous?.takeIf { lifted && it.volumeKg > 0 }?.let { report.volumeKg - it.volumeKg }
     if (change != null && Math.abs(change) >= 1) LionTag(

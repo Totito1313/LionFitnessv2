@@ -226,8 +226,11 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 - **Una capa transparente recorta**: por debajo de opacidad 1, Compose dibuja la pieza en un papel de su tamaño y se come lo que sobresale (sombras,
   carteles que sangran). Quien se funda y sobresalga lleva `Modifier.airy`.
 - **Lo que nace arriba se ve** (`rememberTopList`): una lista se agarra a lo que ya estaba en pantalla, así que lo nuevo quedaba escondido encima.
-- **Cifras** (`RollingFigure`): la de un encabezado y la del resumen giran como un rodillo; dan la vuelta entera solo la
-  primera vez. Es para una cifra por pantalla, no para las de una tabla.
+- **Cifras** (`FallingFigure`): la de un encabezado y la del resumen caen como una pesa: cada dígito, de izquierda a derecha, sale borroso de arriba,
+  acelera y golpea la línea de base. Caen todos la primera vez que se ven con la app abierta; después, solo los que cambian (`DropMotion.turns`), más deprisa y
+  sin polvo. Si uno cambia antes de que cayera el anterior, se pone y ya. Se elige en Aspecto (`FigureDrop`): **Hierro**, la de fábrica, no rebota y sacude a las
+  demás; **Ladeada** llega torcida y se asienta; y **sin animación**. La cuenta es pura (`DropMotion`), en milisegundos y alturas de cifra: se afinó en un
+  artefacto y pasa tal cual. Es para una cifra por pantalla, no para las de una tabla.
 - **Cambiar de contenido en el mismo sitio** (`LionSwap`): lo viejo se va en 150 ms y lo nuevo entra por partes, corrido 12 dp y algo
   desenfocado al empezar. Lo que es igual antes y después no se mueve.
 - **De tarjeta a cartel** (`Modifier.travels`, `PosterTravel`): al abrir una rutina, su color y su cuerpo crecen desde la tarjeta hasta el cartel, y al

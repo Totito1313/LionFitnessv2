@@ -3516,4 +3516,10 @@
         <item quantity="many">Completaste las %d series.</item>
         <item quantity="other">Completaste las %d series.</item>
     </plurals>
+    <string name="settings_figures">Cómo caen las cifras</string>
+    <string name="settings_figures_note">Los kilos del resumen y las cifras de los encabezados.</string>
+    <string name="settings_figures_sample">Empuje</string>
+    <string name="settings_figures_sample_note">kilos en 54 min</string>
+    <string name="settings_figures_again">Repetir la caída</string>
+    <string name="find_figures">números animación pesa hierro ladeada caer kilos</string>
 </resources>

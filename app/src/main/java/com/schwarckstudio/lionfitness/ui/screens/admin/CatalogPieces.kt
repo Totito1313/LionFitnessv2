@@ -66,6 +66,7 @@ import com.schwarckstudio.lionfitness.ui.components.journal.MoodPicker
 import com.schwarckstudio.lionfitness.ui.components.kit.AccordionItem
 import com.schwarckstudio.lionfitness.ui.components.kit.DockAction
 import com.schwarckstudio.lionfitness.ui.components.kit.DonutPart
+import com.schwarckstudio.lionfitness.ui.components.kit.FallingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.GroupPiece
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.Hints
@@ -148,7 +149,6 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PhrasePart
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
-import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.TableColumn
 import com.schwarckstudio.lionfitness.ui.components.kit.TimelineEntry
@@ -826,9 +826,9 @@ private val overlayPieces = listOf(
 )
 
 private val motionPieces = listOf(
-    CatalogPiece("RollingFigure", "Una cifra que rueda hasta su valor.", "A figure that rolls to its value.") {
+    CatalogPiece("FallingFigure", "Una cifra que cae como una pesa hasta su valor.", "A figure that drops like a weight to its value.") {
         var value by remember { mutableIntStateOf(3873) }
-        RollingFigure(value.toDouble().localText(0), LionType.celebration, unit = "kg")
+        FallingFigure(value.toDouble().localText(0), LionType.celebration, unit = "kg")
         LionButton(AdminTexts.again, { value = (1_000..20_000).random() }, Modifier.fillMaxWidth(), LionButtonStyle.Secondary, icon = UiIcons.Repeat)
     },
     CatalogPiece("LionSwap", "Lo viejo se va rápido y lo nuevo llega por partes.", "The old leaves fast and the new arrives in parts.") {

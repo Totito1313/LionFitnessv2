@@ -520,7 +520,8 @@ internal object KnobGroups {
     val entering = group("Entradas y cifras", "Entrances and figures", Motion) {
         millis("Espera entre filas", "Wait between rows", 0f..160f, 10f, { stagger }, { copy(stagger = it) })
         millis("Entrada de cada fila", "Entrance of each row", 0f..1000f, read = { enter }, write = { copy(enter = it) })
-        millis("Giro de las cifras", "Rolling figures", 0f..1500f, 50f, { roll }, { copy(roll = it) })
+        millis("Dibujo de las gráficas", "Charts drawing themselves", 0f..1500f, 50f, { roll }, { copy(roll = it) })
+        percent("Caída de las cifras (más, más lenta)", "Falling figures (more is slower)", 0.3f..3f, 0.05f, read = { dropPace }, write = { copy(dropPace = it) })
         millis("Entrada de una pantalla", "Screen entrance", 0f..600f, read = { screenEnter }, write = { copy(screenEnter = it) })
         millis("Espera a que esté montada", "Wait until it is built", 0f..400f, read = { screenSettle }, write = { copy(screenSettle = it) })
         millis("Salida de una pantalla", "Screen exit", 0f..600f, read = { screenExit }, write = { copy(screenExit = it) })

@@ -86,6 +86,7 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     Units(R.string.settings_units, R.string.find_units, SettingsSection.Look),
     Fonts(R.string.settings_font, R.string.find_font, SettingsSection.Look),
     Body(R.string.settings_body_form, R.string.find_body, SettingsSection.Look),
+    Figures(R.string.settings_figures, R.string.find_figures, SettingsSection.Look),
     Edges(R.string.settings_edges, R.string.find_edges, SettingsSection.Look),
     Frost(R.string.settings_frost, R.string.find_frost, SettingsSection.Look),
     Motion(R.string.settings_less_motion, R.string.find_motion, SettingsSection.Look),

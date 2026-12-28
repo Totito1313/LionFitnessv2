@@ -13,11 +13,18 @@ El autor la probó varios días: «la mayoría de las cosas funcionan muy bien»
 - **Más piezas que viajan:** la figura y el nombre de cada ejercicio, de la tarjeta a su fila y de la fila a la ficha del ejercicio, y el botón de empezar.
 - **El acento en todo (LF-911):** rutinas, widgets, insignias, entreno, personas y fondo pasan a tonos del acento, y las superficies se tiñen un poco.
 - **Borde al desplazar:** sombra de color de fábrica, también en pantallas y tarjetas, que antes se desvanecían.
+- **Las cifras caen como una pesa (LF-943):** en Aspecto se elige Hierro, Ladeada o sin animación, con una de muestra. Salieron de un artefacto con once versiones.
+- **Menos trabajo para la gráfica al cambiar de pantalla (LF-938):** el fondo se queda quieto mientras tanto, el cuerpo va ya dibujado, el cartel no se funde (los dos lados dibujan
+  lo mismo) y el panel del detalle, que mide cinco mil píxeles de alto, ya no se funde como una sola imagen. Con una traza: pedir memoria de vídeo pasó de 127 ms a 70 por apertura.
 - «1 series» en el Diario, y «Hace 7 días que no toca», que se entendía al revés.
+
+**Comprobado:** 733 pruebas y, en su Galaxy, las secciones en claro y oscuro con amarillo, púrpura y azul, un entreno de prueba (descartado), abrir y volver, y las cifras en Aspecto y en Composición.
 
 **Decisiones que conviene recordar**
 - El color de una rutina se guarda como siempre. Lo que cambia es cómo se enseña, así que quitar el acento de todo devuelve cada uno al suyo.
 - Con letra blanca encima, un acento claro (amarillo, cian) solo puede salir en tonos oscuros. El vivo queda para los botones.
+- **La línea de base de una pieza que se mueve se mide donde va**, no donde acaba: las comas se quedaban arriba. Se da medida aparte (`FallingFigure`).
+- A 120 Hz, abrir y volver tienen aún un 10 % de fotogramas por encima de 30 ms, igual que antes: es montar la pantalla nueva y fundir las dos enteras.
 - El autor movió la carpeta `traspaso` a sus Documentos: ahí está la llave de los APK de prueba.
 
 ## 25 de diciembre de 2026, tercera tanda · Probada en el teléfono del autor

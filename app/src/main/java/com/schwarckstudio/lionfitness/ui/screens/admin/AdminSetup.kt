@@ -11,6 +11,7 @@ import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BodyFont
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.EdgeStyle
+import com.schwarckstudio.lionfitness.ui.theme.FigureDrop
 import com.schwarckstudio.lionfitness.ui.theme.TitleFont
 import com.schwarckstudio.lionfitness.ui.theme.changed
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
@@ -28,6 +29,7 @@ internal data class AdminSetup(
     val backdropMoves: Boolean = true,
     val frost: Boolean = true,
     val edges: String = Appearance().edges.name,
+    val figures: String = Appearance().figures.name,
     val titleFont: String = TitleFont.Anton.label,
     val bodyFont: String = BodyFont.Quicksand.label,
     val island: String = IslandLayout.write(IslandLayout.default),
@@ -41,12 +43,12 @@ internal data class AdminSetup(
     val appearance: Appearance
         get() = Appearance(
             Accent.from(accent), Backdrop.from(backdrop), backdropMoves, frost, EdgeStyle.from(edges), TitleFont.from(titleFont), BodyFont.from(bodyFont),
-            ownAccent?.let(::parseHexColor), AccentReach.from(accentReach), backdropTrains
+            ownAccent?.let(::parseHexColor), AccentReach.from(accentReach), backdropTrains, figures = FigureDrop.from(figures)
         )
 
     companion object {
         fun of(design: DesignTokens, look: Appearance, island: List<Destination>, coach: CoachRules = CoachRules(), settings: SettingsSnapshot? = null) = AdminSetup(
-            design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.titleFont.label, look.bodyFont.label,
+            design, look.accent.name, look.backdrop.name, look.backdropMoves, look.frost, look.edges.name, look.figures.name, look.titleFont.label, look.bodyFont.label,
             IslandLayout.write(island), look.ownAccent?.toHex(), look.accentReach.name, look.backdropTrains, coach, settings
         )
     }
@@ -74,6 +76,7 @@ private fun lookLines(look: Appearance): List<Line> {
         inLanguage("El fondo acompaña el entreno", "Backdrop follows the workout") to yesNo(from.backdropTrains),
         "Frost" to yesNo(from.frost),
         inLanguage("Borde al desplazar", "Scroll edge") to from.edges.label,
+        inLanguage("Cómo caen las cifras", "How figures drop") to from.figures.label,
         inLanguage("Letra de los títulos", "Title font") to from.titleFont.label,
         inLanguage("Letra del texto", "Text font") to from.bodyFont.label
     )

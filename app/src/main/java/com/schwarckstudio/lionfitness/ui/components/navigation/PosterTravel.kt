@@ -2,22 +2,24 @@ package com.schwarckstudio.lionfitness.ui.components.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -27,10 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -71,7 +73,7 @@ val LocalPosterTravel = staticCompositionLocalOf<PosterTravel?> { null }
 
 /** Cómo se pone un cartel mientras viaja: [pose] va de la del otro lado a la suya, y [words] apaga lo escrito que no viaja. */
 @Stable
-class PosterMove(val pose: () -> BodyPose, internal val words: () -> Float)
+class PosterMove(val pose: () -> BodyPose, val isMoving: () -> Boolean, internal val words: () -> Float)
 
 /**
  * La pose de un cartel, que al cambiar de pantalla sale de la que tenía en la otra: la tarjeta y el detalle dibujan el mismo cuerpo en el mismo
@@ -81,7 +83,7 @@ class PosterMove(val pose: () -> BodyPose, internal val words: () -> Float)
 fun rememberPosterMove(look: RoutineLook?, own: BodyPose): PosterMove {
     val travel = LocalPosterTravel.current
     val current by rememberUpdatedState(own)
-    if (travel == null || look == null || !LocalMotionEnabled.current) return remember { PosterMove({ current }, { 1f }) }
+    if (travel == null || look == null || !LocalMotionEnabled.current) return remember { PosterMove({ current }, { false }, { 1f }) }
     val motion = LionTheme.tokens.motion
     val away = travel.visibility.transition.animateFloat({ spring(Settles, motion.slideStiffness, AlmostThere) }, "poster") { if (it == EnterExitState.Visible) 0f else 1f }
     val posted = remember(travel, look.id) { PosterMemory.Posted(look.id, travel, own) }
@@ -93,6 +95,7 @@ fun rememberPosterMove(look: RoutineLook?, own: BodyPose): PosterMove {
     return remember(travel, look.id) {
         PosterMove(
             pose = { travel.across(look.id)?.takeIf { away.value != 0f }?.let { lerp(current, it, away.value) } ?: current },
+            isMoving = { away.value != 0f && travel.across(look.id) != null },
             words = { if (travel.across(look.id) == null) 1f else (1f - away.value * WordsLeave).coerceIn(0f, 1f) }
         )
     }
@@ -112,8 +115,9 @@ fun Modifier.travels(look: RoutineLook?, move: PosterMove): Modifier {
     val motion = LionTheme.tokens.motion
     return with(travel.shared) {
         sharedBounds(
-            // El que se va aguanta debajo hasta que el que llega lo tapa: si se cruzaran a medias, se vería lo que hay detrás
-            rememberSharedContentState("poster-${look.id}"), travel.visibility, enter = fadeIn(tween(motion.short)), exit = fadeOut(tween(motion.quick, motion.short)),
+            // Sin fundirse: los dos dibujan lo mismo en el mismo sitio, así que el que llega tapa al que se va y no se nota. Fundir algo que cambia de tamaño
+            // obligaba al teléfono a pedir memoria de vídeo en cada fotograma
+            rememberSharedContentState("poster-${look.id}"), travel.visibility, enter = EnterTransition.None, exit = ExitTransition.None,
             boundsTransform = { _, _ -> spring(Settles, motion.slideStiffness, Rect.VisibilityThreshold) }, resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
             clipInOverlayDuringTransition = remember(move) { CornerClip { move.pose().corner } }
         )
@@ -139,7 +143,8 @@ private class CornerClip(private val corner: () -> Dp) : SharedTransitionScope.O
 fun Modifier.staysWith(move: PosterMove): Modifier {
     val travel = LocalPosterTravel.current ?: return this
     if (!LocalMotionEnabled.current) return this
-    return with(travel.shared) { skipToLookaheadSize() }.graphicsLayer { alpha = move.words() }
+    // Por encima de los carteles, que el del otro lado ya está puesto
+    return with(travel.shared) { renderInSharedTransitionScopeOverlay(zIndexInOverlay = OverPosters, renderInOverlay = { move.isMoving() }).skipToLookaheadSize() }.graphicsLayer { alpha = move.words() }
 }
 
 /** Una rutina que se puede abrir desde aquí sin que su tarjeta viaje: su cartel sale entero al momento, sin pasar por la carga. */
@@ -160,10 +165,10 @@ fun Modifier.travelsName(routineId: String?): Modifier = goes(routineId?.let { "
 fun Modifier.travelsPart(key: String?): Modifier =
     goes(key, SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit, Alignment.CenterStart), if (key?.startsWith(TravelKey.MARK) == true) OnPanel else OnPanel + 0.1f)
 
-/** Un botón que hace lo mismo en las dos pantallas: va de un sitio a otro cambiando de ancho, sin estirarse. */
+/** Un botón que hace lo mismo en las dos pantallas y casi con el mismo ancho: va de un sitio a otro. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun Modifier.travelsButton(key: String?): Modifier = goes(key, SharedTransitionScope.ResizeMode.RemeasureToBounds, OverAll)
+fun Modifier.travelsButton(key: String?): Modifier = goes(key, SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillBounds, Alignment.Center), OverAll)
 
 /** Las claves de lo que viaja. Dentro de una rutina llevan la rutina: dos abiertas a la vez pueden tener el mismo ejercicio. */
 object TravelKey {
@@ -199,14 +204,19 @@ fun Modifier.overTravel(rises: Boolean = false, above: Boolean = false): Modifie
     if (!LocalMotionEnabled.current) return this
     val motion = LionTheme.tokens.motion
     val wait = if (rises) LionTheme.tokens.swap.wait else motion.quick
-    val far = with(LocalDensity.current) { LionSpace.action.roundToPx() }
-    val enter = fadeIn(tween(motion.medium, wait)).let { if (rises) it + slideInVertically(tween(motion.medium, wait, LionEasing)) { far } else it }
-    return with(travel.shared) {
-        with(travel.visibility) { renderInSharedTransitionScopeOverlay(zIndexInOverlay = if (above) OverPanel else UnderPanel).animateEnterExit(enter, fadeOut(tween(motion.quick))) }
+    val far = LionSpace.action
+    val transition = travel.visibility.transition
+    val seen = transition.animateFloat({ if (targetState == EnterExitState.Visible) tween(motion.medium, wait, LinearEasing) else tween(motion.quick) }, "over") { if (it == EnterExitState.Visible) 1f else 0f }
+    return with(travel.shared) { renderInSharedTransitionScopeOverlay(zIndexInOverlay = if (above) OverPanel else UnderPanel) }.graphicsLayer {
+        alpha = seen.value
+        // El panel puede medir varias pantallas de alto: fundirlo como una sola imagen pedía decenas de megas
+        compositingStrategy = CompositingStrategy.ModulateAlpha
+        if (rises && transition.targetState == EnterExitState.Visible) translationY = (1f - LionEasing.transform(seen.value)) * far.toPx()
     }
 }
 
 // Quién va por encima de quién mientras viajan: el cartel, el panel del detalle, sus filas, lo fijo de abajo y el nombre, y el botón
+private const val OverPosters = 0.5f
 private const val UnderPanel = 1f
 private const val OnPanel = 1.5f
 private const val OverPanel = 2f

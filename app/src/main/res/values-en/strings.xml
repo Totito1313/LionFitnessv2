@@ -3410,4 +3410,10 @@
         <item quantity="one">You completed the only set.</item>
         <item quantity="other">You completed all %d sets.</item>
     </plurals>
+    <string name="settings_figures">How figures drop</string>
+    <string name="settings_figures_note">The kilos in the summary and the figures in the headers.</string>
+    <string name="settings_figures_sample">Push</string>
+    <string name="settings_figures_sample_note">kilos in 54 min</string>
+    <string name="settings_figures_again">Drop it again</string>
+    <string name="find_figures">numbers animation weight iron tilted fall kilos</string>
 </resources>

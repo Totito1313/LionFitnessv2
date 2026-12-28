@@ -72,6 +72,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.overTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
+import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -224,12 +225,12 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = LionVeil.Medium), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
                     } else if (poster.body?.isEmpty == false) {
-                        if (poster.touch != null) TouchPoster(poster.body, move.pose, poster.touch, kind = poster.kind)
-                        else BodyPoster(poster.body, move.pose, kind = poster.kind)
+                        if (poster.touch != null) TouchPoster(poster.body, move.pose, poster.touch, kind = poster.kind, isMoving = move.isMoving)
+                        else BodyPoster(poster.body, move.pose, kind = poster.kind, isMoving = move.isMoving)
                         // Lo escrito va a la izquierda: que un músculo en blanco no lo deje sin leer
                         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to poster.color, 0.38f to poster.color.copy(alpha = LionVeil.Dense), 0.62f to poster.color.copy(alpha = 0f))))
                         if (poster.touch != null) PosterButton(
-                            UiIcons.Turn, stringResource(R.string.detail_turn_body), poster.onTurn, Modifier.align(Alignment.BottomEnd).padding(end = LionSpace.x14, bottom = tokens.poster.radius.dp + LionSpace.x14)
+                            UiIcons.Turn, stringResource(R.string.detail_turn_body), poster.onTurn, Modifier.align(Alignment.BottomEnd).staysWith(move).padding(end = LionSpace.x14, bottom = tokens.poster.radius.dp + LionSpace.x14)
                         )
                     }
                 }

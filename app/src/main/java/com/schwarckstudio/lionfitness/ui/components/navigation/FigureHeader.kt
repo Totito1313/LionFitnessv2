@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,7 +20,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import com.schwarckstudio.lionfitness.ui.components.kit.RollingFigure
+import com.schwarckstudio.lionfitness.ui.components.kit.FallingFigure
+import com.schwarckstudio.lionfitness.ui.components.kit.airy
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import kotlin.math.roundToInt
@@ -55,6 +57,9 @@ private val BadgeGap = 12.dp
 /** Anton trae mucho aire arriba y abajo: la cifra ocupa esto de su tamaño, no lo que dice su letra. */
 private const val FigureLine = 1.107f
 
+/** Desde dónde caen, frente a su tamaño. */
+private const val DropRoom = 1.2f
+
 /** Una pantalla con encabezado. El alto se calcula con la letra: si la persona la agranda, crece. */
 @Composable
 fun rememberFigureHeaderState(extraHeight: Dp? = null): MorphingHeaderState {
@@ -74,6 +79,7 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
     val tokens = LionTheme.tokens.header
     val sideMargin = LionTheme.tokens.topBar.side.dp
     val figureLine = (tokens.figure * FigureLine).sp
+    val room = with(LocalDensity.current) { (tokens.figure * DropRoom).sp.toDp() }
     Layout(
         modifier = modifier.fillMaxWidth().draggable(
             drag, Orientation.Vertical, enabled = true,
@@ -84,8 +90,9 @@ fun FigureHeader(state: MorphingHeaderState, header: HeaderFigure, modifier: Mod
                 header.label, Modifier.layoutId("label").then(piece(0)), style = LionType.body, color = colors.TextSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            RollingFigure(
-                header.value, LionType.display(tokens.figure.sp, figureLine), Modifier.layoutId("figure").then(piece(1)),
+            FallingFigure(
+                // Las cifras caen desde más arriba de su hueco: sin aire, al aparecer salían cortadas
+                header.value, LionType.display(tokens.figure.sp, figureLine), Modifier.layoutId("figure").airy(room).then(piece(1)).padding(room),
                 unit = header.unit, unitSize = tokens.figure.sp * 0.43f, enterKey = header.key
             )
             Text(

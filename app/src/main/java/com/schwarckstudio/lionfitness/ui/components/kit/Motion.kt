@@ -87,7 +87,13 @@ class LionHaptics internal constructor(private val view: View, private val enabl
     /** Un paso de un deslizador o de un contador. */
     fun step() = play(HapticFeedbackConstants.CLOCK_TICK, since34 = HapticFeedbackConstants.SEGMENT_TICK)
 
-    /** Muchos seguidos y suaves: las cifras que giran. */
+    /** Una cifra que toca el suelo, más sorda cuanto más pesa. */
+    fun lands(weight: Float) {
+        if (!enabled) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !effect(VibrationEffect.Composition.PRIMITIVE_THUD to (0.2f + 0.5f * weight).coerceIn(0f, 1f))) roll()
+    }
+
+    /** Muchos seguidos y suaves: una rueda que pasa números, un dígito que cambia. */
     fun roll() = play(HapticFeedbackConstants.CLOCK_TICK, since34 = HapticFeedbackConstants.SEGMENT_FREQUENT_TICK)
 
     fun toggle(on: Boolean) = play(
