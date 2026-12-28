@@ -14,6 +14,14 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Normas de Google Play (LF-808):** privacidad y condiciones enlazadas, aviso de salud, y denunciar respuestas de la IA y avisos de un gimnasio (`private.flags`, migración `denuncias_y_borrado`).
   Borrar la cuenta se lleva también los planes compartidos con un código.
 - **Ficha y formularios de Play Console** en [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md), con ícono y gráfico en `docs/tienda`. Las tres páginas de la web están en una rama de su repositorio.
+- **El león en los avisos:** el ícono pequeño de las notificaciones era una mancuerna (`ic_stat_lion`).
+- **El widget pequeño de los kilos:** con la letra a tamaño normal, el dibujo pisaba «locomotora». Ahora ocupa solo lo que deja libre el texto.
+
+**Comprobado:** 743 pruebas; en su Galaxy, con vídeo y sobre la versión de tienda, abrir y volver de Empuje y Pierna, dar la vuelta a medio camino y pasar a la ficha de un ejercicio; y la
+`release` tal cual en un emulador limpio: primer arranque, recuperar una copia, entrar sin cuenta, una serie con su descanso y su notificación, y las pantallas del acceso.
+
+**Sin comprobar:** crear una cuenta, entrar con Google y recuperar la contraseña en la `release` (le toca al autor), y «Denunciar» en una respuesta de la IA, que pide una clave de verdad: el
+servidor sí se probó.
 
 **Decisiones que conviene recordar**
 - **Las animaciones de los ejercicios son de Gym visual.** Vienen de `hasaneyldrm/exercises-dataset`, cuya licencia MIT cubre el código y los datos y deja fuera las imágenes. La 1.0 sale sin ellas.

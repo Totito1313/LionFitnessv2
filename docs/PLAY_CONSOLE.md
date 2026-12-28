@@ -112,7 +112,7 @@ LionFitness is not a medical device and does not diagnose, treat, cure, or preve
 |---|---|
 | Ícono de 512 × 512 | [`tienda/icono-512.png`](tienda/icono-512.png) |
 | Gráfico de 1024 × 500 | [`tienda/grafico-es.png`](tienda/grafico-es.png) y [`tienda/grafico-en.png`](tienda/grafico-en.png) |
-| Capturas de teléfono, de 2 a 8 | `tienda/capturas`, de la versión de tienda y con los datos de muestra |
+| Capturas de teléfono, de 2 a 8 | Las monta el autor con el estudio de gráficos de su web, a partir de pantallas limpias de la versión de tienda con los datos de muestra. Sin las animaciones de los ejercicios |
 
 El ícono y el gráfico se rehacen con `python scripts/tienda/imagenes.py`, con el logo y el cuerpo que dibuja la app.
 
