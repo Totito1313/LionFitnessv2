@@ -172,7 +172,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-803 | Licencias de las animaciones, la letra y los datos | 🟡 | Repaso | Página de licencias hecha; iconos, letra y datos, en regla. **Las animaciones de ejercicios no tienen permiso** (son de Gym visual; la licencia MIT del repositorio del que salieron las deja fuera): la versión de tienda sale sin ellas (`EXERCISE_GIFS`) y enseña la figura |
 | LF-804 | Repaso con TalkBack en un teléfono | 🟡 | Repaso | Revisadas 25 pantallas con el árbol de accesibilidad: ningún botón sin nombre. Falta oírlo en un teléfono |
 | LF-807 | Compose, Kotlin, Gradle, Haze y el resto, en su última versión | ✅ | Pedido | Salieron las librerías que nadie usaba |
-| LF-808 | Lo que Google pide dentro de la app: privacidad, condiciones, aviso de salud y denunciar a la IA | 🟡 | Norma de Google Play | Enlaces en *Acerca de*, el acceso, Comunidad, gimnasios y Health Connect; «Denunciar» en las respuestas de la IA y en los avisos de un gimnasio (`private.flags`). Falta subir las tres páginas a la web |
+| LF-808 | Lo que Google pide dentro de la app: privacidad, condiciones, aviso de salud y denunciar a la IA | ✅ | Norma de Google Play | Enlaces en *Acerca de*, el acceso, Comunidad, gimnasios y Health Connect; «Denunciar» en las respuestas de la IA y en los avisos de un gimnasio (`private.flags`). Las tres páginas están en `schwarckdev.com/lionfitness` |
 | LF-805 | Limpiar la raíz del repo | ✅ | Repaso | Fuera el informe de Android Studio, los iconos y piezas viejos, el registro de un teléfono y lo que cada quien tiene en su IDE |
 
 ## 9xx · Interfaz y marca

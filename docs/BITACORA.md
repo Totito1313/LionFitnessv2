@@ -13,7 +13,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **El corte del cartel que se veía por debajo de la hoja:** la hoja entraba medio transparente. Ahora sube entera, y sus textos esperan en su sitio a que lleguen los nombres.
 - **Normas de Google Play (LF-808):** privacidad y condiciones enlazadas, aviso de salud, y denunciar respuestas de la IA y avisos de un gimnasio (`private.flags`, migración `denuncias_y_borrado`).
   Borrar la cuenta se lleva también los planes compartidos con un código.
-- **Ficha y formularios de Play Console** en [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md), con ícono y gráfico en `docs/tienda`. Las tres páginas de la web están en una rama de su repositorio.
+- **Ficha y formularios de Play Console** en [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md), con ícono y gráfico en `docs/tienda`. Las tres páginas legales ya están en `schwarckdev.com/lionfitness`.
 - **El león en los avisos:** el ícono pequeño de las notificaciones era una mancuerna (`ic_stat_lion`).
 - **El widget pequeño de los kilos:** con la letra a tamaño normal, el dibujo pisaba «locomotora». Ahora ocupa solo lo que deja libre el texto.
 

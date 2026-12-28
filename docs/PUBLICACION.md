@@ -10,6 +10,8 @@ Qué falta para publicar, quién lo hace y en qué orden. Lo que exige Google se
 - Dentro de la app (LF-808): privacidad y condiciones enlazadas en *Acerca de*, en el acceso, en Comunidad, al dar de alta un gimnasio y en Health Connect; el aviso de que no
   es un producto sanitario; y «Denunciar» en cada respuesta de la IA y en los avisos de un gimnasio, sin salir de la app.
 - Escrito y listo para copiar: la ficha en español e inglés y todas las respuestas, en [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md).
+- En la web, en español e inglés: [privacidad](https://schwarckdev.com/lionfitness/privacidad/), [condiciones](https://schwarckdev.com/lionfitness/condiciones/) y
+  [borrar la cuenta](https://schwarckdev.com/lionfitness/borrar-cuenta/). Están en el repositorio de la web: si la app cambia lo que envía, se cambian antes de sacar la versión.
 - La cuenta de Play Console es **personal y posterior al 13 de noviembre de 2023**: antes de publicar hace falta la prueba cerrada, con **12 personas durante 14 días seguidos**.
 
 ## Lo que solo puede hacer el autor
@@ -22,25 +24,22 @@ Qué falta para publicar, quién lo hace y en qué orden. Lo que exige Google se
 | 4 | Decidir si la 1.0 lleva suscripción | Sin ella se puede publicar antes: la nube queda apagada para todos y la app sirve entera |
 | 5 | En Supabase: contraseñas filtradas y un correo propio (SMTP) | El correo de fábrica tiene un tope muy bajo para gente de verdad |
 
-## Lo que se prepara aquí
+## Lo que queda por preparar
 
 | # | Qué | Detalle |
 |---|---|---|
-| 1 | Subir a la web `privacidad`, `condiciones` y `borrar-cuenta` | Hechas en español e inglés, en su repositorio. **La app ya las enlaza**: tienen que estar antes que la versión |
-| 2 | Compilar la 1.0 con la llave de subida | `bundleRelease` sale sin firmar hasta que exista |
-| 3 | Seguridad de los datos | Qué sale del teléfono y para qué: cuenta, entrenos si se enciende la nube, y lo que se cuenta en Comunidad |
-| 4 | Declaración de apps de salud | Health Connect: escribe entrenos, peso y grasa; lee peso, grasa y pulso. Cada permiso, con su porqué |
-| 5 | Declaración del servicio en primer plano (`health`) | El entreno en marcha y su descanso, con un vídeo corto |
-| 6 | Contenido de los usuarios | Comunidad ya deja denunciar y bloquear: hay que decir quién lo mira y en cuánto tiempo |
-| 7 | Ficha: nombre, textos en español e inglés, ícono de 512, gráfico de 1024 × 500 y capturas | Las capturas, con datos de muestra y sin las animaciones |
-| 8 | Probar `release` tal cual | Entra por el acceso, no como la de prueba: registrarse, entrar, recuperar la contraseña y usarla sin cuenta |
+| 1 | Compilar la 1.0 con la llave de subida | `bundleRelease` sale sin firmar hasta que exista |
+| 2 | El vídeo del servicio en primer plano | Empezar una rutina, completar una serie, salir y enseñar la notificación contando |
+| 3 | Las capturas | Las monta el autor en su web. Las pantallas limpias están en su escritorio |
+| 4 | Quién mira lo denunciado | Decidir quién y cada cuánto. Las condiciones dicen que se revisa |
+| 5 | La cuenta en la `release` | Registrarse, entrar, Google y recuperar la contraseña. Lo demás ya se probó: primer arranque, recuperar una copia y entrenar sin cuenta |
 
 ## Orden
 
-1. Páginas de privacidad y de borrado, y la llave de subida.
-2. Ficha y declaraciones.
+1. La llave de subida.
+2. Crear la app en Play Console y rellenarla con [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md).
 3. Prueba interna: el autor y quien quiera, al momento.
-4. Prueba cerrada, los 14 días si la cuenta lo pide. Mientras, lo que falle se arregla.
+4. Prueba cerrada, 14 días con 12 personas o más. Mientras, lo que falle se arregla.
 5. Producción, por partes: primero al 20 % de la gente.
 
 El reloj (LF-701) puede ir a la par: se publica con la misma ficha en cuanto esté, y su `targetSdk` mínimo es 35.
