@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,11 +86,10 @@ private const val FITS_IN_BAR = 14
 @Composable
 fun WeeklyRoutineDetailScreen(weeklyRoutineId: String, viewModel: WeeklyRoutineDetailViewModel = hiltViewModel()) {
     val navigator = LocalNavigator.current
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by remember(weeklyRoutineId) { viewModel.stateOf(weeklyRoutineId) }.collectAsStateWithLifecycle()
     val shareState by viewModel.shareState.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var confirmStart by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(weeklyRoutineId) { viewModel.loadWeeklyRoutine(weeklyRoutineId) }
 
     val plan = state.plan
     val item = state.item
@@ -150,7 +150,7 @@ fun WeeklyRoutineDetailScreen(weeklyRoutineId: String, viewModel: WeeklyRoutineD
                 val added = stringResource(R.string.review_added)
                 PlanReviewCards(state.review, item.week.days) { fix ->
                     val text = added.format(fix.exercise.name, item.week.days[fix.day]?.name.orEmpty())
-                    viewModel.add(fix) { onUndo -> toasts.show(LionToast(text, LionTone.Success, action = undo, onAction = onUndo)) }
+                    viewModel.add(weeklyRoutineId, fix) { onUndo -> toasts.show(LionToast(text, LionTone.Success, action = undo, onAction = onUndo)) }
                 }
             }
             else -> Times(state, item)

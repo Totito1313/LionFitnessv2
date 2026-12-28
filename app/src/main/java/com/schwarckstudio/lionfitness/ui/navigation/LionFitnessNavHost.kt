@@ -104,13 +104,13 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.NavigationBars
 import com.schwarckstudio.lionfitness.ui.components.navigation.PosterMemory
-import com.schwarckstudio.lionfitness.ui.components.navigation.PosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.TrainingActivePill
 import com.schwarckstudio.lionfitness.ui.components.navigation.destination
 import com.schwarckstudio.lionfitness.ui.components.navigation.faces
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.screen
 import com.schwarckstudio.lionfitness.ui.components.nfc.NfcReader
 import com.schwarckstudio.lionfitness.ui.components.routines.LocalDoing
@@ -326,7 +326,8 @@ private fun ScreensAndBars(navigator: LionNavigator) {
             SharedTransitionLayout(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { rememberScreenTurn(currentScreen, backdrop).AnimatedContent(
                 transitionSpec = {
                     // Lo viejo se va rápido y lo nuevo llega detrás, del lado del que se viene
-                    val shift = (motion.screenShift * density.density).roundToInt() * from.x
+                    val carried = posters.carries((targetState as? Screen.RoutineDetail)?.routineId, (initialState as? Screen.RoutineDetail)?.routineId)
+                    val shift = if (carried) 0 else (motion.screenShift * density.density).roundToInt() * from.x
                     fadeIn(tween(motion.screenEnter, swap.wait, LionEasing)) + slideInHorizontally(tween(motion.screenEnter, swap.wait, LionEasing)) { shift } togetherWith
                         fadeOut(tween(motion.screenExit)) + slideOutHorizontally(tween(motion.screenExit)) { -shift } using null
                 },
@@ -334,7 +335,7 @@ private fun ScreensAndBars(navigator: LionNavigator) {
                 contentKey = { if (it.facesOfSection.isEmpty()) it else it.destination!! }
             ) { screen ->
                 val depth = remember { navigator.backStack.lastIndex }
-                val travel = remember { PosterTravel(this@SharedTransitionLayout, this@AnimatedContent, posters) }
+                val travel = rememberPosterTravel(this@SharedTransitionLayout, this@AnimatedContent, posters, depth)
                 val single: @Composable (Screen) -> Unit = { one ->
                     savedScreens.SaveableStateProvider(stateKey(depth, one)) {
                         CompositionLocalProvider(LocalScreen provides one, LocalHasIsland provides (one.section(island) != null), LocalPosterTravel provides travel) {

@@ -144,7 +144,7 @@ private fun Line(routineId: String, line: PlannedLine, color: Color, aim: Aim?, 
                 // Dos viajes con las mismas piezas: el que viene de la tarjeta de la rutina y el que sigue a la ficha del ejercicio
                 Box(Modifier.travelsPart(TravelKey.mark(line.exerciseId, routineId))) { ExerciseMark(line.name, line.work, color, Modifier.travelsPart(TravelKey.mark(line.exerciseId)), LionSize.Thumb) }
                 Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
-                    Text(line.name, Modifier.travelsPart(TravelKey.exercise(line.exerciseId, routineId)).travelsPart(TravelKey.exercise(line.exerciseId)), style = LionType.title, color = colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(line.name, Modifier.travelsPart(TravelKey.exercise(line.exerciseId, routineId)).travelsPart(TravelKey.exercise(line.exerciseId), turns = true), style = LionType.title, color = colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(line.planText(appLocale), style = LionType.secondary, color = colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

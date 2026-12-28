@@ -88,14 +88,12 @@ import com.schwarckstudio.lionfitness.util.levelLabel
 /** Un ejercicio: cómo se hace y cómo le ha ido a la persona con él. */
 @Composable
 fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel = hiltViewModel()) {
-    LaunchedEffect(exerciseId) { viewModel.setExerciseId(exerciseId) }
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by remember(exerciseId) { viewModel.stateOf(exerciseId) }.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     var tab by rememberSaveable(exerciseId) { mutableIntStateOf(0) }
-    // El ViewModel puede tener aún el ejercicio anterior
-    val exercise = state.exercise?.takeIf { it.id == exerciseId }
+    val exercise = state.exercise
     val favorite = exercise?.let {
-        TopBarAction(stringResource(if (it.isFavorite) R.string.exercise_unfavorite else R.string.exercise_favorite), if (it.isFavorite) UiIcons.HeartFilled else UiIcons.Heart, viewModel::toggleFavorite)
+        TopBarAction(stringResource(if (it.isFavorite) R.string.exercise_unfavorite else R.string.exercise_favorite), if (it.isFavorite) UiIcons.HeartFilled else UiIcons.Heart, { viewModel.toggleFavorite(it) })
     }
     val share = if (state.sessions.isNullOrEmpty()) null else TopBarAction(stringResource(R.string.common_share), UiIcons.Share) { navigator.navigate(Screen.Share(ShareTopic.Exercise, exerciseId)) }
     val compare = if (state.sessions.isNullOrEmpty()) null else TopBarMenuItem(stringResource(R.string.compare_with_other), { navigator.navigate(Screen.Compare(exerciseId)) }, UiIcons.Scale)
@@ -104,7 +102,7 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
     var recording by rememberSaveable(exerciseId) { mutableStateOf(false) }
     val context = LocalContext.current
     val sticker = if (exercise == null || remember { nfcState(context) } == NfcState.None) null else TopBarMenuItem(stringResource(R.string.sticker_title), { recording = true }, UiIcons.Sticker)
-    if (recording && exercise != null) StickerSheet(EXERCISE_LINK + exerciseId, exercise.name, viewModel::linkSticker) { recording = false }
+    if (recording && exercise != null) StickerSheet(EXERCISE_LINK + exerciseId, exercise.name, { viewModel.linkSticker(exerciseId, it) }) { recording = false }
     ConfigureTopBar(stringResource(R.string.exercise_title), onBackClick = { navigator.back() }, actions = listOfNotNull(share, favorite), menuItems = listOfNotNull(compare, percents, sticker))
     if (exercise == null) return
     LazyColumn(
@@ -114,8 +112,8 @@ fun ExerciseDetailScreen(exerciseId: String, viewModel: ExerciseDetailViewModel 
         item(key = "tabs") {
             LionTabs(listOf(stringResource(R.string.exercise_tab_technique), stringResource(R.string.exercise_tab_log)), tab, { tab = it }, Modifier.padding(top = LionSpace.x4))
         }
-        if (tab == 0) technique(exercise, state, viewModel::setLoadRule, { tab = 1 }, { navigator.navigate(Screen.RoutineDetail(it)) }) { navigator.navigate(Screen.ExerciseDetail(it)) }
-        else log(exercise, state, viewModel::setTrainingMax, { navigator.navigate(if (it == Lacks.Sex) Screen.Profile else Screen.BodyMeasurements) }) { navigator.navigate(Screen.WorkoutDetail(it)) }
+        if (tab == 0) technique(exercise, state, { viewModel.setLoadRule(exerciseId, it) }, { tab = 1 }, { navigator.navigate(Screen.RoutineDetail(it)) }) { navigator.navigate(Screen.ExerciseDetail(it)) }
+        else log(exercise, state, { viewModel.setTrainingMax(exerciseId, it) }, { navigator.navigate(if (it == Lacks.Sex) Screen.Profile else Screen.BodyMeasurements) }) { navigator.navigate(Screen.WorkoutDetail(it)) }
     }
 }
 
@@ -140,7 +138,7 @@ private fun ExerciseHeader(exercise: Exercise) {
         if (!hasMedia) FigurePoster(exercise.name, color, Modifier.travelsPart(TravelKey.mark(exercise.id)))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             Text(
-                exercise.name.replaceFirstChar { it.uppercase() }, Modifier.weight(1f).wrapContentWidth(Alignment.Start).travelsPart(TravelKey.exercise(exercise.id)), LionTheme.colors.TextPrimary, style = LionType.figure
+                exercise.name.replaceFirstChar { it.uppercase() }, Modifier.weight(1f).wrapContentWidth(Alignment.Start).travelsPart(TravelKey.exercise(exercise.id), turns = true), LionTheme.colors.TextPrimary, style = LionType.figure
             )
             if (hasMedia) ExerciseMark(exercise.name, exercise.work, color, Modifier.travelsPart(TravelKey.mark(exercise.id)), LionSize.Tile)
         }

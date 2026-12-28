@@ -280,7 +280,7 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
             ExerciseThumb(item.exercise.gifUrl, item.exercise.localMediaPath, item.exercise.target, size = LionSize.Tile, work = item.work)
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {
                 Text(
-                    item.exercise.name.replaceFirstChar { it.uppercase() }, Modifier.travelsPart(TravelKey.exercise(item.id)), style = LionType.title, color = LionTheme.colors.TextPrimary,
+                    item.exercise.name.replaceFirstChar { it.uppercase() }, Modifier.travelsPart(TravelKey.exercise(item.id), turns = true), style = LionType.title, color = LionTheme.colors.TextPrimary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 Text(

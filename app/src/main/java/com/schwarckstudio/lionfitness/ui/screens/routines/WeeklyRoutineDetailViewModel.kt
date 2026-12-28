@@ -19,6 +19,7 @@ import com.schwarckstudio.lionfitness.domain.logic.weeksDone
 import com.schwarckstudio.lionfitness.domain.model.WeeklyItem
 import com.schwarckstudio.lionfitness.domain.usecase.GetPlansUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
+import com.schwarckstudio.lionfitness.util.ShownById
 import com.schwarckstudio.lionfitness.util.inLanguage
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,15 +27,10 @@ import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class WeeklyDetailUiState(
@@ -60,15 +56,12 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
     private val settings: SettingsRepository, private val sharing: PlanSharing
 ) : ViewModel() {
 
-    private val shownId = MutableStateFlow<String?>(null)
-    private var leaving = false
-
     /** Lo que se puede proponer: nada de estirar ni repetido. */
     private val options: Flow<List<ExerciseOption>> = combine(exercises.getAllExercises(), getReports().map { reports -> reports.flatMap { it.exercises }.groupingBy { it.exerciseId }.eachCount() }) { all, times ->
         all.filter { !it.isStretch && it.sameAs == null }.map { ExerciseOption(it.id, it.name, times[it.id] ?: 0, it.work) }
     }
 
-    val uiState: StateFlow<WeeklyDetailUiState> = shownId.filterNotNull().flatMapLatest { id ->
+    private val shown = ShownById(viewModelScope, WeeklyDetailUiState()) { id ->
         combine(repository.getWeeklyRoutineWithRoutines(id), getPlans(), repository.weeklyRuns(id), options, settings.setGoals.map(SetGoals::read)) { plan, plans, runs, options, goals ->
             val item = plans.weekly.find { it.id == id }
             if (plan == null || item == null) return@combine WeeklyDetailUiState(isLoading = false, error = inLanguage("Quizá lo borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash."))
@@ -81,13 +74,11 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
                 inUse = plans.inUse, isLoading = false
             )
         }
-    }.filter { !leaving }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WeeklyDetailUiState())
+    }
+
+    fun stateOf(weeklyRoutineId: String): StateFlow<WeeklyDetailUiState> = shown[weeklyRoutineId]
 
     val shareState: StateFlow<ShareState?> = sharing.state
-
-    fun loadWeeklyRoutine(weeklyRoutineId: String) {
-        shownId.value = weeklyRoutineId
-    }
 
     fun shareWeeklyRoutine(weeklyRoutineId: String) = sharing.share(viewModelScope, weeklyRoutineId, ExportType.WEEKLY_ROUTINE)
 
@@ -99,15 +90,15 @@ class WeeklyRoutineDetailViewModel @Inject constructor(
     fun stop(weeklyRoutineId: String, reason: String?) = launchOn { setWeeklyRoutineInactive(weeklyRoutineId, reason) }
 
     /** Añade a la rutina de ese día lo que se propone. [onAdded] recibe cómo deshacerlo. */
-    fun add(fix: PlanFix, onAdded: (undo: () -> Unit) -> Unit) {
-        val routine = uiState.value.item?.week?.days?.get(fix.day) ?: return
+    fun add(weeklyRoutineId: String, fix: PlanFix, onAdded: (undo: () -> Unit) -> Unit) {
+        val routine = shown[weeklyRoutineId].value.item?.week?.days?.get(fix.day) ?: return
         viewModelScope.launch {
             if (repository.addExercise(routine.id, fix.exercise.id, fix.sets)) onAdded { launchOn { removeExercise(routine.id, fix.exercise.id) } }
         }
     }
 
     fun softDeleteWeeklyRoutine(weeklyRoutineId: String, onDeleted: () -> Unit) {
-        leaving = true
+        shown.leave(weeklyRoutineId)
         viewModelScope.launch {
             repository.softDeleteWeeklyRoutine(weeklyRoutineId)
             onDeleted()

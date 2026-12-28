@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,14 +69,13 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 @Composable
 fun ProgramDetailScreen(programId: String, ask: ProgramAsk? = null, viewModel: ProgramDetailViewModel = hiltViewModel()) {
     val navigator = LocalNavigator.current
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by remember(programId) { viewModel.stateOf(programId) }.collectAsStateWithLifecycle()
     val shareState by viewModel.shareState.collectAsStateWithLifecycle()
     var starting by rememberSaveable { mutableStateOf(false) }
     // La semana abierta; hasta que se toca una, la de ahora. Cero, ninguna
     var chosen by rememberSaveable { mutableStateOf<Int?>(null) }
     var asked by rememberSaveable { mutableStateOf(ask) }
     val toasts = LocalToasts.current
-    LaunchedEffect(programId) { viewModel.loadProgram(programId) }
 
     val program = state.program
     val item = state.item

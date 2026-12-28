@@ -50,6 +50,7 @@ internal fun RoutineWithExercises.toLook(lines: List<RoutineExerciseCrossRef>, s
     return RoutineLook(
         id = routine.id, name = routine.name, iconKey = routine.iconKey, ownColor = routine.color, minutes = (routine.suggestedDuration / 60_000).toInt(),
         isFavorite = routine.isFavorite, isImported = routine.isImported, folder = routine.folder,
+        about = routine.description, difficulty = routine.difficulty, isAiMade = routine.isAiCreated, imageUrl = routine.imageUrl,
         exercises = lines.sortedBy { it.orderIndex }.mapNotNull { line ->
             val entity = catalog[line.exerciseId] ?: return@mapNotNull null
             val exercise = entity.toDomain()

@@ -19,7 +19,7 @@ import com.schwarckstudio.lionfitness.domain.logic.HomeTop
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.PosterMemory
-import com.schwarckstudio.lionfitness.ui.components.navigation.PosterTravel
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterTravel
 import com.schwarckstudio.lionfitness.ui.theme.LionFitnessTheme
 import kotlin.random.Random
 import org.junit.Rule
@@ -49,7 +49,7 @@ class HomeDeckTest {
             LionFitnessTheme(darkTheme = false) {
                 SharedTransitionLayout {
                     AnimatedContent(0, label = "") { _ ->
-                        val travel = remember { PosterTravel(this@SharedTransitionLayout, this@AnimatedContent, PosterMemory()) }
+                        val travel = rememberPosterTravel(this@SharedTransitionLayout, this@AnimatedContent, remember { PosterMemory() }, 0)
                         CompositionLocalProvider(LocalPosterTravel provides travel) { HomeTopCards(top, plan, nothing, 100.dp, isFirst = false) }
                     }
                 }

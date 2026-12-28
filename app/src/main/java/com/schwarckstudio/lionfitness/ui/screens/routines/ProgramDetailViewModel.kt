@@ -16,19 +16,14 @@ import com.schwarckstudio.lionfitness.domain.usecase.GetPlansUseCase
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.WeekKilos
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseFocus
 import com.schwarckstudio.lionfitness.ui.screens.routines.creation.PhaseSupplement
+import com.schwarckstudio.lionfitness.util.ShownById
 import com.schwarckstudio.lionfitness.util.inLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
@@ -67,22 +62,17 @@ class ProgramDetailViewModel @Inject constructor(
     private val repository: RoutinesRepository, private val getPlans: GetPlansUseCase, private val sharing: PlanSharing
 ) : ViewModel() {
 
-    private val shownId = MutableStateFlow<String?>(null)
-    private var leaving = false
-
-    val uiState: StateFlow<ProgramDetailUiState> = shownId.filterNotNull().flatMapLatest { id ->
+    private val shown = ShownById(viewModelScope, ProgramDetailUiState()) { id ->
         combine(repository.getProgramWithWeeklyRoutines(id), repository.getProgramWeeklyRoutineCrossRefs(id), getPlans(), repository.programRuns(id)) { program, refs, plans, runs ->
             val item = plans.programs.find { it.id == id }
             if (program == null || item == null) ProgramDetailUiState(isLoading = false, error = inLanguage("Quizá lo borraste. Mira en la papelera.", "Maybe you deleted it. Check the trash."))
             else ProgramDetailUiState(program.program, item, refs.toPhases(), runs, plans.inUse, item.kilos(plans.done), plans.weekly, isLoading = false)
         }
-    }.filter { !leaving }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProgramDetailUiState())
+    }
+
+    fun stateOf(programId: String): StateFlow<ProgramDetailUiState> = shown[programId]
 
     val shareState: StateFlow<ShareState?> = sharing.state
-
-    fun loadProgram(programId: String) {
-        shownId.value = programId
-    }
 
     fun shareProgram(programId: String) = sharing.share(viewModelScope, programId, ExportType.PROGRAM)
 
@@ -95,7 +85,7 @@ class ProgramDetailViewModel @Inject constructor(
     fun stop(programId: String, reason: String?) = launchOn { stopProgram(programId, reason) }
 
     fun softDeleteProgram(programId: String, onDeleted: () -> Unit) {
-        leaving = true
+        shown.leave(programId)
         viewModelScope.launch {
             repository.softDeleteProgram(programId)
             onDeleted()

@@ -239,6 +239,11 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
   salir (`staysWith`) y lo del cartel (`overTravel`) entra cuando ya casi ha llegado. En una pantalla solo lo lleva una pieza por rutina.
 - **Lo que está en las dos pantallas viaja** (`TravelKey`): el nombre (`travelsName`), la figura y el nombre de cada ejercicio (`travelsPart`), de la
   tarjeta a su fila y de la fila a la ficha del ejercicio, y el botón de empezar (`travelsButton`). Una figura pasa por debajo de los nombres.
+- **Un solo movimiento por pantalla** (`PosterTravel.away`): cartel, hoja, textos y botones salen de él, y al dar la vuelta a medio camino todo la da a la vez. Un
+  fundido con su propio reloj parpadea al entrar y salir deprisa.
+- **Lo que viaja se dibuja una vez** (`Meeting`): nunca se apaga uno mientras se enciende el otro, que deja ver el fondo por los dos. Si la letra cambia, se cambian a medio camino.
+- **La hoja del detalle sube entera** (`risesOver`), nunca medio transparente: se vería el corte del cartel por debajo. Lo que lleva dentro espera en su sitio (`waitsInside`).
+- **Un detalle enseña lo suyo desde el primer fotograma**: un estado por cosa (`ShownById`), y lo que se ve de entrada sale de lo que ya traía la tarjeta (`RoutineLook`).
 - **De una pantalla a otra** (`rememberScreenTurn`): primero se monta la nueva con la vieja quieta delante y solo entonces se mueven. Montar cuesta, y
   si el reloj corriera mientras tanto la animación aparecería ya por la mitad.
 - **Pasar de página** (`lionPagerFling`): con correrla un 18 % basta. Todo deslizador lo lleva, y se une a lo elegido fuera con `PagerSync`.

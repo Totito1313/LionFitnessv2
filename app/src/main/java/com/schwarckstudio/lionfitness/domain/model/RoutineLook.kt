@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.domain.model
 
 import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Difficulty
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
@@ -64,6 +65,11 @@ data class RoutineLook(
     val isImported: Boolean = false,
     /** La carpeta en la que está, si está en alguna. */
     val folder: String? = null,
+    /** Lo que la persona escribió de ella, su dificultad, si la propuso una IA y la foto que le puso. */
+    val about: String? = null,
+    val difficulty: Difficulty? = null,
+    val isAiMade: Boolean = false,
+    val imageUrl: String? = null,
     val exercises: List<PlannedLine> = emptyList(),
     val last: LastTime? = null
 ) {

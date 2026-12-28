@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
-import com.schwarckstudio.lionfitness.data.local.entity.RoutineEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
@@ -104,11 +104,9 @@ private const val NO_BREAK = '\u00A0'
 @Composable
 fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = hiltViewModel()) {
     val navigator = LocalNavigator.current
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by remember(routineId) { viewModel.stateOf(routineId) }.collectAsStateWithLifecycle()
     val shareState by viewModel.shareState.collectAsStateWithLifecycle()
-    LaunchedEffect(routineId) { viewModel.loadRoutine(routineId) }
 
-    val routine = state.routine
     // Mientras se lee lo demás, lo que ya se vio de ella en la lista
     val look = state.look ?: LocalPosterTravel.current?.lookOf(routineId).takeIf { state.error == null }
     val color = look?.color ?: RoutineKind.Other.color
@@ -130,7 +128,7 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
         title = look?.name ?: stringResource(R.string.detail_routine),
         isLoading = state.isLoading && look == null,
         error = state.error,
-        isFavorite = routine?.isFavorite == true,
+        isFavorite = look?.isFavorite == true,
         actions = DetailActions(
             onEdit = { navigator.navigate(Screen.CreateRoutine(routineId, isEditMode = true)) },
             onDuplicate = { navigator.navigate(Screen.CreateRoutine(routineId, isEditMode = false)) },
@@ -154,14 +152,15 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
             ) { close -> LionDropdownMenuItem(stringResource(R.string.plans_repeat_last), { close(); navigator.navigate(Screen.RepeatWorkout(last.sessionId)) }, icon = UiIcons.Repeat) }
         },
         poster = DetailPoster(
-            color, look?.shape, look?.kind ?: RoutineKind.Other, routine?.imageUrl,
+            color, look?.shape, look?.kind ?: RoutineKind.Other, look?.imageUrl,
             touch = BodyTouch(muscle, isTurned, stringResource(R.string.detail_touch_body), choose).takeIf { look?.exercises?.isNotEmpty() == true }, onTurn = { turned = !isTurned }, look = look
-        ) { if (look != null) RoutinePoster(routine, look, muscle, choose) }
+        ) { if (look != null) RoutinePoster(look, muscle, choose) }
     ) {
-        if (routine == null || look == null) return@DetailScaffold
+        if (look == null) return@DetailScaffold
         AnimatedContent(muscle, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "linesHeader") { chosen ->
             if (chosen != null) return@AnimatedContent MuscleBar(look, chosen, color, { muscle = null })
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+            // Con el alto del botón desde el principio: el plan se lee un momento después, y al salir empujaba la lista
+            Row(Modifier.heightIn(min = LionButtonSize.Small.height), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                 Text(
                     "${pluralStringResource(R.plurals.detail_exercises, look.exercises.size, look.exercises.size)}, ${pluralStringResource(R.plurals.train_sets_count, look.sets, look.sets)}",
                     Modifier.weight(1f).semantics { heading() }, LionTheme.colors.TextPrimary, style = LionType.title
@@ -175,7 +174,7 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
             }
         }
         // La descripción automática solo repite los nombres de los ejercicios, que ya están abajo
-        if (!routine.description.isNullOrBlank() && look.exercises.none { routine.description.startsWith(it.name) }) ExpandableText(routine.description)
+        look.about?.takeIf { about -> about.isNotBlank() && look.exercises.none { about.startsWith(it.name) } }?.let { ExpandableText(it) }
         RoutineLines(look, color, muscle) { navigator.navigate(Screen.ExerciseDetail(it)) }
         state.nextLoad?.let { (name, load) -> NextTime(name, load) }
         if (state.history.isNotEmpty()) History(state.history, color) { navigator.navigate(Screen.WorkoutDetail(it)) }
@@ -187,14 +186,14 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
 
 /** Lo que va escrito en el cartel: el nombre, cuánto dura, cuándo se hizo y las series de lo que más trabaja, que se tocan igual que el cuerpo. */
 @Composable
-private fun ColumnScope.RoutinePoster(routine: RoutineEntity?, look: RoutineLook, chosen: Muscle?, onChoose: (Muscle) -> Unit) {
+private fun ColumnScope.RoutinePoster(look: RoutineLook, chosen: Muscle?, onChoose: (Muscle) -> Unit) {
     PosterTitle(look.name, Modifier.travelsName(look.id))
     PosterLine(
-        listOfNotNull(look.minutes.takeIf { it > 0 }?.let { "$it min" }, routine?.difficulty?.label, look.last?.let { daysAgoText(it.day) })
+        listOfNotNull(look.minutes.takeIf { it > 0 }?.let { "$it min" }, look.difficulty?.label, look.last?.let { daysAgoText(it.day) })
             .joinToString(" · ") { it.replace(' ', NO_BREAK) }, Modifier.fillMaxWidth(0.6f)
     )
     val tags = listOfNotNull(
-        (R.string.plans_favorite to UiIcons.HeartFilled).takeIf { look.isFavorite }, (R.string.detail_imported to UiIcons.Share).takeIf { look.isImported }, (R.string.detail_ai_made to UiIcons.Sparkle).takeIf { routine?.isAiCreated == true }
+        (R.string.plans_favorite to UiIcons.HeartFilled).takeIf { look.isFavorite }, (R.string.detail_imported to UiIcons.Share).takeIf { look.isImported }, (R.string.detail_ai_made to UiIcons.Sparkle).takeIf { look.isAiMade }
     )
     if (tags.isNotEmpty()) PosterTags(tags.map { (text, icon) -> stringResource(text) to icon })
     Column(Modifier.padding(top = LionSpace.x10).heightIn(min = 170.dp)) {

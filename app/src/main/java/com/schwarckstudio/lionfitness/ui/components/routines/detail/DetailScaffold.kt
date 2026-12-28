@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
@@ -72,8 +73,10 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.overTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
+import com.schwarckstudio.lionfitness.ui.components.navigation.risesOver
 import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
+import com.schwarckstudio.lionfitness.ui.components.navigation.waitsInside
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.screens.routines.ShareState
@@ -214,12 +217,12 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
     val barPx = with(LocalDensity.current) { barBottom.roundToPx() }
     LaunchedEffect(barPx) { snapshotFlow { scroll.value < posterHeight.intValue - barPx || posterHeight.intValue == 0 }.collect { bar.isOver = it } }
 
+    // Llena la pantalla: quieto no tiene esquinas, y las de la tarjeta de la que sale se van cerrando por el camino
+    val move = rememberPosterMove(poster.look, BodyPose(tokens.poster.body.dp, 0.76f, 0.52f, barBottom + LionSpace.x8))
     BoxWithConstraints(Modifier.fillMaxSize().background(panel)) {
         val screen = constraints.maxHeight
         Layout(
             content = {
-                // Llena la pantalla: quieto no tiene esquinas, y las de la tarjeta de la que sale se van cerrando por el camino
-                val move = rememberPosterMove(poster.look, BodyPose(tokens.poster.body.dp, 0.76f, 0.52f, barBottom + LionSpace.x8))
                 Box(Modifier.travels(poster.look, move).background(poster.color)) {
                     if (poster.imageUrl != null) {
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
@@ -234,12 +237,14 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                         )
                     }
                 }
-                val over = if (poster.look != null) Modifier.overTravel() else Modifier
+                val over = if (poster.look != null) Modifier.overTravel(move) else Modifier
                 Column(over.padding(start = LionSpace.x20, end = LionSpace.x20, top = barBottom + LionSpace.x12, bottom = LionSpace.x28), content = poster.content)
                 // Aquí dentro ya se está sobre una superficie, como en una tarjeta
+                val rise: GraphicsLayerScope.() -> Float = { (screen - posterHeight.intValue).toFloat() }
                 CompositionLocalProvider(LocalCardDepth provides 1) {
                     Column(
-                        (if (poster.look != null) Modifier.overTravel(rises = true) else Modifier).clip(corners).background(panel).padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
+                        (if (poster.look != null) Modifier.risesOver(move, distance = rise) else Modifier).clip(corners).background(panel).then(if (poster.look != null) Modifier.waitsInside(move, rise) else Modifier)
+                            .padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
                         verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                     ) {
                         content()
@@ -262,7 +267,7 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
             }
         }
         // Por encima del panel también mientras viajan: si no, aparecía, lo tapaba y volvía
-        BottomAction(Modifier.align(Alignment.BottomCenter).then(if (poster.look != null) Modifier.overTravel(rises = true, above = true) else Modifier), panel, bottomButton)
+        BottomAction(Modifier.align(Alignment.BottomCenter).then(if (poster.look != null) Modifier.risesOver(move, above = true) { size.height } else Modifier), panel, bottomButton)
     }
 }
 

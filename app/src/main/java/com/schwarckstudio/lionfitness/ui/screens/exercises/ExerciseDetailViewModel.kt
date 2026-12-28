@@ -33,12 +33,11 @@ import com.schwarckstudio.lionfitness.domain.usecase.GetRoutineLooksUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.LoadBase
 import com.schwarckstudio.lionfitness.ui.screens.training.components.ExerciseSession
 import com.schwarckstudio.lionfitness.ui.screens.training.components.sessionsOf
+import com.schwarckstudio.lionfitness.util.ShownById
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -46,7 +45,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -77,25 +75,23 @@ class ExerciseDetailViewModel @Inject constructor(
     getLooks: GetRoutineLooksUseCase
 ) : ViewModel() {
 
-    private val exerciseId = MutableStateFlow<String?>(null)
-
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<ExerciseDetailUiState> = exerciseId.filterNotNull()
-        .flatMapLatest { id ->
-            // Lo suyo sale enseguida; lo que hay que buscar entre todo lo demás se añade cuando está
-            val catalog = settings.language.flatMapLatest { getExercises(it) }
-            val around = combine(getExercise(id).filterNotNull(), catalog, getLooks(), workouts.getAllSessionsWithSets(), settings.coachWish) { exercise, all, looks, sessions, wish ->
-                val times = sessions.flatMap { (_, sets) -> sets.map { it.exerciseId }.distinct() }.groupingBy { it }.eachCount()
-                looks.byId.values.filter { look -> look.exercises.any { it.exerciseId == id } } to similarTo(exercise, all, times, gear = wish.gear)
-            }.flowOn(Dispatchers.Default).onStart { emit(emptyList<RoutineLook>() to emptyList()) }
-            val self = combine(users.profile, body.getAll()) { profile, measures -> Gender.from(profile.gender) to (measures.filter { it.metric == BodyMetric.WEIGHT }.maxByOrNull { it.day }?.value ?: profile.weight) }
-            combine(getExercise(id), workouts.getAllSessionsWithSets(), around, settings.care, self) { exercise, all, (routines, similar), cares, (gender, weight) ->
-                val care = exercise?.let { one -> cares.firstOrNull { one.strains(listOf(it)) } }
-                val (rivals, lacks) = rivalsOf(id, all, gender, weight)
-                ExerciseDetailUiState(exercise, all.sessionsOf(id), getNextLoad(id), exercise?.let { baseOf(it) }, routines, similar, care, if (care == null) null else similar.firstOrNull { !it.exercise.strains(cares) }?.exercise, rivals, lacks)
-            }
+    private val shown = ShownById(viewModelScope, ExerciseDetailUiState()) { id ->
+        // Lo suyo sale enseguida; lo que hay que buscar entre todo lo demás se añade cuando está
+        val catalog = settings.language.flatMapLatest { getExercises(it) }
+        val around = combine(getExercise(id).filterNotNull(), catalog, getLooks(), workouts.getAllSessionsWithSets(), settings.coachWish) { exercise, all, looks, sessions, wish ->
+            val times = sessions.flatMap { (_, sets) -> sets.map { it.exerciseId }.distinct() }.groupingBy { it }.eachCount()
+            looks.byId.values.filter { look -> look.exercises.any { it.exerciseId == id } } to similarTo(exercise, all, times, gear = wish.gear)
+        }.flowOn(Dispatchers.Default).onStart { emit(emptyList<RoutineLook>() to emptyList()) }
+        val self = combine(users.profile, body.getAll()) { profile, measures -> Gender.from(profile.gender) to (measures.filter { it.metric == BodyMetric.WEIGHT }.maxByOrNull { it.day }?.value ?: profile.weight) }
+        combine(getExercise(id), workouts.getAllSessionsWithSets(), around, settings.care, self) { exercise, all, (routines, similar), cares, (gender, weight) ->
+            val care = exercise?.let { one -> cares.firstOrNull { one.strains(listOf(it)) } }
+            val (rivals, lacks) = rivalsOf(id, all, gender, weight)
+            ExerciseDetailUiState(exercise, all.sessionsOf(id), getNextLoad(id), exercise?.let { baseOf(it) }, routines, similar, care, if (care == null) null else similar.firstOrNull { !it.exercise.strains(cares) }?.exercise, rivals, lacks)
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExerciseDetailUiState())
+    }
+
+    fun stateOf(exerciseId: String): StateFlow<ExerciseDetailUiState> = shown[exerciseId]
 
     /** El máximo es el calculado de su mejor serie: quien entrena no suele probar una sola repetición. */
     private suspend fun rivalsOf(id: String, all: List<WorkoutSessionWithSets>, gender: Gender?, weight: Double?): Pair<CompetitorPlace?, Lacks?> {
@@ -108,13 +104,11 @@ class ExerciseDetailViewModel @Inject constructor(
     }
 
     /** La etiqueta que ya traía la máquina: se recuerda de qué ejercicio es. */
-    fun linkSticker(tag: String) {
-        val exercise = uiState.value.exercise ?: return
-        viewModelScope.launch { settings.linkSticker(tag, exercise.id) }
+    fun linkSticker(exerciseId: String, tag: String) {
+        viewModelScope.launch { settings.linkSticker(tag, exerciseId) }
     }
 
-    fun toggleFavorite() {
-        val exercise = uiState.value.exercise ?: return
+    fun toggleFavorite(exercise: Exercise) {
         viewModelScope.launch { exerciseRepository.setFavorite(exercise.id, !exercise.isFavorite) }
     }
 
@@ -122,17 +116,11 @@ class ExerciseDetailViewModel @Inject constructor(
     private suspend fun baseOf(exercise: Exercise): LoadBase? =
         if (exercise.measure != Measure.WEIGHT) null else LoadBase.of(exercise.toEntity(), workouts.getWorkingSets(exercise.id), settings.availablePlates.first(), System.currentTimeMillis())
 
-    fun setTrainingMax(kilos: Double?) {
-        val exercise = uiState.value.exercise ?: return
-        viewModelScope.launch { exerciseRepository.setTrainingMax(exercise.id, kilos) }
+    fun setTrainingMax(exerciseId: String, kilos: Double?) {
+        viewModelScope.launch { exerciseRepository.setTrainingMax(exerciseId, kilos) }
     }
 
-    fun setLoadRule(rule: LoadRule?) {
-        val exercise = uiState.value.exercise ?: return
-        viewModelScope.launch { exerciseRepository.setLoadRule(exercise.id, rule) }
-    }
-
-    fun setExerciseId(id: String) {
-        exerciseId.value = id
+    fun setLoadRule(exerciseId: String, rule: LoadRule?) {
+        viewModelScope.launch { exerciseRepository.setLoadRule(exerciseId, rule) }
     }
 }
