@@ -1,7 +1,5 @@
 package com.schwarckstudio.lionfitness.ui.screens.settings
 
-import android.content.ActivityNotFoundException
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -31,12 +29,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.LegalPage
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
+import com.schwarckstudio.lionfitness.ui.components.kit.open
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberPageOpener
+import com.schwarckstudio.lionfitness.ui.components.kit.title
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
@@ -55,6 +57,7 @@ fun LicenseScreen() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val toasts = LocalToasts.current
+    val openPage = rememberPageOpener()
     ConfigureTopBar(stringResource(R.string.settings_about_app), onBackClick = { navigator.back() })
 
     Column(
@@ -70,6 +73,12 @@ fun LicenseScreen() {
             LionGroup(stringResource(R.string.credits_made)) {
                 LionRow(stringResource(R.string.credits_title), icon = UiIcons.Link, subtitle = stringResource(R.string.credits_row), onClick = { navigator.navigate(Screen.Credits) })
             }
+            LionGroup(stringResource(R.string.legal_title)) {
+                LegalPage.entries.forEachIndexed { index, page ->
+                    if (index > 0) RowDivider()
+                    LionRow(stringResource(page.title), icon = if (page == LegalPage.Privacy) UiIcons.Lock else UiIcons.Note, onClick = { openPage(page.url) })
+                }
+            }
             LionGroup(stringResource(R.string.license_contact)) {
                 val subject = stringResource(R.string.license_contact_subject)
                 val noMail = stringResource(R.string.license_error_no_email_app)
@@ -81,7 +90,9 @@ fun LicenseScreen() {
                 LionRow(stringResource(R.string.license_telegram), icon = UiIcons.Users, onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM))) { toasts.show(noBrowser, LionTone.Warning) } })
             }
         }
-        Spacer(Modifier.height(LionSpace.x28))
+        Spacer(Modifier.height(LionSpace.x22))
+        Text(stringResource(R.string.legal_not_medical), Modifier.fillMaxWidth().padding(horizontal = LionSpace.x4), style = LionType.secondary, color = LionTheme.colors.TextSecondary)
+        Spacer(Modifier.height(LionSpace.x22))
         Text(
             stringResource(R.string.license_rights, LocalDate.now().year), Modifier.fillMaxWidth(),
             style = LionType.caption, color = LionTheme.colors.TextSecondary, textAlign = TextAlign.Center
@@ -114,11 +125,5 @@ private fun AboutHeader(onAdmin: () -> Unit) {
 
 private const val ADMIN_TAPS = 5
 private const val TAP_PAUSE = 800L
-internal const val CONTACT_EMAIL = "alanleones2013@gmail.com"
+internal const val CONTACT_EMAIL = "soporte@schwarckdev.com"
 private const val TELEGRAM = "https://t.me/+gEx5B3jPHu4zM2Ux"
-
-internal fun Context.open(intent: Intent, onNoApp: () -> Unit) = try {
-    startActivity(intent)
-} catch (e: ActivityNotFoundException) {
-    onNoApp()
-}

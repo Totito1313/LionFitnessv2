@@ -3,6 +3,23 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 28 de diciembre de 2026, segunda tanda · Lo que pide Google para la 1.0, y la rutina que se abría con la anterior
+
+**Hecho**
+- **Abrir una rutina enseñaba la anterior (LF-928).** Los detalles comparten ViewModel, y con un solo estado Pierna empezaba siendo Empuje: a mitad del camino cambiaba de color y le daba
+  la vuelta al cuerpo. Ahora hay un estado por cosa (`ShownById`), en rutinas, planes, programas y ejercicios. De paso: tras borrar una rutina, el detalle de las demás se quedaba con la borrada.
+- **La primera vez, la lista desaparecía y volvía a entrar:** el detalle esperaba a leer la rutina aunque ya la tenía. Todo lo que enseña de entrada va en `RoutineLook`.
+- **Parpadeos al entrar y salir deprisa:** cada pieza tenía su propio fundido. Ahora todo sale de un solo movimiento por pantalla (`PosterTravel.away`), y lo que está en las dos se dibuja una vez.
+- **El corte del cartel que se veía por debajo de la hoja:** la hoja entraba medio transparente. Ahora sube entera, y sus textos esperan en su sitio a que lleguen los nombres.
+- **Normas de Google Play (LF-808):** privacidad y condiciones enlazadas, aviso de salud, y denunciar respuestas de la IA y avisos de un gimnasio (`private.flags`, migración `denuncias_y_borrado`).
+  Borrar la cuenta se lleva también los planes compartidos con un código.
+- **Ficha y formularios de Play Console** en [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md), con ícono y gráfico en `docs/tienda`. Las tres páginas de la web están en una rama de su repositorio.
+
+**Decisiones que conviene recordar**
+- **Las animaciones de los ejercicios son de Gym visual.** Vienen de `hasaneyldrm/exercises-dataset`, cuya licencia MIT cubre el código y los datos y deja fuera las imágenes. La 1.0 sale sin ellas.
+- La cuenta de Play Console es personal y nueva: prueba cerrada con 12 personas y 14 días antes de publicar.
+- El registro del teléfono está lleno de «Shader compilation failed» del chip gráfico. Salen también con otras apps y no coinciden con los parpadeos: no era eso.
+
 ## 28 de diciembre de 2026 · El acento en todo, y la tarjeta que se abre sin tirón
 
 El autor la probó varios días: «la mayoría de las cosas funcionan muy bien». Esto es lo que pidió después.

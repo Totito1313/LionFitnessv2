@@ -7,14 +7,18 @@ Qué falta para publicar, quién lo hace y en qué orden. Lo que exige Google se
 - Versión de tienda con R8, perfil base y `targetSdk` 36, que es lo que Google Play pide a una app nueva desde agosto de 2026.
 - Número de versión que sube solo, informe de fallos que envía la persona, licencias y borrar la cuenta desde la app.
 - La versión de tienda sale **sin las animaciones** de los ejercicios (`EXERCISE_GIFS`): enseña la figura de cada uno.
+- Dentro de la app (LF-808): privacidad y condiciones enlazadas en *Acerca de*, en el acceso, en Comunidad, al dar de alta un gimnasio y en Health Connect; el aviso de que no
+  es un producto sanitario; y «Denunciar» en cada respuesta de la IA y en los avisos de un gimnasio, sin salir de la app.
+- Escrito y listo para copiar: la ficha en español e inglés y todas las respuestas, en [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md).
+- La cuenta de Play Console es **personal y posterior al 13 de noviembre de 2023**: antes de publicar hace falta la prueba cerrada, con **12 personas durante 14 días seguidos**.
 
 ## Lo que solo puede hacer el autor
 
 | # | Qué | Por qué manda |
 |---|---|---|
-| 1 | Decir de qué tipo es su cuenta de Play Console y cuándo se creó | Una cuenta **personal** posterior al 13 de noviembre de 2023 necesita una prueba cerrada con **12 personas durante 14 días seguidos** antes de publicar. Una de empresa, no |
+| 1 | Juntar a 15 o 20 personas con Android y su correo de Google | Hacen falta 12 apuntadas 14 días seguidos: con 12 justas, una que se salga vuelve a empezar la cuenta |
 | 2 | Crear la llave de subida y guardarla en dos sitios | Sin ella `bundleRelease` sale sin firmar: `LION_UPLOAD_KEYSTORE`, `LION_UPLOAD_PASSWORD`, `LION_UPLOAD_ALIAS` |
-| 3 | Decidir las animaciones | Pedir permiso a ExerciseDB, o publicar sin ellas |
+| 3 | Decidir las animaciones | Son las de [`hasaneyldrm/exercises-dataset`](https://github.com/hasaneyldrm/exercises-dataset). Su licencia MIT cubre el código y los datos, y **deja fuera las imágenes**: son de Gym visual, y su `NOTICE.md` dice que copiar el repositorio no da derecho a usarlas. Pedir la licencia a [Gym visual](https://gymvisual.com/), o publicar sin ellas |
 | 4 | Decidir si la 1.0 lleva suscripción | Sin ella se puede publicar antes: la nube queda apagada para todos y la app sirve entera |
 | 5 | En Supabase: contraseñas filtradas y un correo propio (SMTP) | El correo de fábrica tiene un tope muy bajo para gente de verdad |
 
@@ -22,8 +26,8 @@ Qué falta para publicar, quién lo hace y en qué orden. Lo que exige Google se
 
 | # | Qué | Detalle |
 |---|---|---|
-| 1 | Página de privacidad en `schwarckdev.com/lionfitness/privacidad` | Tiene que ser la misma que se enseña en Health Connect. Va en el repositorio de la web |
-| 2 | Página para pedir que se borre la cuenta sin la app | Google Play la pide a toda app con cuentas |
+| 1 | Subir a la web `privacidad`, `condiciones` y `borrar-cuenta` | Hechas en español e inglés, en su repositorio. **La app ya las enlaza**: tienen que estar antes que la versión |
+| 2 | Compilar la 1.0 con la llave de subida | `bundleRelease` sale sin firmar hasta que exista |
 | 3 | Seguridad de los datos | Qué sale del teléfono y para qué: cuenta, entrenos si se enciende la nube, y lo que se cuenta en Comunidad |
 | 4 | Declaración de apps de salud | Health Connect: escribe entrenos, peso y grasa; lee peso, grasa y pulso. Cada permiso, con su porqué |
 | 5 | Declaración del servicio en primer plano (`health`) | El entreno en marcha y su descanso, con un vídeo corto |

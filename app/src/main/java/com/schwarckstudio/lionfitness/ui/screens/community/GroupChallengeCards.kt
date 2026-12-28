@@ -137,7 +137,7 @@ private fun Ranking(challenge: GroupChallenge, metric: GroupMetric, most: Int) {
 @Composable
 internal fun GroupChallengeSheet(challenge: GroupChallenge, isWorking: Boolean, viewModel: CommunityViewModel, onDismiss: () -> Unit) {
     var reporting by remember { mutableStateOf(false) }
-    if (reporting) return ReportSheet(isWorking, { viewModel.reportChallenge(challenge.id, it, onDismiss) }, onDismiss)
+    if (reporting) return ReportSheet(isWorking, { viewModel.reportChallenge(challenge.id, it, onDismiss) }, onDismiss = onDismiss)
     val metric = challenge.measures ?: return
     val today = LocalDate.now()
     val isOver = challenge.phase(today) == ChallengePhase.Over

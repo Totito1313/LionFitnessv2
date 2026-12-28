@@ -1,10 +1,13 @@
 package com.schwarckstudio.lionfitness.ui.screens.trainer
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.ai.AiClient
 import com.schwarckstudio.lionfitness.data.ai.AiException
 import com.schwarckstudio.lionfitness.data.ai.AiKeyStore
+import com.schwarckstudio.lionfitness.data.repository.FlagRepository
+import com.schwarckstudio.lionfitness.data.repository.ServerException
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.AiEvent
 import com.schwarckstudio.lionfitness.domain.logic.AiFacts
@@ -15,6 +18,7 @@ import com.schwarckstudio.lionfitness.domain.logic.AiSetup
 import com.schwarckstudio.lionfitness.domain.logic.aiPackage
 import com.schwarckstudio.lionfitness.domain.logic.has
 import com.schwarckstudio.lionfitness.domain.logic.readAiPlan
+import com.schwarckstudio.lionfitness.domain.model.ReportReason
 import com.schwarckstudio.lionfitness.domain.usecase.GetAiFactsUseCase
 import com.schwarckstudio.lionfitness.util.inLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,8 +34,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Algo que se ha dicho. [plan]: trae una rutina que se puede guardar. */
-data class Said(val message: AiMessage, val plan: Boolean = false, val cut: Boolean = false)
+/** Algo que se ha dicho. [plan]: trae una rutina que se puede guardar. [flagged]: se ha denunciado. */
+data class Said(val message: AiMessage, val plan: Boolean = false, val cut: Boolean = false, val flagged: Boolean = false)
 
 data class TrainerUiState(
     val isLoading: Boolean = true, val setup: AiSetup? = null, val hasKey: Boolean = false, val said: List<Said> = emptyList(),
@@ -44,7 +48,7 @@ data class TrainerUiState(
 
 /** El entrenador con IA. La conversación no se guarda: al salir de la app se va. */
 @HiltViewModel
-class TrainerViewModel @Inject constructor(private val client: AiClient, private val keys: AiKeyStore, private val settings: SettingsRepository, private val getFacts: GetAiFactsUseCase) : ViewModel() {
+class TrainerViewModel @Inject constructor(private val client: AiClient, private val keys: AiKeyStore, private val settings: SettingsRepository, private val getFacts: GetAiFactsUseCase, private val flags: FlagRepository) : ViewModel() {
     private val _state = MutableStateFlow(TrainerUiState())
     val state: StateFlow<TrainerUiState> = _state.asStateFlow()
     private var facts: AiFacts? = null
@@ -85,6 +89,21 @@ class TrainerViewModel @Inject constructor(private val client: AiClient, private
         asking?.cancel()
         data = null
         _state.update { it.copy(said = emptyList(), answering = null, problem = null, refused = false) }
+    }
+
+    /** Denuncia una respuesta: sale ella sola, sin lo que se preguntó ni los datos. [onDone]: si llegó. */
+    fun flag(said: Said, reason: ReportReason, onDone: (Boolean) -> Unit) {
+        val setup = _state.value.setup ?: return
+        viewModelScope.launch {
+            try {
+                flags.answer("${setup.provider.name} ${setup.model.ifEmpty { setup.provider.model }}", said.message.text, reason)
+                _state.update { state -> state.copy(said = state.said.map { if (it === said) it.copy(flagged = true) else it }) }
+                onDone(true)
+            } catch (e: ServerException) {
+                Log.w("Trainer", "La denuncia no llegó", e)
+                onDone(false)
+            }
+        }
     }
 
     private fun answer(setup: AiSetup) {

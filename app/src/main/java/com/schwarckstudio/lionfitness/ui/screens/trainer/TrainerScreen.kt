@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,14 +57,17 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
+import com.schwarckstudio.lionfitness.ui.screens.community.ReportSheet
 import com.schwarckstudio.lionfitness.ui.screens.share.AiPlanSheet
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -87,6 +92,13 @@ fun TrainerScreen(viewModel: TrainerViewModel = hiltViewModel()) {
     )
     if (settingUp) TrainerSetupSheet(state, viewModel) { settingUp = false }
     plan?.let { answer -> AiPlanSheet(answer) { plan = null } }
+    var flagging by remember { mutableStateOf<Said?>(null) }
+    val toasts = LocalToasts.current
+    val sent = stringResource(R.string.flag_sent)
+    val notSent = stringResource(R.string.flag_not_sent)
+    flagging?.let { said ->
+        ReportSheet(false, { reason -> viewModel.flag(said, reason) { if (it) toasts.show(sent, LionTone.Success) else toasts.show(notSent, LionTone.Warning) }; flagging = null }, stringResource(R.string.flag_answer_note)) { flagging = null }
+    }
     if (state.isLoading) return
     if (!state.isReady) return LazyColumn(Modifier.fillMaxSize(), contentPadding = barsPadding(BottomBar.None)) {
         item {
@@ -103,7 +115,7 @@ fun TrainerScreen(viewModel: TrainerViewModel = hiltViewModel()) {
         val bars = barsPadding(BottomBar.None)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().fadingEdges(list), list, bars, verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             if (state.said.isEmpty()) item(key = "openers") { OpenersCard(state.setup!!.provider.label, viewModel::ask) }
-            itemsIndexed(state.said) { _, said -> SaidCard(said) { plan = said.message.text } }
+            itemsIndexed(state.said) { _, said -> SaidCard(said, { flagging = said }) { plan = said.message.text } }
             if (answering != null) item(key = "answering") {
                 Answer {
                     val text = readableAnswer(answering)
@@ -134,7 +146,7 @@ private fun OpenersCard(name: String, onAsk: (String) -> Unit) = LionCard(Modifi
 }
 
 @Composable
-private fun SaidCard(said: Said, onPlan: () -> Unit) {
+private fun SaidCard(said: Said, onFlag: () -> Unit, onPlan: () -> Unit) {
     if (said.message.isMine) return Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) {
         Text(
             said.message.text, Modifier.fillMaxWidth(MineWidth).padding(start = LionSpace.x40).background(LionTheme.colors.Cta, LionShapes.Card).padding(horizontal = LionSpace.x16, vertical = LionSpace.x12), LionTheme.colors.OnCta,
@@ -146,6 +158,10 @@ private fun SaidCard(said: Said, onPlan: () -> Unit) {
         if (text.isNotEmpty()) Answer {
             SelectionContainer { Text(marked(text), color = LionTheme.colors.TextPrimary, style = LionType.body) }
             if (said.cut) Text(stringResource(R.string.trainer_cut), Modifier.padding(top = LionSpace.x8), LionTheme.colors.TextSecondary, style = LionType.secondary)
+            Text(
+                stringResource(if (said.flagged) R.string.flag_done else R.string.feed_report), Modifier.align(Alignment.End).then(if (said.flagged) Modifier else Modifier.pressable(onFlag)).padding(top = LionSpace.x8),
+                LionTheme.colors.TextTertiary, style = LionType.caption.copy(fontWeight = FontWeight.Bold)
+            )
         }
         if (said.plan) LionPill(onClick = onPlan) { PillHeader(stringResource(R.string.trainer_plan), stringResource(R.string.trainer_plan_note)) { IconCircle(UiIcons.Barbell, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = LionTheme.colors.RoutinePush) } }
     }
@@ -154,7 +170,7 @@ private fun SaidCard(said: Said, onPlan: () -> Unit) {
 private const val MineWidth = 0.92f
 
 @Composable
-private fun Answer(content: @Composable () -> Unit) = LionCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) { content() }
+private fun Answer(content: @Composable ColumnScope.() -> Unit) = LionCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) { content() }
 
 /** Donde se escribe. Mientras contesta, el botón la para. */
 @Composable

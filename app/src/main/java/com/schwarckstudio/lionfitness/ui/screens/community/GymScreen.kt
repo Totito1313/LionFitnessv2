@@ -42,6 +42,7 @@ import com.schwarckstudio.lionfitness.domain.model.GymShare
 import com.schwarckstudio.lionfitness.domain.model.Membership
 import com.schwarckstudio.lionfitness.domain.model.MembershipState
 import com.schwarckstudio.lionfitness.domain.model.MyGym
+import com.schwarckstudio.lionfitness.domain.model.ReportReason
 import com.schwarckstudio.lionfitness.domain.model.localDate
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -54,10 +55,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
@@ -103,7 +107,12 @@ fun GymScreen(gymId: String, viewModel: GymViewModel = hiltViewModel()) {
         onConfirm = { leaving = false; viewModel.leave(gymId) { navigator.back() } }, onDismissRequest = { leaving = false }
     )
     if (showing) ShareSheet(mine, state.shares[gymId] ?: GymShare(days = false), state.isWorking, { viewModel.share(gymId, it) }) { showing = false }
-    reading?.let { PostSheet(it) { reading = null } }
+    reading?.let { post ->
+        val toasts = LocalToasts.current
+        val sent = stringResource(R.string.flag_sent)
+        // Quien lleva el gimnasio no se denuncia: lo quita
+        PostSheet(post, state.isWorking, if (mine.role == null) { reason -> viewModel.flag(post.id, reason) { toasts.show(sent, LionTone.Success); reading = null } } else null) { reading = null }
+    }
 
     val now = remember(mine) { Instant.now() }
     val events = remember(mine) { mine.events(now) }
@@ -167,8 +176,15 @@ internal fun Instant.dayAndTime(locale: Locale): String = "${localDate().text("E
 private fun shortTime(locale: Locale) = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(ZoneId.systemDefault())
 
 @Composable
-private fun PostSheet(post: GymPost, onDismiss: () -> Unit) = LionSheet(onDismiss, title = post.title, subtitle = post.whenText(appLocale) ?: post.created?.localDate()?.text("EEEEdMMMM", appLocale)?.replaceFirstChar { it.uppercase() }) {
-    Text(post.body ?: stringResource(R.string.gym_post_empty), color = LionTheme.colors.TextPrimary, style = LionType.body)
+private fun PostSheet(post: GymPost, isWorking: Boolean, onFlag: ((ReportReason) -> Unit)?, onDismiss: () -> Unit) {
+    var flagging by remember { mutableStateOf(false) }
+    if (flagging && onFlag != null) return ReportSheet(isWorking, onFlag, onDismiss = onDismiss)
+    LionSheet(onDismiss, title = post.title, subtitle = post.whenText(appLocale) ?: post.created?.localDate()?.text("EEEEdMMMM", appLocale)?.replaceFirstChar { it.uppercase() }) {
+        Text(post.body ?: stringResource(R.string.gym_post_empty), color = LionTheme.colors.TextPrimary, style = LionType.body)
+        if (onFlag != null) Text(
+            stringResource(R.string.feed_report), Modifier.pressable({ flagging = true }).padding(top = LionSpace.x14), LionTheme.colors.TextTertiary, style = LionType.caption.copy(fontWeight = FontWeight.Bold)
+        )
+    }
 }
 
 /** «Los días que vas y los récords». */

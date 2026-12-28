@@ -2325,7 +2325,7 @@
     <string name="find_trash">delete recover removed</string>
     <string name="find_account">session sign in out email google name photo</string>
     <string name="find_news">changes update new</string>
-    <string name="find_about">version licence contact help email</string>
+    <string name="find_about">version licence contact help email privacy terms legal data</string>
     <plurals name="layout_widgets">
         <item quantity="one">%d widget</item>
         <item quantity="other">%d widgets</item>
@@ -2814,7 +2814,7 @@
     <string name="cloud_join">It’s mine, join it</string>
     <string name="account_delete">Delete my account</string>
     <string name="account_delete_note">And everything it keeps on the server</string>
-    <string name="account_delete_message">Your account, your profile and your cloud backup are deleted. What’s on this phone stays, and you can keep using the app without an account.</string>
+    <string name="account_delete_message">Your account, your profile, your cloud backup, what you posted in Community and the plans you shared are deleted. What’s on this phone stays, and you can keep using the app without an account.</string>
     <string name="account_delete_hold">Hold to delete it</string>
     <string name="account_delete_undo">This can’t be undone.</string>
     <string name="account_delete_failed">It couldn’t be deleted. Check your connection and try again</string>
@@ -3416,4 +3416,16 @@
     <string name="settings_figures_sample_note">kilos in 54 min</string>
     <string name="settings_figures_again">Drop it again</string>
     <string name="find_figures">numbers animation weight iron tilted fall kilos</string>
+    <!-- LF-808: lo que Google pide enseñar dentro de la app -->
+    <string name="legal_title">Legal</string>
+    <string name="legal_terms">Terms of Use</string>
+    <string name="legal_privacy">Privacy Policy</string>
+    <string name="legal_not_medical">LionFitness is not a medical device and does not diagnose, treat, cure or prevent any medical condition. Before you start training, or if something hurts, talk to a health professional.</string>
+    <string name="legal_accept_account">By signing in with an account you accept the %1$s and the %2$s.</string>
+    <string name="legal_accept_community">By joining you accept the %1$s and the %2$s. Insults, harassment, sexual or violent content, ads and dangerous advice are not allowed.</string>
+    <string name="legal_accept_gym">By registering it you accept the %1$s and the %2$s: they also cover what your gym posts.</string>
+    <string name="flag_answer_note">This answer and the reason are sent. Neither your question nor your data.</string>
+    <string name="flag_sent">Report sent. Thank you</string>
+    <string name="flag_not_sent">It could not be sent. Check your connection and try again</string>
+    <string name="flag_done">Reported</string>
 </resources>

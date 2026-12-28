@@ -39,6 +39,7 @@ import com.schwarckstudio.lionfitness.domain.model.Person
 import com.schwarckstudio.lionfitness.domain.model.PostComment
 import com.schwarckstudio.lionfitness.domain.model.PostedBadge
 import com.schwarckstudio.lionfitness.domain.model.ReportReason
+import com.schwarckstudio.lionfitness.ui.components.kit.LegalNote
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionChip
@@ -76,7 +77,10 @@ internal fun EnterSheet(state: CommunityUiState, viewModel: CommunityViewModel, 
                 LionTextField(name, { name = it.take(LongestName) }, Modifier.weight(1f), label = stringResource(R.string.gym_name), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
             }
             GymColors(color) { color = it }
-            if (me == null) Text(stringResource(R.string.feed_rules), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
+            if (me == null) {
+                Text(stringResource(R.string.feed_rules), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
+                LegalNote(R.string.legal_accept_community, style = LionType.secondary)
+            }
             LionButton(stringResource(if (me == null) R.string.feed_enter_go else R.string.common_save), { viewModel.enter(name, color, onDismiss) }, Modifier.fillMaxWidth(), enabled = name.trim().length >= 2, loading = state.isWorking)
         }
     }
@@ -192,7 +196,7 @@ private const val LongestComment = 400
 @Composable
 internal fun PostMenuSheet(item: FeedItem, isWorking: Boolean, viewModel: CommunityViewModel, onDismiss: () -> Unit) {
     var reporting by remember { mutableStateOf(false) }
-    if (reporting) return ReportSheet(isWorking, { viewModel.report(item.id, null, it, onDismiss) }, onDismiss)
+    if (reporting) return ReportSheet(isWorking, { viewModel.report(item.id, null, it, onDismiss) }, onDismiss = onDismiss)
     val author = item.author ?: return
     LionSheet(onDismiss, title = author.name) {
         if (item.removable) LionRow(stringResource(R.string.common_delete), icon = UiIcons.Trash, subtitle = stringResource(R.string.feed_delete_note), color = LionTheme.colors.NegativeText, onClick = { viewModel.delete(item.id, onDismiss) })
@@ -206,7 +210,7 @@ internal fun PostMenuSheet(item: FeedItem, isWorking: Boolean, viewModel: Commun
 }
 
 @Composable
-internal fun ReportSheet(isWorking: Boolean, onReport: (ReportReason) -> Unit, onDismiss: () -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.feed_report), subtitle = stringResource(R.string.feed_report_why)) {
+internal fun ReportSheet(isWorking: Boolean, onReport: (ReportReason) -> Unit, note: String? = null, onDismiss: () -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.feed_report), subtitle = note ?: stringResource(R.string.feed_report_why)) {
     ReportReason.entries.forEachIndexed { index, reason ->
         if (index > 0) RowDivider()
         LionRow(

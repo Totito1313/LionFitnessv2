@@ -46,6 +46,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
+import com.schwarckstudio.lionfitness.ui.components.kit.LegalNote
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -111,6 +112,7 @@ fun LoginScreen(onDone: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) 
                 stringResource(R.string.auth_guest_note), style = LionType.caption, color = LionTheme.colors.TextSecondary,
                 textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 300.dp)
             )
+            LegalNote(R.string.legal_accept_account, Modifier.padding(top = LionSpace.x18), align = TextAlign.Center)
         }
     }
 }

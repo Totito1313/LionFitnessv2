@@ -7,12 +7,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.repository.AuthRepository
+import com.schwarckstudio.lionfitness.data.repository.FlagRepository
 import com.schwarckstudio.lionfitness.data.repository.GymException
 import com.schwarckstudio.lionfitness.data.repository.GymProblem
 import com.schwarckstudio.lionfitness.data.repository.GymRepository
+import com.schwarckstudio.lionfitness.data.repository.ServerException
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.model.GymShare
 import com.schwarckstudio.lionfitness.domain.model.MyGym
+import com.schwarckstudio.lionfitness.domain.model.ReportReason
 import com.schwarckstudio.lionfitness.service.GymWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -45,7 +48,8 @@ val GymProblem.text: Int
 /** Mis gimnasios: lo guardado sale al momento y al entrar se pregunta si hay algo nuevo. */
 @HiltViewModel
 class GymViewModel @Inject constructor(
-    @ApplicationContext private val context: Context, private val repository: GymRepository, private val settings: SettingsRepository, auth: AuthRepository
+    @ApplicationContext private val context: Context, private val repository: GymRepository, private val settings: SettingsRepository, auth: AuthRepository,
+    private val flags: FlagRepository
 ) : ViewModel() {
     private val work = MutableStateFlow(false to null as Int?)
 
@@ -75,6 +79,15 @@ class GymViewModel @Inject constructor(
     fun leave(gymId: String, onLeft: () -> Unit) = act { repository.leave(gymId); onLeft() }
 
     fun share(gymId: String, share: GymShare) = act { repository.share(gymId, share) }
+
+    fun flag(postId: String, reason: ReportReason, onSent: () -> Unit) = act {
+        try {
+            flags.gymPost(postId, reason)
+        } catch (e: ServerException) {
+            throw GymException(if (e.said == null) GymProblem.Offline else GymProblem.Failed, e)
+        }
+        onSent()
+    }
 
     fun mute(gymId: String, on: Boolean) {
         viewModelScope.launch { settings.setGymMuted(gymId, on) }

@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
@@ -28,6 +30,9 @@ import com.schwarckstudio.lionfitness.data.health.HealthStore
 import com.schwarckstudio.lionfitness.data.health.HealthSync
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.HealthPart
+import com.schwarckstudio.lionfitness.domain.logic.LegalPage
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
+import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
@@ -35,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberPageOpener
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
@@ -141,5 +147,7 @@ fun HealthPrivacySheet(onDismiss: () -> Unit) = LionSheet(onDismiss, title = str
         listOf(R.string.health_privacy_workouts, R.string.health_privacy_body, R.string.health_privacy_pulse, R.string.health_privacy_where).forEach {
             Text(stringResource(it), color = LionTheme.colors.TextPrimary, style = LionType.body)
         }
+        val open = rememberPageOpener()
+        LionButton(stringResource(R.string.legal_privacy), { open(LegalPage.Privacy.url) }, Modifier.fillMaxWidth(), LionButtonStyle.Secondary)
     }
 }

@@ -49,6 +49,7 @@ import com.schwarckstudio.lionfitness.domain.model.MyGym
 import com.schwarckstudio.lionfitness.domain.model.Person
 import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
+import com.schwarckstudio.lionfitness.ui.components.kit.LegalNote
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
@@ -280,6 +281,7 @@ internal fun NewGymSheet(isWorking: Boolean, onCreate: (name: String, city: Stri
             LionTextField(name, { name = it.take(60) }, label = stringResource(R.string.gym_name), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
             LionTextField(city, { city = it.take(60) }, label = stringResource(R.string.gym_city), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
             Text(stringResource(R.string.gym_open_check), Modifier.padding(horizontal = LionSpace.x4), LionTheme.colors.TextSecondary, style = LionType.secondary)
+            LegalNote(R.string.legal_accept_gym, Modifier.padding(horizontal = LionSpace.x4), LionType.secondary)
             LionButton(stringResource(R.string.gym_open_go), { onCreate(name, city) }, Modifier.fillMaxWidth(), enabled = name.trim().length >= 2, loading = isWorking)
         }
     }
