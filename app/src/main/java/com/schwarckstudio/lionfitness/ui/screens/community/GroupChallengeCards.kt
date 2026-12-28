@@ -55,7 +55,8 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
-import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
+import com.schwarckstudio.lionfitness.ui.theme.markOf
+import com.schwarckstudio.lionfitness.ui.theme.personal
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -78,7 +79,7 @@ internal fun PersonBar(person: Person, isMe: Boolean, told: String, share: Float
             Text(if (isMe) stringResource(R.string.feed_you) else person.name, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(told, color = LionTheme.colors.TextSecondary, style = LionType.secondary)
         }
-        LionProgressBar(share, color = person.color?.let(::parseHexColor)?.readableOn(LionTheme.colors.CardBackground, 3f) ?: LionTheme.colors.Chart, height = LionSpace.x6)
+        LionProgressBar(share, color = LionTheme.colors.personal(person.color)?.let { LionTheme.colors.markOf(it) } ?: LionTheme.colors.Chart, height = LionSpace.x6)
     }
 }
 

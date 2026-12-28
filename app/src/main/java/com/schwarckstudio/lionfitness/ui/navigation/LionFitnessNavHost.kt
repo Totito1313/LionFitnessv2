@@ -86,6 +86,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
 import com.schwarckstudio.lionfitness.ui.components.kit.awaitCalm
+import com.schwarckstudio.lionfitness.ui.components.kit.backdropReach
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
@@ -100,6 +101,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalScreen
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalTopBarState
 import com.schwarckstudio.lionfitness.ui.components.navigation.NavigationBars
+import com.schwarckstudio.lionfitness.ui.components.navigation.PosterMemory
 import com.schwarckstudio.lionfitness.ui.components.navigation.PosterTravel
 import com.schwarckstudio.lionfitness.ui.components.navigation.QuickAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBar
@@ -171,6 +173,8 @@ import com.schwarckstudio.lionfitness.ui.screens.workouts.EditWorkoutScreen
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutDetailsScreen
 import com.schwarckstudio.lionfitness.ui.screens.workouts.WorkoutsScreen
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.LocalEdgeColor
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.durationText
 import dev.chrisbanes.haze.HazeState
@@ -308,15 +312,15 @@ private fun ScreensAndBars(navigator: LionNavigator) {
     val backdrop = rememberBackdropState(allowed = currentScreen.backdropMoves) { scrolled[currentKey] ?: 0f }
     LaunchedEffect(backdrop) { mainViewModel.workout.collect { (pulse, moment) -> backdrop.follow(pulse, moment) } }
     val doing by hiltViewModel<ActiveTrainingViewModel>().doing.collectAsStateWithLifecycle()
-    val aura by animateColorAsState(currentScreen.aura.color(accent), tween(motion.long), label = "aura")
+    val aura by animateColorAsState(currentScreen.aura.color(accent, LocalAppearance.current.backdropReach), tween(motion.long), label = "aura")
     CompositionLocalProvider(
         LocalNavigator provides navigator, LocalTopBarState provides topBarState, LocalFrostSource provides frostState,
         LocalBackdrop provides backdrop, LocalScreenReady provides mainViewModel::firstScreenReady,
-        LocalPlansTab provides { routinesTab = it }, LocalDoing provides doing
+        LocalPlansTab provides { routinesTab = it }, LocalDoing provides doing, LocalEdgeColor provides LionTheme.colors.Background
     ) {
         Box(Modifier.fillMaxSize().backdropTouch(backdrop).frostSource(frostState).background(LionTheme.colors.Background)) {
             // El fondo es uno para toda la app: al cambiar de pantalla cambia de tono, pero no se apaga ni vuelve a empezar
-            val posters = remember { mutableMapOf<String, RoutineLook>() }
+            val posters = remember { PosterMemory() }
             SharedTransitionLayout(Modifier.fillMaxSize().hazeSource(hazeState).lionBackdrop(aura, state = backdrop)) { rememberScreenTurn(currentScreen).AnimatedContent(
                 transitionSpec = {
                     // Lo viejo se va rápido y lo nuevo llega detrás, del lado del que se viene

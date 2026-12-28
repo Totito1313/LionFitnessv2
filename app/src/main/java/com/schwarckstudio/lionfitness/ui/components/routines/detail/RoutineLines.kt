@@ -9,6 +9,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +50,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.navigation.TravelKey
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsPart
 import com.schwarckstudio.lionfitness.ui.components.routines.ReadOnlySets
 import com.schwarckstudio.lionfitness.ui.components.routines.planText
 import com.schwarckstudio.lionfitness.ui.components.routines.toPlannedSet
@@ -107,7 +110,7 @@ fun RoutineLines(routine: RoutineLook, color: Color, muscle: Muscle?, onOpen: (e
                     val above = tied(index - 1, index)
                     val below = tied(index, index + 1)
                     Line(
-                        line, color, muscle?.let(line::aimAt).takeIf { muscle != null && lines.any { other -> other.aimAt(muscle) != Aim.None } }, above, below, onOpen,
+                        routine.id, line, color, muscle?.let(line::aimAt).takeIf { muscle != null && lines.any { other -> other.aimAt(muscle) != Aim.None } }, above, below, onOpen,
                         Modifier.animateBounds(this@LookaheadScope, boundsTransform = { _, _ -> spring(motion.slideDamping, motion.slideStiffness) })
                     )
                 }
@@ -118,7 +121,7 @@ fun RoutineLines(routine: RoutineLook, color: Color, muscle: Muscle?, onOpen: (e
 
 /** [aim] es null si no se está mirando ningún músculo. [above] y [below]: va en superserie con el de arriba o con el de abajo. */
 @Composable
-private fun Line(line: PlannedLine, color: Color, aim: Aim?, above: Boolean, below: Boolean, onOpen: (exerciseId: String) -> Unit, modifier: Modifier) {
+private fun Line(routineId: String, line: PlannedLine, color: Color, aim: Aim?, above: Boolean, below: Boolean, onOpen: (exerciseId: String) -> Unit, modifier: Modifier) {
     val colors = LionTheme.colors
     val motion = LionTheme.tokens.motion
     var open by rememberSaveable(line.exerciseId) { mutableStateOf(false) }
@@ -138,9 +141,10 @@ private fun Line(line: PlannedLine, color: Color, aim: Aim?, above: Boolean, bel
         }
         Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Row), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).pressable({ onOpen(line.exerciseId) }, scaleDown = motion.pressWide), verticalAlignment = Alignment.CenterVertically) {
-                ExerciseMark(line.name, line.work, color, size = LionSize.Thumb)
+                // Dos viajes con las mismas piezas: el que viene de la tarjeta de la rutina y el que sigue a la ficha del ejercicio
+                Box(Modifier.travelsPart(TravelKey.mark(line.exerciseId, routineId))) { ExerciseMark(line.name, line.work, color, Modifier.travelsPart(TravelKey.mark(line.exerciseId)), LionSize.Thumb) }
                 Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
-                    Text(line.name, style = LionType.title, color = colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(line.name, Modifier.travelsPart(TravelKey.exercise(line.exerciseId, routineId)).travelsPart(TravelKey.exercise(line.exerciseId)), style = LionType.title, color = colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(line.planText(appLocale), style = LionType.secondary, color = colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

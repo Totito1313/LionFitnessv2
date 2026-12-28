@@ -85,6 +85,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.trainingWaves
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
+import com.schwarckstudio.lionfitness.ui.theme.Complete
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -92,6 +93,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.OnComplete
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.planText
 import com.schwarckstudio.lionfitness.util.text
@@ -319,8 +321,8 @@ fun FoldedSet(exercise: ActiveWorkoutExercise, index: Int, actions: ExerciseActi
         val label = stringResource(if (set.isCompleted) R.string.train_set_completed else R.string.train_complete_set)
         Box(
             Modifier.pressable({ if (mark.isEmpty && !set.isCompleted) { haptics.reject(); onUnfold() } else actions.onToggleSet(index, mark) }).height(LionTheme.tokens.button.complete.dp).width(LionSize.Tile + LionSpace.x20)
-                .clip(LionShapes.Pill).background(LionTheme.colors.SuccessFill).semantics { contentDescription = label },
+                .clip(LionShapes.Pill).background(LionTheme.colors.Complete).semantics { contentDescription = label },
             contentAlignment = Alignment.Center
-        ) { Icon(if (set.isCompleted) UiIcons.Undo else UiIcons.Check, null, tint = LionTheme.colors.OnDark, modifier = Modifier.size(LionIcon.Large)) }
+        ) { Icon(if (set.isCompleted) UiIcons.Undo else UiIcons.Check, null, tint = LionTheme.colors.OnComplete, modifier = Modifier.size(LionIcon.Large)) }
     }
 }

@@ -122,8 +122,9 @@ private fun Surface(
         verticalArrangement = verticalArrangement,
         horizontalAlignment = horizontalAlignment
     ) {
-        // Lo de dentro ya no tiene detrás el color de la hoja, sino el de esta pieza
-        CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1, LocalEdgeColor provides Color.Unspecified) { content() }
+        // Lo de dentro ya no tiene detrás el color de la pantalla, sino el de esta pieza; un velo deja ver el que ya había
+        val behind = if (isCard && LocalAppearance.current.frost) frostFill() else if (color.alpha == 1f) color else LocalEdgeColor.current
+        CompositionLocalProvider(LocalCardDepth provides LocalCardDepth.current + 1, LocalEdgeColor provides behind) { content() }
     }
 }
 

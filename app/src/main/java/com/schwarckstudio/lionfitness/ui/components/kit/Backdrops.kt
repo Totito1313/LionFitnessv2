@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutMoment
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutPulse
+import com.schwarckstudio.lionfitness.ui.theme.AccentReach
+import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.Backdrop
 import com.schwarckstudio.lionfitness.ui.theme.BackdropTokens
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -54,8 +56,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 enum class Aura(private val hueShift: Float) {
     Home(0f), Statistics(20f), Workouts(-8f), Routines(-16f), Exercises(12f), Body(-20f), Settings(8f);
 
-    fun color(accent: Color): Color = accent.rotateHue(hueShift)
+    fun color(accent: Color, reach: Float = 1f): Color = accent.rotateHue(hueShift * reach)
 }
+
+/** Con el acento en todo, el fondo es de su familia: los tonos que lo acompañan casi no se apartan de él. */
+internal val Appearance.backdropReach: Float get() = if (accentReach == AccentReach.Everywhere) 0.24f else 1f
 
 /** Sobre blanco, un resplandor igual de fuerte ensuciaría el fondo. */
 internal fun auraAlpha(dark: Boolean): Float = if (dark) 0.42f else 0.16f
@@ -169,7 +174,8 @@ fun Modifier.lionBackdrop(
 ): Modifier {
     val background = LionTheme.colors.Background
     val dark = LionTheme.isDark
-    val tokens = LionTheme.tokens.backdrop
+    val reach = LocalAppearance.current.backdropReach
+    val tokens = LionTheme.tokens.backdrop.let { if (reach == 1f) it else it.copy(tones = it.tones * reach) }
     // El color se lee al dibujar: cambiar de sección no vuelve a crear el pincel en cada fotograma
     val color by rememberUpdatedState(aura)
     val gold = LionTheme.colors.Gold

@@ -41,8 +41,8 @@ enum class AccentReach(private val es: String, private val en: String, private v
     /** También esos: [withAccentEverywhere]. */
     Everywhere(
         "En todo", "Everywhere",
-        "También gráficas, calendario, cuerpo y tarjetas grandes. Récords, avisos y discos no cambian",
-        "Charts, the calendar, the body and the big cards too. Records, warnings and plates do not change"
+        "Rutinas, widgets, gráficas, cuerpo y fondo, en tonos suyos. Récords, avisos y discos no cambian",
+        "Routines, widgets, charts, the body and the backdrop, in its shades. Records, warnings and plates do not change"
     );
 
     val label: String get() = inLanguage(es, en)
@@ -86,7 +86,7 @@ enum class EdgeStyle(private val es: String, private val en: String, private val
     val note: String get() = inLanguage(esNote, enNote)
 
     companion object {
-        fun from(name: String?): EdgeStyle = entries.find { it.name == name } ?: Blur
+        fun from(name: String?): EdgeStyle = entries.find { it.name == name } ?: Shadow
     }
 }
 
@@ -97,7 +97,7 @@ data class Appearance(
     val backdropMoves: Boolean = true,
     /** Hojas, menús y controles dejan ver, desenfocado, lo que tienen detrás. Apagado, son lisos. */
     val frost: Boolean = true,
-    val edges: EdgeStyle = EdgeStyle.Blur,
+    val edges: EdgeStyle = EdgeStyle.Shadow,
     val titleFont: TitleFont = TitleFont.Anton,
     val bodyFont: BodyFont = BodyFont.Quicksand,
     /** Un color cualquiera en vez de uno de los ocho. */

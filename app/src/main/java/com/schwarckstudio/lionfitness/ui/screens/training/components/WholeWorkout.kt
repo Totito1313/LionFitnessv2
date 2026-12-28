@@ -76,12 +76,14 @@ import com.schwarckstudio.lionfitness.ui.components.kit.orderActions
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.screens.pack.PackSheet
+import com.schwarckstudio.lionfitness.ui.theme.Complete
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
+import com.schwarckstudio.lionfitness.ui.theme.OnComplete
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.clockText
@@ -270,7 +272,7 @@ private fun BoxScope.LiveBar(state: ActiveWorkoutState, current: ActiveWorkoutEx
                                 UiIcons.Check, stringResource(R.string.train_complete_set), {
                                     val mark = set?.toLog(current.measure)
                                     if (mark == null || mark.isEmpty) haptics.reject() else actions.onToggleSet(shownSet!!, mark)
-                                }, size = LionSize.Tile + LionSpace.x12, background = colors.SuccessFill, tint = ink
+                                }, size = LionSize.Tile + LionSpace.x12, background = colors.Complete, tint = colors.OnComplete
                             )
                             LionIconButton(UiIcons.Timer, stringResource(R.string.train_start_rest), workout.onStartRest, size = LionSize.Thumb, background = colors.Cell)
                         }

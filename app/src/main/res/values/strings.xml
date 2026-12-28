@@ -297,7 +297,6 @@
     <string name="train_missing_message">Puede que la hayas eliminado. Elige otra desde Rutinas.</string>
     <string name="train_go_back">Volver</string>
     <string name="train_done_title">¡Eso es todo!</string>
-    <string name="train_done_message">Completaste las %d series.</string>
     <string name="train_finish_workout">Terminar entrenamiento</string>
     <string name="train_keep_going">Seguir entrenando</string>
     <string name="train_discard">Descartar entrenamiento</string>
@@ -768,7 +767,7 @@
     <string name="journal_nothing_title">Aún no has contado nada</string>
     <string name="journal_nothing_message">Al terminar un entreno toca una cara y listo. También puedes apuntar algo cualquier día.</string>
     <string name="journal_day">Nota del día</string>
-    <string name="journal_workout">%1$s · %2$s · %3$d series</string>
+    <string name="journal_workout">%1$s · %2$s · %3$s</string>
     <string name="journal_tell">Contar cómo fue</string>
     <string name="journal_bad">Te están molestando</string>
     <string name="journal_good">Te sientan bien</string>
@@ -2063,9 +2062,9 @@
     <string name="home_do_today">Hacerla hoy</string>
     <string name="home_again">Repetirla hoy</string>
     <plurals name="home_days_since">
-        <item quantity="one">Hace %d día que no toca</item>
-        <item quantity="many">Hace %d días que no toca</item>
-        <item quantity="other">Hace %d días que no toca</item>
+        <item quantity="one">La última, hace %d día</item>
+        <item quantity="many">La última, hace %d días</item>
+        <item quantity="other">La última, hace %d días</item>
     </plurals>
     <string name="home_rest_day">Descansas</string>
     <string name="share_text_align">Alinear el texto</string>
@@ -3511,4 +3510,10 @@
     <string name="settings_rest_vibration">Vibrar al terminar el descanso</string>
     <string name="settings_rest_vibration_note">También con el teléfono en silencio</string>
     <string name="find_rest_vibration">vibración alarma silencio temporizador</string>
+    <string name="routine_color_accent">Con el acento en todo, cada color sale en un tono suyo. Si lo quitas, vuelven.</string>
+    <plurals name="train_done_message">
+        <item quantity="one">Completaste la única serie.</item>
+        <item quantity="many">Completaste las %d series.</item>
+        <item quantity="other">Completaste las %d series.</item>
+    </plurals>
 </resources>

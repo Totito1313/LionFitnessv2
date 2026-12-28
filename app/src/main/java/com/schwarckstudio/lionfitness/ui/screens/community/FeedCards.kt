@@ -68,6 +68,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
+import com.schwarckstudio.lionfitness.ui.theme.personal
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.agoText
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -233,7 +234,7 @@ internal fun RoutinePoster(post: PostedRoutine, onKeep: (() -> Unit)?) {
 
 /** Su inicial, sobre su color. */
 @Composable
-internal fun Avatar(person: Person, size: Dp = LionSize.Thumb) = Box(Modifier.size(size).background(person.color?.let(::parseHexColor) ?: LionTheme.colors.RoutinePush, CircleShape).clearAndSetSemantics {}, Alignment.Center) {
+internal fun Avatar(person: Person, size: Dp = LionSize.Thumb) = Box(Modifier.size(size).background(LionTheme.colors.personal(person.color) ?: LionTheme.colors.RoutinePush, CircleShape).clearAndSetSemantics {}, Alignment.Center) {
     Text(person.name.trim().take(1).uppercase(), color = LionTheme.colors.OnDark, style = (if (size < LionSize.Thumb) LionType.title else LionType.section).copy(fontWeight = FontWeight.Bold))
 }
 

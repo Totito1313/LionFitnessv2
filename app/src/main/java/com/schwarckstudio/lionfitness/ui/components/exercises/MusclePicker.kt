@@ -53,6 +53,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.markOf
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import kotlin.math.roundToInt
 
@@ -130,7 +131,7 @@ fun BestSide(work: BodyWork, color: Color?, modifier: Modifier = Modifier) {
 @Composable
 private fun WorkedSide(side: BodyShapes, work: BodyWork, color: Color?, modifier: Modifier) {
     val colors = bodyColors(color ?: LionTheme.colors.Chart)
-    val kinds = RoutineKind.entries.associateWith { it.color.readableOn(LionTheme.colors.CardBackground, 3f) }
+    val kinds = RoutineKind.entries.associateWith { LionTheme.colors.markOf(it.color) }
     val helper = LionTheme.tokens.poster.helper
     Canvas(modifier.aspectRatio(side.whole.width / side.whole.height, matchHeightConstraintsFirst = true).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         drawBody(side, side.whole, colors, fibers = false, tint = { if (color != null) color else kinds.getValue(kindOf(it.muscle)) }) { work.strength(it, helper) }

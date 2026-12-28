@@ -26,9 +26,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPose
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
+import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.components.navigation.travelsName
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -49,9 +52,10 @@ fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modif
     val poster = LionTheme.tokens.poster
     val color = routine.color
     val height = if (big) poster.strip.dp else poster.strip.dp * SmallStrip
-    val shape = RoundedCornerShape((LionTheme.tokens.card.pillRadius - 8).coerceAtLeast(0f).dp)
-    Box((if (travels) modifier.travels(routine, shape) else modifier).fillMaxWidth().heightIn(min = height).clip(shape).background(color)) {
-        Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, poster.body.dp * if (big) 1f else SmallStrip, kind = routine.kind, centerX = 0.72f, focusY = 0.5f) }
+    val corner = (LionTheme.tokens.card.pillRadius - 8).coerceAtLeast(0f).dp
+    val move = rememberPosterMove(routine.takeIf { travels }, BodyPose(poster.body.dp * if (big) 1f else SmallStrip, 0.72f, 0.5f, corner = corner))
+    Box((if (travels) modifier.travels(routine, move) else modifier).fillMaxWidth().heightIn(min = height).clip(RoundedCornerShape(corner)).background(color)) {
+        Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, move.pose, kind = routine.kind) }
         // El nombre va a la izquierda: que un músculo en blanco no lo deje sin leer. El color llega hasta donde llegue el nombre
         var named by remember(routine.name) { mutableFloatStateOf(0f) }
         Box(
@@ -60,14 +64,14 @@ fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modif
                 drawRect(Brush.horizontalGradient(0f to color.copy(alpha = 0.88f), end * 0.8f to color.copy(alpha = 0.8f), (end + StripFade).coerceAtMost(1f) to color.copy(alpha = 0f)))
             }
         )
-        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.82f).padding(horizontal = LionSpace.x18, vertical = LionSpace.x12)) {
+        Column(Modifier.align(Alignment.CenterStart).staysWith(move).fillMaxWidth(0.82f).padding(horizontal = LionSpace.x18, vertical = LionSpace.x12)) {
             val note: @Composable () -> Unit = { if (!line.isNullOrBlank()) Text(line, style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             if (big) note()
             Text(routine.name, if (travels) Modifier.travelsName(routine.id) else Modifier, style = if (big) LionType.display else LionType.headline, color = colors.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = { laid -> named = (0 until laid.lineCount).maxOf(laid::getLineRight) })
             if (!big) note()
             if (tag != null) LionTag(tag, Modifier.padding(top = LionSpace.x6), color = colors.Ink, background = colors.OnDark)
         }
-        Box(Modifier.align(Alignment.TopEnd).padding(LionSpace.x10).size(LionSize.Small).clip(CircleShape).background(colors.Ink.copy(alpha = poster.silhouette)), contentAlignment = Alignment.Center) {
+        Box(Modifier.align(Alignment.TopEnd).staysWith(move).padding(LionSpace.x10).size(LionSize.Small).clip(CircleShape).background(colors.Ink.copy(alpha = poster.silhouette)), contentAlignment = Alignment.Center) {
             Icon(UiIcons.ChevronDown, null, tint = colors.OnDark, modifier = Modifier.size(LionIcon.Row).rotate(180f))
         }
     }

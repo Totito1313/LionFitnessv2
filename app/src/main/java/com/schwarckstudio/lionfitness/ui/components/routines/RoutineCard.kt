@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +34,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.colors
+import com.schwarckstudio.lionfitness.ui.components.navigation.TravelKey
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsButton
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsPart
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -65,12 +69,12 @@ fun RoutineCard(routine: RoutineLook, open: Boolean, onToggle: () -> Unit, actio
             ) { RoutineMedal(routine) }
         }
     ) {
-        ExerciseLines(routine)
+        ExerciseLines(routine, travels = true)
         Spacer(Modifier.height(LionSpace.x12))
         PlanButtons(
             main = {
                 LionSplitButton(
-                    startText(routine.id, stringResource(if (day != null && day > 0) R.string.plans_start_early else R.string.plans_start)), actions.onStart, stringResource(R.string.program_more), it, UiIcons.Play,
+                    startText(routine.id, stringResource(if (day != null && day > 0) R.string.plans_start_early else R.string.plans_start)), actions.onStart, stringResource(R.string.program_more), it.travelsButton(TravelKey.start(routine.id)), UiIcons.Play,
                     fill = true, enabled = routine.exercises.isNotEmpty(), tone = routine.color
                 ) { close ->
                     val last = routine.last
@@ -92,16 +96,16 @@ fun PlanButtons(main: @Composable (Modifier) -> Unit, openLabel: String, onOpen:
     }
 }
 
-/** Los ejercicios de una rutina, cada uno con su figura y lo que pide. Si son muchos, los primeros y cuántos faltan. */
+/** Los ejercicios de una rutina, cada uno con su figura y lo que pide. Si son muchos, los primeros y cuántos faltan. Con [travels], al abrirla cada uno va a su fila. */
 @Composable
-fun ExerciseLines(routine: RoutineLook, modifier: Modifier = Modifier) {
+fun ExerciseLines(routine: RoutineLook, modifier: Modifier = Modifier, travels: Boolean = false) {
     if (routine.exercises.isEmpty()) {
         Text(stringResource(R.string.routine_no_exercises), modifier.padding(LionSpace.x8), style = LionType.body, color = LionTheme.colors.TextSecondary)
         return
     }
     val shown = if (routine.exercises.size > SHOWN + 1) SHOWN else routine.exercises.size
     Column(modifier) {
-        routine.exercises.take(shown).forEach { ExerciseLine(it, routine.color) }
+        routine.exercises.take(shown).forEach { ExerciseLine(it, routine.color, routine.id.takeIf { travels }) }
         val more = routine.exercises.size - shown
         if (more > 0) Text(
             stringResource(R.string.plans_more_exercises, more), Modifier.padding(start = LionSpace.x40 + LionSpace.x4, top = LionSpace.x4),
@@ -111,12 +115,12 @@ fun ExerciseLines(routine: RoutineLook, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ExerciseLine(line: PlannedLine, color: Color) {
+private fun ExerciseLine(line: PlannedLine, color: Color, travelsFrom: String?) {
     Row(Modifier.fillMaxWidth().heightIn(min = LionSize.Medium).padding(vertical = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
-        ExerciseMark(line.name, line.work, color, size = 34.dp)
+        ExerciseMark(line.name, line.work, color, Modifier.travelsPart(travelsFrom?.let { TravelKey.mark(line.exerciseId, it) }), 34.dp)
         Text(
-            line.name, Modifier.weight(1f).padding(horizontal = LionSpace.x10), LionTheme.colors.TextPrimary,
-            style = LionType.control.copy(fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis
+            line.name, Modifier.weight(1f).padding(horizontal = LionSpace.x10).wrapContentWidth(Alignment.Start).travelsPart(travelsFrom?.let { TravelKey.exercise(line.exerciseId, it) }),
+            LionTheme.colors.TextPrimary, style = LionType.control.copy(fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis
         )
         Text(line.valueText(appLocale), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = LionTheme.colors.TextPrimary, maxLines = 1)
     }

@@ -53,18 +53,22 @@ listas, hojas y menús, movimiento— y todas funcionan. Se busca por nombre o p
 | Texto | `TextPrimary`, `TextSecondary`, `TextTertiary` |
 | Texto con significado | `PositiveText`, `NegativeText`, `WarningText`, `InfoText`, `PurpleText`, `GoldText` |
 | Gráficas | `Chart`, `ChartSecond` cuando se comparan dos |
-| De qué va una rutina | `RoutinePush`, `RoutinePull`, `RoutineLegs`, `RoutineCore`, `RoutineFull`, `RoutineOther`, por `RoutineKind.color`; sobre una tarjeta, `RoutineKind.tint`. Llevan blanco encima y no cambian con el acento |
+| De qué va una rutina | `RoutinePush`, `RoutinePull`, `RoutineLegs`, `RoutineCore`, `RoutineFull`, `RoutineOther`, por `RoutineKind.color`; sobre una tarjeta, `LionColors.markOf`. Llevan blanco encima. Con el acento en todo son tonos suyos |
 | Rango de un músculo | `RankIron`, `RankBronze`, `RankSilver`, `RankGold`, `RankDiamond`, `RankLion`. No cambian con el acento, y siempre van con su nombre o su medalla |
 | Relleno de "hecho" y de borrar sin vuelta | `SuccessFill`, `DangerFill` |
+| Completar una serie | `Complete`, `OnComplete`: verde y, con el acento en todo, el acento vivo |
 
 **El acento lo elige cada persona** en Ajustes › Apariencia: uno de los ocho (`Accent`; cian si no toca nada) o el que quiera,
 arrastrando un punto (`LionColorPicker`). `withAccent` pone encima negro o blanco, el que se lea mejor, y oscurece o aclara
 `AccentText` lo justo; el propio, además, se ajusta en cada tema para que se vea. Nunca se pinta texto con `Primary`.
 
 También se elige **hasta dónde llega** (`AccentReach`). *Solo donde hay que tocar*, la de fábrica: botones, lo elegido, enlaces, isla y fondos; los
-datos llevan sus colores. *En todo*: `withAccentEverywhere` tiñe además gráficas, calendario, cuerpo, degradados e insignias con
-tonos vecinos. Nunca cambia lo que se entiende por su color: bien, mal, aviso, récord, serie hecha, borrar y discos. Una pantalla no
-pregunta por esto: usa `Chart`, `InfoText`… y le llega ya resuelto.
+datos llevan sus colores. *En todo*: `withAccentEverywhere` pasa a **tonos suyos** (`Color.tone`: más claros, más oscuros y apenas girados) las
+rutinas, los widgets, las insignias, las gráficas, el calendario, el cuerpo y el entreno; tiñe un poco las superficies y junta los tonos del fondo
+(`backdropReach`). Los cinco colores de rutina que suelen ir juntos son los que más se separan. Un amarillo se oscurece hacia el ámbar, que si no sale
+verdoso. Nunca cambia lo que se entiende por su color: bien, mal, aviso, récord, borrar, discos y rangos, ni la marca de un gimnasio. Lo que se guarda
+es el color de fábrica (`AccentTones.behind`): al quitarlo, cada rutina vuelve al suyo. Una pantalla no pregunta por esto: usa `Chart`,
+`RoutineLook.color`… y le llega ya resuelto.
 
 El oscuro es negro puro, así que también sirve a pantallas OLED. Los `*Text` cumplen contraste AA sobre la tarjeta;
 los `Accent*` son para rellenos e iconos.
@@ -155,7 +159,7 @@ Frases con mayúscula solo al principio.
 | `LionArea`, `LionBlocks` | Las de un widget, que llegan al borde de su tarjeta. Se dibujan solas la primera vez que se ven |
 | `LionEmpty` | Estado vacío. A pantalla completa (`hero`), un cartel de color con su dibujo en grande (`EmptyPoster`). Si la pantalla entera está vacía, `EmptyPage`, que lo pone bajo la barra con su botón a lo ancho |
 | `Modifier.pressable` | Todo lo que se toca: se encoge un poco y vibra según Ajustes |
-| `fadingEdges`, `fadeTop` | Lo que se desplaza se desvanece en el borde en vez de cortarse. Una pantalla sin isla lo tiene abajo sola (`BarBackdrop`), salvo las que llevan su botón ahí (`fillsBottom`). Una fila de lado llega hasta el borde de la pantalla con `bleed`. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
+| `fadingEdges`, `fadeTop` | Lo que se desplaza se pierde en el borde en vez de cortarse: de fábrica, bajo una sombra del color que hay detrás (`LocalEdgeColor`, que ponen la pantalla, la hoja y la tarjeta). Una pantalla sin isla lo tiene abajo sola (`BarBackdrop`), salvo las que llevan su botón ahí (`fillsBottom`). Una fila de lado llega hasta el borde de la pantalla con `bleed`. En Administración se elige entre sombra de color, desvanecido y desenfoque progresivo |
 
 Los botones miden 36, 40 o 44 dp, con radio de 24 dp y letra mediana; el de acción de una pantalla es el de 44. Sus
 estilos: `Primary`, `Secondary` (neutro, con Frost), `Outline` (añadir al final de una lista), `Ghost`, `Link` (lleva a otra
@@ -227,8 +231,11 @@ Con las animaciones del teléfono apagadas no se mueve nada, tampoco el confeti.
 - **Cambiar de contenido en el mismo sitio** (`LionSwap`): lo viejo se va en 150 ms y lo nuevo entra por partes, corrido 12 dp y algo
   desenfocado al empezar. Lo que es igual antes y después no se mueve.
 - **De tarjeta a cartel** (`Modifier.travels`, `PosterTravel`): al abrir una rutina, su color y su cuerpo crecen desde la tarjeta hasta el cartel, y al
-  volver se encogen hasta ella. Lo que va escrito encima (`overTravel`) entra cuando ya casi ha llegado. En una pantalla solo lo lleva una pieza por rutina.
-  El nombre hace el mismo viaje (`travelsName`), y el panel y el botón de abajo suben a la vez, por encima de todo.
+  volver se encogen hasta ella. Las dos dibujan el mismo cuerpo con una sola **pose** (`BodyPose`: tamaño, sitio y esquina) que va de una a otra
+  (`rememberPosterMove`): ni se ve doble ni se queda la esquina redonda al llegar. Lo escrito en la tarjeta que no tiene sitio al otro lado se apaga al
+  salir (`staysWith`) y lo del cartel (`overTravel`) entra cuando ya casi ha llegado. En una pantalla solo lo lleva una pieza por rutina.
+- **Lo que está en las dos pantallas viaja** (`TravelKey`): el nombre (`travelsName`), la figura y el nombre de cada ejercicio (`travelsPart`), de la
+  tarjeta a su fila y de la fila a la ficha del ejercicio, y el botón de empezar (`travelsButton`). Una figura pasa por debajo de los nombres.
 - **De una pantalla a otra** (`rememberScreenTurn`): primero se monta la nueva con la vieja quieta delante y solo entonces se mueven. Montar cuesta, y
   si el reloj corriera mientras tanto la animación aparecería ya por la mitad.
 - **Pasar de página** (`lionPagerFling`): con correrla un 18 % basta. Todo deslizador lo lleva, y se une a lo elegido fuera con `PagerSync`.

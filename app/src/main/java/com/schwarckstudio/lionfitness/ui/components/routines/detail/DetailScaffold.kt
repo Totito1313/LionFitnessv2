@@ -51,6 +51,7 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.dialogs.QrCodeDialog
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPose
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyTouch
 import com.schwarckstudio.lionfitness.ui.components.exercises.TouchPoster
@@ -70,6 +71,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.PosterBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.overTravel
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -215,14 +217,15 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
         val screen = constraints.maxHeight
         Layout(
             content = {
-                Box(Modifier.travels(poster.look, RoundedCornerShape(tokens.poster.radius.dp)).background(poster.color)) {
+                // Llena la pantalla: quieto no tiene esquinas, y las de la tarjeta de la que sale se van cerrando por el camino
+                val move = rememberPosterMove(poster.look, BodyPose(tokens.poster.body.dp, 0.76f, 0.52f, barBottom + LionSpace.x8))
+                Box(Modifier.travels(poster.look, move).background(poster.color)) {
                     if (poster.imageUrl != null) {
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = LionVeil.Medium), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
                     } else if (poster.body?.isEmpty == false) {
-                        val headroom = barBottom + LionSpace.x8
-                        if (poster.touch != null) TouchPoster(poster.body, tokens.poster.body.dp, poster.touch, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = headroom)
-                        else BodyPoster(poster.body, tokens.poster.body.dp, kind = poster.kind, centerX = 0.76f, focusY = 0.52f, headroom = headroom)
+                        if (poster.touch != null) TouchPoster(poster.body, move.pose, poster.touch, kind = poster.kind)
+                        else BodyPoster(poster.body, move.pose, kind = poster.kind)
                         // Lo escrito va a la izquierda: que un músculo en blanco no lo deje sin leer
                         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to poster.color, 0.38f to poster.color.copy(alpha = LionVeil.Dense), 0.62f to poster.color.copy(alpha = 0f))))
                         if (poster.touch != null) PosterButton(

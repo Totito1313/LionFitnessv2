@@ -3,6 +3,23 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 28 de diciembre de 2026 · El acento en todo, y la tarjeta que se abre sin tirón
+
+El autor la probó varios días: «la mayoría de las cosas funcionan muy bien». Esto es lo que pidió después.
+
+**Hecho**
+- **Abrir la rutina de hoy (LF-928):** el cartel llegaba y la esquina seguía redonda medio segundo más, y a mitad de camino el cuerpo se veía doble. Ahora la tarjeta y el detalle
+  comparten una sola pose que va de una a otra. Medido en su Galaxy con vídeo: de 0,49 s a 0,12.
+- **Más piezas que viajan:** la figura y el nombre de cada ejercicio, de la tarjeta a su fila y de la fila a la ficha del ejercicio, y el botón de empezar.
+- **El acento en todo (LF-911):** rutinas, widgets, insignias, entreno, personas y fondo pasan a tonos del acento, y las superficies se tiñen un poco.
+- **Borde al desplazar:** sombra de color de fábrica, también en pantallas y tarjetas, que antes se desvanecían.
+- «1 series» en el Diario, y «Hace 7 días que no toca», que se entendía al revés.
+
+**Decisiones que conviene recordar**
+- El color de una rutina se guarda como siempre. Lo que cambia es cómo se enseña, así que quitar el acento de todo devuelve cada uno al suyo.
+- Con letra blanca encima, un acento claro (amarillo, cian) solo puede salir en tonos oscuros. El vivo queda para los botones.
+- El autor movió la carpeta `traspaso` a sus Documentos: ahí está la llave de los APK de prueba.
+
 ## 25 de diciembre de 2026, tercera tanda · Probada en el teléfono del autor
 
 **Hecho en su Galaxy, con la versión de tienda y seis meses de datos en una copia aparte:** actualizar sin perder nada, un entreno con ruedas, descanso, reloj grande en el banco,

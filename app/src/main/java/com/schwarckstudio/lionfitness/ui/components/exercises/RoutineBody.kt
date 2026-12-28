@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,8 +38,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.Muscle
@@ -58,6 +62,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.PosterTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.markOf
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 
@@ -76,7 +81,7 @@ internal fun RoutineKind.colorIn(colors: LionColors): Color = when (this) {
 }
 
 /** El de una rutina como se guarda: el que se le puso, en hexadecimal, o el nombre de lo que más trabaja. */
-internal fun toneIn(colors: LionColors, own: String?): Color? = own?.let { said -> RoutineKind.entries.find { it.name == said }?.colorIn(colors) ?: parseHexColor(said) }
+internal fun toneIn(colors: LionColors, own: String?): Color? = own?.let { said -> RoutineKind.entries.find { it.name == said }?.colorIn(colors) ?: parseHexColor(said)?.let { colors.tones?.of(it) ?: it } }
 
 internal fun RoutineLook.colorIn(colors: LionColors): Color = toneIn(colors, ownColor) ?: kind.colorIn(colors)
 
@@ -89,7 +94,7 @@ fun routineColor(own: String?, kind: RoutineKind): Color = toneIn(LionTheme.colo
 val RoutineLook.color: Color @Composable @ReadOnlyComposable get() = routineColor(ownColor, kind)
 
 /** El mismo, aclarado lo justo para teñir un músculo sobre una tarjeta. */
-val RoutineLook.tint: Color @Composable @ReadOnlyComposable get() = color.readableOn(LionTheme.colors.CardBackground, 3.4f)
+val RoutineLook.tint: Color @Composable @ReadOnlyComposable get() = LionTheme.colors.markOf(color, 3.4f)
 
 /** Los colores del cuerpo sobre un color vivo: la silueta lo oscurece y lo que se trabaja va en blanco. */
 @Composable
@@ -231,15 +236,28 @@ fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting
 @Composable
 fun BodyPoster(
     work: BodyWork, height: Dp, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null, isKept: Boolean = filled == null
-) {
+) = BodyPoster(work, { BodyPose(height, centerX, focusY, headroom) }, modifier, kind, filled, isKept)
+
+/** Dónde va el cuerpo en un cartel, como lo cuenta [BodyPoster], y cuánto se redondea su esquina. */
+@Immutable
+data class BodyPose(val height: Dp, val centerX: Float = 0.5f, val focusY: Float = 0.4f, val headroom: Dp = 0.dp, val corner: Dp = 0.dp)
+
+fun lerp(from: BodyPose, to: BodyPose, share: Float) = BodyPose(
+    lerp(from.height, to.height, share), lerp(from.centerX, to.centerX, share), lerp(from.focusY, to.focusY, share), lerp(from.headroom, to.headroom, share), lerp(from.corner, to.corner, share)
+)
+
+/** El mismo, con una [pose] que puede ir cambiando: se lee al dibujar. */
+@Composable
+fun BodyPoster(work: BodyWork, pose: () -> BodyPose, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, filled: (() -> Float)? = null, isKept: Boolean = filled == null) {
     val main = rememberFocus(work, kind)
     val side = rememberSide(work, main)
     val ink = posterColors()
     val helper = LionTheme.tokens.poster.helper
     val white = LionTheme.colors.OnDark
     Canvas(modifier.fillMaxSize().then(if (isKept) Modifier.drawnOnce() else Modifier)) {
-        val scale = height.toPx() / BodyShapes.HEIGHT
-        val at = side.placeIn(size, main, scale, centerX, focusY, headroom.toPx())
+        val now = pose()
+        val scale = now.height.toPx() / BodyShapes.HEIGHT
+        val at = side.placeIn(size, main, scale, now.centerX, now.focusY, now.headroom.toPx())
         val top = at.y
         clipRect {
             val level = filled?.invoke()?.coerceIn(0f, 1f)
@@ -303,7 +321,7 @@ private const val Untrained = 0.4f
 
 /** Un [BodyPoster] que se toca: cada músculo responde, el elegido se queda encendido y el cuerpo se da la vuelta. */
 @Composable
-fun TouchPoster(work: BodyWork, height: Dp, touch: BodyTouch, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp) {
+fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full) {
     val form = LocalBodyForm.current
     val motion = LionTheme.tokens.motion
     val ink = posterColors()
@@ -319,16 +337,16 @@ fun TouchPoster(work: BodyWork, height: Dp, touch: BodyTouch, modifier: Modifier
     val side = if (turn > 90f) BodyShapes.back(form) else BodyShapes.front(form)
     val seen by rememberUpdatedState(side)
     // El sitio lo decide el lado bueno: al darle la vuelta, el cuerpo no salta
-    fun place(size: Size, scale: Float, headroomPx: Float): Offset {
-        val focus = best.boundsOf(main)?.center?.y ?: (BodyShapes.HEIGHT * 0.3f)
-        return Offset(size.width * centerX - BodyShapes.WIDTH / 2 * scale, (size.height * focusY - focus * scale).coerceAtMost(headroomPx))
+    fun Density.place(size: Size): Pair<Offset, Float> {
+        val now = pose()
+        val scale = now.height.toPx() / BodyShapes.HEIGHT
+        return best.placeIn(size, main, scale, now.centerX, now.focusY, now.headroom.toPx()) to scale
     }
     Canvas(
         modifier.fillMaxSize().semantics { contentDescription = touch.description }
-            .pointerInput(best, main, height, headroom) {
+            .pointerInput(best, main, pose) {
                 detectTapGestures { finger ->
-                    val scale = height.toPx() / BodyShapes.HEIGHT
-                    val at = place(Size(size.width.toFloat(), size.height.toFloat()), scale, headroom.toPx())
+                    val (at, scale) = place(Size(size.width.toFloat(), size.height.toFloat()))
                     tap(seen.partAt((finger - at) / scale)?.muscle)
                 }
             }
@@ -336,11 +354,11 @@ fun TouchPoster(work: BodyWork, height: Dp, touch: BodyTouch, modifier: Modifier
                 // Media vuelta sobre su propio eje; a mitad de camino cambia de lado
                 rotationY = if (turn > 90f) turn - 180f else turn
                 cameraDistance = 16f * density
-                transformOrigin = TransformOrigin(centerX, 0.5f)
+                transformOrigin = TransformOrigin(pose().centerX, 0.5f)
             }
     ) {
-        val scale = height.toPx() / BodyShapes.HEIGHT
-        clipRect { onBody(place(size, scale, headroom.toPx()), scale) { pieces(side, ink) { part -> levels[part.ordinal].value } } }
+        val (at, scale) = place(size)
+        clipRect { onBody(at, scale) { pieces(side, ink) { part -> levels[part.ordinal].value } } }
     }
 }
 

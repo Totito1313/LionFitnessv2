@@ -8,6 +8,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.screenBackdropPeak
 import androidx.compose.ui.graphics.lerp
 import com.schwarckstudio.lionfitness.ui.components.kit.Aura
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -60,10 +61,57 @@ class AppearanceTest {
             for (deep in with(forced) { listOf(AquaStart, AquaEnd, SproutStart, SproutEnd, EmberStart, EmberEnd, AccentPurple) }) assertTrue(where, contrastRatio(forced.OnDark, deep) >= 4.5f)
             val same = listOf(
                 ColorToken.PositiveText, ColorToken.NegativeText, ColorToken.WarningText, ColorToken.GoldText, ColorToken.Gold, ColorToken.AccentRed,
-                ColorToken.SuccessFill, ColorToken.DangerFill, ColorToken.Error, ColorToken.Cta, ColorToken.Background, ColorToken.TextPrimary
+                ColorToken.DangerFill, ColorToken.Error, ColorToken.Cta, ColorToken.TextPrimary, ColorToken.TextSecondary
             ) + ColorToken.entries.filter { it.group == ColorGroup.Plates || it.group == ColorGroup.Ranks }
             for (token in same) assertEquals("$where ${token.name}", token.read(free), token.read(forced))
         }
+    }
+
+    /** A blue push day next to a yellow app looked like a piece of another one. */
+    @Test
+    fun `with the accent everywhere routines become shades of it that can be told apart and read on`() {
+        for (dark in listOf(false, true)) for (colour in anyColour + Accent.entries.map { it.color(dark) }) {
+            val forced = lionColors(dark, Appearance(ownAccent = colour, accentReach = AccentReach.Everywhere))
+            val where = "${colour.toHex()} dark=$dark"
+            val five = with(forced) { listOf(RoutinePush, RoutinePull, RoutineLegs, RoutineCore, RoutineFull) }
+            val all = five + with(forced) { listOf(RoutineOther, RoutineRed, RoutineOchre, RoutineOlive, RoutineCyan, RoutineIndigo, RoutineGraphite, SuccessFill) }
+            for (fill in all) assertTrue("$where ${fill.toHex()}", contrastRatio(forced.OnDark, fill) >= 4.5f)
+            for (a in five.indices) for (b in 0 until a) assertTrue("$where $a and $b", abs(five[a].lightness - five[b].lightness) >= 0.02f)
+            val hue = forced.Primary.hueDegrees ?: continue
+            for (fill in five) fill.hueDegrees?.let { own -> assertTrue("$where strays: ${fill.toHex()}", abs(own - hue).let { minOf(it, 360f - it) } <= 65f) }
+        }
+    }
+
+    @Test
+    fun `a colour picked by hand becomes a shade too and is still there when the accent steps back`() {
+        val forced = lionColors(dark = true, Appearance(accent = Accent.Yellow, accentReach = AccentReach.Everywhere))
+        val tones = forced.tones!!
+        assertEquals(forced.RoutinePush, tones.of(DarkLionColors.RoutinePush))
+        assertEquals("what is saved is the colour, not its shade", DarkLionColors.RoutinePush, tones.behind(forced.RoutinePush))
+        assertTrue(contrastRatio(forced.OnDark, tones.of(Color(0xFF7B2FF7))) >= 4.5f)
+        assertTrue(tones.of(Color(0xFF7B2FF7)) != tones.of(Color(0xFF2F7B1F)))
+        assertNull(lionColors(dark = true, Appearance(accent = Accent.Yellow)).tones)
+    }
+
+    @Test
+    fun `surfaces take a little of the accent and stay just as light`() {
+        for (dark in listOf(false, true)) for (accent in Accent.entries) {
+            val free = lionColors(dark, Appearance(accent = accent))
+            val forced = lionColors(dark, Appearance(accent = accent, accentReach = AccentReach.Everywhere))
+            for (read in listOf<(LionColors) -> Color>({ it.Background }, { it.CardBackground }, { it.Sheet }, { it.Menu }, { it.Neutral })) {
+                assertEquals("$accent dark=$dark", read(free).lightness, read(forced).lightness, 0.01f)
+                assertTrue(contrastRatio(forced.TextSecondary, read(forced)) >= contrastRatio(free.TextSecondary, read(free)) - 0.35f)
+            }
+        }
+    }
+
+    @Test
+    fun `a shade keeps its hue and never leaves the screen`() {
+        for (accent in Accent.entries) for (step in 2..9) {
+            val shade = accent.dark.tone(step / 10f)
+            assertEquals("$accent $step", step / 10f, shade.lightness, 0.02f)
+        }
+        assertEquals("a grey has no hue to keep", null, Color.Gray.tone(0.4f, 90f).hueDegrees)
     }
 
     @Test

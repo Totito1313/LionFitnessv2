@@ -364,7 +364,9 @@ internal fun GymColors(chosen: String?, onChoose: (String) -> Unit) = with(LionT
         listOf(
             RoutinePush to R.string.share_blue, RoutinePull to R.string.share_purple, RoutineLegs to R.string.share_orange, RoutineCore to R.string.share_green, RoutineFull to R.string.share_pink, RoutineRed to R.string.color_red,
             RoutineOchre to R.string.color_ochre, RoutineOlive to R.string.color_olive, RoutineCyan to R.string.color_cyan, RoutineIndigo to R.string.color_indigo, RoutineGraphite to R.string.color_graphite
-        ).forEach { (color, name) ->
+        ).forEach { (shown, name) ->
+            // Lo ven los demás: el color de verdad, aunque aquí el acento vaya en todo
+            val color = tones?.behind(shown) ?: shown
             val hex = color.toHex()
             val isChosen = hex.equals(chosen, ignoreCase = true)
             val label = stringResource(name)

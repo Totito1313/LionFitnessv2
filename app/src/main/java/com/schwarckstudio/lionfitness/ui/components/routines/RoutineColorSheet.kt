@@ -48,8 +48,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCell
 import com.schwarckstudio.lionfitness.ui.components.kit.LionColorPicker
 import com.schwarckstudio.lionfitness.ui.components.kit.LionMiniBars
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadio
-import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -57,6 +57,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.ui.theme.toHex
 import com.schwarckstudio.lionfitness.ui.theme.toHsv
@@ -73,21 +74,25 @@ fun RoutineColorSheet(routine: RoutineLook, onPick: (String?) -> Unit, onDismiss
             RoutineRed to R.string.color_red, RoutineOchre to R.string.color_ochre, RoutineOlive to R.string.color_olive, RoutineCyan to R.string.color_cyan, RoutineIndigo to R.string.color_indigo, RoutineGraphite to R.string.color_graphite
         )
     }
-    val isOther = routine.ownColor != null && tones.none { it.first.toHex() == routine.ownColor }
+    // Con el acento en todo se enseñan sus tonos, pero se guarda el color: al quitarlo, vuelve
+    val accent = LionTheme.colors.tones
+    fun Color.saved() = (accent?.behind(this) ?: this).toHex()
+    val isOther = routine.ownColor != null && tones.none { it.first.saved() == routine.ownColor }
     LionSheet(onDismiss, title = stringResource(R.string.routine_color)) {
         Automatic(routine) { mixing = false; onPick(null) }
         Column(Modifier.padding(top = LionSpace.x18).selectableGroup(), verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             (tones + null).chunked(PerRow).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
                     row.forEach { tone ->
-                        if (tone != null) Dot(tone.first.toHex() == routine.ownColor, stringResource(tone.second), Modifier.background(tone.first), tone.first) { mixing = false; onPick(tone.first.toHex()) }
+                        if (tone != null) Dot(tone.first.saved() == routine.ownColor, stringResource(tone.second), Modifier.background(tone.first), tone.first) { mixing = false; onPick(tone.first.saved()) }
                         else Dot(isOther || mixing, stringResource(R.string.share_color_other), Modifier.background(Brush.sweepGradient(HueStops)), routine.color, isOther = true) { mixing = !mixing }
                     }
                 }
             }
         }
+        if (accent != null) Text(stringResource(R.string.routine_color_accent), Modifier.padding(start = LionSpace.x4, top = LionSpace.x14), LionTheme.colors.TextSecondary, style = LionType.secondary)
         AnimatedVisibility(mixing) {
-            val start = routine.color
+            val start = routine.ownColor?.let(::parseHexColor) ?: routine.color
             var hsv by remember { mutableStateOf(start.toHsv()) }
             val white = LionTheme.colors.OnDark
             // Encima va en blanco: uno demasiado claro se oscurece lo justo para que se lea

@@ -71,6 +71,7 @@ import com.schwarckstudio.lionfitness.ui.components.challenges.icon
 import com.schwarckstudio.lionfitness.ui.components.challenges.label
 import com.schwarckstudio.lionfitness.ui.components.exercises.BestSide
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPill
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPose
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.BothSides
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
@@ -86,6 +87,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
+import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAheadText
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.color as goalColor
@@ -106,6 +109,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.markOf
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -608,7 +612,7 @@ fun ChallengesWidget(size: BlockSize, look: BlockLook?, challenges: List<Challen
                     Note(if (done == challenges.size) stringResource(R.string.widget_challenges_all) else leftText)
                 }
                 BlockLook.Rings -> {
-                    ProgressRings(challenges.map { it.progress to it.kind.color.readableOn(colors.CardBackground, 3f) }, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x12).size(RingsSize))
+                    ProgressRings(challenges.map { it.progress to colors.markOf(it.kind.color) }, Modifier.align(Alignment.CenterEnd).padding(end = LionSpace.x12).size(RingsSize))
                     Column(Modifier.padding(Inside).fillMaxWidth(0.42f)) { Name(stringResource(R.string.widget_challenges)); Big(done.toString(), size); Note(stringResource(R.string.widget_of, challenges.size.toString())) }
                 }
                 else -> {
@@ -670,9 +674,11 @@ fun NextWidget(size: BlockSize, routine: RoutineLook, daysAhead: Int, onStart: (
 @Composable
 internal fun PosterCell(size: BlockSize, routine: RoutineLook, note: String, onStart: () -> Unit, onOpen: () -> Unit) {
     val ink = LionTheme.colors.OnDark
-    Box(Modifier.travels(routine, LionShapes.Card).fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
-        BodyPoster(routine.shape, if (size == BlockSize.Small) 330.dp else 420.dp, kind = routine.kind, centerX = if (size == BlockSize.Small) 0.86f else 0.76f, focusY = 0.5f)
-        Column(Modifier.padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)) {
+    val isSmall = size == BlockSize.Small
+    val move = rememberPosterMove(routine, BodyPose(if (isSmall) 330.dp else 420.dp, if (isSmall) 0.86f else 0.76f, 0.5f, corner = LionTheme.tokens.card.radius.dp))
+    Box(Modifier.travels(routine, move).fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
+        BodyPoster(routine.shape, move.pose, kind = routine.kind)
+        Column(Modifier.staysWith(move).padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)) {
             Text(note, style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
             Headline(routine.name, Modifier.fillMaxWidth(if (size == BlockSize.Small) 0.68f else 0.6f), ink, if (size == BlockSize.Small) LionType.tile else LionType.figure)
         }

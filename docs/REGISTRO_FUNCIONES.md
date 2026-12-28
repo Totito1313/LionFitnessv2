@@ -190,7 +190,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-908 | Isla de navegación configurable: qué lleva, en qué orden y con o sin nombres | ✅ | Pedido | |
 | LF-909 | Todo con tokens propios: color, letra, formas, separaciones, tamaños, tiempos y resortes | ✅ | Pedido | Lo vigilan `ProjectRulesTest` y `AdminTest`. Los dibujos llevan sus medidas |
 | LF-910 | Tres maneras de alternar entre las caras de una sección: encima, píldora dentro de píldora y mitosis | ✅ | Pedido | Elegida: píldora dentro de píldora, ancha y sin nombres. Las otras dos siguen en Administración |
-| LF-911 | Acento propio arrastrando un punto, y hasta dónde llega: selección o forzado | ✅ | Pedido | |
+| LF-911 | Acento propio arrastrando un punto, y hasta dónde llega: selección o forzado | ✅ | Pedido | Forzado, también las rutinas, los widgets, el entreno y el fondo, en tonos del acento |
 | LF-912 | Cinco fondos a pantalla completa que siguen al dedo y se tiñen del acento | 🟡 | Pedido | Falta verlos en un teléfono: fluidez y batería |
 | LF-913 | Barra de arriba: relevo por piezas entre pantallas, sin apagones | 🟡 | Pedido | Falta verlo en un teléfono |
 | LF-914 | Apertura y cierre de hojas y menús | 🟡 | Pedido | Falta verlo en un teléfono |
@@ -206,7 +206,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-925 | Perfil y Ajustes como en CeroFiao, en tarjetas y con Aspecto en su propia página | 🟡 | Pedido | Como V1 a V3. Ajustes con buscador (`SettingsSearch`) y cinco páginas; el perfil, con foto propia que no sale del teléfono. Trae recordatorio de los días de entreno, menos animaciones y novedades |
 | LF-926 | Usar el resto del catálogo donde su función lo pida: globos que enseñan lo nuevo, casillas, frases que se tocan y barra al mantener pulsado | 🟡 | Pedido | Repasada la tabla K3 entera: globos, casillas, radios, frases, línea de tiempo con dibujos y rueda para la hora |
 | LF-927 | Vibraciones distintas para la serie, el ejercicio, el entreno y el récord, que ruge | 🟡 | Pedido | `LionHaptics` y `Roar`. Solo se puede juzgar en la mano |
-| LF-928 | La tarjeta de una rutina se convierte en su cartel | ✅ | Pedido | `PosterTravel`: el color y el cuerpo viajan de la lista, o de Inicio, al detalle y de vuelta |
+| LF-928 | La tarjeta de una rutina se convierte en su cartel | ✅ | Pedido | `PosterTravel`: el color, el cuerpo, los ejercicios y el botón viajan de la lista, o de Inicio, al detalle y de vuelta; y cada ejercicio, a su ficha. Medido en un Galaxy: la esquina se cuadra al llegar |
 | LF-929 | Accesos al mantener pulsado el ícono de la app | ✅ | Pedido | Empezar lo que toca, entreno libre y anotar peso. Con un entreno a medias, los dos primeros llevan a él. Vistos en el lanzador del Pixel, emulado |
 | LF-934 | La app recién instalada, sin plan o con pocos datos, tan cuidada como llena | 🟡 | Pedido | Inicio con cartas sin plan (`OpenCards`), primeros pasos y consejos en píldora, y vacíos en cartel (`EmptyPoster`) en Progreso, Entrenos, Rutinas y el resto. Visto en un emulador con Android 17 |
 | LF-936 | Todo widget de Inicio y Progreso en tres tamaños, y siete más: racha, a un paso de récord, tiempo, descanso, mes, esfuerzo y equilibrio | ✅ | Pedido | `BlockLayout` y `Insights`. Mantener pulsado ya no los cambia ni los vacía |

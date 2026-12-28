@@ -74,6 +74,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
+import com.schwarckstudio.lionfitness.ui.theme.markOf
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -682,9 +683,8 @@ private val LevelText = 78.dp
 @Composable
 internal fun zoneColors(): Map<BodyZone, Color> {
     val colors = LionTheme.colors
-    val card = colors.CardBackground
     // Sobre la tarjeta se tienen que distinguir todos, también los oscuros
-    return remember(colors) { BodyZone.entries.zip(listOf(colors.RoutinePush, colors.RoutinePull, colors.RoutineLegs, colors.RoutineCore, colors.RoutineFull, colors.RoutineOchre).map { it.readableOn(card, 3f) }).toMap() }
+    return remember(colors) { BodyZone.entries.zip(listOf(colors.RoutinePush, colors.RoutinePull, colors.RoutineLegs, colors.RoutineCore, colors.RoutineFull, colors.RoutineOchre).map { colors.markOf(it) }).toMap() }
 }
 
 /** Una barra partida según lo que toca a cada parte. */

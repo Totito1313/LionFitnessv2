@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -172,7 +173,7 @@ private fun DayCard(item: JournalItem, names: Map<String, String>, onOpen: () ->
                 )
                 val day = item.day.text("EEEdMMM", appLocale).replaceFirstChar { it.uppercase() }
                 Text(
-                    if (report != null) stringResource(R.string.journal_workout, day, durationText(report.seconds), report.workingSets) else day, style = LionType.caption, color = colors.TextSecondary
+                    if (report != null) stringResource(R.string.journal_workout, day, durationText(report.seconds), pluralStringResource(R.plurals.train_sets_count, report.workingSets, report.workingSets)) else day, style = LionType.caption, color = colors.TextSecondary
                 )
                 if (item.entry != null || item.byExercise.isNotEmpty()) Told(item.entry, item.byExercise, { names[it]?.replaceFirstChar { letter -> letter.uppercase() } })
                 report?.session?.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = LionType.secondary, color = colors.TextPrimary) }

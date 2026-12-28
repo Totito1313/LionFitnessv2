@@ -285,7 +285,6 @@
     <string name="train_missing_message">You may have deleted it. Pick another one from Routines.</string>
     <string name="train_go_back">Go back</string>
     <string name="train_done_title">That’s everything!</string>
-    <string name="train_done_message">You completed all %d sets.</string>
     <string name="train_finish_workout">Finish workout</string>
     <string name="train_keep_going">Keep training</string>
     <string name="train_discard">Discard workout</string>
@@ -747,7 +746,7 @@
     <string name="journal_nothing_title">You haven’t told anything yet</string>
     <string name="journal_nothing_message">When you finish a workout tap a face and that’s it. You can also write something any day.</string>
     <string name="journal_day">Note of the day</string>
-    <string name="journal_workout">%1$s · %2$s · %3$d sets</string>
+    <string name="journal_workout">%1$s · %2$s · %3$s</string>
     <string name="journal_tell">Tell how it went</string>
     <string name="journal_bad">They are hurting you</string>
     <string name="journal_good">They feel good</string>
@@ -3406,4 +3405,9 @@
     <string name="settings_rest_vibration">Vibrate when the rest ends</string>
     <string name="settings_rest_vibration_note">On silent too</string>
     <string name="find_rest_vibration">vibration alarm silent timer</string>
+    <string name="routine_color_accent">With the accent everywhere, each colour shows as a shade of it. Turn it off and they come back.</string>
+    <plurals name="train_done_message">
+        <item quantity="one">You completed the only set.</item>
+        <item quantity="other">You completed all %d sets.</item>
+    </plurals>
 </resources>

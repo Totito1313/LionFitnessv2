@@ -53,6 +53,7 @@ import com.schwarckstudio.lionfitness.ui.components.coach.TipCard
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyAtlas
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMap
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyMedal
+import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPose
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyTouch
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseMark
@@ -864,8 +865,8 @@ private fun TouchPosterSample() {
     var chosen by remember { mutableStateOf<Muscle?>(null) }
     val turned = rememberSideOf(chosen, false)
     TouchPoster(
-        bodyWork("chest", secondary = listOf("triceps", "delts")), 420.dp, BodyTouch(chosen, turned, inLanguage("Un cuerpo de muestra", "A sample body")) { muscle -> chosen = muscle.takeIf { it != chosen } },
-        Modifier.height(220.dp).clip(LionShapes.Card).background(RoutineKind.Push.color), focusY = 0.55f
+        bodyWork("chest", secondary = listOf("triceps", "delts")), { BodyPose(420.dp, focusY = 0.55f) }, BodyTouch(chosen, turned, inLanguage("Un cuerpo de muestra", "A sample body")) { muscle -> chosen = muscle.takeIf { it != chosen } },
+        Modifier.height(220.dp).clip(LionShapes.Card).background(RoutineKind.Push.color)
     )
 }
 

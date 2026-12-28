@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.markOf
 import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.localText
 
@@ -79,7 +80,7 @@ fun ChallengeLine(challenge: Challenge, modifier: Modifier = Modifier) {
                 Text(challenge.kind.label, Modifier.weight(1f), style = LionType.body.copy(fontWeight = FontWeight.SemiBold), color = colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(if (challenge.isDone) stringResource(R.string.challenge_done) else challenge.countText(), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = if (challenge.isDone) colors.PositiveText else colors.TextSecondary, maxLines = 1)
             }
-            LionProgressBar(challenge.progress, color = if (challenge.isDone) colors.PositiveText else color.readableOn(colors.CardBackground, 3f), height = 7.dp)
+            LionProgressBar(challenge.progress, color = if (challenge.isDone) colors.PositiveText else colors.markOf(color), height = 7.dp)
         }
     }
 }
@@ -87,7 +88,7 @@ fun ChallengeLine(challenge: Challenge, modifier: Modifier = Modifier) {
 /** El círculo de un reto, con lo que lleva alrededor. */
 @Composable
 fun ChallengeRing(challenge: Challenge, modifier: Modifier = Modifier) {
-    val color = if (challenge.isDone) LionTheme.colors.PositiveText else challenge.kind.color.readableOn(LionTheme.colors.CardBackground, 3f)
+    val color = if (challenge.isDone) LionTheme.colors.PositiveText else LionTheme.colors.markOf(challenge.kind.color)
     ProgressRing(challenge.progress, color, modifier.size(RingSize)) { IconCircle(challenge.kind.icon, color = LionTheme.colors.OnDark, size = LionSize.Large, background = challenge.kind.color) }
 }
 
@@ -130,7 +131,7 @@ fun BadgePill(badge: Badge, modifier: Modifier = Modifier, onClick: () -> Unit) 
             PillTitle(badge.kind.label, Modifier.weight(1f))
             Text(badge.next?.toDouble()?.localText(0) ?: stringResource(R.string.badge_all), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.TextSecondary)
         }
-        LionProgressBar(badge.progress, color = badge.kind.color.readableOn(colors.CardBackground, 3f), height = 7.dp)
+        LionProgressBar(badge.progress, color = colors.markOf(badge.kind.color), height = 7.dp)
         Text(badge.kind.amount(badge.value), style = LionType.control, color = colors.TextSecondary, maxLines = 1)
     }
 }

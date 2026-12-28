@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -66,7 +67,9 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
+import com.schwarckstudio.lionfitness.ui.components.navigation.TravelKey
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsPart
 import com.schwarckstudio.lionfitness.ui.components.nfc.NfcState
 import com.schwarckstudio.lionfitness.ui.components.nfc.nfcState
 import com.schwarckstudio.lionfitness.ui.components.workouts.NextLoadCard
@@ -134,10 +137,12 @@ private fun ExerciseHeader(exercise: Exercise) {
             }
         }
         val color = kindOf(listOf(exercise.work to 1)).color
-        if (!hasMedia) FigurePoster(exercise.name, color)
+        if (!hasMedia) FigurePoster(exercise.name, color, Modifier.travelsPart(TravelKey.mark(exercise.id)))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-            Text(exercise.name.replaceFirstChar { it.uppercase() }, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.figure)
-            if (hasMedia) ExerciseMark(exercise.name, exercise.work, color, size = LionSize.Tile)
+            Text(
+                exercise.name.replaceFirstChar { it.uppercase() }, Modifier.weight(1f).wrapContentWidth(Alignment.Start).travelsPart(TravelKey.exercise(exercise.id)), LionTheme.colors.TextPrimary, style = LionType.figure
+            )
+            if (hasMedia) ExerciseMark(exercise.name, exercise.work, color, Modifier.travelsPart(TravelKey.mark(exercise.id)), LionSize.Tile)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             LionTag(exercise.muscleGroup().label, color = LionTheme.colors.InfoText)
@@ -154,10 +159,10 @@ private fun ExerciseHeader(exercise: Exercise) {
 
 /** Sin conexión o sin animación, la figura del ejercicio en grande sobre su color. Si el nombre no dice cuál es, no ocupa nada. */
 @Composable
-private fun FigurePoster(name: String, color: Color) {
+private fun FigurePoster(name: String, color: Color, figureModifier: Modifier) {
     val figure = remember(name) { exerciseFigure(name) } ?: return
     Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(LionShapes.Card).background(color), contentAlignment = Alignment.Center) {
-        Icon(painterResource(figure.drawable), null, Modifier.fillMaxHeight(0.72f).aspectRatio(1f), LionTheme.colors.OnDark)
+        Icon(painterResource(figure.drawable), null, Modifier.fillMaxHeight(0.72f).aspectRatio(1f).then(figureModifier), LionTheme.colors.OnDark)
     }
 }
 

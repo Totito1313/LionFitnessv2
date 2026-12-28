@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -150,7 +151,7 @@ fun RepsLeft(chosen: Int?, onChoose: (Int?) -> Unit) {
 @Composable
 fun DonePanel(completedSets: Int, onFinish: () -> Unit, onAdd: () -> Unit, onSeeSets: () -> Unit) {
     Column {
-        Text(stringResource(R.string.train_done_message, completedSets), Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x14), LionTheme.colors.TextPrimary, style = LionType.title)
+        Text(pluralStringResource(R.plurals.train_done_message, completedSets, completedSets), Modifier.padding(start = LionSpace.x4, bottom = LionSpace.x14), LionTheme.colors.TextPrimary, style = LionType.title)
         LionButton(stringResource(R.string.train_finish_workout), onFinish, Modifier.fillMaxWidth().height(LionTheme.tokens.button.complete.dp), icon = UiIcons.Check, tone = LionTheme.colors.Cta)
         Row(Modifier.padding(top = LionSpace.x8), horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             LionButton(stringResource(R.string.train_add_another), onAdd, Modifier.weight(1f), LionButtonStyle.Secondary, icon = UiIcons.Plus)

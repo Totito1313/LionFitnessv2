@@ -62,6 +62,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.navigation.LocalPosterTravel
+import com.schwarckstudio.lionfitness.ui.components.navigation.TravelKey
+import com.schwarckstudio.lionfitness.ui.components.navigation.travelsButton
 import com.schwarckstudio.lionfitness.ui.components.navigation.travelsName
 import com.schwarckstudio.lionfitness.ui.components.routines.FolderSheet
 import com.schwarckstudio.lionfitness.ui.components.routines.RoutineColorSheet
@@ -145,9 +147,9 @@ fun RoutineDetailScreen(routineId: String, viewModel: RoutineDetailViewModel = h
             val start = { navigator.navigate(Screen.ActiveWorkout(routineId)) }
             val text = startText(routineId, stringResource(R.string.detail_start_workout))
             val last = look?.last
-            if (last == null) LionButton(text, start, Modifier.fillMaxWidth(), icon = UiIcons.Play, enabled = look?.exercises?.isNotEmpty() == true, tone = color)
+            if (last == null) LionButton(text, start, Modifier.fillMaxWidth().travelsButton(TravelKey.start(routineId)), icon = UiIcons.Play, enabled = look?.exercises?.isNotEmpty() == true, tone = color)
             else LionSplitButton(
-                text, start, stringResource(R.string.program_more), Modifier.fillMaxWidth(), UiIcons.Play,
+                text, start, stringResource(R.string.program_more), Modifier.fillMaxWidth().travelsButton(TravelKey.start(routineId)), UiIcons.Play,
                 fill = true, enabled = look.exercises.isNotEmpty(), tone = color
             ) { close -> LionDropdownMenuItem(stringResource(R.string.plans_repeat_last), { close(); navigator.navigate(Screen.RepeatWorkout(last.sessionId)) }, icon = UiIcons.Repeat) }
         },

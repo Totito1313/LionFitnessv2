@@ -44,6 +44,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionPageDots
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
+import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
+import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
 import com.schwarckstudio.lionfitness.ui.components.routines.startText
 import com.schwarckstudio.lionfitness.ui.components.workouts.WeekMedals
@@ -135,11 +137,12 @@ private fun OpenPoster(
 ) {
     val ink = LionTheme.colors.OnDark
     val color = routine?.color ?: LionTheme.colors.RoutineOther
-    val shape = RoundedCornerShape(LionTheme.tokens.poster.radius.dp)
+    val corner = LionTheme.tokens.poster.radius.dp
     val bold = LionType.body.copy(fontWeight = FontWeight.Bold)
-    Box((if (travels) modifier.travels(routine, shape) else modifier).clip(shape).background(color)) {
-        DayBody(routine, LionTheme.tokens.poster.body.dp)
-        Column(Modifier.fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14)) {
+    val move = rememberPosterMove(routine.takeIf { travels }, cardPose(LionTheme.tokens.poster.body.dp, corner = corner))
+    Box((if (travels) modifier.travels(routine, move) else modifier).clip(RoundedCornerShape(corner)).background(color)) {
+        DayBody(routine, move.pose)
+        Column(Modifier.staysWith(move).fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14)) {
             Text(kicker, style = bold, color = ink, maxLines = 1)
             BasicText(title, Modifier.fillMaxWidth(0.76f), LionType.display.copy(color = ink), maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(LionType.section.fontSize, LionType.display.fontSize))
             Text(note, Modifier.fillMaxWidth(0.7f).padding(top = LionSpace.x2), ink, style = bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
