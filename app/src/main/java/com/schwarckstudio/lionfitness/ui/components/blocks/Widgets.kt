@@ -258,13 +258,17 @@ fun KilosWidget(size: BlockSize, look: BlockLook?, period: String, total: Double
             Seesaw(Modifier.align(Alignment.BottomCenter).padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x10).fillMaxWidth().height(SeesawTall)) { VehicleDrawing(drawn, vehicleColors(), it) }
             Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) { Big(total.localWeight(0), size, unit = Units.weight) }
         } else {
-            VehicleDrawing(drawn, vehicleColors(), Modifier.align(Alignment.BottomEnd).padding(end = LionSpace.x12, bottom = LionSpace.x12).then(if (drawn.drawingRatio > TruckWide / TruckTall) Modifier.width(TruckWide) else Modifier.height(TruckTall)))
-            Column(Modifier.padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = LionSpace.x16, vertical = LionSpace.x10)) {
                 Name(period)
                 Text(total.weighed(0), style = LionType.tile, color = LionTheme.colors.TextPrimary, maxLines = 1)
                 // Dos o más dicen más que «más que uno»
                 val times = drawn.countIn(total)
                 Note(if (times > 1) drawn.countText(times) else like.removePrefix("$kilos, ").replaceFirstChar { it.uppercase() }, lines = 2)
+                // En lo que deja libre el texto: con la letra grande da la vuelta, y el dibujo lo pisaba
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), Alignment.BottomEnd) {
+                    val tall = minOf(maxHeight, if (drawn.drawingRatio > TruckWide / TruckTall) TruckWide / drawn.drawingRatio else TruckTall)
+                    if (tall >= TruckLeast) VehicleDrawing(drawn, vehicleColors(), Modifier.height(tall))
+                }
             }
         }
         return@Widget
@@ -281,6 +285,9 @@ fun KilosWidget(size: BlockSize, look: BlockLook?, period: String, total: Double
 private val BlocksHeight = 84.dp
 private val TruckWide = 118.dp
 private val TruckTall = 32.dp
+
+/** Más bajo que esto ya no se sabe qué es. */
+private val TruckLeast = 12.dp
 private val SeesawTall = 80.dp
 
 /** Un cohete no cabe tumbado en un balancín. */

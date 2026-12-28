@@ -100,7 +100,7 @@ class GymWorker(context: Context, params: WorkerParameters) : CoroutineWorker(co
             val open = Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_OPEN_GYM).putExtra(MainActivity.GYM, gymId).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val id = alert.key.hashCode()
             manager.notify(
-                alert.key, id, Notification.Builder(context, if (alert is GymAlert.Posted) NEWS else MEMBERSHIP).setSmallIcon(R.drawable.ic_stat_workout).setColor(context.getColor(R.color.notification_accent))
+                alert.key, id, Notification.Builder(context, if (alert is GymAlert.Posted) NEWS else MEMBERSHIP).setSmallIcon(R.drawable.ic_stat_lion).setColor(context.getColor(R.color.notification_accent))
                     .setCategory(if (alert is GymAlert.Posted) Notification.CATEGORY_SOCIAL else Notification.CATEGORY_REMINDER).setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
                     .setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build()
             )

@@ -104,7 +104,7 @@ class CommunityWorker(context: Context, params: WorkerParameters) : CoroutineWor
             manager.createNotificationChannel(NotificationChannel(CHANNEL, AppLanguage.wrap(context).getString(R.string.nav_community), NotificationManager.IMPORTANCE_DEFAULT))
             val open = Intent(Intent.ACTION_VIEW, Uri.parse(COMMUNITY_LINK), context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             manager.notify(
-                NAME, id, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_workout).setColor(context.getColor(R.color.notification_accent)).setCategory(Notification.CATEGORY_SOCIAL).setGroup(NAME)
+                NAME, id, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_lion).setColor(context.getColor(R.color.notification_accent)).setCategory(Notification.CATEGORY_SOCIAL).setGroup(NAME)
                     .setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).apply(say).build()
             )
         }

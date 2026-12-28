@@ -55,7 +55,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
         val next = state.next
         val nextText = next?.let { describe(it, state) }
         val builder = Notification.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_workout)
+            .setSmallIcon(R.drawable.ic_stat_lion)
             .setColor(context.getColor(R.color.notification_accent))
             .setCategory(Notification.CATEGORY_WORKOUT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -187,7 +187,7 @@ class WorkoutNotification(private val context: Context, private val isDemo: Bool
     )
 
     private fun action(label: Int, action: String): Notification.Action = Notification.Action.Builder(
-        Icon.createWithResource(context, R.drawable.ic_stat_workout),
+        Icon.createWithResource(context, R.drawable.ic_stat_lion),
         context.getString(label),
         // En una de muestra los botones están, pero no tocan el entreno que haya en marcha
         if (isDemo) PendingIntent.getBroadcast(context, 0, Intent("${context.packageName}.demo").setPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE)

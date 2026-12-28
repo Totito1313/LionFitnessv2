@@ -57,7 +57,7 @@ class TrainingReminder @Inject constructor(@ApplicationContext private val conte
         val exercises = words.resources.getQuantityString(R.plurals.detail_exercises, routine.exercises.size, routine.exercises.size)
         val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         manager.notify(
-            ID, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_workout).setColor(context.getColor(R.color.notification_accent)).setCategory(Notification.CATEGORY_REMINDER)
+            ID, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_lion).setColor(context.getColor(R.color.notification_accent)).setCategory(Notification.CATEGORY_REMINDER)
                 .setContentTitle(words.getString(R.string.reminder_today, routine.name)).setContentText(listOfNotNull("${routine.minutes} min".takeIf { routine.minutes > 0 }, exercises).joinToString(", "))
                 .setContentIntent(PendingIntent.getActivity(context, ID, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build()
         )
