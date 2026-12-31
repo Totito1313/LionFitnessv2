@@ -19,7 +19,7 @@ import com.schwarckstudio.lionfitness.watch.WatchSet
 private const val HELPER = 0.6f
 
 /** Lo que hay que saber de un ejercicio, además de lo que dice la rutina. */
-class WatchFacts(val exercise: Exercise?, val figure: String, val lastSets: List<WorkoutSetEntity>, val step: Double, val bar: Double?)
+class WatchFacts(val exercise: Exercise?, val figure: String, val lastSets: List<WorkoutSetEntity>, val step: Double, val bar: Double?, val isBack: Boolean = false)
 
 /**
  * Una rutina como la necesita el reloj, con cada peso y cada repetición ya resueltos: lo que pide la rutina o, si no pide nada, lo de la última vez.
@@ -27,16 +27,19 @@ class WatchFacts(val exercise: Exercise?, val figure: String, val lastSets: List
  */
 fun RoutineLook.forWatch(color: Int, figure: String, isWoman: Boolean, isBack: Boolean, shortNames: Map<String, String>, facts: (exerciseId: String) -> WatchFacts): WatchRoutine = WatchRoutine(
     id = id, name = name, color = color, figure = figure, minutes = minutes, lastDay = last?.day?.toEpochDay(), isWoman = isWoman, isBack = isBack,
-    parts = MusclePart.entries.mapNotNull { part -> shape.shade(part).let { if (it >= 1f) part.name to 1f else if (it > 0f) part.name to HELPER else null } }.toMap(),
+    parts = shape.forWatch(),
     exercises = exercises.filter { it.sets.isNotEmpty() }.map { line ->
         val known = facts(line.exerciseId)
         val before = previousFor(line.sets.map { it.type }, known.lastSets)
         WatchExercise(
             id = line.exerciseId, name = shortNames[line.name] ?: line.name, figure = known.figure, measure = WatchMeasure.valueOf(line.measure.name), step = known.step, bar = known.bar,
-            superset = line.supersetId, counts = known.exercise?.let(WatchReps::canCount) ?: false, sets = line.sets.mapIndexed { index, set -> set.forWatch(line.measure, before.getOrNull(index)) }
+            superset = line.supersetId, counts = known.exercise?.let(WatchReps::canCount) ?: false, parts = line.work.forWatch(), isBack = known.isBack, sets = line.sets.mapIndexed { index, set -> set.forWatch(line.measure, before.getOrNull(index)) }
         )
     }
 )
+
+/** Lo que va a fondo, entero; lo que acompaña, a medias. */
+private fun BodyWork.forWatch(): Map<String, Float> = MusclePart.entries.mapNotNull { part -> shade(part).let { if (it >= 1f) part.name to 1f else if (it > 0f) part.name to HELPER else null } }.toMap()
 
 private fun RoutineSetEntity.forWatch(measure: Measure, before: WorkoutSetEntity?): WatchSet {
     val last = before?.mark

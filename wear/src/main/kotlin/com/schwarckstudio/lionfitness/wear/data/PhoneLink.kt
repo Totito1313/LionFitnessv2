@@ -13,6 +13,7 @@ import com.schwarckstudio.lionfitness.watch.DoneOnWatch
 import com.schwarckstudio.lionfitness.watch.WatchJson
 import com.schwarckstudio.lionfitness.watch.WatchPaths
 import com.schwarckstudio.lionfitness.watch.WatchPlan
+import com.schwarckstudio.lionfitness.watch.unpacked
 import com.schwarckstudio.lionfitness.wear.WatchApp
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -32,7 +33,7 @@ class PhoneLink(context: Context, private val store: WatchStore) {
     suspend fun deliver(done: DoneOnWatch) = calmly { put(done) }
 
     suspend fun keepPlan(bytes: ByteArray) {
-        val plan = try { WatchJson.decodeFromString(WatchPlan.serializer(), bytes.decodeToString()) } catch (_: SerializationException) { return }
+        val plan = try { WatchJson.decodeFromString(WatchPlan.serializer(), unpacked(bytes)) } catch (_: SerializationException) { return }
         store.keepPlan(plan)
     }
 

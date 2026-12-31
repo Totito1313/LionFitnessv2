@@ -1,5 +1,8 @@
 package com.schwarckstudio.lionfitness.watch
 
+import java.io.ByteArrayOutputStream
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -7,7 +10,6 @@ import kotlinx.serialization.json.Json
 object WatchPaths {
     /** Lo dice la app del reloj en su `wear.xml`: así el teléfono sabe que está puesta. */
     const val CAPABILITY_WATCH = "lionfitness_watch"
-    const val CAPABILITY_PHONE = "lionfitness_phone"
 
     /** Del teléfono al reloj: las rutinas y lo que toca. */
     const val PLAN = "/watch/plan"
@@ -21,6 +23,13 @@ object WatchPaths {
 }
 
 val WatchJson = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+
+/** Comprimido, que el sistema corta los envíos a los 100 KB y con muchas rutinas se llega. */
+fun packed(text: String): ByteArray = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(text.encodeToByteArray()) } }.toByteArray()
+
+/** Lee lo comprimido y también lo que venga sin comprimir. */
+fun unpacked(bytes: ByteArray): String =
+    if (bytes.size > 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) GZIPInputStream(bytes.inputStream()).use { it.readBytes() }.decodeToString() else bytes.decodeToString()
 
 /** En qué se mide un ejercicio, con los mismos nombres que en el teléfono. */
 @Serializable
@@ -65,6 +74,9 @@ data class WatchExercise(
     val superset: String? = null,
     /** Si la muñeca se mueve lo bastante para contar las repeticiones. */
     val counts: Boolean = false,
+    /** Lo que trabaja, para dibujarlo, y si se ve por la espalda. */
+    val parts: Map<String, Float> = emptyMap(),
+    val isBack: Boolean = false,
     val sets: List<WatchSet> = emptyList()
 )
 

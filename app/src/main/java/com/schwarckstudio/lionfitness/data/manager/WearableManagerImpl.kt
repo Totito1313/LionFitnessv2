@@ -5,7 +5,6 @@ import android.os.SystemClock
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.Node
-import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.wearable.WearableConstants
@@ -34,38 +33,24 @@ class WearableManagerImpl @Inject constructor(
     private val nodeClient = Wearable.getNodeClient(context)
     private val capabilityClient = Wearable.getCapabilityClient(context)
 
-    /** Si hay un reloj con la app al alcance. Sin él no se manda nada: con un entreno en marcha era una llamada por segundo para nadie. */
-    @Volatile
-    private var hasWatch = false
     private var lookedAt = -LOOK_AGAIN
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Si hay un reloj con la app, se recuerda: con eso se empieza a contarle qué toca. */
     private fun lookForWatch() {
         val now = SystemClock.elapsedRealtime()
         if (now - lookedAt < LOOK_AGAIN) return
         lookedAt = now
         capabilityClient.getCapability(WatchPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE)
             .addOnSuccessListener { found ->
-                hasWatch = found.nodes.isNotEmpty()
-                if (hasWatch) scope.launch { if (!settings.hasWatch.first()) settings.setHasWatch(true) }
-            }.addOnFailureListener { hasWatch = false }
+                if (found.nodes.isNotEmpty()) scope.launch { if (!settings.hasWatch.first()) settings.setHasWatch(true) }
+            }
     }
 
     override fun look() = lookForWatch()
 
-    override fun sendActiveWorkoutData(sessionId: String, routineName: String, elapsedSeconds: Long) {
-        lookForWatch()
-        if (!hasWatch) return
-        val putDataMapRequest = PutDataMapRequest.create(WearableConstants.PATH_ACTIVE_WORKOUT).apply {
-            dataMap.putString(WearableConstants.KEY_SESSION_ID, sessionId)
-            dataMap.putString(WearableConstants.KEY_ROUTINE_NAME, routineName)
-            dataMap.putLong(WearableConstants.KEY_ELAPSED_SECONDS, elapsedSeconds)
-            // Timestamp to force update even if data is same
-            dataMap.putLong("timestamp", System.currentTimeMillis())
-        }
-        val request = putDataMapRequest.asPutDataRequest()
-        dataClient.putDataItem(request)
-    }
+    /** El reloj aún no sigue el entreno del teléfono (LF-705): mandárselo sería una llamada por segundo para nadie. */
+    override fun sendActiveWorkoutData(sessionId: String, routineName: String, elapsedSeconds: Long) = lookForWatch()
 
     override fun requestHeartRateUpdates(): Flow<Int> = callbackFlow {
         val listener = DataClient.OnDataChangedListener { dataEvents ->

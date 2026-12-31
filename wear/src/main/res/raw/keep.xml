@@ -1,2 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/fig_*" />
+<!-- Lo que nadie nombra desde el código y hace falta: las figuras, que se buscan por su nombre, y la marca con la que el teléfono sabe que este reloj tiene la app -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/fig_*,@array/android_wear_capabilities" />

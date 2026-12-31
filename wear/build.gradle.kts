@@ -41,7 +41,9 @@ android {
     }
 
     buildTypes {
+        debug { buildConfigField("boolean", "KEEPS_MOTION", "true") }
         release {
+            buildConfigField("boolean", "KEEPS_MOTION", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -51,6 +53,7 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             applicationIdSuffix = ".prueba"
+            buildConfigField("boolean", "KEEPS_MOTION", "true")
             versionNameSuffix = "-prueba.${commit.get()}"
         }
     }

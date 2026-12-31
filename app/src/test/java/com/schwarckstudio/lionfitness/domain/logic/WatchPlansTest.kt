@@ -12,7 +12,9 @@ import com.schwarckstudio.lionfitness.watch.DoneOnWatch
 import com.schwarckstudio.lionfitness.watch.DoneSet
 import com.schwarckstudio.lionfitness.watch.WatchJson
 import com.schwarckstudio.lionfitness.watch.WatchPlan
+import com.schwarckstudio.lionfitness.watch.packed
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,14 +49,17 @@ class WatchPlansTest {
         assertEquals(1f, routine.parts["CHEST_MIDDLE"])
         assertTrue(routine.parts.getValue("TRICEPS_LONG") in 0.1f..0.9f)
         assertNull(routine.parts["CALF_OUTER"])
+        val exercise = routine.exercises.single()
+        assertEquals("each exercise carries its own muscles", 1f, exercise.parts["CHEST_MIDDLE"])
+        assertFalse(exercise.isBack)
     }
 
     @Test
     fun `a big plan fits in one message`() {
         val one = watch(List(5) { asked(it + 1, 6, 8, 67.5) })
         val routine = one.copy(exercises = List(8) { one.exercises.single().copy(id = "lf_barbell_bench_press_medium_grip_$it") })
-        val bytes = WatchJson.encodeToString(WatchPlan.serializer(), WatchPlan(1, List(24) { routine.copy(id = "$it") })).encodeToByteArray()
-        assertTrue("${bytes.size} bytes", bytes.size < 95_000)
+        val bytes = packed(WatchJson.encodeToString(WatchPlan.serializer(), WatchPlan(1, List(24) { routine.copy(id = "$it") })))
+        assertTrue("${bytes.size} bytes", bytes.size < 50_000)
     }
 
     @Test

@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.map
 /** Lo que se lleva contado de la serie, y hace cuánto que no hay otra. Escucha solo mientras alguien lo mira. */
 class RepSensor(context: Context) {
     private val sensors = context.getSystemService(SensorManager::class.java)
-    private val files = context.filesDir
+    private val files = context.getExternalFilesDir("motion")
     private val wrist: Sensor? = sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     val exists: Boolean get() = wrist != null
 
@@ -48,14 +48,14 @@ class RepSensor(context: Context) {
             manager.registerListener(ear, sensor, Period)
             awaitClose {
                 manager.unregisterListener(ear)
-                if (BuildConfig.DEBUG) record(kept.toList())
+                if (BuildConfig.KEEPS_MOTION) record(kept.toList())
             }
         }.conflate().map { RepCounter.count(it) }.flowOn(Dispatchers.Default)
     }
 
-    /** Solo al desarrollar: guarda el movimiento de la serie, para afinar la cuenta con series de verdad. */
+    /** Solo en las versiones de prueba, y sin salir del reloj: el movimiento de la serie y lo que se contó, para afinar la cuenta con series de verdad. */
     private fun record(motions: List<Motion>) = runCatching {
-        if (motions.size > 100) File(files, "motion-${System.currentTimeMillis()}.csv").writeText(motions.joinToString("\n") { "${it.millis},${it.x},${it.y},${it.z}" })
+        if (motions.size > 100) File(files, "${System.currentTimeMillis()}-${RepCounter.count(motions).reps}.csv").writeText(motions.joinToString("\n") { "${it.millis},${it.x},${it.y},${it.z}" })
     }
 
     private companion object {

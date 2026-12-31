@@ -61,6 +61,11 @@
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/watch/done" />
             </intent-filter>
+            <!-- El reloj acaba de estrenar la app -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:path="/lionfitness_watch" />
+            </intent-filter>
         </service>
 
         <receiver
