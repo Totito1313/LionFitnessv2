@@ -43,6 +43,9 @@ android {
     }
 
     buildTypes {
+        // La que instala el botón Run de Android Studio lleva su propio nombre: con la firma de depuración chocaría con la
+        // release, y Android pediría desinstalarla, con sus datos dentro
+        debug { applicationIdSuffix = ".debug" }
         release {
             // Lo mismo que hace Play Store: quita lo que no se usa y optimiza lo que queda. Sin esto Compose va a tirones
             isMinifyEnabled = true

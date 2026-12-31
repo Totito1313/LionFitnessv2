@@ -33,7 +33,11 @@ android {
     }
 
     buildTypes {
-        debug { buildConfigField("boolean", "KEEPS_MOTION", "true") }
+        debug {
+            // Como la del teléfono: con el mismo nombre se hablan, y conviven con las release
+            applicationIdSuffix = ".debug"
+            buildConfigField("boolean", "KEEPS_MOTION", "true")
+        }
         release {
             // Para afinar la cuenta con series de verdad: -PkeepsMotion deja el movimiento de cada una en el reloj. En Google Play, nunca
             buildConfigField("boolean", "KEEPS_MOTION", "${providers.gradleProperty("keepsMotion").isPresent}")

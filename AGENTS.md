@@ -70,6 +70,9 @@ Cada versión final, y cada tanda de cambios que haya que probar, termina con lo
 - **Al instalar por ADB, mirar antes a qué aparato va.** El teléfono y el reloj comparten paquete y firma: Android deja poner la app del reloj encima de la del teléfono sin avisar, y como su
   número de versión es mayor, luego no deja volver.
 
+**En Android Studio:** hace falta Rabbit 2 (2026.2.2) o más nuevo, por la versión del complemento de Gradle (`agp`). Antes de subirla, mirar que la estable la admita. *Run* instala la de depuración con su propio nombre,
+`LionFitness Debug` (`.debug`), al lado de la release: con el mismo chocarían las firmas y habría que desinstalar, con los datos dentro. El AAB firmado sale de *Build › Generate Signed App Bundle*, variante `release`.
+
 La llave va en `LION_KEYSTORE` y `LION_KEYSTORE_PASSWORD`, **nunca en el repo**. Tiene que ser siempre la misma: con otra, Android obliga a desinstalar y se pierden los datos.
 La de publicar es otra (`LION_UPLOAD_KEYSTORE`, `LION_UPLOAD_PASSWORD`): sin ella, `bundleRelease` sale sin firmar.
 
