@@ -82,4 +82,6 @@
     <string name="workout_channel">Entreno en marcha</string>
     <string name="training">Entrenando</string>
     <string name="rest_until">fin del descanso</string>
+    <string name="sounds">Sonidos</string>
+    <string name="sounds_detail">Tics y avisos cortos</string>
 </resources>

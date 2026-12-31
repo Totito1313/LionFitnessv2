@@ -28,11 +28,21 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 
 - **LF-714 visto** en el teléfono emulado, en claro y en oscuro: el reloj pequeño en la lista y «Tu reloj cuenta las repeticiones» en la ficha. Falta ver el icono junto a una serie contada.
 
+**En el Galaxy Watch9 de verdad (44 mm, Wear OS 7)**
+- **El plan llega:** al abrir el teléfono, las rutinas aparecen en el reloj en segundos. No llegaba porque R8 se llevaba `android_wear_capabilities`, que nadie nombra desde el código: ahora está en `keep.xml`, con prueba. En el emulador no se veía.
+- **Guardar lo que vuelve:** el servicio del teléfono lo hacía en un trabajo que Android podía cortar al cerrarlo. Ahora espera a terminar y, al abrir la app, se recoge lo que quedara (`WatchInbox`).
+- **El bisel va por muescas** (`rotaryencoder.lowres`): una muesca es un paso (`Turning`). En lo que no lleva peso movía un peso que no se ve, y cada paso esperaba al disco.
+- **La rueda de los números** (`Wheel`) sigue al dedo, corre al lanzarla y frena en un número. Cada paso da el toque de giro del sistema (18; el tope, 20) y un tic; se quitan en Controles.
+- **Tacto y sonido en todo** (`Feel`, `Sounds`): botones, serie hecha, cada repetición contada y los tres últimos segundos del descanso. Los sonidos los hace `scripts/build_watch_sounds.py`.
+- **El cuerpo de cada ejercicio**, con sus músculos y por su lado, y no el de la rutina. El plan viaja comprimido, que con muchas rutinas rozaba los 100 KB.
+- **Las listas ruedan como las de Samsung.** La curva está medida en sus Ajustes (`sizeAt`): la fila se encoge entera y solo al final, apoyada en el lado del centro; ni se estrecha por los lados ni se apaga.
+- Un VPN en el PC impedía ver el reloj por la red: al apagarlo apareció.
+
 **Una trampa:** en Compose, `lineHeight` no baja del alto natural de Anton (vez y media su tamaño). `Big` mide el texto y se queda con el alto que toca.
 
 **Sin comprobar**
-- Nada en un reloj de verdad. El contador solo ha visto movimientos simulados: la versión de desarrollo guarda cada serie en `files/motion-*.csv` para afinarlo con las de verdad.
-- El viaje entre dos aparatos. Las dos mitades tienen prueba (`WatchStoreTest`, `SaveWatchWorkoutTest`), pero nunca se han hablado.
+- Contar series de verdad: las versiones de prueba guardan el movimiento de cada una en `Android/data/…/files/motion`, sin sacarlo del reloj, para afinarlo.
+- Que un entreno del reloj llegue al historial del teléfono. La ida sí se ha visto; la vuelta solo tiene pruebas (`SaveWatchWorkoutTest`).
 - La Now Bar de Samsung, TalkBack en el reloj y cuánta batería gasta un entreno.
 
 **Por dónde seguir**

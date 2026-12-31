@@ -28,12 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -44,19 +41,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.pow
-import kotlin.math.sqrt
 
-/** Cuánto se mete por cada lado algo que está a [away] del centro, con la esfera de radio 1. En el centro nada; en el borde, lo justo para no salirse. */
-internal fun tuck(away: Float, widest: Float = 0.896f): Float {
-    val reach = min(0.965f, abs(away) + 0.1f)
-    val fits = sqrt(0.965f * 0.965f - reach * reach)
-    return (widest - fits).coerceIn(0f, widest - 0.55f)
+/**
+ * De qué tamaño se ve una fila que está a [away] del centro, con la esfera de radio 1. Es la curva de las listas de Samsung, medida en los Ajustes de un Galaxy Watch9: hasta medio
+ * camino no cambia nada, y solo en el último tramo encoge de verdad.
+ */
+internal fun sizeAt(away: Float): Float = 1f - 0.652f * (abs(away).coerceAtMost(1.15f) - 0.2f).coerceAtLeast(0f).pow(2.9f)
+
+/** Encoge entera una fila, con su fondo y su letra, al acercarse al borde. Se apoya en el lado que mira al centro, y así la separación con la siguiente no cambia. */
+@Composable
+fun Modifier.rolls(): Modifier {
+    val away = remember { mutableFloatStateOf(0f) }
+    val root = LocalView.current
+    return onGloballyPositioned { away.floatValue = ((it.positionInRoot().y + it.size.height / 2f) / root.height.coerceAtLeast(1) - 0.5f) * 2 }.graphicsLayer {
+        val size = sizeAt(away.floatValue)
+        scaleX = size
+        scaleY = size
+        transformOrigin = TransformOrigin(0.5f, if (away.floatValue < 0) 1f else 0f)
+    }
 }
-
-internal fun dim(away: Float): Float = max(0.55f, 1f - max(0f, abs(away) - 0.25f).pow(1.6f))
 
 /** Lo que rueda: baja con el dedo, con el bisel o con la corona, y en el borde se ve por dónde se va. */
 @Composable
@@ -64,7 +68,7 @@ fun BoxScope.Rolling(state: LazyListState = rememberLazyListState(), top: Number
     val focus = remember { FocusRequester() }
     LazyColumn(
         Modifier.fillMaxSize().rotaryScrollable(RotaryScrollableDefaults.behavior(state), focus), state, PaddingValues(top = px(top), bottom = px(150)),
-        verticalArrangement = Arrangement.spacedBy(px(10)), horizontalAlignment = Alignment.CenterHorizontally, content = content
+        verticalArrangement = Arrangement.spacedBy(px(14)), horizontalAlignment = Alignment.CenterHorizontally, content = content
     )
     LaunchedEffect(Unit) { focus.requestFocus() }
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
@@ -77,48 +81,41 @@ fun BoxScope.Rolling(state: LazyListState = rememberLazyListState(), top: Number
     }
 }
 
-/** Una fila en píldora que se estrecha al acercarse al borde. Lo que lleva dentro se corre con ella. */
+/** Una fila en píldora. */
 @Composable
 fun RollingPill(
-    title: String, detail: String, color: Color, figure: String?, onClick: () -> Unit, height: Number = 92, plate: Color = Color.Black.copy(alpha = 0.26f), tint: Color = Color.White,
+    title: String, detail: String, color: Color, figure: String?, onClick: () -> Unit, height: Number = 100, plate: Color = Color.Black.copy(alpha = 0.26f), tint: Color = Color.White,
     lead: (@Composable () -> Unit)? = null, trail: (@Composable () -> Unit)? = null
 ) {
-    val away = remember { mutableFloatStateOf(0f) }
-    val root = LocalView.current
-    Box(
-        Modifier.width(px(430)).height(px(height))
-            .onGloballyPositioned { away.floatValue = ((it.positionInRoot().y + it.size.height / 2f) / root.height.coerceAtLeast(1) - 0.5f) * 2 }
-            .graphicsLayer { alpha = dim(away.floatValue) }
-            .drawBehind {
-                val inset = tuck(away.floatValue) * root.width / 2f
-                drawRoundRect(color, Offset(inset, 0f), Size(size.width - inset * 2, size.height), CornerRadius(size.height / 2))
-            }
-            .clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
-        Alignment.CenterStart
+    val feel = LocalFeel.current
+    Row(
+        Modifier.rolls().width(px(RowWide)).height(px(height)).clip(CircleShape).background(color).clickable(role = Role.Button) { feel?.tap(); onClick() }.padding(start = px(13), end = px(30)),
+        Arrangement.spacedBy(px(15)), Alignment.CenterVertically
     ) {
-        Row(Modifier.graphicsLayer { translationX = tuck(away.floatValue) * root.width / 2f }.padding(start = px(11)), Arrangement.spacedBy(px(14)), Alignment.CenterVertically) {
-            Box(Modifier.size(px(height.toFloat() - 22)).background(plate, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, height.toFloat() * 0.52f, tint) }
-            Column(Modifier.width(px(if (trail == null) 306 else 252))) {
-                Name(title, 28, if (trail == null) 19 else 16)
-                Say(detail, 22, align = TextAlign.Start)
-            }
-            trail?.invoke()
+        Box(Modifier.size(px(height.toFloat() - 26)).background(plate, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, height.toFloat() * 0.5f, tint) }
+        Column(Modifier.weight(1f)) {
+            Name(title, 28, if (trail == null) 20 else 17)
+            Say(detail, 22, align = TextAlign.Start)
         }
+        trail?.invoke()
     }
 }
 
-/** Una tarjeta de las que van debajo de la primera pantalla. */
+/** Lo que mide de ancho una fila, como en los Ajustes de Samsung. */
+private const val RowWide = 452
+
+/** Una tarjeta de las que van debajo de la primera pantalla. No encoge ella, sino cada línea de dentro. */
 @Composable
 fun Card(color: Color = LocalLook.current.card, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.width(px(410)).clip(RoundedCornerShape(px(52))).background(color).padding(horizontal = px(30), vertical = px(20)), content = content)
+    Column(Modifier.width(px(RowWide)).clip(RoundedCornerShape(px(56))).background(color).padding(horizontal = px(34), vertical = px(20)), content = content)
 
 /** Una línea dentro de una tarjeta: su dibujo, qué es y cuánto. */
 @Composable
 fun CardLine(figure: String?, title: String, detail: String, modifier: Modifier = Modifier, lead: (@Composable () -> Unit)? = null, trail: (@Composable () -> Unit)? = null) =
-    Row(modifier.height(px(78)), Arrangement.spacedBy(px(13)), Alignment.CenterVertically) {
+    Row(modifier.rolls().height(px(80)), Arrangement.spacedBy(px(14)), Alignment.CenterVertically) {
         Box(Modifier.size(px(58)).background(StrongVeil, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, 40) }
         Column(Modifier.weight(1f)) {
-            Name(title, 25, if (trail == null) 21 else 18)
+            Name(title, 26, if (trail == null) 22 else 19)
             Say(detail, 22, color = LocalLook.current.pale, align = TextAlign.Start)
         }
         trail?.invoke()

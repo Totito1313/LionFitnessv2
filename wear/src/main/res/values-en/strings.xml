@@ -81,4 +81,6 @@
     <string name="workout_channel">Workout in progress</string>
     <string name="training">Training</string>
     <string name="rest_until">rest ends</string>
+    <string name="sounds">Sounds</string>
+    <string name="sounds_detail">Short ticks and cues</string>
 </resources>

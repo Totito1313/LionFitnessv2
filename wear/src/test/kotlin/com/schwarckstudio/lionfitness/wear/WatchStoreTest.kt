@@ -3,15 +3,15 @@ package com.schwarckstudio.lionfitness.wear
 import com.schwarckstudio.lionfitness.watch.DoneOnWatch
 import com.schwarckstudio.lionfitness.watch.DoneSet
 import com.schwarckstudio.lionfitness.watch.WatchExercise
+import com.schwarckstudio.lionfitness.watch.WatchPaths
 import com.schwarckstudio.lionfitness.watch.WatchPlan
 import com.schwarckstudio.lionfitness.watch.WatchRoutine
 import com.schwarckstudio.lionfitness.watch.WatchSet
 import com.schwarckstudio.lionfitness.watch.WatchWorkout
 import com.schwarckstudio.lionfitness.wear.data.WatchStore
-import com.schwarckstudio.lionfitness.wear.ui.dim
 import com.schwarckstudio.lionfitness.wear.ui.figureResource
 import com.schwarckstudio.lionfitness.wear.ui.inTwo
-import com.schwarckstudio.lionfitness.wear.ui.tuck
+import com.schwarckstudio.lionfitness.wear.ui.sizeAt
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -84,13 +84,23 @@ class WatchStoreTest {
     }
 
     @Test
-    fun `rows are widest in the middle and shrink towards the edge`() {
-        assertEquals(0f, tuck(0f), 0.001f)
-        val shrinking = listOf(0f, 0.3f, 0.5f, 0.7f, 0.9f).map(::tuck)
-        assertEquals(shrinking.sorted(), shrinking)
-        assertTrue(shrinking.last() <= 0.35f)
-        assertEquals(tuck(0.6f), tuck(-0.6f), 0f)
-        assertEquals(1f, dim(0.1f), 0f)
-        assertTrue(dim(1f) >= 0.55f)
+    fun `the shrinker keeps what is only found by name`() {
+        val kept = File("src/main/res/raw/keep.xml").readText()
+        assertTrue("@drawable/fig_*" in kept)
+        assertTrue("@array/android_wear_capabilities" in kept)
+        assertTrue("<item>${WatchPaths.CAPABILITY_WATCH}</item>" in File("src/main/res/values/wear.xml").readText())
+    }
+
+    @Test
+    fun `rows shrink as they do in the settings of the watch`() {
+        // Medido en un Galaxy Watch9: a cuánto del centro y de qué tamaño
+        val measured = listOf(0f to 1f, 0.43f to 0.99f, 0.55f to 0.96f, 0.67f to 0.927f, 0.76f to 0.873f, 0.86f to 0.804f, 0.95f to 0.72f)
+        measured.forEach { (away, size) ->
+            assertEquals("at $away", size, sizeAt(away), 0.012f)
+            assertEquals("the same above and below", sizeAt(away), sizeAt(-away), 0f)
+        }
+        val going = (0..130).map { sizeAt(it / 100f) }
+        assertEquals("never grows on the way out", going.sortedDescending(), going)
+        assertTrue(going.last() > 0.4f)
     }
 }

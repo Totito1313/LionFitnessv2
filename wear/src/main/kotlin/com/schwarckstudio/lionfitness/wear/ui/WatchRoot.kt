@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.foundation.AmbientMode
@@ -28,7 +29,7 @@ fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
     val look = remember(color) { Look(color?.let(::Color) ?: DefaultAccent) }
     val ambient = rememberAmbientModeManager()
     if (workout != null && ambient?.currentAmbientMode is AmbientMode.Ambient) return AmbientScreen(workout, state.reps.takeIf { state.step == Step.Counting }, look)
-    Crossfade(place, animationSpec = tween(180), label = "place") { here ->
+    CompositionLocalProvider(LocalFeel provides rememberFeel()) { Crossfade(place, animationSpec = tween(180), label = "place") { here ->
         when (here) {
             Place.Home -> HomeScreen(state, look, onStart = model::start, onChoose = { model.choose(true) })
             Place.Routines -> RoutinesScreen(state, onStart = model::start)
@@ -43,7 +44,7 @@ fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
             Place.Leaving -> if (workout != null) LeavingScreen(workout, look, onFinish = model::finish, onStay = model::atSet)
             Place.Summary -> state.finished?.let { SummaryScreen(it, state, look, onClose = model::close) }
         }
-    }
+    } }
     BackHandler(place != Place.Home) {
         when (place) {
             Place.Routines -> model.choose(false)

@@ -89,7 +89,7 @@ internal fun inTwo(name: String): List<String> {
 
 @Composable
 private fun WhatItHas(routine: WatchRoutine) = Card {
-    Say(stringResource(R.string.what_it_has), 25)
+    Say(stringResource(R.string.what_it_has), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
     routine.exercises.forEach { CardLine(it.figure, it.name, it.summary()) }
 }
 
@@ -112,8 +112,8 @@ private fun Week(plan: WatchPlan) = Card {
     val isThisWeek = plan.monday == today.with(DayOfWeek.MONDAY).toEpochDay()
     val trained = if (isThisWeek) plan.trained else emptyList()
     val planned = plan.planned
-    Say(if (planned != null) stringResource(R.string.your_week, trained.count { it }, planned) else stringResource(R.string.your_week_free), 25)
-    Row(Modifier.fillMaxWidth().padding(top = px(12)), Arrangement.SpaceBetween) {
+    Say(if (planned != null) stringResource(R.string.your_week, trained.count { it }, planned) else stringResource(R.string.your_week_free), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
+    Row(Modifier.rolls().fillMaxWidth().padding(top = px(12)), Arrangement.SpaceBetween) {
         DayOfWeek.entries.forEachIndexed { index, day ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(px(5))) {
                 val done = trained.getOrElse(index) { false }
@@ -132,7 +132,7 @@ fun RoutinesScreen(state: WatchUiState, onStart: (WatchRoutine) -> Unit) = Dial(
     val plan = state.plan
     val list = rememberLazyListState()
     Rolling(list) {
-        item { Say(stringResource(R.string.routines), 29) }
+        item { Say(stringResource(R.string.routines), 29, Modifier.rolls()) }
         itemsIndexed(plan?.routines.orEmpty(), key = { _, routine -> routine.id }) { _, routine ->
             RollingPill(routine.name, if (routine.id == plan?.todayId) stringResource(R.string.today_one) else ago(routine.lastDay), Color(routine.color), routine.figure, { onStart(routine) }, height = 100)
         }

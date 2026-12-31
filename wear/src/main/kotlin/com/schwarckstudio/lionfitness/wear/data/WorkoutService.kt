@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 class WorkoutService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val store by lazy { (application as WatchApp).store }
+    private val sounds by lazy { (application as WatchApp).sounds }
     private val awake by lazy { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LionFitness:workout") }
     private var following: Job? = null
     private var bell: Job? = null
@@ -72,14 +73,27 @@ class WorkoutService : Service() {
 
     /** Suena cuando se cumple el descanso. Si lo da por acabado la pantalla justo a la vez, suena igual. */
     private fun setBell(until: Long?) {
-        if (until == null && bellAt != 0L && System.currentTimeMillis() >= bellAt - 300) buzz(RestOver)
+        if (until == null && bellAt != 0L && System.currentTimeMillis() >= bellAt - 300) ring()
         bell?.cancel()
         bellAt = until ?: 0
         if (until != null) bell = scope.launch {
+            // Los tres últimos segundos se notan: da tiempo a ponerse en posición
+            for (left in 3 downTo 1) {
+                delay(max(0, until - left * 1_000L - System.currentTimeMillis()))
+                if (until - System.currentTimeMillis() > left * 1_000L - 500) {
+                    nudge()
+                    sounds.play(Sounds.Kind.Tick)
+                }
+            }
             delay(max(0, until - System.currentTimeMillis()))
             bellAt = 0
-            buzz(RestOver)
+            ring()
         }
+    }
+
+    private fun ring() {
+        buzz(RestOver)
+        sounds.play(Sounds.Kind.RestOver)
     }
 
     private fun notificationOf(workout: WatchWorkout?): Notification {
@@ -136,5 +150,12 @@ val GoalReached = longArrayOf(0, 180, 90, 320)
 fun Context.buzz(pattern: LongArray) {
     val vibrator = getSystemService(Vibrator::class.java) ?: return
     val effect = VibrationEffect.createWaveform(pattern, -1)
+    if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM)) else vibrator.vibrate(effect)
+}
+
+/** Un toque suelto y suave, que también se da con la pantalla apagada. */
+fun Context.nudge() {
+    val vibrator = getSystemService(Vibrator::class.java) ?: return
+    val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
     if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM)) else vibrator.vibrate(effect)
 }

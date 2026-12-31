@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -19,17 +20,18 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.schwarckstudio.lionfitness.body.BodySide
 import com.schwarckstudio.lionfitness.body.BodyStrokes
+import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchRoutine
 
 private class DrawnBody(side: BodySide) {
     val silhouette = whole(side.outline)
     val pieces = side.strokes.map { it.part to whole(it.outline) }
 
-    /** A qué altura del cuerpo cae lo que más se trabaja. */
-    fun middleOf(parts: Map<String, Float>): Float {
+    /** El hueco que ocupa lo que más se trabaja; sin nada, el pecho. */
+    fun whereIs(parts: Map<String, Float>): Rect {
         val most = parts.values.maxOrNull() ?: return Chest
         val bounds = pieces.filter { (part, _) -> (parts[part] ?: 0f) >= most }.map { it.second.getBounds() }
-        return if (bounds.isEmpty()) Chest else (bounds.minOf { it.top } + bounds.maxOf { it.bottom }) / 2
+        return if (bounds.isEmpty()) Chest else Rect(bounds.minOf { it.left }, bounds.minOf { it.top }, bounds.maxOf { it.right }, bounds.maxOf { it.bottom })
     }
 
     /** Los trazos son de medio cuerpo: el otro lado es su espejo. */
@@ -42,7 +44,7 @@ private class DrawnBody(side: BodySide) {
 
 private const val Wide = 400f
 private const val Tall = 890f
-private const val Chest = 184f
+private val Chest = Rect(110f, 134f, 290f, 234f)
 
 private val man by lazy { DrawnBody(BodyStrokes.manFront) to DrawnBody(BodyStrokes.manBack) }
 private val woman by lazy { DrawnBody(BodyStrokes.womanFront) to DrawnBody(BodyStrokes.womanBack) }
@@ -53,31 +55,42 @@ private val woman by lazy { DrawnBody(BodyStrokes.womanFront) to DrawnBody(BodyS
  */
 @Composable
 fun RoutineBody(routine: WatchRoutine, look: Look, left: Number, wide: Number, modifier: Modifier = Modifier) =
-    Body(routine, look.skin, look.muscle, Color.White, left.toFloat(), wide.toFloat(), 236f, 56f, modifier) { from, to ->
+    Body(routine.parts, routine.isWoman, routine.isBack, look.skin, look.muscle, Color.White, 236f, 56f, modifier, { Frame(left.toFloat(), wide.toFloat()) }) { from, to ->
         drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = from, endX = from + (to - from) * 0.34f), blendMode = BlendMode.DstIn)
     }
 
-/** El mismo cuerpo, apagado y de cerca, detrás de los números de la serie. */
+/** Lo que trabaja este ejercicio, detrás de los números de la serie y por el lado por el que se ve. Se acerca hasta que lo que trabaja llena la esfera. */
 @Composable
-fun BodyBehind(routine: WatchRoutine, look: Look, modifier: Modifier = Modifier) =
-    Body(routine, look.shade(0.28f), look.shade(0.24f), look.shade(0.52f), -70f, 620f, 240f, 0f, modifier) { _, _ -> }
+fun BodyBehind(exercise: WatchExercise, routine: WatchRoutine?, look: Look, modifier: Modifier = Modifier) {
+    val isKnown = exercise.parts.isNotEmpty()
+    val parts = if (isKnown) exercise.parts else routine?.parts ?: return
+    Body(parts, routine?.isWoman == true, if (isKnown) exercise.isBack else routine?.isBack == true, look.shade(0.2f), look.shade(0.3f), look.shade(0.95f), 222f, 40f, modifier, { where ->
+        val wide = Wide * minOf(400f / where.width, 330f / where.height).coerceIn(1.05f, 1.75f)
+        Frame(240f - wide / 2, wide)
+    }) { _, _ -> drawRect(Night.copy(alpha = 0.3f), blendMode = BlendMode.SrcAtop) }
+}
+
+private class Frame(val left: Float, val wide: Float)
 
 @Composable
-private fun Body(routine: WatchRoutine, skin: Color, muscle: Color, worked: Color, left: Float, wide: Float, at: Float, highest: Float, modifier: Modifier, over: DrawScope.(Float, Float) -> Unit) {
-    val body = remember(routine.isWoman, routine.isBack) { (if (routine.isWoman) woman else man).let { if (routine.isBack) it.second else it.first } }
-    val middle = remember(body, routine.parts) { body.middleOf(routine.parts) }
+private fun Body(
+    parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, skin: Color, muscle: Color, worked: Color, at: Float, highest: Float, modifier: Modifier, framing: (Rect) -> Frame, over: DrawScope.(Float, Float) -> Unit
+) {
+    val body = remember(isWoman, isBack) { (if (isWoman) woman else man).let { if (isBack) it.second else it.first } }
+    val where = remember(body, parts) { body.whereIs(parts) }
+    val frame = remember(where) { framing(where) }
     Canvas(modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; clip = true }.clearAndSetSemantics { }) {
         val unit = size.width / 480f
-        val grown = wide / Wide
-        val top = (at - middle * grown).coerceIn(minOf(size.height / unit - Tall * grown, highest), highest)
-        withTransform({ translate(left * unit, top * unit); scale(grown * unit, grown * unit, Offset.Zero) }) {
+        val grown = frame.wide / Wide
+        val top = (at - where.center.y * grown).coerceIn(minOf(size.height / unit - Tall * grown, highest), highest)
+        withTransform({ translate(frame.left * unit, top * unit); scale(grown * unit, grown * unit, Offset.Zero) }) {
             drawPath(body.silhouette, skin)
             body.pieces.forEach { (part, path) ->
                 drawPath(path, muscle)
-                val level = routine.parts[part] ?: 0f
+                val level = parts[part] ?: 0f
                 if (level > 0f) drawPath(path, worked, alpha = level)
             }
         }
-        over(left * unit, (left + wide) * unit)
+        over(frame.left * unit, (frame.left + frame.wide) * unit)
     }
 }

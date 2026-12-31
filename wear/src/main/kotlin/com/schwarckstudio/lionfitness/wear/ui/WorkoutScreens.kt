@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.wear.ui
 
+import android.view.ViewConfiguration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -7,7 +8,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -32,27 +32,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.watch.DefaultPlates
 import com.schwarckstudio.lionfitness.watch.DoneOnWatch
+import com.schwarckstudio.lionfitness.watch.Turning
 import com.schwarckstudio.lionfitness.watch.WatchMeasure
 import com.schwarckstudio.lionfitness.watch.WatchPlan
 import com.schwarckstudio.lionfitness.watch.WatchSet
@@ -88,36 +87,38 @@ fun SetScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: Wat
     val set = workout.set ?: return@Dial
     val at = workout.now ?: return@Dial
     val isTimed = exercise.measure == WatchMeasure.TIME || exercise.measure == WatchMeasure.DISTANCE
+    val hasWeight = exercise.measure == WatchMeasure.WEIGHT || set.weight > 0
+    val first = rememberWheel(at)
+    val reps = rememberWheel(at)
+    val turning = rememberTurning()
     val focus = remember { FocusRequester() }
-    val turned = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    state.plan?.routines?.find { it.id == workout.routineId }?.let { BodyBehind(it, look) }
+    // Al volver de otra ventana, como la de un permiso, el bisel tiene que seguir hablando con esta pantalla
+    val isInFront = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(isInFront) { if (isInFront) focus.requestFocus() }
+    state.plan?.routines?.find { it.id == workout.routineId }.let { BodyBehind(exercise, it, look) }
     SetsRing(exercise.sets.size, workout.doneOf(at.exercise))
     Column(
         Modifier.fillMaxSize().padding(top = px(62)).onRotaryScrollEvent { event ->
-            turned.floatValue += event.verticalScrollPixels
-            val steps = (turned.floatValue / Notch).toInt()
-            if (steps != 0) {
-                turned.floatValue -= steps * Notch
-                if (isTimed) model.turnTime(steps) else model.turn(state.dialled, steps)
-            }
+            val steps = turning.steps(event.verticalScrollPixels)
+            // Sin peso, como en unas dominadas, el bisel mueve las repeticiones
+            if (steps != 0) (if (isTimed || hasWeight && state.dialled == Dialled.First) first else reps).turn(steps)
             true
         }.focusRequester(focus).focusable(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Name(exercise.name, 30, 19, Modifier.width(px(330)), TextAlign.Center)
         Say(if (set.type == WatchSet.WARMUP) stringResource(R.string.warmup) else stringResource(R.string.set_of, at.set + 1, exercise.sets.size), 24, color = look.pale)
-        Row(Modifier.padding(top = px(8)), Arrangement.spacedBy(px(8))) {
+        Row(Modifier.padding(top = px(6)), Arrangement.spacedBy(px(8))) {
             if (isTimed) {
                 val seconds = set.seconds ?: 0
-                Wheel("${(seconds - 5).coerceAtLeast(0)}", clock(seconds.toLong()), "${seconds + 5}", "", stringResource(R.string.time), true, look, 240, {}, onTurn = model::turnTime)
+                Wheel(first, seconds / TimeStep, 0, { clock((seconds + it * TimeStep).coerceAtLeast(0).toLong()) }, "", stringResource(R.string.time), true, look, 240, {}) { model.turnTime(it) }
             } else {
-                if (exercise.measure == WatchMeasure.WEIGHT || set.weight > 0) Wheel(
-                    (set.weight - exercise.step).coerceAtLeast(0.0).short(), set.weight.short(), (set.weight + exercise.step).short(), stringResource(R.string.kilos), stringResource(R.string.weight),
+                if (hasWeight) Wheel(
+                    first, (set.weight / exercise.step).roundToInt(), 0, { (set.weight + it * exercise.step).coerceAtLeast(0.0).short() }, stringResource(R.string.kilos), stringResource(R.string.weight),
                     state.dialled == Dialled.First, look, 206, { model.dial(Dialled.First) }) { model.turn(Dialled.First, it) }
                 Wheel(
-                    "${(set.reps - 1).coerceAtLeast(0)}", "${set.reps}", "${set.reps + 1}", stringResource(R.string.reps), stringResource(R.string.repetitions), state.dialled == Dialled.Reps || exercise.measure == WatchMeasure.BODYWEIGHT && set.weight <= 0,
-                    look, 176, { model.dial(Dialled.Reps) }, isCounted = state.isCounted) { model.turn(Dialled.Reps, it) }
+                    reps, set.reps, 0, { "${(set.reps + it).coerceAtLeast(0)}" }, stringResource(R.string.reps), stringResource(R.string.repetitions), state.dialled == Dialled.Reps || !hasWeight,
+                    look, 176, { if (hasWeight) model.dial(Dialled.Reps) }, isCounted = state.isCounted) { model.turn(Dialled.Reps, it) }
             }
         }
     }
@@ -125,55 +126,25 @@ fun SetScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: Wat
         if (exercise.bar != null) Round(74, StrongVeil, stringResource(R.string.plates), UiIcons.Plates, 38, { model.show(Step.Plates) })
         else if (isTimed) Round(74, Color.White, stringResource(R.string.start_time), UiIcons.Play, 36, model::startTime, tint = look.accent)
         else Round(74, StrongVeil, stringResource(R.string.pause), UiIcons.Pause, 34, { model.show(Step.Controls) })
-        Round(115, Good, stringResource(R.string.complete_set), UiIcons.Check, 62, model::complete)
+        Round(115, Good, stringResource(R.string.complete_set), UiIcons.Check, 62, model::complete, touch = Feel::done)
         Round(74, StrongVeil, stringResource(R.string.whole_workout), UiIcons.Menu, 34, { model.show(Step.Exercises) })
     }
     Clock(top = 28)
 }
 
-/** Lo que hay que girar para pasar de un número al siguiente: un paso del bisel. */
-private const val Notch = 48f
+/** Los segundos que hay entre un número y el siguiente en lo que va por tiempo. */
+const val TimeStep = 5
 
-/** Un número que rueda, como en el teléfono: el de antes y el de después se ven apagados. El que está en color es el que mueve el bisel. */
+/** Si el reloj gira por muescas, cada una es un paso; si gira sin saltos, hay que recorrer un trecho. */
 @Composable
-private fun Wheel(
-    before: String, now: String, after: String, unit: String, label: String, isDialled: Boolean, look: Look, width: Int, onDial: () -> Unit, isCounted: Boolean = false, onTurn: (Int) -> Unit
-) {
-    val turn by rememberUpdatedState(onTurn)
-    val dragged = remember { mutableFloatStateOf(0f) }
-    val said = "$label, $now $unit" + if (isCounted) ", ${stringResource(R.string.counted)}" else ""
-    Column(
-        Modifier.width(px(width)).pointerInput(Unit) {
-            detectVerticalDragGestures(onDragEnd = { dragged.floatValue = 0f }) { change, by ->
-                change.consume()
-                dragged.floatValue -= by
-                val steps = (dragged.floatValue / DragStep).toInt()
-                if (steps != 0) {
-                    dragged.floatValue -= steps * DragStep
-                    turn(steps)
-                }
-            }
-        }.semantics {
-            contentDescription = said
-            // Con TalkBack se cambia deslizando arriba y abajo
-            progressBarRangeInfo = ProgressBarRangeInfo(0.5f, 0f..1f, 0)
-            setProgress { target -> turn(if (target > 0.5f) 1 else -1); true }
-        },
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Big(before, 32, Modifier.clearAndSetSemantics { }.clickable { turn(-1) }.fillMaxWidth(), look.pale.copy(alpha = 0.7f))
-        Row(
-            Modifier.fillMaxWidth().height(px(98)).clip(CircleShape).background(if (isDialled) look.accent else Veil).clickable(onClick = onDial).clearAndSetSemantics { },
-            Arrangement.spacedBy(px(7), Alignment.CenterHorizontally), Alignment.CenterVertically
-        ) {
-            Big(now, if (now.length > 5) 58 else 74)
-            if (isCounted) Glyph(UiIcons.Watch, 34) else if (unit.isNotEmpty()) Say(unit, 23, Modifier.padding(top = px(26)))
-        }
-        Big(after, 32, Modifier.clearAndSetSemantics { }.clickable { turn(1) }.fillMaxWidth(), look.pale.copy(alpha = 0.7f))
+private fun rememberTurning(): Turning {
+    val context = LocalContext.current
+    val smooth = with(LocalDensity.current) { px(48).toPx() }
+    return remember {
+        val isNotched = context.packageManager.hasSystemFeature("android.hardware.rotaryencoder.lowres")
+        Turning(isNotched, if (isNotched) ViewConfiguration.get(context).scaledVerticalScrollFactor else smooth)
     }
 }
-
-private const val DragStep = 34f
 
 @Composable
 fun CountingScreen(workout: WatchWorkout, reps: Int, look: Look, onStop: () -> Unit) = Dial(look, look.middle) {
@@ -271,7 +242,7 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
         }
         item {
             Card {
-                Say(stringResource(R.string.up_next), 25)
+                Say(stringResource(R.string.up_next), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
                 workout.upcoming.take(4).forEachIndexed { index, (at, sets) ->
                     val exercise = workout.exercises[at]
                     val weight = exercise.sets.lastOrNull()?.weight?.takeIf { it > 0 }
@@ -284,8 +255,8 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
         }
         item {
             Card {
-                Say(stringResource(R.string.so_far), 25)
-                Row(Modifier.fillMaxWidth().padding(top = px(4)), Arrangement.SpaceEvenly) {
+                Say(stringResource(R.string.so_far), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
+                Row(Modifier.rolls().fillMaxWidth().padding(top = px(4)), Arrangement.SpaceEvenly) {
                     if (workout.kilos() > 0) Fact(grouped(workout.kilos()), stringResource(R.string.kilos_word))
                     Fact("${workout.setsDone}", stringResource(R.string.of_sets, workout.exercises.sumOf { it.sets.size }))
                     Fact("${workout.seconds(now) / 60}", stringResource(R.string.minutes_word))
@@ -301,14 +272,14 @@ fun ControlsScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model
     val now = ticking()
     val list = rememberLazyListState()
     Rolling(list, top = 74) {
-        item { Say(workout.name, 28, Modifier.width(px(330)), look.pale) }
+        item { Say(workout.name, 28, Modifier.rolls().width(px(330)), look.pale) }
         item {
             Column(Modifier.height(px(330)), Arrangement.spacedBy(px(14))) {
-                Row(horizontalArrangement = Arrangement.spacedBy(px(22))) {
+                Row(Modifier.rolls(), Arrangement.spacedBy(px(22))) {
                     Control(if (workout.isPaused) stringResource(R.string.resume) else stringResource(R.string.pause), if (workout.isPaused) UiIcons.Play else UiIcons.Pause, StrongVeil, model::pause)
                     Control(stringResource(R.string.skip), UiIcons.Skip, StrongVeil, model::skip)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(px(22))) {
+                Row(Modifier.rolls(), Arrangement.spacedBy(px(22))) {
                     Control(stringResource(R.string.finish), UiIcons.Check, Stop) { model.show(Step.Leaving) }
                     Control(stringResource(R.string.whole_workout), UiIcons.Menu, StrongVeil) { model.show(Step.Exercises) }
                 }
@@ -321,6 +292,12 @@ fun ControlsScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model
             RollingPill(
                 stringResource(R.string.count_reps), stringResource(R.string.count_reps_detail) + ": " + stringResource(if (state.countsReps) R.string.on else R.string.off), if (state.countsReps) look.accent else Veil, null,
                 { model.countReps(!state.countsReps) }, plate = StrongVeil, lead = { Glyph(UiIcons.Watch, 38) }
+            )
+        }
+        item {
+            RollingPill(
+                stringResource(R.string.sounds), stringResource(R.string.sounds_detail) + ": " + stringResource(if (state.hasSounds) R.string.on else R.string.off), if (state.hasSounds) look.accent else Veil, null,
+                { model.sound(!state.hasSounds) }, plate = StrongVeil, lead = { Glyph(UiIcons.Bell, 38) }
             )
         }
     }
@@ -339,7 +316,7 @@ fun ExercisesScreen(workout: WatchWorkout, look: Look, onPick: (Int) -> Unit) = 
     val here = workout.now?.exercise ?: 0
     val list = rememberLazyListState(here)
     Rolling(list) {
-        item { Say(workout.name, 29, Modifier.width(px(330))) }
+        item { Say(workout.name, 29, Modifier.rolls().width(px(330))) }
         itemsIndexed(workout.exercises) { index, exercise ->
             val done = workout.doneOf(index)
             val isNow = index == here
@@ -384,7 +361,7 @@ private fun BoxScope.AllDone(workout: WatchWorkout, look: Look, onFinish: () -> 
         val kilos = workout.kilos()
         Big(if (kilos > 0) grouped(kilos) else clock(remember { workout.seconds(System.currentTimeMillis()) }), 112, Modifier.padding(top = px(6)))
         Say(if (kilos > 0) stringResource(R.string.kilos_in_sets, workout.setsDone) else pluralStringResource(R.plurals.sets, workout.setsDone, workout.setsDone), 26, color = look.pale)
-        Round(115, Good, stringResource(R.string.finish), UiIcons.Check, 62, onFinish, Modifier.offset(y = px(18)))
+        Round(115, Good, stringResource(R.string.finish), UiIcons.Check, 62, onFinish, Modifier.offset(y = px(18)), touch = Feel::done)
     }
     Clock()
 }
@@ -489,7 +466,7 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
         }
         item {
             Card {
-                Say(stringResource(R.string.what_you_did), 25)
+                Say(stringResource(R.string.what_you_did), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
                 done.sets.groupBy { it.exerciseId }.forEach { (id, sets) ->
                     val exercise = state.finishedFrom?.exercises?.find { it.id == id }
                     val best = sets.maxByOrNull { it.weight }

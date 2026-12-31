@@ -36,11 +36,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -95,7 +93,7 @@ class Look(val accent: Color) {
     fun shade(much: Float) = lerp(Night, accent, much)
 }
 
-private val Night = Color(0xFF02040A)
+internal val Night = Color(0xFF02040A)
 val Veil = Color.White.copy(alpha = 0.14f)
 val StrongVeil = Color.White.copy(alpha = 0.22f)
 val Good = Color(0xFF24833F)
@@ -189,22 +187,22 @@ internal fun figureResource(name: String): String = "fig_" + name.replace(Regex(
 
 /** Un botón redondo. Se hunde un poco al tocarlo y responde con un toque en la muñeca. */
 @Composable
-fun Round(size: Number, color: Color, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val touch = remember { MutableInteractionSource() }
-    val pressed by touch.collectIsPressedAsState()
+fun Round(size: Number, color: Color, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, touch: (Feel) -> Unit = Feel::tap, content: @Composable BoxScope.() -> Unit) {
+    val finger = remember { MutableInteractionSource() }
+    val pressed by finger.collectIsPressedAsState()
     val sunk by animateFloatAsState(if (pressed) 0.92f else 1f, label = "sunk")
-    val haptic = LocalHapticFeedback.current
+    val feel = LocalFeel.current
     Box(
         modifier.size(px(size)).graphicsLayer { scaleX = sunk; scaleY = sunk }.clip(CircleShape).background(color)
-            .clickable(touch, null, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick); onClick() }
+            .clickable(finger, null, role = Role.Button) { feel?.let(touch); onClick() }
             .semantics { contentDescription = label },
         Alignment.Center, content = content
     )
 }
 
 @Composable
-fun Round(size: Number, color: Color, label: String, icon: ImageVector, iconSize: Number, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = Color.White) =
-    Round(size, color, label, onClick, modifier) { Glyph(icon, iconSize, tint) }
+fun Round(size: Number, color: Color, label: String, icon: ImageVector, iconSize: Number, onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = Color.White, touch: (Feel) -> Unit = Feel::tap) =
+    Round(size, color, label, onClick, modifier, touch) { Glyph(icon, iconSize, tint) }
 
 /** Un arco por el borde. Los grados van desde arriba y en el sentido del reloj; [radius] y [width], en puntos del diseño. */
 fun DrawScope.edge(from: Float, to: Float, color: Color, width: Float = 12f, radius: Float = 228f) {

@@ -30,6 +30,7 @@ class WatchStore(private val folder: File) {
     private val _plan = MutableStateFlow(read(planFile, WatchPlan.serializer()))
     private val _workout = MutableStateFlow(read(workoutFile, WatchWorkout.serializer()))
     private val _waiting = MutableStateFlow(waitingFolder.listFiles().orEmpty().sortedBy { it.name }.mapNotNull { read(it, DoneOnWatch.serializer()) })
+    private var written: WatchWorkout? = _workout.value
     val plan: StateFlow<WatchPlan?> = _plan.asStateFlow()
     val workout: StateFlow<WatchWorkout?> = _workout.asStateFlow()
     val waiting: StateFlow<List<DoneOnWatch>> = _waiting.asStateFlow()
@@ -41,9 +42,22 @@ class WatchStore(private val folder: File) {
         _plan.value = plan
     }
 
-    suspend fun keepWorkout(workout: WatchWorkout?) = turn.withLock {
+    suspend fun keepWorkout(workout: WatchWorkout?) {
+        setWorkout(workout)
+        saveWorkout()
+    }
+
+    /** Lo cambia ya, sin esperar al disco: girar el bisel deprisa no puede ir a trompicones. Hay que llamar después a [saveWorkout]. */
+    fun setWorkout(workout: WatchWorkout?) {
         _workout.value = workout
+    }
+
+    /** Escribe el de ahora. Si se llama varias veces seguidas, cada una escribe el último: nunca queda uno viejo encima. */
+    suspend fun saveWorkout() = turn.withLock {
+        val workout = _workout.value
+        if (workout === written) return@withLock
         if (workout == null) withContext(Dispatchers.IO) { AtomicFile(workoutFile).delete() } else write(workoutFile, WatchWorkout.serializer(), workout)
+        written = workout
     }
 
     /** Primero se guarda lo hecho y luego se quita lo que iba en marcha: en ningún momento falta de los dos sitios. */
