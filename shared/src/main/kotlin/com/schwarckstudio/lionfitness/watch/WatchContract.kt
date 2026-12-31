@@ -19,6 +19,11 @@ object WatchPaths {
     const val BODY = "body"
     const val STAMP = "at"
 
+    /** El entreno en marcha, uno por aparato: cada uno escribe el suyo y lee el del otro. */
+    const val LIVE = "/watch/live"
+    const val LIVE_PHONE = "$LIVE/phone"
+    const val LIVE_WATCH = "$LIVE/watch"
+
     fun done(workoutId: String) = "$DONE/$workoutId"
 }
 
@@ -51,8 +56,15 @@ data class WatchSet(
     /** «8-12» u «8», si la rutina lo pide. */
     val asked: String? = null,
     /** Lo que se descansa después; null es lo de siempre. */
-    val rest: Int? = null
+    val rest: Int? = null,
+    /** Lo que se hizo la última vez en esta misma serie. */
+    val lastWeight: Double? = null,
+    val lastReps: Int? = null
 ) {
+    /** De cuántas repeticiones a cuántas se piden: «8-12» o «8» o, si la rutina no dice nada, las de siempre. */
+    val goal: IntRange? get() = asked?.split('-')?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.isNotEmpty() }?.let { it.first()..it.last() } ?: reps.takeIf { it > 0 }?.let { it..it }
+
+
     companion object {
         const val NORMAL = "NORMAL"
         const val WARMUP = "WARMUP"
@@ -94,10 +106,40 @@ data class WatchRoutine(
     val parts: Map<String, Float> = emptyMap(),
     val isBack: Boolean = false,
     val isWoman: Boolean = false,
+    /** Los kilos de la última vez. */
+    val lastKilos: Double = 0.0,
+    val isFavorite: Boolean = false,
+    /** Viene con la app: no es de las suyas hasta que la guarda en el teléfono. */
+    val isReady: Boolean = false,
     val exercises: List<WatchExercise> = emptyList()
 ) {
     val sets: Int get() = exercises.sumOf { it.sets.size }
 }
+
+/** Un día de la semana: lo que se hizo o, si aún no, lo que toca. */
+@Serializable
+data class WatchDay(
+    val name: String, val color: Int, val parts: Map<String, Float> = emptyMap(), val isBack: Boolean = false, val exercises: Int = 0, val minutes: Int = 0, val isDone: Boolean = false
+)
+
+/** La semana entera, de lunes a domingo; null es descanso. Con el nombre de la rutina semanal que se sigue y, si la pone un programa, cuál y por dónde va. */
+@Serializable
+data class WatchWeek(
+    val days: List<WatchDay?>, val name: String? = null, val program: String? = null, val programWeek: Int = 0, val programWeeks: Int = 0, val kilos: Double = 0.0, val sets: Int = 0, val minutes: Int = 0
+) {
+    val done: Int get() = days.count { it?.isDone == true }
+    val planned: Int get() = days.count { it != null }
+}
+
+/** Un entreno ya guardado, para el historial pequeño del reloj. */
+@Serializable
+data class WatchPast(
+    val id: String, val name: String, val color: Int, val figure: String, val startedAt: Long, val minutes: Int, val kilos: Double, val sets: Int, val records: Int = 0, val lines: List<WatchPastLine> = emptyList()
+)
+
+/** Lo que se hizo de un ejercicio: cuántas series y la mejor. */
+@Serializable
+data class WatchPastLine(val name: String, val figure: String, val sets: Int, val weight: Double = 0.0, val reps: Int = 0, val seconds: Int? = null, val isRecord: Boolean = false, val counted: Boolean = false)
 
 /** Todo lo que el reloj sabe sin preguntar. */
 @Serializable
@@ -116,7 +158,10 @@ data class WatchPlan(
     /** Si se pregunta cuántas más se podían. */
     val asksEffort: Boolean = true,
     /** Los discos que tiene la persona, de más a menos. */
-    val plates: List<Double> = DefaultPlates
+    val plates: List<Double> = DefaultPlates,
+    /** Los últimos entrenos, del más nuevo al más viejo. */
+    val recent: List<WatchPast> = emptyList(),
+    val week: WatchWeek? = null
 ) {
     val today: WatchRoutine? get() = routines.find { it.id == todayId }
 }

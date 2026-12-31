@@ -9,11 +9,14 @@ data class Motion(val millis: Long, val x: Float, val y: Float, val z: Float)
 /** Lo contado, y si se puede enseñar: un movimiento sin ritmo no son repeticiones. [quiet]: cuánto hace de la última; [each]: lo que dura una. En milisegundos. */
 data class RepCount(val reps: Int, val isSure: Boolean, val quiet: Long = 0, val each: Long = 0) {
     /** Si la serie ya se acabó. A quien va lento se le espera más: a media subida no ha terminado. */
-    val isOver: Boolean get() = isSure && quiet >= maxOf(LeastQuiet, each * 9 / 5)
+    val isOver: Boolean get() = isSure && quiet >= quietFor(each)
 
     companion object {
         val None = RepCount(0, false)
         private const val LeastQuiet = 4_000L
+
+        /** Cuánto tiene que pasar sin otra para dar la serie por acabada, si cada una dura [each]. */
+        internal fun quietFor(each: Long): Long = maxOf(LeastQuiet, each * 9 / 5)
     }
 }
 
@@ -33,11 +36,32 @@ object RepCounter {
     /** Por debajo de esto la muñeca está quieta. */
     private const val LeastSwing = 0.45
     private const val Alike = 0.42
-    private const val FewestSure = 3
+    private const val FewestSure = 4
+    /** El tramo más corto que se mira, y cuánto crece el siguiente. */
+    private const val Shortest = 8_000.0
+    private const val Longer = 1.22
     private const val ShapePoints = 24
     private const val SameShape = 0.93
 
+    /**
+     * La serie es lo último que tiene ritmo, no todo lo que se ha movido la muñeca: coger las mancuernas o hablar con alguien son gestos mucho más grandes que un press, y mirándolo todo
+     * junto lo tapan. Se mira hacia atrás en tramos cada vez más largos y vale el que cuenta más repeticiones con seguridad.
+     */
     fun count(motions: List<Motion>): RepCount {
+        if (motions.isEmpty()) return RepCount.None
+        var best = RepCount.None
+        var length = Shortest
+        while (true) {
+            val from = motions.last().millis - length.toLong()
+            val isAll = motions.first().millis >= from
+            val one = countIn(if (isAll) motions else motions.subList(motions.indexOfFirst { it.millis >= from }, motions.size))
+            if (one.isSure && !best.isSure || one.isSure == best.isSure && one.reps > best.reps) best = one
+            if (isAll) return best
+            length *= Longer
+        }
+    }
+
+    private fun countIn(motions: List<Motion>): RepCount {
         if (motions.size < 20 || motions.last().millis - motions.first().millis < 2 * LeastMillis) return RepCount.None
         val wave = wave(motions)
         val peaks = peaks(motions, wave)

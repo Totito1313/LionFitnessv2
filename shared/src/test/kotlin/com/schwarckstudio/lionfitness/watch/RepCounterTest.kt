@@ -135,6 +135,29 @@ class RepCounterTest {
         assertTrue("wrong in $wrong of 200", wrong <= 10)
     }
 
+    /** Lo que pasa antes de una serie de verdad: coger las mancuernas, colocarse, hablar con alguien. Y luego, sin parar de medir, la serie. */
+    private fun after(before: List<Motion>, set: List<Motion>) = before + set.map { it.copy(millis = it.millis + before.last().millis + 40) }
+
+    @Test
+    fun `a gentle press counts even after picking up the dumbbells and moving around`() {
+        val missed = (1..60).filter { seed ->
+            val reps = 6 + seed % 7
+            val seconds = 2.0 + seed % 5 * 0.3
+            RepCounter.count(after(waving(seed), lifting(reps, seconds, 0.38, 0.3, seed))).let { abs(it.reps - reps) > 1 || !it.isSure }
+        }
+        assertTrue("missed ${missed.size} of 60: $missed", missed.size <= 6)
+    }
+
+    @Test
+    fun `talking with a friend for a while is almost never a set`() {
+        // Como lo ve el reloj: vuelve a contar varias veces por segundo mientras uno gesticula
+        val fooled = (1..60).filter { seed ->
+            val chat = after(waving(seed), waving(seed + 500))
+            (100..chat.size step 25).any { RepCounter.count(chat.take(it)).isSure }
+        }
+        assertTrue("fooled in ${fooled.size} of 60: $fooled", fooled.size <= 6)
+    }
+
     @Test
     fun `a slow set is not over half way through a rep`() {
         val slow = turning(6, 6.0, still = 12.0)
