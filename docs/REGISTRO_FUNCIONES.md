@@ -180,7 +180,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
 | LF-800 | Pruebas y APK en cada push | ✅ | Pedido | |
-| LF-806 | APK de prueba con firma release y sin pasar por el acceso | 🟡 | Pedido | Falta decidir dónde se guarda la llave para firmar siempre igual |
+| LF-806 | La release del teléfono y la del reloj, firmadas para instalarlas sin Google Play | ✅ | Pedido | `scripts/armar_release.sh`. Ya no hay variante de prueba: se prueba lo que se publica. La llave está fuera del repo |
 | LF-801 | Firma propia, versión ligera e informes de fallos | 🟡 | Repaso | Informe que envía la persona (`FaultStore`) y número de versión que sube solo. Falta crear la llave de subida: la hace el autor, con `LION_UPLOAD_KEYSTORE` |
 | LF-802 | `targetSdk` 36 | ✅ | Repaso | Google Play lo exige a las apps nuevas |
 | LF-803 | Licencias de las animaciones, la letra y los datos | 🟡 | Repaso | Página de licencias hecha; iconos, letra y datos, en regla. **Las animaciones de ejercicios no tienen permiso** (son de Gym visual; la licencia MIT del repositorio del que salieron las deja fuera): la versión de tienda sale sin ellas (`EXERCISE_GIFS`) y enseña la figura |
