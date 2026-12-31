@@ -39,6 +39,7 @@ import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
 import com.schwarckstudio.lionfitness.service.TrainingReminder
+import com.schwarckstudio.lionfitness.service.LiveLink
 import com.schwarckstudio.lionfitness.service.WatchInbox
 import com.schwarckstudio.lionfitness.service.WatchSync
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -86,6 +87,7 @@ class MainViewModel @Inject constructor(
     private val wearable: WearableManager,
     private val watch: WatchSync,
     private val inbox: WatchInbox,
+    private val live: LiveLink,
     private val cloud: CloudRepository,
     private val gyms: GymRepository,
     private val community: CommunityRepository,
@@ -304,6 +306,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { surfaces.follow() }
         wearable.look()
         viewModelScope.launch { watch.follow() }
+        live.start()
         viewModelScope.launch { inbox.catchUp() }
         viewModelScope.launch { _fault.value = faults.unseen() }
         viewModelScope.launch { cloud.follow() }

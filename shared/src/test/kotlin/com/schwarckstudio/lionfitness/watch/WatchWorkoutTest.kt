@@ -84,6 +84,27 @@ class WatchWorkoutTest {
     }
 
     @Test
+    fun `undoing goes back one by one, in the order they were done`() {
+        val two = workout(exercise("bench"), exercise("fly")).complete(5).endRest().jumpTo(1).complete(9).endRest()
+        assertEquals(SetAt(1, 0), two.last)
+        val one = two.undo()
+        assertEquals(listOf(1, 0), listOf(one.doneOf(0), one.doneOf(1)))
+        assertEquals("the one before is next to go", SetAt(0, 0), one.last)
+        assertEquals(0, one.undo().setsDone)
+    }
+
+    @Test
+    fun `the last set can be corrected, and then nobody says the watch counted it`() {
+        val made = workout(exercise("bench")).complete(5, isCounted = true)
+        assertEquals(DoneSet("bench", 1, weight = 62.5, reps = 8, at = 5, counted = true), made.fixLast(weight = 62.5).lastDone)
+        val fixed = made.fixLast(reps = 7)
+        assertEquals(7, fixed.lastDone!!.reps)
+        assertEquals(false, fixed.lastDone!!.counted)
+        assertEquals("a set has at least one", 1, made.fixLast(reps = 0).lastDone!!.reps)
+        assertEquals("the rest goes on", made.restUntil, fixed.restUntil)
+    }
+
+    @Test
     fun `skip leaves the exercise for the end and jumping goes straight to it`() {
         val workout = workout(exercise("bench", 1), exercise("fly", 1), exercise("dip", 1))
         assertEquals(1, workout.skip().now?.exercise)

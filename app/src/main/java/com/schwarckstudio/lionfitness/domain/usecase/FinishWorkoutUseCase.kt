@@ -6,6 +6,7 @@ import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 
 class FinishWorkoutUseCase @Inject constructor(
     private val workoutRepository: WorkoutRepository,
@@ -49,7 +50,9 @@ class FinishWorkoutUseCase @Inject constructor(
                             distance = set.meters,
                             completedAt = set.completedAt ?: System.currentTimeMillis(),
                             isPersonalRecord = set.isPersonalRecord,
-                            supersetId = exercise.supersetId
+                            supersetId = exercise.supersetId,
+                            countedByWatch = set.countedByWatch,
+                            heartRateAtCompletion = set.pulse
                         )
                     )
                 }
@@ -57,7 +60,8 @@ class FinishWorkoutUseCase @Inject constructor(
         }
 
         // 3. Save to DB
-        workoutRepository.saveWorkout(sessionEntity, setEntities)
+        // Compartido con el reloj, el final puede llegar por dos caminos: se guarda una vez
+        if (workoutRepository.getSessionWithSets(state.sessionId).first() == null) workoutRepository.saveWorkout(sessionEntity, setEntities)
 
         // 4. Update plan progress if routine belongs to an active plan
         if (state.routineId != null) completeRoutineInPlanUseCase(state.sessionId, state.routineId)

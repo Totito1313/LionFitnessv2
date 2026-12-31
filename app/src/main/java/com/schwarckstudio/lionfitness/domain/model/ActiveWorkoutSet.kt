@@ -42,7 +42,12 @@ data class ActiveWorkoutSet(
     val previousMeters: Double? = null,
 
     /** Lo que se hizo en la serie de antes, hoy: de dónde partir si no hay plan ni última vez. */
-    val carried: Mark? = null
+    val carried: Mark? = null,
+
+    /** Las repeticiones las contó el reloj y nadie las cambió después. */
+    val countedByWatch: Boolean = false,
+    /** El pulso al acabarla, si se llevaba el reloj. */
+    val pulse: Int? = null
 ) {
     /** What to log when the set is completed: what the user typed or, failing that, the target, the last time or the set just done. */
     val weightToLog: Double get() = weight ?: targetWeight ?: previousWeight ?: carried?.weight ?: 0.0

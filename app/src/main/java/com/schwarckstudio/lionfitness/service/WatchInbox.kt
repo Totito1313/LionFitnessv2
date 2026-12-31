@@ -22,13 +22,14 @@ import kotlinx.serialization.SerializationException
 
 /** Los entrenos terminados en el reloj, de uno en uno. Cada uno se borra cuando ya está en el historial: así sabe el reloj que puede olvidarlo. */
 @Singleton
-class WatchInbox @Inject constructor(@ApplicationContext context: Context, private val save: SaveWatchWorkoutUseCase) {
+class WatchInbox @Inject constructor(@ApplicationContext context: Context, private val save: SaveWatchWorkoutUseCase, private val live: LiveLink) {
     private val data = Wearable.getDataClient(context)
     private val turn = Mutex()
 
     suspend fun take(where: Uri, bytes: ByteArray) {
         val done = try { WatchJson.decodeFromString(DoneOnWatch.serializer(), unpacked(bytes)) } catch (_: SerializationException) { return }
-        turn.withLock { save(done) }
+        // Si es el que está en marcha aquí, se cierra aquí, con lo que el teléfono sabe de más; si no, se guarda tal como vino
+        turn.withLock { if (!live.close(done)) save(done) }
         data.deleteDataItems(where).await()
     }
 

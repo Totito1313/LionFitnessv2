@@ -6,20 +6,29 @@ import androidx.compose.ui.graphics.toArgb
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
+import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.local.model.SetType
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.WatchFacts
+import com.schwarckstudio.lionfitness.domain.logic.WatchReps
 import com.schwarckstudio.lionfitness.domain.logic.forWatch
+import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.domain.logic.loadStep
 import com.schwarckstudio.lionfitness.domain.logic.shortNames
+import com.schwarckstudio.lionfitness.domain.logic.strongest
+import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.Exercise
 import com.schwarckstudio.lionfitness.domain.model.Plans
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
+import com.schwarckstudio.lionfitness.domain.model.readyItems
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
+import com.schwarckstudio.lionfitness.domain.usecase.GetCoachFactsUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetPlansUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyShapes
@@ -28,13 +37,22 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.colorIn
 import com.schwarckstudio.lionfitness.ui.components.exercises.exerciseFigure
 import com.schwarckstudio.lionfitness.ui.components.exercises.focusFor
 import com.schwarckstudio.lionfitness.ui.components.exercises.main
+import com.schwarckstudio.lionfitness.ui.components.exercises.toneIn
+import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.appearance
 import com.schwarckstudio.lionfitness.ui.theme.design
 import com.schwarckstudio.lionfitness.ui.theme.lionColors
+import com.schwarckstudio.lionfitness.util.toLocalDate
 import com.schwarckstudio.lionfitness.util.weekStart
+import com.schwarckstudio.lionfitness.watch.WatchDay
+import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchJson
+import com.schwarckstudio.lionfitness.watch.WatchMeasure
+import com.schwarckstudio.lionfitness.watch.WatchPast
+import com.schwarckstudio.lionfitness.watch.WatchPastLine
 import com.schwarckstudio.lionfitness.watch.WatchPaths
 import com.schwarckstudio.lionfitness.watch.WatchPlan
+import com.schwarckstudio.lionfitness.watch.WatchWeek
 import com.schwarckstudio.lionfitness.watch.packed
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
@@ -56,7 +74,7 @@ import kotlinx.coroutines.withContext
 @Singleton
 class WatchSync @Inject constructor(
     @ApplicationContext private val context: Context, private val getPlans: GetPlansUseCase, private val getReports: GetWorkoutReportsUseCase, private val exercises: ExerciseRepository,
-    private val workouts: WorkoutRepository, private val settings: SettingsRepository, private val users: UserRepository
+    private val workouts: WorkoutRepository, private val settings: SettingsRepository, private val users: UserRepository, private val getFacts: GetCoachFactsUseCase
 ) {
     private val data = Wearable.getDataClient(context)
     private var sent: WatchPlan? = null
@@ -72,11 +90,11 @@ class WatchSync @Inject constructor(
     private fun told() = combine(getPlans(), getReports(), exercises.getAllExercises(), settings.appearance, settings.design) { plans, reports, catalog, look, design ->
         val monday = LocalDate.now().weekStart()
         val days = reports.map { Instant.ofEpochMilli(it.session.startTime).atZone(ZoneId.systemDefault()).toLocalDate() }.toSet()
-        Told(plans, catalog, (0L..6L).map { monday.plusDays(it) in days }, monday, look, design)
+        Told(plans, catalog, reports, (0L..6L).map { monday.plusDays(it) in days }, monday, look, design)
     }
 
     private class Told(
-        val plans: Plans, val catalog: List<Exercise>, val trained: List<Boolean>, val monday: LocalDate,
+        val plans: Plans, val catalog: List<Exercise>, val reports: List<WorkoutReport>, val trained: List<Boolean>, val monday: LocalDate,
         val look: com.schwarckstudio.lionfitness.ui.theme.Appearance, val design: com.schwarckstudio.lionfitness.ui.theme.DesignTokens
     )
 
@@ -91,30 +109,98 @@ class WatchSync @Inject constructor(
         }
     }
 
+    /** Cómo se dibuja un entreno en el reloj: su color y en qué cuerpo. */
+    class Style(val color: Int, val isWoman: Boolean)
+
+    suspend fun styleOf(routineId: String?): Style {
+        val colors = lionColors(true, settings.appearance.first(), settings.design.first().colors)
+        val look = routineId?.let { id -> getPlans().first().routines.map { it.look }.find { it.id == id } }
+        return Style((look?.colorIn(colors) ?: colors.RoutineFull).toArgb(), form() == BodyForm.Female)
+    }
+
+    /** Lo que el reloj necesita de cada ejercicio de un entreno en marcha, sin sus series. */
+    suspend fun shapesOf(doing: List<ActiveWorkoutExercise>): Map<String, WatchExercise> = withContext(Dispatchers.Default) {
+        val short = shortNames(doing.map { it.exerciseName })
+        val kit = kit()
+        doing.associate { line ->
+            val exercise = exercises.getExerciseById(line.exerciseId).first()
+            val facts = factsOf(line.exerciseId, exercise, line.work, emptyList(), kit)
+            line.exerciseId to WatchExercise(
+                line.exerciseId, short[line.exerciseName] ?: line.exerciseName, facts.figure, WatchMeasure.valueOf(line.measure.name), facts.step, facts.bar, counts = exercise?.let(WatchReps::canCount) ?: false, parts = line.work.forWatch(), isBack = facts.isBack
+            )
+        }
+    }
+
+    private suspend fun form() = BodyForm.of(settings.bodyForm.first(), users.profile.first().gender)
+
+    private class Kit(val form: BodyForm, val plates: Set<Double>, val bar: Double)
+
+    private suspend fun kit() = Kit(form(), settings.availablePlates.first(), settings.barWeight.first())
+
+    private fun factsOf(id: String, exercise: Exercise?, work: BodyWork, last: List<WorkoutSetEntity>, kit: Kit): WatchFacts {
+        val equipment = exercise?.equipment.orEmpty()
+        return WatchFacts(
+            exercise, exerciseFigure(exercise?.name.orEmpty())?.name ?: ANY_FIGURE, last, loadStep(equipment, kit.plates), kit.bar.takeIf { BARBELL in equipment.lowercase() && exercise?.measure == Measure.WEIGHT },
+            isBack = bestSide(kit.form, work.main()) === BodyShapes.back(kit.form)
+        )
+    }
+
+    /** Los últimos entrenos, para verlos en el reloj sin sacar el teléfono. */
+    private fun past(told: Told, colors: LionColors): List<WatchPast> = told.reports.take(PAST).map { report ->
+        val short = shortNames(report.exercises.mapNotNull { it.name })
+        val lines = report.exercises.map { done ->
+            val best = done.best
+            WatchPastLine(
+                short[done.name] ?: done.name.orEmpty(), exerciseFigure(done.name.orEmpty())?.name ?: ANY_FIGURE, done.workingSets.size, best?.weight ?: 0.0, best?.reps ?: 0, best?.timeDuration, done.record != null,
+                done.sets.any { it.countedByWatch }
+            )
+        }
+        WatchPast(
+            report.id, report.name, (toneIn(colors, report.ownColor) ?: kindOf(report.exercises.map { it.work to it.workingSets.size }).colorIn(colors)).toArgb(), lines.firstOrNull()?.figure ?: ANY_FIGURE, report.startTime,
+            (report.seconds / 60).toInt(), report.volumeKg, report.workingSets, report.records.size, lines
+        )
+    }
+
+    /** La semana de lunes a domingo: lo hecho, con lo que se trabajó, y lo que falta de la rutina semanal que se sigue. */
+    private fun weekOf(told: Told, colors: LionColors, form: BodyForm): WatchWeek {
+        val active = told.plans.weekly.firstOrNull { it.isActive }
+        val done = told.reports.groupBy { it.startTime.toLocalDate() }
+        val days = (0..6).map { index ->
+            val made = done[told.monday.plusDays(index.toLong())]?.maxByOrNull { it.workingSets }
+            val planned = active?.week?.days?.getOrNull(index)
+            if (made != null) {
+                val kind = kindOf(made.exercises.map { it.work to it.workingSets.size })
+                val shape = made.exercises.map { it.work }.strongest()
+                WatchDay(made.name, (toneIn(colors, made.ownColor) ?: kind.colorIn(colors)).toArgb(), shape.forWatch(), bestSide(form, shape.focusFor(kind)) === BodyShapes.back(form), made.exercises.size, (made.seconds / 60).toInt(), true)
+            } else planned?.let { look -> WatchDay(look.name, look.colorIn(colors).toArgb(), look.shape.forWatch(), bestSide(form, look.shape.focusFor(look.kind)) === BodyShapes.back(form), look.exercises.size, look.minutes) }
+        }
+        val week = (0L..6L).flatMap { done[told.monday.plusDays(it)].orEmpty() }
+        return WatchWeek(days, active?.name, active?.lead?.name, active?.lead?.week ?: 0, active?.lead?.weeks ?: 0, week.sumOf { it.volumeKg }, week.sumOf { it.workingSets }, week.sumOf { (it.seconds / 60).toInt() })
+    }
+
     private suspend fun planFor(told: Told): WatchPlan {
         val colors = lionColors(true, told.look, told.design.colors)
-        val form = BodyForm.of(settings.bodyForm.first(), users.profile.first().gender)
-        val plates = settings.availablePlates.first()
-        val bar = settings.barWeight.first()
+        val kit = kit()
+        val form = kit.form
+        val plates = kit.plates
         val catalog = told.catalog.associateBy { it.id }
         // Las más nuevas y las del plan primero: si alguien tiene cientos, al reloj van las que usa
         val routines = (listOfNotNull(told.plans.next?.what) + told.plans.routines.map { it.look }.sortedByDescending { it.last?.day }).distinctBy { it.id }.filter { look -> look.exercises.any { it.sets.isNotEmpty() } }.take(MOST)
-        val short = shortNames(routines.flatMap { look -> look.exercises.map { it.name } })
-        val facts = routines.flatMap { it.exercises }.distinctBy { it.exerciseId }.associate { line ->
+        // Las prearmadas, para quien no tiene rutinas o quiere otra cosa ese día; las que ya guardó están entre las suyas
+        val ready = getFacts().first().let { context -> readyItems(context.facts, context.rules, told.plans.routines.map { it.look }) }.filter { it.savedAs == null }.map { it.look }
+        val short = shortNames((routines + ready).flatMap { look -> look.exercises.map { it.name } })
+        val facts = (routines + ready).flatMap { it.exercises }.distinctBy { it.exerciseId }.associate { line ->
             val id = line.exerciseId
-            val exercise = catalog[id]
-            val equipment = exercise?.equipment.orEmpty()
-            id to WatchFacts(
-                exercise, exerciseFigure(exercise?.name.orEmpty())?.name ?: ANY_FIGURE, workouts.getLastSessionForExercise(id)?.sets?.filter { it.exerciseId == id }.orEmpty(),
-                loadStep(equipment, plates), bar.takeIf { BARBELL in equipment.lowercase() && exercise?.measure == Measure.WEIGHT },
-                isBack = bestSide(form, line.work.main()) === BodyShapes.back(form)
-            )
+            id to factsOf(id, catalog[id], line.work, workouts.getLastSessionForExercise(id)?.sets?.filter { it.exerciseId == id }.orEmpty(), kit)
         }
         fun figureOf(look: RoutineLook) = look.exercises.firstOrNull { line -> line.sets.any { it.type != SetType.WARMUP } }?.let { facts[it.exerciseId]?.figure } ?: ANY_FIGURE
         return WatchPlan(
             sentAt = System.currentTimeMillis(), todayId = told.plans.next?.takeIf { it.daysAhead == 0 }?.what?.id, trained = told.trained, monday = told.monday.toEpochDay(),
-            planned = told.plans.weekly.firstOrNull { it.isActive }?.week?.days?.count { it != null }?.takeIf { it > 0 }, restSeconds = settings.restTimerDuration.first(), plates = plates.sortedDescending(),
-            routines = routines.map { look -> look.forWatch(look.colorIn(colors).toArgb(), figureOf(look), form == BodyForm.Female, bestSide(form, look.shape.focusFor(look.kind)) === BodyShapes.back(form), short) { facts.getValue(it) } }
+            planned = told.plans.weekly.firstOrNull { it.isActive }?.week?.days?.count { it != null }?.takeIf { it > 0 }, restSeconds = settings.restTimerDuration.first(), plates = plates.sortedDescending(), recent = past(told, colors),
+            week = weekOf(told, colors, form),
+            routines = routines.map { it to false }.plus(ready.map { it to true }).map { (look, isReady) ->
+                look.forWatch(look.colorIn(colors).toArgb(), figureOf(look), form == BodyForm.Female, bestSide(form, look.shape.focusFor(look.kind)) === BodyShapes.back(form), short, isReady) { facts.getValue(it) }
+            }
         )
     }
 
@@ -124,5 +210,6 @@ class WatchSync @Inject constructor(
         const val ANY_FIGURE = "PressFlatBb"
         /** Lo que cabe de sobra en un envío: el sistema corta a los 100 KB. */
         const val MOST = 24
+        const val PAST = 5
     }
 }

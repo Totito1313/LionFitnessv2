@@ -60,6 +60,8 @@
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/watch/done" />
+                <!-- El que va en marcha allí -->
+                <data android:scheme="wear" android:host="*" android:path="/watch/live/watch" />
             </intent-filter>
             <!-- El reloj acaba de estrenar la app -->
             <intent-filter>

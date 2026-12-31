@@ -14,6 +14,7 @@ import com.schwarckstudio.lionfitness.domain.logic.WarmupStep
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.adaptedRest
 import com.schwarckstudio.lionfitness.domain.logic.carriedFrom
+import com.schwarckstudio.lionfitness.domain.logic.following
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.logic.previousFor
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -24,9 +25,11 @@ import com.schwarckstudio.lionfitness.domain.model.Records
 import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.domain.usecase.GetNextLoadUseCase
+import com.schwarckstudio.lionfitness.watch.LiveWorkout
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -160,6 +163,50 @@ class ActiveWorkoutManager @Inject constructor(
             
             recalculateStats()
             startGlobalTimer()
+        }
+    }
+
+    // --- A la vez que en el reloj ---
+
+    /** Sigue aquí un entreno que empezó en el reloj, con el mismo id. Si hay otro a medias no lo toca, y devuelve false. */
+    suspend fun join(live: LiveWorkout, exercises: List<ActiveWorkoutExercise>): Boolean {
+        restore()
+        if (_state.value.isActive) return _state.value.sessionId == live.id
+        weigh()
+        val known = exercises.map { withHistory(it, live.routineId) }
+        if (_state.value.isActive) return _state.value.sessionId == live.id
+        _state.value = ActiveWorkoutState(isActive = true, sessionId = live.id, routineId = live.routineId, routineName = live.name, startTime = live.startedAt, exercises = known)
+        startGlobalTimer()
+        follow(live)
+        return true
+    }
+
+    /** Pone aquí lo que se hizo en el reloj: series, números, descanso, pausa y por dónde se va. */
+    fun follow(live: LiveWorkout) {
+        if (!_state.value.isActive || _state.value.sessionId != live.id) return
+        var touched = emptySet<String>()
+        _state.update { state ->
+            val (exercises, changed) = state.exercises.following(live)
+            touched = changed
+            val isPaused = live.clock.since == null
+            val seconds = live.clock.since?.let { (System.currentTimeMillis() - it) / 1000 } ?: live.clock.elapsed
+            val next = state.copy(
+                exercises = exercises, isPaused = isPaused,
+                // Uno o dos segundos de diferencia son del viaje: no merece la pena que el reloj de pantalla dé un salto
+                liveStats = if (abs(seconds - state.liveStats.durationSeconds) > 2) state.liveStats.copy(durationSeconds = seconds.coerceAtLeast(0)) else state.liveStats
+            )
+            val open = live.open.exerciseId
+            if (open == null || next.next?.exercise?.exerciseId == open || exercises.none { it.exerciseId == open }) next else next.copy(openId = open)
+        }
+        recalculateStats()
+        touched.forEach(::refreshRecord)
+        val now = System.currentTimeMillis()
+        val until = live.rest.until
+        val state = _state.value
+        when {
+            until != null && until > now -> if (!state.isRestTimerRunning || abs(state.restEndsAt - until) > SAME_REST) runRest(((until - now + 999) / 1000).toInt(), live.rest.total, until)
+            // Al que le falta un suspiro se le deja sonar
+            state.isRestTimerRunning && state.restEndsAt > now + ALMOST_OVER -> cancelRestTimer()
         }
     }
 
@@ -517,6 +564,7 @@ class ActiveWorkoutManager @Inject constructor(
                             seconds = mark.seconds,
                             meters = mark.meters,
                             rpe = rpe,
+                            countedByWatch = oldSet.countedByWatch && mark.reps == oldSet.reps,
                             completedAt = if (!oldSet.isCompleted) System.currentTimeMillis() else null,
                             isPersonalRecord = false // Reset initially
                         )
@@ -575,6 +623,7 @@ class ActiveWorkoutManager @Inject constructor(
                                 seconds = input.seconds ?: set.seconds.takeIf { set.isCompleted },
                                 meters = input.meters ?: set.meters.takeIf { set.isCompleted },
                                 rpe = input.rpe,
+                                countedByWatch = set.countedByWatch && (input.reps ?: set.reps) == set.reps,
                                 isPersonalRecord = false
                             )
                         }
@@ -771,12 +820,12 @@ class ActiveWorkoutManager @Inject constructor(
         if (seconds > 0 && _state.value.isActive) runRest(seconds, seconds)
     }
 
-    private fun runRest(left: Int, total: Int) {
-        restEndsAt = SystemClock.elapsedRealtime() + left * 1000L
+    private fun runRest(left: Int, total: Int, endsAt: Long = System.currentTimeMillis() + left * 1000L) {
+        restEndsAt = SystemClock.elapsedRealtime() + endsAt - System.currentTimeMillis()
         _state.update {
             it.copy(
                 isRestTimerRunning = true, restTimeRemaining = left, restTimeTotal = maxOf(left, total),
-                restEndsAt = System.currentTimeMillis() + left * 1000L
+                restEndsAt = endsAt
             )
         }
         
@@ -837,5 +886,7 @@ class ActiveWorkoutManager @Inject constructor(
         /** Lo que se deja para ponerse en el sitio antes de que corra el reloj. */
         const val GET_READY = 5
         const val INTERVAL_TICK = 100L
+        const val SAME_REST = 400L
+        const val ALMOST_OVER = 1_500L
     }
 }

@@ -45,6 +45,7 @@ class ActiveWorkoutService : Service() {
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var routines: RoutinesRepository
     @Inject lateinit var users: UserRepository
+    @Inject lateinit var live: LiveLink
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var notification: WorkoutNotification
@@ -94,6 +95,7 @@ class ActiveWorkoutService : Service() {
         scope.launch {
             // Si el sistema reinició la app, el entrenamiento está en el archivo y no en memoria
             manager.restore()
+            live.start()
             launch {
                 val form = combine(settings.bodyForm, users.profile) { chosen, profile -> BodyForm.of(chosen, profile.gender) }.first()
                 withContext(Dispatchers.Default) { loadBody(form) }

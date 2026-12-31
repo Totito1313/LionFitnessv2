@@ -111,6 +111,13 @@ data class WatchWorkout(
     /** Cuántas más se podían en la última serie. Se guarda como en el teléfono: 10 es no poder ni una. */
     fun effort(more: Int): WatchWorkout = lastDone { it.copy(rpe = (10 - more.coerceIn(0, 4)).toFloat()) }
 
+    /** La última serie hecha, para corregirla en el descanso. */
+    val lastDone: DoneSet? get() = last?.let { at -> done[at.exercise]?.find { it.number == exercises[at.exercise].sets[at.set].number } }
+
+    /** Corrige la última serie hecha. Las repeticiones que se cambian a mano dejan de ser las que contó el reloj. */
+    fun fixLast(weight: Double? = null, reps: Int? = null): WatchWorkout =
+        lastDone { it.copy(weight = (weight ?: it.weight).coerceAtLeast(0.0), reps = (reps ?: it.reps).coerceIn(1, MostReps), counted = it.counted && (reps == null || reps == it.reps)) }
+
     /** El pulso que había al acabar la última serie. */
     fun pulseAtLast(beats: Int): WatchWorkout = if (beats <= 0) this else lastDone { it.copy(pulse = beats) }
 
@@ -120,11 +127,12 @@ data class WatchWorkout(
         return copy(done = done + (at.exercise to done[at.exercise].orEmpty().map { if (it.number == number) change(it) else it }))
     }
 
-    /** Quita la última serie dada por hecha y vuelve a ella. */
+    /** Quita la última serie dada por hecha y vuelve a ella. Se puede repetir: la siguiente es la que se hizo antes. */
     fun undo(): WatchWorkout {
         val at = last ?: return this
         val number = exercises[at.exercise].sets[at.set].number
-        return copy(done = done + (at.exercise to done[at.exercise].orEmpty().filterNot { it.number == number }), last = null, restUntil = null, chosen = at.exercise)
+        val left = done + (at.exercise to done[at.exercise].orEmpty().filterNot { it.number == number })
+        return copy(done = left, last = left.latest(exercises), restUntil = null, chosen = at.exercise)
     }
 
     fun endRest(): WatchWorkout = copy(restUntil = null)
@@ -165,7 +173,7 @@ data class WatchWorkout(
         private const val MostReps = 200
 
         fun start(id: String, routine: WatchRoutine, restSeconds: Int, now: Long): WatchWorkout =
-            WatchWorkout(id, routine.id, routine.name, routine.color, now, routine.exercises.filter { it.sets.isNotEmpty() }, restSeconds = restSeconds)
+            WatchWorkout(id, routine.id.takeUnless { routine.isReady }, routine.name, routine.color, now, routine.exercises.filter { it.sets.isNotEmpty() }, restSeconds = restSeconds)
     }
 }
 
@@ -177,3 +185,7 @@ fun WatchSet.isFilled(measure: WatchMeasure): Boolean = when (measure) {
 }
 
 private fun <T> List<T>.replaced(index: Int, change: (T) -> T): List<T> = mapIndexed { at, item -> if (at == index) change(item) else item }
+
+/** La serie que se hizo más tarde. */
+internal fun Map<Int, List<DoneSet>>.latest(exercises: List<WatchExercise>): SetAt? =
+    flatMap { (index, sets) -> sets.map { index to it } }.maxByOrNull { it.second.at }?.let { (index, set) -> SetAt(index, exercises[index].sets.indexOfFirst { it.number == set.number }) }

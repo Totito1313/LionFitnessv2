@@ -25,9 +25,9 @@ class WatchFacts(val exercise: Exercise?, val figure: String, val lastSets: List
  * Una rutina como la necesita el reloj, con cada peso y cada repetición ya resueltos: lo que pide la rutina o, si no pide nada, lo de la última vez.
  * Es la misma cuenta que hace el teléfono al empezar.
  */
-fun RoutineLook.forWatch(color: Int, figure: String, isWoman: Boolean, isBack: Boolean, shortNames: Map<String, String>, facts: (exerciseId: String) -> WatchFacts): WatchRoutine = WatchRoutine(
+fun RoutineLook.forWatch(color: Int, figure: String, isWoman: Boolean, isBack: Boolean, shortNames: Map<String, String>, isReady: Boolean = false, facts: (exerciseId: String) -> WatchFacts): WatchRoutine = WatchRoutine(
     id = id, name = name, color = color, figure = figure, minutes = minutes, lastDay = last?.day?.toEpochDay(), isWoman = isWoman, isBack = isBack,
-    parts = shape.forWatch(),
+    parts = shape.forWatch(), lastKilos = last?.kilos ?: 0.0, isFavorite = isFavorite, isReady = isReady,
     exercises = exercises.filter { it.sets.isNotEmpty() }.map { line ->
         val known = facts(line.exerciseId)
         val before = previousFor(line.sets.map { it.type }, known.lastSets)
@@ -39,7 +39,7 @@ fun RoutineLook.forWatch(color: Int, figure: String, isWoman: Boolean, isBack: B
 )
 
 /** Lo que va a fondo, entero; lo que acompaña, a medias. */
-private fun BodyWork.forWatch(): Map<String, Float> = MusclePart.entries.mapNotNull { part -> shade(part).let { if (it >= 1f) part.name to 1f else if (it > 0f) part.name to HELPER else null } }.toMap()
+internal fun BodyWork.forWatch(): Map<String, Float> = MusclePart.entries.mapNotNull { part -> shade(part).let { if (it >= 1f) part.name to 1f else if (it > 0f) part.name to HELPER else null } }.toMap()
 
 private fun RoutineSetEntity.forWatch(measure: Measure, before: WorkoutSetEntity?): WatchSet {
     val last = before?.mark
@@ -47,7 +47,8 @@ private fun RoutineSetEntity.forWatch(measure: Measure, before: WorkoutSetEntity
         number = setNumber, type = type.name, weight = targetWeight ?: last?.weight ?: 0.0, rest = restTimeSeconds,
         reps = if (!measure.hasReps) 0 else repsMin.takeIf { it > 0 } ?: last?.reps ?: 0,
         seconds = timeDuration ?: last?.seconds, meters = distance ?: last?.meters,
-        asked = if (!measure.hasReps || repsMin <= 0) null else if (repsType == RepsTargetType.RANGE && (repsMax ?: 0) > repsMin) "$repsMin-$repsMax" else "$repsMin"
+        asked = if (!measure.hasReps || repsMin <= 0) null else if (repsType == RepsTargetType.RANGE && (repsMax ?: 0) > repsMin) "$repsMin-$repsMax" else "$repsMin",
+        lastWeight = last?.weight, lastReps = last?.reps.takeIf { measure.hasReps }
     )
 }
 
