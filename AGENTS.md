@@ -59,19 +59,19 @@ lo que no quede escrito aquí se pierde.
 - [ ] Está en español e inglés, en claro y oscuro, y se entiende con TalkBack.
 - [ ] La regla tiene prueba y la suite entera pasa.
 
-### APK para probar en el teléfono
+### APK para probar en el teléfono y en el reloj
 
-Cada versión final, y cada tanda de cambios que haya que probar, termina con un APK de prueba:
+Cada versión final, y cada tanda de cambios que haya que probar, termina con los dos APK en **release**. No hay una variante aparte para probar: se prueba lo que se publica, con su nombre.
 
-- **Como si fuera a Play Store**: firma release, R8 (código y recursos), perfil base y sacado del AAB (`bundlePrueba` y luego
-  `packagePruebaUniversalApk`). Es lo mismo que se publicaría, no una compilación de depuración. Lo que R8 no puede quitar está en `app/proguard-rules.pro`.
-- **Sin pasar por el acceso:** `BuildConfig.SKIP_LOGIN` entra sin cuenta. Solo existe en el tipo `prueba`.
-- **Subido a GitHub** (*Releases*, como versión previa) o a Drive, y con el enlace en el mensaje final. Si la sesión no
-  tiene permiso para crear *releases*, se manda el archivo por el chat.
+- **`scripts/armar_release.sh`** los arma como Google Play (R8, código y recursos, perfil base, sacados del AAB) y los firma. Lo que R8 no puede quitar está en `app/proguard-rules.pro`.
+- **Sin cuenta** se entra con «Seguir sin cuenta», como cualquiera.
+- **Subidos a GitHub** (*Releases*, como versión previa) o a Drive, y con el enlace en el mensaje final. Si la sesión no
+  tiene permiso para crear *releases*, se mandan los archivos por el chat.
+- **Al instalar por ADB, mirar antes a qué aparato va.** El teléfono y el reloj comparten paquete y firma: Android deja poner la app del reloj encima de la del teléfono sin avisar, y como su
+  número de versión es mayor, luego no deja volver.
 
-Se instala aparte, como «LionFitness Prueba», con sus propios datos. La llave va en `LION_KEYSTORE` y
-`LION_KEYSTORE_PASSWORD`, **nunca en el repo**. Tiene que ser siempre la misma: con otra, Android obliga a
-desinstalar y se pierden los datos de la prueba. La de publicar es otra (`LION_UPLOAD_KEYSTORE`, `LION_UPLOAD_PASSWORD`): sin ella, `bundleRelease` sale sin firmar.
+La llave va en `LION_KEYSTORE` y `LION_KEYSTORE_PASSWORD`, **nunca en el repo**. Tiene que ser siempre la misma: con otra, Android obliga a desinstalar y se pierden los datos.
+La de publicar es otra (`LION_UPLOAD_KEYSTORE`, `LION_UPLOAD_PASSWORD`): sin ella, `bundleRelease` sale sin firmar.
 
 ### Al cerrar una sesión
 
@@ -80,16 +80,14 @@ desinstalar y se pierden los datos de la prueba. La de publicar es otra (`LION_U
 - [ ] Entrada en `BITACORA.md`: qué se hizo, qué no se comprobó y por dónde seguir.
 - [ ] `DESIGN.md` si cambió una pieza o una regla visual.
 - [ ] Commit y push.
-- [ ] APK de prueba subido, si hay algo que probar.
+- [ ] Los dos APK subidos, si hay algo que probar.
 
 ## Comandos
 
 ```bash
 ./gradlew :shared:test :wear:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug # todo
 ./gradlew :app:testDebugUnitTest --tests '*LogSetTest*' # una clase
-./gradlew :app:bundlePrueba :app:packagePruebaUniversalApk # el AAB de tienda y el APK que sale de él, para el teléfono
-./gradlew :app:assemblePrueba                           # solo el APK, con firma release
-./gradlew :wear:assemblePrueba                          # el APK del reloj, con la misma firma que el del teléfono
+scripts/armar_release.sh                                # la release del teléfono y la del reloj, firmadas para instalarlas
 python3 scripts/build_exercise_catalog.py               # rehace el catálogo incluido
 python3 scripts/build_server_exercises.py               # nombres y repetidos del catálogo del servidor
 python3 scripts/capturas/capturas.py                    # todas las pantallas, en claro y oscuro

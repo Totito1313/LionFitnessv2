@@ -4,9 +4,7 @@ plugins {
 }
 
 // La misma firma que el teléfono: sin eso no se hablan. Ver app/build.gradle.kts
-val releaseKeystore = System.getenv("LION_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
 val uploadKeystore = System.getenv("LION_UPLOAD_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
-val commit = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }.standardOutput.asText.map { it.trim() }
 val changes = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.map { it.trim().toInt() }
 
 android {
@@ -26,12 +24,6 @@ android {
     }
 
     signingConfigs {
-        if (releaseKeystore != null) create("release") {
-            storeFile = releaseKeystore
-            storePassword = System.getenv("LION_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("LION_KEY_ALIAS") ?: "lionfitness"
-            keyPassword = System.getenv("LION_KEYSTORE_PASSWORD")
-        }
         if (uploadKeystore != null) create("upload") {
             storeFile = uploadKeystore
             storePassword = System.getenv("LION_UPLOAD_PASSWORD")
@@ -43,18 +35,12 @@ android {
     buildTypes {
         debug { buildConfigField("boolean", "KEEPS_MOTION", "true") }
         release {
-            buildConfigField("boolean", "KEEPS_MOTION", "false")
+            // Para afinar la cuenta con series de verdad: -PkeepsMotion deja el movimiento de cada una en el reloj. En Google Play, nunca
+            buildConfigField("boolean", "KEEPS_MOTION", "${providers.gradleProperty("keepsMotion").isPresent}")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload")
-        }
-        create("prueba") {
-            initWith(getByName("release"))
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
-            applicationIdSuffix = ".prueba"
-            buildConfigField("boolean", "KEEPS_MOTION", "true")
-            versionNameSuffix = "-prueba.${commit.get()}"
         }
     }
     compileOptions {

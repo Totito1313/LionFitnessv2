@@ -6,12 +6,9 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Con qué se firma lo que se instala en un teléfono. La llave no está en el repo, que es público:
-// se da con estas variables de entorno. Sin ellas se firma con la de depuración de cada máquina.
-val releaseKeystore = System.getenv("LION_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
-// La de subir a Google Play es otra, y solo la tiene quien publica
+// La llave con la que se sube a Google Play solo la tiene quien publica, y se da con variables de entorno: el repo es público.
+// Sin ella la release sale sin firmar. Para instalarla en un teléfono la firma scripts/armar_release.sh.
 val uploadKeystore = System.getenv("LION_UPLOAD_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
-val commit = providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }.standardOutput.asText.map { it.trim() }
 // Google Play pide un número que siempre suba: el de cambios guardados sube solo
 val changes = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.map { it.trim().toInt() }
 
@@ -31,20 +28,12 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Solo el APK de prueba entra sin cuenta por su cuenta (ver el tipo "prueba")
-        buildConfigField("Boolean", "SKIP_LOGIN", "false")
         buildConfigField("Boolean", "EXERCISE_GIFS", "true")
         buildConfigField("String", "SUPABASE_URL", "\"https://piwqnjuzludqpsmevxjc.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_J5bc25BPVJ5jKlNE6oZSPA_riPifFpv\"")
     }
 
     signingConfigs {
-        if (releaseKeystore != null) create("release") {
-            storeFile = releaseKeystore
-            storePassword = System.getenv("LION_KEYSTORE_PASSWORD")
-            keyAlias = "lionfitness"
-            keyPassword = System.getenv("LION_KEYSTORE_PASSWORD")
-        }
         if (uploadKeystore != null) create("upload") {
             storeFile = uploadKeystore
             storePassword = System.getenv("LION_UPLOAD_PASSWORD")
@@ -64,20 +53,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Sin su llave sale sin firmar: mejor que firmado con la de pruebas y enterarse en Google Play
+            // Sin su llave sale sin firmar: mejor que firmada con otra y enterarse en Google Play
             signingConfig = signingConfigs.findByName("upload")
-        }
-        // Lo mismo que se publicaría, para probarlo en el teléfono sin pasar por el acceso. Se instala
-        // aparte de la app compilada en el PC, con su propio nombre y sus propios datos.
-        create("prueba") {
-            initWith(getByName("release"))
-            matchingFallbacks += "release"
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
-            applicationIdSuffix = ".prueba"
-            versionNameSuffix = "-prueba.${commit.get()}"
-            buildConfigField("Boolean", "SKIP_LOGIN", "true")
-            buildConfigField("Boolean", "EXERCISE_GIFS", "true")
-            ndk { abiFilters += "arm64-v8a" }
         }
     }
     compileOptions {

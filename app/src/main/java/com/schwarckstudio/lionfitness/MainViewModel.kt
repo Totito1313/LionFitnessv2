@@ -338,12 +338,6 @@ class MainViewModel @Inject constructor(
             settingsRepository.language.distinctUntilChanged().collect { catalog.install(it) }
         }
         viewModelScope.launch {
-            // El APK de prueba entra sin cuenta, como quien toca "Seguir sin cuenta"
-            if (BuildConfig.SKIP_LOGIN) {
-                awaitSession()
-                if (authRepository.getCurrentUser() == null) settingsRepository.setGuest(true)
-            }
-
             val isFirstRun = settingsRepository.isFirstRun.first()
             
             if (isFirstRun) {
