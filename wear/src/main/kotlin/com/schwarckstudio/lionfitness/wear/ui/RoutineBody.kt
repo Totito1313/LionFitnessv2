@@ -80,18 +80,35 @@ fun BodyBehind(exercise: WatchExercise, routine: WatchRoutine?, look: Look, modi
 @Composable
 fun Medal(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, color: Color, size: Number, modifier: Modifier = Modifier) {
     val look = remember(color) { Look(color) }
-    val body = remember(isWoman, isBack) { (if (isWoman) woman else man).let { if (isBack) it.second else it.first } }
-    val where = remember(body, parts) { body.whereIs(parts) }
-    Canvas(modifier.size(px(size)).clip(CircleShape).background(color).clearAndSetSemantics { }) {
-        val seen = maxOf(where.width, where.height).coerceIn(150f, 330f) * 1.22f
-        val grown = this.size.width / seen
-        withTransform({ translate(center.x - where.center.x * grown, center.y - where.center.y * grown); scale(grown, grown, Offset.Zero) }) {
-            drawPath(body.silhouette, look.skin)
-            body.pieces.forEach { (part, path) ->
-                drawPath(path, look.muscle)
-                val level = parts[part] ?: 0f
-                if (level > 0f) drawPath(path, Color.White, alpha = level)
-            }
+    Canvas(modifier.size(px(size)).clip(CircleShape).background(color).clearAndSetSemantics { }) { closeUp(parts, isWoman, isBack, look, center, this.size.width) }
+}
+
+/** El cuerpo entero, de pie, con su centro en [x] y [tall] de alto desde [top]. */
+internal fun DrawScope.standing(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, look: Look, x: Float, top: Float, tall: Float) {
+    val body = (if (isWoman) woman else man).let { if (isBack) it.second else it.first }
+    val whole = body.silhouette.getBounds()
+    val grown = tall / whole.height
+    withTransform({ translate(x - whole.center.x * grown, top - whole.top * grown); scale(grown, grown, Offset.Zero) }) {
+        drawPath(body.silhouette, look.skin)
+        body.pieces.forEach { (part, path) ->
+            drawPath(path, look.muscle)
+            val level = parts[part] ?: 0f
+            if (level > 0f) drawPath(path, Color.White, alpha = 0.25f + 0.75f * level)
+        }
+    }
+}
+
+/** El cuerpo de cerca: lo que trabaja, en blanco y centrado en [at], ocupando [wide]. Con [least] a 330 no se acerca más por ser un músculo pequeño: se ve siempre del mismo tamaño. */
+internal fun DrawScope.closeUp(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, look: Look, at: Offset, wide: Float, skin: Color = look.skin, muscle: Color = look.muscle, least: Float = 150f) {
+    val body = (if (isWoman) woman else man).let { if (isBack) it.second else it.first }
+    val where = body.whereIs(parts)
+    val grown = wide / (maxOf(where.width, where.height).coerceIn(least, 330f) * 1.22f)
+    withTransform({ translate(at.x - where.center.x * grown, at.y - where.center.y * grown); scale(grown, grown, Offset.Zero) }) {
+        drawPath(body.silhouette, skin)
+        body.pieces.forEach { (part, path) ->
+            drawPath(path, muscle)
+            val level = parts[part] ?: 0f
+            if (level > 0f) drawPath(path, Color.White, alpha = level)
         }
     }
 }

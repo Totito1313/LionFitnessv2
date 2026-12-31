@@ -75,11 +75,15 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionToolbarDivider
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTour
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.kit.Tour
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberListHold
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.HeaderExtra
@@ -192,13 +196,14 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
     val hold = rememberListHold(list, header.takeIf { picking == null && query == null })
     // Buscar y dejar de buscar cambian lo que hay arriba: con la lista a medias, el encabezado abierto se montaría encima
     val isSearching by rememberUpdatedState(query != null)
+    LionTour(Tour.Workouts, history.isNotEmpty() && picking == null && query == null)
     LaunchedEffect(list) { snapshotFlow { isSearching }.drop(1).collect { list.scrollToItem(0) } }
     Box(Modifier.fillMaxSize()) {
         LazyColumn((if (picking == null && query == null) Modifier.morphingContent(header) else Modifier).fillMaxSize(), list, contentPadding = barsPadding(BottomBar.IslandAndRow, pinned = search.takeIf { query != null && picking == null }), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             if (picking == null && query == null) item(key = "calendar") {
                 HeatCalendar(
                     byDay, today, state.planned, state.heatBy, viewModel::setHeatBy, seesMuscles, { seesMuscles = it },
-                    { day -> byDay[day]?.singleOrNull()?.let { navigator.navigate(Screen.WorkoutDetail(it.id)) } ?: run { onDay = day.toEpochDay() } }, Modifier.staggerIn(cascade)
+                    { day -> byDay[day]?.singleOrNull()?.let { navigator.navigate(Screen.WorkoutDetail(it.id)) } ?: run { onDay = day.toEpochDay() } }, Modifier.tourSpot(TourSpot.Week).staggerIn(cascade)
                 )
             }
             if (history.isEmpty()) item(key = "nothing") { LionEmpty(UiIcons.Search, stringResource(R.string.log_nothing_title), stringResource(R.string.log_nothing_message)) }
@@ -216,7 +221,7 @@ fun WorkoutsScreen(viewModel: WorkoutsViewModel = hiltViewModel(), photos: Photo
                         if (pair.size == 2) WorkoutsTable(pair[0], pair[1])
                     }
                     else WorkoutPill(
-                        report, changes[report.id], state.moods[report.id], opened == report.id, { hold(report.id); opened = if (opened == report.id) null else report.id }, actionsOf(report), Modifier.staggerIn(cascade), onHold = { held = report.id to it }
+                        report, changes[report.id], state.moods[report.id], opened == report.id, { hold(report.id); opened = if (opened == report.id) null else report.id }, actionsOf(report), (if (report.id == history.first().second.first().id) Modifier.tourSpot(TourSpot.WorkoutRow) else Modifier).staggerIn(cascade), onHold = { held = report.id to it }
                     )
                 }
             }

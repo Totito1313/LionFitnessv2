@@ -22,6 +22,8 @@ import com.schwarckstudio.lionfitness.domain.usecase.CompleteRoutineInPlanUseCas
 import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
 import com.schwarckstudio.lionfitness.watch.LiveLedger
 import com.schwarckstudio.lionfitness.watch.LiveWorkout
+import com.schwarckstudio.lionfitness.watch.PulseSoFar
+import com.schwarckstudio.lionfitness.watch.WatchBeat
 import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchRoutine
 import com.schwarckstudio.lionfitness.watch.WatchSet
@@ -200,6 +202,39 @@ class LiveSharedTest {
         phoneBook.applied(here())
         assertNull("and it has nothing to answer", phoneBook.local(here()))
         assertFalse("another one does not take its place", join(news.copy(id = "other"), known))
+    }
+
+    @Test
+    fun `the watch's workout takes the place of an empty one without a moment with none`() {
+        startOnPhone()
+        val mine = manager.state.value.sessionId
+        val routine = WatchRoutine("gone", "Tirón", 3, "PressFlatBb", exercises = listOf(WatchExercise(bench, "Press", "PressFlatBb", sets = listOf(WatchSet(1, weight = 70.0, reps = 5)))))
+        val news = LiveLedger().local(WatchWorkout.start("from-watch", routine, 90, System.currentTimeMillis()).toLive(System.currentTimeMillis()))!!
+        val known = news.shape.exercises.map { one -> one.toActive(runBlocking { exercises.getExerciseById(one.id).first()!! }, emptyList()) }
+        val seen = mutableListOf<Pair<Boolean, String?>>()
+        val watching = CoroutineScope(Dispatchers.Main.immediate).launch { manager.state.collect { seen += it.isActive to it.sessionId } }
+        var joined: Boolean? = null
+        CoroutineScope(Dispatchers.Main).launch { joined = manager.join(news, known, insteadOf = mine) }
+        waitFor { joined != null }
+        watching.cancel()
+        assertEquals(true, joined)
+        assertEquals("from-watch", manager.state.value.sessionId)
+        assertTrue("the training screen would have closed: $seen", seen.all { it.first })
+    }
+
+    @Test
+    fun `the pulse of the watch is saved with its zones`() {
+        startOnPhone()
+        for (beats in listOf(120, 150, 180)) manager.beat(WatchBeat(beats, 90), 190)
+        assertEquals(180, manager.state.value.liveStats.heartRate)
+        assertEquals(90, manager.state.value.liveStats.calories)
+        // El reloj, al terminar, manda la cuenta entera: es la que vale
+        manager.measured(PulseSoFar(142, 1, 181, listOf(0, 60_000, 300_000, 120_000, 5_000)), 210)
+        manager.completeSet(bench, 0, Mark(60.0, 6), null)
+        val id = manager.state.value.sessionId!!
+        runBlocking { finish() }
+        val saved = runBlocking { workouts.getSessionWithSets(id).first()!! }.session
+        assertEquals(listOf(142, 181, "0,60,300,120,5", 210), listOf(saved.avgHeartRate, saved.maxHeartRate, saved.pulseZones, saved.totalCalories))
     }
 
     @Test

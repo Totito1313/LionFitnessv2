@@ -266,7 +266,7 @@ class LogSetTest {
     }
 
     private fun startWorkout(
-        targetWeight: Double? = null, targetReps: String? = null, measure: Measure = Measure.WEIGHT, sets: Int = 1, others: List<ActiveWorkoutExercise> = emptyList(), onSummary: (String) -> Unit = {}
+        targetWeight: Double? = null, targetReps: String? = null, measure: Measure = Measure.WEIGHT, sets: Int = 1, others: List<ActiveWorkoutExercise> = emptyList(), onSummary: (String) -> Unit = {}, onBack: () -> Unit = {}
     ) {
         manager.startWorkout(
             "Pecho",
@@ -293,7 +293,7 @@ class LogSetTest {
         compose.setContent {
             CompositionLocalProvider(LocalNavigator provides LionNavigator(Screen.ActiveTraining)) {
                 LionFitnessTheme {
-                    ActiveTrainingScreen(onNavigateBack = {}, onNavigateToSummary = onSummary, pack = {}, viewModel = viewModel)
+                    ActiveTrainingScreen(onNavigateBack = onBack, onNavigateToSummary = onSummary, pack = {}, watch = { _, _ -> }, viewModel = viewModel)
                 }
             }
         }
@@ -309,6 +309,17 @@ class LogSetTest {
         compose.waitForIdle()
         compose.onNode(hasText(ApplicationProvider.getApplicationContext<Context>().getString(R.string.train_see_sets))).performClick()
         compose.waitForIdle()
+    }
+
+    /** El reloj lo descarta mientras se está mirando: antes la pantalla se quedaba cargando para siempre. */
+    @Test
+    fun leavesWhenTheWatchDropsTheWorkout() {
+        var left = 0
+        startWorkout(targetWeight = 60.0, targetReps = "10", onBack = { left++ })
+        manager.cancelWorkout()
+        waitFor { left > 0 }
+        compose.waitForIdle()
+        assertEquals(1, left)
     }
 
     /** What is asked while resting ends up in the set that was just done. */
@@ -370,9 +381,6 @@ class LogSetTest {
 
     private object NoWatch : WearableManager {
         override fun look() = Unit
-        override fun sendActiveWorkoutData(sessionId: String, routineName: String, elapsedSeconds: Long) = Unit
-        override fun requestHeartRateUpdates(): Flow<Int> = emptyFlow()
-        override fun sendCommand(action: String) = Unit
     }
 
     private val benchPress = ExerciseEntity(

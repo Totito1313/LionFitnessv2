@@ -62,8 +62,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.theme.Complete
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -123,7 +125,7 @@ fun SetPanel(
             val previous = setText(appLocale, set.previousWeight, set.previousReps?.toString(), set.previousSeconds, set.previousMeters)
             if (previous.isNotEmpty()) PanelPill(previous, onHistory, icon = UiIcons.History, onClickLabel = stringResource(R.string.train_history), description = stringResource(R.string.train_previous) + " " + previous)
         }
-        Row(Modifier.padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+        Row(Modifier.tourSpot(TourSpot.Wheels).padding(vertical = LionSpace.x4), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
             setFigures(set, measure, load, onValuesChange, running = stopwatch?.seconds, error = nothingYet).forEach { WheelInput(it, Modifier.weight(1f)) }
         }
         extra()
@@ -144,7 +146,7 @@ fun SetPanel(
             else if (onPlates != null) LionIconButton(
                 UiIcons.Plates, stringResource(R.string.train_plates), onPlates, size = LionTheme.tokens.button.complete.dp, background = LionTheme.colors.Cell
             )
-            Box(Modifier.weight(1f)) { CompleteButton(set.isCompleted, complete) }
+            Box(Modifier.weight(1f).tourSpot(TourSpot.Done)) { CompleteButton(set.isCompleted, complete) }
         }
     }
 }

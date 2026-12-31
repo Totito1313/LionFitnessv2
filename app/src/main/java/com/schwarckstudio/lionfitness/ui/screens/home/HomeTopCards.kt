@@ -296,7 +296,11 @@ private fun DayWords(plan: TodayPlan, day: Int, actions: DayActions, modifier: M
             val note = when (state) {
                 DayState.Done -> last?.takeIf { it.kilos > 0 }?.let { stringResource(R.string.home_done_kilos, it.kilos.weightWords()) } ?: stringResource(R.string.plans_done)
                 DayState.Missed -> stringResource(R.string.home_day_missed)
-                DayState.Rest -> plan.after(day) ?: stringResource(R.string.home_week_done)
+                DayState.Rest -> plan.after(day) ?: run {
+                    val planned = plan.days.count { it != null }
+                    val done = plan.completed.count { it }
+                    if (done >= planned) stringResource(R.string.home_week_done) else stringResource(R.string.home_week_so_far, done, planned)
+                }
                 else -> last?.let { ChronoUnit.DAYS.between(it.day, LocalDate.now()).toInt() }?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.home_days_since, it, it) } ?: stringResource(R.string.home_first_time)
             }
             Text(note, Modifier.fillMaxWidth(0.7f).padding(top = LionSpace.x2), ink, style = bold, maxLines = 2, overflow = TextOverflow.Ellipsis)

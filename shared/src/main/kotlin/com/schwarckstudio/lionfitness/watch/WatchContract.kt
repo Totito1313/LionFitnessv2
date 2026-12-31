@@ -24,6 +24,19 @@ object WatchPaths {
     const val LIVE_PHONE = "$LIVE/phone"
     const val LIVE_WATCH = "$LIVE/watch"
 
+    /** El pulso, del reloj al teléfono, mientras se entrena. Es un aviso que no se guarda: el de hace un rato no le sirve a nadie. */
+    const val BEAT = "/watch/beat"
+
+    /** El enlace que abre la app del reloj desde el teléfono. */
+    const val OPEN = "lionfitness://watch"
+
+    /** Los ajustes del reloj, uno por aparato, como el entreno en marcha. */
+    const val LOOKS_PHONE = "/watch/looks/phone"
+    const val LOOKS_WATCH = "/watch/looks/watch"
+
+    /** La batería y la versión, del reloj al teléfono. */
+    const val STATE = "/watch/state"
+
     fun done(workoutId: String) = "$DONE/$workoutId"
 }
 
@@ -89,8 +102,21 @@ data class WatchExercise(
     /** Lo que trabaja, para dibujarlo, y si se ve por la espalda. */
     val parts: Map<String, Float> = emptyMap(),
     val isBack: Boolean = false,
+    /**
+     * Lo que se mueve de verdad en una repetición: lo apuntado, [times] veces, más [extra] kilos de la propia persona. Dos mancuernas son dos; unas dominadas, uno mismo; en una máquina
+     * asistida lo apuntado resta. Lo decide el teléfono, y aquí solo se echa la cuenta, para que los dos digan los mismos kilos.
+     */
+    val times: Double = 1.0,
+    val extra: Double = 0.0,
+    /** Se apunta una y se levantan dos: «9 kg c/u». */
+    val isEach: Boolean = false,
+    /** A dónde se quiere llegar en este ejercicio, si se ha dicho. */
+    val goalWeight: Double = 0.0,
+    val goalReps: Int = 0,
     val sets: List<WatchSet> = emptyList()
-)
+) {
+    fun moved(weight: Double, reps: Int): Double = (extra + weight * times).coerceAtLeast(0.0) * reps
+}
 
 @Serializable
 data class WatchRoutine(
@@ -131,6 +157,22 @@ data class WatchWeek(
     val planned: Int get() = days.count { it != null }
 }
 
+/** Cómo va la persona, para los widgets del reloj. */
+@Serializable
+data class WatchStats(
+    /** Semanas seguidas entrenando. */
+    val streak: Int = 0,
+    /** Los kilos de cada semana, de la más vieja a esta. */
+    val kilos: List<Double> = emptyList(),
+    /** Cuánto se trabajó cada músculo esta semana, comparado con el que más: de 0 a 1. */
+    val body: Map<String, Float> = emptyMap(),
+    val record: WatchRecord? = null
+)
+
+/** La última marca que se superó. [day], en días desde 1970. */
+@Serializable
+data class WatchRecord(val exercise: String, val weight: Double, val reps: Int, val seconds: Int? = null, val day: Long = 0, val parts: Map<String, Float> = emptyMap(), val isBack: Boolean = false, val color: Int = 0)
+
 /** Un entreno ya guardado, para el historial pequeño del reloj. */
 @Serializable
 data class WatchPast(
@@ -161,7 +203,12 @@ data class WatchPlan(
     val plates: List<Double> = DefaultPlates,
     /** Los últimos entrenos, del más nuevo al más viejo. */
     val recent: List<WatchPast> = emptyList(),
-    val week: WatchWeek? = null
+    val week: WatchWeek? = null,
+    /** El pulso máximo que se le supone a la persona, para las zonas. */
+    val topPulse: Int = PulseZone.UsualTop,
+    val stats: WatchStats = WatchStats(),
+    /** La persona lee los pesos en libras. Aquí van siempre en kilos. */
+    val isPounds: Boolean = false
 ) {
     val today: WatchRoutine? get() = routines.find { it.id == todayId }
 }
@@ -198,7 +245,15 @@ data class DoneOnWatch(
     val sets: List<DoneSet>,
     val averagePulse: Int = 0,
     val topPulse: Int = 0,
-    val calories: Int = 0
+    val calories: Int = 0,
+    /** Los kilos que se movieron, con lo que de verdad pesa cada ejercicio ([WatchExercise.moved]). */
+    val moved: Double? = null,
+    /** Los segundos en cada zona de pulso, de la primera a la última. Vacío, sin pulso. */
+    val zones: List<Long> = emptyList()
 ) {
-    val kilos: Double get() = sets.filter { it.type != WatchSet.WARMUP }.sumOf { it.weight * it.reps }
+    val kilos: Double get() = moved ?: sets.filter { it.type != WatchSet.WARMUP }.sumOf { it.weight * it.reps }
 }
+
+/** Una lectura del pulso, y las calorías que lleva el entreno. */
+@Serializable
+data class WatchBeat(val beats: Int, val calories: Int = 0, val at: Long = 0)

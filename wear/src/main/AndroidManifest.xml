@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Las carátulas piden Wear OS 6; en los de antes esa pantalla no sale -->
+    <uses-sdk tools:overrideLibrary="androidx.wear.watchfacepush" />
+    <uses-permission android:name="com.google.wear.permission.PUSH_WATCH_FACES" />
+    <uses-permission android:name="com.google.wear.permission.SET_PUSHED_WATCH_FACE_AS_ACTIVE" />
 
     <uses-feature android:name="android.hardware.type.watch" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -8,6 +13,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <!-- El pulso y sus zonas mientras se entrena. Desde Android 16 cada dato de salud lleva su permiso; antes valía el de los sensores -->
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.BODY_SENSORS" android:maxSdkVersion="35" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
@@ -33,6 +42,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- «Abrir en el reloj», desde el teléfono -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lionfitness" android:host="watch" />
+            </intent-filter>
         </activity>
 
         <service android:name=".data.WorkoutService" android:exported="false" android:foregroundServiceType="health" />
@@ -42,6 +58,105 @@
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/watch" />
             </intent-filter>
+        </service>
+
+        <service android:name=".surfaces.NextWidgetService" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/widget_next" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <!-- En los relojes de antes de Wear OS 7 sale como mosaico -->
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.glance.wear.widget.provider" android:resource="@xml/widget_next" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/widget_next_large" />
+            <meta-data android:name="tiles_schema_major_version" android:value="1" />
+            <meta-data android:name="tiles_schema_minor_version" android:value="600" />
+        </service>
+
+        <service android:name=".surfaces.WeekWidgetService" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/widget_week" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <!-- En los relojes de antes de Wear OS 7 sale como mosaico -->
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.glance.wear.widget.provider" android:resource="@xml/widget_week" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/widget_week_large" />
+            <meta-data android:name="tiles_schema_major_version" android:value="1" />
+            <meta-data android:name="tiles_schema_minor_version" android:value="600" />
+        </service>
+
+        <service android:name=".surfaces.BodyWidgetService" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/widget_body" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <!-- En los relojes de antes de Wear OS 7 sale como mosaico -->
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.glance.wear.widget.provider" android:resource="@xml/widget_body" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/widget_body_large" />
+            <meta-data android:name="tiles_schema_major_version" android:value="1" />
+            <meta-data android:name="tiles_schema_minor_version" android:value="600" />
+        </service>
+
+        <service android:name=".surfaces.KilosWidgetService" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/widget_kilos" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <!-- En los relojes de antes de Wear OS 7 sale como mosaico -->
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.glance.wear.widget.provider" android:resource="@xml/widget_kilos" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/widget_kilos_large" />
+            <meta-data android:name="tiles_schema_major_version" android:value="1" />
+            <meta-data android:name="tiles_schema_minor_version" android:value="600" />
+        </service>
+
+        <service android:name=".surfaces.StreakWidgetService" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/widget_streak" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <!-- En los relojes de antes de Wear OS 7 sale como mosaico -->
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.glance.wear.widget.provider" android:resource="@xml/widget_streak" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/widget_streak_large" />
+            <meta-data android:name="tiles_schema_major_version" android:value="1" />
+            <meta-data android:name="tiles_schema_minor_version" android:value="600" />
+        </service>
+
+        <service android:name=".surfaces.RecordWidgetService" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/widget_record" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <!-- En los relojes de antes de Wear OS 7 sale como mosaico -->
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.glance.wear.widget.provider" android:resource="@xml/widget_record" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/widget_record_large" />
+            <meta-data android:name="tiles_schema_major_version" android:value="1" />
+            <meta-data android:name="tiles_schema_minor_version" android:value="600" />
+        </service>
+
+        <service android:name=".surfaces.NextComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/widget_next" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,LONG_TEXT,SMALL_IMAGE" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.WeekComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/widget_week" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT,LONG_TEXT" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.BodyComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/face_body_slot" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="LARGE_IMAGE" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
         </service>
     </application>
 </manifest>

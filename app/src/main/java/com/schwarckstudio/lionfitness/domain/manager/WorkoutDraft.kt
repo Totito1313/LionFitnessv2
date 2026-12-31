@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.domain.manager
 
 import com.schwarckstudio.lionfitness.domain.logic.IntervalRun
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
+import com.schwarckstudio.lionfitness.watch.PulseSoFar
 import kotlinx.serialization.Serializable
 
 /** Lo que hay que recordar de un entrenamiento para seguirlo si la app se cierra. Las horas son del reloj. */
@@ -18,7 +19,8 @@ data class WorkoutDraft(
     val restTotal: Int,
     val savedAt: Long,
     val openId: String? = null,
-    val interval: IntervalRun? = null
+    val interval: IntervalRun? = null,
+    val pulse: PulseSoFar = PulseSoFar()
 ) {
     /**
      * Cómo queda al volver a [now]. El reloj siguió corriendo con la app cerrada, así que ese rato

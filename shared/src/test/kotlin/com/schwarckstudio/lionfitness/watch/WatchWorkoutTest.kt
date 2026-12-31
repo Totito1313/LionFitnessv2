@@ -172,4 +172,12 @@ class WatchWorkoutTest {
         assertEquals("Push", plan.today?.name)
         assertTrue(plan.asksEffort)
     }
+
+    @Test
+    fun `a pair of dumbbells counts twice, also in the summary`() {
+        val raise = exercise("raise").copy(times = 2.0, isEach = true)
+        val done = workout(raise).with(weight = 9.0, reps = 11).complete(5).finish(60_000)!!
+        assertEquals(198.0, done.kilos, 0.0)
+        assertEquals("one that comes from an older version is still counted as it was written", 99.0, done.copy(moved = null).kilos, 0.0)
+    }
 }

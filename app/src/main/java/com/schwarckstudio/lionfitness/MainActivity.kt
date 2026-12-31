@@ -138,7 +138,7 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled,
                 com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir,
-                com.schwarckstudio.lionfitness.ui.theme.LocalHasWatch provides hasWatch,
+                com.schwarckstudio.lionfitness.ui.theme.LocalHasWatch provides (hasWatch && com.schwarckstudio.lionfitness.domain.logic.Module.Watch !in modulesOff),
                 LocalModulesOff provides modulesOff,
                 LocalBodyForm provides bodyForm,
                 LocalHints provides hints,

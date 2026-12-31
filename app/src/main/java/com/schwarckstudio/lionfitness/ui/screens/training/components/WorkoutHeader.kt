@@ -27,8 +27,10 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -69,15 +71,11 @@ fun WorkoutHeader(state: ActiveWorkoutState, restLeft: Int?, onBack: () -> Unit,
             if (restLeft != null) PosterPill(onRest, filled = true, onClickLabel = stringResource(R.string.train_rest_back)) { ink ->
                 Icon(UiIcons.Timer, stringResource(R.string.train_rest), tint = ink, modifier = Modifier.size(LionIcon.Small))
                 Text(clockText(restLeft.toLong()), style = LionType.number.copy(fontWeight = FontWeight.Bold), color = ink)
-            } else PosterPill(onTogglePause, onClickLabel = stringResource(if (state.isPaused) R.string.train_resume else R.string.train_pause)) { ink ->
+            } else PosterPill(onTogglePause, Modifier.tourSpot(TourSpot.Clock), onClickLabel = stringResource(if (state.isPaused) R.string.train_resume else R.string.train_pause)) { ink ->
                 // Siempre a la vista: sin él nadie sabría que el reloj se toca
                 Icon(if (state.isPaused) UiIcons.Play else UiIcons.Pause, if (state.isPaused) stringResource(R.string.train_paused) else null, tint = ink, modifier = Modifier.size(LionIcon.Small))
                 Text(state.routineName, Modifier.weight(1f, fill = false), ink, style = bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(clockText(state.liveStats.durationSeconds), style = LionType.number.copy(fontWeight = FontWeight.Bold), color = ink)
-                if (!state.isPaused && state.liveStats.heartRate > 0) {
-                    Icon(UiIcons.HeartFilled, null, tint = ink, modifier = Modifier.size(LionIcon.Tiny))
-                    Text(state.liveStats.heartRate.toString(), style = LionType.number, color = ink)
-                }
             }
         }
         PosterPill(onFinish) { ink ->

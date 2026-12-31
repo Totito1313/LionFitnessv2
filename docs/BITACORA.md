@@ -3,6 +3,37 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 31 de diciembre de 2026, segunda tanda · El reloj, entero: pulso, widgets, carátulas y guías
+
+**Hecho**
+- **La pantalla de carga que no acababa** al terminar: si el reloj descartaba el entreno, la de entrenar del teléfono se quedaba esperando. Ahora se va, y el resumen de lo que se termina en el reloj sale también en el teléfono.
+- **Los mismos kilos en los dos.** El reloj contaba una mancuerna y el teléfono las dos. El plan lleva ahora cómo se cuenta cada peso (`times`, `extra`), y las comparaciones («3 neveras») son las mismas.
+- **La cuenta de repeticiones, rehecha** (LF-712) y medida con 1.232 series de 21 personas: [cuánto acierta](RELOJ.md#cuánto-acierta-la-cuenta). Ahora también los abdominales en los que sube el tronco.
+- **Siempre encendida mientras se cuenta:** el número en grande, el aro de la meta y, antes de estar seguro, lo que cree llevar. La pantalla no se apaga desde que toca la serie.
+- **Pulso y zonas** (LF-706), en el reloj, en el teléfono y en el detalle del entreno (tabla 33).
+- **El reloj en el teléfono** (LF-717): su página en Ajustes, los mismos ajustes en los dos, el módulo para apagarlo y la píldora al entrenar.
+- **Seis widgets, dos burbujas y dos carátulas** (LF-708 a LF-710).
+- **La invitación al reloj** al empezar (LF-718) y **las guías** de las dos apps (LF-719).
+- **Metas por ejercicio** (LF-716), en la ficha y en el reloj.
+- **Peso y grasa del reloj:** cómo se encienden, contado en Composición y en Ajustes › Reloj.
+
+**Decisiones que conviene recordar**
+- **Al entrenar manda LionFitness.** En el reloj solo cabe un entreno: al empezar, Health Services cierra el que hubiera en otra app.
+- Medir la composición corporal desde LionFitness pide entrar en el programa de socios de Samsung. Por Health Connect no hace falta.
+- Los widgets y el dibujo de la carátula son **imágenes que pinta la app**: es la única manera de llevar allí el cuerpo y las letras.
+- Las carátulas no salen en la versión de depuración: el reloj solo admite las que llevan el nombre de la app de verdad.
+
+**Dos fallos que cazó el emulador:** la guía del reloj cerraba la app si la cuenta empezaba con ella puesta, y en reposo lo contado volvía a cero al parar.
+
+**Sin comprobar**
+- Todo lo que necesita los dos aparatos juntos: los ajustes que van y vienen, el pulso en el teléfono y la píldora con el reloj conectado.
+- Poner la carátula desde la app, la cuenta con peso de verdad, la batería y TalkBack en el reloj.
+
+**Por dónde seguir**
+1. Probarlo en el S24 Ultra y el Watch9.
+2. Tablero y Cronógrafo, si el autor los aprueba. Entreno libre y libras en el reloj.
+3. Oxígeno, pulso en reposo y sueño (LF-711).
+
 ## 31 de diciembre de 2026 · Empieza el reloj
 
 **Hecho**

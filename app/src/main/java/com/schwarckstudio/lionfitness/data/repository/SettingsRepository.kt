@@ -21,6 +21,7 @@ import com.schwarckstudio.lionfitness.domain.logic.Care
 import com.schwarckstudio.lionfitness.domain.logic.CloudPlan
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
 import com.schwarckstudio.lionfitness.domain.logic.CoachWish
+import com.schwarckstudio.lionfitness.domain.logic.ExerciseGoal
 import com.schwarckstudio.lionfitness.domain.logic.Experience
 import com.schwarckstudio.lionfitness.domain.logic.HealthPart
 import com.schwarckstudio.lionfitness.domain.logic.HeatBy
@@ -29,6 +30,8 @@ import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
 import com.schwarckstudio.lionfitness.domain.model.GymShare
 import com.schwarckstudio.lionfitness.util.AppLanguage
 import com.schwarckstudio.lionfitness.util.Units
+import com.schwarckstudio.lionfitness.watch.WatchJson
+import com.schwarckstudio.lionfitness.watch.WatchLooks
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -67,6 +70,12 @@ interface SettingsRepository {
     val effortAsRir: Flow<Boolean>
     /** Si alguna vez se ha visto un reloj con la app. */
     val hasWatch: Flow<Boolean>
+    /** A dónde se quiere llegar en cada ejercicio, por su id. */
+    val exerciseGoals: Flow<Map<String, ExerciseGoal>>
+    suspend fun setExerciseGoal(exerciseId: String, goal: ExerciseGoal?)
+    /** Los ajustes del reloj, los mismos en los dos aparatos. */
+    val watchLooks: Flow<WatchLooks>
+    suspend fun setWatchLooks(looks: WatchLooks)
     /** Lo que hay en el gimnasio de cada quien, para la calculadora de discos. */
     val barWeight: Flow<Double>
     val availablePlates: Flow<Set<Double>>
@@ -163,6 +172,8 @@ interface SettingsRepository {
     /** Los globos que enseñan algo nuevo y ya se han visto. */
     val seenHints: Flow<Set<String>>
     suspend fun setHintSeen(vararg keys: String)
+    /** Para que vuelvan a salir. */
+    suspend fun forgetHints(vararg keys: String)
     suspend fun setHomeTop(name: String)
     /** Los bloques de una pantalla, como los escribe `BlockLayout` (null, los de fábrica). */
     fun blocks(page: BlockPage): Flow<String?>
@@ -302,6 +313,8 @@ class SettingsRepositoryImpl @Inject constructor(
         val PREVIOUS_SAME_ROUTINE = booleanPreferencesKey("previous_same_routine")
         val EFFORT_AS_RIR = booleanPreferencesKey("effort_as_rir")
         val HAS_WATCH = booleanPreferencesKey("has_watch")
+        val WATCH_LOOKS = stringPreferencesKey("watch_looks")
+        val EXERCISE_GOALS = stringPreferencesKey("exercise_goals")
         val BAR_WEIGHT = doublePreferencesKey("bar_weight")
         val PLATES = stringSetPreferencesKey("plates")
         val ACCENT = stringPreferencesKey("accent")
@@ -462,6 +475,15 @@ class SettingsRepositoryImpl @Inject constructor(
     override val previousFromSameRoutine: Flow<Boolean> = settings.map { it[Keys.PREVIOUS_SAME_ROUTINE] ?: false }
     override val effortAsRir: Flow<Boolean> = settings.map { it[Keys.EFFORT_AS_RIR] ?: false }
     override val hasWatch: Flow<Boolean> = settings.map { it[Keys.HAS_WATCH] ?: false }
+    private fun goalsIn(all: Preferences): Map<String, ExerciseGoal> = all[Keys.EXERCISE_GOALS]?.let { runCatching { Json.decodeFromString<Map<String, ExerciseGoal>>(it) }.getOrNull() }.orEmpty()
+    override val exerciseGoals: Flow<Map<String, ExerciseGoal>> = settings.map(::goalsIn).distinctUntilChanged()
+    override suspend fun setExerciseGoal(exerciseId: String, goal: ExerciseGoal?) {
+        dataStore.edit { all -> all[Keys.EXERCISE_GOALS] = Json.encodeToString(goalsIn(all).let { if (goal == null) it - exerciseId else it + (exerciseId to goal) }) }
+    }
+    override val watchLooks: Flow<WatchLooks> = settings.map { all -> all[Keys.WATCH_LOOKS]?.let { runCatching { WatchJson.decodeFromString(WatchLooks.serializer(), it) }.getOrNull() } ?: WatchLooks() }.distinctUntilChanged()
+    override suspend fun setWatchLooks(looks: WatchLooks) {
+        dataStore.edit { it[Keys.WATCH_LOOKS] = WatchJson.encodeToString(WatchLooks.serializer(), looks) }
+    }
     override val barWeight: Flow<Double> = settings.map { PlateCalculator.barOf(it[Keys.BAR_WEIGHT]) }
     override val availablePlates: Flow<Set<Double>> = settings.map { preferences ->
         PlateCalculator.platesOf(preferences[Keys.PLATES]?.mapNotNull { it.toDoubleOrNull() })
@@ -525,6 +547,10 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val seenHints: Flow<Set<String>> = settings.map { it[Keys.SEEN_HINTS].orEmpty() }.distinctUntilChanged()
+
+    override suspend fun forgetHints(vararg keys: String) {
+        dataStore.edit { it[Keys.SEEN_HINTS] = it[Keys.SEEN_HINTS].orEmpty() - keys.toSet() }
+    }
 
     override suspend fun setHintSeen(vararg keys: String) {
         dataStore.edit { it[Keys.SEEN_HINTS] = it[Keys.SEEN_HINTS].orEmpty() + keys }

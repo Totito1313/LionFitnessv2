@@ -9,17 +9,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.AmbientMode
 import androidx.wear.compose.foundation.rememberAmbientModeManager
+import com.schwarckstudio.lionfitness.watch.PulseZone
 import com.schwarckstudio.lionfitness.wear.Step
+import com.schwarckstudio.lionfitness.wear.WatchApp
 import com.schwarckstudio.lionfitness.wear.WatchUiState
 import com.schwarckstudio.lionfitness.wear.WatchViewModel
 
-private enum class Place { Home, Routines, About, Tuning, Past, Intro, Set, Edit, Counting, Timing, Effort, Rest, Fix, Controls, Exercises, Plates, Leaving, Summary }
+internal enum class Place { Home, Routines, About, Tuning, Faces, Past, Intro, Set, Edit, Counting, Timing, Effort, Rest, Fix, Controls, Exercises, Plates, Leaving, Summary }
 
 /** Lo que se ve sin los ajustes delante. */
 private fun WatchUiState.place(): Place = when {
@@ -42,6 +50,7 @@ private fun WatchUiState.beside(place: Place, way: Way): Place? {
     return when (place) {
         Place.Home, Place.Summary, Place.Leaving -> null
         Place.Tuning -> place()
+        Place.Faces -> Place.Tuning
         Place.About -> if (isChoosing) Place.Routines else Place.Home
         Place.Routines, Place.Past -> Place.Home
         Place.Intro, Place.Set, Place.Counting, Place.Rest, Place.Effort -> Place.Controls
@@ -66,11 +75,12 @@ private class Arrivals {
 @Composable
 fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
     val workout = state.workout
-    val place = if (state.isTuning) Place.Tuning else state.place()
+    var seesFaces by rememberSaveable { mutableStateOf(false) }
+    val place = if (state.isTuning && seesFaces) Place.Faces else if (state.isTuning) Place.Tuning else state.place()
     val color = workout?.color ?: state.finishedFrom?.color ?: state.plan?.today?.color
     val look = remember(color) { Look(color?.let(::Color) ?: DefaultAccent) }
     val ambient = rememberAmbientModeManager()
-    if (workout != null && !state.isTuning && ambient?.currentAmbientMode is AmbientMode.Ambient) return AmbientScreen(workout, state.reps.takeIf { state.step == Step.Counting }, look)
+    if (workout != null && !state.isTuning && ambient?.currentAmbientMode is AmbientMode.Ambient) return AmbientScreen(workout, state, look)
     val activity = LocalActivity.current
     val back = {
         when (place) {
@@ -78,6 +88,7 @@ fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
             Place.Routines -> model.choose(false)
             Place.About -> model.about(null)
             Place.Tuning -> model.tune(false)
+            Place.Faces -> seesFaces = false
             Place.Past -> model.look(null)
             Place.Summary -> model.close()
             Place.Timing -> model.keepTime()
@@ -91,37 +102,45 @@ fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
         Place.Home, Place.Routines, Place.Set, Place.Rest -> ({ model.tune(true) })
         else -> null
     }
+    val onFaces = { seesFaces = true }
     val arrivals = remember { Arrivals() }
     val arrival = remember(place) { arrivals.next() }
-    CompositionLocalProvider(LocalFeel provides rememberFeel()) {
-        Swiping(
-            place,
-            behind = { way ->
-                val beside = state.beside(place, way)
-                when {
-                    beside != null -> ({ CompositionLocalProvider(LocalIsFront provides false) { Shown(beside, state, look, model) } })
-                    // Del inicio, del resumen y de la pregunta de terminar también se sale con el dedo; detrás no hay nada que enseñar
-                    way == Way.Back -> ({ Box(Modifier.fillMaxSize().background(Color.Black)) })
-                    else -> null
-                }
-            },
-            onGo = { way ->
-                arrivals.isSwiped = true
-                if (way == Way.Back || place == Place.Controls) back() else model.show(Step.Exercises)
-            },
-            onHold = hold
-        ) { key(arrival) { Crossfade(place, animationSpec = tween(180), label = "place") { Shown(it, state, look, model) } } }
+    val top = state.plan?.topPulse ?: PulseZone.UsualTop
+    CompositionLocalProvider(LocalFeel provides rememberFeel(), LocalPulse provides state.beat?.takeIf { workout != null }?.let { Pulse(it.beats, top) }) {
+        val tours = (LocalContext.current.applicationContext as WatchApp).tours
+        val seen by tours.seen.collectAsStateWithLifecycle()
+        Box(Modifier.fillMaxSize()) {
+            Swiping(
+                place,
+                behind = { way ->
+                    val beside = state.beside(place, way)
+                    when {
+                        beside != null -> ({ CompositionLocalProvider(LocalIsFront provides false) { Shown(beside, state, look, model, onFaces) } })
+                        // Del inicio, del resumen y de la pregunta de terminar también se sale con el dedo; detrás no hay nada que enseñar
+                        way == Way.Back -> ({ Box(Modifier.fillMaxSize().background(Color.Black)) })
+                        else -> null
+                    }
+                },
+                onGo = { way ->
+                    arrivals.isSwiped = true
+                    if (way == Way.Back || place == Place.Controls) back() else model.show(Step.Exercises)
+                },
+                onHold = hold
+            ) { key(arrival) { Crossfade(place, animationSpec = tween(180), label = "place") { Shown(it, state, look, model, onFaces) } } }
+            Guide(place, state, look, tours, seen)
+        }
     }
     BackHandler(place != Place.Home) { back() }
 }
 
 @Composable
-private fun Shown(place: Place, state: WatchUiState, look: Look, model: WatchViewModel) {
+private fun Shown(place: Place, state: WatchUiState, look: Look, model: WatchViewModel, onFaces: () -> Unit) {
     val workout = state.workout
     when (place) {
         Place.Home -> HomeScreen(state, look, onStart = model::start, onShelf = { model.choose(true, it) }, onPast = model::look, onOpen = model::about, onTune = { model.tune(true) })
         Place.About -> state.about?.let { AboutScreen(it, it.id == state.plan?.todayId, onStart = model::start) }
-        Place.Tuning -> TuningScreen(state, onSet = model::use, onShelf = model::use, onCount = model::countReps, onAdvance = model::advance, onSound = model::sound)
+        Place.Tuning -> TuningScreen(state, onUse = model::use, onFaces = onFaces, onTour = model::tourAgain)
+        Place.Faces -> FacesScreen(look)
         Place.Past -> state.past?.let { PastScreen(it) }
         Place.Routines -> RoutinesScreen(state, onStart = model::start, onOpen = model::about, onShelf = { model.choose(true, it) }, onTune = { model.tune(true) })
         Place.Intro -> if (workout != null) IntroScreen(workout, state, look, onSkip = model::passIntro)

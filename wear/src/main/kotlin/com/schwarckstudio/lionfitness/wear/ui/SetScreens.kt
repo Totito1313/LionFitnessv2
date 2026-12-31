@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.util.lerp
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.watch.SetLook
 import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchMeasure
 import com.schwarckstudio.lionfitness.watch.WatchSet
@@ -57,7 +59,6 @@ import com.schwarckstudio.lionfitness.wear.R
 import com.schwarckstudio.lionfitness.wear.Step
 import com.schwarckstudio.lionfitness.wear.WatchUiState
 import com.schwarckstudio.lionfitness.wear.WatchViewModel
-import com.schwarckstudio.lionfitness.wear.data.SetLook
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -66,6 +67,8 @@ private class SetNumbers(
     val exercise: WatchExercise, val set: WatchSet, val index: Int, val done: Int, val first: WheelState, val reps: WheelState, val isTimed: Boolean, val hasWeight: Boolean, val movesFirst: Boolean, val isCounted: Boolean, val model: WatchViewModel
 ) {
     val dialled: WheelState get() = if (movesFirst) first else reps
+    /** Con dos mancuernas se apunta una: «kg c/u». */
+    val kilos: Int get() = if (exercise.isEach) Weigh.each else Weigh.unit
     val firstAt: Int get() = if (isTimed) (set.seconds ?: 0) / TimeStep else (set.weight / exercise.step).roundToInt()
 }
 
@@ -101,6 +104,7 @@ fun SetScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: Wat
             Rolling(list, top = 0, hasBar = { !isOnTop }) {
                 item(key = "set") { Box(Modifier.fillMaxWidth().height(px(FirstPage))) { if (isByBody) ByBody(numbers, look, isWoman) else ByNumber(numbers, look, isWoman) } }
                 item(key = "goal") { AboutSet(numbers, workout) }
+                if (workout.pulse.count > 0) item(key = "pulse") { PulseCard(workout.pulse.average, workout.pulse.top, workout.pulse.zones.map { it / 1000 }, state.beat?.calories ?: 0) }
                 item(key = "all") { Say(stringResource(R.string.done_of, workout.name, workout.setsDone, workout.exercises.sumOf { it.sets.size }), 25, Modifier.rolls().width(px(350)).padding(top = px(10))) }
                 exercisePills(workout, if (isByBody) look.deep else Veil, look, model::jumpTo)
                 if (exercise.bar != null) item { RollingPill(stringResource(R.string.plates), stringResource(R.string.plates_detail), Veil, null, { model.show(Step.Plates) }, plate = StrongVeil, lead = { Glyph(UiIcons.Plates, 38) }) }
@@ -114,8 +118,19 @@ fun SetScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: Wat
                     Ruler(numbers.dialled, if (numbers.movesFirst) numbers.firstAt else set.reps)
                 }
             }
+            if (state.isListening && state.maybe > 1 && isOnTop) Guess(state.maybe, look, Modifier.align(Alignment.CenterEnd))
             Clock(top = 24, with = list)
         }
+    }
+}
+
+/** Lo que cree llevar contado, antes de estar seguro: así se sabe que está atento. */
+@Composable
+private fun BoxScope.Guess(reps: Int, look: Look, modifier: Modifier) {
+    val said = stringResource(R.string.guessing, reps)
+    Row(modifier.padding(end = px(26)).height(px(58)).background(look.deep.copy(alpha = 0.82f), CircleShape).padding(horizontal = px(16)).semantics { contentDescription = said }, Arrangement.spacedBy(px(8)), Alignment.CenterVertically) {
+        Glyph(UiIcons.CountReps, 34, look.pale)
+        Say("$reps", 32, Modifier.clearAndSetSemantics { }, look.pale)
     }
 }
 
@@ -127,12 +142,14 @@ private const val Settles = 500L
 @Composable
 private fun AboutSet(numbers: SetNumbers, workout: WatchWorkout) = Card {
     val at = workout.now ?: return@Card
-    val kilos = stringResource(R.string.kilos)
+    val kilos = stringResource(numbers.kilos)
     val set = numbers.set
     Row(Modifier.rolls().fillMaxWidth().padding(bottom = px(8)), Arrangement.SpaceEvenly) {
         val goal = if (numbers.isTimed) set.seconds?.let { clock(it.toLong()) } else set.asked ?: set.reps.takeIf { it > 0 }?.toString()
         if (goal != null) Fact(goal, stringResource(if (numbers.isTimed) R.string.goal else R.string.goal_reps))
-        set.lastReps?.let { reps -> Fact(set.lastWeight?.takeIf { it > 0 }?.let { "${it.short()} × $reps" } ?: "$reps", stringResource(R.string.last_time)) }
+        val exercise = numbers.exercise
+        if (exercise.goalReps > 0) Fact(if (exercise.goalWeight > 0) "${exercise.goalWeight.asWeight()} × ${exercise.goalReps}" else "${exercise.goalReps}", stringResource(R.string.your_goal))
+        set.lastReps?.let { reps -> Fact(set.lastWeight?.takeIf { it > 0 }?.let { "${it.asWeight()} × $reps" } ?: "$reps", stringResource(R.string.last_time)) }
     }
     val made = workout.done[at.exercise].orEmpty().associateBy { it.number }
     numbers.exercise.sets.forEachIndexed { index, one ->
@@ -140,7 +157,7 @@ private fun AboutSet(numbers: SetNumbers, workout: WatchWorkout) = Card {
         val weight = done?.weight ?: one.weight
         val reps = done?.reps?.toString() ?: one.asked ?: "${one.reps}"
         val seconds = done?.seconds ?: one.seconds
-        val said = if (numbers.isTimed) clock((seconds ?: 0).toLong()) else if (weight > 0) "${weight.short()} $kilos × $reps" else "$reps ${stringResource(R.string.reps)}"
+        val said = if (numbers.isTimed) clock((seconds ?: 0).toLong()) else if (weight > 0) "${weight.asWeight()} $kilos × $reps" else "$reps ${stringResource(R.string.reps)}"
         val isNow = index == numbers.index
         Row(Modifier.rolls().fillMaxWidth().height(px(56)), Arrangement.spacedBy(px(14)), Alignment.CenterVertically) {
             Box(Modifier.width(px(44)).height(px(44)).background(if (isNow) Color.White else StrongVeil, CircleShape), Alignment.Center) {
@@ -175,7 +192,7 @@ private fun FirstWheel(numbers: SetNumbers, size: Int, tall: Int, modifier: Modi
         val seconds = set.seconds ?: 0
         BigWheel(numbers.first, numbers.firstAt, 0, { clock((seconds + it * TimeStep).coerceAtLeast(0).toLong()) }, "", stringResource(R.string.time), size, tall, modifier, align = align, onTap = onTap) { numbers.model.turnTime(it) }
     } else BigWheel(
-        numbers.first, numbers.firstAt, 0, { (set.weight + it * step).coerceAtLeast(0.0).short() }, stringResource(R.string.kilos), stringResource(R.string.weight), size, tall, modifier, align = align, unitShown = unitShown, onTap = onTap
+        numbers.first, numbers.firstAt, 0, { (set.weight + it * step).coerceAtLeast(0.0).asWeight() }, stringResource(numbers.kilos), stringResource(R.string.weight), size, tall, modifier, align = align, unitShown = unitShown, onTap = onTap
     ) { numbers.model.turn(Dialled.First, it) }
 }
 
@@ -203,7 +220,7 @@ private fun ByNumber(numbers: SetNumbers, look: Look, isWoman: Boolean) = Box(Mo
     if (hasBoth) {
         val feel = LocalFeel.current
         val swap = { feel?.tap(); numbers.model.dial(if (numbers.movesFirst) Dialled.Reps else Dialled.First) }
-        val said = if (numbers.movesFirst) "${numbers.set.reps} ${stringResource(R.string.repetitions)}" else "${numbers.set.weight.short()} ${stringResource(R.string.kilos)}"
+        val said = if (numbers.movesFirst) "${numbers.set.reps} ${stringResource(R.string.repetitions)}" else "${numbers.set.weight.asWeight()} ${stringResource(Weigh.unit)}"
         Box(Modifier.offset(px(PillLeft), px(PillTop)).width(px(PillWide)).height(px(PillTall)).clip(CircleShape).background(StrongVeil.compositeOver(look.deep)).clickable(role = Role.Button) { swap() }.semantics { contentDescription = said })
         val first by swapped(numbers.movesFirst)
         Placed(big = { first }) { FirstWheel(numbers, 150, 176, Modifier.fillMaxSize(), Alignment.Center, { first }) { if (numbers.movesFirst) edit() else swap() } }
@@ -211,7 +228,7 @@ private fun ByNumber(numbers: SetNumbers, look: Look, isWoman: Boolean) = Box(Mo
         // La unidad de la píldora: a ese tamaño, la del número no se leería
         val spot = Modifier.offset(px(PillLeft + 88), px(PillTop + 27)).width(px(66)).clearAndSetSemantics { }
         Say(stringResource(R.string.reps), 24, spot.graphicsLayer { alpha = (first * 2 - 1).coerceIn(0f, 1f) })
-        Say(stringResource(R.string.kilos), 24, spot.graphicsLayer { alpha = (1 - first * 2).coerceIn(0f, 1f) })
+        Say(stringResource(numbers.kilos), if (numbers.exercise.isEach) 18 else 24, spot.graphicsLayer { alpha = (1 - first * 2).coerceIn(0f, 1f) })
     } else {
         val big = Modifier.align(Alignment.TopCenter).padding(top = px(BigTop)).width(px(BigWide))
         if (numbers.isTimed) FirstWheel(numbers, 138, 176, big, Alignment.Center) { } else RepsWheel(numbers, 150, 176, big, Alignment.Center, onTap = edit)

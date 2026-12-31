@@ -37,9 +37,10 @@ import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import com.schwarckstudio.lionfitness.service.CommunityWorker
 import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
+import com.schwarckstudio.lionfitness.service.LiveLink
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
 import com.schwarckstudio.lionfitness.service.TrainingReminder
-import com.schwarckstudio.lionfitness.service.LiveLink
+import com.schwarckstudio.lionfitness.service.WatchCompanion
 import com.schwarckstudio.lionfitness.service.WatchInbox
 import com.schwarckstudio.lionfitness.service.WatchSync
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
@@ -86,6 +87,7 @@ class MainViewModel @Inject constructor(
     private val surfaces: PhoneSurfaces,
     private val wearable: WearableManager,
     private val watch: WatchSync,
+    private val companion: WatchCompanion,
     private val inbox: WatchInbox,
     private val live: LiveLink,
     private val cloud: CloudRepository,
@@ -279,6 +281,17 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { if (community.state.first().me != null) CommunityWorker.look(context) }
     }
 
+    /** Un entreno que se acaba de terminar en el reloj: su resumen se enseña aquí también, se esté donde se esté. */
+    val closedOnWatch = live.closed
+
+    /** Ya se está viendo, o ya no viene a cuento. El entreno terminado se suelta para que el siguiente empiece de cero. */
+    fun summaryShown() {
+        live.closedSeen()
+        if (workoutManager.state.value.isFinished) workoutManager.cancelWorkout()
+    }
+
+    fun watchClosedSeen() = live.closedSeen()
+
     fun workoutOpened() {
         _openWorkout.value = false
     }
@@ -306,6 +319,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch { surfaces.follow() }
         wearable.look()
         viewModelScope.launch { watch.follow() }
+        viewModelScope.launch { companion.catchUp() }
         live.start()
         viewModelScope.launch { inbox.catchUp() }
         viewModelScope.launch { _fault.value = faults.unseen() }

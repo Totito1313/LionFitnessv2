@@ -6,14 +6,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SetAt(val exercise: Int, val set: Int)
 
-/** El pulso del entreno, sin guardar cada lectura. */
-@Serializable
-data class PulseSoFar(val sum: Long = 0, val count: Int = 0, val top: Int = 0) {
-    val average: Int get() = if (count == 0) 0 else (sum / count).toInt()
-
-    fun plus(beats: Int): PulseSoFar = if (beats <= 0) this else PulseSoFar(sum + beats, count + 1, maxOf(top, beats))
-}
-
 /**
  * El entreno que va en el reloj. Cada cambio devuelve otro: así se guarda entero con cada serie y, si el reloj se apaga, sigue donde estaba.
  * Las horas son del reloj, en milisegundos.
@@ -80,7 +72,7 @@ data class WatchWorkout(
     /** En pausa el descanso también se para. */
     fun restLeft(now: Long): Int = restUntil?.let { (((it - (pausedAt ?: now)) + 999) / 1000).toInt().coerceAtLeast(0) } ?: 0
 
-    fun kilos(): Double = done.values.flatten().filter { it.type != WatchSet.WARMUP }.sumOf { it.weight * it.reps }
+    fun kilos(): Double = done.entries.sumOf { (index, sets) -> sets.filter { it.type != WatchSet.WARMUP }.sumOf { exercises[index].moved(it.weight, it.reps) } }
 
     /** Cambia lo que se va a hacer en la serie de ahora. */
     fun with(weight: Double? = null, reps: Int? = null, seconds: Int? = null, meters: Double? = null): WatchWorkout {
@@ -158,12 +150,12 @@ data class WatchWorkout(
         return copy(pausedAt = null, pausedFor = pausedFor + stopped, restUntil = restUntil?.plus(stopped))
     }
 
-    fun beat(beats: Int): WatchWorkout = if (isPaused) this else copy(pulse = pulse.plus(beats))
+    fun beat(beats: Int, now: Long = 0, most: Int = PulseZone.UsualTop): WatchWorkout = if (isPaused) this else copy(pulse = pulse.plus(beats, now, most))
 
     /** Para el historial; null si no se hizo ninguna serie: eso no es un entreno. */
     fun finish(now: Long, calories: Int = 0): DoneOnWatch? {
         if (setsDone == 0) return null
-        return DoneOnWatch(id, routineId, name, startedAt, now, seconds(now), done.toSortedMap().values.flatten(), pulse.average, pulse.top, calories)
+        return DoneOnWatch(id, routineId, name, startedAt, now, seconds(now), done.toSortedMap().values.flatten(), pulse.average, pulse.top, calories, moved = kilos(), zones = pulse.zones.map { it / 1000 })
     }
 
     private fun changing(at: SetAt, change: (WatchSet) -> WatchSet) =

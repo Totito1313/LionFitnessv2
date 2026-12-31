@@ -435,9 +435,6 @@ class ActiveWorkoutRulesTest {
 
     internal object NoWatch : WearableManager {
         override fun look() = Unit
-        override fun sendActiveWorkoutData(sessionId: String, routineName: String, elapsedSeconds: Long) = Unit
-        override fun requestHeartRateUpdates(): Flow<Int> = emptyFlow()
-        override fun sendCommand(action: String) = Unit
     }
 
     private val press = ExerciseEntity(

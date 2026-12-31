@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Los pasos, en orden. Los siete primeros cargan la barra. */
-enum class StartStep { Goal, You, Level, Gear, Days, Care, Plan, Notices, Ready }
+enum class StartStep { Goal, You, Level, Gear, Days, Care, Plan, Notices, Watch, Ready }
 
 enum class TrainPlace(val gear: Set<Gear>) { Gym(GymGear), Home(HomeGear), Nowhere(NoGear) }
 

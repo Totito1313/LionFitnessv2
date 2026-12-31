@@ -9,6 +9,8 @@ import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.toActive
 import com.schwarckstudio.lionfitness.domain.logic.toLive
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
@@ -21,6 +23,7 @@ import com.schwarckstudio.lionfitness.watch.LiveEnd
 import com.schwarckstudio.lionfitness.watch.LiveLedger
 import com.schwarckstudio.lionfitness.watch.LiveSet
 import com.schwarckstudio.lionfitness.watch.LiveWorkout
+import com.schwarckstudio.lionfitness.watch.PulseSoFar
 import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchJson
 import com.schwarckstudio.lionfitness.watch.WatchPaths
@@ -35,6 +38,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -53,7 +59,7 @@ import kotlinx.serialization.SerializationException
 @Singleton
 class LiveLink @Inject constructor(
     @ApplicationContext private val context: Context, private val manager: ActiveWorkoutManager, private val finish: FinishWorkoutUseCase, private val sync: WatchSync, private val exercises: ExerciseRepository,
-    private val workouts: WorkoutRepository
+    private val workouts: WorkoutRepository, private val settings: SettingsRepository
 ) {
     private val data = Wearable.getDataClient(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -62,6 +68,22 @@ class LiveLink @Inject constructor(
     private var shapes = emptyMap<String, WatchExercise>()
     private var style: Pair<String?, WatchSync.Style>? = null
     private var following: Job? = null
+    private val _closed = MutableStateFlow<Closed?>(null)
+
+    /** Un entreno que se terminó en el reloj, y a qué hora. */
+    class Closed(val sessionId: String, val at: Long)
+
+    /** El último, hasta que alguien enseña su resumen. */
+    val closed: StateFlow<Closed?> = _closed.asStateFlow()
+
+    private val _shared = MutableStateFlow<String?>(null)
+
+    /** El entreno que el reloj también lleva: ha contestado algo de él. */
+    val shared: StateFlow<String?> = _shared.asStateFlow()
+
+    fun closedSeen() {
+        _closed.value = null
+    }
     private var ready: Job? = null
 
     /** Se puede llamar las veces que haga falta: solo la primera hace algo. */
@@ -100,6 +122,7 @@ class LiveLink @Inject constructor(
     /** Llega algo del reloj. Vuelve cuando ya está puesto aquí. */
     suspend fun hear(bytes: ByteArray) {
         val theirs = parse(bytes) ?: return
+        if (!isOn()) return
         start()
         ready?.join()
         calmly { turn.withLock { take(theirs) } }
@@ -107,13 +130,17 @@ class LiveLink @Inject constructor(
 
     private suspend fun take(theirs: LiveWorkout): Unit = withContext(Dispatchers.Main.immediate) {
         val state = manager.state.value
+        _shared.value = theirs.id.takeIf { theirs.end == null }
         if (state.isActive && state.sessionId == theirs.id) {
             // Primero lo que se acaba de tocar aquí, para que no se pise
             tell()
             val merged = ledger.remote(theirs) ?: return@withContext
             manager.follow(merged)
             when {
-                merged.end == LiveEnd.Saved -> finish()
+                merged.end == LiveEnd.Saved -> {
+                    finish()
+                    _closed.value = Closed(theirs.id, System.currentTimeMillis())
+                }
                 // Allí se salió sin nada hecho, pero aquí ya había una serie que no le había llegado: aquí se sigue
                 merged.end == LiveEnd.Dropped && (merged.setsDone == 0 || theirs.setsDone > 0) -> manager.cancelWorkout()
                 else -> ledger.applied(project(manager.state.value))
@@ -123,11 +150,8 @@ class LiveLink @Inject constructor(
         if (theirs.end != null || System.currentTimeMillis() - theirs.touchedAt > FORGOTTEN || workouts.getSessionWithSets(theirs.id).first() != null) return@withContext
         // Lo cerró el teléfono y el reloj aún no se ha enterado
         if (ledger.known?.let { it.id == theirs.id && it.end != null } == true || read(WatchPaths.LIVE_PHONE)?.let { it.id == theirs.id && it.end != null } == true) return@withContext
-        if (state.isActive) {
-            if (!yields(project(state), theirs)) return@withContext
-            manager.cancelWorkout()
-        }
-        if (!manager.join(theirs, activeOf(theirs))) return@withContext
+        if (state.isActive && !yields(project(state), theirs)) return@withContext
+        if (!manager.join(theirs, activeOf(theirs), insteadOf = state.sessionId)) return@withContext
         ledger.recall(theirs)
         ledger.applied(project(manager.state.value))
         // Con la app cerrada Android puede no dejar: el entreno sigue igual, solo que sin su notificación hasta que se abra
@@ -145,14 +169,22 @@ class LiveLink @Inject constructor(
                 val here = project(state)
                 val made = done.sets.map { LiveSet(it.exerciseId, it.number, true, it.weight, it.reps, it.seconds, it.meters, it.rpe, it.at, it.counted, it.pulse) }.associateBy { it.key }
                 manager.follow(here.copy(sets = here.sets.map { set -> made[set.key]?.takeIf { !set.isDone } ?: set }))
+                if (done.averagePulse > 0) manager.measured(PulseSoFar(done.averagePulse.toLong(), 1, done.topPulse, done.zones.map { it * 1000 }), done.calories)
                 finish()
+                // Antes de que nadie lo olvide: que conste que se guardó
+                tell()
+                _closed.value = Closed(done.id, System.currentTimeMillis())
                 true
             }
         }
     }
 
+    /** Con el reloj apagado en Ajustes cada aparato va por su cuenta. */
+    private suspend fun isOn() = Module.Watch !in settings.modulesOff.first()
+
     /** Mira lo de aquí y, si algo cambió, lo cuenta. */
     private suspend fun tell() {
+        if (!isOn()) return
         val state = manager.state.value
         val news = when {
             state.isActive -> ledger.local(project(state))

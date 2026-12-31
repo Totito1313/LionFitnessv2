@@ -1,14 +1,20 @@
 package com.schwarckstudio.lionfitness.wear.ui
 
+import android.content.Context
+import android.text.format.DateFormat
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,10 +24,12 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +48,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -56,6 +65,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.watch.PulseZone
 import com.schwarckstudio.lionfitness.wear.R
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -67,7 +78,7 @@ import kotlinx.coroutines.delay
 private const val Design = 480f
 
 /** Lo que mide de lado esta esfera. */
-private val LocalSide = compositionLocalOf { 226.dp }
+internal val LocalSide = compositionLocalOf { 226.dp }
 
 @Composable
 fun px(design: Number): Dp = LocalSide.current * (design.toFloat() / Design)
@@ -108,9 +119,9 @@ val DefaultAccent = Color(0xFF2468F2)
 
 val LocalLook = compositionLocalOf { Look(DefaultAccent) }
 
-private val Anton = FontFamily(Font(R.font.anton_regular))
+internal val Anton = FontFamily(Font(R.font.anton_regular))
 
-private val Quicksand = FontFamily(
+internal val Quicksand = FontFamily(
     Font(R.font.quicksand_variable, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
     Font(R.font.quicksand_variable, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
 )
@@ -145,7 +156,25 @@ fun Dial(look: Look, background: Color, content: @Composable BoxScope.() -> Unit
 fun Name(text: String, size: Number, fits: Int, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Start, color: Color = Color.White) =
     if (text.length <= fits) Say(text, size, modifier, color, align = align) else Say(text, size.toFloat() * if (text.length <= fits * 1.2f) 0.86f else 0.78f, modifier, color, lines = if (text.length <= fits * 1.2f) 1 else 2, align = align)
 
-/** La hora, arriba del todo, como en las apps de Samsung. Con una lista debajo, se va con ella al bajar. */
+/** El pulso de ahora y el máximo de la persona, mientras se entrena: va junto a la hora en todas las pantallas. */
+class Pulse(val beats: Int, val top: Int) {
+    val zone: PulseZone? = PulseZone.of(beats, top)
+}
+
+val LocalPulse = compositionLocalOf<Pulse?> { null }
+
+/** Un color por zona, de tranquilo a fuerte. Siempre va con su número o su nombre al lado. */
+val PulseZone?.color: Color
+    get() = when (this) {
+        null -> Color(0xFFD5D7DE)
+        PulseZone.Warm -> Color(0xFF7DB7FF)
+        PulseZone.Easy -> Color(0xFF55D3C0)
+        PulseZone.Steady -> Color(0xFF7FDB6A)
+        PulseZone.Hard -> Gold
+        PulseZone.Peak -> Color(0xFFFF7A80)
+    }
+
+/** La hora, arriba del todo, como en las apps de Samsung, y al entrenar el pulso a su lado. Con una lista debajo, se va con ella al bajar. */
 @Composable
 fun BoxScope.Clock(instead: String? = null, top: Number = 26, with: LazyListState? = null) {
     val now by produceState(System.currentTimeMillis()) {
@@ -154,19 +183,46 @@ fun BoxScope.Clock(instead: String? = null, top: Number = 26, with: LazyListStat
             delay(60_000 - value % 60_000)
         }
     }
-    Say(instead ?: hourOf(now), 26, Modifier.align(Alignment.TopCenter).graphicsLayer {
+    val pulse = LocalPulse.current
+    Row(Modifier.align(Alignment.TopCenter).graphicsLayer {
         val gone = with?.let { if (it.firstVisibleItemIndex > 0) 1f else it.firstVisibleItemScrollOffset / (size.height * 2f) } ?: 0f
         alpha = (1f - gone).coerceIn(0f, 1f)
         translationY = -gone.coerceIn(0f, 1f) * size.height
-    }.padding(top = px(top)))
+    }.padding(top = px(top)), Arrangement.spacedBy(px(10)), Alignment.CenterVertically) {
+        Say(instead ?: hourOf(now), 26)
+        if (pulse != null && instead == null) {
+            val said = stringResource(R.string.pulse_said, pulse.beats)
+            Row(Modifier.semantics(mergeDescendants = true) { contentDescription = said }, Arrangement.spacedBy(px(4)), Alignment.CenterVertically) {
+                Beating(pulse, 22)
+                Say("${pulse.beats}", 26, Modifier.clearAndSetSemantics { }, pulse.zone.color)
+            }
+        }
+    }
+}
+
+/** El corazón late a su ritmo, sin exagerar. */
+@Composable
+fun Beating(pulse: Pulse, size: Number) {
+    val grown = remember { Animatable(1f) }
+    val every by rememberUpdatedState(60_000L / pulse.beats.coerceIn(40, 220))
+    LaunchedEffect(Unit) {
+        while (true) {
+            grown.animateTo(1.16f, tween(90))
+            grown.animateTo(1f, tween(170))
+            delay((every - 260).coerceAtLeast(60))
+        }
+    }
+    Glyph(UiIcons.HeartFilled, size, pulse.zone.color, Modifier.graphicsLayer { scaleX = grown.value; scaleY = grown.value })
 }
 
 /** «7:45», sin «a. m.»: en la esfera no cabe y no hace falta. */
 @Composable
 fun hourOf(moment: Long): String {
     val context = LocalContext.current
-    return remember(moment / 60_000) { SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(context)) "H:mm" else "h:mm", Locale.getDefault()).format(Date(moment)) }
+    return remember(moment / 60_000) { hourIn(context, moment) }
 }
+
+fun hourIn(context: Context, moment: Long): String = SimpleDateFormat(if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm", Locale.getDefault()).format(Date(moment))
 
 @Composable
 fun Glyph(icon: ImageVector, size: Number, color: Color = Color.White, modifier: Modifier = Modifier) {

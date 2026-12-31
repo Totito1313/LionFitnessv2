@@ -26,8 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.schwarckstudio.lionfitness.ui.components.kit.airy
 import com.schwarckstudio.lionfitness.domain.logic.Destination
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
+import com.schwarckstudio.lionfitness.ui.components.kit.airy
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.theme.ActionPlace
 import com.schwarckstudio.lionfitness.ui.theme.IslandStyle
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -90,7 +92,7 @@ fun NavigationBars(
         }
         AnimatedVisibility(current != null, Modifier.airy(room), enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
             FloatingNavBar(
-                items, shown, isMenuOpen, onNavigate, onMenuClick, hazeState, Modifier.padding(room),
+                items, shown, isMenuOpen, onNavigate, onMenuClick, hazeState, Modifier.padding(room).tourSpot(TourSpot.Bar),
                 compact = compact, face = face, onFace = onFace, facePosition = facePosition
             )
         }

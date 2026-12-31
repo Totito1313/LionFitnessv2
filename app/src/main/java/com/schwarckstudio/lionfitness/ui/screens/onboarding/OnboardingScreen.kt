@@ -97,6 +97,7 @@ fun OnboardingScreen(exits: OnboardingExits, viewModel: OnboardingViewModel = hi
                     StartStep.Care -> CareStep(state, viewModel::touch) { care, level -> viewModel.answer { copy(care = this.care.map { if (it == care) it.copy(level = level) else it }) } }
                     StartStep.Plan -> PlanStep(state.plan)
                     StartStep.Notices -> NoticesStep(state.plan)
+                    StartStep.Watch -> WatchStep()
                     StartStep.Ready -> Unit
                 }
             }
@@ -107,6 +108,7 @@ fun OnboardingScreen(exits: OnboardingExits, viewModel: OnboardingViewModel = hi
                     state, onUse = { viewModel.save(withPlan = true) { next() } }, onEdit = { viewModel.save(withPlan = true) { it?.let { saved -> exits.onEditWeek(saved.weekId) } } }, onAlone = { viewModel.save(withPlan = false) { next() } }
                 )
                 StartStep.Notices -> NoticesButtons(hasPlan = state.saved != null, viewModel::setReminder, ::next)
+                StartStep.Watch -> WatchButtons(::next)
                 else -> {
                     val ready = when (step) {
                         StartStep.Goal -> state.answers.goal != null

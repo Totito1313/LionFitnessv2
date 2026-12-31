@@ -19,7 +19,8 @@ enum class Module(val destinations: Set<Destination> = emptySet(), val blocks: S
     Coach(setOf(Destination.Coach), setOf(Block.HomeCoach, Block.HomeRest, Block.ProgressCoach, Block.ProgressRest, Block.BodyCoach, Block.MusclesCoach)),
     Journal(setOf(Destination.Journal), setOf(Block.HomeMood)),
     Measures(setOf(Destination.Photos), setOf(Block.HomeWeight, Block.HomeTape, Block.BodyPhotos)),
-    Community(setOf(Destination.Community));
+    Community(setOf(Destination.Community)),
+    Watch;
 
     companion object {
         fun of(name: String): Module? = entries.find { it.name == name }
@@ -27,7 +28,7 @@ enum class Module(val destinations: Set<Destination> = emptySet(), val blocks: S
 }
 
 /** Conjuntos ya preparados: con todo, o solo para apuntar lo que se levanta. [off]: lo que apaga cada uno. */
-enum class ModuleSet(val off: Set<Module>) { Everything(emptySet()), Essential(Module.entries.toSet() - Module.Loading) }
+enum class ModuleSet(val off: Set<Module>) { Everything(emptySet()), Essential(Module.entries.toSet() - setOf(Module.Loading, Module.Watch)) }
 
 /** Las que siguen a la vista con esos módulos apagados. */
 fun List<Destination>.without(off: Set<Module>): List<Destination> = off.flatMap { it.destinations }.toSet().let { gone -> filter { it !in gone } }

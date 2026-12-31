@@ -76,6 +76,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropDownMenu
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
@@ -83,6 +84,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.frostPanel
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.trainingWaves
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
 import com.schwarckstudio.lionfitness.ui.theme.Complete
@@ -207,7 +209,7 @@ fun SetChips(exercise: ActiveWorkoutExercise, current: Int?, actions: ExerciseAc
     Row(
         modifier.fillMaxWidth().padding(horizontal = LionSpace.x14, vertical = LionSpace.x10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
     ) {
-        Box(Modifier.weight(1f)) { FrostInside { Row(glass.height(LionSize.Medium).padding(horizontal = LionSpace.x4), Arrangement.spacedBy(LionSpace.x4), Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).tourSpot(TourSpot.Sets)) { FrostInside { Row(glass.height(LionSize.Medium).padding(horizontal = LionSpace.x4), Arrangement.spacedBy(LionSpace.x4), Alignment.CenterVertically) {
             Text(stringResource(R.string.train_sets_label), Modifier.padding(start = LionSpace.x10, end = LionSpace.x4), LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 1)
             Row(Modifier.weight(1f).fadingHorizontalScroll(row), Arrangement.spacedBy(LionSpace.x4), Alignment.CenterVertically) {
                 exercise.sets.forEachIndexed { index, set ->

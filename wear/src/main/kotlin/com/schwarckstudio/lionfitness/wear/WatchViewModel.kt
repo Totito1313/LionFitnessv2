@@ -4,8 +4,12 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.watch.DoneOnWatch
-import com.schwarckstudio.lionfitness.watch.RepTally
+import com.schwarckstudio.lionfitness.watch.RepSeen
 import com.schwarckstudio.lionfitness.watch.SetAt
+import com.schwarckstudio.lionfitness.watch.SetLook
+import com.schwarckstudio.lionfitness.watch.ShelfLook
+import com.schwarckstudio.lionfitness.watch.WatchBeat
+import com.schwarckstudio.lionfitness.watch.WatchLooks
 import com.schwarckstudio.lionfitness.watch.WatchPast
 import com.schwarckstudio.lionfitness.watch.WatchPlan
 import com.schwarckstudio.lionfitness.watch.WatchRoutine
@@ -13,8 +17,6 @@ import com.schwarckstudio.lionfitness.watch.WatchSet
 import com.schwarckstudio.lionfitness.watch.WatchWorkout
 import com.schwarckstudio.lionfitness.wear.data.GoalReached
 import com.schwarckstudio.lionfitness.wear.data.RepSensor
-import com.schwarckstudio.lionfitness.wear.data.SetLook
-import com.schwarckstudio.lionfitness.wear.data.ShelfLook
 import com.schwarckstudio.lionfitness.wear.data.Sounds
 import com.schwarckstudio.lionfitness.wear.data.WorkoutService
 import com.schwarckstudio.lionfitness.wear.data.buzz
@@ -49,12 +51,14 @@ data class WatchUiState(
     val reps: Int = 0,
     /** Cuándo empezó la serie por tiempo que está en marcha. */
     val timedFrom: Long = 0,
-    val countsReps: Boolean = true,
-    val hasSounds: Boolean = true,
-    /** Al llegar a lo que se pide, la serie se da por hecha sola. */
-    val advances: Boolean = false,
-    val setLook: SetLook = SetLook.Body,
-    val shelfLook: ShelfLook = ShelfLook.Cards,
+    val looks: WatchLooks = WatchLooks(),
+    /** El reloj sabe contar: tiene con qué. */
+    val canCount: Boolean = true,
+    /** Atento a la muñeca, aunque aún no haya contado nada; y las que cree ver, antes de estar seguro. */
+    val isListening: Boolean = false,
+    val maybe: Int = 0,
+    /** El pulso de ahora; null, sin él. */
+    val beat: WatchBeat? = null,
     /** Se están mirando los ajustes. */
     val isTuning: Boolean = false,
     /** La rutina que se está mirando antes de empezarla. */
@@ -69,7 +73,10 @@ data class WatchUiState(
     val finished: DoneOnWatch? = null,
     val finishedFrom: WatchWorkout? = null,
     val isDelivered: Boolean = false
-)
+) {
+    val setLook: SetLook get() = looks.set
+    val shelfLook: ShelfLook get() = looks.shelf
+}
 
 class WatchViewModel(app: Application) : AndroidViewModel(app) {
     private val store = (app as WatchApp).store
@@ -78,24 +85,22 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
     private val sounds = (app as WatchApp).sounds
     private val live = (app as WatchApp).live
     private val looks = (app as WatchApp).looks
+    private val heart = (app as WatchApp).heart
     private val saving = (app as WatchApp).scope
     private var later: Job? = null
 
     private data class Local(
-        val step: Step = Step.Set, val dialled: Dialled = Dialled.First, val reps: Int = 0, val timedFrom: Long = 0, val countsReps: Boolean = true, val hasSounds: Boolean = true, val advances: Boolean = false, val setLook: SetLook = SetLook.Body, val shelfLook: ShelfLook = ShelfLook.Cards, val isTuning: Boolean = false, val about: WatchRoutine? = null, val isCounted: Boolean = false, val isChoosing: Boolean = false, val shelf: Shelf = Shelf.Mine, val past: WatchPast? = null,
+        val step: Step = Step.Set, val dialled: Dialled = Dialled.First, val reps: Int = 0, val timedFrom: Long = 0, val isListening: Boolean = false, val maybe: Int = 0, val isTuning: Boolean = false, val about: WatchRoutine? = null, val isCounted: Boolean = false, val isChoosing: Boolean = false, val shelf: Shelf = Shelf.Mine, val past: WatchPast? = null,
         val finished: DoneOnWatch? = null, val finishedFrom: WatchWorkout? = null
     )
 
-    /** Lo de siempre, con lo que la persona eligió. */
-    private fun fresh() = Local(hasSounds = sounds.isOn.value, countsReps = looks.countsReps, advances = looks.advances, setLook = looks.set, shelfLook = looks.shelf)
-
-    private val local = MutableStateFlow(fresh())
-    val state: StateFlow<WatchUiState> = combine(store.plan, store.workout, local, store.waiting) { plan, workout, here, waiting ->
+    private val local = MutableStateFlow(Local())
+    val state: StateFlow<WatchUiState> = combine(combine(store.plan, store.workout, local, store.waiting, looks.now) { plan, workout, here, waiting, looks ->
         WatchUiState(
-            plan, workout, here.step, here.dialled, here.reps, here.timedFrom, here.countsReps && sensor.exists, here.hasSounds, here.advances, here.setLook, here.shelfLook, here.isTuning, here.about, here.isCounted, here.isChoosing, here.shelf, here.past, here.finished, here.finishedFrom,
-            isDelivered = here.finished != null && waiting.none { it.id == here.finished.id }
+            plan, workout, here.step, here.dialled, here.reps, here.timedFrom, looks, sensor.exists, here.isListening, here.maybe, null, here.isTuning, here.about, here.isCounted, here.isChoosing, here.shelf, here.past, here.finished,
+            here.finishedFrom, isDelivered = here.finished != null && waiting.none { it.id == here.finished.id }
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, WatchUiState(store.plan.value, store.workout.value))
+    }, heart.beat) { state, beat -> state.copy(beat = beat) }.stateIn(viewModelScope, SharingStarted.Eagerly, WatchUiState(store.plan.value, store.workout.value, looks = looks.now.value))
 
     /** Lo que pedía la rutina en la serie de ahora, antes de tocarla: para saber si se cambió el peso. */
     private var asked: Pair<SetAt, WatchSet>? = null
@@ -107,9 +112,10 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch { phone.catchUp() }
+        viewModelScope.launch { looks.catchUp() }
         live.start()
         viewModelScope.launch { live.moved.collect { onMoved() } }
-        viewModelScope.launch { live.closed.collect { closed -> local.update { fresh().copy(finished = closed.done, finishedFrom = closed.from) } } }
+        viewModelScope.launch { live.closed.collect { closed -> local.update { Local(finished = closed.done, finishedFrom = closed.from) } } }
         viewModelScope.launch { store.workout.map { it != null }.distinctUntilChanged().collect { if (it) WorkoutService.start(app) } }
         // Al cumplirse el descanso se vuelve a la serie, se esté mirando o no: el contador tiene que estar atento
         viewModelScope.launch {
@@ -146,7 +152,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
     }.also { atSet() }
 
     fun show(step: Step) {
-        if (step != Step.Counting) counting?.cancel()
+        if (step != Step.Counting) stopListening()
         local.update { it.copy(step = step) }
     }
 
@@ -186,21 +192,33 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Atento a la muñeca desde que toca la serie: al acabar el descanso, al abrirla o al volver a ella. */
     private fun watchWrist() {
+        stopListening()
+        val workout = store.workout.value ?: return
+        val exercise = workout.exercise ?: return
+        if (!looks.now.value.countsReps || !sensor.exists || !exercise.measure.hasReps || !exercise.counts && !sensor.keeps) return
+        // Lo que aún no se sabe contar, como unas dominadas, solo se graba en las versiones de afinar
+        if (exercise.counts) local.update { it.copy(isListening = true) }
+        counting = viewModelScope.launch { sensor.reps(workout.set?.goal).collect { if (exercise.counts) onReps(it) } }
+    }
+
+    private fun stopListening() {
         counting?.cancel()
-        val exercise = store.workout.value?.exercise ?: return
-        if (!local.value.countsReps || !exercise.counts || !sensor.exists) return
-        val tally = RepTally()
-        counting = viewModelScope.launch { sensor.reps().collect { if (tally.take(it, System.currentTimeMillis())) onReps(tally) } }
+        local.update { it.copy(isListening = false, maybe = 0) }
     }
 
     /**
      * Sube con cada repetición. Cuando la muñeca se queda quieta, las deja puestas en la serie, a mano para corregirlas, y sigue atento: si aquello era un gesto hablando con alguien, la serie de
      * verdad, que tiene más repeticiones, lo sustituye.
      */
-    private fun onReps(count: RepTally) {
+    private fun onReps(count: RepSeen) {
         val here = local.value
+        if (here.maybe != count.maybe) local.update { it.copy(maybe = count.maybe) }
+        if (count.reps == 0 || count.reps == here.reps && here.step == Step.Counting && !count.isOver) return
         if (count.isOver) {
-            if (here.step == Step.Counting) settle()
+            if (here.step != Step.Counting) return
+            // Con la serie entera a la vista se corrige: el gesto de dejar el peso no era una más
+            if (count.reps > 0) local.update { it.copy(reps = count.reps) }
+            settle()
             return
         }
         // Un toque por repetición: se sabe cuántas van sin mirar. Al llegar a la meta, uno que no se confunde
@@ -217,12 +235,12 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
         change { it?.with(reps = reps) }
         local.update { it.copy(step = Step.Set, dialled = Dialled.Reps, isCounted = true) }
         val goal = store.workout.value?.set?.goal ?: return
-        if (local.value.advances && reps >= goal.first) complete()
+        if (looks.now.value.advances && reps >= goal.first) complete()
     }
 
     /** Para la cuenta al tocar la pantalla y deja lo contado en la serie. */
     fun keepCount() {
-        counting?.cancel()
+        stopListening()
         if (local.value.reps == 0) return atSet()
         change { it?.with(reps = local.value.reps) }
         local.update { it.copy(step = Step.Set, dialled = Dialled.Reps, isCounted = true) }
@@ -230,7 +248,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Corrige lo que se está contando, y ya no se cuenta más: manda la persona. */
     fun turnCount(steps: Int) {
-        counting?.cancel()
+        stopListening()
         val reps = (local.value.reps + steps).coerceAtLeast(1)
         change(isSettling = true) { it?.with(reps = reps) }
         local.update { it.copy(step = Step.Set, dialled = Dialled.Reps, reps = reps, isCounted = false) }
@@ -244,7 +262,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
         timing = viewModelScope.launch {
             delay(goal * 1000L)
             getApplication<WatchApp>().run { buzz(GoalReached); sounds.play(Sounds.Kind.RestOver) }
-            if (local.value.advances && local.value.step == Step.Timing) {
+            if (looks.now.value.advances && local.value.step == Step.Timing) {
                 keepTime()
                 complete()
             }
@@ -264,7 +282,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
     fun turn(which: Dialled, steps: Int) {
         dial(which)
         if (which == Dialled.Reps && local.value.isCounted) {
-            counting?.cancel()
+            stopListening()
             local.update { it.copy(isCounted = false) }
         }
         change(isSettling = true) { workout ->
@@ -278,7 +296,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
 
     fun complete() {
         val counted = local.value.isCounted
-        counting?.cancel()
+        stopListening()
         val before = store.workout.value ?: return
         val after = before.complete(System.currentTimeMillis(), asked?.takeIf { it.first == before.now }?.second, counted)
         if (after == before) return
@@ -315,36 +333,28 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
     fun jumpTo(exercise: Int) = thenSet { it.jumpTo(exercise) }
     fun pause() = change { workout -> System.currentTimeMillis().let { if (workout?.isPaused == true) workout.resume(it) else workout?.pause(it) } }
 
-    fun countReps(isOn: Boolean) {
-        looks.countsReps = isOn
-        local.update { it.copy(countsReps = isOn) }
-        if (!isOn) counting?.cancel()
+    /** Acaba de dar los permisos: si ya se está entrenando, el pulso empieza ahora. */
+    fun allowed() {
+        if (store.workout.value != null && looks.now.value.pulse) saving.launch { heart.start() }
     }
 
-    fun advance(isOn: Boolean) {
-        looks.advances = isOn
-        local.update { it.copy(advances = isOn) }
+    /** Las guías vuelven a salir, y se vuelve a donde se estaba para verlas. */
+    fun tourAgain() {
+        getApplication<WatchApp>().tours.again()
+        tune(false)
+    }
+
+    /** Cambia los ajustes: aquí y en el teléfono. */
+    fun use(next: WatchLooks) {
+        val before = looks.now.value
+        looks.use(next)
+        if (before.countsReps && !next.countsReps) stopListening()
     }
 
     fun tune(isOpen: Boolean) = local.update { it.copy(isTuning = isOpen) }
 
-    fun use(look: SetLook) {
-        looks.set = look
-        local.update { it.copy(setLook = look) }
-    }
-
-    fun use(look: ShelfLook) {
-        looks.shelf = look
-        local.update { it.copy(shelfLook = look) }
-    }
-
     /** Abre una rutina antes de empezarla, o la cierra con null. */
     fun about(routine: WatchRoutine?) = local.update { it.copy(about = routine) }
-
-    fun sound(isOn: Boolean) {
-        sounds.turn(isOn)
-        local.update { it.copy(hasSounds = isOn) }
-    }
 
     private fun thenSet(move: (WatchWorkout) -> WatchWorkout) {
         asked = null
@@ -357,7 +367,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Lo guarda y lo manda. Sin ninguna serie hecha no hay nada que guardar. */
     fun finish() {
-        counting?.cancel()
+        stopListening()
         later?.cancel()
         val workout = store.workout.value ?: return
         val done = workout.finish(System.currentTimeMillis())
@@ -365,7 +375,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
         // Fuera de la pantalla: si se cierra la app justo ahora, el entreno se guarda igual
         saving.launch {
             if (done == null) store.keepWorkout(null) else store.finish(done)
-            local.update { fresh().copy(finished = done, finishedFrom = workout.takeIf { done != null }) }
+            local.update { Local(finished = done, finishedFrom = workout.takeIf { done != null }) }
             if (done != null) phone.deliver(done)
         }
     }

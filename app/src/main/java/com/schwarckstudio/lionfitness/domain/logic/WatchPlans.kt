@@ -19,7 +19,9 @@ import com.schwarckstudio.lionfitness.watch.WatchSet
 private const val HELPER = 0.6f
 
 /** Lo que hay que saber de un ejercicio, además de lo que dice la rutina. */
-class WatchFacts(val exercise: Exercise?, val figure: String, val lastSets: List<WorkoutSetEntity>, val step: Double, val bar: Double?, val isBack: Boolean = false)
+class WatchFacts(val exercise: Exercise?, val figure: String, val lastSets: List<WorkoutSetEntity>, val step: Double, val bar: Double?, val isBack: Boolean = false, val bodyKg: Double? = null, val goal: ExerciseGoal? = null) {
+    val load: LoadRule get() = exercise?.load ?: LoadRule()
+}
 
 /**
  * Una rutina como la necesita el reloj, con cada peso y cada repetición ya resueltos: lo que pide la rutina o, si no pide nada, lo de la última vez.
@@ -31,9 +33,11 @@ fun RoutineLook.forWatch(color: Int, figure: String, isWoman: Boolean, isBack: B
     exercises = exercises.filter { it.sets.isNotEmpty() }.map { line ->
         val known = facts(line.exerciseId)
         val before = previousFor(line.sets.map { it.type }, known.lastSets)
+        val (times, extra) = known.load.forWatch(known.bodyKg)
         WatchExercise(
             id = line.exerciseId, name = shortNames[line.name] ?: line.name, figure = known.figure, measure = WatchMeasure.valueOf(line.measure.name), step = known.step, bar = known.bar,
-            superset = line.supersetId, counts = known.exercise?.let(WatchReps::canCount) ?: false, parts = line.work.forWatch(), isBack = known.isBack, sets = line.sets.mapIndexed { index, set -> set.forWatch(line.measure, before.getOrNull(index)) }
+            superset = line.supersetId, counts = known.exercise?.let(WatchReps::canCount) ?: false, parts = line.work.forWatch(), isBack = known.isBack, times = times, extra = extra, isEach = known.load.times > 1, goalWeight = known.goal?.weight ?: 0.0, goalReps = known.goal?.reps ?: 0,
+            sets = line.sets.mapIndexed { index, set -> set.forWatch(line.measure, before.getOrNull(index)) }
         )
     }
 )

@@ -81,9 +81,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTour
+import com.schwarckstudio.lionfitness.ui.components.kit.Tour
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -129,8 +133,9 @@ fun StatisticsScreen(viewModel: StatisticsScreenViewModel = hiltViewModel(), coa
     var sharing by rememberSaveable { mutableStateOf(false) }
     if (sharing) ShareMenu(listOf(ShareSubject(ShareTopic.Progress, range.starts(today, state.history?.since).first().toString())), { sharing = false })
     val tabs = rememberPinnedHeader(estimate = 48.dp) {
-        LionTabs(StatsRange.entries.map { stringResource(it.label) }, pager.targetPage, { scope.launch { pager.animateScrollToPage(it) } }, Modifier.padding(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x4))
+        LionTabs(StatsRange.entries.map { stringResource(it.label) }, pager.targetPage, { scope.launch { pager.animateScrollToPage(it) } }, Modifier.tourSpot(TourSpot.Range).padding(start = LionSpace.x16, end = LionSpace.x16, top = LionSpace.x4))
     }
+    LionTour(Tour.Progress, state.history != null)
     ConfigureTopBar(
         stringResource(R.string.nav_statistics_short), pinned = tabs,
         actions = listOf(

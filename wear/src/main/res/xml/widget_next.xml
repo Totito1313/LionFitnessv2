@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wearwidget-provider description="@string/widget_next_note" icon="@mipmap/ic_launcher" label="@string/widget_next" preferredType="LARGE">
+    <container type="SMALL" previewImage="@drawable/widget_next_small" />
+    <container type="LARGE" previewImage="@drawable/widget_next_large" />
+</wearwidget-provider>

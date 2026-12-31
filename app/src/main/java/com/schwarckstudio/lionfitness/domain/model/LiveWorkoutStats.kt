@@ -5,8 +5,7 @@ data class LiveWorkoutStats(
     val totalSets: Int = 0,
     val totalReps: Int = 0,
     val calories: Int = 0,
-    val heartRate: Int = 0, // Current HR
-    val durationSeconds: Long = 0,
-    val averageHeartRate: Int = 0,
-    val maxHeartRate: Int = 0
+    /** El de ahora; 0, sin reloj que lo mida. */
+    val heartRate: Int = 0,
+    val durationSeconds: Long = 0
 )

@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.watch.DefaultPlates
 import com.schwarckstudio.lionfitness.watch.DoneOnWatch
@@ -104,7 +105,7 @@ fun IntroScreen(workout: WatchWorkout, state: WatchUiState, look: Look, onSkip: 
             val count = pluralStringResource(R.plurals.sets, exercise.sets.size, exercise.sets.size)
             val asked = set.asked ?: set.reps.takeIf { it > 0 }?.toString()
             Say(if (asked != null) stringResource(R.string.sets_asked, count, asked) else count, 27, Modifier.padding(top = px(4)))
-            if (set.weight > 0) Say("${set.weight.short()} ${stringResource(R.string.kilos)}", 25, color = look.pale)
+            if (set.weight > 0) Say("${set.weight.asWeight()} ${stringResource(Weigh.unit)}", 25, color = look.pale)
         }
         Box(Modifier.align(Alignment.TopCenter).padding(top = px(if (inTwo(exercise.name).size > 1) 396 else 372)).height(px(54)).background(lerp(Night, look.accent, 0.55f), CircleShape).padding(horizontal = px(26)), Alignment.Center) {
             Say(stringResource(R.string.exercise_of, at.exercise + 1, workout.exercises.size), 26)
@@ -152,7 +153,7 @@ private fun PickScreen(
         Say(stringResource(R.string.set_of, number, exercise.sets.size), 23, color = look.pale)
         Row(Modifier.padding(top = px(6)), Arrangement.spacedBy(px(8))) {
             if (weight != null) Wheel(
-                first, (weight / exercise.step).roundToInt(), 0, { (weight + it * exercise.step).coerceAtLeast(0.0).short() }, stringResource(R.string.kilos), stringResource(R.string.weight), movesWeight, look, 206, { movesWeight = true }, onTurn = onWeight
+                first, (weight / exercise.step).roundToInt(), 0, { (weight + it * exercise.step).coerceAtLeast(0.0).asWeight() }, stringResource(Weigh.unit), stringResource(R.string.weight), movesWeight, look, 206, { movesWeight = true }, onTurn = onWeight
             )
             Wheel(second, reps, 1, { "${(reps + it).coerceAtLeast(1)}" }, stringResource(R.string.reps), stringResource(R.string.repetitions), !movesWeight, look, 176, { movesWeight = false }, isCounted = isCounted, onTurn = onReps)
         }
@@ -272,7 +273,7 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
                 val made = workout.lastDone?.takeIf { it.reps > 0 }
                 if (made == null) Say(stringResource(R.string.resting), 28, Modifier.height(px(48))) else {
                     val feel = LocalFeel.current
-                    val said = if (made.weight > 0) "${made.weight.short()} ${stringResource(R.string.kilos)} × ${made.reps}" else "${made.reps} ${stringResource(R.string.reps)}"
+                    val said = if (made.weight > 0) "${made.weight.asWeight()} ${stringResource(Weigh.unit)} × ${made.reps}" else "${made.reps} ${stringResource(R.string.reps)}"
                     val label = stringResource(R.string.fix_last, said)
                     Row(
                         Modifier.height(px(50)).clip(CircleShape).background(look.deep).clickable(role = Role.Button) { feel?.tap(); onFix() }.semantics { contentDescription = label }.padding(start = px(22), end = px(18)),
@@ -290,7 +291,7 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
                     // Si cambia el ejercicio, lo primero es saber cuál viene
                     val what = when {
                         workout.now?.exercise != workout.last?.exercise -> exercise.name
-                        next.weight > 0 -> "${next.weight.short()} ${stringResource(R.string.kilos)} × ${reps ?: "-"}"
+                        next.weight > 0 -> "${next.weight.asWeight()} ${stringResource(Weigh.unit)} × ${reps ?: "-"}"
                         reps != null -> "$reps ${stringResource(R.string.reps)}"
                         else -> clock((next.seconds ?: 0).toLong())
                     }
@@ -311,7 +312,7 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
                     val weight = exercise.sets.lastOrNull()?.weight?.takeIf { it > 0 }
                     CardLine(
                         exercise.figure, exercise.name,
-                        if (index == 0 && workout.doneOf(at) > 0) pluralStringResource(R.plurals.sets_more, sets, sets) else if (weight != null) "$sets × ${weight.short()} ${stringResource(R.string.kilos)}" else pluralStringResource(R.plurals.sets, sets, sets)
+                        if (index == 0 && workout.doneOf(at) > 0) pluralStringResource(R.plurals.sets_more, sets, sets) else if (weight != null) "$sets × ${weight.asWeight()} ${stringResource(Weigh.unit)}" else pluralStringResource(R.plurals.sets, sets, sets)
                     )
                 }
             }
@@ -320,7 +321,7 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
             Card {
                 Say(stringResource(R.string.so_far), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
                 Row(Modifier.rolls().fillMaxWidth().padding(top = px(4)), Arrangement.SpaceEvenly) {
-                    if (workout.kilos() > 0) Fact(grouped(workout.kilos()), stringResource(R.string.kilos_word))
+                    if (workout.kilos() > 0) Fact(grouped(workout.kilos()), stringResource(Weigh.word))
                     Fact("${workout.setsDone}", stringResource(R.string.of_sets, workout.exercises.sumOf { it.sets.size }))
                     Fact("${workout.seconds(now) / 60}", stringResource(R.string.minutes_word))
                 }
@@ -357,18 +358,6 @@ fun ControlsScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model
         }
         if (workout.last != null) item {
             RollingPill(stringResource(R.string.undo), stringResource(R.string.undo_detail), Veil, null, model::undo, plate = StrongVeil, lead = { Glyph(UiIcons.Undo, 38) })
-        }
-        item {
-            RollingPill(
-                stringResource(R.string.count_reps), stringResource(R.string.count_reps_detail) + ": " + stringResource(if (state.countsReps) R.string.on else R.string.off), if (state.countsReps) look.accent else Veil, null,
-                { model.countReps(!state.countsReps) }, plate = StrongVeil, lead = { Glyph(UiIcons.CountReps, 38) }
-            )
-        }
-        item {
-            RollingPill(
-                stringResource(R.string.sounds), stringResource(R.string.sounds_detail) + ": " + stringResource(if (state.hasSounds) R.string.on else R.string.off), if (state.hasSounds) look.accent else Veil, null,
-                { model.sound(!state.hasSounds) }, plate = StrongVeil, lead = { Glyph(UiIcons.Bell, 38) }
-            )
         }
         item { RollingPill(stringResource(R.string.settings), stringResource(R.string.settings_detail), Veil, null, { model.tune(true) }, plate = StrongVeil, lead = { Glyph(UiIcons.Settings, 38) }) }
     }
@@ -429,7 +418,7 @@ private fun BoxScope.AllDone(workout: WatchWorkout, look: Look, onFinish: () -> 
         Name(stringResource(R.string.workout_done, workout.name), 30, 18, Modifier.width(px(350)), TextAlign.Center)
         val kilos = workout.kilos()
         Big(if (kilos > 0) grouped(kilos) else clock(remember { workout.seconds(System.currentTimeMillis()) }), 112, Modifier.padding(top = px(6)))
-        Say(if (kilos > 0) stringResource(R.string.kilos_in_sets, workout.setsDone) else pluralStringResource(R.plurals.sets, workout.setsDone, workout.setsDone), 26, color = look.pale)
+        Say(if (kilos > 0) stringResource((if (Weigh.inPounds) R.string.pounds_in_sets else R.string.kilos_in_sets), workout.setsDone) else pluralStringResource(R.plurals.sets, workout.setsDone, workout.setsDone), 26, color = look.pale)
         Round(115, Good, stringResource(R.string.finish), UiIcons.Check, 62, onFinish, Modifier.offset(y = px(18)), touch = Feel::done)
     }
     Clock()
@@ -444,24 +433,24 @@ fun PlatesScreen(workout: WatchWorkout, plan: WatchPlan?, look: Look, onClose: (
         Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) { barbell(side.plates) }
         Column(Modifier.fillMaxSize().padding(top = px(288)), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(horizontalArrangement = Arrangement.spacedBy(px(8)), verticalAlignment = Alignment.CenterVertically) {
-                Big(weight.short(), 74)
-                Say(stringResource(R.string.kilos), 27, Modifier.padding(top = px(24)))
+                Big(weight.asWeight(), 74)
+                Say(stringResource(Weigh.unit), 27, Modifier.padding(top = px(24)))
             }
             val kinds = side.plates.groupingBy { it }.eachCount().toList().sortedByDescending { it.first }
             when {
                 kinds.isEmpty() -> Say(stringResource(R.string.empty_bar), 26, Modifier.width(px(340)))
-                kinds.size > 3 -> Say(side.plates.joinToString(" + ") { it.short() }, 25, Modifier.width(px(340)).padding(vertical = px(6)))
+                kinds.size > 3 -> Say(side.plates.joinToString(" + ") { it.asWeight() }, 25, Modifier.width(px(340)).padding(vertical = px(6)))
                 else -> Row(horizontalArrangement = Arrangement.spacedBy(px(6))) {
                     kinds.forEach { (kilos, many) ->
                         Row(Modifier.height(px(44)).background(Veil, CircleShape).padding(start = px(10), end = px(14)), Arrangement.spacedBy(px(7)), Alignment.CenterVertically) {
                             Box(Modifier.size(px(19)).background(plateLook(kilos).first, CircleShape))
-                            Say("$many × ${kilos.short()}", 21)
+                            Say("$many × ${kilos.asWeight()}", 21)
                         }
                     }
                 }
             }
-            if (side.missing > 0) Say(stringResource(R.string.plate_missing, side.missing.short()), 22, Modifier.padding(top = px(4)), Gold)
-            else if (side.plates.isNotEmpty()) Say(stringResource(R.string.per_side, side.plates.sum().short()), 23, Modifier.padding(top = px(4)), look.pale)
+            if (side.missing > 0) Say(stringResource(R.string.plate_missing, side.missing.asWeight()), 22, Modifier.padding(top = px(4)), Gold)
+            else if (side.plates.isNotEmpty()) Say(stringResource(R.string.per_side, side.plates.sum().asWeight()), 23, Modifier.padding(top = px(4)), look.pale)
         }
     }
     Clock(top = 28)
@@ -518,7 +507,7 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
                     Say(stringResource(R.string.workout_done, done.name), 27, Modifier.width(px(270)), align = TextAlign.Start)
                     if (done.kilos > 0) {
                         Big(grouped(done.kilos), if (done.kilos >= 9_999.5) 82 else 100)
-                        Say(stringResource(R.string.kilos_word), 27)
+                        Say(stringResource(Weigh.word), 27)
                         val more = done.kilos - (routine?.lastKilos ?: 0.0)
                         // Quien lo dejó antes ya lo sabe: la resta solo se dice si lo hizo entero
                         val isWhole = done.sets.size >= (state.finishedFrom?.exercises?.sumOf { it.sets.size } ?: 0)
@@ -537,6 +526,17 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
                 }
             }
         }
+        HeavyThing.of(done.kilos)?.let { (thing, count) ->
+            item {
+                Card {
+                    Row(Modifier.rolls().fillMaxWidth(), Arrangement.spacedBy(px(16)), Alignment.CenterVertically) {
+                        Box(Modifier.size(px(72)).background(StrongVeil, CircleShape), Alignment.Center) { Glyph(thing.glyph, 42) }
+                        Say(thing.said(count), 28, Modifier.weight(1f), lines = 2, align = TextAlign.Start)
+                    }
+                }
+            }
+        }
+        if (done.averagePulse > 0) item { PulseCard(done.averagePulse, done.topPulse, done.zones, done.calories) }
         item {
             Card {
                 Say(stringResource(R.string.what_you_did), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
@@ -545,7 +545,7 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
                     val best = sets.maxByOrNull { it.weight }
                     CardLine(
                         exercise?.figure ?: "PressFlatBb", exercise?.name.orEmpty(),
-                        if ((best?.weight ?: 0.0) > 0) "${sets.size} × ${best!!.weight.short()} ${stringResource(R.string.kilos)}" else pluralStringResource(R.plurals.sets, sets.size, sets.size),
+                        if ((best?.weight ?: 0.0) > 0) "${sets.size} × ${best!!.weight.asWeight()} ${stringResource(Weigh.unit)}" else pluralStringResource(R.plurals.sets, sets.size, sets.size),
                         trail = if (sets.any { it.counted }) ({ Glyph(UiIcons.Watch, 30, look.pale) }) else null
                     )
                 }
@@ -562,7 +562,7 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
 }
 
 /** «6 240» */
-internal fun grouped(kilos: Double): String = kilos.roundToInt().toString().reversed().chunked(3).joinToString(" ").reversed()
+internal fun grouped(kilos: Double): String = Weigh.shown(kilos).roundToInt().toString().reversed().chunked(3).joinToString(" ").reversed()
 
 @Composable
 internal fun Fact(value: String, unit: String) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -570,13 +570,36 @@ internal fun Fact(value: String, unit: String) = Column(horizontalAlignment = Al
     Say(unit, 21)
 }
 
-/** Con la muñeca abajo: lo justo, en gris y sin fondos, que la pantalla sigue encendida. Cambia una vez por minuto, así que del descanso se dice a qué hora acaba. */
+/**
+ * Con la muñeca abajo: lo justo, en gris y sin fondos, que la pantalla sigue encendida. Del descanso se dice a qué hora acaba, que cambia una vez por minuto. Mientras se hace la serie manda la
+ * cuenta, lo más grande que cabe, con la meta en el borde: es lo que se mira de reojo con la mancuerna en la mano.
+ */
 @Composable
-fun AmbientScreen(workout: WatchWorkout, reps: Int?, look: Look) = Dial(look, Color.Black) {
+fun AmbientScreen(workout: WatchWorkout, state: WatchUiState, look: Look) = Dial(look, Color.Black) {
     val grey = Color(0xFFB4B4BC)
+    val bright = Color(0xFFE4E4E8)
     val until = workout.restUntil
     val at = workout.now
     val set = workout.set
+    // Al parar se queda lo contado, hasta que se dé la serie por hecha
+    val isCounting = state.step == Step.Counting || state.isCounted
+    val reps = if (state.step == Step.Counting) state.reps else if (state.isCounted) set?.reps else state.maybe.takeIf { state.isListening && it > 0 }
+    val goal = set?.goal?.last
+    if (until == null && (reps != null || state.isListening) && set != null) {
+        if (goal != null && goal <= 20) Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
+            val part = 360f / goal
+            val gap = minOf(5f, part * 0.2f)
+            repeat(goal) { edge(it * part + gap, (it + 1) * part - gap, Color.White.copy(alpha = if (it < (reps ?: 0)) 0.85f else 0.24f), if (it < (reps ?: 0)) 9f else 4f) }
+        }
+        Column(Modifier.fillMaxSize().padding(top = px(74)), horizontalAlignment = Alignment.CenterHorizontally) {
+            Name(workout.exercise?.name.orEmpty(), 26, 20, Modifier.width(px(320)), TextAlign.Center, grey)
+            // Aún sin estar seguro se ve igual, más apagado
+            Big("${reps ?: 0}", 230, color = if (isCounting) bright else grey.copy(alpha = 0.62f))
+            Say(if (goal != null) stringResource(R.string.counting_of, set.asked ?: "$goal") else stringResource(R.string.reps), 27, color = grey)
+            if (set.weight > 0) Say("${set.weight.asWeight()} ${stringResource(Weigh.unit)}", 25, color = grey)
+        }
+        return@Dial Clock(top = 34)
+    }
     if (at != null) Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
         val sets = workout.exercises[at.exercise].sets.size
         val part = 360f / sets
@@ -586,21 +609,18 @@ fun AmbientScreen(workout: WatchWorkout, reps: Int?, look: Look) = Dial(look, Co
     Column(Modifier.fillMaxSize().padding(top = px(76)), horizontalAlignment = Alignment.CenterHorizontally) {
         Name(workout.exercise?.name ?: workout.name, 30, 19, Modifier.width(px(330)), TextAlign.Center, grey)
         when {
-            reps != null -> {
-                Big("$reps", 150, Modifier.padding(top = px(6)), Color(0xFFE4E4E8))
-                Say(stringResource(R.string.reps), 30, color = grey)
-            }
             until != null -> {
-                Big(hourOf(until), 124, Modifier.padding(top = px(18)), Color(0xFFE4E4E8))
+                Big(hourOf(until), 124, Modifier.padding(top = px(18)), bright)
                 Say(stringResource(R.string.rest_until), 30, Modifier.padding(top = px(6)), grey)
             }
             set != null && set.weight > 0 -> {
-                Big(set.weight.short(), 130, Modifier.padding(top = px(18)), Color(0xFFE4E4E8))
-                Say("${stringResource(R.string.kilos)} × ${set.asked ?: set.reps}", 34, color = grey)
+                Big(set.weight.asWeight(), 130, Modifier.padding(top = px(18)), bright)
+                Say("${stringResource(Weigh.unit)} × ${set.asked ?: set.reps}", 34, color = grey)
             }
-            set != null -> Big(set.asked ?: if (set.reps > 0) "${set.reps}" else clock((set.seconds ?: 0).toLong()), 130, Modifier.padding(top = px(18)), Color(0xFFE4E4E8))
+            set != null -> Big(set.asked ?: if (set.reps > 0) "${set.reps}" else clock((set.seconds ?: 0).toLong()), 130, Modifier.padding(top = px(18)), bright)
         }
         if (at != null) Say(stringResource(R.string.set_of, at.set + 1, workout.exercises[at.exercise].sets.size), 27, Modifier.padding(top = px(6)), grey)
+        workout.pulse.fresh(System.currentTimeMillis()).takeIf { it > 0 }?.let { Say("$it ${stringResource(R.string.beats)}", 25, color = grey) }
     }
     Clock()
 }

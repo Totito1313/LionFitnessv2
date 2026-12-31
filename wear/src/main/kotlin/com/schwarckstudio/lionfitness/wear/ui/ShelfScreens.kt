@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,11 +60,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.zIndex
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.watch.SetLook
+import com.schwarckstudio.lionfitness.watch.ShelfLook
+import com.schwarckstudio.lionfitness.watch.WatchLooks
 import com.schwarckstudio.lionfitness.watch.WatchRoutine
 import com.schwarckstudio.lionfitness.wear.R
+import com.schwarckstudio.lionfitness.wear.WatchApp
 import com.schwarckstudio.lionfitness.wear.WatchUiState
-import com.schwarckstudio.lionfitness.wear.data.SetLook
-import com.schwarckstudio.lionfitness.wear.data.ShelfLook
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
@@ -76,7 +79,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun WatchRoutine.lastSaid(isToday: Boolean): String? {
     val said = if (isToday) stringResource(R.string.today_one) else if (isReady) null else ago(lastDay)
-    return listOfNotNull(said, if (lastKilos > 0) "${grouped(lastKilos)} ${stringResource(R.string.kilos)}" else null).takeIf { it.isNotEmpty() }?.joinToString(", ")
+    return listOfNotNull(said, if (lastKilos > 0) "${grouped(lastKilos)} ${stringResource(Weigh.unit)}" else null).takeIf { it.isNotEmpty() }?.joinToString(", ")
 }
 
 /** «5 ejercicios, 55 min» */
@@ -239,7 +242,7 @@ private fun Page(routine: WatchRoutine, isToday: Boolean, onStart: (WatchRoutine
                 Say(if (isToday) stringResource(R.string.today_is) else if (routine.isReady) stringResource(R.string.shelf_ready) else ago(routine.lastDay), 25, align = TextAlign.Start)
                 RoutineName(routine.name)
                 Say(if (routine.minutes > 0) stringResource(R.string.minutes, routine.minutes) else routine.sizeSaid(), 25, align = TextAlign.Start)
-                if (routine.lastKilos > 0) Say("${grouped(routine.lastKilos)} ${stringResource(R.string.kilos)}", 25, align = TextAlign.Start)
+                if (routine.lastKilos > 0) Say("${grouped(routine.lastKilos)} ${stringResource(Weigh.unit)}", 25, align = TextAlign.Start)
             }
             Row(Modifier.align(Alignment.TopCenter).padding(top = px(352)), Arrangement.spacedBy(px(14)), Alignment.CenterVertically) {
                 val feel = LocalFeel.current
@@ -289,27 +292,39 @@ fun AboutScreen(routine: WatchRoutine, isToday: Boolean, onStart: (WatchRoutine)
     }
 }
 
-/** Lo que se puede cambiar en el reloj. */
+/** Lo que se puede cambiar en el reloj. Lo mismo está en los ajustes del teléfono: se cambie donde se cambie, vale en los dos. */
 @Composable
-fun TuningScreen(state: WatchUiState, onSet: (SetLook) -> Unit, onShelf: (ShelfLook) -> Unit, onCount: (Boolean) -> Unit, onAdvance: (Boolean) -> Unit, onSound: (Boolean) -> Unit) = Dial(LocalLook.current, Color.Black) {
+fun TuningScreen(state: WatchUiState, onUse: (WatchLooks) -> Unit, onFaces: () -> Unit, onTour: () -> Unit) = Dial(LocalLook.current, Color.Black) {
     val look = LocalLook.current
     val list = rememberLazyListState()
+    val now = state.looks
+    val context = LocalContext.current
+    val hasFaces = remember { (context.applicationContext as WatchApp).faces.isPossible }
     Rolling(list, top = 70) {
         item { Say(stringResource(R.string.settings), 30, Modifier.rolls()) }
-        item { Say(stringResource(R.string.set_looks), 24, Modifier.rolls().width(px(380)), Color(0xFFB4B4BC), align = TextAlign.Start) }
-        item { Choice(stringResource(R.string.set_by_body), stringResource(R.string.set_by_body_detail), UiIcons.BodyShown, state.setLook == SetLook.Body, look) { onSet(SetLook.Body) } }
-        item { Choice(stringResource(R.string.set_by_number), stringResource(R.string.set_by_number_detail), UiIcons.BigNumber, state.setLook == SetLook.Number, look) { onSet(SetLook.Number) } }
-        item { Say(stringResource(R.string.shelf_looks), 24, Modifier.rolls().width(px(380)), Color(0xFFB4B4BC), align = TextAlign.Start) }
-        item { Choice(stringResource(R.string.shelf_cards), stringResource(R.string.shelf_cards_detail), UiIcons.Cards, state.shelfLook == ShelfLook.Cards, look) { onShelf(ShelfLook.Cards) } }
-        item { Choice(stringResource(R.string.shelf_carousel), stringResource(R.string.shelf_carousel_detail), UiIcons.Carousel, state.shelfLook == ShelfLook.Carousel, look) { onShelf(ShelfLook.Carousel) } }
-        item { Choice(stringResource(R.string.shelf_pages), stringResource(R.string.shelf_pages_detail), UiIcons.OnePage, state.shelfLook == ShelfLook.Pages, look) { onShelf(ShelfLook.Pages) } }
-        item { Say(stringResource(R.string.while_training), 24, Modifier.rolls().width(px(380)), Color(0xFFB4B4BC), align = TextAlign.Start) }
-        item { Switch(stringResource(R.string.count_reps), stringResource(R.string.count_reps_detail), UiIcons.CountReps, state.countsReps, look) { onCount(!state.countsReps) } }
-        item { Switch(stringResource(R.string.advance), stringResource(R.string.advance_detail), UiIcons.Goal, state.advances, look) { onAdvance(!state.advances) } }
-        item { Switch(stringResource(R.string.sounds), stringResource(R.string.sounds_detail), UiIcons.Bell, state.hasSounds, look) { onSound(!state.hasSounds) } }
+        item { Section(R.string.set_looks) }
+        item { Choice(stringResource(R.string.set_by_body), stringResource(R.string.set_by_body_detail), UiIcons.BodyShown, now.set == SetLook.Body, look) { onUse(now.copy(set = SetLook.Body)) } }
+        item { Choice(stringResource(R.string.set_by_number), stringResource(R.string.set_by_number_detail), UiIcons.BigNumber, now.set == SetLook.Number, look) { onUse(now.copy(set = SetLook.Number)) } }
+        item { Section(R.string.shelf_looks) }
+        item { Choice(stringResource(R.string.shelf_cards), stringResource(R.string.shelf_cards_detail), UiIcons.Cards, now.shelf == ShelfLook.Cards, look) { onUse(now.copy(shelf = ShelfLook.Cards)) } }
+        item { Choice(stringResource(R.string.shelf_carousel), stringResource(R.string.shelf_carousel_detail), UiIcons.Carousel, now.shelf == ShelfLook.Carousel, look) { onUse(now.copy(shelf = ShelfLook.Carousel)) } }
+        item { Choice(stringResource(R.string.shelf_pages), stringResource(R.string.shelf_pages_detail), UiIcons.OnePage, now.shelf == ShelfLook.Pages, look) { onUse(now.copy(shelf = ShelfLook.Pages)) } }
+        item { Section(R.string.while_training) }
+        if (state.canCount) item { Switch(stringResource(R.string.count_reps), stringResource(R.string.count_reps_detail), UiIcons.CountReps, now.countsReps, look) { onUse(now.copy(countsReps = !now.countsReps)) } }
+        item { Switch(stringResource(R.string.advance), stringResource(R.string.advance_detail), UiIcons.Goal, now.advances, look) { onUse(now.copy(advances = !now.advances)) } }
+        item { Switch(stringResource(R.string.pulse), stringResource(R.string.pulse_detail), UiIcons.HeartFilled, now.pulse, look) { onUse(now.copy(pulse = !now.pulse)) } }
+        item { Switch(stringResource(R.string.stays_on), stringResource(R.string.stays_on_detail), UiIcons.Eye, now.staysOn, look) { onUse(now.copy(staysOn = !now.staysOn)) } }
+        item { Section(R.string.how_it_feels) }
+        item { Switch(stringResource(R.string.touch), stringResource(R.string.touch_detail), UiIcons.Watch, now.touch, look) { onUse(now.copy(touch = !now.touch)) } }
+        item { Switch(stringResource(R.string.sounds), stringResource(R.string.sounds_detail), UiIcons.Bell, now.sounds, look) { onUse(now.copy(sounds = !now.sounds)) } }
+        if (hasFaces) item { RollingPill(stringResource(R.string.faces), stringResource(R.string.faces_detail), Veil, null, onFaces, plate = StrongVeil, lead = { Glyph(UiIcons.Watch, 38) }) }
+        item { RollingPill(stringResource(R.string.tour_again), stringResource(R.string.tour_again_detail), Veil, null, onTour, plate = StrongVeil, lead = { Glyph(UiIcons.Tip, 38) }) }
     }
     Clock(with = list)
 }
+
+@Composable
+private fun Section(name: Int) = Say(stringResource(name), 24, Modifier.rolls().width(px(380)), Color(0xFFB4B4BC), align = TextAlign.Start)
 
 @Composable
 private fun Choice(title: String, detail: String, icon: ImageVector, isOn: Boolean, look: Look, onClick: () -> Unit) =

@@ -20,6 +20,7 @@ import com.schwarckstudio.lionfitness.domain.logic.LivePlan
 import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.YearShown
 import com.schwarckstudio.lionfitness.service.LiveDemo
+import com.schwarckstudio.lionfitness.ui.components.kit.Tour
 import com.schwarckstudio.lionfitness.ui.theme.Accent
 import com.schwarckstudio.lionfitness.ui.theme.AccentReach
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
@@ -178,6 +179,8 @@ class SettingsViewModel @Inject constructor(
     fun setBar(kilos: Double) = change { setBarWeight(kilos) }
     fun setPlates(plates: Set<Double>) = change { setAvailablePlates(plates) }
     fun setGear(gear: Set<Gear>) = change { setCoachWish(coachWish.first().copy(gear = gear)) }
+    /** Las guías vuelven a salir al entrar en cada pantalla. */
+    fun showToursAgain() = change { forgetHints(*Tour.entries.map { it.key }.toTypedArray()) }
     fun setReminder(minutes: Int?) = change { setReminder(minutes) }
     fun setKeepScreenOn(on: Boolean) = change { setKeepScreenOn(on) }
     fun setHaptics(on: Boolean) = change { setHapticFeedback(on) }

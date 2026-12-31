@@ -22,11 +22,17 @@ object WatchReps {
     private val WholeBody = Regex("""squats?|sentadillas?|lunges?|zancadas?|deadlifts?|peso muerto|pull[ -]?through|good morning|buenos dias""")
     private val ArmKick = Regex("""tricep""")
 
+    /** Un abdominal en el que sube el tronco: con las manos en el pecho, la muñeca va con él. Colgado, con rueda o subiendo las piernas, no. */
+    private val TrunkUp = Regex("""sit[ -]?ups?|crunch(?:es)?|\babdominales\b""")
+    private val HandsBusy = Regex("""hang|colgad|tuck|rueda|wheel|roller|bicycle|bicicleta|reverse|invers|\blegs?\b|piernas?|rodillas?|knees?|side|lateral|oblicu|obliqu|twist|giro""")
+
     fun canCount(exercise: Exercise): Boolean = canCount(exercise.id, exercise.name, exercise.equipment, exercise.target, exercise.measure)
 
     fun canCount(id: String, name: String, equipment: String, target: String, measure: Measure): Boolean {
-        if (!measure.hasReps || target in TooShort) return false
+        if (!measure.hasReps) return false
         val words = "${id.replace('_', ' ')} ${name.forSearch()}"
+        if (target == "abs" && equipment != "leverage machine" && TrunkUp.containsMatchIn(words) && !HandsBusy.containsMatchIn(words)) return true
+        if (target in TooShort) return false
         if (StillHand.containsMatchIn(words) || Short.containsMatchIn(words) || TooSlow.containsMatchIn(words)) return false
         if (LegAlone.containsMatchIn(words) && !ArmKick.containsMatchIn(words) && target != "triceps") return false
         return when (equipment) {

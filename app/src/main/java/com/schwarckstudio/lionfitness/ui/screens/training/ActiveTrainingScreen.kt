@@ -96,9 +96,12 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlideToConfirm
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTour
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
 import com.schwarckstudio.lionfitness.ui.components.kit.SlideState
+import com.schwarckstudio.lionfitness.ui.components.kit.Tour
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.fadeUnder
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
@@ -106,6 +109,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.position
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.swipeTabs
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
 import com.schwarckstudio.lionfitness.ui.components.workouts.IntervalSheet
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
@@ -138,6 +142,7 @@ import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPan
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TrainingPoster
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TryLoad
 import com.schwarckstudio.lionfitness.ui.screens.training.components.TryWarmup
+import com.schwarckstudio.lionfitness.ui.screens.training.components.WatchPill
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WholeWorkout
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutActions
 import com.schwarckstudio.lionfitness.ui.screens.training.components.WorkoutHeader
@@ -179,6 +184,7 @@ fun ActiveTrainingScreen(
     onNavigateToSummary: (String) -> Unit = {},
     /** Por dónde van los que entrenan contigo. */
     pack: @Composable () -> Unit = { PackStrip() },
+    watch: @Composable (ActiveWorkoutState, Modifier) -> Unit = { state, modifier -> WatchPill(state, modifier) },
     viewModel: ActiveTrainingViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -191,6 +197,10 @@ fun ActiveTrainingScreen(
     val navigator = LocalNavigator.current
 
     LaunchedEffect(routineId, repeatSessionId) { viewModel.start(routineId, repeatSessionId) }
+
+    val closedElsewhere by viewModel.closedElsewhere.collectAsStateWithLifecycle()
+    val leave by rememberUpdatedState(onNavigateBack)
+    LaunchedEffect(closedElsewhere) { if (closedElsewhere) leave() }
 
     // Al salir, no antes: así la pantalla no se vacía mientras se abre el resumen
     DisposableEffect(Unit) { onDispose { viewModel.forgetFinishedWorkout() } }
@@ -220,7 +230,7 @@ fun ActiveTrainingScreen(
 
     when {
         state.isActive || state.isFinished -> CompositionLocalProvider(LocalPosterSource provides remember { HazeState() }, LocalFrostSource provides remember { HazeState() }) {
-            TrainingContent(state, ownColor, help, pack, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onUse, onClose ->
+            TrainingContent(state, ownColor, help, pack, watch, viewModel::onEvent, onNavigateBack, onFinished = { state.sessionId?.let { openSummary(it) } }) { weight, onUse, onClose ->
                 val bar by viewModel.barWeight.collectAsStateWithLifecycle()
                 val plates by viewModel.availablePlates.collectAsStateWithLifecycle()
                 PlateCalculatorSheet(weight, bar, plates, viewModel::setBarWeight, viewModel::setAvailablePlates, onClose, onUse)
@@ -268,7 +278,7 @@ private fun TrainingContent(
     state: ActiveWorkoutState,
     ownColor: String?,
     help: TrainingHelp,
-    pack: @Composable () -> Unit,
+    pack: @Composable () -> Unit, watch: @Composable (ActiveWorkoutState, Modifier) -> Unit,
     onEvent: (ActiveTrainingEvent) -> Unit,
     onNavigateBack: () -> Unit,
     onFinished: () -> Unit,
@@ -410,6 +420,7 @@ private fun TrainingContent(
             )
         }
         val hasAll = current != null && actions != null && !typing
+        LionTour(Tour.Train, hasAll && stage == TrainingStage.Set && pager.currentPage == 0 && !folded)
         // En un teléfono bajo, o con la letra grande, mandan el nombre, las series y el reloj: lo demás está deslizando
         val isTall = LocalConfiguration.current.screenHeightDp > RoomForPills * LocalDensity.current.fontScale
         val showsBelow = hasAll && isTall
@@ -423,9 +434,12 @@ private fun TrainingContent(
                 )
             )
             else Column(Modifier.fillMaxSize()) {
-                if (current != null && isTall && !typing && (stage == TrainingStage.Set || stage == TrainingStage.Rest)) OrderPill(
-                    exercises, current, color, { open(it); if (state.isRestTimerRunning) peeking = true }, { goTo(1) }, Modifier.padding(horizontal = LionSpace.x14, vertical = LionSpace.x6)
-                )
+                Row(Modifier.padding(horizontal = LionSpace.x14), verticalAlignment = Alignment.CenterVertically) {
+                    if (current != null && isTall && !typing && (stage == TrainingStage.Set || stage == TrainingStage.Rest)) OrderPill(
+                        exercises, current, color, { open(it); if (state.isRestTimerRunning) peeking = true }, { goTo(1) }, Modifier.weight(1f).padding(vertical = LionSpace.x6).tourSpot(TourSpot.Order)
+                    ) else Spacer(Modifier.weight(1f))
+                    if (!typing) watch(state, Modifier.padding(start = LionSpace.x8).padding(vertical = LionSpace.x6).tourSpot(TourSpot.Watch))
+                }
                     // Arriba cambia lo que se lee; el panel de abajo se queda quieto y solo cambia por dentro
                     // El ejercicio solo cuenta al hacer una serie: si cambia en pleno descanso, el reloj no parpadea
                     AnimatedContent(stage to current?.exerciseId.takeIf { stage == TrainingStage.Set }, Modifier.fillMaxWidth().weight(1f), transitionSpec = { fade using null }, label = "words") { (stage, id) ->

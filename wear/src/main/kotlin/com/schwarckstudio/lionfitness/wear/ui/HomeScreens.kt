@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.watch.ShelfLook
 import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchMeasure
 import com.schwarckstudio.lionfitness.watch.WatchPast
@@ -45,7 +46,6 @@ import com.schwarckstudio.lionfitness.watch.WatchRoutine
 import com.schwarckstudio.lionfitness.watch.WatchWeek
 import com.schwarckstudio.lionfitness.wear.R
 import com.schwarckstudio.lionfitness.wear.WatchUiState
-import com.schwarckstudio.lionfitness.wear.data.ShelfLook
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -120,7 +120,7 @@ internal fun WatchExercise.summary(): String {
         WatchMeasure.DISTANCE -> "${(main.meters ?: 0.0).short()} ${stringResource(R.string.meters_short)}"
         else -> main.asked ?: main.reps.toString()
     }
-    return if (main.weight > 0) "$count × $each, ${main.weight.short()} ${stringResource(R.string.kilos)}" else "$count × $each"
+    return if (main.weight > 0) "$count × $each, ${main.weight.asWeight()} ${stringResource(Weigh.unit)}" else "$count × $each"
 }
 
 /** Los últimos entrenos. Tocar uno lo abre. */
@@ -130,7 +130,7 @@ private fun Recent(past: List<WatchPast>, onOpen: (WatchPast) -> Unit) = Card {
     Say(stringResource(R.string.recent), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
     past.forEach { one ->
         CardLine(
-            one.figure, one.name, listOfNotNull(ago(dayOf(one.startedAt)), if (one.kilos > 0) "${grouped(one.kilos)} ${stringResource(R.string.kilos)}" else stringResource(R.string.minutes, one.minutes)).joinToString(", "),
+            one.figure, one.name, listOfNotNull(ago(dayOf(one.startedAt)), if (one.kilos > 0) "${grouped(one.kilos)} ${stringResource(Weigh.unit)}" else stringResource(R.string.minutes, one.minutes)).joinToString(", "),
             Modifier.clip(RoundedCornerShape(px(40))).clickable(role = Role.Button) { feel?.tap(); onOpen(one) }, plate = Color(one.color), trail = if (one.records > 0) ({ Glyph(UiIcons.Trophy, 30, Gold) }) else null
         )
     }
@@ -150,7 +150,7 @@ fun PastScreen(past: WatchPast) {
             item {
                 Card(look.accent) {
                     Row(Modifier.rolls().fillMaxWidth(), Arrangement.SpaceEvenly) {
-                        if (past.kilos > 0) Fact(grouped(past.kilos), stringResource(R.string.kilos_word))
+                        if (past.kilos > 0) Fact(grouped(past.kilos), stringResource(Weigh.word))
                         Fact("${past.minutes}", stringResource(R.string.minutes_word))
                         Fact("${past.sets}", pluralStringResource(R.plurals.sets_word, past.sets))
                     }
@@ -160,7 +160,7 @@ fun PastScreen(past: WatchPast) {
                 Card {
                     past.lines.forEach { line ->
                         val best = when {
-                            line.weight > 0 -> "${line.weight.short()} ${stringResource(R.string.kilos)} × ${line.reps}"
+                            line.weight > 0 -> "${line.weight.asWeight()} ${stringResource(Weigh.unit)} × ${line.reps}"
                             line.reps > 0 -> "${line.reps} ${stringResource(R.string.reps)}"
                             else -> "${line.seconds ?: 0} ${stringResource(R.string.seconds_short)}"
                         }
@@ -281,7 +281,7 @@ private fun LazyListScope.week(plan: WatchPlan?) {
         Card(Slate) {
             Say(stringResource(R.string.so_far), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)
             Row(Modifier.rolls().fillMaxWidth().padding(top = px(4)), Arrangement.SpaceEvenly) {
-                if (week.kilos > 0) Fact(grouped(week.kilos), stringResource(R.string.kilos_word))
+                if (week.kilos > 0) Fact(grouped(week.kilos), stringResource(Weigh.word))
                 Fact("${week.sets}", pluralStringResource(R.plurals.sets_word, week.sets))
                 Fact("${week.minutes}", stringResource(R.string.minutes_word))
             }

@@ -152,6 +152,8 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.play.services.code.scanner)
     implementation(libs.play.services.wearable)
+    implementation(libs.wear.remote.interactions)
+    implementation(libs.kotlinx.coroutines.guava)
 
     // --- Pruebas ---
     testImplementation(libs.junit)

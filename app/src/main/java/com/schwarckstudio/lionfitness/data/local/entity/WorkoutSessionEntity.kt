@@ -25,6 +25,8 @@ data class WorkoutSessionEntity(
     val maxHeartRate: Int = 0,
     val totalVolumeKg: Double = 0.0,
     val durationSeconds: Long = 0,
+    /** Los segundos en cada zona de pulso, de la más suave a la más fuerte, separados por comas. Null: no se midió. */
+    val pulseZones: String? = null,
 
     // --- Sync Status ---
     val isSynced: Boolean = false,

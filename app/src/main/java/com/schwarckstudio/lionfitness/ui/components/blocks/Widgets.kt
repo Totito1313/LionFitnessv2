@@ -62,6 +62,7 @@ import com.schwarckstudio.lionfitness.domain.logic.HeavyThing
 import com.schwarckstudio.lionfitness.domain.logic.Lift
 import com.schwarckstudio.lionfitness.domain.logic.RoutineKind
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
+import com.schwarckstudio.lionfitness.domain.logic.label
 import com.schwarckstudio.lionfitness.domain.logic.reference
 import com.schwarckstudio.lionfitness.domain.logic.shortName
 import com.schwarckstudio.lionfitness.domain.model.RoutineLook

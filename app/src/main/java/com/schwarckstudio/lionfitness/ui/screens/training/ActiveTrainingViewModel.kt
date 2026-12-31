@@ -77,6 +77,24 @@ class ActiveTrainingViewModel @Inject constructor(
     /** Another workout was opened while one is running: the user decides which one stays. */
     val otherInProgress: StateFlow<Boolean> = _otherInProgress.asStateFlow()
 
+    private val _closedElsewhere = MutableStateFlow(false)
+    /** El reloj descartó el entreno que se estaba viendo: aquí ya no queda nada que enseñar ni que esperar. */
+    val closedElsewhere: StateFlow<Boolean> = _closedElsewhere.asStateFlow()
+
+    /** Lo está quitando esta pantalla, que ya sabe a dónde va después. */
+    private var isOurs = false
+
+    init {
+        viewModelScope.launch {
+            var wasActive = false
+            activeWorkoutManager.state.collect { now ->
+                if (!now.isActive && wasActive && !now.isFinished && !isOurs) _closedElsewhere.value = true
+                if (now.isActive) isOurs = false
+                wasActive = now.isActive
+            }
+        }
+    }
+
     private data class Source(val routineId: String?, val repeatSessionId: String?)
     private var running: Source? = null
 
@@ -98,6 +116,7 @@ class ActiveTrainingViewModel @Inject constructor(
     /** Throws away the workout in progress and starts the one that was asked for. */
     fun replaceWorkout(routineId: String?, repeatSessionId: String?) {
         _otherInProgress.value = false
+        isOurs = true
         activeWorkoutManager.cancelWorkout()
         begin(Source(routineId, repeatSessionId))
     }
@@ -126,7 +145,10 @@ class ActiveTrainingViewModel @Inject constructor(
             is ActiveTrainingEvent.PauseWorkout -> if (!state.value.isPaused) activeWorkoutManager.pauseWorkout()
             is ActiveTrainingEvent.ResumeWorkout -> if (state.value.isPaused) activeWorkoutManager.pauseWorkout()
             is ActiveTrainingEvent.FinishWorkout -> finishWorkout()
-            is ActiveTrainingEvent.CancelWorkout -> activeWorkoutManager.cancelWorkout()
+            is ActiveTrainingEvent.CancelWorkout -> {
+                isOurs = true
+                activeWorkoutManager.cancelWorkout()
+            }
             
             is ActiveTrainingEvent.AddSet -> activeWorkoutManager.addSet(event.exerciseId, event.type)
             is ActiveTrainingEvent.RemoveSet -> activeWorkoutManager.removeSet(event.exerciseId, event.setIndex)

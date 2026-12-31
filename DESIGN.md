@@ -137,6 +137,8 @@ Frases con mayúscula solo al principio.
 | `VehicleDrawing` | Un vehículo de lado, por partes (carrocería, sombra, cristal y rueda), dibujado para la app. `vehicleColorsOn` para un cartel y `vehicleColors` para una tarjeta. No se importan dibujos de fuera |
 | `LionAccordion`, `LionTimeline`, `LionTable` | Filas que se abren, lo que fue pasando (con un punto o con su dibujo, `mark`) y datos en columnas que se ordenan por su título |
 | `LionHint` | Un globo que enseña algo nuevo una sola vez, junto a lo que explica. **Flota: mide cero y no empuja a nadie.** Su clave no se cambia |
+| `LionTour` | La guía de una pantalla, la primera vez: todo se oscurece menos lo que se cuenta, que late, con su tarjeta al lado. Lo que se señala lleva `Modifier.tourSpot`; lo que no está a la vista se salta. Pocos pasos, y solo de lo que no se ve solo: gestos, y lo que se mantiene pulsado. Espera a que la pantalla esté quieta y sin hojas ni permisos delante |
+| `WatchMock`, `PhoneMock` | Los dos aparatos, dibujados con trazos y del color del tema (`ui/components/watch`). Llevan dentro lo que se les ponga. No son la foto de ninguna marca |
 | `LionHeld` | Lo que se mantiene pulsado: se levanta donde está, lo demás se oscurece y a su lado sale una `LionToolbar` |
 | `LionCalendar`, `LionWheel`, `LionTimeWheel` | Un día del mes, y elegir girando |
 | `LionPhrase`, `LionComboField` | Un formulario que se lee como una frase, y un campo que ofrece lo que hay |

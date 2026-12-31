@@ -78,8 +78,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.Hairline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwap
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.BarMaterial
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -306,7 +308,7 @@ private fun BarActions(shown: TopBarContent, modifier: Modifier = Modifier) {
     val width by animateDpAsState(size * count.intValue, spring(stiffness = Spring.StiffnessMediumLow), label = "actions")
     LionSwap(slots, from = SwapFrom.End, alignment = Alignment.CenterEnd, key = { it.isEmpty() }, label = "actionsPill") { now ->
         if (now.isEmpty()) return@LionSwap
-        Box(Modifier.padding(start = LionSpace.x12).shadowRoom(LionSpace.x28).then(modifier).piece().padding(LionSpace.x28).size(width, size).barGlass()) {
+        Box(Modifier.padding(start = LionSpace.x12).shadowRoom(LionSpace.x28).then(modifier).piece().padding(LionSpace.x28).size(width, size).tourSpot(TourSpot.Customize).barGlass()) {
             repeat(MaxActions) { place ->
                 LionSwap(
                     now.getOrNull(now.lastIndex - place), Modifier.align(Alignment.CenterEnd).offset(x = -size * place).requiredSize(size), SwapFrom.Here,

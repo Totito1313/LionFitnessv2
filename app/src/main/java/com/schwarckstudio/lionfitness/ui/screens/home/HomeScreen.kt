@@ -101,8 +101,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTour
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
 import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
+import com.schwarckstudio.lionfitness.ui.components.kit.Tour
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -190,6 +192,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
     if (state.isLoading) return
     val onReady = LocalScreenReady.current
     LaunchedEffect(placed != null) { if (placed != null) onReady() }
+
+    LionTour(Tour.Home, placed != null)
 
     if (isWeighing) MetricSheet(
         BodyMetric.WEIGHT, state.weights, { isWeighing = false }, { it[BodyMetric.WEIGHT]?.let(viewModel::saveWeight); isWeighing = false }, viewModel::deleteWeight

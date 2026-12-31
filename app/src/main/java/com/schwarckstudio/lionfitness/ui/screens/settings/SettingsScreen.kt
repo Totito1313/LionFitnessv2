@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.ui.components.ProfilePhoto
 import com.schwarckstudio.lionfitness.ui.components.coach.GearSheet
 import com.schwarckstudio.lionfitness.ui.components.coach.gearText
@@ -45,7 +46,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
+import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalHints
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -61,8 +64,10 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalHasWatch
 import com.schwarckstudio.lionfitness.ui.theme.LocalModulesOff
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.dayText
@@ -77,6 +82,8 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val motion = LionTheme.tokens.motion
+    val toasts = LocalToasts.current
+    val toursBack = stringResource(R.string.tour_again_done)
     var query by rememberSaveable { mutableStateOf("") }
     var sheet by rememberSaveable { mutableStateOf<GymSheet?>(null) }
     ConfigureTopBar(stringResource(R.string.settings_title), onBackClick = { navigator.back() })
@@ -98,7 +105,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         }
         LionTextField(query, { query = it.take(40) }, placeholder = stringResource(R.string.settings_search), icon = UiIcons.Search)
         AnimatedContent(query.isBlank(), transitionSpec = { fadeIn(tween(motion.short)) togetherWith fadeOut(tween(motion.quick)) }, label = "settings") { isIdle ->
-            if (isIdle) Sections(state, { navigator.navigate(it) }) { sheet = it }
+            if (isIdle) Sections(state, { navigator.navigate(it) }, { viewModel.showToursAgain(); toasts.show(toursBack, LionTone.Success) }) { sheet = it }
             else FoundSettings(query) { found ->
                 found.sheet?.let { sheet = it }
                 (found.screen ?: found.section?.let { Screen.SettingsPage(it) })?.let { navigator.navigate(it) }
@@ -108,11 +115,12 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun Sections(state: SettingsUiState, onOpen: (Screen) -> Unit, onSheet: (GymSheet) -> Unit) {
+private fun Sections(state: SettingsUiState, onOpen: (Screen) -> Unit, onTours: () -> Unit, onSheet: (GymSheet) -> Unit) {
     val unseen = LocalHints.current.seen?.let { seen -> News.entries.count { it.key !in seen } } ?: 0
     Column(Modifier.padding(top = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
         LionGroup(stringResource(R.string.settings_title)) {
-            SettingsSection.entries.forEachIndexed { index, section ->
+            val shown = SettingsSection.entries.filter { it != SettingsSection.Watch || Module.Watch.isOn }
+            shown.forEachIndexed { index, section ->
                 if (index > 0) RowDivider()
                 LionRow(stringResource(section.title), icon = section.icon, subtitle = section.now(state), onClick = { onOpen(Screen.SettingsPage(section)) })
             }
@@ -131,6 +139,8 @@ private fun Sections(state: SettingsUiState, onOpen: (Screen) -> Unit, onSheet: 
         }
         LionGroup(stringResource(R.string.settings_about)) {
             LionRow(stringResource(R.string.nav_news), icon = UiIcons.News, subtitle = stringResource(R.string.news_note), onClick = { onOpen(Screen.News) }, trailing = { CountDot(unseen) })
+            RowDivider()
+            LionRow(stringResource(R.string.tour_again), icon = UiIcons.Tip, subtitle = stringResource(R.string.tour_again_note), onClick = onTours)
             RowDivider()
             LionRow(
                 stringResource(R.string.settings_version), icon = UiIcons.Info, subtitle = BuildConfig.VERSION_NAME, onClick = { onOpen(Screen.License) },
@@ -154,6 +164,7 @@ private fun CountDot(count: Int) {
 private fun SettingsSection.now(state: SettingsUiState): String = when (this) {
     SettingsSection.Look -> listOf(stringResource(state.themeMode.label), state.appearance.accentLabel.lowercase(appLocale), state.appearance.backdrop.label).joinToString(", ")
     SettingsSection.Training -> stringResource(R.string.settings_training_now, clockText(state.restSeconds.toLong()), if (state.effortAsRir) "RIR" else "RPE")
+    SettingsSection.Watch -> stringResource(if (LocalHasWatch.current) R.string.watch_row_note else R.string.watch_row_invite)
     SettingsSection.Layout -> {
         val blocks = state.blocks[BlockPage.Home] ?: 0
         listOf(pluralStringResource(R.plurals.layout_widgets, blocks, blocks), pluralStringResource(R.plurals.layout_sections, state.sections, state.sections)).joinToString(", ")

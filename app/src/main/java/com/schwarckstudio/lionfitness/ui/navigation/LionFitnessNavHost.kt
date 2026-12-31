@@ -87,6 +87,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalBackdrop
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.SwapFrom
+import com.schwarckstudio.lionfitness.ui.components.kit.TourHost
 import com.schwarckstudio.lionfitness.ui.components.kit.awaitCalm
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropReach
 import com.schwarckstudio.lionfitness.ui.components.kit.backdropTouch
@@ -237,7 +238,7 @@ private fun stateKey(index: Int, screen: Screen) = "$index:$screen"
 @Composable
 fun LionFitnessNavHost(navigator: LionNavigator = rememberLionNavigator(Screen.Home)) {
     val toasts = remember { LionToasts() }
-    CompositionLocalProvider(LocalToasts provides toasts) { LionSheetHost { ScreensAndBars(navigator); NewPassword() } }
+    CompositionLocalProvider(LocalToasts provides toasts) { LionSheetHost { TourHost { ScreensAndBars(navigator) }; NewPassword() } }
 }
 
 /** Las pantallas y las barras que flotan encima de ellas. */
@@ -282,6 +283,18 @@ private fun ScreensAndBars(navigator: LionNavigator) {
         if (!openWorkout) return@LaunchedEffect
         mainViewModel.workoutOpened()
         if (navigator.currentScreen.lets(Door.Free)) navigator.navigate(Screen.ActiveTraining)
+    }
+    val closedOnWatch by mainViewModel.closedOnWatch.collectAsStateWithLifecycle()
+    LaunchedEffect(closedOnWatch) {
+        val closed = closedOnWatch ?: return@LaunchedEffect
+        val here = navigator.currentScreen
+        // Si se está entrenando, esa pantalla ya va sola a su resumen
+        if (here is Screen.ActiveTraining || here is Screen.ActiveWorkout || here is Screen.RepeatWorkout) return@LaunchedEffect mainViewModel.watchClosedSeen()
+        mainViewModel.summaryShown()
+        // Al abrir la app mucho después ya no viene a cuento: está en el historial
+        if (System.currentTimeMillis() - closed.at > FRESH_SUMMARY || !here.lets(Door.Free)) return@LaunchedEffect
+        val summary = Screen.WorkoutSummary(closed.sessionId)
+        if (here is Screen.WorkoutSummary) navigator.replace(summary) else navigator.navigate(summary)
     }
     val gym by mainViewModel.openGym.collectAsStateWithLifecycle()
     LaunchedEffect(gym) {
@@ -572,6 +585,9 @@ fun newPlanScreen(routinesTab: Int): Screen = when (routinesTab) {
     1 -> Screen.CreateWeeklyRoutine()
     else -> Screen.CreateProgram()
 }
+
+/** Hasta cuándo se enseña al abrir la app el resumen de un entreno que se terminó en el reloj. */
+private const val FRESH_SUMMARY = 15 * 60_000L
 
 @Composable
 private fun ScreenContent(screen: Screen, navigator: LionNavigator) {

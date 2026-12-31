@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,12 +39,15 @@ import com.schwarckstudio.lionfitness.ui.components.coach.CoachCards
 import com.schwarckstudio.lionfitness.ui.components.coach.CoachViewModel
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.kit.EmptyPoster
+import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionArea
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionLineChart
+import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.figureWithUnit
 import com.schwarckstudio.lionfitness.ui.components.muscles.MuscleSheet
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
@@ -55,9 +60,13 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.rememberFigureHea
 import com.schwarckstudio.lionfitness.ui.components.photos.PhotosCard
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
+import com.schwarckstudio.lionfitness.ui.navigation.SettingsSection
+import com.schwarckstudio.lionfitness.ui.screens.settings.BodyFromWatch
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalHasWatch
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localText
@@ -105,6 +114,11 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     if (hasGoalSheet) WeightGoalSheet(state.goal, weights.lastOrNull()?.value, state.height, { viewModel.setGoal(it); hasGoalSheet = false }) { hasGoalSheet = false }
     if (hasPartsSheet) CompositionSheet(state.points, { hasPartsSheet = false; opened = BodyMetric.FAT }) { hasPartsSheet = false }
 
+    // Con reloj y sin que haya llegado nada de fuera todavía: que se sepa que se puede
+    val offersWatch = LocalHasWatch.current && state.series.values.none { series -> series.any { it.source != null } }
+    var fromWatch by rememberSaveable { mutableStateOf(false) }
+    if (fromWatch) BodyFromWatch({ fromWatch = false }) { fromWatch = false; navigator.navigate(Screen.SettingsPage(SettingsSection.Data)) }
+
     val coached by coach.uiState.collectAsStateWithLifecycle()
     BlockGrid(
         BlockPage.Body, barsPadding(BottomBar.IslandAndRow), if (hasHistory) Modifier.morphingContent(header) else Modifier,
@@ -116,6 +130,13 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                 Block.BodySides -> state.sides.isNotEmpty()
                 Block.BodyRatios -> state.ratios.isNotEmpty()
                 else -> true
+            }
+        },
+        after = {
+            if (offersWatch) item(key = "watch", span = { GridItemSpan(2) }) {
+                LionPill(onClick = { fromWatch = true }) {
+                    PillHeader(stringResource(R.string.watch_body), stringResource(R.string.watch_body_note), trailing = { Icon(UiIcons.ChevronRight, null, Modifier.size(LionIcon.Small), LionTheme.colors.TextTertiary) }) { IconCircle(UiIcons.Watch) }
+                }
             }
         }
     ) { block, size, _ ->

@@ -8,10 +8,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
 import com.schwarckstudio.lionfitness.wear.WatchApp
+import com.schwarckstudio.lionfitness.wear.data.Looks
 import com.schwarckstudio.lionfitness.wear.data.Sounds
 
 /** Lo que se nota en la muñeca al usar el reloj: cada gesto tiene su toque y su microsonido. Los toques son los del sistema, así que se sienten como en las demás apps del reloj. */
-class Feel(private val view: View, private val sounds: Sounds) {
+class Feel(private val view: View, private val sounds: Sounds, private val looks: Looks) {
     /** Una muesca: el número pasó al siguiente. */
     fun tick() = give(Turn.tick, Sounds.Kind.Tick)
 
@@ -27,7 +28,7 @@ class Feel(private val view: View, private val sounds: Sounds) {
     fun done() = give(HapticFeedbackConstants.CONFIRM, Sounds.Kind.Done)
 
     private fun give(touch: Int, sound: Sounds.Kind) {
-        view.performHapticFeedback(touch)
+        if (looks.now.value.touch) view.performHapticFeedback(touch)
         sounds.play(sound)
     }
 
@@ -45,5 +46,5 @@ val LocalFeel = staticCompositionLocalOf<Feel?> { null }
 @Composable
 fun rememberFeel(): Feel {
     val view = LocalView.current
-    return remember(view) { Feel(view, (view.context.applicationContext as WatchApp).sounds) }
+    return remember(view) { (view.context.applicationContext as WatchApp).let { Feel(view, it.sounds, it.looks) } }
 }

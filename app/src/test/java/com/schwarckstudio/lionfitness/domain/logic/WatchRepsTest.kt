@@ -37,6 +37,16 @@ class WatchRepsTest {
     }
 
     @Test
+    fun `counts the sit-ups where the hands go with the chest`() {
+        assertTrue(counts("Abdominales", "body weight", "abs", Measure.BODYWEIGHT))
+        assertTrue(counts("Crunch en polea", "cable", "abs"))
+        assertFalse(counts("Elevación de piernas colgado", "body weight", "abs", Measure.BODYWEIGHT))
+        assertFalse(counts("Crunch inverso", "body weight", "abs", Measure.BODYWEIGHT))
+        assertFalse(counts("Rueda abdominal", "wheel roller", "abs", Measure.BODYWEIGHT))
+        assertFalse(counts("Bicicleta abdominal", "body weight", "abs", Measure.BODYWEIGHT))
+    }
+
+    @Test
     fun `does not promise what it cannot see`() {
         assertFalse(counts("Prensa de piernas", "sled machine", "quads"))
         assertFalse(counts("Extensión de piernas", "leverage machine", "quads"))

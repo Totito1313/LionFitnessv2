@@ -29,6 +29,16 @@ data class LoadRule(
 
     fun volume(mark: Mark, bodyKg: Double?): Double = kilos(mark.weight, bodyKg) * mark.reps * if (isSided) 2 else 1
 
+    /** La misma regla en dos números, para el reloj: cuántas veces cuenta lo apuntado y qué se suma de la persona. Da siempre lo mismo que [volume]. */
+    fun forWatch(bodyKg: Double?): Pair<Double, Double> {
+        val sides = if (isSided) 2 else 1
+        return when {
+            !isHelp -> times.toDouble() * sides to (bodyKg ?: 0.0) * body * sides
+            bodyKg == null -> 0.0 to 0.0
+            else -> -1.0 * sides to bodyKg * body * sides
+        }
+    }
+
     /** «2», «2l», «b64», «b100h»: cómo se guarda lo que la persona decidió. */
     fun write(): String = buildString {
         if (body > 0f) append('b').append((body * 100).toInt()) else append(times)

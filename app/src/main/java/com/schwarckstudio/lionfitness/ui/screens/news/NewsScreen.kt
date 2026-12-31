@@ -45,6 +45,8 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 
 /** Lo nuevo de esta versión, de lo más grande a lo más pequeño. El nombre se guarda para saber qué se ha visto: no se cambia. */
 enum class News(@StringRes val title: Int, @StringRes val text: Int, val icon: ImageVector, val kind: RoutineKind, val screen: Screen) {
+    Watch(R.string.watch_none_title, R.string.news_watch_text, UiIcons.Watch, RoutineKind.Push, Screen.SettingsPage(SettingsSection.Watch)),
+    Goal(R.string.news_goal, R.string.news_goal_text, UiIcons.Goal, RoutineKind.Legs, Screen.Exercises),
     Feed(R.string.news_feed, R.string.news_feed_text, UiIcons.Community, RoutineKind.Push, Screen.Community),
     Figures(R.string.news_figures, R.string.news_figures_text, UiIcons.Barbell, RoutineKind.Legs, Screen.Exercises),
     Challenge(R.string.news_challenge, R.string.news_challenge_text, UiIcons.Trophy, RoutineKind.Full, Screen.Community),

@@ -5,6 +5,8 @@ import com.schwarckstudio.lionfitness.domain.logic.NextSet
 import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
 import com.schwarckstudio.lionfitness.domain.model.LiveWorkoutStats
+import com.schwarckstudio.lionfitness.watch.PulseSoFar
+import com.schwarckstudio.lionfitness.watch.PulseZone
 
 /**
  * Represents the state of the current active workout.
@@ -43,7 +45,10 @@ data class ActiveWorkoutState(
     /** Quedó a medias al cerrarse la app y se recuperó. */
     val wasRestored: Boolean = false,
     
-    // WearOS Connection
+    /** El pulso que va mandando el reloj, y el máximo de la persona, para su zona. */
+    val heart: PulseSoFar = PulseSoFar(),
+    val topPulse: Int = PulseZone.UsualTop,
+    /** El reloj ha medido algo de este entreno. */
     val isWatchConnected: Boolean = false
 ) {
     /** A qué hora se acaba el trabajo por tiempo que está corriendo; null si no hay o está en pausa. */

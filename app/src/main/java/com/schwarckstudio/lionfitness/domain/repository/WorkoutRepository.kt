@@ -12,6 +12,8 @@ interface WorkoutRepository {
     /** Un historial que llega de golpe, entero o nada. [others], las series de aquí que dejan de ser récord. */
     suspend fun saveWorkouts(sessions: List<WorkoutSessionEntity>, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>)
     suspend fun updateWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>)
+    /** El pulso de un entreno ya guardado, medido por el reloj. */
+    suspend fun keepPulse(sessionId: String, average: Int, top: Int, zones: String?)
     suspend fun deleteSession(sessionId: String)
     
     fun getSessionWithSets(sessionId: String): Flow<WorkoutSessionWithSets?>

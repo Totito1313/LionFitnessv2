@@ -26,6 +26,8 @@ import com.schwarckstudio.lionfitness.domain.model.SetInput
 import com.schwarckstudio.lionfitness.domain.model.mark
 import com.schwarckstudio.lionfitness.domain.usecase.GetNextLoadUseCase
 import com.schwarckstudio.lionfitness.watch.LiveWorkout
+import com.schwarckstudio.lionfitness.watch.PulseSoFar
+import com.schwarckstudio.lionfitness.watch.WatchBeat
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -98,7 +100,8 @@ class ActiveWorkoutManager @Inject constructor(
             restTotal = s.restTimeTotal,
             savedAt = now,
             openId = s.openId,
-            interval = s.interval
+            interval = s.interval,
+            pulse = s.heart
         )
     }
 
@@ -126,6 +129,7 @@ class ActiveWorkoutManager @Inject constructor(
                 interval = draft.interval,
                 isPaused = draft.isPaused,
                 liveStats = LiveWorkoutStats(durationSeconds = draft.durationSeconds),
+                heart = draft.pulse,
                 wasRestored = true
             )
             recalculateStats()
@@ -169,12 +173,15 @@ class ActiveWorkoutManager @Inject constructor(
     // --- A la vez que en el reloj ---
 
     /** Sigue aquí un entreno que empezó en el reloj, con el mismo id. Si hay otro a medias no lo toca, y devuelve false. */
-    suspend fun join(live: LiveWorkout, exercises: List<ActiveWorkoutExercise>): Boolean {
+    suspend fun join(live: LiveWorkout, exercises: List<ActiveWorkoutExercise>, insteadOf: String? = null): Boolean {
         restore()
-        if (_state.value.isActive) return _state.value.sessionId == live.id
+        fun isTaken() = _state.value.let { it.isActive && it.sessionId != insteadOf }
+        if (isTaken()) return _state.value.sessionId == live.id
         weigh()
         val known = exercises.map { withHistory(it, live.routineId) }
-        if (_state.value.isActive) return _state.value.sessionId == live.id
+        if (isTaken()) return _state.value.sessionId == live.id
+        // El que se deja se cambia por el nuevo de una vez: si hubiera un momento sin ninguno, la pantalla de entrenar se cerraría
+        if (_state.value.isActive) stopTimers()
         _state.value = ActiveWorkoutState(isActive = true, sessionId = live.id, routineId = live.routineId, routineName = live.name, startTime = live.startedAt, exercises = known)
         startGlobalTimer()
         follow(live)
@@ -754,16 +761,8 @@ class ActiveWorkoutManager @Inject constructor(
             }
         }
         
-        // Simple calorie heuristic if no watch: ~5 kcal per heavy set? Or based on time?
-        // For now, let's keep it simple or rely on watch.
-        // If watch is not connected, maybe we estimate?
-        var kcal = s.liveStats.calories 
-        if (!s.isWatchConnected) {
-             // Heuristic: 0.1 kcal per kg lifted? Or 350kcal/hr * duration?    
-             // Let's use duration if no volume, or simple volume factor.
-             // (Simple Heuristic for user feedback)
-             kcal = (totalVolume * 0.05).toInt() 
-        }
+        // Sin reloj, una idea por los kilos movidos; con él, lo que mide
+        val kcal = if (s.isWatchConnected) s.liveStats.calories else (totalVolume * 0.05).toInt()
 
         _state.update { 
             it.copy(
@@ -792,18 +791,8 @@ class ActiveWorkoutManager @Inject constructor(
                 if (elapsed > 0 && !_state.value.isPaused) {
                     _state.update { 
                         it.copy(
-                            liveStats = it.liveStats.copy(durationSeconds = it.liveStats.durationSeconds + elapsed)
+                            liveStats = it.liveStats.copy(durationSeconds = it.liveStats.durationSeconds + elapsed, heartRate = it.heart.fresh(System.currentTimeMillis()))
                         ) 
-                    }
-                    
-                    // Sync with WearOS
-                    val s = _state.value
-                    if (s.sessionId != null) {
-                        wearableManager.sendActiveWorkoutData(
-                            s.sessionId,
-                            s.routineName,
-                            s.liveStats.durationSeconds
-                        )
                     }
                 }
             }
@@ -866,18 +855,17 @@ class ActiveWorkoutManager @Inject constructor(
         intervalJob?.cancel()
     }
     
-    // --- WearOS Updates ---
-    
-    fun updateBiometrics(hr: Int, kcal: Int) {
-        _state.update { 
-            it.copy(
-                liveStats = it.liveStats.copy(
-                    heartRate = hr,
-                    calories = kcal
-                )
-            ) 
+    /** Una lectura del pulso, con las calorías que cuenta el reloj. [most]: el pulso máximo de la persona, para las zonas. */
+    fun beat(beat: WatchBeat, most: Int) {
+        val now = System.currentTimeMillis()
+        _state.update {
+            if (!it.isActive) return
+            it.copy(heart = if (it.isPaused) it.heart else it.heart.plus(beat.beats, now, most), topPulse = most, isWatchConnected = true, liveStats = it.liveStats.copy(heartRate = beat.beats, calories = maxOf(beat.calories, it.liveStats.calories)))
         }
     }
+
+    /** El pulso del entreno entero, tal como lo midió el reloj. */
+    fun measured(pulse: PulseSoFar, calories: Int) = _state.update { if (it.isActive && pulse.count > 0) it.copy(heart = pulse, isWatchConnected = true, liveStats = it.liveStats.copy(calories = calories)) else it }
 
     private companion object {
         /** Lo que se tarda en cambiar los discos. */

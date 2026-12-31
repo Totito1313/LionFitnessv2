@@ -72,6 +72,7 @@ fun SettingsPageScreen(section: SettingsSection, viewModel: SettingsViewModel = 
         when (section) {
             SettingsSection.Look -> LookPage(state, viewModel)
             SettingsSection.Training -> TrainingPage(state, viewModel)
+            SettingsSection.Watch -> WatchPage()
             SettingsSection.Layout -> LayoutPage(state, viewModel)
             SettingsSection.Modules -> ModulesPage(viewModel::setModulesOff)
             SettingsSection.Community -> CommunityPage()

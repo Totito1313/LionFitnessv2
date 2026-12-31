@@ -50,7 +50,9 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.navigation.LocalNavigator
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -112,7 +114,7 @@ fun BlockGrid(
                 val lift by animateFloatAsState(if (isLifted) 1f else 0f, label = "lift")
                 val hold = remember(item.block) { HoldToDrag { held = item.block } }
                 Box(
-                    enter(item.block)
+                    (if (index == minOf(1, shown.lastIndex)) Modifier.tourSpot(TourSpot.Widget) else if (index == 0) Modifier.tourSpot(TourSpot.Today) else Modifier).then(enter(item.block))
                         .graphicsLayer {
                             scaleX = 1f + 0.03f * lift
                             scaleY = scaleX

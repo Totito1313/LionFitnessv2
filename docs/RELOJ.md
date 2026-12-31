@@ -56,24 +56,44 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 
 - **No se mide dos veces.** Samsung Health ya mide la composición: tener una pantalla propia pedía su permiso para publicar y daba lo mismo. Decidido el 31-dic-2026.
 - Health Connect trae el peso y la grasa. El **músculo** que enseña Samsung no está confirmado que pase: se enseña el peso sin grasa, que sale de los otros dos.
-- **Contar repeticiones.** Busca la dirección en la que más se mueve la muñeca y cuenta las olas que se parecen entre sí; así no entran sacar la barra ni secarse la frente. El número sube
-  mientras se hace la serie y al parar se propone: **se guarda cuando la persona lo confirma**. No sirve donde la mano se queda quieta (prensa, extensiones, femoral, plancha), y ahí no sale.
-  Está probado con movimientos simulados; **falta ajustarlo con series grabadas en un reloj**.
+- **Contar repeticiones.** Busca cada cuánto se repite el movimiento, comparándolo consigo mismo un rato antes, y marca una cresta por repetición en la dirección en la que más se mueve la muñeca. Coger las
+  mancuernas, colocarse o hablar no se parecen a las repeticiones, y ahí se para. El número sube mientras se hace la serie, vibra con cada una y se corrige con el bisel. Hasta estar seguro enseña lo que cree
+  llevar, más apagado. Un respiro a mitad de serie no la parte. No sirve donde la mano se queda quieta (prensa, extensiones, femoral, plancha), y ahí no sale.
 - **En el teléfono** se dice qué ejercicios sabe contar (`WatchReps`) y, en el historial, qué repeticiones contó el reloj (LF-714). Tampoco cuenta las dominadas, las flexiones ni los fondos:
   la mano está quieta en el agarre o en el suelo, y lo que se mueve es el cuerpo.
 - El SDK de sensores de Samsung queda para más adelante, si se quiere la variabilidad o la actividad de la piel: pide permiso para publicar y no funciona en emulador.
 - Es bienestar, no medicina: ni diagnóstico ni avisos de enfermedad.
 
+### Cuánto acierta la cuenta
+
+Medido el 31-dic-2026 con [MM-Fit](https://mmfit.github.io/) (21 personas, relojes en las dos muñecas, 1.232 series con sus repeticiones anotadas) y con series del autor. Los datos no están en el repositorio.
+Media base sirvió para afinar y la otra media para comprobar: con las personas que no había visto, **67 % exactas y 90 % con una de diferencia**.
+
+| Ejercicio | Exactas | Con ±1 |
+|---|---|---|
+| Elevaciones laterales | 94 % | 99 % |
+| Remo con mancuernas | 91 % | 100 % |
+| Sentadilla | 82 % | 97 % |
+| Flexiones | 64 % | 87 % |
+| Press de hombro | 49 % | 94 % |
+| Abdominales | 48 % | 85 % |
+| Extensión de tríceps | 33 % | 81 % |
+
+- El curl de esa base es alterno (cada muñeca hace la mitad), y así lo cuenta: cinco de cada diez.
+- En los descansos cuenta algo que no era en 20 de 1.160 ratos. Si pasa, la serie de verdad ocupa su sitio.
+- Las series del autor (press inclinado y laterales, de 10): 10, 10, 11 y 10.
+- La última repetición, llegando al fallo, puede tardar casi el doble: se admite hasta un 40 % más que las de en medio.
+
 ## Fuera de la app
 
-- **Widgets.** Seis (Hoy, Semana, Cuerpo, Kilos, Racha, Récord), cada uno en burbuja (1×1), pequeño (2×1) y grande (2×2): la misma regla que en el teléfono. Una sola pieza de Glance sirve
-  de widget en One UI 9 y de tarjeta a pantalla completa en los anteriores; lo convierte el sistema.
-- **Burbujas.** Son las complicaciones de Wear OS, así que valen en cualquier carátula: empezar lo de hoy, empezar una rutina concreta, la semana y los kilos.
+- **Widgets.** Seis (Lo que toca, Semana, Cuerpo, Kilos, Racha, Récord), en pequeño y grande. Una sola pieza de Glance sirve de widget en Wear OS 7 y de mosaico en los de antes; lo convierte el sistema. Van como
+  una imagen que pinta `Painter`, la única manera de llevar allí las letras de la app; lo que dicen se escribe aparte, para TalkBack. `PainterTest` los pinta, y de ahí salen las vistas previas.
+- **Burbujas.** Son las complicaciones de Wear OS, el 1 × 1 del reloj, y valen en cualquier carátula: lo que toca, la semana y, para la carátula Cuerpo, el dibujo de hoy. En el descanso, la cuenta atrás.
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Hecha (`WorkoutService`) y vista en Wear OS 7. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
-- **Carátula.** Cuerpo, Tablero, Hierro y Cronógrafo, en Watch Face Format. La de Cuerpo enciende los músculos de lo que toca hoy (el dibujo lo da la app como complicación, y cambia solo) y
-  lleva el botón que arranca la sesión. Las burbujas y los arcos del borde son **huecos**: aceptan los datos de LionFitness o los de cualquier app, Samsung incluida (batería, tiempo, pasos, energía). La app trae una puesta y la activa con permiso **una sola vez**: después la elige la persona. Solo cabe una por app, así
-  que las cuatro son estilos de la misma. La de un disco de pesas se descartó: decía poco.
+- **Carátulas.** Cuerpo y Hierro, en Watch Face Format y con siete colores; Tablero y Cronógrafo están dibujadas y sin hacer. La de Cuerpo enciende los músculos de lo que toca hoy: el dibujo se lo da la app como
+  complicación, y por eso cambia sola. Las burbujas son **huecos**: aceptan los datos de LionFitness o los de cualquier app, Samsung incluida. `scripts/caratulas/caratulas.py` las escribe, las arma, las firma y las pasa por el
+  validador de Google; el resultado va en `wear/src/main/assets/faces`. La app guarda **una** en el reloj y la pone en la muñeca con permiso **una sola vez**: después la elige la persona.
 
 ## Fases
 

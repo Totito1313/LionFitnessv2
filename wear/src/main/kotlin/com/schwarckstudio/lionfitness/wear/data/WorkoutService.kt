@@ -20,6 +20,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.wear.ongoing.OngoingActivity
 import androidx.wear.ongoing.Status
+import com.schwarckstudio.lionfitness.watch.PulseZone
 import com.schwarckstudio.lionfitness.watch.WatchWorkout
 import com.schwarckstudio.lionfitness.wear.MainActivity
 import com.schwarckstudio.lionfitness.wear.R
@@ -33,8 +34,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -44,7 +47,8 @@ import kotlinx.coroutines.launch
  */
 class WorkoutService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val store by lazy { (application as WatchApp).store }
+    private val app by lazy { application as WatchApp }
+    private val store by lazy { app.store }
     private val sounds by lazy { (application as WatchApp).sounds }
     private val awake by lazy { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LionFitness:workout") }
     private var following: Job? = null
@@ -67,6 +71,13 @@ class WorkoutService : Service() {
     private suspend fun follow() = coroutineScope {
         launch { store.workout.map { it?.takeUnless(WatchWorkout::isPaused)?.restUntil }.distinctUntilChanged().collect(::setBell) }
         launch { store.workout.map { it != null && !it.isPaused }.distinctUntilChanged().collect { if (it) awake.acquire(LongestWorkout) else if (awake.isHeld) awake.release() } }
+        // El pulso va con el entreno: empieza, para y termina con él
+        launch { combine(store.workout.map { it != null }.distinctUntilChanged(), app.looks.now.map { it.pulse }) { isTraining, isWanted -> isTraining && isWanted }.distinctUntilChanged().collect { if (it) app.heart.start() else app.heart.stop() } }
+        launch { store.workout.map { it?.isPaused }.distinctUntilChanged().collect { if (it != null) app.heart.pause(it) } }
+        launch { app.heart.beat.filterNotNull().collect { beat ->
+            store.workout.value?.let { store.setWorkout(it.beat(beat.beats, beat.at, store.plan.value?.topPulse ?: PulseZone.UsualTop)) }
+            app.phone.tellBeat(beat)
+        } }
         // Girar el bisel cambia el peso muchas veces por segundo: se enseña donde se para
         launch { store.workout.debounce(300).collect { if (it == null) leave() else getSystemService(NotificationManager::class.java).notify(Id, notificationOf(it)) } }
     }
@@ -125,6 +136,7 @@ class WorkoutService : Service() {
     }
 
     override fun onDestroy() {
+        app.scope.launch { app.heart.stop() }
         scope.cancel()
         if (awake.isHeld) awake.release()
         super.onDestroy()

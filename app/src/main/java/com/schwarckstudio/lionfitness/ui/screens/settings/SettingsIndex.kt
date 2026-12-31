@@ -24,6 +24,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
+import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.foundIn
 import com.schwarckstudio.lionfitness.domain.logic.matching
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
@@ -39,12 +40,14 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
+import com.schwarckstudio.lionfitness.ui.theme.isOn
 
 @get:StringRes
 internal val SettingsSection.title: Int
     get() = when (this) {
         SettingsSection.Look -> R.string.settings_look
         SettingsSection.Training -> R.string.settings_when_training
+        SettingsSection.Watch -> R.string.watch_title
         SettingsSection.Layout -> R.string.settings_layout
         SettingsSection.Modules -> R.string.settings_modules
         SettingsSection.Community -> R.string.nav_community
@@ -56,6 +59,7 @@ internal val SettingsSection.icon: ImageVector
     get() = when (this) {
         SettingsSection.Look -> UiIcons.Palette
         SettingsSection.Training -> UiIcons.Barbell
+        SettingsSection.Watch -> UiIcons.Watch
         SettingsSection.Layout -> UiIcons.Widgets
         SettingsSection.Modules -> UiIcons.Layers
         SettingsSection.Community -> UiIcons.Community
@@ -100,6 +104,10 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     LastTime(R.string.settings_previous, R.string.find_previous, SettingsSection.Training),
     KeepAwake(R.string.settings_keep_screen, R.string.find_screen, SettingsSection.Training),
     Company(R.string.settings_backdrop_trains, R.string.find_backdrop, SettingsSection.Training),
+    WatchLook(R.string.watch_set, R.string.find_watch, SettingsSection.Watch),
+    WatchShelf(R.string.watch_shelf, R.string.find_watch, SettingsSection.Watch),
+    WatchCounts(R.string.watch_counts, R.string.find_watch, SettingsSection.Watch),
+    WatchPulse(R.string.watch_pulse, R.string.find_watch, SettingsSection.Watch),
     HomeBlocks(R.string.blocks_customize_home, R.string.find_blocks, screen = Screen.Customize(BlockPage.Home)),
     ProgressBlocks(R.string.blocks_customize_progress, R.string.find_blocks, screen = Screen.Customize(BlockPage.Progress)),
     Bar(R.string.island_title, R.string.find_bar, screen = Screen.Island),
@@ -129,7 +137,9 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
 internal fun FoundSettings(query: String, onOpen: (Setting) -> Unit) {
     val names = Setting.entries.associateWith { stringResource(it.title) }
     val words = Setting.entries.associateWith { stringResource(it.words) }
-    val found = remember(query, names) { matching(Setting.entries, query, { names.getValue(it) }, { words.getValue(it) }) }
+    // Lo apagado en Funciones tampoco se encuentra
+    val hasWatch = Module.Watch.isOn
+    val found = remember(query, names, hasWatch) { matching(Setting.entries.filter { hasWatch || it.section != SettingsSection.Watch }, query, { names.getValue(it) }, { words.getValue(it) }) }
     if (found.isEmpty()) return LionCard(Modifier.fillMaxWidth()) { LionEmpty(UiIcons.Search, stringResource(R.string.settings_not_found, query.trim()), stringResource(R.string.settings_not_found_note)) }
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
         found.forEachIndexed { index, setting ->

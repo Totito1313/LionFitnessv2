@@ -4,6 +4,7 @@ import com.schwarckstudio.lionfitness.data.local.entity.DeviceSource
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.logic.savedZones
 import com.schwarckstudio.lionfitness.domain.logic.setsFor
 import com.schwarckstudio.lionfitness.domain.model.Records
 import com.schwarckstudio.lionfitness.domain.model.mark
@@ -18,7 +19,11 @@ class SaveWatchWorkoutUseCase @Inject constructor(
     private val workouts: WorkoutRepository, private val exercises: ExerciseRepository, private val routines: RoutinesRepository, private val completeInPlan: CompleteRoutineInPlanUseCase
 ) {
     suspend operator fun invoke(done: DoneOnWatch) {
-        if (workouts.getAllSessions().first().any { it.id == done.id }) return
+        workouts.getSessionWithSets(done.id).first()?.let { saved ->
+            // Lo guardó el teléfono, que quizá no oyó el pulso entero: el reloj es quien lo midió
+            if (done.averagePulse > 0 && saved.session.pulseZones != done.zones.savedZones()) workouts.keepPulse(done.id, done.averagePulse, done.topPulse, done.zones.savedZones())
+            return
+        }
         val catalog = exercises.getAllExercises().first().associateBy { it.id }
         val records = done.sets.withIndex().filter { it.value.type != WatchSet.WARMUP }.groupBy { it.value.exerciseId }.mapNotNull { (id, sets) ->
             val exercise = catalog[id] ?: return@mapNotNull null
@@ -32,7 +37,7 @@ class SaveWatchWorkoutUseCase @Inject constructor(
         workouts.saveWorkout(
             WorkoutSessionEntity(
                 id = done.id, routineId = routineId, name = done.name, startTime = done.startedAt, endTime = done.endedAt, source = DeviceSource.WATCH_STANDALONE, totalCalories = done.calories,
-                avgHeartRate = done.averagePulse, maxHeartRate = done.topPulse, totalVolumeKg = done.kilos, durationSeconds = done.seconds
+                avgHeartRate = done.averagePulse, maxHeartRate = done.topPulse, totalVolumeKg = done.kilos, durationSeconds = done.seconds, pulseZones = done.zones.savedZones()
             ), saved
         )
         if (routineId != null) completeInPlan(done.id, routineId)

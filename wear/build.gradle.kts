@@ -70,6 +70,10 @@ abstract class CopyFromPhone : DefaultTask() {
             from(phone) { include("drawable/fig_*.xml", "drawable/ic_launcher*.xml", "drawable/ic_stat_lion.xml", "font/anton_regular.ttf", "font/quicksand_variable.ttf", "mipmap-*/**", "values/ic_launcher_background.xml") }
             into(copied)
         }
+        // «Como 3 neveras»: las mismas palabras en los dos, y escritas una sola vez
+        val heavy = Regex("""<plurals name="heavy_.*?</plurals>""", RegexOption.DOT_MATCHES_ALL)
+        for (folder in listOf("values", "values-en")) copied.get().file("$folder/heavy.xml").asFile.apply { parentFile.mkdirs() }
+            .writeText(heavy.findAll(phone.get().file("$folder/strings.xml").asFile.readText()).joinToString("\n", "<resources>\n", "\n</resources>\n") { it.value })
     }
 }
 
@@ -102,7 +106,16 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.wear.compose.foundation)
     implementation(libs.wear.ongoing)
+    // Los widgets de Wear OS 7. Son versiones alfa: es lo único que hay para el carrusel nuevo
+    implementation(libs.glance.wear)
+    implementation(libs.glance.wear.core)
+    implementation(libs.compose.remote.creation)
+    implementation(libs.compose.remote.core)
+    implementation(libs.wear.complications)
+    implementation(libs.wear.facepush)
     implementation(libs.play.services.wearable)
+    implementation(libs.health.services)
+    implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

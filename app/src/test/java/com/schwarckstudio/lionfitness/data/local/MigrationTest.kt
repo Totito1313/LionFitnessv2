@@ -239,6 +239,19 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun version32KeepsItsWorkoutsAndTheirPulseHasNoZonesYet() = runBlocking {
+        create(32) {
+            execSQL("INSERT INTO workout_sessions (id, name, startTime, endTime, source, totalCalories, avgHeartRate, maxHeartRate, totalVolumeKg, durationSeconds, isSynced, updatedAt) VALUES ('w', 'Empuje', 1, 2, 'PHONE', 0, 121, 158, 0, 0, 0, 0)")
+        }
+
+        val db = open()
+        assertEquals(listOf(121, 158, null), db.workoutDao().getAllSessions().first().single().let { listOf(it.avgHeartRate, it.maxHeartRate, it.pulseZones) })
+        db.workoutDao().keepPulse("w", 125, 160, "0,60,120,30,0")
+        assertEquals(listOf(125, 160, "0,60,120,30,0"), db.workoutDao().getAllSessions().first().single().let { listOf(it.avgHeartRate, it.maxHeartRate, it.pulseZones) })
+        db.close()
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }

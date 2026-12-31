@@ -14,6 +14,7 @@ import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.Care
 import com.schwarckstudio.lionfitness.domain.logic.CompetitorPlace
+import com.schwarckstudio.lionfitness.domain.logic.ExerciseGoal
 import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.MOST_REPS
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
@@ -58,7 +59,9 @@ data class ExerciseDetailUiState(
     /** La zona que la persona cuida y este ejercicio carga, y otro parecido que no la carga. */
     val care: Care? = null, val instead: Exercise? = null,
     /** Solo en los tres de competición: dónde queda uno. [lacksBody]: falta saber cuánto pesa la persona, o con quién compararla. */
-    val rivals: CompetitorPlace? = null, val lacks: Lacks? = null
+    val rivals: CompetitorPlace? = null, val lacks: Lacks? = null,
+    /** A dónde quiere llegar, si lo ha dicho. */
+    val goal: ExerciseGoal? = null
 )
 
 @HiltViewModel
@@ -88,7 +91,11 @@ class ExerciseDetailViewModel @Inject constructor(
             val care = exercise?.let { one -> cares.firstOrNull { one.strains(listOf(it)) } }
             val (rivals, lacks) = rivalsOf(id, all, gender, weight)
             ExerciseDetailUiState(exercise, all.sessionsOf(id), getNextLoad(id), exercise?.let { baseOf(it) }, routines, similar, care, if (care == null) null else similar.firstOrNull { !it.exercise.strains(cares) }?.exercise, rivals, lacks)
-        }
+        }.combine(settings.exerciseGoals) { state, goals -> state.copy(goal = goals[id]) }
+    }
+
+    fun setGoal(exerciseId: String, goal: ExerciseGoal?) {
+        viewModelScope.launch { settings.setExerciseGoal(exerciseId, goal) }
     }
 
     fun stateOf(exerciseId: String): StateFlow<ExerciseDetailUiState> = shown[exerciseId]
