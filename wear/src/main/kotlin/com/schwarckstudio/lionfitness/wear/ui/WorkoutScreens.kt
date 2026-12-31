@@ -232,7 +232,17 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
                 Big(clock(left.toLong()), 146)
                 val next = workout.set
                 val exercise = workout.exercise
-                if (next != null && exercise != null) Say(stringResource(R.string.next_set, if (next.weight > 0) "${next.weight.short()} ${stringResource(R.string.kilos)} × ${next.asked ?: next.reps}" else exercise.name), 27, Modifier.width(px(390)))
+                if (next != null && exercise != null) {
+                    val reps = next.asked ?: next.reps.takeIf { it > 0 }?.toString()
+                    // Si cambia el ejercicio, lo primero es saber cuál viene
+                    val what = when {
+                        workout.now?.exercise != workout.last?.exercise -> exercise.name
+                        next.weight > 0 -> "${next.weight.short()} ${stringResource(R.string.kilos)} × ${reps ?: "-"}"
+                        reps != null -> "$reps ${stringResource(R.string.reps)}"
+                        else -> clock((next.seconds ?: 0).toLong())
+                    }
+                    Say(stringResource(R.string.next_set, what), if (what.length > 18) 24 else 27, Modifier.width(px(400)))
+                }
                 Row(Modifier.padding(top = px(14)), Arrangement.spacedBy(px(16)), Alignment.CenterVertically) {
                     Round(80, look.deep, stringResource(R.string.less_rest), { onMove(-15) }) { Say("−15", 27) }
                     Round(104, Color.White, stringResource(R.string.go_on), UiIcons.Skip, 48, onGo, tint = Coal)
