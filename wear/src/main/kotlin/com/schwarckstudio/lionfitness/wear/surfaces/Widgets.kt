@@ -30,6 +30,7 @@ import com.schwarckstudio.lionfitness.wear.MainActivity
 import com.schwarckstudio.lionfitness.wear.R
 import com.schwarckstudio.lionfitness.wear.WatchApp
 import com.schwarckstudio.lionfitness.wear.ui.grouped
+import kotlin.math.roundToInt
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.combine
@@ -44,14 +45,27 @@ private fun picture(image: Bitmap, said: String): WearWidgetData = WearWidgetDoc
     RemoteBox(RemoteModifier.fillMaxSize().clickable(open)) { }
 }
 
-private val WearWidgetParams.shape: Size get() = if (containerType == ContainerInfo.CONTAINER_TYPE_SMALL) Painter.Small else if (containerType == ContainerInfo.CONTAINER_TYPE_LARGE) Painter.Large else Size(464f, 464f)
+/**
+ * Lo que mide de verdad en este reloj: pintado a otra proporción, el sistema lo recorta por los lados y se come lo escrito. El sistema dice lo que queda dentro de sus márgenes, y el fondo llega
+ * hasta el borde.
+ */
+private fun WearWidgetParams.sizeIn(context: Context): Size {
+    val density = context.resources.displayMetrics.density
+    fun whole(inside: Float, edge: Float) = ((inside + edge * 2) * density).roundToInt().toFloat()
+    return when {
+        widthDp > 0 && heightDp > 0 -> Size(whole(widthDp, horizontalPaddingDp), whole(heightDp, verticalPaddingDp))
+        containerType == ContainerInfo.CONTAINER_TYPE_SMALL -> Painter.Small
+        containerType == ContainerInfo.CONTAINER_TYPE_LARGE -> Painter.Large
+        else -> Size(Painter.Wide, Painter.Wide)
+    }
+}
 
 /** Lo que toca hoy y, entrenando, por dónde se va. */
 class NextWidget : GlanceWearWidget() {
     override suspend fun provideWidgetData(context: Context, params: WearWidgetParams): WearWidgetData {
         val store = (context.applicationContext as WatchApp).store
         val glance = glanceOf(context, store.plan.value, store.workout.value)
-        return picture(Painter(context).next(glance, params.shape), listOfNotNull(glance?.label, glance?.title, glance?.detail).joinToString(", "))
+        return picture(Painter(context).next(glance, params.sizeIn(context)), listOfNotNull(glance?.label, glance?.title, glance?.detail).joinToString(", "))
     }
 }
 
@@ -64,7 +78,7 @@ class NextWidgetService : GlanceWearWidgetService() {
 abstract class PlanWidget(private val paint: Painter.(WatchPlan?, Size) -> Bitmap, private val say: (Context, WatchPlan?) -> String) : GlanceWearWidget() {
     override suspend fun provideWidgetData(context: Context, params: WearWidgetParams): WearWidgetData {
         val plan = (context.applicationContext as WatchApp).store.plan.value
-        return picture(Painter(context).paint(plan, params.shape), say(context, plan))
+        return picture(Painter(context).paint(plan, params.sizeIn(context)), say(context, plan))
     }
 }
 

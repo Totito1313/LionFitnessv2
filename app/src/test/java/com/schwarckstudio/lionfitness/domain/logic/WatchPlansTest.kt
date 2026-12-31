@@ -63,6 +63,11 @@ class WatchPlansTest {
     }
 
     @Test
+    fun `the name of the watch goes without its pairing code`() {
+        assertEquals(listOf("Galaxy Watch9", "Pixel Watch 4", "Mi reloj (azul)", "(AB12)"), listOf("Galaxy Watch9 (AB12)", "Pixel Watch 4", "Mi reloj (azul)", "(AB12)").map(::watchName))
+    }
+
+    @Test
     fun `a big plan fits in one message`() {
         val one = watch(List(5) { asked(it + 1, 6, 8, 67.5) })
         val routine = one.copy(exercises = List(8) { one.exercises.single().copy(id = "lf_barbell_bench_press_medium_grip_$it") })

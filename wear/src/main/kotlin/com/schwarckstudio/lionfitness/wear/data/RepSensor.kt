@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 /** Lo que se lleva contado de la serie, y hace cuánto que no hay otra. Escucha solo mientras alguien lo mira. */
 class RepSensor(context: Context) {
@@ -54,7 +55,10 @@ class RepSensor(context: Context) {
                 manager.unregisterListener(ear)
                 if (BuildConfig.KEEPS_MOTION) record(kept.toList(), tally.reps)
             }
-        }.conflate().filter { tally.hear(it) }.map { tally.seen }.flowOn(Dispatchers.Default)
+        }.conflate().filter { tally.hear(it) }.onEach {
+            // Al cerrarse la cuenta está la serie entera a la vista; si luego se tarda en darla por hecha, ya se habría ido
+            if (BuildConfig.KEEPS_MOTION && tally.isOver && tally.maybe == 0) record(it, tally.reps)
+        }.map { tally.seen }.flowOn(Dispatchers.Default)
     }
 
     /** Solo en las versiones de prueba, y sin salir del reloj: el movimiento de la serie y lo que se contó, para afinar la cuenta con series de verdad. */

@@ -55,8 +55,10 @@ class RepTally(private val goal: IntRange? = null) {
         if (reps == 0) return maybe != before && maybe > 1
         if (seen.isLikely && base + seen.reps == reps) lastAt = maxOf(lastAt, now - seen.quiet)
         if (now - lastAt < RepCount.quietFor(each)) return false
-        // Con la serie entera a la vista se sabe mejor cuál fue la última: el gesto de dejar el peso se quita
-        if (seen.isSure && base + seen.reps in reps - Extra until reps) reps = base + seen.reps
+        // Con la serie entera a la vista se sabe mejor cuál fue la última: el gesto de dejar el peso se quita. Pero solo si lo que falta es del final; si acaba donde siempre y ve menos, es que
+        // ya no reconoce las primeras, y esas se hicieron
+        val lost = reps - base - seen.reps
+        if (seen.isSure && lost in 1..Extra && lastAt - (now - seen.quiet) >= each * (lost - 0.5)) reps -= lost
         isOver = true
         closed = reps
         since = now

@@ -29,3 +29,7 @@ keystore.properties
 /.idea/appInsightsSettings.xml
 /.idea/copilot.*
 /.kotlin/
+
+# Lo que deja Android Studio al firmar
+/app/release/
+/wear/release/

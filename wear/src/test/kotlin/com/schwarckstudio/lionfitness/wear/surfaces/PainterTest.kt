@@ -2,6 +2,8 @@ package com.schwarckstudio.lionfitness.wear.surfaces
 
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import com.schwarckstudio.lionfitness.watch.WatchDay
 import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchPlan
@@ -11,6 +13,7 @@ import com.schwarckstudio.lionfitness.watch.WatchSet
 import com.schwarckstudio.lionfitness.watch.WatchStats
 import com.schwarckstudio.lionfitness.watch.WatchWeek
 import java.io.File
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -56,6 +59,38 @@ class PainterTest {
         painter.face(glance!!).kept("face")
         painter.medal(glance, 120).kept("medal")
         painter.next(null, Painter.Large).kept("empty")
+    }
+
+    /** Si una caja de texto, sin el aire de arriba y de abajo de la letra, queda dentro de la píldora de [tall] de alto. */
+    private fun Rect.isInPill(tall: Float): Boolean {
+        val round = minOf(tall, Painter.Wide) / 2
+        val air = height * 0.2f
+        return listOf(top + air, bottom - air).all { y ->
+            val away = if (y < round) round - y else if (y > tall - round) y - (tall - round) else 0f
+            val side = round - sqrt((round * round - away * away).coerceAtLeast(0f))
+            left >= side + 3f && right <= Painter.Wide - side - 3f
+        }
+    }
+
+    @Test
+    fun `nothing written is lost in the round ends of the widget`() {
+        val painter = Painter(context)
+        val long = "Elevaciones laterales en máquina"
+        val resting = AtAGlance(long, "Serie 12 de 12", "Descanso hasta las 18:45", Blue, chest, true, false, isTraining = true)
+        val heavy = plan.copy(week = plan.week!!.copy(kilos = 112_950.0, sets = 131, minutes = 1_107), stats = plan.stats.copy(streak = 128, kilos = plan.stats.kilos + 112_950.0, record = plan.stats.record!!.copy(exercise = long, weight = 182.5, reps = 12)))
+        // El de su reloj, el de uno más pequeño, y el mosaico redondo de los que no tienen widgets
+        for (size in listOf(Painter.Small, Painter.Large, Size(408f, 160f), Size(408f, 296f), Size(450f, 450f))) {
+            val tall = size.height * Painter.Wide / size.width
+            for ((which, paint) in listOf<Pair<String, () -> Unit>>(
+                "next" to { painter.next(resting, size) }, "today" to { painter.next(glanceOf(context, plan, null), size) }, "none" to { painter.next(null, size) }, "week" to { painter.week(heavy, size) }, "body" to { painter.body(heavy, size) },
+                "kilos" to { painter.kilos(heavy, size) }, "streak" to { painter.streak(heavy, size) }, "record" to { painter.record(heavy, size) }, "no record" to { painter.record(plan.copy(stats = WatchStats()), size) }
+            )) {
+                paint()
+                assertTrue(painter.written.isNotEmpty())
+                painter.written.forEach { assertTrue("$which at $size loses $it", it.isInPill(tall)) }
+                if (which == "today" || which == "week") assertEquals("$which at $size", emptyList<String>(), painter.cut)
+            }
+        }
     }
 
     @Test

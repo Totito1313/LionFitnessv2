@@ -37,6 +37,21 @@ class RepTallyTest {
     }
 
     @Test
+    fun `when it closes it only takes back what was at the end`() {
+        // Diez, y al parar solo reconoce ocho que acaban en la misma: las dos primeras se hicieron
+        val first = RepTally()
+        first.take(sure(10, each = 3_500), 36_000)
+        assertTrue(first.take(sure(8, quiet = 6_700, each = 3_500), 42_400))
+        assertTrue(first.isOver)
+        assertEquals(10, first.reps)
+        // Diez, pero la serie acababa dos antes: lo último fue dejar el peso
+        val last = RepTally()
+        last.take(sure(10, each = 3_500), 36_000)
+        assertTrue(last.take(sure(8, quiet = 13_700, each = 3_500), 42_400))
+        assertEquals(8, last.reps)
+    }
+
+    @Test
     fun `chatting before the set does not get in the way of the real one`() {
         val tally = RepTally()
         tally.take(sure(4), 10_000)

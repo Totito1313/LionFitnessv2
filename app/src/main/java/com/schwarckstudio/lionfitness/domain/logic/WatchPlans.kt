@@ -15,6 +15,9 @@ import com.schwarckstudio.lionfitness.watch.WatchMeasure
 import com.schwarckstudio.lionfitness.watch.WatchRoutine
 import com.schwarckstudio.lionfitness.watch.WatchSet
 
+/** «Galaxy Watch9 (AB12)» es «Galaxy Watch9»: el código es para distinguirlo al vincularlo, y aquí ya se sabe cuál es. */
+fun watchName(told: String): String = told.replace(Regex("""\s*\([0-9A-Z]{4}\)$"""), "").trim().ifEmpty { told }
+
 /** Cómo se dibuja en el reloj lo que acompaña, sin ir a fondo. */
 private const val HELPER = 0.6f
 

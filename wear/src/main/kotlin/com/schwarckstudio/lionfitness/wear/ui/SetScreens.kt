@@ -204,9 +204,13 @@ private fun RepsWheel(numbers: SetNumbers, size: Int, tall: Int, modifier: Modif
 @Composable
 private fun swapped(isOn: Boolean) = animateFloatAsState(if (isOn) 1f else 0f, spring(0.78f, Spring.StiffnessMediumLow), label = "swap")
 
+private const val NameWide = 290
+
 @Composable
 private fun Heading(numbers: SetNumbers, look: Look, modifier: Modifier, align: Alignment.Horizontal = Alignment.Start) = Column(modifier, horizontalAlignment = align) {
-    Name(numbers.exercise.name, 28, 15, Modifier.width(px(250)), if (align == Alignment.Start) TextAlign.Start else TextAlign.Center)
+    // Siempre en una línea: con dos, la segunda caía encima del peso. Entero se ve al presentarlo y en la lista
+    val name = numbers.exercise.name
+    Say(name, (NameWide / (name.length * 0.54f)).coerceIn(19f, 28f), Modifier.width(px(NameWide)), align = if (align == Alignment.Start) TextAlign.Start else TextAlign.Center)
     Say(if (numbers.set.type == WatchSet.WARMUP) stringResource(R.string.warmup) else stringResource(R.string.set_of, numbers.index + 1, numbers.exercise.sets.size), 24, color = look.pale)
 }
 

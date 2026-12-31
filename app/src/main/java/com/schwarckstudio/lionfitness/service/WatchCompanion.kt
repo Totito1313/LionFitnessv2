@@ -12,6 +12,7 @@ import com.google.android.gms.wearable.Wearable
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
 import com.schwarckstudio.lionfitness.domain.logic.Module
+import com.schwarckstudio.lionfitness.domain.logic.watchName
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.watch.PulseZone
 import com.schwarckstudio.lionfitness.watch.WatchBeat
@@ -75,7 +76,7 @@ class WatchCompanion @Inject constructor(
         val one = near.firstOrNull { node -> withApp.any { it.id == node.id } } ?: near.firstOrNull() ?: withApp.firstOrNull() ?: return@quietly null
         val hasApp = withApp.any { it.id == one.id }
         if (hasApp && !settings.hasWatch.first()) settings.setHasWatch(true)
-        WatchNow(one.displayName, hasApp, near.any { it.id == one.id }, if (hasApp) read(WatchPaths.STATE, WatchState.serializer()) else null)
+        WatchNow(watchName(one.displayName), hasApp, near.any { it.id == one.id }, if (hasApp) read(WatchPaths.STATE, WatchState.serializer()) else null)
     }
 
     /** Los cambia la persona en el teléfono. */

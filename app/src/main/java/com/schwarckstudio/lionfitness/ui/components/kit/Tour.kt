@@ -74,7 +74,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import kotlinx.coroutines.delay
 
 /** Algo que se señala en una guía. El nombre lo pone quien lo dibuja, con [tourSpot]. */
-enum class TourSpot { Today, Bar, Customize, Wheels, Done, Sets, Clock, Order, Watch, Range, Widget, WorkoutRow, Week }
+enum class TourSpot { Today, Poster, Bar, Customize, Wheels, Done, Sets, Clock, Order, Watch, Range, Widget, WorkoutRow, Week }
 
 /** Un paso: qué se deja a la vista y qué se cuenta de ello. */
 class TourStep(val spot: TourSpot, @StringRes val title: Int, @StringRes val text: Int)
@@ -118,9 +118,12 @@ class TourGuide {
 
     val isRunning: Boolean get() = running != null
 
+    /** El cartel entero de Inicio se mete por debajo de la hoja: de él se rodea solo lo que se ve. */
+    internal fun placeOf(spot: TourSpot): Rect? = if (spot == TourSpot.Today) places[TourSpot.Poster] ?: places[spot] else places[spot]
+
     internal fun start(tour: Tour, window: Rect) {
         // Lo que no está en esta pantalla, o queda fuera de ella, no se cuenta
-        steps = tour.steps.filter { step -> places[step.spot]?.let { it.width > 0 && it.height > 0 && window.overlaps(it) && it.center.y in window.top..window.bottom } == true }
+        steps = tour.steps.filter { step -> placeOf(step.spot)?.let { it.width > 0 && it.height > 0 && window.overlaps(it) && it.center.y in window.top..window.bottom } == true }
         at = 0
         running = tour.takeIf { steps.isNotEmpty() }
     }
@@ -186,10 +189,10 @@ private fun Spotlight(guide: TourGuide, steps: List<TourStep>, onNext: () -> Uni
     val moves = LocalMotionEnabled.current
     val motion = LionTheme.tokens.motion
     val around = with(LocalDensity.current) { LionSpace.x8.toPx() }
-    // Lo que ocupa todo el ancho se queda dentro: un aro cortado por los bordes no rodea nada
-    val wide = LocalWindowInfo.current.containerSize.width
+    // Lo que llega a los bordes se queda dentro: un aro cortado por la pantalla no rodea nada
+    val screen = LocalWindowInfo.current.containerSize
     val inside = with(LocalDensity.current) { LionSpace.x10.toPx() }
-    val target = guide.places[step.spot]?.inflate(around)?.let { it.copy(left = maxOf(it.left, inside), right = minOf(it.right, wide - inside)) }
+    val target = guide.placeOf(step.spot)?.inflate(around)?.let { Rect(maxOf(it.left, inside), maxOf(it.top, inside), minOf(it.right, screen.width - inside), minOf(it.bottom, screen.height - inside)) }
     val last = remember { arrayOf(target ?: Rect.Zero) }
     if (target != null) last[0] = target
     val hole by animateRectAsState(last[0], if (moves) spring(motion.popDamping, motion.popStiffness) else snap(), label = "hole")

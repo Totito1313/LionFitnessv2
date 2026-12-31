@@ -56,10 +56,34 @@ import java.util.Locale
 
 /**
  * Dibuja los widgets con lo mismo que las pantallas: el cuerpo, los colores y las letras. Van como una imagen, que es la única manera de llevar allí las letras de la app; lo que dicen se
- * escribe aparte, para TalkBack. Un punto es un píxel, y se dibuja para 464 de ancho.
+ * escribe aparte, para TalkBack.
+ *
+ * El reloj los mete en una píldora: las dos puntas son medio círculo, y lo que se escriba en una esquina se pierde. Todo se coloca en un lienzo de [Wide] de ancho y se pinta al tamaño que pida.
  */
 class Painter(private val context: Context) {
     private val words = TextMeasurer(createFontFamilyResolver(context), Density(1f), LayoutDirection.Ltr)
+
+    /** Dónde cayó cada texto del último widget, en el lienzo de [Wide]: para comprobar que ninguno se sale de la píldora. */
+    internal val written = mutableListOf<Rect>()
+
+    /** Los que no cupieron enteros. */
+    internal val cut = mutableListOf<String>()
+
+    /** El sitio que hay: siempre [Wide] de ancho; de alto, lo que toque. [top]: donde empieza lo escrito, centrado. */
+    private class Room(val tall: Float) {
+        val isSmall = tall < Wide * 0.5f
+        val top = (tall - if (isSmall) 180f else 333f) / 2
+        /** Lo más a la izquierda que se puede escribir de arriba abajo sin tocar la curva. */
+        val left = if (isSmall) 44f else 58f
+        val all = Rect(0f, 0f, Wide, tall)
+    }
+
+    private fun widget(size: Size, draw: DrawScope.(Room) -> Unit): Bitmap = paint(size) {
+        written.clear()
+        cut.clear()
+        val grown = size.width / Wide
+        withTransform({ scale(grown, grown, Offset.Zero) }) { draw(Room(size.height / grown)) }
+    }
 
     private fun paint(size: Size, draw: DrawScope.() -> Unit): Bitmap {
         val image = ImageBitmap(size.width.toInt(), size.height.toInt())
@@ -67,49 +91,57 @@ class Painter(private val context: Context) {
         return image.asAndroidBitmap()
     }
 
-    private fun DrawScope.say(text: String, x: Float, y: Float, size: Float, color: Color = Color.White, isFigure: Boolean = false, wide: Float = this.size.width - x, centred: Boolean = false): Size {
+    private fun DrawScope.say(text: String, x: Float, y: Float, size: Float, color: Color = Color.White, isFigure: Boolean = false, wide: Float = Wide - x, centred: Boolean = false): Size {
         val style = TextStyle(color, size.sp, if (isFigure) FontWeight.Normal else FontWeight.Bold, fontFamily = if (isFigure) Anton else Quicksand)
         val laid = words.measure(text, style, TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = Constraints(maxWidth = wide.toInt().coerceAtLeast(1)))
-        drawText(laid, topLeft = Offset(if (centred) x - laid.size.width / 2f else x, y))
+        val at = Offset(if (centred) x - laid.size.width / 2f else x, y)
+        drawText(laid, topLeft = at)
+        if (laid.isLineEllipsized(0)) cut += text
+        written += Rect(at, Size(laid.size.width.toFloat(), laid.size.height.toFloat()))
         return Size(laid.size.width.toFloat(), laid.size.height.toFloat())
     }
 
     /** El tamaño al que cabe un nombre a lo ancho. */
-    private fun fitting(text: String, most: Float, wide: Float): Float {
-        val natural = words.measure(text, TextStyle(fontSize = most.sp, fontFamily = Anton), softWrap = false, maxLines = 1).size.width
-        return if (natural <= wide) most else (most * wide / natural).coerceAtLeast(most * 0.5f)
+    private fun fitting(text: String, most: Float, wide: Float, isFigure: Boolean = true, least: Float = 0.5f): Float {
+        val style = TextStyle(fontSize = most.sp, fontWeight = if (isFigure) FontWeight.Normal else FontWeight.Bold, fontFamily = if (isFigure) Anton else Quicksand)
+        val natural = words.measure(text, style, softWrap = false, maxLines = 1).size.width
+        return if (natural <= wide) most else (most * wide / natural).coerceAtLeast(most * least)
     }
 
-    /** El cuerpo a la derecha, fundido hacia la izquierda para que lo escrito se lea. */
-    private fun DrawScope.beside(glance: AtAGlance, look: Look, at: Offset, wide: Float) = drawIntoCanvas { canvas ->
-        canvas.saveLayer(Rect(Offset.Zero, size), Paint())
-        closeUp(glance.parts, glance.isWoman, glance.isBack, look, at, wide)
-        drawRect(Brush.horizontalGradient(0.36f to Color.Transparent, 0.72f to Color.Black), blendMode = BlendMode.DstIn)
+    /** Hasta dónde llega un texto que empieza en [x]. */
+    private fun endOf(text: String, x: Float, size: Float, isFigure: Boolean = false): Float =
+        x + words.measure(text, TextStyle(fontSize = size.sp, fontWeight = if (isFigure) FontWeight.Normal else FontWeight.Bold, fontFamily = if (isFigure) Anton else Quicksand), softWrap = false, maxLines = 1).size.width
+
+    /** El cuerpo a la derecha. Se funde donde acaba lo escrito, en [clear]: un músculo encendido es blanco, y las letras también. */
+    private fun DrawScope.beside(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, look: Look, room: Room, clear: Float) = drawIntoCanvas { canvas ->
+        canvas.saveLayer(room.all, Paint())
+        closeUp(parts, isWoman, isBack, look, Offset(Wide * 0.8f, room.tall * 0.5f), if (room.isSmall) 240f else 310f)
+        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = clear - 14f, endX = clear + 76f), Offset.Zero, room.all.size, blendMode = BlendMode.DstIn)
         canvas.restore()
     }
 
+    private fun DrawScope.fill(from: Color, to: Color, room: Room) = drawRect(Brush.linearGradient(listOf(from, to), Offset.Zero, Offset(Wide, room.tall)), Offset.Zero, room.all.size)
+
     /** Lo que toca, o por dónde va el entreno. */
-    fun next(glance: AtAGlance?, size: Size): Bitmap = paint(size) {
-        if (glance == null) return@paint nothing()
+    fun next(glance: AtAGlance?, size: Size): Bitmap = widget(size) { room ->
+        if (glance == null) return@widget nothing(room)
         val look = Look(Color(glance.color))
-        val isSmall = size.height < size.width * 0.5f
-        drawRect(Brush.linearGradient(listOf(look.accent, look.deep), Offset.Zero, Offset(size.width, size.height * 1.4f)))
-        beside(glance, look, Offset(size.width * 0.8f, size.height * 0.5f), if (isSmall) size.height * 1.5f else size.height * 1.1f)
-        val left = size.width * 0.08f
-        val wide = size.width * 0.6f
-        if (isSmall) {
-            say(glance.label, left, size.height * 0.12f, 25f, look.pale, wide = wide)
-            val big = fitting(glance.title, 58f, wide)
-            say(glance.title, left, size.height * 0.5f - big * 0.72f, big, isFigure = true, wide = wide)
-            say(glance.detail, left, size.height * 0.7f, 24f, wide = wide)
-            return@paint
+        fill(look.accent, look.deep, room)
+        val left = room.left
+        val wide = Wide * 0.54f
+        val big = fitting(glance.title, if (room.isSmall) 56f else 76f, wide)
+        val note = fitting(glance.detail, if (room.isSmall) 24f else 27f, wide, false, 0.75f)
+        beside(glance.parts, glance.isWoman, glance.isBack, look, room, minOf(left + wide, maxOf(endOf(glance.title, left, big, true), endOf(glance.detail, left, note))))
+        if (room.isSmall) {
+            say(glance.label, left, room.top + 26f, fitting(glance.label, 25f, LabelWide, false, 0.8f), look.pale, wide = LabelWide)
+            say(glance.title, left, room.top + 88f - big * 0.72f, big, isFigure = true, wide = wide)
+            say(glance.detail, left, room.top + 122f, note, wide = wide)
+            return@widget
         }
-        val top = (size.height - 288f) / 2
-        say(glance.label, left, top + 26f, 27f, look.pale, wide = wide)
-        val big = fitting(glance.title, 76f, wide)
-        say(glance.title, left, top + 100f - big * 0.66f, big, isFigure = true, wide = wide)
-        say(glance.detail, left, top + 146f, 26f, wide = wide)
-        pill(context.getString(if (glance.isTraining) R.string.go_back_in else R.string.start), left, top + 198f, look)
+        say(glance.label, left, room.top + 54f, fitting(glance.label, 28f, LabelWide, false, 0.75f), look.pale, wide = LabelWide)
+        say(glance.title, left, room.top + 129f - big * 0.72f, big, isFigure = true, wide = wide)
+        say(glance.detail, left, room.top + 176f, note, wide = wide)
+        pill(context.getString(if (glance.isTraining) R.string.go_back_in else R.string.start), left, room.top + 226f, look)
     }
 
     private fun DrawScope.pill(text: String, x: Float, y: Float, look: Look) {
@@ -121,18 +153,17 @@ class Painter(private val context: Context) {
     }
 
     /** La semana, con el cuerpo de cada día. */
-    fun week(plan: WatchPlan?, size: Size): Bitmap = paint(size) {
-        val week = plan?.week ?: return@paint nothing()
+    fun week(plan: WatchPlan?, size: Size): Bitmap = widget(size) { room ->
+        val week = plan?.week ?: return@widget nothing(room)
         val look = Look(Color(plan.today?.color ?: week.days.firstNotNullOfOrNull { it?.color } ?: 0xFF2468F2.toInt()))
-        val isSmall = size.height < size.width * 0.5f
-        drawRect(Brush.linearGradient(listOf(look.middle, look.deep), Offset.Zero, Offset(size.width, size.height)))
-        val top = if (isSmall) 0f else (size.height - 288f) / 2
-        val left = size.width * 0.07f
+        fill(look.middle, look.deep, room)
         val count = if (week.planned > 0) context.getString(R.string.your_week, week.done, week.planned) else context.getString(R.string.your_week_free)
-        say(count, left, top + if (isSmall) 16f else 28f, if (isSmall) 25f else 29f, wide = size.width * 0.86f)
-        val step = (size.width - left * 2) / 7
-        val round = step * 0.86f
-        val y = top + if (isSmall) 88f else 126f
+        val title = if (room.isSmall) 25f else 29f
+        say(count, Wide / 2, room.top + if (room.isSmall) 18f else 48f, fitting(count, title, 300f, false, 0.75f), centred = true, wide = 300f)
+        val left = 30f
+        val step = (Wide - left * 2) / 7
+        val round = step * 0.84f
+        val y = room.top + if (room.isSmall) 88f else 145f
         val today = LocalDate.now().dayOfWeek
         val isWoman = plan.routines.firstOrNull()?.isWoman == true
         DayOfWeek.entries.forEachIndexed { index, day ->
@@ -142,7 +173,7 @@ class Painter(private val context: Context) {
             if (one == null) drawCircle(Color.White.copy(alpha = 0.12f), round / 2, Offset(x, y)) else {
                 val tone = Look(Color(one.color))
                 drawIntoCanvas { canvas ->
-                    canvas.saveLayer(Rect(Offset.Zero, this.size), Paint().apply { alpha = if (isLit) 1f else 0.42f })
+                    canvas.saveLayer(room.all, Paint().apply { alpha = if (isLit) 1f else 0.42f })
                     clipPath(Path().apply { addOval(Rect(Offset(x, y), round / 2)) }) {
                         drawCircle(tone.accent, round / 2, Offset(x, y))
                         closeUp(one.parts, isWoman, one.isBack, tone, Offset(x, y), round)
@@ -150,48 +181,49 @@ class Painter(private val context: Context) {
                     canvas.restore()
                 }
             }
-            if (day == today) drawCircle(Color.White, round / 2 + 4f, Offset(x, y), style = Stroke(4f))
-            say(day.getDisplayName(DayStyle.NARROW, Locale.getDefault()), x, y + round / 2 + 6f, 21f, if (day == today) Color.White else look.pale, centred = true)
+            if (day == today) drawCircle(Color.White, round / 2 + 3f, Offset(x, y), style = Stroke(4f))
+            say(day.getDisplayName(DayStyle.NARROW, Locale.getDefault()), x, y + round / 2 + 5f, 21f, if (day == today) Color.White else look.pale, centred = true)
         }
-        if (isSmall) return@paint
+        if (room.isSmall) return@widget
         val facts = listOf(grouped(week.kilos) to context.getString(Weigh.word), "${week.sets}" to context.resources.getQuantityString(R.plurals.sets_word, week.sets), "${week.minutes}" to context.getString(R.string.minutes_word))
         facts.forEachIndexed { index, (figure, word) ->
-            val x = size.width * (0.2f + index * 0.3f)
-            say(figure, x, top + 186f, 40f, isFigure = true, centred = true, wide = size.width * 0.3f)
-            say(word, x, top + 240f, 21f, look.pale, centred = true, wide = size.width * 0.3f)
+            val x = Wide * (0.24f + index * 0.26f)
+            say(figure, x, room.top + 208f, fitting(figure, 40f, 112f), isFigure = true, centred = true, wide = 118f)
+            say(word, x, room.top + 259f, 21f, look.pale, centred = true, wide = 110f)
         }
     }
 
-    /** El fondo de los que hablan de la persona y no de una rutina, y su rótulo. [draw] recibe dónde empieza lo suyo. */
-    private fun about(plan: WatchPlan?, size: Size, label: Int, color: Int? = null, draw: DrawScope.(look: Look, isSmall: Boolean, left: Float, top: Float) -> Unit): Bitmap = paint(size) {
-        if (plan == null || plan.routines.isEmpty()) return@paint nothing()
+    /** El fondo de los que hablan de la persona y no de una rutina, y su rótulo. */
+    private fun about(plan: WatchPlan?, size: Size, label: Int, color: Int? = null, centred: Boolean = false, draw: DrawScope.(look: Look, room: Room) -> Unit): Bitmap = widget(size) { room ->
+        if (plan == null || plan.routines.isEmpty()) return@widget nothing(room)
         val look = Look(Color(color ?: (plan.today ?: plan.routines.first()).color))
-        val isSmall = size.height < size.width * 0.5f
-        drawRect(Brush.linearGradient(listOf(look.middle, look.deep), Offset.Zero, Offset(size.width, size.height)))
-        val top = if (isSmall) 0f else (size.height - 288f) / 2
-        val left = size.width * 0.08f
-        say(context.getString(label), left, top + if (isSmall) 20f else 26f, if (isSmall) 25f else 28f, look.pale, wide = size.width * 0.6f)
-        draw(look, isSmall, left, top)
+        fill(look.middle, look.deep, room)
+        val text = context.getString(label)
+        val most = if (centred) 250f else 176f
+        say(text, if (centred) Wide / 2 else room.left, room.top + if (room.isSmall) 26f else if (centred) 38f else 60f, fitting(text, if (room.isSmall) 25f else 27f, most, false, 0.75f), look.pale, wide = most, centred = centred)
+        draw(look, room)
     }
 
     /** Lo trabajado esta semana, de frente y de espaldas. */
-    fun body(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, R.string.this_week) { look, isSmall, left, top ->
+    fun body(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, R.string.this_week) { look, room ->
         val stats = plan!!.stats
         val sets = plan.week?.sets ?: 0
         val isWoman = plan.routines.first().isWoman
-        say("$sets", left, top + if (isSmall) 48f else 70f, if (isSmall) 56f else 86f, isFigure = true)
-        say(context.resources.getQuantityString(R.plurals.sets_word, sets), left, top + if (isSmall) 120f else 190f, 25f)
-        val tall = this.size.height * if (isSmall) 1.5f else 0.92f
-        for ((x, isBack) in listOf(0.6f to false, 0.85f to true)) standing(stats.body, isWoman, isBack, look, this.size.width * x, this.size.height * if (isSmall) 0.1f else 0.04f, tall)
+        say("$sets", room.left, room.top + if (room.isSmall) 50f else 94f, if (room.isSmall) 54f else 88f, isFigure = true)
+        say(context.resources.getQuantityString(R.plurals.sets_word, sets), room.left, room.top + if (room.isSmall) 121f else 214f, if (room.isSmall) 24f else 27f)
+        val tall = if (room.isSmall) 250f else 252f
+        val y = if (room.isSmall) room.top + 16f else (room.tall - tall) / 2
+        for ((x, isBack) in listOf(0.61f to false, 0.82f to true)) standing(stats.body, isWoman, isBack, look, Wide * x, y, tall)
     }
 
     /** Los kilos de esta semana, contra los de las anteriores. */
-    fun kilos(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, if (Weigh.inPounds) R.string.pounds_moved else R.string.kilos_moved) { look, isSmall, left, top ->
+    fun kilos(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, if (Weigh.inPounds) R.string.pounds_moved else R.string.kilos_moved, centred = size.height > size.width * 0.5f) { look, room ->
         val weeks = plan!!.stats.kilos
         val now = grouped(weeks.lastOrNull() ?: 0.0)
-        say(now, left, top + if (isSmall) 52f else 66f, fitting(now, if (isSmall) 62f else 78f, this.size.width * 0.44f), isFigure = true)
+        if (room.isSmall) say(now, room.left, room.top + 58f, fitting(now, 64f, Wide * 0.4f), isFigure = true)
+        else say(now, Wide / 2, room.top + 68f, fitting(now, 80f, 250f), isFigure = true, centred = true, wide = 260f)
         val most = weeks.maxOrNull()?.takeIf { it > 0 } ?: return@about
-        val area = if (isSmall) Rect(this.size.width * 0.54f, 34f, this.size.width * 0.93f, 138f) else Rect(left, top + 170f, this.size.width - left, top + 258f)
+        val area = if (room.isSmall) Rect(Wide * 0.54f, room.top + 42f, Wide - 40f, room.top + 138f) else Rect(82f, room.top + 188f, Wide - 82f, room.top + 286f)
         val step = area.width / weeks.size
         weeks.forEachIndexed { index, kilos ->
             val x = area.left + step * (index + 0.5f)
@@ -202,37 +234,35 @@ class Painter(private val context: Context) {
     }
 
     /** Las semanas seguidas entrenando. */
-    fun streak(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, R.string.streak) { look, isSmall, left, top ->
+    fun streak(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, R.string.streak) { look, room ->
         val weeks = plan!!.stats.streak
-        say("$weeks", left, top + if (isSmall) 44f else 62f, if (isSmall) 66f else 108f, isFigure = true)
-        say(context.resources.getQuantityString(R.plurals.weeks_in_row, weeks), left, top + if (isSmall) 122f else 208f, 25f, wide = this.size.width * 0.62f)
-        val big = if (isSmall) 124f else 200f
-        icon(UiIcons.Flame, Offset(this.size.width * 0.76f - big / 2, (this.size.height - big) / 2), big, if (weeks > 0) Gold else look.muscle)
+        val said = context.resources.getQuantityString(R.plurals.weeks_in_row, weeks)
+        val wide = Wide * 0.5f
+        say("$weeks", room.left, room.top + if (room.isSmall) 45f else 86f, if (room.isSmall) 60f else 100f, isFigure = true)
+        say(said, room.left, room.top + if (room.isSmall) 121f else 220f, fitting(said, if (room.isSmall) 24f else 27f, wide, false, 0.7f), wide = wide)
+        val big = if (room.isSmall) 122f else 184f
+        icon(UiIcons.Flame, Offset(Wide * 0.77f - big / 2, (room.tall - big) / 2), big, if (weeks > 0) Gold else look.muscle)
     }
 
     /** La última marca superada. */
-    fun record(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, R.string.last_record, plan?.stats?.record?.color?.takeIf { it != 0 }) { look, isSmall, left, top ->
+    fun record(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, R.string.last_record, plan?.stats?.record?.color?.takeIf { it != 0 }) { look, room ->
         val made = plan!!.stats.record
         if (made == null) {
-            say(context.getString(R.string.no_record), left, top + if (isSmall) 74f else 120f, 30f, wide = this.size.width * 0.84f)
+            say(context.getString(R.string.no_record), room.left, room.top + if (room.isSmall) 74f else 140f, fitting(context.getString(R.string.no_record), 30f, Wide - room.left * 2, false, 0.7f), wide = Wide - room.left * 2)
             return@about
         }
-        drawIntoCanvas { canvas ->
-            canvas.saveLayer(Rect(Offset.Zero, this.size), Paint())
-            closeUp(made.parts, plan.routines.first().isWoman, made.isBack, look, Offset(this.size.width * 0.82f, this.size.height * 0.5f), this.size.height * if (isSmall) 1.4f else 1f)
-            drawRect(Brush.horizontalGradient(0.42f to Color.Transparent, 0.76f to Color.Black), blendMode = BlendMode.DstIn)
-            canvas.restore()
-        }
-        val wide = this.size.width * if (isSmall) 0.52f else 0.54f
+        val wide = Wide * 0.5f
         val mark = when {
             made.weight > 0 -> "${made.weight.asWeight()} ${context.getString(Weigh.unit)} × ${made.reps}"
             made.reps > 0 -> "${made.reps} ${context.getString(R.string.reps)}"
             else -> "${made.seconds ?: 0} ${context.getString(R.string.seconds_short)}"
         }
-        val big = fitting(mark, if (isSmall) 54f else 66f, wide)
-        say(mark, left, top + (if (isSmall) 84f else 116f) - big * 0.72f, big, isFigure = true, wide = wide)
-        say(made.exercise, left, top + if (isSmall) 120f else 172f, 25f, wide = wide)
-        if (!isSmall) icon(UiIcons.Trophy, Offset(left, top + 214f), 44f, Gold)
+        val big = fitting(mark, if (room.isSmall) 52f else 66f, wide)
+        val note = fitting(made.exercise, if (room.isSmall) 24f else 27f, wide, false, 0.75f)
+        beside(made.parts, plan.routines.first().isWoman, made.isBack, look, room, minOf(room.left + wide, maxOf(endOf(mark, room.left, big, true), endOf(made.exercise, room.left, note))))
+        say(mark, room.left, room.top + (if (room.isSmall) 88f else 142f) - big * 0.72f, big, isFigure = true, wide = wide)
+        say(made.exercise, room.left, room.top + if (room.isSmall) 122f else 184f, note, wide = wide)
+        if (!room.isSmall) icon(UiIcons.Trophy, Offset(room.left, room.top + 226f), 46f, Gold)
     }
 
     /** Un icono de la app, trazo a trazo: fuera de una pantalla no hay quien lo pinte. */
@@ -251,11 +281,12 @@ class Painter(private val context: Context) {
     }
 
     /** Sin rutinas todavía. */
-    private fun DrawScope.nothing() {
+    private fun DrawScope.nothing(room: Room) {
         val look = Look(Color(0xFF2468F2))
-        drawRect(Brush.linearGradient(listOf(look.accent, look.deep), Offset.Zero, Offset(size.width, size.height * 1.4f)))
-        say("LionFitness", size.width / 2, size.height / 2 - 62f, 46f, isFigure = true, centred = true)
-        say(context.getString(R.string.widget_empty), size.width / 2, size.height / 2 + 10f, 24f, look.pale, centred = true, wide = size.width * 0.86f)
+        fill(look.accent, look.deep, room)
+        val said = context.getString(R.string.widget_empty)
+        say("LionFitness", Wide / 2, room.tall / 2 - 62f, 46f, isFigure = true, centred = true)
+        say(said, Wide / 2, room.tall / 2 + 10f, fitting(said, 24f, 370f, false, 0.7f), look.pale, centred = true, wide = 370f)
     }
 
     /** La rutina en un círculo, para las complicaciones con imagen. */
@@ -273,14 +304,19 @@ class Painter(private val context: Context) {
         drawIntoCanvas { canvas ->
             canvas.saveLayer(Rect(Offset.Zero, size), Paint())
             closeUp(glance.parts, glance.isWoman, glance.isBack, look, Offset(328f, 208f), 372f, look.shade(0.44f), look.shade(0.3f), least = 330f)
-            drawRect(Brush.horizontalGradient(0.3f to Color.Transparent, 0.52f to Color.Black), blendMode = BlendMode.DstIn)
+            drawRect(Brush.horizontalGradient(0.43f to Color.Transparent, 0.62f to Color.Black), blendMode = BlendMode.DstIn)
             drawRect(Brush.verticalGradient(0.66f to Color.Black, 0.86f to Color.Transparent), blendMode = BlendMode.DstIn)
             canvas.restore()
         }
     }
 
     companion object {
-        val Small = Size(448f, 168f)
-        val Large = Size(464f, 288f)
+        /** El ancho del lienzo en el que se colocan las cosas: el del widget en un Watch9 de 44 mm. */
+        const val Wide = 459f
+        /** El rótulo cae sobre los hombros, que van apagados: puede ser más largo que lo demás. */
+        private const val LabelWide = 306f
+        /** Lo que miden en ese reloj. En los demás se pinta a lo que pidan. */
+        val Small = Size(459f, 180f)
+        val Large = Size(459f, 333f)
     }
 }

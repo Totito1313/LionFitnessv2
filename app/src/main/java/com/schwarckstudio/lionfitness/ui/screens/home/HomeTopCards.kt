@@ -96,6 +96,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.position
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
+import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
 import com.schwarckstudio.lionfitness.ui.components.navigation.TravelKey
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
 import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
@@ -441,6 +443,7 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
             }
         }
         Box(Modifier.fillMaxWidth().padding(top = above + LionSpace.x4, start = LionSpace.x10, end = LionSpace.x10).heightIn(min = LionSize.Tile)) { DayMarks(plan, day, onPoster = true, onDay) }
+        Box(Modifier.matchParentSize().padding(top = above, bottom = if (isFirst) radius else 0.dp).tourSpot(TourSpot.Poster))
         if (isFirst && title != null) {
             // Como lo pone la barra, que sobre un cartel no lleva título: así se va con él al desplazar
             val bar = LionTheme.tokens.topBar
