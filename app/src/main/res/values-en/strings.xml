@@ -2168,6 +2168,7 @@
     <string name="widget_at_goal">at their goal</string>
     <string name="widget_all_done">All at their goal</string>
     <string name="widget_left_to_do">Left to do</string>
+    <string name="week_capsule">Your week, %1$s</string>
     <string name="widget_your_week">Your week</string>
     <string name="widget_challenges">Challenges</string>
     <string name="widget_challenges_of">%1$s challenges</string>
@@ -2442,7 +2443,7 @@
     <string name="phone_next">What\'s next</string>
     <string name="phone_next_note">Today\'s routine, with a button to start it</string>
     <string name="phone_week">Your week</string>
-    <string name="phone_week_note">All seven days, what you did and your streak</string>
+    <string name="phone_week_note">All seven days, your weight, sets and streak</string>
     <string name="phone_no_plan">No plan</string>
     <string name="phone_kilos">Weight this week</string>
     <string name="phone_kilos_note">What you have moved, next to the weeks before</string>
@@ -2481,7 +2482,7 @@
     <string name="news_year">Your year, page by page</string>
     <string name="news_year_text">In Progress, under “All”: every page can be shared</string>
     <string name="news_phone">Widgets on your phone</string>
-    <string name="news_phone_text">What’s next, your weight, your strength, the month… Seven, each in three sizes</string>
+    <string name="news_phone_text">Like the ones on the watch: a pill in one row, a card in two. Eight, in the size you want</string>
     <string name="news_training">Training, with more help</string>
     <string name="news_training_text">Warm-up worked out for you, rest that adapts and a big clock</string>
     <string name="block_year_when">At the end of the year or always: choose it in Settings</string>
@@ -3103,7 +3104,13 @@
     <string name="health_privacy_where">It all stays on your phone, and in your cloud copy if you turn it on. It is never sold or used for ads, and each part can be turned off in Settings.</string>
     <string name="pulse_title">Your heart rate</string>
     <string name="pulse_highest">Highest, %1$d</string>
+    <string name="pulse_average">Average</string>
     <string name="pulse_beats">%1$d bpm</string>
+    <string name="pulse_sets_note">Each dot is a set</string>
+    <string name="pulse_line_said">Heart rate curve, between %1$d and %2$d</string>
+    <string name="zones_title">Your zones</string>
+    <string name="zones_mostly">Mostly %1$s</string>
+    <string name="zones_calm">You didn’t reach the first one</string>
     <plurals name="gym_days_word"><item quantity="one">day</item><item quantity="other">days</item></plurals>
     <string name="sticker_title">Write to a sticker</string>
     <string name="sticker_wait">Hold an NFC sticker to the back of your phone and keep it still.</string>
@@ -3590,4 +3597,30 @@
     <string name="vital_vo2_note">How much oxygen you can use when you push. Worked out by your watch</string>
     <string name="vital_basal">Burn at rest</string>
     <string name="vital_basal_note">What you burn in a day without moving</string>
+    <string name="phone_today_is">Up today</string>
+    <string name="phone_this_week">This week</string>
+    <string name="phone_streak_word">streak</string>
+    <string name="phone_record">Latest record</string>
+    <string name="phone_record_note">The last mark you beat, with its muscle</string>
+    <string name="phone_record_empty">None yet</string>
+    <plurals name="phone_sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="phone_sets_word">
+        <item quantity="one">set</item>
+        <item quantity="other">sets</item>
+    </plurals>
+    <plurals name="phone_weeks_in_row">
+        <item quantity="one">week in a row</item>
+        <item quantity="other">weeks in a row</item>
+    </plurals>
+    <plurals name="phone_workouts_word">
+        <item quantity="one">workout</item>
+        <item quantity="other">workouts</item>
+    </plurals>
+    <plurals name="phone_reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
 </resources>

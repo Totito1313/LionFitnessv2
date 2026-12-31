@@ -105,6 +105,8 @@ fun BlockGrid(
         val item = shown.find { it.block == block }
         if (item != null) BlockSheet(item, shown.map { it.block }, BlockLayout.follow(placed, shown), { viewModel.set(page, it) }, { held = null }, options[block], varies(block), content)
     }
+    // Lo que toca se cuenta aparte, y solo si la persona no lo quitó de Inicio
+    val toured = shown.firstOrNull { it.block != Block.HomeToday }?.block
     LazyVerticalGrid(
         GridCells.Fixed(2), modifier.fillMaxSize(), grid, contentPadding,
         verticalArrangement = Arrangement.spacedBy(gap), horizontalArrangement = Arrangement.spacedBy(gap)
@@ -114,7 +116,7 @@ fun BlockGrid(
                 val lift by animateFloatAsState(if (isLifted) 1f else 0f, label = "lift")
                 val hold = remember(item.block) { HoldToDrag { held = item.block } }
                 Box(
-                    (if (index == minOf(1, shown.lastIndex)) Modifier.tourSpot(TourSpot.Widget) else if (index == 0) Modifier.tourSpot(TourSpot.Today) else Modifier).then(enter(item.block))
+                    (if (item.block == Block.HomeToday) Modifier.tourSpot(TourSpot.Today) else if (item.block == toured) Modifier.tourSpot(TourSpot.Widget) else Modifier).then(enter(item.block))
                         .graphicsLayer {
                             scaleX = 1f + 0.03f * lift
                             scaleY = scaleX

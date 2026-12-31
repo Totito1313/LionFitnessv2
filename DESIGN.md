@@ -312,10 +312,13 @@ El ícono crece, el león ruge y desde su boca se descubre la app, ya montada de
   animaciones no pasa sola. Compartir manda la página tal como se ve, sin los botones. Una página sin nada que contar no sale.
   Sale en Inicio nunca, a final de año o siempre, como se elija en Ajustes; en Progreso está todo el tiempo.
 - **Compartir**: el lienzo llena lo que haya, también en una pantalla con más puntos que la imagen. Solo tira la papelera, y solo lo que se lleva hasta ella.
-- **Widgets del teléfono y accesos del ícono** (`PhoneArt`): son siete (`PhonePiece` y «Lo que toca»), cada uno en pequeño, ancho y grande. Son imágenes, pintadas con las mismas piezas, letra y colores de la app. «Lo que toca» es
-  el cartel de la rutina con su botón; «Tu semana», una tarjeta que cambia con el tema del teléfono. Encima solo va lo que se toca, del tamaño
-  del botón dibujado. Si cambia `PhoneArt.ButtonWidth` o `ButtonHeight`, cambia también `layout/widget_next.xml`.
-- Las vistas previas que enseña el teléfono salen de `PhoneArtTest` (`app/build/phone_art`): si cambia el dibujo, se copian otra vez.
+- **Widgets del teléfono** (`PillArt`): son ocho (`PhonePiece` y «Lo que toca»), con el mismo dibujo que los del reloj: del color de la rutina de hoy, la cifra en grande y el cuerpo. **En una fila son una píldora; en dos o más,
+  una tarjeta** ancha o cuadrada con las esquinas de los demás widgets del teléfono, para que casen con ellos. Son imágenes: todo se coloca en un lienzo de medida fija y se pinta al tamaño del hueco. Van siempre sobre su
+  propio color, también con el teléfono en claro. Lo que se toca de «Lo que toca» va encima, del tamaño del botón dibujado (`layout/widget_next.xml`).
+- **Los accesos del ícono y la notificación** los dibuja `PhoneArt`.
+- **El pulso de un entreno** (`PulseCards`): dos tarjetas que se pasan de lado, la curva y las zonas, con el borde que se pierde y los puntos debajo. Donde no se midió, la línea se corta: no se inventa lo de en medio. Un toque
+  dice el de ese momento; arrastrar pasa de tarjeta. En el reloj van las dos en la misma, una debajo de otra.
+- Las vistas previas que enseña el teléfono salen de `PillArtTest` (`app/build/phone_art`): si cambia el dibujo, se copian otra vez.
 
 ## Mapa muscular (`ui/components/exercises`)
 

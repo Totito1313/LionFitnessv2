@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
-import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.util.Log
@@ -30,6 +29,7 @@ import com.schwarckstudio.lionfitness.domain.usecase.GetPlansUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.GetWorkoutReportsUseCase
 import com.schwarckstudio.lionfitness.ui.components.exercises.loadBody
 import com.schwarckstudio.lionfitness.ui.components.phone.PhoneArt
+import com.schwarckstudio.lionfitness.ui.components.phone.PillArt
 import com.schwarckstudio.lionfitness.ui.theme.Appearance
 import com.schwarckstudio.lionfitness.ui.theme.DesignTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
@@ -112,7 +112,8 @@ class PhoneSurfaces @Inject constructor(
         val light = art(dark = false)
         try {
             shortcuts(words, face.glance, light)
-            widgets(words, face.glance, light, art(dark = true))
+            // Van sobre su propio color, igual con el teléfono en claro o en oscuro
+            widgets(words, face.glance, PillArt(words, lionColors(true, face.look, face.tokens.colors), face.look, face.tokens, face.form))
         } catch (stopped: CancellationException) {
             throw stopped
         } catch (problem: Exception) {
@@ -137,18 +138,18 @@ class PhoneSurfaces @Inject constructor(
         }
     }
 
-    private fun widgets(words: Context, glance: PhoneGlance, light: PhoneArt, dark: PhoneArt) {
+    private fun widgets(words: Context, glance: PhoneGlance, art: PillArt) {
         val manager = AppWidgetManager.getInstance(context) ?: return
         val next = manager.getAppWidgetIds(ComponentName(context, NextWorkoutWidget::class.java))
-        next.forEach { id -> manager.put(id) { nextViews(words, glance, light, it) } }
+        next.forEach { id -> manager.put(id) { nextViews(words, glance, art, it) } }
         val others = PhonePiece.entries.associateWith { manager.getAppWidgetIds(ComponentName(context, it.widget)) }
-        others.forEach { (piece, ids) -> ids.forEach { id -> manager.put(id) { pieceViews(piece, words, glance, light, dark, it) } } }
+        others.forEach { (piece, ids) -> ids.forEach { id -> manager.put(id) { pieceViews(piece, glance, art, it) } } }
         if (next.isNotEmpty() || others.values.any { it.isNotEmpty() }) wakeAtMidnight()
     }
 
-    private fun nextViews(words: Context, glance: PhoneGlance, art: PhoneArt, size: DpSize): RemoteViews {
+    private fun nextViews(words: Context, glance: PhoneGlance, art: PillArt, size: DpSize): RemoteViews {
         val routine = glance.next?.what
-        val starts = glance.next == null || glance.next.daysAhead == 0
+        val starts = PillArt.startsHere(glance) && PillArt.hasButton(size)
         val door = if (routine == null) open(Door.Free) else open(Door.Train, routine.id)
         return RemoteViews(context.packageName, R.layout.widget_next).apply {
             setImageViewBitmap(R.id.widget_picture, art.next(glance, size).asAndroidBitmap())
@@ -162,16 +163,9 @@ class PhoneSurfaces @Inject constructor(
         }
     }
 
-    private fun pieceViews(piece: PhonePiece, words: Context, glance: PhoneGlance, light: PhoneArt, dark: PhoneArt, size: DpSize) = RemoteViews(context.packageName, R.layout.widget_week).apply {
-        fun painted(art: PhoneArt) = piece.paint(art, glance, size).asAndroidBitmap()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Con las dos, el teléfono cambia de una a otra con su tema sin avisar a la app
-            setIcon(R.id.widget_picture, "setImageIcon", Icon.createWithBitmap(painted(light)), Icon.createWithBitmap(painted(dark)))
-        } else {
-            val isDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-            setImageViewBitmap(R.id.widget_picture, painted(if (isDark) dark else light))
-        }
-        setContentDescription(R.id.widget_picture, light.said(piece, glance))
+    private fun pieceViews(piece: PhonePiece, glance: PhoneGlance, art: PillArt, size: DpSize) = RemoteViews(context.packageName, R.layout.widget_week).apply {
+        setImageViewBitmap(R.id.widget_picture, piece.paint(art, glance, size).asAndroidBitmap())
+        setContentDescription(R.id.widget_picture, art.said(piece, glance))
         setOnClickPendingIntent(R.id.widget_picture, open(piece.door))
     }
 

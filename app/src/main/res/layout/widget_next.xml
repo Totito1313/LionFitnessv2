@@ -14,8 +14,8 @@
 
     <FrameLayout
         android:id="@+id/widget_start"
-        android:layout_width="136dp"
-        android:layout_height="60dp"
+        android:layout_width="176dp"
+        android:layout_height="80dp"
         android:layout_gravity="bottom|start"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:visibility="gone" />

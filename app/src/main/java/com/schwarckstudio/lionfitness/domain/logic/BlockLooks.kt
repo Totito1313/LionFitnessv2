@@ -14,6 +14,7 @@ enum class BlockLook(private val es: String, private val en: String) {
     Wheel("Rueda", "Wheel"), WheelAndList("Rueda y lista", "Wheel and list"), Each("Por entreno", "Per workout"), Ribbon("Cinta", "Ribbon"), Towers("Torres", "Towers"), PerRoutine("Por rutina", "Per routine"),
     FromBody("Desde el cuerpo", "From the body"), Levels("Niveles", "Levels"), Rose("Rosa", "Rose"),
     Race("Carrera", "Race"), Piles("Pilas de discos", "Piles of plates"),
+    Medals("Los siete días", "The seven days"), Capsule("Como en el reloj", "Like on the watch"),
     Reserve("Lo que te guardas", "What you keep"), ByWeek("Semana a semana", "Week by week");
 
     val label: String get() = inLanguage(es, en)
@@ -36,7 +37,7 @@ private val Time = mapOf(
 
 private val Block.allLooks: Map<BlockSize, List<BlockLook>>
     get() = when (this) {
-        Block.HomeStreak -> mapOf(BlockSize.Small looks listOf(BlockLook.Pills, BlockLook.ByKilos))
+        Block.HomeStreak -> mapOf(BlockSize.Small looks listOf(BlockLook.Pills, BlockLook.ByKilos), BlockSize.Wide looks listOf(BlockLook.Medals, BlockLook.Capsule))
         Block.HomeCoach -> mapOf(BlockSize.Small looks listOf(BlockLook.Poster, BlockLook.Moves, BlockLook.Muscle))
         Block.HomeRun, Block.ProgressRun -> Run
         Block.HomeNear, Block.ProgressNear -> Near

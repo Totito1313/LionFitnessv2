@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.DpSize
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.PhoneGlance
-import com.schwarckstudio.lionfitness.ui.components.phone.PhoneArt
+import com.schwarckstudio.lionfitness.ui.components.phone.PillArt
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -77,12 +77,16 @@ class MonthWidget : PhoneWidget()
 /** Las semanas seguidas. */
 class StreakWidget : PhoneWidget()
 
+/** La última marca superada. */
+class RecordWidget : PhoneWidget()
+
 /** Los que solo cuentan algo: qué clase los lleva, cómo se llaman, adónde llevan y cómo se pintan. */
-enum class PhonePiece(val widget: Class<out PhoneWidget>, @StringRes val title: Int, @StringRes val note: Int, val icon: ImageVector, val door: Door, val paint: PhoneArt.(PhoneGlance, DpSize) -> ImageBitmap) {
-    Week(TrainingWeekWidget::class.java, R.string.phone_week, R.string.phone_week_note, UiIcons.Calendar, Door.Week, PhoneArt::week),
-    Kilos(KilosWidget::class.java, R.string.phone_kilos, R.string.phone_kilos_note, UiIcons.Barbell, Door.Progress, PhoneArt::kilos),
-    Strength(StrengthWidget::class.java, R.string.phone_strength, R.string.phone_strength_note, UiIcons.Trend, Door.Progress, PhoneArt::strength),
-    Muscles(MusclesWidget::class.java, R.string.phone_muscles, R.string.phone_muscles_note, UiIcons.Target, Door.Muscles, PhoneArt::muscles),
-    Month(MonthWidget::class.java, R.string.phone_month, R.string.phone_month_note, UiIcons.History, Door.Week, PhoneArt::month),
-    Streak(StreakWidget::class.java, R.string.phone_streak_title, R.string.phone_streak_note, UiIcons.Flame, Door.Progress, PhoneArt::streak)
+enum class PhonePiece(val widget: Class<out PhoneWidget>, @StringRes val title: Int, @StringRes val note: Int, val icon: ImageVector, val door: Door, val paint: PillArt.(PhoneGlance, DpSize) -> ImageBitmap) {
+    Week(TrainingWeekWidget::class.java, R.string.phone_week, R.string.phone_week_note, UiIcons.Calendar, Door.Week, PillArt::week),
+    Kilos(KilosWidget::class.java, R.string.phone_kilos, R.string.phone_kilos_note, UiIcons.Barbell, Door.Progress, PillArt::kilos),
+    Strength(StrengthWidget::class.java, R.string.phone_strength, R.string.phone_strength_note, UiIcons.Trend, Door.Progress, PillArt::strength),
+    Muscles(MusclesWidget::class.java, R.string.phone_muscles, R.string.phone_muscles_note, UiIcons.Target, Door.Muscles, PillArt::muscles),
+    Month(MonthWidget::class.java, R.string.phone_month, R.string.phone_month_note, UiIcons.History, Door.Week, PillArt::month),
+    Streak(StreakWidget::class.java, R.string.phone_streak_title, R.string.phone_streak_note, UiIcons.Flame, Door.Progress, PillArt::streak),
+    Record(RecordWidget::class.java, R.string.phone_record, R.string.phone_record_note, UiIcons.Trophy, Door.Progress, PillArt::record)
 }

@@ -31,12 +31,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -103,6 +106,7 @@ import com.schwarckstudio.lionfitness.ui.components.workouts.moreThan
 import com.schwarckstudio.lionfitness.ui.components.workouts.vehicleColors
 import com.schwarckstudio.lionfitness.ui.screens.statistics.LiftRecord
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterPill
+import com.schwarckstudio.lionfitness.ui.screens.workouts.WeekSummary
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -115,6 +119,7 @@ import com.schwarckstudio.lionfitness.ui.theme.readableOn
 import com.schwarckstudio.lionfitness.util.Units
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
+import com.schwarckstudio.lionfitness.util.inShownWeight
 import com.schwarckstudio.lionfitness.util.localText
 import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.percent
@@ -513,8 +518,10 @@ private fun GoalLine(progress: GoalProgress) = Column(Modifier.semantics(mergeDe
 /** La semana con su plan; pequeña, cuántos van y qué días; grande, el mes con lo que se hizo cada uno. [plan] y [done], de lunes a domingo. */
 @Composable
 fun WeekWidget(
-    size: BlockSize, look: BlockLook?, week: List<Boolean>, today: Int, plan: List<RoutineLook?>?, done: List<Boolean>, trained: List<RoutineLook?>, kilos: List<Double>, month: Map<LocalDate, RoutineLook>, onClick: () -> Unit
-) = Widget(size, onClick) {
+    size: BlockSize, look: BlockLook?, week: List<Boolean>, today: Int, plan: List<RoutineLook?>?, done: List<Boolean>, trained: List<RoutineLook?>, kilos: List<Double>, month: Map<LocalDate, RoutineLook>,
+    /** Lo que suma la semana y las semanas seguidas que se llevan. */
+    sums: WeekSummary?, streak: Int, onClick: () -> Unit
+) = if (size == BlockSize.Wide && look == BlockLook.Capsule) WeekCapsule(week, today, plan, done, trained, sums, streak, onClick) else Widget(size, onClick) {
     val colors = LionTheme.colors
     when (size) {
         BlockSize.Small -> Column(Modifier.fillMaxSize().padding(horizontal = LionSpace.x12, vertical = LionSpace.x12), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
@@ -549,6 +556,7 @@ fun WeekWidget(
                     }
                 }
             }
+            WeekSums(sums, streak, colors.TextPrimary, colors.TextSecondary)
         }
         BlockSize.Large -> Column(Modifier.fillMaxSize().padding(Inside), verticalArrangement = Arrangement.SpaceBetween) {
             val day = LocalDate.now()
@@ -567,6 +575,57 @@ fun WeekWidget(
                 }
             }
         }
+    }
+}
+
+/** Lo que suma la semana, en una línea: kilos, series, tiempo y racha. Sin nada hecho no hay nada que sumar. */
+@Composable
+private fun WeekSums(sums: WeekSummary?, streak: Int, ink: Color, pale: Color, modifier: Modifier = Modifier) {
+    if (sums == null || sums.workouts == 0) return
+    val facts = listOfNotNull(
+        (sums.volumeKg.inShownWeight().localText(0) to Units.weight).takeIf { sums.volumeKg > 0 }, "${sums.sets}" to pluralStringResource(R.plurals.phone_sets_word, sums.sets), "${sums.seconds / 60}" to "min",
+        ("$streak" to stringResource(R.string.phone_streak_word)).takeIf { streak > 0 }
+    )
+    Row(modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+        facts.forEach { (figure, word) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+                Text(figure, Modifier.alignByBaseline(), ink, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+                Text(word, Modifier.alignByBaseline(), pale, style = LionType.caption, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** La semana como en el reloj: una píldora del color de lo que toca hoy, con los siete días y lo que suman. */
+@Composable
+private fun WeekCapsule(week: List<Boolean>, today: Int, plan: List<RoutineLook?>?, done: List<Boolean>, trained: List<RoutineLook?>, sums: WeekSummary?, streak: Int, onClick: () -> Unit) {
+    val colors = LionTheme.colors
+    val accent = (trained.getOrNull(today) ?: plan?.getOrNull(today) ?: plan?.firstNotNullOfOrNull { it } ?: trained.firstNotNullOfOrNull { it })?.color ?: colors.RoutineFull
+    val pale = lerp(colors.OnDark, accent, 0.26f)
+    val asked = plan?.count { it != null } ?: 0
+    val made = week.count { it }
+    Column(
+        Modifier.fillMaxWidth().height(BlockSize.Wide.height()).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).clip(CircleShape)
+            .background(Brush.linearGradient(listOf(lerp(colors.Ink, accent, 0.64f), lerp(colors.Ink, accent, 0.3f)))).padding(vertical = LionSpace.x10),
+        Arrangement.SpaceBetween, Alignment.CenterHorizontally
+    ) {
+        Text(stringResource(R.string.week_capsule, if (asked > 0) stringResource(R.string.log_of, made, asked) else made.toString()), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.OnDark, maxLines = 1)
+        Row(Modifier.fillMaxWidth().padding(horizontal = LionSpace.x18)) {
+            repeat(7) { day ->
+                val isDone = week[day]
+                // Lo del plan que se cumplió otro día ya no falta
+                val routine = trained.getOrNull(day) ?: plan?.getOrNull(day)?.takeUnless { done.getOrNull(day) == true && !isDone }
+                Column(Modifier.weight(1f), Arrangement.spacedBy(LionSpace.x2), Alignment.CenterHorizontally) {
+                    val ring = if (day == today) Modifier.border(2.dp, colors.OnDark, CircleShape).padding(LionSpace.x2) else Modifier.padding(LionSpace.x2)
+                    Box(ring) {
+                        if (routine != null) RoutineMedal(routine, Modifier.alpha(if (isDone || day == today) 1f else 0.42f), size = LionSize.Small)
+                        else Box(Modifier.size(LionSize.Small).background(colors.OnDark.copy(alpha = 0.12f), CircleShape))
+                    }
+                    Text(weekDayLetter(day), style = LionType.caption.copy(fontWeight = FontWeight.Bold), color = if (day == today) colors.OnDark else pale, maxLines = 1)
+                }
+            }
+        }
+        WeekSums(sums, streak, colors.OnDark, pale, Modifier.padding(horizontal = LionSpace.x32))
     }
 }
 

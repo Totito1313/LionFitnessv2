@@ -2250,6 +2250,7 @@
     <string name="widget_at_goal">en su meta</string>
     <string name="widget_all_done">Todos en su meta</string>
     <string name="widget_left_to_do">Te falta por hacer</string>
+    <string name="week_capsule">Tu semana, %1$s</string>
     <string name="widget_your_week">Tu semana</string>
     <string name="widget_challenges">Retos</string>
     <string name="widget_challenges_of">Retos de %1$s</string>
@@ -2540,7 +2541,7 @@
     <string name="phone_next">Lo que toca</string>
     <string name="phone_next_note">La rutina de hoy, con su botón para empezar</string>
     <string name="phone_week">Tu semana</string>
-    <string name="phone_week_note">Los siete días, lo hecho y tu racha</string>
+    <string name="phone_week_note">Los siete días, los kilos, las series y tu racha</string>
     <string name="phone_no_plan">Sin plan</string>
     <string name="phone_kilos">Peso de la semana</string>
     <string name="phone_kilos_note">Lo que llevas movido, frente a las semanas de antes</string>
@@ -2582,7 +2583,7 @@
     <string name="news_year">Tu año, página a página</string>
     <string name="news_year_text">En Progreso, dentro de «Todo»: cada página se comparte</string>
     <string name="news_phone">Widgets en tu teléfono</string>
-    <string name="news_phone_text">Lo que toca, tu peso movido, tu fuerza, el mes… Siete, y cada uno en tres tamaños</string>
+    <string name="news_phone_text">Como los del reloj: píldora en una fila y tarjeta en dos. Ocho, del tamaño que quieras</string>
     <string name="news_training">Entrenar, con más ayuda</string>
     <string name="news_training_text">Calentamiento calculado, descanso a tu medida y el reloj en grande</string>
     <string name="block_year_when">Sale a final de año o siempre: se elige en Ajustes</string>
@@ -3208,7 +3209,13 @@
     <string name="health_privacy_where">Todo queda en tu teléfono, y en tu copia en la nube si la enciendes. No se vende ni se usa para publicidad, y cada cosa se apaga en Ajustes.</string>
     <string name="pulse_title">Tu pulso</string>
     <string name="pulse_highest">El más alto, %1$d</string>
+    <string name="pulse_average">De media</string>
     <string name="pulse_beats">%1$d ppm</string>
+    <string name="pulse_sets_note">Cada punto, una serie</string>
+    <string name="pulse_line_said">Curva del pulso, entre %1$d y %2$d</string>
+    <string name="zones_title">Tus zonas</string>
+    <string name="zones_mostly">Sobre todo, %1$s</string>
+    <string name="zones_calm">No llegaste a la primera</string>
     <plurals name="gym_days_word"><item quantity="one">día</item><item quantity="many">días</item><item quantity="other">días</item></plurals>
     <string name="sticker_title">Grabar en una pegatina</string>
     <string name="sticker_wait">Acerca una pegatina NFC a la parte de atrás del teléfono y no la muevas.</string>
@@ -3698,4 +3705,30 @@
     <string name="vital_vo2_note">Cuánto oxígeno aprovechas al esforzarte. Lo calcula tu reloj</string>
     <string name="vital_basal">Gasto en reposo</string>
     <string name="vital_basal_note">Lo que gastas en un día sin moverte</string>
+    <string name="phone_today_is">Hoy te toca</string>
+    <string name="phone_this_week">Esta semana</string>
+    <string name="phone_streak_word">racha</string>
+    <string name="phone_record">Último récord</string>
+    <string name="phone_record_note">La última marca que superaste, con el músculo</string>
+    <string name="phone_record_empty">Aún no hay ninguno</string>
+    <plurals name="phone_sets">
+        <item quantity="one">%d serie</item>
+        <item quantity="other">%d series</item>
+    </plurals>
+    <plurals name="phone_sets_word">
+        <item quantity="one">serie</item>
+        <item quantity="other">series</item>
+    </plurals>
+    <plurals name="phone_weeks_in_row">
+        <item quantity="one">semana seguida</item>
+        <item quantity="other">semanas seguidas</item>
+    </plurals>
+    <plurals name="phone_workouts_word">
+        <item quantity="one">entreno</item>
+        <item quantity="other">entrenos</item>
+    </plurals>
+    <plurals name="phone_reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
 </resources>

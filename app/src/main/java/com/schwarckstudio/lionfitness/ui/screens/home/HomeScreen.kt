@@ -279,7 +279,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), coach: CoachViewModel
                 )
             }
             Block.HomeWeight -> WeightWidget(size, state.weights, state.weightGoal, { isWeighing = true }) { navigator.replaceAll(Screen.BodyMeasurements) }
-            Block.HomeStreak -> WeekWidget(size, look, state.week?.days ?: List(7) { false }, today.dayOfWeek.value - 1, state.plan?.days, state.plan?.completed.orEmpty(), state.weekDone.map { day -> day.routine.takeIf { day.isDone } }, facts.workouts.dayKilos, state.monthDays) { navigator.replace(Screen.Workouts) }
+            Block.HomeStreak -> WeekWidget(size, look, state.week?.days ?: List(7) { false }, today.dayOfWeek.value - 1, state.plan?.days, state.plan?.completed.orEmpty(), state.weekDone.map { day -> day.routine.takeIf { day.isDone } }, facts.workouts.dayKilos, state.monthDays, state.week, state.insights.streak) { navigator.replace(Screen.Workouts) }
             Block.HomeRun -> RunWidget(size, look, state.insights, facts.workouts) { navigator.replace(Screen.Workouts) }
             Block.HomeNear -> NearWidget(size, look, state.insights.near, facts::plates) { navigator.navigate(Screen.ExerciseDetail(it)) }
             Block.HomeTime -> TimeWidget(size, look, facts.workouts, state.insights.longest, state.plan?.leftRoutines.orEmpty(), openProgress)

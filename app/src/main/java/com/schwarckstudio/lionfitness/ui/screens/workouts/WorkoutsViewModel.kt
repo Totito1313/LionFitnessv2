@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** Lo entrenado en una semana. [days] va de lunes a domingo. */
-data class WeekSummary(val days: List<Boolean>, val today: Int, val workouts: Int, val volumeKg: Double, val seconds: Long, val lastWeekVolumeKg: Double)
+data class WeekSummary(val days: List<Boolean>, val today: Int, val workouts: Int, val volumeKg: Double, val seconds: Long, val lastWeekVolumeKg: Double, val sets: Int = 0)
 
 sealed interface HistoryPeriod {
     data object ThisWeek : HistoryPeriod
@@ -106,7 +106,8 @@ fun weekSummary(reports: List<WorkoutReport>, today: LocalDate): WeekSummary {
         workouts = current.size,
         volumeKg = current.sumOf { it.volumeKg },
         seconds = current.sumOf { it.seconds },
-        lastWeekVolumeKg = byWeek[monday.minusWeeks(1)].orEmpty().sumOf { it.volumeKg }
+        lastWeekVolumeKg = byWeek[monday.minusWeeks(1)].orEmpty().sumOf { it.volumeKg },
+        sets = current.sumOf { it.workingSets }
     )
 }
 
