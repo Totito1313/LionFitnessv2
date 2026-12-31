@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,11 +47,13 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.screens.training.components.color
+import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir
+import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.durationText
 import com.schwarckstudio.lionfitness.util.localText
@@ -114,7 +117,8 @@ fun ReportExercisePill(exercise: ExerciseReport, before: ExerciseReport?, before
                 val type = set.type.takeIf { it != SetType.NORMAL }
                 SetLine(
                     (index + 1).toString(), set.mark.text(locale), before?.sets?.getOrNull(index)?.mark?.text(locale).orEmpty(), set.rpe?.let { (if (LocalEffortAsRir.current) 10 - it else it).toDouble().localText(1) }.orEmpty(),
-                    note = if (set.isPersonalRecord) stringResource(R.string.report_record).lowercase(locale) else if (type == SetType.WARMUP) stringResource(R.string.report_warmup) else type?.toDisplayName()?.lowercase(locale), color = if (set.isPersonalRecord) colors.GoldText else type?.color() ?: colors.TextPrimary
+                    note = if (set.isPersonalRecord) stringResource(R.string.report_record).lowercase(locale) else if (type == SetType.WARMUP) stringResource(R.string.report_warmup) else type?.toDisplayName()?.lowercase(locale), color = if (set.isPersonalRecord) colors.GoldText else type?.color() ?: colors.TextPrimary,
+                    isCounted = set.countedByWatch
                 )
             }
         }
@@ -122,13 +126,14 @@ fun ReportExercisePill(exercise: ExerciseReport, before: ExerciseReport?, before
 }
 
 @Composable
-private fun SetLine(number: String, now: String, before: String, effort: String, isHead: Boolean = false, note: String? = null, color: Color = LionTheme.colors.TextPrimary) {
+private fun SetLine(number: String, now: String, before: String, effort: String, isHead: Boolean = false, note: String? = null, color: Color = LionTheme.colors.TextPrimary, isCounted: Boolean = false) {
     val quiet = LionTheme.colors.TextSecondary
     val head = LionType.control.copy(fontWeight = FontWeight.Bold)
     Row(Modifier.fillMaxWidth().heightIn(min = if (isHead) LionSize.Dot else SetHeight).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Text(number, Modifier.width(LionSize.Small), quiet, style = head)
         Row(Modifier.weight(1.3f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             Text(now, style = if (isHead) head else LionType.number.copy(fontWeight = FontWeight.Bold), color = if (isHead) quiet else color, maxLines = 1)
+            if (isCounted) Icon(UiIcons.Watch, stringResource(R.string.set_counted_by_watch), Modifier.size(LionIcon.Small), LionTheme.colors.AccentText)
             if (note != null) Text(note, style = head, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(before, Modifier.weight(1f), quiet, style = if (isHead) head else LionType.secondary, maxLines = 1)

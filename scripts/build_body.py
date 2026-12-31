@@ -10,7 +10,7 @@ inserción[, por dónde pasan]). Un punto con un tercer valor es una esquina: ah
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGET = ROOT / "app/src/main/java/com/schwarckstudio/lionfitness/ui/components/exercises/BodyStrokes.kt"
+TARGET = ROOT / "shared/src/main/kotlin/com/schwarckstudio/lionfitness/body/BodyStrokes.kt"
 C = 1  # marca de esquina
 FIBERS = 9
 
@@ -354,25 +354,26 @@ def circle(x, y, r):
 
 
 def side(name, base, parts):
-    rows = ",\n".join(f'        BodyStroke({"null" if part is None else "MusclePart." + part}, "{outline(points)}", "{fibers(points, guides)}")' for part, points, guides in parts.values())
+    rows = ",\n".join(f'        BodyStroke({"null" if part is None else chr(34) + part + chr(34)}, "{outline(points)}", "{fibers(points, guides)}")' for part, points, guides in parts.values())
     return f'    val {name} = BodySide(\n        "{base}",\n{rows}\n    )'
 
 
 def main():
     strong, lady = outline(silhouette(to_man)), outline(silhouette(to_woman))
     sides = [side("manFront", strong, man(FRONT)), side("manBack", strong, man(BACK)), side("womanFront", lady, woman(FRONT)), side("womanBack", lady + circle(*BUN), woman(BACK))]
-    TARGET.write_text("""package com.schwarckstudio.lionfitness.ui.components.exercises
+    TARGET.write_text("""package com.schwarckstudio.lionfitness.body
 
-import com.schwarckstudio.lionfitness.data.model.MusclePart
+/**
+ * La mitad izquierda de una parte del cuerpo: su contorno y sus fibras, todas en un trazo. [part] es el nombre de su `MusclePart`, o null si solo se dibuja.
+ * Está aquí para que el teléfono y el reloj dibujen el mismo cuerpo.
+ */
+class BodyStroke(val part: String?, val outline: String, val fibers: String)
 
-/** La mitad izquierda de una parte del cuerpo: su contorno y sus fibras, todas en un trazo. [part] es null si solo se dibuja. */
-internal class BodyStroke(val part: MusclePart?, val outline: String, val fibers: String)
-
-internal class BodySide(val outline: String, vararg val strokes: BodyStroke)
+class BodySide(val outline: String, vararg val strokes: BodyStroke)
 
 /** Generado por scripts/build_body.py: no se edita a mano. Mitades izquierdas en un lienzo de 400 x 890. */
 @Suppress("MaxLineLength", "LargeClass")
-internal object BodyStrokes {
+object BodyStrokes {
 """ + "\n\n".join(sides) + "\n}\n", encoding="utf-8", newline="\n")
     print(TARGET.name, TARGET.stat().st_size, "bytes")
 

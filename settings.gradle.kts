@@ -23,3 +23,5 @@ rootProject.name = "LionFitness"
 include(":app")
 // Lo que se dicen el teléfono y el reloj, y las reglas del entreno en el reloj: Kotlin puro
 include(":shared")
+// La app del reloj
+include(":wear")

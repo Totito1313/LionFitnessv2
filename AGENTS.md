@@ -85,7 +85,7 @@ desinstalar y se pierden los datos de la prueba. La de publicar es otra (`LION_U
 ## Comandos
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:assembleDebug     # todo
+./gradlew :shared:test :app:testDebugUnitTest :app:assembleDebug # todo
 ./gradlew :app:testDebugUnitTest --tests '*LogSetTest*' # una clase
 ./gradlew :app:bundlePrueba :app:packagePruebaUniversalApk # el AAB de tienda y el APK que sale de él, para el teléfono
 ./gradlew :app:assemblePrueba                           # solo el APK, con firma release
@@ -102,6 +102,7 @@ En cada push, GitHub Actions corre lo mismo y deja el APK en la pestaña *Action
 | Dónde | Qué |
 |---|---|
 | `domain/logic` | Reglas puras |
+| `:shared` | Lo que se dicen el teléfono y el reloj, y las reglas del entreno en el reloj. Kotlin puro |
 | `domain/manager/ActiveWorkoutManager` | El entrenamiento en curso: borrador, descansos, superseries, guardar |
 | `service` | Notificación en vivo y aviso del descanso |
 | `data/local` | Room, migraciones y catálogo incluido |

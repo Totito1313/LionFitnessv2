@@ -3,6 +3,37 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 31 de diciembre de 2026 · Empieza el reloj
+
+**Hecho**
+- **Qué trae el Galaxy Watch9** y qué cambia con One UI 9 Watch, con el plan por fases en [`RELOJ.md`](RELOJ.md) y el diseño en su [lienzo](https://claude.ai/artifact/MBwm3xujJBuNTgKcuf4tyf).
+- **Módulo común `:shared`:** el contrato entre los dos, las reglas del entreno en el reloj (superseries, descansos, pausas, deshacer), los discos y el contador de repeticiones, con prueba.
+- **La app del reloj, `:wear`:** lo que toca, rutinas, serie, contar, esfuerzo, descanso, discos, todo el entreno, controles y resumen. Guarda el entreno con cada serie y entrena sin teléfono.
+- **El viaje:** el teléfono manda el plan con los pesos ya resueltos (`WatchSync`) y guarda lo que vuelve, con sus récords y su sitio en el plan (`SaveWatchWorkoutUseCase`). Repetido no se duplica.
+- **El mismo cuerpo en los dos:** `BodyStrokes` pasa a `:shared`. Las figuras, los íconos y las letras del reloj se copian del teléfono al compilar.
+- **LF-714:** qué ejercicios sabe contar el reloj, en la ficha y en la lista, y qué repeticiones contó, en el historial (tabla 32).
+
+**Decisiones que conviene recordar**
+- **La composición corporal no se mide aparte:** ya la mide Samsung Health y llega por Health Connect. Así no hace falta el permiso de Samsung para publicar.
+- **Lo que cuenta el reloj no se guarda solo:** se propone, y vale cuando la persona completa la serie.
+- La carátula con forma de disco se descartó. Van Cuerpo (con lo que toca hoy), Tablero, Hierro y Cronógrafo, con huecos para datos de cualquier app.
+- El reloj del autor contestaba al *ping* y callaba en todos los puertos, así que no se pudo vincular por la red; Android Studio tampoco lo veía. Sin causa clara todavía.
+
+**Comprobado:** las pruebas de `:shared` (antes de sus últimos retoques); los dos lados compilan; y en un emulador de teléfono puesto a 480 × 480, con un plan de muestra, se vio lo que toca,
+las rutinas, la serie y la pregunta del esfuerzo.
+
+**Sin comprobar** (se paró a mitad a petición del autor)
+- Las pruebas nuevas no se han llegado a correr: `WatchStoreTest`, `WatchPlansTest`, `WatchRepsTest`, la migración a la 32 y la suite entera.
+- Descanso, discos, todo el entreno, controles, resumen y contar repeticiones, en pantalla. Nada en un reloj de verdad ni en el emulador de Wear OS.
+- El viaje entre teléfono y reloj, y los distintivos de LF-714 en el teléfono, en claro y en oscuro.
+
+**Por dónde seguir**
+1. Correr esas pruebas y la suite. Luego, el emulador de Wear OS 7 de 480 × 480 que está instalando el autor («Galaxy Watch9 44mm»).
+2. Recorrer lo que falta. Los guiones y el plan de muestra están en `Documents/traspaso/artefacto/reloj/pruebas` (`plan.json` va en `files/` de la app).
+3. Por pulir: el cuerpo apagado detrás de la serie, que está en el diseño y no en el código; la hora sin «a. m.»; y que el nombre no roce el brazo en «Hoy».
+4. Después: el servicio que mantiene el entreno con la pantalla apagada, el pulso (LF-706) y la Now Bar (LF-707).
+5. Pendiente del autor: qué carátulas se quedan, y vincular su reloj.
+
 ## 28 de diciembre de 2026, segunda tanda · Lo que pide Google para la 1.0, y la rutina que se abría con la anterior
 
 **Hecho**

@@ -84,12 +84,12 @@ data class WatchWorkout(
      * Da por hecha la serie de ahora. Si se cambió el peso, las que faltan de ese ejercicio y pedían el mismo se quedan con el nuevo.
      * Dentro de una superserie no se descansa hasta acabar la vuelta.
      */
-    fun complete(now: Long, planned: WatchSet? = null): WatchWorkout {
+    fun complete(now: Long, planned: WatchSet? = null, isCounted: Boolean = false): WatchWorkout {
         val at = this.now ?: return this
         val exercise = exercises[at.exercise]
         val set = exercise.sets[at.set]
         if (!set.isFilled(exercise.measure)) return this
-        val made = DoneSet(exercise.id, set.number, set.type, set.weight, set.reps, set.seconds, set.meters, at = now, superset = exercise.superset)
+        val made = DoneSet(exercise.id, set.number, set.type, set.weight, set.reps, set.seconds, set.meters, at = now, superset = exercise.superset, counted = isCounted)
         val asked = planned?.weight
         val lifted = if (asked == null || asked == set.weight) this else copy(exercises = exercises.replaced(at.exercise) { it.copy(sets = it.sets.mapIndexed { index, other -> if (index > at.set && other.type == set.type && other.weight == asked) other.copy(weight = set.weight) else other }) })
         val next = lifted.copy(done = done + (at.exercise to done[at.exercise].orEmpty() + made), last = at, chosen = chosen.takeIf { it == null || at.exercise in groups().first { group -> it in group } })

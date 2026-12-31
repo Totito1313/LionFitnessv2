@@ -65,6 +65,8 @@ interface SettingsRepository {
     val previousFromSameRoutine: Flow<Boolean>
     /** El esfuerzo se muestra como repeticiones en reserva (RIR) en vez de RPE. Se guarda siempre en RPE. */
     val effortAsRir: Flow<Boolean>
+    /** Si alguna vez se ha visto un reloj con la app. */
+    val hasWatch: Flow<Boolean>
     /** Lo que hay en el gimnasio de cada quien, para la calculadora de discos. */
     val barWeight: Flow<Double>
     val availablePlates: Flow<Set<Double>>
@@ -190,6 +192,7 @@ interface SettingsRepository {
     suspend fun setRestTimerDuration(seconds: Int)
     suspend fun setPreviousFromSameRoutine(enabled: Boolean)
     suspend fun setEffortAsRir(enabled: Boolean)
+    suspend fun setHasWatch(has: Boolean)
     suspend fun setBarWeight(weight: Double)
     suspend fun setAvailablePlates(plates: Set<Double>)
     /** Elegir uno de la lista quita el propio. */
@@ -298,6 +301,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val REST_TIMER_DURATION = intPreferencesKey("rest_timer_duration")
         val PREVIOUS_SAME_ROUTINE = booleanPreferencesKey("previous_same_routine")
         val EFFORT_AS_RIR = booleanPreferencesKey("effort_as_rir")
+        val HAS_WATCH = booleanPreferencesKey("has_watch")
         val BAR_WEIGHT = doublePreferencesKey("bar_weight")
         val PLATES = stringSetPreferencesKey("plates")
         val ACCENT = stringPreferencesKey("accent")
@@ -457,6 +461,7 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val previousFromSameRoutine: Flow<Boolean> = settings.map { it[Keys.PREVIOUS_SAME_ROUTINE] ?: false }
     override val effortAsRir: Flow<Boolean> = settings.map { it[Keys.EFFORT_AS_RIR] ?: false }
+    override val hasWatch: Flow<Boolean> = settings.map { it[Keys.HAS_WATCH] ?: false }
     override val barWeight: Flow<Double> = settings.map { PlateCalculator.barOf(it[Keys.BAR_WEIGHT]) }
     override val availablePlates: Flow<Set<Double>> = settings.map { preferences ->
         PlateCalculator.platesOf(preferences[Keys.PLATES]?.mapNotNull { it.toDoubleOrNull() })
@@ -706,6 +711,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setPreviousFromSameRoutine(enabled: Boolean) {
         dataStore.edit { it[Keys.PREVIOUS_SAME_ROUTINE] = enabled }
+    }
+
+    override suspend fun setHasWatch(has: Boolean) {
+        dataStore.edit { it[Keys.HAS_WATCH] = has }
     }
 
     override suspend fun setEffortAsRir(enabled: Boolean) {

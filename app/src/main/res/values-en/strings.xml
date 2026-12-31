@@ -535,6 +535,8 @@
     <string name="exercises_no_results_message">Try another word or clear the filter. If it doesn\'t exist, you can create it.</string>
     <string name="exercise_title">Exercise</string>
     <string name="exercise_compound">Compound</string>
+    <string name="exercise_watch_counts">Your watch counts the reps</string>
+    <string name="set_counted_by_watch">Counted by your watch</string>
     <string name="exercise_isolation">Isolation</string>
     <string name="exercise_stretch">Stretch</string>
     <string name="exercise_favorite">Add to favorites</string>

@@ -1,0 +1,57 @@
+package com.schwarckstudio.lionfitness.domain.logic
+
+import com.schwarckstudio.lionfitness.data.local.entity.RoutineSetEntity
+import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
+import com.schwarckstudio.lionfitness.data.local.model.RepsTargetType
+import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
+import com.schwarckstudio.lionfitness.data.model.MusclePart
+import com.schwarckstudio.lionfitness.domain.model.Exercise
+import com.schwarckstudio.lionfitness.domain.model.RoutineLook
+import com.schwarckstudio.lionfitness.domain.model.mark
+import com.schwarckstudio.lionfitness.watch.DoneOnWatch
+import com.schwarckstudio.lionfitness.watch.WatchExercise
+import com.schwarckstudio.lionfitness.watch.WatchMeasure
+import com.schwarckstudio.lionfitness.watch.WatchRoutine
+import com.schwarckstudio.lionfitness.watch.WatchSet
+
+/** Cómo se dibuja en el reloj lo que acompaña, sin ir a fondo. */
+private const val HELPER = 0.6f
+
+/** Lo que hay que saber de un ejercicio, además de lo que dice la rutina. */
+class WatchFacts(val exercise: Exercise?, val figure: String, val lastSets: List<WorkoutSetEntity>, val step: Double, val bar: Double?)
+
+/**
+ * Una rutina como la necesita el reloj, con cada peso y cada repetición ya resueltos: lo que pide la rutina o, si no pide nada, lo de la última vez.
+ * Es la misma cuenta que hace el teléfono al empezar.
+ */
+fun RoutineLook.forWatch(color: Int, figure: String, isWoman: Boolean, isBack: Boolean, shortNames: Map<String, String>, facts: (exerciseId: String) -> WatchFacts): WatchRoutine = WatchRoutine(
+    id = id, name = name, color = color, figure = figure, minutes = minutes, lastDay = last?.day?.toEpochDay(), isWoman = isWoman, isBack = isBack,
+    parts = MusclePart.entries.mapNotNull { part -> shape.shade(part).let { if (it >= 1f) part.name to 1f else if (it > 0f) part.name to HELPER else null } }.toMap(),
+    exercises = exercises.filter { it.sets.isNotEmpty() }.map { line ->
+        val known = facts(line.exerciseId)
+        val before = previousFor(line.sets.map { it.type }, known.lastSets)
+        WatchExercise(
+            id = line.exerciseId, name = shortNames[line.name] ?: line.name, figure = known.figure, measure = WatchMeasure.valueOf(line.measure.name), step = known.step, bar = known.bar,
+            superset = line.supersetId, counts = known.exercise?.let(WatchReps::canCount) ?: false, sets = line.sets.mapIndexed { index, set -> set.forWatch(line.measure, before.getOrNull(index)) }
+        )
+    }
+)
+
+private fun RoutineSetEntity.forWatch(measure: Measure, before: WorkoutSetEntity?): WatchSet {
+    val last = before?.mark
+    return WatchSet(
+        number = setNumber, type = type.name, weight = targetWeight ?: last?.weight ?: 0.0, rest = restTimeSeconds,
+        reps = if (!measure.hasReps) 0 else repsMin.takeIf { it > 0 } ?: last?.reps ?: 0,
+        seconds = timeDuration ?: last?.seconds, meters = distance ?: last?.meters,
+        asked = if (!measure.hasReps || repsMin <= 0) null else if (repsType == RepsTargetType.RANGE && (repsMax ?: 0) > repsMin) "$repsMin-$repsMax" else "$repsMin"
+    )
+}
+
+/** Lo que llega del reloj, listo para el historial. Lo que ya no está en el catálogo se queda fuera: sin ejercicio no se puede guardar. */
+fun DoneOnWatch.setsFor(known: Set<String>, records: Set<Int>): List<WorkoutSetEntity> = sets.mapIndexedNotNull { index, set ->
+    if (set.exerciseId !in known) null else WorkoutSetEntity(
+        sessionId = id, exerciseId = set.exerciseId, setNumber = set.number, type = SetType.entries.find { it.name == set.type } ?: SetType.NORMAL, weight = set.weight, reps = set.reps, rpe = set.rpe,
+        timeDuration = set.seconds, distance = set.meters, heartRateAtCompletion = set.pulse, completedAt = set.at, isPersonalRecord = index in records, supersetId = set.superset, countedByWatch = set.counted
+    )
+}

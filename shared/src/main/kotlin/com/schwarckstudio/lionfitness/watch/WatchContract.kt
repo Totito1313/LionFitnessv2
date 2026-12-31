@@ -74,6 +74,10 @@ data class WatchRoutine(
     val minutes: Int = 0,
     /** El último día que se hizo, en días desde 1970. */
     val lastDay: Long? = null,
+    /** Qué partes del cuerpo se encienden en el cartel, de 0 a 1, y por qué lado y en qué cuerpo se ven. */
+    val parts: Map<String, Float> = emptyMap(),
+    val isBack: Boolean = false,
+    val isWoman: Boolean = false,
     val exercises: List<WatchExercise> = emptyList()
 ) {
     val sets: Int get() = exercises.sumOf { it.sets.size }
@@ -115,7 +119,9 @@ data class DoneSet(
     val rpe: Float? = null,
     val at: Long = 0,
     val pulse: Int? = null,
-    val superset: String? = null
+    val superset: String? = null,
+    /** Las repeticiones las contó el reloj y la persona no las cambió. */
+    val counted: Boolean = false
 )
 
 /** Un entreno terminado en el reloj. */

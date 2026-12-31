@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.schwarckstudio.lionfitness.R
@@ -105,10 +107,12 @@ fun ExerciseSessionCard(session: ExerciseSession, modifier: Modifier = Modifier,
         Spacer(Modifier.height(LionSpace.x8))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x6), verticalArrangement = Arrangement.spacedBy(LionSpace.x6)) {
             session.sets.forEach { set ->
+                val counted = stringResource(R.string.set_counted_by_watch)
+                val mark = set.mark.text()
                 LionTag(
-                    text = set.mark.text(),
+                    text = mark, modifier = if (set.countedByWatch) Modifier.semantics(mergeDescendants = true) { contentDescription = "$mark. $counted" } else Modifier,
                     color = if (set.isPersonalRecord) LionTheme.colors.GoldText else LionTheme.colors.TextPrimary,
-                    icon = if (set.isPersonalRecord) UiIcons.Trophy else null,
+                    icon = if (set.isPersonalRecord) UiIcons.Trophy else if (set.countedByWatch) UiIcons.Watch else null,
                     background = if (set.isPersonalRecord) LionTheme.colors.Gold.copy(alpha = LionVeil.Light) else LionTheme.colors.Cell
                 )
             }

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -48,5 +49,8 @@ data class WorkoutSetEntity(
     
     val isPersonalRecord: Boolean = false,
     /** El grupo con el que se hizo en superserie, para repetirlo igual. */
-    val supersetId: String? = null
+    val supersetId: String? = null,
+    /** Las repeticiones las contó el reloj con el movimiento, y la persona las dio por buenas. */
+    @ColumnInfo(defaultValue = "0")
+    val countedByWatch: Boolean = false
 )

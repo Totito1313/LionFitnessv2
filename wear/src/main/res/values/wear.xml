@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Así el teléfono sabe que este reloj tiene la app. El mismo nombre está en WatchPaths -->
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>lionfitness_watch</item>
+    </string-array>
+</resources>

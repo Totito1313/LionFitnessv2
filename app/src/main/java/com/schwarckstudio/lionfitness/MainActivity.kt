@@ -110,6 +110,7 @@ class MainActivity : ComponentActivity() {
             val hapticEnabled by settingsRepository.hapticFeedback.collectAsState(initial = true)
             val appearance by remember { settingsRepository.appearance }.collectAsState(initial = Appearance())
             val effortAsRir by settingsRepository.effortAsRir.collectAsState(initial = false)
+            val hasWatch by settingsRepository.hasWatch.collectAsState(initial = false)
             val modulesOff by remember { settingsRepository.modulesOff }.collectAsState(initial = emptySet())
             val seenHints by settingsRepository.seenHints.collectAsState(initial = null)
             val hints = androidx.compose.runtime.remember(seenHints) { Hints(seenHints) { key -> lifecycleScope.launch { settingsRepository.setHintSeen(key) } } }
@@ -137,6 +138,7 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.schwarckstudio.lionfitness.ui.theme.LocalHapticFeedbackEnabled provides hapticEnabled,
                 com.schwarckstudio.lionfitness.ui.theme.LocalEffortAsRir provides effortAsRir,
+                com.schwarckstudio.lionfitness.ui.theme.LocalHasWatch provides (hasWatch || BuildConfig.SKIP_LOGIN),
                 LocalModulesOff provides modulesOff,
                 LocalBodyForm provides bodyForm,
                 LocalHints provides hints,

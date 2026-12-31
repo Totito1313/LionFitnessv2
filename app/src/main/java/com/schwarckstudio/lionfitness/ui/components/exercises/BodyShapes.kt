@@ -7,6 +7,9 @@ import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.vector.PathParser
+import com.schwarckstudio.lionfitness.body.BodySide
+import com.schwarckstudio.lionfitness.body.BodyStroke
+import com.schwarckstudio.lionfitness.body.BodyStrokes
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.MusclePart
 
@@ -15,7 +18,7 @@ val LocalBodyForm = staticCompositionLocalOf { BodyForm.Male }
 
 /** Un músculo del dibujo, a los dos lados del cuerpo. [part] es null en lo que solo se dibuja, como la rodilla. */
 internal class BodyPiece(stroke: BodyStroke) {
-    val part: MusclePart? = stroke.part
+    val part: MusclePart? = stroke.part?.let(MusclePart::valueOf)
     val outline: Path = mirrored(stroke.outline)
     val fibers: Path? = stroke.fibers.ifEmpty { null }?.let(::mirrored)
     val bounds: Rect = outline.getBounds()

@@ -7,20 +7,26 @@ import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
+import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.wearable.WearableConstants
 import com.schwarckstudio.lionfitness.domain.manager.WearableManager
+import com.schwarckstudio.lionfitness.watch.WatchPaths
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 @Singleton
 class WearableManagerImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context, private val settings: SettingsRepository
 ) : WearableManager {
 
     private val dataClient: DataClient = Wearable.getDataClient(context)
@@ -32,14 +38,20 @@ class WearableManagerImpl @Inject constructor(
     @Volatile
     private var hasWatch = false
     private var lookedAt = -LOOK_AGAIN
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private fun lookForWatch() {
         val now = SystemClock.elapsedRealtime()
         if (now - lookedAt < LOOK_AGAIN) return
         lookedAt = now
-        capabilityClient.getCapability(WearableConstants.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE)
-            .addOnSuccessListener { hasWatch = it.nodes.isNotEmpty() }.addOnFailureListener { hasWatch = false }
+        capabilityClient.getCapability(WatchPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE)
+            .addOnSuccessListener { found ->
+                hasWatch = found.nodes.isNotEmpty()
+                if (hasWatch) scope.launch { if (!settings.hasWatch.first()) settings.setHasWatch(true) }
+            }.addOnFailureListener { hasWatch = false }
     }
+
+    override fun look() = lookForWatch()
 
     override fun sendActiveWorkoutData(sessionId: String, routineName: String, elapsedSeconds: Long) {
         lookForWatch()
@@ -76,7 +88,7 @@ class WearableManagerImpl @Inject constructor(
     override fun sendCommand(action: String) {
        // Send message to all connected nodes
        // This is simplified, arguably we should look for specific nodes
-       kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+       scope.launch {
            try {
                val nodes: List<Node> = nodeClient.connectedNodes.await()
                nodes.forEach { node ->

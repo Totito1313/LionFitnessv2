@@ -26,6 +26,9 @@ val LocalHapticFeedbackEnabled = staticCompositionLocalOf { true }
 /** El esfuerzo se lee en repeticiones en reserva (RIR) y no en RPE. Guardado va siempre en RPE. */
 val LocalEffortAsRir = staticCompositionLocalOf { false }
 
+/** Si la persona tiene un reloj con la app: solo entonces se enseña qué ejercicios sabe contar. */
+val LocalHasWatch = staticCompositionLocalOf { false }
+
 /** Lo que la persona apagó en Ajustes, en Funciones. */
 val LocalModulesOff = staticCompositionLocalOf { emptySet<Module>() }
 

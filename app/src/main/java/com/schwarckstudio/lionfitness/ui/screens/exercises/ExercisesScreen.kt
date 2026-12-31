@@ -58,6 +58,7 @@ import androidx.compose.ui.util.lerp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.domain.logic.WatchReps
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseFigureIcon
 import com.schwarckstudio.lionfitness.ui.components.exercises.ExerciseThumb
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
@@ -91,6 +92,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalHasWatch
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.equipmentLabel
 import kotlin.math.roundToInt
@@ -283,10 +285,15 @@ private fun ExerciseRow(item: ExerciseItem, isSelected: Boolean?, modifier: Modi
                     item.exercise.name.replaceFirstChar { it.uppercase() }, Modifier.travelsPart(TravelKey.exercise(item.id), turns = true), style = LionType.title, color = LionTheme.colors.TextPrimary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    listOf(item.muscle.label, equipmentLabel(item.exercise.equipment)).filter { it.isNotBlank() }.joinToString("  ·  "),
-                    style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
+                    Text(
+                        listOf(item.muscle.label, equipmentLabel(item.exercise.equipment)).filter { it.isNotBlank() }.joinToString("  ·  "), Modifier.weight(1f, fill = false),
+                        style = LionType.secondary, color = LionTheme.colors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    if (LocalHasWatch.current && remember(item.exercise) { WatchReps.canCount(item.exercise) }) Icon(
+                        UiIcons.Watch, stringResource(R.string.exercise_watch_counts), Modifier.size(LionIcon.Small), LionTheme.colors.AccentText
+                    )
+                }
             }
             ExerciseFigureIcon(item.exercise.name, Modifier.padding(end = LionSpace.x4).travelsPart(TravelKey.mark(item.id)).size(LionSize.Medium))
             if (isSelected != null) CheckMark(isSelected)

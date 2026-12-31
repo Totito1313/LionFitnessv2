@@ -57,6 +57,8 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 - **Contar repeticiones.** Busca la dirección en la que más se mueve la muñeca y cuenta las olas que se parecen entre sí; así no entran sacar la barra ni secarse la frente. El número sube
   mientras se hace la serie y al parar se propone: **se guarda cuando la persona lo confirma**. No sirve donde la mano se queda quieta (prensa, extensiones, femoral, plancha), y ahí no sale.
   Está probado con movimientos simulados; **falta ajustarlo con series grabadas en un reloj**.
+- **En el teléfono** se dice qué ejercicios sabe contar (`WatchReps`) y, en el historial, qué repeticiones contó el reloj (LF-714). Tampoco cuenta las dominadas, las flexiones ni los fondos:
+  la mano está quieta en el agarre o en el suelo, y lo que se mueve es el cuerpo.
 - El SDK de sensores de Samsung queda para más adelante, si se quiere la variabilidad o la actividad de la piel: pide permiso para publicar y no funciona en emulador.
 - Es bienestar, no medicina: ni diagnóstico ni avisos de enfermedad.
 
@@ -67,7 +69,8 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 - **Burbujas.** Son las complicaciones de Wear OS, así que valen en cualquier carátula: empezar lo de hoy, empezar una rutina concreta, la semana y los kilos.
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
-- **Carátula.** Tablero, Cronógrafo, Cuerpo y Hierro, en Watch Face Format. La app trae una puesta y la activa con permiso **una sola vez**: después la elige la persona. Solo cabe una por app, así
+- **Carátula.** Cuerpo, Tablero, Hierro y Cronógrafo, en Watch Face Format. La de Cuerpo enciende los músculos de lo que toca hoy (el dibujo lo da la app como complicación, y cambia solo) y
+  lleva el botón que arranca la sesión. Las burbujas y los arcos del borde son **huecos**: aceptan los datos de LionFitness o los de cualquier app, Samsung incluida (batería, tiempo, pasos, energía). La app trae una puesta y la activa con permiso **una sola vez**: después la elige la persona. Solo cabe una por app, así
   que las cuatro son estilos de la misma. La de un disco de pesas se descartó: decía poco.
 
 ## Fases

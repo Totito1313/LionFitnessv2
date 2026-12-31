@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LionFitness</string>
+    <string name="today_is">Hoy te toca</string>
+    <string name="choose_one">Elige una</string>
+    <plurals name="sets"><item quantity="one">%d serie</item><item quantity="many">%d series</item><item quantity="other">%d series</item></plurals>
+    <string name="minutes">%d min</string>
+    <string name="start">Empezar</string>
+    <string name="start_named">Empezar %s</string>
+    <string name="routines">Rutinas</string>
+    <string name="what_it_has">Lo que lleva</string>
+    <string name="your_week">Tu semana, %1$d de %2$d</string>
+    <string name="your_week_free">Tu semana</string>
+    <string name="done_today">Hecho hoy</string>
+    <string name="days_ago_today">Hoy</string>
+    <string name="days_ago_yesterday">Ayer</string>
+    <plurals name="days_ago"><item quantity="one">Hace %d día</item><item quantity="many">Hace %d días</item><item quantity="other">Hace %d días</item></plurals>
+    <string name="never_done">Sin hacer aún</string>
+    <string name="none_title">Aún no hay rutinas</string>
+    <string name="none_message">Abre LionFitness en el teléfono y aparecen aquí</string>
+    <string name="set_of">Serie %1$d de %2$d</string>
+    <string name="warmup">Calentamiento</string>
+    <string name="kilos">kg</string>
+    <string name="reps">reps</string>
+    <string name="seconds_short">s</string>
+    <string name="meters_short">m</string>
+    <string name="weight">Peso</string>
+    <string name="repetitions">Repeticiones</string>
+    <string name="time">Tiempo</string>
+    <string name="distance">Distancia</string>
+    <string name="complete_set">Completar serie</string>
+    <string name="plates">Discos</string>
+    <string name="whole_workout">Todo el entreno</string>
+    <string name="per_side">%s por lado</string>
+    <string name="empty_bar">Solo la barra</string>
+    <string name="plate_missing">Faltan %s por lado</string>
+    <string name="counting_of">de %s repeticiones</string>
+    <string name="counting">repeticiones</string>
+    <string name="counting_hint">Para y la anota</string>
+    <string name="counted">contadas</string>
+    <string name="how_many_more">¿Cuántas más\npodías?</string>
+    <string name="more_reps">%s repeticiones más</string>
+    <string name="rest">Descanso</string>
+    <string name="resting">Descansa</string>
+    <string name="next_set">Luego %s</string>
+    <string name="less_rest">Quitar 15 segundos</string>
+    <string name="more_rest">Añadir 15 segundos</string>
+    <string name="go_on">Seguir ya</string>
+    <string name="pause">Pausar</string>
+    <string name="resume">Seguir</string>
+    <string name="skip">Saltar</string>
+    <string name="finish">Terminar</string>
+    <string name="undo">Deshacer</string>
+    <string name="undo_detail">La última serie</string>
+    <string name="count_reps">Contar</string>
+    <string name="count_reps_detail">Repeticiones</string>
+    <string name="on">Sí</string>
+    <string name="off">No</string>
+    <string name="workout_done">%s hecho</string>
+    <string name="done">Listo</string>
+    <string name="beats">ppm</string>
+    <string name="minutes_word">min</string>
+    <string name="sets_word">series</string>
+    <string name="what_you_did">Lo que hiciste</string>
+    <string name="on_the_phone">Ya está en tu teléfono</string>
+    <string name="waiting_phone">Pasará a tu teléfono en cuanto esté cerca</string>
+    <string name="leave_title">¿Terminar ya?</string>
+    <plurals name="leave_message"><item quantity="one">Queda %d serie</item><item quantity="many">Quedan %d series</item><item quantity="other">Quedan %d series</item></plurals>
+    <string name="leave_empty">No has hecho ninguna serie: no se guarda nada</string>
+    <string name="keep_going">Seguir entrenando</string>
+</resources>

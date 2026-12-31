@@ -32,12 +32,14 @@ import com.schwarckstudio.lionfitness.domain.logic.stickerStep
 import com.schwarckstudio.lionfitness.domain.logic.throughTheDoor
 import com.schwarckstudio.lionfitness.domain.logic.without
 import com.schwarckstudio.lionfitness.domain.manager.ChallengeTeller
+import com.schwarckstudio.lionfitness.domain.manager.WearableManager
 import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import com.schwarckstudio.lionfitness.service.CommunityWorker
 import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
 import com.schwarckstudio.lionfitness.service.TrainingReminder
+import com.schwarckstudio.lionfitness.service.WatchSync
 import com.schwarckstudio.lionfitness.ui.navigation.Screen
 import com.schwarckstudio.lionfitness.ui.theme.design
 import com.schwarckstudio.lionfitness.util.Units
@@ -80,6 +82,8 @@ class MainViewModel @Inject constructor(
     private val routines: RoutinesRepository,
     private val reminder: TrainingReminder,
     private val surfaces: PhoneSurfaces,
+    private val wearable: WearableManager,
+    private val watch: WatchSync,
     private val cloud: CloudRepository,
     private val gyms: GymRepository,
     private val community: CommunityRepository,
@@ -296,6 +300,8 @@ class MainViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { surfaces.follow() }
+        wearable.look()
+        viewModelScope.launch { watch.follow() }
         viewModelScope.launch { _fault.value = faults.unseen() }
         viewModelScope.launch { cloud.follow() }
         // Con el primer gimnasio empieza a mirar si hay avisos; al salir de la cuenta no queda nada de ellos

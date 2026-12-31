@@ -220,6 +220,25 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun version31KeepsItsSetsAndNoneWasCountedByAWatch() = runBlocking {
+        create(31) {
+            execSQL("INSERT INTO workout_sessions (id, name, startTime, endTime, source, totalCalories, avgHeartRate, maxHeartRate, totalVolumeKg, durationSeconds, isSynced, updatedAt) VALUES ('w', 'Empuje', 1, 2, 'PHONE', 0, 0, 0, 0, 0, 0, 0)")
+            execSQL(
+                "INSERT INTO exercises (id, name, bodyPart, equipment, target, secondaryMuscles, instructions, category, difficulty, language, isCustom, isFavorite) " +
+                    "VALUES ('lf_a', 'Press', 'chest', 'barbell', 'chest', '[]', '[]', 'strength', '', 'es', 0, 0)"
+            )
+            execSQL("INSERT INTO workout_sets (id, sessionId, exerciseId, setNumber, type, weight, reps, completedAt, isPersonalRecord) VALUES (1, 'w', 'lf_a', 1, 'NORMAL', 60, 8, 1, 0)")
+        }
+
+        val db = open()
+        val session = db.workoutDao().getAllSessionsWithSets().first().single()
+        assertEquals(listOf(60.0, 8, false), session.sets.single().let { listOf(it.weight, it.reps, it.countedByWatch) })
+        db.workoutDao().saveWorkout(session.session.copy(id = "v"), listOf(session.sets.single().copy(id = 0, sessionId = "v", countedByWatch = true)))
+        assertEquals(listOf(true), db.workoutDao().getAllSessionsWithSets().first().first { it.session.id == "v" }.sets.map { it.countedByWatch })
+        db.close()
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }

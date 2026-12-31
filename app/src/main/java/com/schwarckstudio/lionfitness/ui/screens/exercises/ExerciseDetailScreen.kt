@@ -45,6 +45,7 @@ import com.schwarckstudio.lionfitness.domain.logic.ExerciseGuide
 import com.schwarckstudio.lionfitness.domain.logic.LoadRule
 import com.schwarckstudio.lionfitness.domain.logic.NextLoad
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.logic.WatchReps
 import com.schwarckstudio.lionfitness.domain.logic.bestByReps
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.domain.logic.totalsOf
@@ -81,6 +82,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalHasWatch
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.equipmentLabel
 import com.schwarckstudio.lionfitness.util.levelLabel
@@ -150,6 +152,7 @@ private fun ExerciseHeader(exercise: Exercise) {
                 exercise.compound != null -> LionTag(stringResource(if (exercise.compound) R.string.exercise_compound else R.string.exercise_isolation), color = LionTheme.colors.TextPrimary)
             }
             levelLabel(exercise.difficulty)?.let { LionTag(it, color = LionTheme.colors.TextPrimary) }
+            if (LocalHasWatch.current && WatchReps.canCount(exercise)) LionTag(stringResource(R.string.exercise_watch_counts), color = LionTheme.colors.AccentText, icon = UiIcons.Watch)
             if (exercise.isCustom) LionTag(stringResource(R.string.exercise_created_by_you), color = LionTheme.colors.PurpleText)
         }
     }

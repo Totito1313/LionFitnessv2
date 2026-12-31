@@ -44,6 +44,8 @@ reorderable = "3.1.0"
 zxing = "3.6.0"
 playServicesCodeScanner = "16.1.0"
 playServicesWearable = "20.0.1"
+wearCompose = "1.7.2"
+wearOngoing = "1.1.1"
 
 # Pruebas
 junit = "4.13.2"
@@ -111,6 +113,8 @@ reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reo
 # QR y reloj
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "playServicesCodeScanner" }
+wear-compose-foundation = { module = "androidx.wear.compose:compose-foundation", version.ref = "wearCompose" }
+wear-ongoing = { module = "androidx.wear:wear-ongoing", version.ref = "wearOngoing" }
 play-services-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "playServicesWearable" }
 
 # Pruebas

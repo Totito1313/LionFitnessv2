@@ -6,8 +6,8 @@ import kotlin.math.sqrt
 /** Una lectura del acelerómetro del reloj, con la gravedad dentro, en m/s². */
 data class Motion(val millis: Long, val x: Float, val y: Float, val z: Float)
 
-/** Lo contado, y si se puede enseñar: un movimiento sin ritmo no son repeticiones. */
-data class RepCount(val reps: Int, val isSure: Boolean) {
+/** Lo contado, y si se puede enseñar: un movimiento sin ritmo no son repeticiones. [quiet]: cuánto hace de la última, en milisegundos. */
+data class RepCount(val reps: Int, val isSure: Boolean, val quiet: Long = 0) {
     companion object { val None = RepCount(0, false) }
 }
 
@@ -39,7 +39,7 @@ object RepCounter {
         val swing = peaks.map { it.height }.median()
         if (swing < LeastSwing) return RepCount.None
         val alike = longestRun(peaks.filter { it.height >= swing * Alike && it.height <= swing / Alike })
-        return RepCount(alike.size, isSteady(alike, peaks.size) && looksAlike(motions, wave, alike))
+        return RepCount(alike.size, isSteady(alike, peaks.size) && looksAlike(motions, wave, alike), motions.last().millis - alike.last().millis)
     }
 
     private class Peak(val millis: Long, val height: Double)

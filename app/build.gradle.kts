@@ -112,6 +112,9 @@ ksp {
 configurations.configureEach { resolutionStrategy.force(libs.kotlin.metadata) }
 
 dependencies {
+    // --- Lo que se habla con el reloj ---
+    implementation(project(":shared"))
+
     // --- Android ---
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

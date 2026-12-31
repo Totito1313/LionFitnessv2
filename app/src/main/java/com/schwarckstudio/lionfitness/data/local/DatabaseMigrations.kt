@@ -314,6 +314,14 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 31 a la 32: qué repeticiones contó el reloj. */
+    val MIGRATION_31_32 =
+            object : Migration(31, 32) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE workout_sets ADD COLUMN countedByWatch INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -336,6 +344,7 @@ object DatabaseMigrations {
                     MIGRATION_27_28,
                     MIGRATION_28_29,
                     MIGRATION_29_30,
-                    MIGRATION_30_31
+                    MIGRATION_30_31,
+                    MIGRATION_31_32
             )
 }

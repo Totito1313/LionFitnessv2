@@ -554,6 +554,8 @@
     <string name="exercises_no_results_message">Prueba con otra palabra o quita el filtro. Si no existe, puedes crearlo.</string>
     <string name="exercise_title">Ejercicio</string>
     <string name="exercise_compound">Compuesto</string>
+    <string name="exercise_watch_counts">El reloj cuenta las repeticiones</string>
+    <string name="set_counted_by_watch">Las contó el reloj</string>
     <string name="exercise_isolation">Aislado</string>
     <string name="exercise_stretch">Estiramiento</string>
     <string name="exercise_favorite">Añadir a favoritos</string>

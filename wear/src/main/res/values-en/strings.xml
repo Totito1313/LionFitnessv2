@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_is">Today is</string>
+    <string name="choose_one">Pick one</string>
+    <plurals name="sets"><item quantity="one">%d set</item><item quantity="other">%d sets</item></plurals>
+    <string name="minutes">%d min</string>
+    <string name="start">Start</string>
+    <string name="start_named">Start %s</string>
+    <string name="routines">Routines</string>
+    <string name="what_it_has">What it has</string>
+    <string name="your_week">Your week, %1$d of %2$d</string>
+    <string name="your_week_free">Your week</string>
+    <string name="done_today">Done today</string>
+    <string name="days_ago_today">Today</string>
+    <string name="days_ago_yesterday">Yesterday</string>
+    <plurals name="days_ago"><item quantity="one">%d day ago</item><item quantity="other">%d days ago</item></plurals>
+    <string name="never_done">Not done yet</string>
+    <string name="none_title">No routines yet</string>
+    <string name="none_message">Open LionFitness on your phone and they show up here</string>
+    <string name="set_of">Set %1$d of %2$d</string>
+    <string name="warmup">Warm-up</string>
+    <string name="kilos">kg</string>
+    <string name="reps">reps</string>
+    <string name="seconds_short">s</string>
+    <string name="meters_short">m</string>
+    <string name="weight">Weight</string>
+    <string name="repetitions">Reps</string>
+    <string name="time">Time</string>
+    <string name="distance">Distance</string>
+    <string name="complete_set">Complete set</string>
+    <string name="plates">Plates</string>
+    <string name="whole_workout">Whole workout</string>
+    <string name="per_side">%s per side</string>
+    <string name="empty_bar">Just the bar</string>
+    <string name="plate_missing">%s missing per side</string>
+    <string name="counting_of">of %s reps</string>
+    <string name="counting">reps</string>
+    <string name="counting_hint">Stop and it logs them</string>
+    <string name="counted">counted</string>
+    <string name="how_many_more">How many more\ncould you do?</string>
+    <string name="more_reps">%s more reps</string>
+    <string name="rest">Rest</string>
+    <string name="resting">Rest</string>
+    <string name="next_set">Next %s</string>
+    <string name="less_rest">Take off 15 seconds</string>
+    <string name="more_rest">Add 15 seconds</string>
+    <string name="go_on">Go now</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="skip">Skip</string>
+    <string name="finish">Finish</string>
+    <string name="undo">Undo</string>
+    <string name="undo_detail">The last set</string>
+    <string name="count_reps">Count</string>
+    <string name="count_reps_detail">Reps</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="workout_done">%s done</string>
+    <string name="done">Done</string>
+    <string name="beats">bpm</string>
+    <string name="minutes_word">min</string>
+    <string name="sets_word">sets</string>
+    <string name="what_you_did">What you did</string>
+    <string name="on_the_phone">Already on your phone</string>
+    <string name="waiting_phone">It will reach your phone when it is near</string>
+    <string name="leave_title">Finish now?</string>
+    <plurals name="leave_message"><item quantity="one">%d set left</item><item quantity="other">%d sets left</item></plurals>
+    <string name="leave_empty">You have not done any set: nothing is saved</string>
+    <string name="keep_going">Keep training</string>
+</resources>
