@@ -253,7 +253,7 @@ private fun ColumnScope.TotalPage(report: WorkoutReport, previous: WorkoutReport
     val total = if (lifted) report.volumeKg.localWeight(0) else report.workingSets.toDouble().localText(0)
     Text(report.name, style = strong, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     FallingFigure(total, if (total.length > 5 || LocalDensity.current.fontScale > 1.15f) LionType.celebration else LionType.clock, color = ink, enterKey = report.id)
-    Text(stringResource(if (lifted) R.string.summary_kilos_in else R.string.summary_sets_in, durationText(report.seconds), weightWord()), style = strong, color = ink)
+    Text(if (lifted) stringResource(R.string.summary_kilos_in, durationText(report.seconds), weightWord()) else pluralStringResource(R.plurals.summary_sets_in, report.workingSets, durationText(report.seconds)), style = strong, color = ink)
     val change = previous?.takeIf { lifted && it.volumeKg > 0 }?.let { report.volumeKg - it.volumeKg }
     if (change != null && Math.abs(change) >= 1) LionTag(
         stringResource(R.string.summary_change, change.signedWeight(0)), Modifier.padding(top = LionSpace.x12), color = LionTheme.colors.Ink, background = ink

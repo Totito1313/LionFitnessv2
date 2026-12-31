@@ -80,7 +80,7 @@ fun ReportHero(report: WorkoutReport, previous: WorkoutReport?, modifier: Modifi
                 Text(report.startTime.toLocalDate().text("EEEEdMMMM", appLocale).replaceFirstChar { it.uppercase() }, style = LionType.secondary.copy(fontWeight = FontWeight.SemiBold), color = colors.TextSecondary)
                 Text(if (hasKilos) report.volumeKg.localWeight(0) else report.workingSets.toString(), style = LionType.hero, color = colors.TextPrimary, maxLines = 1)
                 Text(
-                    if (hasKilos) stringResource(R.string.log_kilos_in, durationText(report.seconds), weightWord()) else stringResource(R.string.log_sets_in, durationText(report.seconds)), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary
+                    if (hasKilos) stringResource(R.string.log_kilos_in, durationText(report.seconds), weightWord()) else pluralStringResource(R.plurals.log_sets_in, report.workingSets, durationText(report.seconds)), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = colors.TextPrimary
                 )
                 val change = previous?.takeIf { hasKilos && it.volumeKg > 0 }?.let { report.volumeKg - it.volumeKg }
                 if (change != null) LionTag(

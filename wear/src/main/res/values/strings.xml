@@ -215,4 +215,6 @@
     <string name="one_more_set">Otra serie</string>
     <string name="bubble_routine">Una rutina</string>
     <string name="bubble_which">¿Qué rutina?</string>
+    <string name="kilos_moved">Kilos movidos</string>
+    <string name="pounds_moved">Libras movidas</string>
 </resources>

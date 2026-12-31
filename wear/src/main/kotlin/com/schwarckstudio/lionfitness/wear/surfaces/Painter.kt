@@ -186,7 +186,7 @@ class Painter(private val context: Context) {
     }
 
     /** Los kilos de esta semana, contra los de las anteriores. */
-    fun kilos(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, R.string.kilos_week) { look, isSmall, left, top ->
+    fun kilos(plan: WatchPlan?, size: Size): Bitmap = about(plan, size, if (Weigh.inPounds) R.string.pounds_moved else R.string.kilos_moved) { look, isSmall, left, top ->
         val weeks = plan!!.stats.kilos
         val now = grouped(weeks.lastOrNull() ?: 0.0)
         say(now, left, top + if (isSmall) 52f else 66f, fitting(now, if (isSmall) 62f else 78f, this.size.width * 0.44f), isFigure = true)

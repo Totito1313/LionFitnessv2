@@ -214,4 +214,6 @@
     <string name="one_more_set">One more set</string>
     <string name="bubble_routine">One routine</string>
     <string name="bubble_which">Which routine?</string>
+    <string name="kilos_moved">Kilos moved</string>
+    <string name="pounds_moved">Pounds moved</string>
 </resources>

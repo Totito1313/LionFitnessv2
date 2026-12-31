@@ -77,7 +77,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 
 // El plan que sale
 
@@ -233,7 +234,7 @@ internal fun ReadyStep(state: OnboardingUiState, exits: OnboardingExits) {
                 when {
                     next == null -> stringResource(R.string.start_ready_alone)
                     now != null -> stringResource(R.string.start_ready_today, now.name, now.draft.exercises.size, now.draft.minutes)
-                    else -> stringResource(R.string.start_ready_next, weekDayName(next.day).lowercase(Locale.getDefault()), next.name)
+                    else -> stringResource(R.string.start_ready_next, DayOfWeek.of(next.day + 1).getDisplayName(TextStyle.FULL, appLocale), next.name)
                 }, Modifier.padding(top = LionSpace.x4), ink, style = LionType.body.copy(fontWeight = FontWeight.Medium), textAlign = TextAlign.Center
             )
             Spacer(Modifier.weight(1f))

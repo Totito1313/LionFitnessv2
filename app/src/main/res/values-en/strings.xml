@@ -1755,7 +1755,10 @@
     <string name="train_go_now">Go now</string>
     <string name="train_next_exercise">Go on with %s</string>
     <string name="summary_kilos_in">%2$s in %1$s</string>
-    <string name="summary_sets_in">sets in %1$s</string>
+    <plurals name="summary_sets_in">
+        <item quantity="one">set in %1$s</item>
+        <item quantity="other">sets in %1$s</item>
+    </plurals>
     <string name="summary_change">%s vs last time</string>
     <string name="summary_detail">See the detail</string>
     <string name="train_add_another">Add another</string>
@@ -2144,7 +2147,10 @@
     </plurals>
     <string name="log_compare_last">Compare with the last one</string>
     <string name="log_kilos_in">%2$s in %1$s</string>
-    <string name="log_sets_in">sets in %1$s</string>
+    <plurals name="log_sets_in">
+        <item quantity="one">set in %1$s</item>
+        <item quantity="other">sets in %1$s</item>
+    </plurals>
     <string name="log_than_last">%1$s than last time</string>
     <string name="log_today">That day</string>
     <string name="log_open_exercise">See the exercise</string>
@@ -2692,7 +2698,7 @@
     <string name="widget_advice_idle">Untouched</string>
     <string name="widget_versus_now">%1$s by now</string>
     <plurals name="widget_advice_stalled"><item quantity="one">%1$d week without going up</item><item quantity="other">%1$d weeks without going up</item></plurals>
-    <string name="goal_get_stronger">More strength</string>
+    <string name="goal_get_stronger">Strength</string>
     <string name="goal_get_stronger_desc">Lift more on the big ones</string>
 
     <!-- La primera vez -->

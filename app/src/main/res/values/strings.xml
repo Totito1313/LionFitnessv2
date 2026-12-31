@@ -1811,7 +1811,10 @@
     <string name="train_go_now">Seguir ya</string>
     <string name="train_next_exercise">Seguir con %s</string>
     <string name="summary_kilos_in">%2$s en %1$s</string>
-    <string name="summary_sets_in">series en %1$s</string>
+    <plurals name="summary_sets_in">
+        <item quantity="one">serie en %1$s</item>
+        <item quantity="other">series en %1$s</item>
+    </plurals>
     <string name="summary_change">%s que la vez pasada</string>
     <string name="summary_detail">Ver el detalle</string>
     <string name="train_add_another">Añadir otro</string>
@@ -2226,7 +2229,10 @@
     </plurals>
     <string name="log_compare_last">Comparar con la anterior</string>
     <string name="log_kilos_in">%2$s en %1$s</string>
-    <string name="log_sets_in">series en %1$s</string>
+    <plurals name="log_sets_in">
+        <item quantity="one">serie en %1$s</item>
+        <item quantity="other">series en %1$s</item>
+    </plurals>
     <string name="log_than_last">%1$s que la vez pasada</string>
     <string name="log_today">Ese día</string>
     <string name="log_open_exercise">Ver el ejercicio</string>
