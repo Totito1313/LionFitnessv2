@@ -5,6 +5,8 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.schwarckstudio.lionfitness.data.model.Vital
+import com.schwarckstudio.lionfitness.data.local.entity.VitalEntity
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
 import com.schwarckstudio.lionfitness.data.local.entity.JournalEntryEntity
@@ -249,6 +251,21 @@ class MigrationTest {
         assertEquals(listOf(121, 158, null), db.workoutDao().getAllSessions().first().single().let { listOf(it.avgHeartRate, it.maxHeartRate, it.pulseZones) })
         db.workoutDao().keepPulse("w", 125, 160, "0,60,120,30,0")
         assertEquals(listOf(125, 160, "0,60,120,30,0"), db.workoutDao().getAllSessions().first().single().let { listOf(it.avgHeartRate, it.maxHeartRate, it.pulseZones) })
+        db.close()
+    }
+
+    @Test
+    fun version33KeepsItsMeasurementsAndCanKeepWhatTheWatchMeasures() = runBlocking {
+        create(33) { execSQL("INSERT INTO body_measurements (metric, day, value, source) VALUES ('WEIGHT', 20000, 80.5, 'Samsung Health')") }
+
+        val db = open()
+        assertEquals(listOf(80.5), db.bodyDao().getAll().first().map { it.value })
+        assertEquals(emptyList<Any>(), db.vitalDao().getAll().first())
+        val night = VitalEntity(Vital.SLEEP, 20_000, 7.5, "Samsung Health")
+        db.vitalDao().save(listOf(night, night.copy(day = 19_999)))
+        db.vitalDao().save(listOf(night.copy(value = 7.8)))
+        assertEquals(listOf(7.5, 7.8), db.vitalDao().getAll().first().map { it.value })
+        assertEquals("it stays on the phone", emptyList<Any>(), db.syncDao().getChanges(100).filter { it.kind == "vital" })
         db.close()
     }
 

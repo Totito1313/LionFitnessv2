@@ -1,16 +1,54 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.local.entity.VitalEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Vital
 import com.schwarckstudio.lionfitness.util.toLocalDate
 import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.roundToLong
 
 /** Lo que se cruza con Health Connect, cada cosa por separado. */
-enum class HealthPart { Workouts, Body, Pulse }
+enum class HealthPart { Workouts, Body, Pulse, Rest }
 
 /** Una medida que apuntó otra app: una báscula, un reloj. [source]: cuál. */
 data class HealthMeasure(val metric: BodyMetric, val time: Long, val value: Double, val source: String)
+
+/** Un rato durmiendo que apuntó otra app, en milisegundos. [awake]: lo que se estuvo despierto en medio. */
+data class HealthSleep(val from: Long, val to: Long, val awake: Long, val source: String)
+
+/** Una lectura suelta del reloj. */
+data class HealthReading(val vital: Vital, val time: Long, val value: Double, val source: String)
+
+/** El rato que manda en cada noche: el más largo de los que acaban ese día. */
+fun nightsOf(sleeps: List<HealthSleep>): List<HealthSleep> = sleeps.filter { it.to > it.from }.groupBy { it.to.toLocalDate() }.values.map { night -> night.maxBy { it.to - it.from } }
+
+/**
+ * Lo de cada día. La noche es del día en que uno se despierta, y una siesta suma. Si dos apps apuntaron la misma noche vale la que vio más, y no se suman; de un mismo rato apuntado dos veces, el
+ * más largo.
+ */
+fun vitalsByDay(sleeps: List<HealthSleep>, readings: List<HealthReading>): List<VitalEntity> {
+    val slept = sleeps.filter { it.to > it.from }.groupBy { it.to.toLocalDate().toEpochDay() }.mapNotNull { (day, ones) ->
+        val bySource = ones.groupBy { it.source }.mapValues { (_, mine) ->
+            val apart = mutableListOf<HealthSleep>()
+            for (one in mine.sortedByDescending { it.to - it.from }) if (apart.none { it.from < one.to && one.from < it.to }) apart += one
+            apart.sumOf { (it.to - it.from - it.awake).coerceAtLeast(0) }
+        }
+        val (source, millis) = bySource.maxBy { it.value }
+        VitalEntity(Vital.SLEEP, day, (millis / 3_600_000.0).rounded(2), source)
+    }
+    val read = readings.filter { it.value in it.vital.least..it.vital.most }.groupBy { it.vital to it.time.toLocalDate().toEpochDay() }.map { (key, ones) ->
+        // La media es de una sola app: mezclar la de dos daría un número que no dijo ninguna
+        val one = ones.groupBy { it.source }.values.maxBy { it.size }
+        val value = if (key.first.isAveraged) one.map { it.value }.average() else one.maxBy { it.time }.value
+        VitalEntity(key.first, key.second, value.rounded(key.first.decimals), one.first().source)
+    }
+    return (slept.filter { it.value in Vital.SLEEP.least..Vital.SLEEP.most } + read).sortedWith(compareBy({ it.day }, { it.vital }))
+}
+
+private fun Double.rounded(decimals: Int): Double = 10.0.pow(decimals).let { (this * it).roundToLong() / it }
 
 /** Las que llegan de Health Connect; el resto de medidas no existen allí o no se parecen. */
 val HealthMetrics = setOf(BodyMetric.WEIGHT, BodyMetric.FAT)

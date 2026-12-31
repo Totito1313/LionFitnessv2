@@ -1,8 +1,10 @@
 package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.local.entity.VitalEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Vital
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -54,5 +56,37 @@ class HealthRulesTest {
         val now = 100L * 24 * 60 * 60_000
         val recent = now - 60 * 60_000
         assertEquals(listOf("recent"), withoutPulse(listOf(session("recent", recent, now), session("known", recent, now, pulse = 120), session("ancient", 1_000, 5_000)), now).map { it.id })
+    }
+
+    private fun slept(day: LocalDate, fromHour: Int, hours: Int, awake: Long = 0, source: String = "Samsung Health") = at(day, fromHour).let { HealthSleep(it, it + hours * 3_600_000L, awake, source) }
+    private fun read(vital: Vital, day: LocalDate, hour: Int, value: Double, source: String = "Samsung Health") = HealthReading(vital, at(day, hour), value, source)
+
+    @Test
+    fun `a night belongs to the day one wakes up, and a nap adds up`() {
+        val night = slept(day.minusDays(1), 23, 8, awake = 30 * 60_000L)
+        assertEquals(listOf(VitalEntity(Vital.SLEEP, day.toEpochDay(), 7.5, "Samsung Health")), vitalsByDay(listOf(night), emptyList()))
+        assertEquals(8.5, vitalsByDay(listOf(night, slept(day, 15, 1)), emptyList()).single().value, 0.001)
+        assertEquals(listOf(night), nightsOf(listOf(slept(day, 15, 1), night)))
+    }
+
+    @Test
+    fun `two apps that saw the same night are not added together, nor the same stretch twice`() {
+        val mine = slept(day.minusDays(1), 23, 8)
+        assertEquals(8.0, vitalsByDay(listOf(mine, slept(day, 0, 6, source = "Fitbit")), emptyList()).single().value, 0.001)
+        assertEquals(8.0, vitalsByDay(listOf(mine, slept(day, 0, 6)), emptyList()).single().value, 0.001)
+    }
+
+    @Test
+    fun `what is read many times is averaged, what the watch works out is the last one, and nonsense is left out`() {
+        val got = vitalsByDay(
+            emptyList(),
+            listOf(
+                read(Vital.OXYGEN, day, 2, 95.0), read(Vital.OXYGEN, day, 3, 98.0), read(Vital.OXYGEN, day, 4, 0.0), read(Vital.OXYGEN, day, 5, 80.0, "Fitbit"), read(Vital.VO2, day, 9, 41.0), read(Vital.VO2, day, 19, 42.26),
+                read(Vital.BASAL, day.plusDays(1), 8, 1_812.4)
+            )
+        )
+        assertEquals(
+            listOf(VitalEntity(Vital.OXYGEN, day.toEpochDay(), 97.0, "Samsung Health"), VitalEntity(Vital.VO2, day.toEpochDay(), 42.3, "Samsung Health"), VitalEntity(Vital.BASAL, day.toEpochDay() + 1, 1_812.0, "Samsung Health")), got
+        )
     }
 }

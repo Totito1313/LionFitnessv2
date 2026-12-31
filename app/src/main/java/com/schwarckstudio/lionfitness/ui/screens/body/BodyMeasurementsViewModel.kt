@@ -3,9 +3,12 @@ package com.schwarckstudio.lionfitness.ui.screens.body
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
+import com.schwarckstudio.lionfitness.data.local.dao.VitalDao
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
+import com.schwarckstudio.lionfitness.data.local.entity.VitalEntity
 import com.schwarckstudio.lionfitness.data.model.BodyForm
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
+import com.schwarckstudio.lionfitness.data.model.Vital
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.domain.logic.BodyRatio
 import com.schwarckstudio.lionfitness.domain.logic.Composition
@@ -43,7 +46,9 @@ data class BodyUiState(
     /** Un punto por cada medida de grasa que tenga un peso cercano. */
     val points: List<Composition> = emptyList(),
     /** La grasa que sale de la cinta; null si falta alguna medida. */
-    val tapeFat: Double? = null
+    val tapeFat: Double? = null,
+    /** Lo que mide el reloj solo, de lo más antiguo a lo más reciente. Solo está lo que tiene algo. */
+    val vitals: Map<Vital, List<VitalEntity>> = emptyMap()
 ) {
     fun last(metric: BodyMetric): BodyMeasurementEntity? = series[metric]?.last()
 
@@ -57,17 +62,19 @@ data class BodyUiState(
 @HiltViewModel
 class BodyMeasurementsViewModel @Inject constructor(
     private val bodyDao: BodyDao,
+    vitalDao: VitalDao,
     getBody: GetBodyUseCase,
     private val settings: SettingsRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<BodyUiState> = combine(getBody(), settings.weightGoal) { body, goal ->
+    val uiState: StateFlow<BodyUiState> = combine(getBody(), settings.weightGoal, vitalDao.getAll()) { body, goal, vitals ->
         val weights = body.series[BodyMetric.WEIGHT].orEmpty()
         BodyUiState(
             false, body.series, body.height, body.profileWeight, body.form, goal,
             plan = goal?.let { WeightGoal.planOf(it, weights, LocalDate.now()) },
             points = compositionOf(weights, body.series[BodyMetric.FAT].orEmpty()),
-            tapeFat = tapeFat(body.form, body.height, body.series)
+            tapeFat = tapeFat(body.form, body.height, body.series),
+            vitals = vitals.groupBy { it.vital }.toSortedMap()
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BodyUiState())
 

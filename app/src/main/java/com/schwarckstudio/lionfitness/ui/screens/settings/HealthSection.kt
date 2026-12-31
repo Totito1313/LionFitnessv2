@@ -89,7 +89,8 @@ class HealthViewModel @Inject constructor(private val store: HealthStore, privat
 private enum class HealthRow(val part: HealthPart, @StringRes val title: Int, @StringRes val note: Int) {
     Workouts(HealthPart.Workouts, R.string.health_workouts, R.string.health_workouts_note),
     Body(HealthPart.Body, R.string.health_body, R.string.health_body_note),
-    Pulse(HealthPart.Pulse, R.string.health_pulse, R.string.health_pulse_note)
+    Pulse(HealthPart.Pulse, R.string.health_pulse, R.string.health_pulse_note),
+    Rest(HealthPart.Rest, R.string.health_rest, R.string.health_rest_note)
 }
 
 /** Lo que se cruza con el reloj, la báscula y las demás apps de salud. Cada cosa pide su permiso al encenderla. */
@@ -144,7 +145,7 @@ fun HealthSection(viewModel: HealthViewModel = hiltViewModel()) {
 @Composable
 fun HealthPrivacySheet(onDismiss: () -> Unit) = LionSheet(onDismiss, title = stringResource(R.string.health_privacy), subtitle = stringResource(R.string.health_title)) {
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-        listOf(R.string.health_privacy_workouts, R.string.health_privacy_body, R.string.health_privacy_pulse, R.string.health_privacy_where).forEach {
+        listOf(R.string.health_privacy_workouts, R.string.health_privacy_body, R.string.health_privacy_pulse, R.string.health_privacy_rest, R.string.health_privacy_where).forEach {
             Text(stringResource(it), color = LionTheme.colors.TextPrimary, style = LionType.body)
         }
         val open = rememberPageOpener()

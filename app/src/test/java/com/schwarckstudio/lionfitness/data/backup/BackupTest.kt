@@ -186,6 +186,7 @@ class BackupTest {
                 it.execSQL("DROP TABLE journal_entries")
                 it.execSQL("DROP TABLE progress_photos")
                 it.execSQL("DROP TABLE gym_visits")
+                it.execSQL("DROP TABLE vitals")
                 it.version = 23
             }
         }

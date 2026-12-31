@@ -82,6 +82,7 @@ enum class Block(val page: BlockPage, val sizes: List<BlockSize> = listOf(BlockS
     BodyWeight(BlockPage.Body),
     BodyGoal(BlockPage.Body),
     BodyChange(BlockPage.Body),
+    BodyRest(BlockPage.Body),
     BodyCoach(BlockPage.Body),
     // La grasa ya sale en lo que ha cambiado
     BodyFat(BlockPage.Body, Widget, placed = false),

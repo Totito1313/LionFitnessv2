@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.schwarckstudio.lionfitness.data.local.DatabaseMigrations
 import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
+import com.schwarckstudio.lionfitness.data.local.dao.VitalDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseDao
 import com.schwarckstudio.lionfitness.data.local.dao.ExerciseStatsDao
 import com.schwarckstudio.lionfitness.data.local.dao.GymVisitDao
@@ -67,6 +68,9 @@ object AppModule {
     @Provides
     @Singleton
     fun provideBodyDao(db: LionDatabase): BodyDao = db.bodyDao()
+
+    @Provides
+    fun provideVitalDao(db: LionDatabase): VitalDao = db.vitalDao()
 
     @Provides
     @Singleton

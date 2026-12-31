@@ -330,6 +330,14 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 33 a la 34: lo que mide el reloj solo, como lo dormido. */
+    val MIGRATION_33_34 =
+            object : Migration(33, 34) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `vitals` (`vital` TEXT NOT NULL, `day` INTEGER NOT NULL, `value` REAL NOT NULL, `source` TEXT NOT NULL, PRIMARY KEY(`vital`, `day`))")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -354,6 +362,7 @@ object DatabaseMigrations {
                     MIGRATION_29_30,
                     MIGRATION_30_31,
                     MIGRATION_31_32,
-                    MIGRATION_32_33
+                    MIGRATION_32_33,
+                    MIGRATION_33_34
             )
 }

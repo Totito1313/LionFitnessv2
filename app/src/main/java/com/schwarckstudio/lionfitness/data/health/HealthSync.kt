@@ -2,15 +2,21 @@ package com.schwarckstudio.lionfitness.data.health
 
 import android.util.Log
 import com.schwarckstudio.lionfitness.data.local.dao.BodyDao
+import com.schwarckstudio.lionfitness.data.local.dao.VitalDao
 import com.schwarckstudio.lionfitness.data.local.dao.WorkoutDao
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
+import com.schwarckstudio.lionfitness.data.model.Vital
 import com.schwarckstudio.lionfitness.domain.logic.HealthPart
+import com.schwarckstudio.lionfitness.domain.logic.HealthReading
 import com.schwarckstudio.lionfitness.domain.logic.measuresToBring
 import com.schwarckstudio.lionfitness.domain.logic.measuresToSend
+import com.schwarckstudio.lionfitness.domain.logic.nightsOf
+import com.schwarckstudio.lionfitness.domain.logic.vitalsByDay
 import com.schwarckstudio.lionfitness.domain.logic.withoutPulse
 import com.schwarckstudio.lionfitness.domain.logic.workoutsToSend
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -24,7 +30,7 @@ data class HealthMark(val since: Long = 0, val sent: Set<String> = emptySet(), v
 
 /** Cruza con Health Connect lo que la persona haya encendido, y solo eso. Room sigue mandando: lo de fuera nunca pisa lo escrito aquí. */
 @Singleton
-class HealthSync @Inject constructor(private val store: HealthStore, private val workouts: WorkoutDao, private val body: BodyDao, private val settings: SettingsRepository) {
+class HealthSync @Inject constructor(private val store: HealthStore, private val workouts: WorkoutDao, private val body: BodyDao, private val vitals: VitalDao, private val settings: SettingsRepository) {
     private val lock = Mutex()
 
     suspend fun sync(now: Instant = Instant.now()) = lock.withLock {
@@ -35,6 +41,7 @@ class HealthSync @Inject constructor(private val store: HealthStore, private val
             if (HealthPart.Workouts in parts) mark = mark.copy(sent = sendWorkouts(mark))
             if (HealthPart.Body in parts) mark = mark.copy(measures = crossMeasures(mark, now))
             if (HealthPart.Pulse in parts) bringPulse(now)
+            if (HealthPart.Rest in parts) bringVitals(mark, now)
             settings.setHealthMark(mark.copy(since = now.toEpochMilli()))
         } catch (e: CancellationException) {
             throw e
@@ -64,6 +71,19 @@ class HealthSync @Inject constructor(private val store: HealthStore, private val
     private suspend fun bringPulse(now: Instant) = withoutPulse(workouts.getAllSessions().first(), now.toEpochMilli()).forEach { session ->
         val pulse = store.pulse(Instant.ofEpochMilli(session.startTime), Instant.ofEpochMilli(session.endTime ?: return@forEach)) ?: return@forEach
         workouts.updateSession(session.copy(avgHeartRate = pulse.average, maxHeartRate = pulse.highest))
+    }
+
+    /** Lo dormido y lo demás que mide el reloj. Se miran días enteros: con medio, la media de un día saldría de la mitad de sus lecturas. */
+    private suspend fun bringVitals(mark: HealthMark, now: Instant) {
+        val since = if (vitals.getAll().first().isEmpty()) now.minus(HISTORY) else maxOf(Instant.ofEpochMilli(mark.since).minus(LATE), now.minus(HISTORY))
+        val zone = ZoneId.systemDefault()
+        val from = since.atZone(zone).toLocalDate().atStartOfDay(zone).toInstant()
+        val sleeps = store.sleeps(from)
+        val pulses = nightsOf(sleeps).mapNotNull { night ->
+            store.pulse(Instant.ofEpochMilli(night.from), Instant.ofEpochMilli(night.to))?.let { HealthReading(Vital.PULSE, night.to, it.average.toDouble(), night.source) }
+        }
+        val news = vitalsByDay(sleeps, store.readings(from) + pulses)
+        if (news.isNotEmpty()) vitals.save(news)
     }
 
     private companion object {

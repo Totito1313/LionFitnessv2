@@ -112,6 +112,8 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
     }
     muscle?.let { one -> MuscleSheet(one, { muscle = null }, { muscle = null; navigator.navigate(Screen.ExerciseDetail(it)) }, { muscle = null; navigator.navigate(Screen.Photos(one)) }) }
     if (hasGoalSheet) WeightGoalSheet(state.goal, weights.lastOrNull()?.value, state.height, { viewModel.setGoal(it); hasGoalSheet = false }) { hasGoalSheet = false }
+    var hasRestSheet by rememberSaveable { mutableStateOf(false) }
+    if (hasRestSheet) RestSheet(state.vitals) { hasRestSheet = false }
     if (hasPartsSheet) CompositionSheet(state.points, { hasPartsSheet = false; opened = BodyMetric.FAT }) { hasPartsSheet = false }
 
     // Con reloj y sin que haya llegado nada de fuera todavía: que se sepa que se puede
@@ -129,6 +131,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                 Block.BodyChange -> state.points.isNotEmpty()
                 Block.BodySides -> state.sides.isNotEmpty()
                 Block.BodyRatios -> state.ratios.isNotEmpty()
+                Block.BodyRest -> state.vitals.isNotEmpty()
                 else -> true
             }
         },
@@ -171,6 +174,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
             }
             Block.BodySides -> Titled(block) { SidesCard(state.sides) { opened = it } }
             Block.BodyRatios -> Titled(block) { RatiosCard(state.ratios) }
+            Block.BodyRest -> Titled(block) { RestCard(state.vitals) { hasRestSheet = true } }
             Block.BodyPhotos -> Titled(block) { PhotosCard({ navigator.navigate(Screen.Photos()) }) }
             else -> Unit
         }

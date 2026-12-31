@@ -55,7 +55,8 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 | Pulso en reposo y sueño | Health Connect | Al abrir Composición |
 
 - **No se mide dos veces.** Samsung Health ya mide la composición: tener una pantalla propia pedía su permiso para publicar y daba lo mismo. Decidido el 31-dic-2026.
-- Health Connect trae el peso y la grasa. El **músculo** que enseña Samsung no está confirmado que pase: se enseña el peso sin grasa, que sale de los otros dos.
+- Lo que Samsung Health escribe en Health Connect, visto en sus permisos el 31-dic-2026: ejercicio, distancia, pasos, velocidad, potencia, calorías, VO₂ máximo; pulso, glucemia, tensión y oxígeno; altura, peso, grasa y
+  metabolismo basal; nutrición y sueño. **El músculo no pasa**: se enseña el peso sin grasa, que sale de los otros dos. Tampoco el pulso en reposo: se saca el medio de las horas dormidas.
 - **Contar repeticiones.** Busca cada cuánto se repite el movimiento, comparándolo consigo mismo un rato antes, y marca una cresta por repetición en la dirección en la que más se mueve la muñeca. Coger las
   mancuernas, colocarse o hablar no se parecen a las repeticiones, y ahí se para. El número sube mientras se hace la serie, vibra con cada una y se corrige con el bisel. Hasta estar seguro enseña lo que cree
   llevar, más apagado. Un respiro a mitad de serie no la parte. No sirve donde la mano se queda quieta (prensa, extensiones, femoral, plancha), y ahí no sale.

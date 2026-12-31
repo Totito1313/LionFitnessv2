@@ -3573,4 +3573,21 @@
     <string name="news_watch_text">It counts your reps, reads your heart rate and goes along with your phone</string>
     <string name="news_goal">A goal for each exercise</string>
     <string name="news_goal_text">Say what weight you want to reach and see how much is left, on the watch too</string>
+    <string name="health_rest">Sleep, oxygen and fitness</string>
+    <string name="health_rest_note">What your watch reads at night, your VO₂ max and what you burn at rest</string>
+    <string name="health_privacy_rest">Your sleep, oxygen, VO₂ max and resting burn are only read to show them to you in Body. They stay on this phone: they do not go into the cloud copy.</string>
+    <string name="vitals_title">Rest and fitness</string>
+    <string name="rest_last_night">Last night you slept</string>
+    <string name="rest_night_of">You slept, on %1$s</string>
+    <string name="rest_from">Measured by %1$s</string>
+    <string name="vital_sleep">Sleep</string>
+    <string name="vital_sleep_note">Not counting the time awake</string>
+    <string name="vital_pulse">Heart rate asleep</string>
+    <string name="vital_pulse_note">The average of the whole night</string>
+    <string name="vital_oxygen">Blood oxygen</string>
+    <string name="vital_oxygen_note">The average of the day. Not a medical reading</string>
+    <string name="vital_vo2">VO₂ max</string>
+    <string name="vital_vo2_note">How much oxygen you can use when you push. Worked out by your watch</string>
+    <string name="vital_basal">Burn at rest</string>
+    <string name="vital_basal_note">What you burn in a day without moving</string>
 </resources>

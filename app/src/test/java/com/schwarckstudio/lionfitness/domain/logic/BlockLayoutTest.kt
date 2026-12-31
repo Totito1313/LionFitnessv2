@@ -46,7 +46,7 @@ class BlockLayoutTest {
         val moved = BlockLayout.move(body, Block.BodyWeight, Block.BodyWater).map { it.block }
         assertEquals(
             listOf(
-                Block.BodyGoal, Block.BodyChange, Block.BodyCoach, Block.BodyWaist, Block.BodyBmi, Block.BodyMuscle, Block.BodyWater, Block.BodyWeight, Block.BodyTape, Block.BodyPerimeters,
+                Block.BodyGoal, Block.BodyChange, Block.BodyRest, Block.BodyCoach, Block.BodyWaist, Block.BodyBmi, Block.BodyMuscle, Block.BodyWater, Block.BodyWeight, Block.BodyTape, Block.BodyPerimeters,
                 Block.BodySides, Block.BodyRatios, Block.BodyPhotos
             ), moved
         )

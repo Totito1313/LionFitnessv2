@@ -3681,4 +3681,21 @@
     <string name="news_watch_text">Cuenta tus repeticiones, mide el pulso y va a la vez que el teléfono</string>
     <string name="news_goal">Una meta en cada ejercicio</string>
     <string name="news_goal_text">Di a qué peso quieres llegar y verás cuánto falta, también en el reloj</string>
+    <string name="health_rest">Sueño, oxígeno y forma física</string>
+    <string name="health_rest_note">Lo que mide tu reloj por la noche, tu VO₂ máximo y lo que gastas parado</string>
+    <string name="health_privacy_rest">Tu sueño, tu oxígeno, tu VO₂ máximo y tu gasto en reposo se leen solo para enseñártelos en Composición. Se quedan en este teléfono: no van a la copia en la nube.</string>
+    <string name="vitals_title">Descanso y forma</string>
+    <string name="rest_last_night">Anoche dormiste</string>
+    <string name="rest_night_of">Dormiste, el %1$s</string>
+    <string name="rest_from">Lo midió %1$s</string>
+    <string name="vital_sleep">Sueño</string>
+    <string name="vital_sleep_note">Sin contar los ratos despierto</string>
+    <string name="vital_pulse">Pulso al dormir</string>
+    <string name="vital_pulse_note">El medio de toda la noche</string>
+    <string name="vital_oxygen">Oxígeno en sangre</string>
+    <string name="vital_oxygen_note">La media del día. No es una medida médica</string>
+    <string name="vital_vo2">VO₂ máximo</string>
+    <string name="vital_vo2_note">Cuánto oxígeno aprovechas al esforzarte. Lo calcula tu reloj</string>
+    <string name="vital_basal">Gasto en reposo</string>
+    <string name="vital_basal_note">Lo que gastas en un día sin moverte</string>
 </resources>

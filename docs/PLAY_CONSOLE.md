@@ -154,7 +154,8 @@ Funciones: **actividad y forma física** y **control del peso**. No es un produc
 | `WRITE_EXERCISE` | La persona enciende «Entrenos» y cada entreno terminado se guarda en Health Connect con su nombre, inicio y final, para que lo vean sus otras apps |
 | `READ_WEIGHT` · `READ_BODY_FAT` | La persona enciende «Peso y grasa» y las medidas de su báscula aparecen en las gráficas de Composición y en su meta de peso |
 | `WRITE_WEIGHT` · `WRITE_BODY_FAT` | Las medidas que escribe en la app se guardan allí para no apuntarlas dos veces |
-| `READ_HEART_RATE` | La persona enciende «Pulso» y el informe de cada entreno enseña su pulso medio y máximo. Solo se lee en las horas de ese entreno |
+| `READ_HEART_RATE` | La persona enciende «Pulso» y el informe de cada entreno enseña su pulso medio y máximo. Solo se lee en las horas de ese entreno. Con «Sueño, oxígeno y forma física», también el medio mientras durmió |
+| `READ_SLEEP` · `READ_OXYGEN_SATURATION` · `READ_VO2_MAX` · `READ_BASAL_METABOLIC_RATE` | La persona enciende «Sueño, oxígeno y forma física» y Composición enseña cómo durmió, su oxígeno, su VO₂ máximo y su gasto en reposo, y cómo han ido. No salen del teléfono: no van a la copia en la nube ni a Comunidad |
 
 ## Servicio en primer plano
 

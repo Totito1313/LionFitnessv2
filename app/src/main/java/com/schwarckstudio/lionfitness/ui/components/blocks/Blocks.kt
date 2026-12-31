@@ -61,6 +61,7 @@ val Block.title: Int
         Block.BodyTape -> R.string.block_tape
         Block.BodySides -> R.string.side_title
         Block.BodyRatios -> R.string.ratios_title
+        Block.BodyRest -> R.string.vitals_title
         Block.HomeHeavy -> R.string.block_heavy
         Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach -> R.string.coach_block
         Block.HomeSets -> R.string.block_sets
@@ -127,6 +128,7 @@ val Block.icon: ImageVector
         Block.BodyWater -> UiIcons.Drop
         Block.BodyTape -> UiIcons.Ruler
         Block.BodySides, Block.BodyRatios -> UiIcons.Scale
+        Block.BodyRest -> UiIcons.HeartFilled
         Block.HomeHeavy -> UiIcons.Weight
         Block.HomeCoach, Block.ProgressCoach, Block.BodyCoach, Block.MusclesCoach -> UiIcons.Sparkle
         Block.HomeSets, Block.ProgressZones, Block.MusclesShare -> UiIcons.Target
