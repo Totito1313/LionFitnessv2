@@ -12,7 +12,9 @@ class RepTallyTest {
     @Test
     fun `goes up with every rep and closes when the wrist rests`() {
         val tally = RepTally()
-        assertFalse("nothing to show yet", tally.take(RepCount(2, false), 4_000))
+        assertTrue("two that look like reps are shown as a guess", tally.take(RepCount(2, false), 4_000))
+        assertEquals(2, tally.maybe)
+        assertEquals("but not counted", 0, tally.reps)
         assertTrue(tally.take(sure(4), 9_000))
         assertFalse("the same count again is not news", tally.take(sure(4, quiet = 700), 9_400))
         assertTrue(tally.take(sure(5), 11_000))
@@ -40,10 +42,42 @@ class RepTallyTest {
         tally.take(sure(4), 10_000)
         tally.take(sure(4, quiet = 5_000), 15_000)
         assertTrue(tally.isOver)
-        assertFalse("a shorter one later is another gesture", tally.take(sure(4), 30_000))
-        assertTrue("the set, which is longer, takes its place", tally.take(sure(5), 40_000))
+        assertFalse("another one just as short is another gesture", tally.take(sure(4), 60_000) && tally.reps != 4)
+        assertTrue("the set, which is longer, takes its place", tally.take(sure(5), 80_000))
         assertFalse(tally.isOver)
         assertEquals(5, tally.reps)
+    }
+
+    @Test
+    fun `a breath in the middle of a set does not split it`() {
+        val tally = RepTally(10..12)
+        tally.take(sure(6, each = 3_600), 28_000)
+        tally.take(sure(6, quiet = 6_700, each = 3_600), 34_400)
+        assertTrue(tally.isOver)
+        // Sigue: cuatro más al mismo ritmo, la primera ocho segundos después de la última
+        assertTrue(tally.take(sure(4, each = 3_600), 46_900))
+        assertEquals(10, tally.reps)
+        assertFalse(tally.isOver)
+    }
+
+    @Test
+    fun `once the goal is reached, what comes next is not added`() {
+        val tally = RepTally(8..10)
+        tally.take(sure(10), 25_000)
+        tally.take(sure(10, quiet = 4_500), 29_500)
+        assertTrue(tally.isOver)
+        assertFalse("putting the dumbbells away", tally.take(sure(4), 36_000))
+        assertEquals(10, tally.reps)
+    }
+
+    @Test
+    fun `what looks more like the set that was asked wins`() {
+        val tally = RepTally(8..10)
+        // Doce gestos hablando y, un rato después, la serie de nueve
+        tally.take(sure(12, each = 900), 20_000)
+        tally.take(sure(12, quiet = 5_000, each = 900), 25_000)
+        assertTrue(tally.take(sure(9), 60_000))
+        assertEquals(9, tally.reps)
     }
 
     @Test

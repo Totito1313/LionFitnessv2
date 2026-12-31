@@ -1,16 +1,15 @@
 package com.schwarckstudio.lionfitness.watch
 
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Una lectura del acelerómetro del reloj, con la gravedad dentro, en m/s². */
 data class Motion(val millis: Long, val x: Float, val y: Float, val z: Float)
 
-/** Lo contado, y si se puede enseñar: un movimiento sin ritmo no son repeticiones. [quiet]: cuánto hace de la última; [each]: lo que dura una. En milisegundos. */
-data class RepCount(val reps: Int, val isSure: Boolean, val quiet: Long = 0, val each: Long = 0) {
-    /** Si la serie ya se acabó. A quien va lento se le espera más: a media subida no ha terminado. */
-    val isOver: Boolean get() = isSure && quiet >= quietFor(each)
-
+/** Lo contado, y si se puede enseñar: un movimiento sin ritmo no son repeticiones. [quiet]: cuánto hace de la última; [each]: lo que dura una, en milisegundos. [isLikely]: no
+ * basta para empezar a contar, pero sí para seguir con lo que ya se contaba. */
+data class RepCount(val reps: Int, val isSure: Boolean, val quiet: Long = 0, val each: Long = 0, val isLikely: Boolean = isSure) {
     companion object {
         val None = RepCount(0, false)
         private const val LeastQuiet = 4_000L
@@ -21,84 +20,213 @@ data class RepCount(val reps: Int, val isSure: Boolean, val quiet: Long = 0, val
 }
 
 /**
- * Cuenta repeticiones mirando cómo se mueve la muñeca. Sirve lo mismo si gira (curl, laterales: cambia hacia dónde tira la gravedad) que si solo sube y baja
- * (press, sentadilla: frena abajo y acelera hacia arriba). En los dos casos, cada repetición deja una ola en la dirección en la que más se mueve.
+ * Cuenta repeticiones mirando cómo se mueve la muñeca, en los tres ejes a la vez: ningún ejercicio va recto. Sirve lo mismo si gira (curl, laterales: cambia hacia dónde tira la gravedad) que si
+ * solo sube y baja (press, sentadilla: frena abajo y acelera hacia arriba).
  *
- * 1. Se suaviza: fuera los temblores y los golpes de los discos.
- * 2. Se busca la dirección en la que más se mueve y se mira solo esa.
- * 3. Se cuentan las olas que son como las demás, en alto y en largo. Así no entran sacar la barra, dejarla ni secarse la frente.
+ * 1. Se busca cada cuánto se repite el movimiento, comparándolo consigo mismo un rato antes. Un press da dos sacudones por repetición, pero solo se repite entero una vez.
+ * 2. Con ese ritmo se suaviza lo justo y se marca una cresta por repetición, en la dirección en la que más se mueve.
+ * 3. Desde la última se va hacia atrás mientras las de antes lleguen a su hora y se parezcan. Coger las mancuernas, colocarse o hablar con alguien no se parecen, y ahí se para.
  */
 object RepCounter {
-    private const val Smooth = 180L
-    private const val Baseline = 6_000L
-    private const val LeastMillis = 700L
-    private const val MostMillis = 9_000L
-    /** Por debajo de esto la muñeca está quieta. */
-    private const val LeastSwing = 0.45
-    private const val Alike = 0.42
+    private const val Hz = 25
+    private const val Step = 1000L / Hz
+    private const val Smooth = 5
+    /** En cuánto rato se busca el ritmo, en segundos: poco para una serie rápida, más para una lenta. */
+    private val Looks = intArrayOf(9, 14, 22)
+    private const val LeastEach = 0.8
+    private const val MostEach = 7.5
     private const val FewestSure = 4
-    /** El tramo más corto que se mira, y cuánto crece el siguiente. */
-    private const val Shortest = 8_000.0
-    private const val Longer = 1.22
-    private const val ShapePoints = 24
-    private const val SameShape = 0.93
 
-    /**
-     * La serie es lo último que tiene ritmo, no todo lo que se ha movido la muñeca: coger las mancuernas o hablar con alguien son gestos mucho más grandes que un press, y mirándolo todo
-     * junto lo tapan. Se mira hacia atrás en tramos cada vez más largos y vale el que cuenta más repeticiones con seguridad.
-     */
+    // Afinados con 316 series de 21 personas (MM-Fit), la mitad para afinar y la otra para comprobar, y con series propias. Ver docs/RELOJ.md
+    /** Por debajo de esto la muñeca está quieta. */
+    private const val LeastSwing = 0.25
+    /** Cuánto se tiene que parecer el movimiento a sí mismo para empezar a contar, y para seguir. */
+    private const val LeastRhythm = 0.66
+    private const val LeastLikely = 0.45
+    /** De los ritmos que casi empatan con el mejor vale el más corto. */
+    private const val Tie = 0.77
+    /** En repeticiones: cuánto se suaviza, sobre qué rato se mide la altura, y lo cerca y lo lejos que pueden ir dos crestas. */
+    private const val Soft = 0.28
+    private const val Base = 1.6
+    private const val Apart = 0.68
+    private const val Gap = 2.3
+    /** Entre qué alturas está una repetición, si la de en medio mide 1. */
+    private const val Low = 0.63
+    private const val High = 2.75
+    /** Lo que se le pide a la primera y a la última: parecerse, medir parecido y llegar a tiempo. */
+    private const val LeastAlike = 0.46
+    private const val EdgeSlack = 0.42
+    private const val EdgeLow = 0.34
+    private const val EdgeHigh = 2.6
+    private const val EdgeLate = 1.4
+    private const val WholeEdge = 0.6
+
     fun count(motions: List<Motion>): RepCount {
-        if (motions.isEmpty()) return RepCount.None
+        if (motions.size < 2 || motions.last().millis - motions.first().millis < 3_000) return RepCount.None
+        val axes = even(motions)
+        val size = axes[0].size
         var best = RepCount.None
-        var length = Shortest
-        while (true) {
-            val from = motions.last().millis - length.toLong()
-            val isAll = motions.first().millis >= from
-            val one = countIn(if (isAll) motions else motions.subList(motions.indexOfFirst { it.millis >= from }, motions.size))
-            if (one.isSure && !best.isSure || one.isSure == best.isSure && one.reps > best.reps) best = one
-            if (isAll) return best
-            length *= Longer
+        var last = 0
+        for (look in Looks) {
+            val from = maxOf(0, size - look * Hz)
+            if (from == last && last == 0 && look != Looks.first() && best.reps > 0) break
+            last = from
+            val rhythm = rhythm(axes, from, size) ?: continue
+            val found = walk(axes, rhythm, size)
+            if (found.isSure && !best.isSure || found.isSure == best.isSure && found.reps > best.reps) best = found
         }
+        return best
     }
 
-    private fun countIn(motions: List<Motion>): RepCount {
-        if (motions.size < 20 || motions.last().millis - motions.first().millis < 2 * LeastMillis) return RepCount.None
-        val wave = wave(motions)
-        val peaks = peaks(motions, wave)
-        if (peaks.isEmpty()) return RepCount.None
-        val swing = peaks.map { it.height }.median()
-        if (swing < LeastSwing) return RepCount.None
-        val alike = longestRun(peaks.filter { it.height >= swing * Alike && it.height <= swing / Alike })
-        return RepCount(alike.size, isSteady(alike, peaks.size) && looksAlike(motions, wave, alike), motions.last().millis - alike.last().millis, alike.zipWithNext { a, b -> (b.millis - a.millis).toDouble() }.median().toLong())
-    }
-
-    private class Peak(val millis: Long, val height: Double)
-
-    private fun wave(motions: List<Motion>): DoubleArray {
-        val axes = listOf(motions.map { it.x.toDouble() }, motions.map { it.y.toDouble() }, motions.map { it.z.toDouble() })
-            .map { axis -> averaged(motions, axis, Smooth).let { smooth -> averaged(motions, smooth, Baseline).let { base -> DoubleArray(smooth.size) { smooth[it] - base[it] } } } }
-        val main = mainDirection(axes)
-        return DoubleArray(motions.size) { index -> axes.indices.sumOf { axes[it][index] * main[it] } }
-    }
-
-    /** La media de lo que cae cerca de cada momento, con una suma que se va moviendo. */
-    private fun averaged(motions: List<Motion>, values: List<Double>, window: Long): List<Double> {
-        val result = ArrayList<Double>(values.size)
-        var from = 0
-        var to = 0
-        var sum = 0.0
-        for (index in values.indices) {
-            val now = motions[index].millis
-            while (to < values.size && motions[to].millis <= now + window / 2) sum += values[to++]
-            while (motions[from].millis < now - window / 2) sum -= values[from++]
-            result += sum / (to - from)
+    /** Lecturas a paso fijo y suavizadas: el sensor no las da siempre a su hora. */
+    private fun even(motions: List<Motion>): Array<DoubleArray> {
+        val start = motions.first().millis
+        val size = ((motions.last().millis - start) / Step).toInt() + 1
+        val axes = Array(3) { DoubleArray(size) }
+        var at = 0
+        for (index in 0 until size) {
+            val now = start + index * Step
+            while (at < motions.size - 2 && motions[at + 1].millis < now) at++
+            val a = motions[at]
+            val b = motions[minOf(at + 1, motions.lastIndex)]
+            val share = if (b.millis == a.millis) 0.0 else ((now - a.millis).toDouble() / (b.millis - a.millis)).coerceIn(0.0, 1.0)
+            axes[0][index] = a.x + (b.x - a.x) * share
+            axes[1][index] = a.y + (b.y - a.y) * share
+            axes[2][index] = a.z + (b.z - a.z) * share
         }
-        return result
+        return Array(3) { averaged(axes[it], Smooth) }
+    }
+
+    private class Rhythm(val each: Int, val strength: Double, val from: Int)
+
+    /** Cada cuántas lecturas se repite lo que pasa entre [from] y [to], y cuánto se parece a sí mismo, de 0 a 1. */
+    private fun rhythm(axes: Array<DoubleArray>, from: Int, to: Int): Rhythm? {
+        val size = to - from
+        val flat = Array(3) { axis -> DoubleArray(size) { axes[axis][from + it] }.let { cut -> averaged(averaged(cut, 8 * Hz), 4 * Hz).let { base -> DoubleArray(size) { cut[it] - base[it] } } } }
+        val energy = DoubleArray(size + 1)
+        for (i in 0 until size) energy[i + 1] = energy[i] + flat[0][i] * flat[0][i] + flat[1][i] * flat[1][i] + flat[2][i] * flat[2][i]
+        if (sqrt(energy[size] / size) < LeastSwing) return null
+        val least = (LeastEach * Hz).roundToInt()
+        val most = minOf((MostEach * Hz).roundToInt(), (size / 2.4).toInt())
+        if (most <= least + 2) return null
+        val alike = DoubleArray(most + 2)
+        for (lag in least - 1..most + 1) {
+            var together = 0.0
+            for (axis in flat) for (i in 0 until size - lag) together += axis[i] * axis[i + lag]
+            val scale = sqrt(energy[size - lag] * (energy[size] - energy[lag]))
+            alike[lag] = if (scale == 0.0) 0.0 else together / scale
+        }
+        val tops = (least..most).filter { alike[it] >= alike[it - 1] && alike[it] > alike[it + 1] }
+        val top = tops.maxOfOrNull { alike[it] }?.takeIf { it > 0.2 } ?: return null
+        // El doble del ritmo se parece igual de bien: vale el más corto de los que casi empatan
+        val each = tops.first { alike[it] >= top * Tie }
+        return Rhythm(each, alike[each], from)
+    }
+
+    private fun walk(axes: Array<DoubleArray>, rhythm: Rhythm, size: Int): RepCount {
+        val each = rhythm.each
+        val smooth = Array(3) { averaged(axes[it], maxOf(Smooth, (each * Soft).toInt())) }
+        val soft = Array(3) { axis -> averaged(smooth[axis], (each * Base).toInt()).let { base -> DoubleArray(size) { smooth[axis][it] - base[it] } } }
+        val main = mainDirection(soft, rhythm.from, size)
+        fun along(axes: Array<DoubleArray>, sign: Int = 1) = DoubleArray(size) { sign * (axes[0][it] * main[0] + axes[1][it] * main[1] + axes[2][it] * main[2]) }
+        // Las crestas se buscan sin la deriva, pero se miden con ella: al quitarla, la primera y la última, que tienen la quietud al lado, saldrían más bajas que las demás
+        val whole = along(smooth)
+        val under = along(smooth, -1)
+        val up = run(soft, along(soft), whole, rhythm, size)
+        val down = run(soft, along(soft, -1), under, rhythm, size)
+        // Cada repetición deja una cresta y un valle, y entre N repeticiones hay N - 1 valles: vale el lado que más ve. Salvo que lo que le sobra sea medio gesto, el de colocarse o el de soltar
+        val (more, fewer) = if (up.size >= down.size) up to down else down to up
+        val reps = if (more.size - fewer.size > 1 || isWhole(more, if (more === up) whole else under, each)) more else fewer
+        if (reps.isEmpty()) return RepCount.None
+        val pace = reps.zipWithNext { a, b -> (b - a).toDouble() }.median().takeIf { it > 0 } ?: each.toDouble()
+        val isSure = reps.size >= FewestSure && rhythm.strength >= LeastRhythm
+        return RepCount(reps.size, isSure, (size - 1 - reps.last()) * Step, (pace * Step).toLong(), isLikely = isSure || reps.size >= FewestSure && rhythm.strength >= LeastLikely)
+    }
+
+    /** Si la primera y la última miden algo parecido a las demás. */
+    private fun isWhole(run: List<Int>, whole: DoubleArray, each: Int): Boolean {
+        if (run.size < 3) return true
+        val tall = run.map { prominence(whole, it, each) }
+        return minOf(tall.first(), tall.last()) >= tall.median() * WholeEdge
+    }
+
+    /** Las crestas de la serie, de la primera a la última: se parte de las del tramo que marcó el ritmo y se sigue hacia atrás. */
+    private fun run(soft: Array<DoubleArray>, wave: DoubleArray, whole: DoubleArray, rhythm: Rhythm, size: Int): List<Int> {
+        val each = rhythm.each
+        val tops = crests(wave, each)
+        val near = tops.filter { it >= rhythm.from }
+        if (near.size < 2) return near
+        val height = near.map { prominence(whole, it, each) }.median()
+        val good = tops.filter { prominence(whole, it, each) in height * Low..height * High }
+        // Los tramos sin saltos; el que vale es el que más pisa el rato en el que se vio el ritmo
+        val runs = mutableListOf<MutableList<Int>>()
+        for (top in good) {
+            val before = runs.lastOrNull()?.last()
+            if (before != null && top - before <= each * Gap) runs.last() += top else runs += mutableListOf(top)
+        }
+        val run = runs.maxByOrNull { tramo -> tramo.count { it >= rhythm.from } * 1000 + tramo.size } ?: return emptyList()
+        if (run.size < 3) return run
+        val shapes = run.map { shape(soft, it, each, size) }
+        val typical = typical(shapes.filterNotNull()) ?: return run
+        val alike = shapes.map { if (it == null) 1.0 else likeness(it, typical) }
+        // Coger el peso y dejarlo caen justo antes y justo después, y casi a su hora: a los extremos se les pide parecerse más, medir lo mismo y llegar a tiempo
+        val tall = run.map { prominence(whole, it, each) }
+        val middle = tall.median()
+        val usual = alike.median()
+        val pace = run.zipWithNext { a, b -> (b - a).toDouble() }.median()
+        fun fits(at: Int, beside: Int): Boolean =
+            alike[at] >= maxOf(LeastAlike, usual - EdgeSlack) && tall[at] in middle * EdgeLow..middle * EdgeHigh && abs(run[at] - run[beside]).toDouble() in pace * 0.5..pace * EdgeLate
+        var first = 0
+        var last = run.lastIndex
+        while (last - first >= 2 && !fits(first, first + 1)) first++
+        while (last - first >= 2 && !fits(last, last - 1)) last--
+        return run.subList(first, last + 1)
+    }
+
+    private fun crests(wave: DoubleArray, each: Int): List<Int> {
+        val apart = (each * Apart).toInt().coerceAtLeast(1)
+        val tops = (1 until wave.size - 1).filter { wave[it] > 0 && wave[it] >= wave[it - 1] && wave[it] > wave[it + 1] }.sortedByDescending { wave[it] }
+        val kept = java.util.TreeSet<Int>()
+        for (top in tops) {
+            val before = kept.floor(top)
+            val after = kept.ceiling(top)
+            if ((before == null || top - before >= apart) && (after == null || after - top >= apart)) kept += top
+        }
+        return kept.toList()
+    }
+
+    /** Lo que sobresale una cresta de lo que tiene a los lados, a menos de una repetición. */
+    private fun prominence(wave: DoubleArray, top: Int, each: Int): Double {
+        var left = wave[top]
+        var right = wave[top]
+        for (i in maxOf(0, top - each)..top) if (wave[i] < left) left = wave[i]
+        for (i in top..minOf(wave.lastIndex, top + each)) if (wave[i] < right) right = wave[i]
+        return wave[top] - maxOf(left, right).let { if (top + each / 2 > wave.lastIndex) left else it }
+    }
+
+    private const val ShapePoints = 16
+
+    /** El dibujo de una repetición en los tres ejes; null si se sale de lo grabado. */
+    private fun shape(soft: Array<DoubleArray>, top: Int, each: Int, size: Int): DoubleArray? {
+        val from = top - each / 2
+        if (from < 0 || from + each >= size) return null
+        return DoubleArray(ShapePoints * 3) { soft[it / ShapePoints][from + each * (it % ShapePoints) / (ShapePoints - 1)] }
+    }
+
+    private fun typical(shapes: List<DoubleArray>): DoubleArray? = if (shapes.size < 2) null else DoubleArray(ShapePoints * 3) { point -> shapes.map { it[point] }.median() }
+
+    /** Cuánto se parecen dos dibujos, de -1 a 1, sin mirar cuánto se mueven. */
+    private fun likeness(one: DoubleArray, other: DoubleArray): Double {
+        var together = 0.0
+        var a = 0.0
+        var b = 0.0
+        for (i in one.indices) { together += one[i] * other[i]; a += one[i] * one[i]; b += other[i] * other[i] }
+        return if (a == 0.0 || b == 0.0) 0.0 else together / sqrt(a * b)
     }
 
     /** Hacia dónde se mueve más: se multiplica varias veces por la matriz de lo que varían juntos los ejes. */
-    private fun mainDirection(axes: List<DoubleArray>): DoubleArray {
-        val together = Array(3) { row -> DoubleArray(3) { column -> axes[row].indices.sumOf { axes[row][it] * axes[column][it] } } }
+    private fun mainDirection(axes: Array<DoubleArray>, from: Int, to: Int): DoubleArray {
+        val together = Array(3) { row -> DoubleArray(3) { column -> var sum = 0.0; for (i in from until to) sum += axes[row][i] * axes[column][i]; sum } }
         var main = DoubleArray(3) { if (together[it][it] == (0..2).maxOf { axis -> together[axis][axis] }) 1.0 else 0.1 }
         repeat(24) {
             val next = DoubleArray(3) { row -> (0..2).sumOf { together[row][it] * main[it] } }
@@ -109,91 +237,13 @@ object RepCounter {
         return main
     }
 
-    /** Las crestas, con lo que suben desde el valle más hondo de al lado. Se mira por arriba y por abajo, y vale el lado que da olas más parejas. */
-    private fun peaks(motions: List<Motion>, wave: DoubleArray): List<Peak> {
-        val up = crests(motions, wave)
-        val down = crests(motions, DoubleArray(wave.size) { -wave[it] })
-        return listOf(up, down).filter { it.isNotEmpty() }.minByOrNull { uneven(it) } ?: emptyList()
+    /** La media de [window] lecturas alrededor de cada una. */
+    private fun averaged(values: DoubleArray, window: Int): DoubleArray {
+        val sums = DoubleArray(values.size + 1)
+        for (i in values.indices) sums[i + 1] = sums[i] + values[i]
+        val half = window / 2
+        return DoubleArray(values.size) { val from = maxOf(0, it - half); val to = minOf(values.size, it + half + 1); (sums[to] - sums[from]) / (to - from) }
     }
-
-    private fun crests(motions: List<Motion>, wave: DoubleArray): List<Peak> {
-        val range = wave.max() - wave.min()
-        val turn = range * 0.22
-        val found = mutableListOf<Peak>()
-        var top = 0
-        var valley = 0
-        var climbing = true
-        for (index in wave.indices) {
-            if (climbing) {
-                if (wave[index] > wave[top]) top = index
-                if (wave[top] - wave[index] > turn) {
-                    val height = wave[top] - wave[valley]
-                    val last = found.lastOrNull()
-                    if (height > turn) if (last == null || motions[top].millis - last.millis >= LeastMillis) found += Peak(motions[top].millis, height) else if (height > last.height) found[found.lastIndex] = Peak(motions[top].millis, height)
-                    climbing = false
-                    valley = index
-                }
-            } else {
-                if (wave[index] < wave[valley]) valley = index
-                if (wave[index] - wave[valley] > turn) {
-                    climbing = true
-                    top = index
-                }
-            }
-        }
-        return found
-    }
-
-    /** El tramo más largo sin un parón en medio: lo de antes de sacar la barra y lo de después no es de la serie. */
-    private fun longestRun(peaks: List<Peak>): List<Peak> {
-        if (peaks.size < 2) return peaks
-        val gaps = peaks.zipWithNext { a, b -> b.millis - a.millis }
-        val most = minOf(MostMillis, (gaps.map { it.toDouble() }.median() * 2.4).toLong())
-        val runs = mutableListOf(mutableListOf(peaks.first()))
-        peaks.zipWithNext { a, b -> if (b.millis - a.millis <= most) runs.last() += b else runs += mutableListOf(b) }
-        return runs.maxBy { it.size }
-    }
-
-    /** Con ritmo y todas parecidas. Cuantas menos hay, más iguales tienen que ser: tres gestos sueltos se parecen por casualidad. */
-    private fun isSteady(reps: List<Peak>, seen: Int): Boolean {
-        if (reps.size < FewestSure || reps.size < seen * 0.6) return false
-        val slack = if (reps.size < 5) 0.18 else 0.34
-        return spread(reps.zipWithNext { a, b -> (b.millis - a.millis).toDouble() }) < slack && spread(reps.map { it.height }) < slack
-    }
-
-    /** Si las olas tienen el mismo dibujo: se ponen todas del mismo largo y se comparan con la del medio. Los gestos sueltos pueden medir lo mismo, pero no se parecen. */
-    private fun looksAlike(motions: List<Motion>, wave: DoubleArray, reps: List<Peak>): Boolean {
-        val length = reps.zipWithNext { a, b -> (b.millis - a.millis).toDouble() }.median()
-        val shapes = reps.mapNotNull { rep -> shapeAround(motions, wave, rep.millis, length) }
-        if (shapes.size < 2) return false
-        val typical = DoubleArray(ShapePoints) { point -> shapes.map { it[point] }.median() }
-        return shapes.map { alikeness(it, typical) }.median() > SameShape && shapes.count { alikeness(it, typical) > SameShape - 0.12 } >= shapes.size * 0.8
-    }
-
-    private fun shapeAround(motions: List<Motion>, wave: DoubleArray, peak: Long, length: Double): DoubleArray? {
-        val from = peak - length * 0.45
-        if (from < motions.first().millis || peak + length * 0.45 > motions.last().millis) return null
-        var index = 0
-        return DoubleArray(ShapePoints) { point ->
-            val at = from + length * 0.9 * point / (ShapePoints - 1)
-            while (index < motions.lastIndex && motions[index].millis < at) index++
-            wave[index]
-        }
-    }
-
-    /** Cuánto se parecen dos dibujos, de -1 a 1, sin mirar cuánto suben. */
-    private fun alikeness(one: DoubleArray, other: DoubleArray): Double {
-        val a = one.average()
-        val b = other.average()
-        val together = one.indices.sumOf { (one[it] - a) * (other[it] - b) }
-        val size = sqrt(one.sumOf { (it - a) * (it - a) } * other.sumOf { (it - b) * (it - b) })
-        return if (size == 0.0) 0.0 else together / size
-    }
-
-    private fun uneven(peaks: List<Peak>): Double = spread(peaks.map { it.height }) + if (peaks.size > 2) spread(peaks.zipWithNext { a, b -> (b.millis - a.millis).toDouble() }) else 1.0
-
-    /** Cuánto se apartan del del medio, como parte de él. */
-    private fun spread(values: List<Double>): Double = values.median().let { middle -> if (middle == 0.0) 1.0 else values.map { abs(it - middle) }.average() / middle }
 
     private fun List<Double>.median(): Double = if (isEmpty()) 0.0 else sorted().let { (it[(size - 1) / 2] + it[size / 2]) / 2 }
 }
