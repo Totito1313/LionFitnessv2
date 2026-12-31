@@ -49,7 +49,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
   el gesto del sistema, que solo sabe cerrar la app entera, y no había nada en su lugar.
 - **La serie se baja con el dedo:** meta, la última vez, las series una a una y el entreno entero. Arriba el bisel cambia el número; más abajo, mueve la lista. Los números se cambian con el dedo en `Step.Edit`.
 - **«Terminar» se mantiene pulsado** y se va llenando (`HoldPill`).
-- **El carrusel es el de Samsung**, medido fotograma a fotograma: un arco de radio 505, medallas de 203 y 168 puntos y 0,4 s por muesca. Las tres maneras de ver las rutinas comparten barra, sitio y tamaño.
+- **El carrusel es el de Samsung**, medido fotograma a fotograma: un arco de radio 520, medallas de 203 y 168 puntos y 0,4 s por muesca. Las tres maneras de ver las rutinas comparten barra, sitio y tamaño.
 - **La serie** se ve con el cuerpo al lado o con un número; **las rutinas**, en tarjetas, en carrusel o una por pantalla (`Looks`). Hay favoritas, prearmadas, la semana y los últimos cinco entrenos.
 
 **Contar repeticiones, con grabaciones de verdad**

@@ -152,8 +152,8 @@ internal fun seatAt(away: Float): Seat {
     )
 }
 
-private const val ArcReach = 505f
-private const val ArcStep = 0.206f
+private const val ArcReach = 520f
+private const val ArcStep = 0.2023f
 
 @Composable
 fun CarouselScreen(shown: List<WatchRoutine>, todayId: String?, shelf: Shelf, onOpen: (WatchRoutine) -> Unit, onShelf: (Shelf) -> Unit, onTune: () -> Unit, said: String?) = Dial(LocalLook.current, Color.Black) {

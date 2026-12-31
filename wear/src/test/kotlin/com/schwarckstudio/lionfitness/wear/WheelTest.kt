@@ -17,7 +17,7 @@ class WheelTest {
     private var value = 6
     private var now = 0L
 
-    private fun wheel() = WheelState(CoroutineScope(Job() + Dispatchers.Unconfined + frames), { ticks++ }, { ends++ }, { now }).apply { onTurn = { value += it } }
+    private fun wheel() = WheelState(CoroutineScope(Job() + Dispatchers.Unconfined + frames), { ticks++ }, { ends++ }, clock = { now }).apply { onTurn = { value += it } }
 
     /** Deja correr la rueda hasta que se para. */
     private fun WheelState.settle() = repeat(400) { frames.sendFrame(it * 16_000_000L) }
