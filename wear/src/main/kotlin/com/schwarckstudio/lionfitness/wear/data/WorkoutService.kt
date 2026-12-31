@@ -153,9 +153,9 @@ fun Context.buzz(pattern: LongArray) {
     if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM)) else vibrator.vibrate(effect)
 }
 
-/** Un toque suelto y suave, que también se da con la pantalla apagada. */
+/** Un toque suelto y firme, que se nota con la mancuerna en la mano y también con la pantalla apagada. */
 fun Context.nudge() {
     val vibrator = getSystemService(Vibrator::class.java) ?: return
-    val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+    val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
     if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM)) else vibrator.vibrate(effect)
 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,24 +27,29 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +58,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.watch.DefaultPlates
 import com.schwarckstudio.lionfitness.watch.DoneOnWatch
 import com.schwarckstudio.lionfitness.watch.Turning
+import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchMeasure
 import com.schwarckstudio.lionfitness.watch.WatchPlan
 import com.schwarckstudio.lionfitness.watch.WatchSet
@@ -79,56 +86,78 @@ private fun ticking(): Long {
     return now
 }
 
-private fun clock(seconds: Long): String = if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60) else "%d:%02d".format(seconds / 60, seconds % 60)
+internal fun clock(seconds: Long): String = if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60) else "%d:%02d".format(seconds / 60, seconds % 60)
 
+/** El ejercicio que viene, unos segundos: así se sabe a qué máquina ir sin leer nada más. Un toque lo pasa. */
 @Composable
-fun SetScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: WatchViewModel) = Dial(look, look.deep) {
+fun IntroScreen(workout: WatchWorkout, state: WatchUiState, look: Look, onSkip: () -> Unit) = Dial(look, look.deep) {
     val exercise = workout.exercise ?: return@Dial
     val set = workout.set ?: return@Dial
     val at = workout.now ?: return@Dial
-    val isTimed = exercise.measure == WatchMeasure.TIME || exercise.measure == WatchMeasure.DISTANCE
-    val hasWeight = exercise.measure == WatchMeasure.WEIGHT || set.weight > 0
-    val first = rememberWheel(at)
-    val reps = rememberWheel(at)
-    val turning = rememberTurning()
-    val focus = remember { FocusRequester() }
-    // Al volver de otra ventana, como la de un permiso, el bisel tiene que seguir hablando con esta pantalla
-    val isInFront = LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(isInFront) { if (isInFront) focus.requestFocus() }
-    state.plan?.routines?.find { it.id == workout.routineId }.let { BodyBehind(exercise, it, look) }
-    SetsRing(exercise.sets.size, workout.doneOf(at.exercise))
-    Column(
-        Modifier.fillMaxSize().padding(top = px(62)).onRotaryScrollEvent { event ->
-            val steps = turning.steps(event.verticalScrollPixels)
-            // Sin peso, como en unas dominadas, el bisel mueve las repeticiones
-            if (steps != 0) (if (isTimed || hasWeight && state.dialled == Dialled.First) first else reps).turn(steps)
-            true
-        }.focusRequester(focus).focusable(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Name(exercise.name, 30, 19, Modifier.width(px(330)), TextAlign.Center)
-        Say(if (set.type == WatchSet.WARMUP) stringResource(R.string.warmup) else stringResource(R.string.set_of, at.set + 1, exercise.sets.size), 24, color = look.pale)
-        Row(Modifier.padding(top = px(6)), Arrangement.spacedBy(px(8))) {
-            if (isTimed) {
-                val seconds = set.seconds ?: 0
-                Wheel(first, seconds / TimeStep, 0, { clock((seconds + it * TimeStep).coerceAtLeast(0).toLong()) }, "", stringResource(R.string.time), true, look, 240, {}) { model.turnTime(it) }
-            } else {
-                if (hasWeight) Wheel(
-                    first, (set.weight / exercise.step).roundToInt(), 0, { (set.weight + it * exercise.step).coerceAtLeast(0.0).short() }, stringResource(R.string.kilos), stringResource(R.string.weight),
-                    state.dialled == Dialled.First, look, 206, { model.dial(Dialled.First) }) { model.turn(Dialled.First, it) }
-                Wheel(
-                    reps, set.reps, 0, { "${(set.reps + it).coerceAtLeast(0)}" }, stringResource(R.string.reps), stringResource(R.string.repetitions), state.dialled == Dialled.Reps || !hasWeight,
-                    look, 176, { if (hasWeight) model.dial(Dialled.Reps) }, isCounted = state.isCounted) { model.turn(Dialled.Reps, it) }
-            }
+    BodyBehind(exercise, state.plan?.routines?.find { it.id == workout.routineId }, look)
+    Box(Modifier.fillMaxSize().background(Brush.radialGradient(0f to Night.copy(alpha = 0.66f), 1f to Night.copy(alpha = 0.2f))).clickable(onClick = onSkip)) {
+        Column(Modifier.fillMaxSize().padding(top = px(64)), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(px(92)).background(look.accent, CircleShape), Alignment.Center) { Figure(exercise.figure, 64) }
+            val lines = inTwo(exercise.name)
+            Spacer(Modifier.height(px(if (lines.size > 1) 6 else 16)))
+            lines.forEach { Big(it, if (lines.maxOf { line -> line.length } <= 13) 56 else 42) }
+            val count = pluralStringResource(R.plurals.sets, exercise.sets.size, exercise.sets.size)
+            val asked = set.asked ?: set.reps.takeIf { it > 0 }?.toString()
+            Say(if (asked != null) stringResource(R.string.sets_asked, count, asked) else count, 27, Modifier.padding(top = px(4)))
+            if (set.weight > 0) Say("${set.weight.short()} ${stringResource(R.string.kilos)}", 25, color = look.pale)
+        }
+        Box(Modifier.align(Alignment.TopCenter).padding(top = px(if (inTwo(exercise.name).size > 1) 396 else 372)).height(px(54)).background(lerp(Night, look.accent, 0.55f), CircleShape).padding(horizontal = px(26)), Alignment.Center) {
+            Say(stringResource(R.string.exercise_of, at.exercise + 1, workout.exercises.size), 26)
         }
     }
-    Row(Modifier.align(Alignment.TopCenter).padding(top = px(322)), Arrangement.spacedBy(px(16)), Alignment.CenterVertically) {
-        if (exercise.bar != null) Round(74, StrongVeil, stringResource(R.string.plates), UiIcons.Plates, 38, { model.show(Step.Plates) })
-        else if (isTimed) Round(74, Color.White, stringResource(R.string.start_time), UiIcons.Play, 36, model::startTime, tint = look.accent)
-        else Round(74, StrongVeil, stringResource(R.string.pause), UiIcons.Pause, 34, { model.show(Step.Controls) })
-        Round(115, Good, stringResource(R.string.complete_set), UiIcons.Check, 62, model::complete, touch = Feel::done)
-        Round(74, StrongVeil, stringResource(R.string.whole_workout), UiIcons.Menu, 34, { model.show(Step.Exercises) })
+}
+
+/** Corrige lo que se acaba de apuntar, sin salir del descanso. */
+@Composable
+fun FixScreen(workout: WatchWorkout, look: Look, model: WatchViewModel) {
+    val done = workout.lastDone ?: return
+    val exercise = workout.last?.let { workout.exercises[it.exercise] } ?: return
+    PickScreen(exercise, done.number, done.weight.takeIf { it > 0 }, done.reps, done.counted, false, look, { model.fix(weightSteps = it) }, { model.fix(repSteps = it) }) { model.show(if (workout.restUntil != null) Step.Rest else Step.Set) }
+}
+
+/** Los dos números de la serie de ahora, con sus ruedas para el dedo. */
+@Composable
+fun EditScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: WatchViewModel) {
+    val exercise = workout.exercise ?: return
+    val set = workout.set ?: return
+    val hasWeight = exercise.measure == WatchMeasure.WEIGHT || set.weight > 0
+    PickScreen(
+        exercise, set.number, set.weight.takeIf { hasWeight }, set.reps, state.isCounted, hasWeight && state.dialled == Dialled.First, look, { model.turn(Dialled.First, it) }, { model.turn(Dialled.Reps, it) }, model::backToSet
+    )
+}
+
+@Composable
+private fun PickScreen(
+    exercise: WatchExercise, number: Int, weight: Double?, reps: Int, isCounted: Boolean, startsWithWeight: Boolean, look: Look, onWeight: (Int) -> Unit, onReps: (Int) -> Unit, onClose: () -> Unit
+) = Dial(look, look.deep) {
+    val first = rememberWheel(number, exercise.id)
+    val second = rememberWheel(number, exercise.id)
+    var movesWeight by remember { mutableStateOf(startsWithWeight) }
+    val turning = rememberTurning()
+    val focus = remember { FocusRequester() }
+    TakesBezel(focus)
+    Column(
+        Modifier.fillMaxSize().padding(top = px(64)).onRotaryScrollEvent { event ->
+            val steps = turning.steps(event.verticalScrollPixels)
+            if (steps != 0) (if (movesWeight) first else second).turn(steps)
+            true
+        }.focusRequester(focus).focusable(), horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Name(exercise.name, 28, 17, Modifier.width(px(300)), TextAlign.Center)
+        Say(stringResource(R.string.set_of, number, exercise.sets.size), 23, color = look.pale)
+        Row(Modifier.padding(top = px(6)), Arrangement.spacedBy(px(8))) {
+            if (weight != null) Wheel(
+                first, (weight / exercise.step).roundToInt(), 0, { (weight + it * exercise.step).coerceAtLeast(0.0).short() }, stringResource(R.string.kilos), stringResource(R.string.weight), movesWeight, look, 206, { movesWeight = true }, onTurn = onWeight
+            )
+            Wheel(second, reps, 1, { "${(reps + it).coerceAtLeast(1)}" }, stringResource(R.string.reps), stringResource(R.string.repetitions), !movesWeight, look, 176, { movesWeight = false }, isCounted = isCounted, onTurn = onReps)
+        }
     }
+    Round(108, Color.White, stringResource(R.string.done), UiIcons.Check, 56, onClose, Modifier.align(Alignment.TopCenter).offset(y = px(330)), tint = Coal)
     Clock(top = 28)
 }
 
@@ -137,7 +166,7 @@ const val TimeStep = 5
 
 /** Si el reloj gira por muescas, cada una es un paso; si gira sin saltos, hay que recorrer un trecho. */
 @Composable
-private fun rememberTurning(): Turning {
+internal fun rememberTurning(): Turning {
     val context = LocalContext.current
     val smooth = with(LocalDensity.current) { px(48).toPx() }
     return remember {
@@ -146,20 +175,32 @@ private fun rememberTurning(): Turning {
     }
 }
 
+/** Lo que se lleva contado. Tocar la pantalla para la cuenta, y girar el bisel la corrige: si se coló un gesto que no era una repetición, se quita ahí mismo. */
 @Composable
-fun CountingScreen(workout: WatchWorkout, reps: Int, look: Look, onStop: () -> Unit) = Dial(look, look.middle) {
-    val goal = workout.set?.asked?.substringAfterLast('-')?.trim()?.toIntOrNull() ?: workout.set?.reps?.takeIf { it > 0 }
-    Box(Modifier.fillMaxSize().clickable(onClick = onStop)) {
-        if (goal != null && goal <= 20) Canvas(Modifier.fillMaxSize()) {
-            val part = 360f / goal
+fun CountingScreen(workout: WatchWorkout, reps: Int, look: Look, onStop: () -> Unit, onTurn: (Int) -> Unit) = Dial(look, look.middle) {
+    val goal = workout.set?.goal
+    val turning = rememberTurning()
+    val focus = remember { FocusRequester() }
+    val feel = LocalFeel.current
+    // Cada repetición se ve además de notarse
+    val beat = remember { Animatable(1f) }
+    LaunchedEffect(reps) { if (reps > 0) { beat.snapTo(1.09f); beat.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) } }
+    TakesBezel(focus)
+    Box(Modifier.fillMaxSize().onRotaryScrollEvent { event ->
+        turning.steps(event.verticalScrollPixels).let { if (it != 0) { feel?.tick(); onTurn(it) } }
+        true
+    }.focusRequester(focus).focusable().clickable(onClick = onStop)) {
+        val most = goal?.last
+        if (most != null && most <= 20) Canvas(Modifier.fillMaxSize()) {
+            val part = 360f / most
             val gap = minOf(5f, part * 0.2f)
-            repeat(goal) { edge(it * part + gap, (it + 1) * part - gap, Color.White.copy(alpha = if (it < reps) 1f else 0.18f), 16f, 226f) }
+            repeat(most) { edge(it * part + gap, (it + 1) * part - gap, Color.White.copy(alpha = if (it < reps) 1f else 0.18f), 16f, 226f) }
         }
         Column(Modifier.fillMaxSize().padding(top = px(76)), horizontalAlignment = Alignment.CenterHorizontally) {
-            Name(workout.exercise?.name.orEmpty(), 28, 20, Modifier.width(px(320)), TextAlign.Center)
-            Big("$reps", 214)
-            Say(if (goal != null) stringResource(R.string.counting_of, workout.set?.asked ?: "$goal") else stringResource(R.string.counting), 27)
-            Say(stringResource(R.string.counting_hint), 24, color = look.pale)
+            Name(workout.exercise?.name.orEmpty(), 28, 18, Modifier.width(px(300)), TextAlign.Center)
+            Big("$reps", 206, Modifier.graphicsLayer { scaleX = beat.value; scaleY = beat.value })
+            Say(if (goal != null) stringResource(R.string.counting_of, if (goal.first == goal.last) "${goal.first}" else "${goal.first}-${goal.last}") else stringResource(R.string.counting), 27)
+            Say(stringResource(R.string.counting_hint), 23, Modifier.width(px(300)), look.pale, lines = 2)
         }
     }
     Clock(top = 40)
@@ -218,7 +259,7 @@ private fun RestRing(left: Int, total: Int, color: Color) = Canvas(Modifier.fill
 
 /** El descanso llena la esfera de abajo arriba. Llena, el servicio vibra y se vuelve a la serie. */
 @Composable
-fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: () -> Unit) = Dial(look, look.middle) {
+fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: () -> Unit, onFix: () -> Unit) = Dial(look, look.middle) {
     val now = ticking()
     val until = workout.restUntil
     val left = workout.restLeft(now)
@@ -228,8 +269,20 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
     Rolling(list, top = 0) {
         item {
             Column(Modifier.fillMaxWidth().height(px(462)).padding(top = px(68)), horizontalAlignment = Alignment.CenterHorizontally) {
-                Say(stringResource(R.string.resting), 28)
-                Big(clock(left.toLong()), 146)
+                val made = workout.lastDone?.takeIf { it.reps > 0 }
+                if (made == null) Say(stringResource(R.string.resting), 28, Modifier.height(px(48))) else {
+                    val feel = LocalFeel.current
+                    val said = if (made.weight > 0) "${made.weight.short()} ${stringResource(R.string.kilos)} × ${made.reps}" else "${made.reps} ${stringResource(R.string.reps)}"
+                    val label = stringResource(R.string.fix_last, said)
+                    Row(
+                        Modifier.height(px(50)).clip(CircleShape).background(look.deep).clickable(role = Role.Button) { feel?.tap(); onFix() }.semantics { contentDescription = label }.padding(start = px(22), end = px(18)),
+                        Arrangement.spacedBy(px(9)), Alignment.CenterVertically
+                    ) {
+                        Say(said, 25, Modifier.clearAndSetSemantics { })
+                        Glyph(UiIcons.Edit, 24, look.pale)
+                    }
+                }
+                Big(clock(left.toLong()), 138)
                 val next = workout.set
                 val exercise = workout.exercise
                 if (next != null && exercise != null) {
@@ -281,18 +334,25 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
 fun ControlsScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: WatchViewModel) = Dial(look, look.deep) {
     val now = ticking()
     val list = rememberLazyListState()
-    Rolling(list, top = 74) {
-        item { Say(workout.name, 28, Modifier.rolls().width(px(330)), look.pale) }
+    val total = workout.exercises.sumOf { it.sets.size }.coerceAtLeast(1)
+    // El aro es de la esfera, no de la lista: así queda en el borde y no pisa los botones
+    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (list.firstVisibleItemIndex > 0) 0f else (1f - list.firstVisibleItemScrollOffset / (size.height * 0.16f)).coerceIn(0f, 1f) }.clearAndSetSemantics { }) {
+        edge(0f, 360f, Color.White.copy(alpha = 0.16f), 8f, 232f)
+        if (workout.setsDone > 0) edge(0f, 360f * workout.setsDone / total, look.pale, 8f, 232f)
+    }
+    Rolling(list, top = 0, hasBar = { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 6 }) {
         item {
-            Column(Modifier.height(px(330)), Arrangement.spacedBy(px(14))) {
-                Row(Modifier.rolls(), Arrangement.spacedBy(px(22))) {
-                    Control(if (workout.isPaused) stringResource(R.string.resume) else stringResource(R.string.pause), if (workout.isPaused) UiIcons.Play else UiIcons.Pause, StrongVeil, model::pause)
-                    Control(stringResource(R.string.skip), UiIcons.Skip, StrongVeil, model::skip)
+            Box(Modifier.fillMaxWidth().height(px(462))) {
+                Column(Modifier.fillMaxWidth().padding(top = px(46)), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Name(workout.name, 28, 16, Modifier.width(px(280)), TextAlign.Center, look.pale)
+                    Big(clock(workout.seconds(now)), 74)
                 }
-                Row(Modifier.rolls(), Arrangement.spacedBy(px(22))) {
-                    Control(stringResource(R.string.finish), UiIcons.Check, Stop) { model.show(Step.Leaving) }
-                    Control(stringResource(R.string.whole_workout), UiIcons.Menu, StrongVeil) { model.show(Step.Exercises) }
+                Row(Modifier.align(Alignment.TopCenter).padding(top = px(164)), Arrangement.spacedBy(px(16)), Alignment.CenterVertically) {
+                    Side(stringResource(R.string.next_exercise), UiIcons.NextExercise, model::skip)
+                    Round(158, if (workout.isPaused) Good else Color.White, if (workout.isPaused) stringResource(R.string.resume) else stringResource(R.string.pause), if (workout.isPaused) UiIcons.Play else UiIcons.Pause, 74, model::pause, tint = if (workout.isPaused) Color.White else look.accent)
+                    Side(stringResource(R.string.list_word), UiIcons.Menu) { model.show(Step.Exercises) }
                 }
+                HoldPill(stringResource(R.string.finish), UiIcons.Check, Stop, StopFull, 212, 76, model::finishHeld, Modifier.align(Alignment.TopCenter).padding(top = px(342)))
             }
         }
         if (workout.last != null) item {
@@ -301,7 +361,7 @@ fun ControlsScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model
         item {
             RollingPill(
                 stringResource(R.string.count_reps), stringResource(R.string.count_reps_detail) + ": " + stringResource(if (state.countsReps) R.string.on else R.string.off), if (state.countsReps) look.accent else Veil, null,
-                { model.countReps(!state.countsReps) }, plate = StrongVeil, lead = { Glyph(UiIcons.Watch, 38) }
+                { model.countReps(!state.countsReps) }, plate = StrongVeil, lead = { Glyph(UiIcons.CountReps, 38) }
             )
         }
         item {
@@ -310,15 +370,22 @@ fun ControlsScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model
                 { model.sound(!state.hasSounds) }, plate = StrongVeil, lead = { Glyph(UiIcons.Bell, 38) }
             )
         }
+        item { RollingPill(stringResource(R.string.settings), stringResource(R.string.settings_detail), Veil, null, { model.tune(true) }, plate = StrongVeil, lead = { Glyph(UiIcons.Settings, 38) }) }
     }
-    Clock(clock(workout.seconds(now)), 30, list)
+    Clock(top = 18, with = list)
+}
+
+@Composable
+private fun Side(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) = Column(Modifier.width(px(100)).padding(top = px(30)), horizontalAlignment = Alignment.CenterHorizontally) {
+    Round(96, StrongVeil, label, icon, 44, onClick)
+    Say(label, if (label.length > 8) 20 else 23, Modifier.padding(top = px(4)).clearAndSetSemantics { })
 }
 
 @Composable
 private fun Control(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, onClick: () -> Unit) =
-    Column(Modifier.width(px(150)), Arrangement.spacedBy(px(4)), Alignment.CenterHorizontally) {
-        Round(96, color, label, icon, 46, onClick)
-        Say(label, 23, Modifier.clearAndSetSemantics { }, lines = 2)
+    Column(Modifier.width(px(150)), Arrangement.spacedBy(px(5)), Alignment.CenterHorizontally) {
+        Round(116, color, label, icon, 52, onClick)
+        Say(label, if (label.length > 11) 22 else 26, Modifier.clearAndSetSemantics { }, lines = if (label.length > 11) 2 else 1)
     }
 
 @Composable
@@ -326,16 +393,8 @@ fun ExercisesScreen(workout: WatchWorkout, look: Look, onPick: (Int) -> Unit) = 
     val here = workout.now?.exercise ?: 0
     val list = rememberLazyListState(here)
     Rolling(list) {
-        item { Say(workout.name, 29, Modifier.rolls().width(px(330))) }
-        itemsIndexed(workout.exercises) { index, exercise ->
-            val done = workout.doneOf(index)
-            val isNow = index == here
-            RollingPill(
-                exercise.name, if (isNow) stringResource(R.string.set_of, minOf(done + 1, exercise.sets.size), exercise.sets.size) else pluralStringResource(R.plurals.sets, exercise.sets.size, exercise.sets.size),
-                if (isNow) look.accent else Slate, exercise.figure, { onPick(index) }, plate = if (isNow) Color.White else StrongVeil, tint = if (isNow) look.accent else Color.White,
-                trail = if (done >= exercise.sets.size) ({ Glyph(UiIcons.Check, 32, GoodText) }) else null
-            )
-        }
+        item { Say(stringResource(R.string.done_of, workout.name, workout.setsDone, workout.exercises.sumOf { it.sets.size }), 27, Modifier.rolls().width(px(350))) }
+        exercisePills(workout, Slate, look, onPick)
     }
     Clock(with = list)
 }
@@ -354,7 +413,7 @@ fun LeavingScreen(workout: WatchWorkout, look: Look, onFinish: () -> Unit, onSta
         )
         Row(Modifier.padding(top = px(34)), Arrangement.spacedBy(px(26))) {
             Control(stringResource(R.string.keep_going), UiIcons.Play, StrongVeil, onStay)
-            Control(stringResource(R.string.finish), UiIcons.Check, Stop, onFinish)
+            Control(stringResource(if (workout.setsDone == 0) R.string.leave_now else R.string.finish), UiIcons.Check, Stop, onFinish)
         }
     }
     Clock()
@@ -451,26 +510,30 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
     val list = rememberLazyListState()
     Rolling(list, top = 0) {
         item {
-            Box(Modifier.fillMaxWidth().height(px(404))) {
-                state.plan?.routines?.find { it.id == done.routineId }?.let { RoutineBody(it, look, left = 236, wide = 400) }
-                Column(Modifier.padding(start = px(52), top = px(112))) {
-                    Say(stringResource(R.string.workout_done, done.name), 27, Modifier.width(px(260)), align = TextAlign.Start)
+            val routine = state.plan?.routines?.find { it.id == done.routineId }
+            val exercises = done.sets.map { it.exerciseId }.distinct().size
+            Box(Modifier.fillMaxWidth().height(px(462))) {
+                routine?.let { RoutineBody(it, look, left = 212, wide = 400) }
+                Column(Modifier.padding(start = px(58), top = px(84))) {
+                    Say(stringResource(R.string.workout_done, done.name), 27, Modifier.width(px(270)), align = TextAlign.Start)
                     if (done.kilos > 0) {
-                        Big(grouped(done.kilos), if (done.kilos >= 9_999.5) 82 else 98)
+                        Big(grouped(done.kilos), if (done.kilos >= 9_999.5) 82 else 100)
                         Say(stringResource(R.string.kilos_word), 27)
+                        val more = done.kilos - (routine?.lastKilos ?: 0.0)
+                        // Quien lo dejó antes ya lo sabe: la resta solo se dice si lo hizo entero
+                        val isWhole = done.sets.size >= (state.finishedFrom?.exercises?.sumOf { it.sets.size } ?: 0)
+                        if ((routine?.lastKilos ?: 0.0) > 0 && (more > 0 || isWhole)) Box(Modifier.padding(top = px(10)).height(px(46)).background(Color.White, CircleShape).padding(horizontal = px(18)), Alignment.Center) {
+                            Say(stringResource(R.string.than_last, (if (more >= 0) "+" else "−") + grouped(kotlin.math.abs(more))), 22, color = Coal)
+                        }
                     } else {
-                        Big("${done.sets.size}", 98)
-                        Say(stringResource(R.string.sets_word), 27)
+                        Big("${done.sets.size}", 100)
+                        Say(pluralStringResource(R.plurals.sets_word, done.sets.size), 27)
                     }
                 }
-            }
-        }
-        item {
-            Card {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                Row(Modifier.align(Alignment.TopCenter).padding(top = px(350)), Arrangement.spacedBy(px(26))) {
                     Fact("${done.seconds / 60}", stringResource(R.string.minutes_word))
-                    Fact("${done.sets.size}", stringResource(R.string.sets_word))
-                    if (done.averagePulse > 0) Fact("${done.averagePulse}", stringResource(R.string.beats))
+                    if (done.kilos > 0) Fact("${done.sets.size}", pluralStringResource(R.plurals.sets_word, done.sets.size))
+                    if (done.averagePulse > 0) Fact("${done.averagePulse}", stringResource(R.string.beats)) else Fact("$exercises", pluralStringResource(R.plurals.exercises_word, exercises))
                 }
             }
         }
@@ -499,10 +562,10 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
 }
 
 /** «6 240» */
-private fun grouped(kilos: Double): String = kilos.roundToInt().toString().reversed().chunked(3).joinToString(" ").reversed()
+internal fun grouped(kilos: Double): String = kilos.roundToInt().toString().reversed().chunked(3).joinToString(" ").reversed()
 
 @Composable
-private fun Fact(value: String, unit: String) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+internal fun Fact(value: String, unit: String) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Big(value, 46)
     Say(unit, 21)
 }

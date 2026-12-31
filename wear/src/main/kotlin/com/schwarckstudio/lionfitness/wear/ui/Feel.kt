@@ -20,6 +20,9 @@ class Feel(private val view: View, private val sounds: Sounds) {
 
     fun tap() = give(HapticFeedbackConstants.CONTEXT_CLICK, Sounds.Kind.Tap)
 
+    /** Se dejó el dedo quieto y ya se abrió lo que pedía. */
+    fun held() = give(HapticFeedbackConstants.LONG_PRESS, Sounds.Kind.Tap)
+
     /** Una serie hecha. */
     fun done() = give(HapticFeedbackConstants.CONFIRM, Sounds.Kind.Done)
 

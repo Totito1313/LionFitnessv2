@@ -1,10 +1,14 @@
 package com.schwarckstudio.lionfitness.wear.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
@@ -57,18 +61,51 @@ private val woman by lazy { DrawnBody(BodyStrokes.womanFront) to DrawnBody(BodyS
 fun RoutineBody(routine: WatchRoutine, look: Look, left: Number, wide: Number, modifier: Modifier = Modifier) =
     Body(routine.parts, routine.isWoman, routine.isBack, look.skin, look.muscle, Color.White, 236f, 56f, modifier, { Frame(left.toFloat(), wide.toFloat()) }) { from, to ->
         drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = from, endX = from + (to - from) * 0.34f), blendMode = BlendMode.DstIn)
+        // Por abajo también se funde: al bajar la lista se vería el corte
+        drawRect(Brush.verticalGradient(0.58f to Color.Black, 0.98f to Color.Transparent), blendMode = BlendMode.DstIn)
     }
 
 /** Lo que trabaja este ejercicio, detrás de los números de la serie y por el lado por el que se ve. Se acerca hasta que lo que trabaja llena la esfera. */
 @Composable
-fun BodyBehind(exercise: WatchExercise, routine: WatchRoutine?, look: Look, modifier: Modifier = Modifier) {
+fun BodyBehind(exercise: WatchExercise, routine: WatchRoutine?, look: Look, modifier: Modifier = Modifier, isWoman: Boolean = routine?.isWoman == true) {
     val isKnown = exercise.parts.isNotEmpty()
     val parts = if (isKnown) exercise.parts else routine?.parts ?: return
-    Body(parts, routine?.isWoman == true, if (isKnown) exercise.isBack else routine?.isBack == true, look.shade(0.2f), look.shade(0.3f), look.shade(0.95f), 222f, 40f, modifier, { where ->
+    Body(parts, isWoman, if (isKnown) exercise.isBack else routine?.isBack == true, look.shade(0.2f), look.shade(0.3f), look.shade(0.95f), 222f, 40f, modifier, { where ->
         val wide = Wide * minOf(400f / where.width, 330f / where.height).coerceIn(1.05f, 1.75f)
         Frame(240f - wide / 2, wide)
     }) { _, _ -> drawRect(Night.copy(alpha = 0.3f), blendMode = BlendMode.SrcAtop) }
 }
+
+/** El dibujo que representa una rutina o un día, como en el teléfono: el cuerpo de cerca con lo que trabaja encendido, en un círculo de su color. */
+@Composable
+fun Medal(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, color: Color, size: Number, modifier: Modifier = Modifier) {
+    val look = remember(color) { Look(color) }
+    val body = remember(isWoman, isBack) { (if (isWoman) woman else man).let { if (isBack) it.second else it.first } }
+    val where = remember(body, parts) { body.whereIs(parts) }
+    Canvas(modifier.size(px(size)).clip(CircleShape).background(color).clearAndSetSemantics { }) {
+        val seen = maxOf(where.width, where.height).coerceIn(150f, 330f) * 1.22f
+        val grown = this.size.width / seen
+        withTransform({ translate(center.x - where.center.x * grown, center.y - where.center.y * grown); scale(grown, grown, Offset.Zero) }) {
+            drawPath(body.silhouette, look.skin)
+            body.pieces.forEach { (part, path) ->
+                drawPath(path, look.muscle)
+                val level = parts[part] ?: 0f
+                if (level > 0f) drawPath(path, Color.White, alpha = level)
+            }
+        }
+    }
+}
+
+/** Los músculos de un ejercicio a la derecha, en blanco, fundidos por la izquierda y por abajo. */
+@Composable
+fun ExerciseBeside(exercise: WatchExercise, look: Look, isWoman: Boolean, modifier: Modifier = Modifier) =
+    Body(exercise.parts, isWoman, exercise.isBack, look.skin, look.muscle, Color.White, 214f, 10f, modifier, { where ->
+        val wide = Wide * minOf(330f / where.width, 300f / where.height).coerceIn(0.95f, 1.35f)
+        Frame(402f - wide / 2, wide)
+    }) { from, to ->
+        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = maxOf(from, 0f) + (to - from) * 0.06f, endX = maxOf(from, 0f) + (to - from) * 0.42f), blendMode = BlendMode.DstIn)
+        drawRect(Brush.verticalGradient(0.6f to Color.Black, 0.96f to Color.Transparent), blendMode = BlendMode.DstIn)
+    }
 
 private class Frame(val left: Float, val wide: Float)
 

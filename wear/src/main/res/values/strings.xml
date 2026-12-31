@@ -36,7 +36,7 @@
     <string name="plate_missing">Faltan %s por lado</string>
     <string name="counting_of">de %s repeticiones</string>
     <string name="counting">repeticiones</string>
-    <string name="counting_hint">Para y la anota</string>
+    <string name="counting_hint">Para y la anota. Gira para corregir</string>
     <string name="counted">contadas</string>
     <string name="how_many_more">¿Cuántas más\npodías?</string>
     <string name="more_reps">%s repeticiones más</string>
@@ -60,7 +60,7 @@
     <string name="done">Listo</string>
     <string name="beats">ppm</string>
     <string name="minutes_word">min</string>
-    <string name="sets_word">series</string>
+    <plurals name="sets_word"><item quantity="one">serie</item><item quantity="many">series</item><item quantity="other">series</item></plurals>
     <string name="what_you_did">Lo que hiciste</string>
     <string name="on_the_phone">Ya está en tu teléfono</string>
     <string name="waiting_phone">Pasará a tu teléfono en cuanto esté cerca</string>
@@ -84,4 +84,46 @@
     <string name="rest_until">fin del descanso</string>
     <string name="sounds">Sonidos</string>
     <string name="sounds_detail">Tics y avisos cortos</string>
+    <string name="recent">Últimos entrenos</string>
+    <string name="shelf_favorites">Favoritas</string>
+    <string name="shelf_week">Tu semana</string>
+    <string name="shelf_ready">Prearmadas</string>
+    <string name="no_favorites">Marca una rutina con el corazón en el teléfono y sale aquí</string>
+    <string name="week_done">%1$d de %2$d hechas</string>
+    <string name="today_word">Hoy</string>
+    <string name="program_line">Programa: %1$s, semana %2$d de %3$d</string>
+    <string name="next_exercise">Siguiente</string>
+    <string name="list_word">Lista</string>
+    <string name="fix_last">Corregir la serie: %s</string>
+    <string name="exercise_of">%1$d de %2$d</string>
+    <string name="sets_asked">%1$s de %2$s</string>
+    <string name="done_of">%1$s, %2$d de %3$d</string>
+    <plurals name="exercises"><item quantity="one">%d ejercicio</item><item quantity="many">%d ejercicios</item><item quantity="other">%d ejercicios</item></plurals>
+    <string name="settings">Ajustes</string>
+    <string name="settings_detail">Cómo se ve y qué hace</string>
+    <string name="start_word">Empezar</string>
+    <string name="set_looks">Al hacer la serie</string>
+    <string name="set_by_number">Un número</string>
+    <string name="set_by_number_detail">El que giras, en grande</string>
+    <string name="set_by_body">El cuerpo</string>
+    <string name="set_by_body_detail">Los músculos, a un lado</string>
+    <string name="shelf_looks">Al elegir rutina</string>
+    <string name="shelf_cards">Tarjetas</string>
+    <string name="shelf_cards_detail">Como en el teléfono</string>
+    <string name="shelf_carousel">Carrusel</string>
+    <string name="shelf_carousel_detail">Cada muesca pasa una</string>
+    <string name="shelf_pages">Una por pantalla</string>
+    <string name="shelf_pages_detail">Lista para empezar</string>
+    <string name="while_training">Mientras entrenas</string>
+    <string name="than_last">%s que la última vez</string>
+    <plurals name="exercises_word"><item quantity="one">ejercicio</item><item quantity="many">ejercicios</item><item quantity="other">ejercicios</item></plurals>
+    <string name="keep_holding">Mantén pulsado</string>
+    <string name="goal">meta</string>
+    <string name="goal_reps">meta</string>
+    <string name="last_time">la última vez</string>
+    <string name="plates_detail">Qué poner en cada lado</string>
+    <string name="pause_detail">Pausar, deshacer o terminar</string>
+    <string name="advance">Pasar solo</string>
+    <string name="advance_detail">Al llegar a la meta</string>
+    <string name="leave_now">Salir</string>
 </resources>

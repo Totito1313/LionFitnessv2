@@ -398,6 +398,8 @@ semana, último día, su contorno si se mide y sus mejores ejercicios.
 
 - Los de `UiIcons` que no trae la referencia se dibujan en su misma rejilla de 94, con trazo de 5,88 de puntas redondas y **un detalle macizo** (`drawn`).
   Así son Herramientas, Discos, Gimnasio y Comunidad. Nada de juegos de iconos de fuera.
+- **Si ninguno dice bien lo que es, se dibuja otro**, en vez de usar uno prestado. Los de elegir cómo se ve algo o cómo se entrena (`BodyShown`, `BigNumber`, `Cards`, `Carousel`, `OnePage`,
+  `CountReps`, `Goal`, `NextExercise`) mezclan ese trazo con las figuras de los ejercicios, en una rejilla de 24 con trazo de 1,7.
 - **Ninguno acaba en punta.** Play, el rayo, la estrella, las flechas: toda esquina va redondeada. `scripts/figuras/redondea.py` redondea un trazo ya hecho.
 - **Cada ejercicio tiene su figura** (`exerciseFigure`): una persona haciéndolo, con la cabeza siempre entera y por delante de los brazos. Se escriben como posturas en
   `scripts/figuras/figuras.txt` y se dibujan con `java scripts/figuras/Figuras.java`: ni los `fig_*.xml` ni `ExerciseFigure.kt` se editan a mano.

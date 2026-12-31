@@ -16,6 +16,8 @@ import com.schwarckstudio.lionfitness.watch.WatchPlan
 import com.schwarckstudio.lionfitness.watch.unpacked
 import com.schwarckstudio.lionfitness.wear.WatchApp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.SerializationException
 
@@ -56,6 +58,8 @@ class PhoneListener : WearableListenerService() {
         events.forEach { event ->
             val path = event.dataItem.uri.path.orEmpty()
             when {
+                // Se espera a que esté puesto: en cuanto esto acaba, Android puede cerrar la app
+                path == WatchPaths.LIVE_PHONE && event.type == DataEvent.TYPE_CHANGED -> event.dataItem.data?.copyOf()?.let { runBlocking { withTimeoutOrNull(10_000) { app.live.hear(it) } } }
                 path == WatchPaths.PLAN && event.type == DataEvent.TYPE_CHANGED -> event.dataItem.data?.copyOf()?.let { app.scope.launch { app.phone.keepPlan(it) } }
                 path.startsWith("${WatchPaths.DONE}/") && event.type == DataEvent.TYPE_DELETED -> app.scope.launch { app.store.delivered(path.substringAfterLast('/')) }
             }

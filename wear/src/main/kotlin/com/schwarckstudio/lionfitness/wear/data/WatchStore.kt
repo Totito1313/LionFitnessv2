@@ -31,6 +31,9 @@ class WatchStore(private val folder: File) {
     private val _workout = MutableStateFlow(read(workoutFile, WatchWorkout.serializer()))
     private val _waiting = MutableStateFlow(waitingFolder.listFiles().orEmpty().sortedBy { it.name }.mapNotNull { read(it, DoneOnWatch.serializer()) })
     private var written: WatchWorkout? = _workout.value
+    /** El último que se terminó aquí: así se distingue de uno que se dejó sin guardar. */
+    var finishedId: String? = null
+        private set
     val plan: StateFlow<WatchPlan?> = _plan.asStateFlow()
     val workout: StateFlow<WatchWorkout?> = _workout.asStateFlow()
     val waiting: StateFlow<List<DoneOnWatch>> = _waiting.asStateFlow()
@@ -62,6 +65,7 @@ class WatchStore(private val folder: File) {
 
     /** Primero se guarda lo hecho y luego se quita lo que iba en marcha: en ningún momento falta de los dos sitios. */
     suspend fun finish(done: DoneOnWatch) {
+        finishedId = done.id
         turn.withLock {
             write(File(waitingFolder, "${done.id}.json"), DoneOnWatch.serializer(), done)
             _waiting.value = _waiting.value.filterNot { it.id == done.id } + done

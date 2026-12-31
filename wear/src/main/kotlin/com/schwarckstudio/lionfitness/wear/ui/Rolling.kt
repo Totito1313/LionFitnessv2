@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,11 +36,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -62,19 +64,29 @@ fun Modifier.rolls(): Modifier {
     }
 }
 
+/** Si esta pantalla es la de delante. La que asoma al deslizar para volver, no: no puede quedarse con el bisel. */
+internal val LocalIsFront = staticCompositionLocalOf { true }
+
+/** El bisel habla con esta pantalla mientras esté delante, también al volver de otra ventana, como la de un permiso. */
+@Composable
+internal fun TakesBezel(focus: FocusRequester) {
+    val isFront = LocalIsFront.current && LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(isFront) { if (isFront) focus.requestFocus() }
+}
+
 /** Lo que rueda: baja con el dedo, con el bisel o con la corona, y en el borde se ve por dónde se va. */
 @Composable
-fun BoxScope.Rolling(state: LazyListState = rememberLazyListState(), top: Number = 74, content: LazyListScope.() -> Unit) {
+fun BoxScope.Rolling(state: LazyListState = rememberLazyListState(), top: Number = 74, hasBar: () -> Boolean = { true }, content: LazyListScope.() -> Unit) {
     val focus = remember { FocusRequester() }
     LazyColumn(
         Modifier.fillMaxSize().rotaryScrollable(RotaryScrollableDefaults.behavior(state), focus), state, PaddingValues(top = px(top), bottom = px(150)),
         verticalArrangement = Arrangement.spacedBy(px(14)), horizontalAlignment = Alignment.CenterHorizontally, content = content
     )
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    TakesBezel(focus)
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
         val info = state.layoutInfo
         val seen = info.visibleItemsInfo
-        if (seen.isEmpty() || !state.canScrollForward && !state.canScrollBackward) return@Canvas
+        if (!hasBar() || seen.isEmpty() || !state.canScrollForward && !state.canScrollBackward) return@Canvas
         val at = if (!state.canScrollForward) 1f else (seen.first().index - seen.first().offset / seen.first().size.toFloat().coerceAtLeast(1f)) / info.totalItemsCount
         edge(74f, 106f, Color.White.copy(alpha = 0.22f), 7f, 231f)
         edge(74f + at.coerceIn(0f, 1f) * 19f, 87f + at.coerceIn(0f, 1f) * 19f, Color.White, 7f, 231f)
@@ -85,7 +97,7 @@ fun BoxScope.Rolling(state: LazyListState = rememberLazyListState(), top: Number
 @Composable
 fun RollingPill(
     title: String, detail: String, color: Color, figure: String?, onClick: () -> Unit, height: Number = 100, plate: Color = Color.Black.copy(alpha = 0.26f), tint: Color = Color.White,
-    lead: (@Composable () -> Unit)? = null, trail: (@Composable () -> Unit)? = null
+    titleColor: Color = Color.White, detailColor: Color = Color.White, lead: (@Composable () -> Unit)? = null, trail: (@Composable () -> Unit)? = null
 ) {
     val feel = LocalFeel.current
     Row(
@@ -94,26 +106,26 @@ fun RollingPill(
     ) {
         Box(Modifier.size(px(height.toFloat() - 26)).background(plate, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, height.toFloat() * 0.5f, tint) }
         Column(Modifier.weight(1f)) {
-            Name(title, 28, if (trail == null) 20 else 17)
-            Say(detail, 22, align = TextAlign.Start)
+            Name(title, 28, if (trail == null) 20 else 17, color = titleColor)
+            Say(detail, 22, color = detailColor, align = TextAlign.Start)
         }
         trail?.invoke()
     }
 }
 
 /** Lo que mide de ancho una fila, como en los Ajustes de Samsung. */
-private const val RowWide = 452
+internal const val RowWide = 452
 
 /** Una tarjeta de las que van debajo de la primera pantalla. No encoge ella, sino cada línea de dentro. */
 @Composable
-fun Card(color: Color = LocalLook.current.card, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.width(px(RowWide)).clip(RoundedCornerShape(px(56))).background(color).padding(horizontal = px(34), vertical = px(20)), content = content)
+fun Card(color: Color = LocalLook.current.card, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.width(px(RowWide)).clip(RoundedCornerShape(px(56))).background(color).then(modifier).padding(horizontal = px(34), vertical = px(20)), content = content)
 
 /** Una línea dentro de una tarjeta: su dibujo, qué es y cuánto. */
 @Composable
-fun CardLine(figure: String?, title: String, detail: String, modifier: Modifier = Modifier, lead: (@Composable () -> Unit)? = null, trail: (@Composable () -> Unit)? = null) =
-    Row(modifier.rolls().height(px(80)), Arrangement.spacedBy(px(14)), Alignment.CenterVertically) {
-        Box(Modifier.size(px(58)).background(StrongVeil, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, 40) }
+fun CardLine(figure: String?, title: String, detail: String, modifier: Modifier = Modifier, plate: Color = StrongVeil, lead: (@Composable () -> Unit)? = null, trail: (@Composable () -> Unit)? = null) =
+    Row(Modifier.rolls().then(modifier).height(px(80)), Arrangement.spacedBy(px(14)), Alignment.CenterVertically) {
+        Box(Modifier.size(px(58)).background(plate, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, 40) }
         Column(Modifier.weight(1f)) {
             Name(title, 26, if (trail == null) 22 else 19)
             Say(detail, 22, color = LocalLook.current.pale, align = TextAlign.Start)

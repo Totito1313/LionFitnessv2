@@ -55,6 +55,8 @@ class RepSensor(context: Context) {
 
     /** Solo en las versiones de prueba, y sin salir del reloj: el movimiento de la serie y lo que se contó, para afinar la cuenta con series de verdad. */
     private fun record(motions: List<Motion>) = runCatching {
+        // Con las últimas basta, y no se llena el reloj
+        files?.listFiles()?.sortedByDescending { it.name }?.drop(Kept - 1)?.forEach { it.delete() }
         if (motions.size > 100) File(files, "${System.currentTimeMillis()}-${RepCounter.count(motions).reps}.csv").writeText(motions.joinToString("\n") { "${it.millis},${it.x},${it.y},${it.z}" })
     }
 
@@ -64,5 +66,6 @@ class RepSensor(context: Context) {
         const val Every = 400L
         /** Una serie muy larga. */
         const val Longest = 120_000L
+        const val Kept = 40
     }
 }
