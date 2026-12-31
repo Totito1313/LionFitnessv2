@@ -198,9 +198,8 @@ fun ActiveTrainingScreen(
 
     LaunchedEffect(routineId, repeatSessionId) { viewModel.start(routineId, repeatSessionId) }
 
-    val closedElsewhere by viewModel.closedElsewhere.collectAsStateWithLifecycle()
     val leave by rememberUpdatedState(onNavigateBack)
-    LaunchedEffect(closedElsewhere) { if (closedElsewhere) leave() }
+    LaunchedEffect(viewModel) { viewModel.closedElsewhere.collect { leave() } }
 
     // Al salir, no antes: así la pantalla no se vacía mientras se abre el resumen
     DisposableEffect(Unit) { onDispose { viewModel.forgetFinishedWorkout() } }

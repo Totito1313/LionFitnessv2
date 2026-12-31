@@ -16,9 +16,12 @@ import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
 import com.schwarckstudio.lionfitness.domain.usecase.StartRoutineUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -77,9 +80,12 @@ class ActiveTrainingViewModel @Inject constructor(
     /** Another workout was opened while one is running: the user decides which one stays. */
     val otherInProgress: StateFlow<Boolean> = _otherInProgress.asStateFlow()
 
-    private val _closedElsewhere = MutableStateFlow(false)
-    /** El reloj descartó el entreno que se estaba viendo: aquí ya no queda nada que enseñar ni que esperar. */
-    val closedElsewhere: StateFlow<Boolean> = _closedElsewhere.asStateFlow()
+    private val _closedElsewhere = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /**
+     * El reloj descartó el entreno que se estaba viendo: aquí ya no queda nada que enseñar ni que esperar. Es un aviso y no un estado:
+     * este modelo dura lo que la app, y guardado cerraría también la pantalla del siguiente entreno nada más abrirla.
+     */
+    val closedElsewhere: SharedFlow<Unit> = _closedElsewhere.asSharedFlow()
 
     /** Lo está quitando esta pantalla, que ya sabe a dónde va después. */
     private var isOurs = false
@@ -88,7 +94,7 @@ class ActiveTrainingViewModel @Inject constructor(
         viewModelScope.launch {
             var wasActive = false
             activeWorkoutManager.state.collect { now ->
-                if (!now.isActive && wasActive && !now.isFinished && !isOurs) _closedElsewhere.value = true
+                if (!now.isActive && wasActive && !now.isFinished && !isOurs) _closedElsewhere.tryEmit(Unit)
                 if (now.isActive) isOurs = false
                 wasActive = now.isActive
             }

@@ -322,6 +322,21 @@ class LogSetTest {
         assertEquals(1, left)
     }
 
+    /** Uno descartado en el reloj sin mirarlo aquí cerraba la pantalla de todos los que venían después, y había que tocar la tarjeta varias veces. */
+    @Test
+    fun aWorkoutDroppedBeforeDoesNotCloseTheNextOne() {
+        manager.startWorkout("Pierna", emptyList())
+        waitFor { manager.state.value.isActive }
+        manager.cancelWorkout()
+        waitFor { !manager.state.value.isActive }
+
+        var left = 0
+        startWorkout(targetWeight = 60.0, targetReps = "10", onBack = { left++ })
+        compose.waitForIdle()
+        assertEquals(0, left)
+        assertEquals(true, manager.state.value.isActive)
+    }
+
     /** What is asked while resting ends up in the set that was just done. */
     @Test
     fun theRepsLeftAreSavedWithTheSetJustDone() {
