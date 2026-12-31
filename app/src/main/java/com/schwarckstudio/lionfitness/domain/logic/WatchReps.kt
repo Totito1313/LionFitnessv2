@@ -6,7 +6,8 @@ import com.schwarckstudio.lionfitness.util.forSearch
 
 /**
  * En qué ejercicios puede el reloj contar las repeticiones. Lo que se mueve es la muñeca, así que hace falta que la mano vaya con el peso: no vale si está
- * quieta en un agarre o en el suelo (dominadas, flexiones), ni si trabaja la pierna sola (prensa, extensiones), ni si el recorrido es de un palmo (gemelos).
+ * quieta en un agarre o en el suelo (dominadas, flexiones), ni si trabaja la pierna sola (prensa, extensiones), ni si el recorrido es de un palmo (gemelos) o una sola
+ * repetición dura medio minuto (la levantada turca).
  */
 object WatchReps {
     private val InHand = setOf("barbell", "dumbbell", "kettlebell", "ez barbell", "trap bar", "smith machine", "plate", "olympic barbell", "weighted", "medicine ball")
@@ -14,8 +15,9 @@ object WatchReps {
     private val Legs = setOf("quads", "hamstrings", "glutes")
     private val TooShort = setOf("calves", "forearms", "abs", "obliques", "adductors", "abductors", "cardiovascular system", "serratus anterior")
 
-    private val StillHand = Regex("""push[ -]?ups?|pull[ -]?ups?|chin[ -]?ups?|muscle[ -]?ups?|\bdips?\b|inverted row|handstand|flexion(?:es)?\b|dominadas?|\bfondos?\b|remo invertido|pino""")
+    private val StillHand = Regex("""push[ -]?ups?|pull[ -]?ups?|chin[ -]?ups?|muscle[ -]?ups?|\bdips?\b|inverted row|handstand|flexion(?:es)?\b|dominadas?|\bfondos?\b|remo invertido|\bpino\b""")
     private val Short = Regex("""shrugs?|encogimientos?|wrist|muneca|\bisometric|isometric[oa]|\bhold\b""")
+    private val TooSlow = Regex("""stretch|estiramientos?|turkish|levantad[ao] turc[ao]""")
     private val LegAlone = Regex("""leg (?:press|extension|curl)|kick ?backs?|calf|calves|hack squat|prensa|patada|extension(?:es)? de (?:pierna|cuadriceps|rodilla)|curl (?:femoral|de pierna|nordico)|nordic|gemelos?""")
     private val WholeBody = Regex("""squats?|sentadillas?|lunges?|zancadas?|deadlifts?|peso muerto|pull[ -]?through|good morning|buenos dias""")
     private val ArmKick = Regex("""tricep""")
@@ -25,7 +27,7 @@ object WatchReps {
     fun canCount(id: String, name: String, equipment: String, target: String, measure: Measure): Boolean {
         if (!measure.hasReps || target in TooShort) return false
         val words = "${id.replace('_', ' ')} ${name.forSearch()}"
-        if (StillHand.containsMatchIn(words) || Short.containsMatchIn(words)) return false
+        if (StillHand.containsMatchIn(words) || Short.containsMatchIn(words) || TooSlow.containsMatchIn(words)) return false
         if (LegAlone.containsMatchIn(words) && !ArmKick.containsMatchIn(words) && target != "triceps") return false
         return when (equipment) {
             in InHand -> true

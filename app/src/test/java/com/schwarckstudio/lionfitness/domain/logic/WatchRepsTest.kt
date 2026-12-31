@@ -32,6 +32,8 @@ class WatchRepsTest {
         assertTrue(counts("Press de pecho en máquina", "leverage machine", "pectorals"))
         assertTrue(counts("Sentadillas", "body weight", "quads", Measure.BODYWEIGHT))
         assertTrue(counts("Patada de tríceps", "dumbbell", "triceps"))
+        // «Supino» no es «pino»
+        assertTrue(counts("Jalón supino", "cable", "lats"))
     }
 
     @Test
@@ -45,6 +47,8 @@ class WatchRepsTest {
         assertFalse(counts("Encogimientos con mancuernas", "dumbbell", "traps"))
         assertFalse(counts("Plancha", "body weight", "abs", Measure.TIME))
         assertFalse(counts("Patada de glúteo en polea", "cable", "glutes"))
+        assertFalse(counts("Flexiones en pino", "body weight", "delts", Measure.BODYWEIGHT))
+        assertFalse(counts("Levantada turca", "kettlebell", "delts"))
     }
 
     @Test
