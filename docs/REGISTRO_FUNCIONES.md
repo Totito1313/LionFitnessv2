@@ -160,17 +160,17 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 |---|---|---|---|---|
 | LF-701 | App de reloj, para todos los Galaxy Watch y los demás Wear OS | 🟡 | V1, Docs, Pedido | Se hace por partes, de LF-703 a LF-713. [El plan](RELOJ.md) y [cómo se ve](https://claude.ai/artifact/MBwm3xujJBuNTgKcuf4tyf) |
 | LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca Cinco más: kilos, fuerza, músculos, mes y racha, cada uno en tres tamaños. |
-| LF-703 | Reloj, base: módulo del reloj, módulo común y lo que se dicen con el teléfono | ⬜ | Docs | `:wear` y `:shared`, con pruebas de ida, vuelta y repetido |
+| LF-703 | Reloj, base: módulo del reloj, módulo común y lo que se dicen con el teléfono | 🟡 | Docs | `:shared` está: el contrato, las reglas del entreno en el reloj y los discos, con prueba. Falta `:wear` |
 | LF-704 | Reloj: entrenar entero en él, también sin teléfono | ⬜ | Pedido | Hoy, rutinas, serie, esfuerzo, descanso que llena la pantalla, discos, resumen y siempre encendida |
 | LF-705 | Reloj: ver y manejar el entreno que va en el teléfono | ⬜ | Pedido | Manda quien empezó el entreno |
 | LF-706 | Reloj: pulso y zonas durante el entreno | ⬜ | Pedido | Health Services, en cualquier marca |
 | LF-707 | Reloj: el entreno y el descanso en la Now Bar | ⬜ | Pedido | Por comprobar que Samsung enseña ahí apps de otros |
-| LF-708 | Reloj: widgets Hoy, Semana, Cuerpo y Kilos, en tres tamaños | ⬜ | Pedido | De tarjeta entera en los relojes sin One UI 9 |
+| LF-708 | Reloj: widgets Hoy, Semana, Cuerpo, Kilos, Racha y Récord, en tres tamaños | ⬜ | Pedido | De tarjeta entera en los relojes sin One UI 9 |
 | LF-709 | Reloj: burbujas para empezar una rutina desde la carátula | ⬜ | Pedido | Son complicaciones: valen en cualquier carátula |
-| LF-710 | Reloj: carátula propia, Disco, Cuerpo y Hierro | ⬜ | Pedido | La app solo puede ponerla sola una vez |
-| LF-711 | Reloj: medir la composición corporal | ⬜ | Pedido | Hace falta el permiso de Samsung para publicarlo |
-| LF-712 | Reloj: oxígeno, pulso en reposo, variabilidad y estrés | ⬜ | Pedido | Igual. El estrés por la piel, desde el Watch8 |
-| LF-713 | Reloj: descanso que espera al pulso, contar repeticiones y cuánto costó el entreno | ⬜ | Propuesta | Se decide probándolo |
+| LF-710 | Reloj: carátula propia: Tablero, Cronógrafo, Cuerpo y Hierro | ⬜ | Pedido | La app solo puede ponerla sola una vez |
+| LF-711 | Reloj: composición, oxígeno, pulso en reposo y sueño, de Samsung Health | ⬜ | Pedido | Llegan por Health Connect (LF-504): no se mide dos veces ni hace falta permiso de Samsung |
+| LF-712 | Reloj: contar las repeticiones con el movimiento | 🟡 | Pedido | `RepCounter` está, con prueba sobre movimientos simulados. Falta la pantalla y ajustarlo con series de verdad |
+| LF-713 | Reloj: descanso que espera al pulso y cuánto costó el entreno | ⬜ | Propuesta | Se decide probándolo |
 
 ## 8xx · Publicar y mantener
 

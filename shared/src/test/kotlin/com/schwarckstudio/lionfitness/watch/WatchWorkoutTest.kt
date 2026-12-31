@@ -1,0 +1,137 @@
+package com.schwarckstudio.lionfitness.watch
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WatchWorkoutTest {
+    private fun sets(count: Int, weight: Double = 60.0, reps: Int = 8, rest: Int? = null) = (1..count).map { WatchSet(it, weight = weight, reps = reps, rest = rest) }
+    private fun exercise(id: String, count: Int = 3, superset: String? = null) = WatchExercise(id, id, "PressFlatBb", superset = superset, sets = sets(count))
+    private fun workout(vararg exercises: WatchExercise) = WatchWorkout.start("w", WatchRoutine("r", "Push", 0, "PressFlatBb", exercises = exercises.toList()), 90, 1_000)
+
+    @Test
+    fun `sets go one after another and rest in between`() {
+        val first = workout(exercise("bench", 2), exercise("fly", 1))
+        assertEquals(SetAt(0, 0), first.now)
+        val second = first.complete(10_000)
+        assertEquals(SetAt(0, 1), second.now)
+        assertEquals(90, second.restLeft(10_000))
+        assertEquals(1, second.restLeft(99_500))
+        assertEquals(0, second.restLeft(200_000))
+    }
+
+    @Test
+    fun `there is no rest after the last set`() {
+        val done = workout(exercise("bench", 1)).complete(10_000)
+        assertNull(done.now)
+        assertNull(done.restUntil)
+    }
+
+    @Test
+    fun `a superset alternates and rests only at the end of each round`() {
+        var workout = workout(exercise("lateral", 2, "a"), exercise("triceps", 2, "a"), exercise("curl", 1))
+        val order = mutableListOf<SetAt>()
+        val rests = mutableListOf<Boolean>()
+        while (true) {
+            order += workout.now ?: break
+            workout = workout.complete(10_000)
+            rests += workout.restUntil != null
+        }
+        assertEquals(listOf(SetAt(0, 0), SetAt(1, 0), SetAt(0, 1), SetAt(1, 1), SetAt(2, 0)), order)
+        assertEquals(listOf(false, true, false, true, false), rests)
+    }
+
+    @Test
+    fun `an uneven superset keeps going with the one that has sets left`() {
+        var workout = workout(exercise("a", 1, "s"), exercise("b", 3, "s"))
+        repeat(2) { workout = workout.complete(0) }
+        assertEquals(SetAt(1, 1), workout.now)
+    }
+
+    @Test
+    fun `a new weight stays for the sets that asked for the same one`() {
+        val start = workout(WatchExercise("bench", "Bench", "x", sets = listOf(WatchSet(1, weight = 60.0, reps = 8), WatchSet(2, weight = 60.0, reps = 8), WatchSet(3, weight = 50.0, reps = 12))))
+        val asked = start.set
+        val next = start.with(weight = 65.0).complete(0, asked)
+        assertEquals(listOf(65.0, 65.0, 50.0), next.exercises[0].sets.map { it.weight })
+        assertEquals(65.0, next.done.getValue(0).single().weight, 0.0)
+    }
+
+    @Test
+    fun `a set without reps is not saved`() {
+        val workout = workout(exercise("bench")).with(reps = 0)
+        assertEquals(workout, workout.complete(0))
+        assertNull(workout.finish(1_000))
+    }
+
+    @Test
+    fun `effort and pulse go to the set just done`() {
+        val workout = workout(exercise("bench")).complete(5).effort(2).pulseAtLast(131)
+        assertEquals(8f, workout.done.getValue(0).single().rpe)
+        assertEquals(131, workout.done.getValue(0).single().pulse)
+        assertEquals(6f, workout.effort(9).done.getValue(0).single().rpe)
+    }
+
+    @Test
+    fun `undo brings the last set back`() {
+        val before = workout(exercise("bench"), exercise("fly"))
+        val undone = before.complete(5).undo()
+        assertEquals(before.now, undone.now)
+        assertEquals(0, undone.setsDone)
+        assertNull(undone.restUntil)
+        assertEquals(undone, undone.undo())
+    }
+
+    @Test
+    fun `skip leaves the exercise for the end and jumping goes straight to it`() {
+        val workout = workout(exercise("bench", 1), exercise("fly", 1), exercise("dip", 1))
+        assertEquals(1, workout.skip().now?.exercise)
+        assertEquals(0, workout.skip().complete(0).now?.exercise)
+        assertEquals(2, workout.jumpTo(2).now?.exercise)
+        assertEquals(workout, workout.jumpTo(9))
+    }
+
+    @Test
+    fun `a pause stops the clock and the rest`() {
+        val resting = workout(exercise("bench")).complete(11_000)
+        val back = resting.pause(21_000).resume(81_000)
+        assertEquals(80, back.restLeft(81_000))
+        assertEquals(20, back.seconds(81_000))
+        assertEquals(20, resting.pause(21_000).seconds(500_000))
+    }
+
+    @Test
+    fun `rest can be moved and never goes below zero`() {
+        val resting = workout(exercise("bench")).complete(0)
+        assertEquals(105, resting.moveRest(15, 0).restLeft(0))
+        assertEquals(105, resting.moveRest(15, 0).restTotal)
+        assertNull(resting.moveRest(-15, 80_000).restUntil)
+    }
+
+    @Test
+    fun `finishing keeps only what was done, in order, with the pulse`() {
+        val workout = workout(exercise("bench", 2), exercise("fly", 2)).jumpTo(1).complete(10_000).beat(120).beat(140).jumpTo(0).complete(20_000)
+        val done = workout.finish(61_000)!!
+        assertEquals(listOf("bench", "fly"), done.sets.map { it.exerciseId })
+        assertEquals(130, done.averagePulse)
+        assertEquals(140, done.topPulse)
+        assertEquals(60, done.seconds)
+        assertEquals(960.0, done.kilos, 0.0)
+    }
+
+    @Test
+    fun `it survives being written down half way`() {
+        val workout = workout(exercise("bench", 2, "s"), exercise("fly", 2, "s")).complete(10_000).effort(1).beat(128)
+        val read = WatchJson.decodeFromString(WatchWorkout.serializer(), WatchJson.encodeToString(WatchWorkout.serializer(), workout))
+        assertEquals(workout, read)
+        assertEquals(workout.now, read.now)
+    }
+
+    @Test
+    fun `a plan from a newer phone still opens`() {
+        val plan = WatchJson.decodeFromString(WatchPlan.serializer(), """{"sentAt":5,"somethingNew":true,"routines":[{"id":"r","name":"Push","color":1,"figure":"f"}],"todayId":"r"}""")
+        assertEquals("Push", plan.today?.name)
+        assertTrue(plan.asksEffort)
+    }
+}

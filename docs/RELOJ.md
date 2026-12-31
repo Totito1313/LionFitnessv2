@@ -11,7 +11,8 @@ Entrenar sin sacar el teléfono: ver qué toca, registrar la serie y descansar. 
 - Un entreno hecho solo con el reloj aparece completo en el teléfono, aunque tarde días en verse.
 - Se puede entrenar sin haber abierto el teléfono.
 - Solo sale lo que ese reloj sabe medir. No se enseña un dato que no se ha medido.
-- Se parece a One UI Watch en dónde está cada cosa, y a LionFitness en cómo se ve.
+- Se parece a One UI Watch en dónde está cada cosa, y a LionFitness en cómo se ve: el color de la rutina o el acento, el mismo cuerpo y las mismas figuras.
+- Las listas ruedan: anchas en el centro y más estrechas en los bordes. Lo que no cabe sigue hacia abajo, con el bisel o con el dedo.
 
 ## Qué trae el Galaxy Watch9 y qué cambia
 
@@ -20,10 +21,9 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 
 | | Watch4 | Watch5, 7 | Watch6 | Watch8 | Watch9 | Otras marcas |
 |---|---|---|---|---|---|---|
-| Entrenar, descanso, pulso, burbujas | Sí | Sí | Sí | Sí | Sí | Sí |
-| Composición y oxígeno | Sí | Sí | Sí | Sí | Sí | No |
-| Temperatura de la piel | No | Sí | Sí | Sí | Sí | No |
-| Actividad de la piel (estrés) y composición en varias frecuencias | No | No | No | Sí | Sí | No |
+| Entrenar, descanso, pulso y burbujas | Sí | Sí | Sí | Sí | Sí | Sí |
+| Contar repeticiones | Sí | Sí | Sí | Sí | Sí | Sí |
+| Composición y oxígeno, de Samsung Health | Sí | Sí | Sí | Sí | Sí | No |
 | Widgets 2×1 y 2×2, Now Bar | Uno, a pantalla completa | One UI 9 | One UI 9 | One UI 9 | Sí | Según marca |
 | Carátula puesta desde la app | Wear OS 6 | Sí | Sí | Sí | Sí | Wear OS 6 |
 
@@ -45,47 +45,47 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 
 ## Sensores
 
-| Dato | De dónde | Cuándo | Permiso de Samsung |
-|---|---|---|---|
-| Pulso y zonas al entrenar | Health Services | Todo el entreno, también con la pantalla apagada | No |
-| Repeticiones | Health Services, en los ejercicios que diga el reloj | Fase 6 | No |
-| Composición corporal | `BIA_ON_DEMAND`, o `MF_BIA_ON_DEMAND` desde el Watch8 | A petición, con dos dedos en los botones | Sí |
-| Oxígeno | `SPO2_ON_DEMAND` | A petición, quieto | Sí |
-| Variabilidad del pulso | `HEART_RATE_CONTINUOUS`, con el tiempo entre latidos | En reposo, un minuto | Sí |
-| Estrés | `EDA_CONTINUOUS` y la variabilidad | Desde el Watch8 | Sí |
+| Dato | De dónde | Cuándo |
+|---|---|---|
+| Pulso y zonas al entrenar | Health Services, en cualquier marca | Todo el entreno, también con la pantalla apagada |
+| Repeticiones | El acelerómetro y `RepCounter`, en `:shared` | Durante la serie, en los ejercicios en los que la muñeca se mueve |
+| Peso, grasa y oxígeno | Lo mide Samsung Health y llega por Health Connect (LF-504) | Cuando la persona se mide; «Medir ahora» abre Samsung Health en el reloj |
+| Pulso en reposo y sueño | Health Connect | Al abrir Composición |
 
-- El SDK de Samsung no funciona en emulador. Para probar hay que activar en el reloj *Ajustes › Aplicaciones › Health Sensor Service*, diez toques en el título, *Developer mode*.
-- **Para salir en Google Play hay que pedirle permiso a Samsung** con el paquete y la firma. La firma que cuenta es la que pone Google Play, no la de subir: se copia de Play Console.
-  Sin él, el SDK responde `SDK_POLICY_ERROR`. Se pide en cuanto la app esté en la prueba cerrada.
-- **Mientras tanto** la composición que mida Samsung Health puede entrar por Health Connect (LF-504).
-- Es bienestar, no medicina: ni diagnóstico ni avisos de enfermedad. La composición no es fiable por debajo de 20 años, y la pantalla lo dice.
+- **No se mide dos veces.** Samsung Health ya mide la composición: tener una pantalla propia pedía su permiso para publicar y daba lo mismo. Decidido el 31-dic-2026.
+- Health Connect trae el peso y la grasa. El **músculo** que enseña Samsung no está confirmado que pase: se enseña el peso sin grasa, que sale de los otros dos.
+- **Contar repeticiones.** Busca la dirección en la que más se mueve la muñeca y cuenta las olas que se parecen entre sí; así no entran sacar la barra ni secarse la frente. El número sube
+  mientras se hace la serie y al parar se propone: **se guarda cuando la persona lo confirma**. No sirve donde la mano se queda quieta (prensa, extensiones, femoral, plancha), y ahí no sale.
+  Está probado con movimientos simulados; **falta ajustarlo con series grabadas en un reloj**.
+- El SDK de sensores de Samsung queda para más adelante, si se quiere la variabilidad o la actividad de la piel: pide permiso para publicar y no funciona en emulador.
+- Es bienestar, no medicina: ni diagnóstico ni avisos de enfermedad.
 
 ## Fuera de la app
 
-- **Widgets.** Cuatro (Hoy, Semana, Cuerpo, Kilos), cada uno en burbuja (1×1), pequeño (2×1) y grande (2×2): la misma regla que en el teléfono. Una sola pieza de Glance sirve
+- **Widgets.** Seis (Hoy, Semana, Cuerpo, Kilos, Racha, Récord), cada uno en burbuja (1×1), pequeño (2×1) y grande (2×2): la misma regla que en el teléfono. Una sola pieza de Glance sirve
   de widget en One UI 9 y de tarjeta a pantalla completa en los anteriores; lo convierte el sistema.
 - **Burbujas.** Son las complicaciones de Wear OS, así que valen en cualquier carátula: empezar lo de hoy, empezar una rutina concreta, la semana y los kilos.
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
-- **Carátula.** Disco, Cuerpo y Hierro, en Watch Face Format. La app trae una puesta y la activa con permiso **una sola vez**: después la elige la persona. Solo cabe una por app, así
-  que las tres son estilos de la misma.
+- **Carátula.** Tablero, Cronógrafo, Cuerpo y Hierro, en Watch Face Format. La app trae una puesta y la activa con permiso **una sola vez**: después la elige la persona. Solo cabe una por app, así
+  que las cuatro son estilos de la misma. La de un disco de pesas se descartó: decía poco.
 
 ## Fases
 
 | Fase | Trae | Se cierra cuando |
 |---|---|---|
 | 1. Base | `:shared`, `:wear`, el plan que viaja y el entreno que vuelve | Las pruebas cubren ida, vuelta, repetido y reloj apagado a mitad |
-| 2. Entrenar | Hoy, rutinas, serie, esfuerzo, descanso, discos, resumen, siempre encendida, sin teléfono; manejar el del teléfono; pulso | Un entreno entero en el reloj, sin teléfono, aparece igual en el historial |
-| 3. Fuera de la app | Now Bar, cuatro widgets en tres tamaños, burbujas | Se ven en un Watch9 y en un Watch6 |
-| 4. Carátula | Disco, Cuerpo, Hierro y sus versiones en reposo | La app la pone y pasa el validador de Google |
-| 5. Medirse | Composición, oxígeno, pulso en reposo y variabilidad, en Composición | Medido en un reloj de verdad y con el permiso pedido |
-| 6. Afinar | Descanso que espera al pulso, contar repeticiones, cuánto costó el entreno | Se decide probándolo |
+| 2. Entrenar | Hoy, rutinas, serie, contar repeticiones, esfuerzo, descanso, discos, resumen, siempre encendida, sin teléfono; manejar el del teléfono; pulso | Un entreno entero en el reloj, sin teléfono, aparece igual en el historial |
+| 3. Fuera de la app | Now Bar, seis widgets en tres tamaños, burbujas | Se ven en un Watch9 y en un Watch6 |
+| 4. Carátula | Tablero, Cronógrafo, Cuerpo, Hierro y sus versiones en reposo | La app la pone y pasa el validador de Google |
+| 5. Tu cuerpo | Composición, oxígeno, pulso en reposo y sueño que ya mide Samsung Health | Una medición en el reloj aparece en la app sin escribir nada |
+| 6. Afinar | Descanso que espera al pulso, cuánto costó el entreno | Se decide probándolo |
 
 ## Riesgos
 
 | Riesgo | Qué se hace |
 |---|---|
-| Samsung no da el permiso, o tarda | Todo menos la fase 5 funciona sin él; la composición entra por Health Connect |
+| El contador se equivoca | Nunca guarda solo, y se puede apagar en los controles |
 | Las piezas de los widgets de Wear OS son versiones alfa | Van en su propio paquete dentro de `:wear`; la app no depende de ellas |
 | La batería, con el pulso y la pantalla encendida una hora | El pulso lo agrupa el sistema con la muñeca abajo, y la pantalla en reposo no lleva color ni segundos |
 | El reloj y el teléfono cambian lo mismo a la vez | Manda quien empezó; el otro pide, no escribe |
