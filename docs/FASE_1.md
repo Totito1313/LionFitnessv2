@@ -107,6 +107,8 @@ dónde va cada quien. Los pesos de uno se enseñan solo si quiere. No hace falta
 
 ## 7. Reloj Samsung
 
+> El plan al día está en [`RELOJ.md`](RELOJ.md).
+
 | Dato | De dónde | Reloj |
 |---|---|---|
 | Pulso y variabilidad, mientras se entrena | Health Sensor SDK, continuo | Watch4 en adelante |

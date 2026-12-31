@@ -15,7 +15,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
 | 1 | La 1.0 en Google Play | LF-801 a LF-805 | El autor la probó en su teléfono: «la mayoría de las cosas funcionan muy bien». [Qué falta](PUBLICACION.md) |
-| 2 | Reloj | LF-701 | Ya hay un Galaxy Watch6 Classic para probar. Puede ir a la par que la prueba cerrada |
+| 2 | Reloj | LF-701 a LF-713 | Ya hay un Galaxy Watch9 para probar. Va a la par que la prueba cerrada. [El plan](RELOJ.md) |
 | 3 | Suscripción | LF-606 | Necesita la Play Console y los precios |
 
 ## 1xx · Entrenar
@@ -158,8 +158,19 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 
 | Código | Función | Estado | Origen | Falta o detalle |
 |---|---|---|---|---|
-| LF-701 | App de reloj: ver y registrar la serie, descanso y pulso, con lo que dan los Galaxy Watch | ⬜ | V1, Docs, Pedido | Al final, con lo demás asentado. El lado del teléfono está; el módulo `:wear` no. [Qué da cada SDK](FASE_1.md#7-reloj-samsung) |
+| LF-701 | App de reloj, para todos los Galaxy Watch y los demás Wear OS | 🟡 | V1, Docs, Pedido | Se hace por partes, de LF-703 a LF-713. [El plan](RELOJ.md) y [cómo se ve](https://claude.ai/artifact/MBwm3xujJBuNTgKcuf4tyf) |
 | LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca Cinco más: kilos, fuerza, músculos, mes y racha, cada uno en tres tamaños. |
+| LF-703 | Reloj, base: módulo del reloj, módulo común y lo que se dicen con el teléfono | ⬜ | Docs | `:wear` y `:shared`, con pruebas de ida, vuelta y repetido |
+| LF-704 | Reloj: entrenar entero en él, también sin teléfono | ⬜ | Pedido | Hoy, rutinas, serie, esfuerzo, descanso que llena la pantalla, discos, resumen y siempre encendida |
+| LF-705 | Reloj: ver y manejar el entreno que va en el teléfono | ⬜ | Pedido | Manda quien empezó el entreno |
+| LF-706 | Reloj: pulso y zonas durante el entreno | ⬜ | Pedido | Health Services, en cualquier marca |
+| LF-707 | Reloj: el entreno y el descanso en la Now Bar | ⬜ | Pedido | Por comprobar que Samsung enseña ahí apps de otros |
+| LF-708 | Reloj: widgets Hoy, Semana, Cuerpo y Kilos, en tres tamaños | ⬜ | Pedido | De tarjeta entera en los relojes sin One UI 9 |
+| LF-709 | Reloj: burbujas para empezar una rutina desde la carátula | ⬜ | Pedido | Son complicaciones: valen en cualquier carátula |
+| LF-710 | Reloj: carátula propia, Disco, Cuerpo y Hierro | ⬜ | Pedido | La app solo puede ponerla sola una vez |
+| LF-711 | Reloj: medir la composición corporal | ⬜ | Pedido | Hace falta el permiso de Samsung para publicarlo |
+| LF-712 | Reloj: oxígeno, pulso en reposo, variabilidad y estrés | ⬜ | Pedido | Igual. El estrés por la piel, desde el Watch8 |
+| LF-713 | Reloj: descanso que espera al pulso, contar repeticiones y cuánto costó el entreno | ⬜ | Propuesta | Se decide probándolo |
 
 ## 8xx · Publicar y mantener
 
