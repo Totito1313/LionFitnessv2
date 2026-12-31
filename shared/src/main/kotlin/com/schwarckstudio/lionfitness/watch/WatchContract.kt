@@ -24,7 +24,11 @@ val WatchJson = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
 /** En qué se mide un ejercicio, con los mismos nombres que en el teléfono. */
 @Serializable
-enum class WatchMeasure { WEIGHT, BODYWEIGHT, TIME, DISTANCE }
+enum class WatchMeasure {
+    WEIGHT, BODYWEIGHT, TIME, DISTANCE;
+
+    val hasReps: Boolean get() = this == WEIGHT || this == BODYWEIGHT
+}
 
 /** Una serie como la pide la rutina, con el peso y las repeticiones de los que partir ya resueltos. */
 @Serializable

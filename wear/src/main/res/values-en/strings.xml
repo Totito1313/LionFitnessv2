@@ -67,4 +67,18 @@
     <plurals name="leave_message"><item quantity="one">%d set left</item><item quantity="other">%d sets left</item></plurals>
     <string name="leave_empty">You have not done any set: nothing is saved</string>
     <string name="keep_going">Keep training</string>
+    <string name="today_one">Today</string>
+    <string name="up_next">Up next</string>
+    <string name="so_far">So far</string>
+    <string name="of_sets">of %d sets</string>
+    <string name="kilos_word">kilos</string>
+    <plurals name="sets_more"><item quantity="one">%d more set</item><item quantity="other">%d more sets</item></plurals>
+    <string name="last_set">Last set</string>
+    <string name="kilos_in_sets">kilos in %d sets</string>
+    <string name="start_time">Start the timer</string>
+    <string name="timing_of">of %s</string>
+    <string name="timing_hint">Tap when you finish</string>
+    <string name="workout_channel">Workout in progress</string>
+    <string name="training">Training</string>
+    <string name="rest_until">rest ends</string>
 </resources>

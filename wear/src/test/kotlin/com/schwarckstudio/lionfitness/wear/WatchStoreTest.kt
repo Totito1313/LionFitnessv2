@@ -1,6 +1,5 @@
 package com.schwarckstudio.lionfitness.wear
 
-import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.watch.DoneOnWatch
 import com.schwarckstudio.lionfitness.watch.DoneSet
 import com.schwarckstudio.lionfitness.watch.WatchExercise
@@ -11,6 +10,7 @@ import com.schwarckstudio.lionfitness.watch.WatchWorkout
 import com.schwarckstudio.lionfitness.wear.data.WatchStore
 import com.schwarckstudio.lionfitness.wear.ui.dim
 import com.schwarckstudio.lionfitness.wear.ui.figureResource
+import com.schwarckstudio.lionfitness.wear.ui.inTwo
 import com.schwarckstudio.lionfitness.wear.ui.tuck
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -22,6 +22,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -67,11 +68,19 @@ class WatchStoreTest {
 
     @Test
     fun `every figure of the phone has its drawing here`() {
-        val context = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val context = RuntimeEnvironment.getApplication()
         val names = Regex("(\\w+)\\(R\\.drawable\\.(\\w+)\\)").findAll(File("../app/src/main/java/com/schwarckstudio/lionfitness/ui/components/exercises/ExerciseFigure.kt").readText()).toList()
         assertTrue(names.size > 600)
         assertEquals(emptyList<String>(), names.filter { figureResource(it.groupValues[1]) != it.groupValues[2] }.map { "${it.groupValues[1]} ${it.groupValues[2]} ${figureResource(it.groupValues[1])}" })
         assertTrue(context.resources.getIdentifier("fig_press_flat_bb", "drawable", "com.schwarckstudio.lionfitness.wear") != 0 || context.resources.getIdentifier("fig_press_flat_bb", "drawable", context.packageName) != 0)
+    }
+
+    @Test
+    fun `a long routine name breaks into two even lines`() {
+        assertEquals(listOf("Empuje"), inTwo("Empuje"))
+        assertEquals(listOf("Torso", "completo"), inTwo("Torso completo"))
+        assertEquals(listOf("Pierna y", "glúteo pesado"), inTwo("Pierna y glúteo pesado"))
+        assertEquals(listOf("Calistenia"), inTwo("Calistenia"))
     }
 
     @Test

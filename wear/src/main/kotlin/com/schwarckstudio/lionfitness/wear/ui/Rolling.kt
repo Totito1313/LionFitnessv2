@@ -98,8 +98,8 @@ fun RollingPill(
     ) {
         Row(Modifier.graphicsLayer { translationX = tuck(away.floatValue) * root.width / 2f }.padding(start = px(11)), Arrangement.spacedBy(px(14)), Alignment.CenterVertically) {
             Box(Modifier.size(px(height.toFloat() - 22)).background(plate, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, height.toFloat() * 0.52f, tint) }
-            Column(Modifier.width(px(if (trail == null) 270 else 230))) {
-                Say(title, 28, align = TextAlign.Start)
+            Column(Modifier.width(px(if (trail == null) 306 else 252))) {
+                Name(title, 28, if (trail == null) 19 else 16)
                 Say(detail, 22, align = TextAlign.Start)
             }
             trail?.invoke()
@@ -118,7 +118,7 @@ fun CardLine(figure: String?, title: String, detail: String, modifier: Modifier 
     Row(modifier.height(px(78)), Arrangement.spacedBy(px(13)), Alignment.CenterVertically) {
         Box(Modifier.size(px(58)).background(StrongVeil, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, 40) }
         Column(Modifier.weight(1f)) {
-            Say(title, 25, align = TextAlign.Start)
+            Name(title, 25, if (trail == null) 21 else 18)
             Say(detail, 22, color = LocalLook.current.pale, align = TextAlign.Start)
         }
         trail?.invoke()

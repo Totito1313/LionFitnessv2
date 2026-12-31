@@ -8,6 +8,8 @@ import android.hardware.SensorManager
 import com.schwarckstudio.lionfitness.watch.Motion
 import com.schwarckstudio.lionfitness.watch.RepCount
 import com.schwarckstudio.lionfitness.watch.RepCounter
+import com.schwarckstudio.lionfitness.wear.BuildConfig
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.map
 /** Lo que se lleva contado de la serie, y hace cuánto que no hay otra. Escucha solo mientras alguien lo mira. */
 class RepSensor(context: Context) {
     private val sensors = context.getSystemService(SensorManager::class.java)
+    private val files = context.filesDir
     private val wrist: Sensor? = sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     val exists: Boolean get() = wrist != null
 
@@ -43,8 +46,16 @@ class RepSensor(context: Context) {
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
             }
             manager.registerListener(ear, sensor, Period)
-            awaitClose { manager.unregisterListener(ear) }
+            awaitClose {
+                manager.unregisterListener(ear)
+                if (BuildConfig.DEBUG) record(kept.toList())
+            }
         }.conflate().map { RepCounter.count(it) }.flowOn(Dispatchers.Default)
+    }
+
+    /** Solo al desarrollar: guarda el movimiento de la serie, para afinar la cuenta con series de verdad. */
+    private fun record(motions: List<Motion>) = runCatching {
+        if (motions.size > 100) File(files, "motion-${System.currentTimeMillis()}.csv").writeText(motions.joinToString("\n") { "${it.millis},${it.x},${it.y},${it.z}" })
     }
 
     private companion object {

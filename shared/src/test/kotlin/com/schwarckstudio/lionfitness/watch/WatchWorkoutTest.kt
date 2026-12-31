@@ -102,6 +102,23 @@ class WatchWorkoutTest {
     }
 
     @Test
+    fun `a paused rest does not run out`() {
+        val resting = workout(exercise("bench")).complete(10_000).pause(20_000)
+        assertEquals(80, resting.restLeft(20_000))
+        assertEquals(80, resting.restLeft(500_000))
+        assertEquals(80, resting.resume(500_000).restLeft(500_000))
+    }
+
+    @Test
+    fun `what is left goes in the order it will be done`() {
+        val workout = workout(exercise("bench", 3), exercise("fly", 2), exercise("curl", 1))
+        assertEquals(listOf(0 to 3, 1 to 2, 2 to 1), workout.upcoming)
+        assertEquals(listOf(0 to 2, 1 to 2, 2 to 1), workout.complete(10_000).upcoming)
+        assertEquals(listOf(1 to 2, 0 to 3, 2 to 1), workout.jumpTo(1).upcoming)
+        assertEquals(emptyList<Pair<Int, Int>>(), workout(exercise("bench", 1)).complete(10_000).upcoming)
+    }
+
+    @Test
     fun `rest can be moved and never goes below zero`() {
         val resting = workout(exercise("bench")).complete(0)
         assertEquals(105, resting.moveRest(15, 0).restLeft(0))

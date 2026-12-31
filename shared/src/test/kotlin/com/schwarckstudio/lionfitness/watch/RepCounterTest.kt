@@ -136,6 +136,17 @@ class RepCounterTest {
     }
 
     @Test
+    fun `a slow set is not over half way through a rep`() {
+        val slow = turning(6, 6.0, still = 12.0)
+        val whileMoving = slow.filter { it.millis < 12_000 + 6 * 6_000 }
+        assertTrue((500..whileMoving.size step 20).none { RepCounter.count(whileMoving.take(it)).isOver })
+        assertTrue(RepCounter.count(slow).isOver)
+        val quick = turning(8, 2.0, still = 5.5)
+        assertTrue(RepCounter.count(quick).isOver)
+        assertEquals(2_000.0, RepCounter.count(quick).each.toDouble(), 200.0)
+    }
+
+    @Test
     fun `the count only goes up while the set goes on`() {
         val motions = turning(10, 2.4)
         val seen = (50..motions.size step 25).map { RepCounter.count(motions.take(it)).reps }

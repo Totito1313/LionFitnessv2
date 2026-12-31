@@ -61,6 +61,13 @@ data class WatchWorkout(
             return left.firstOrNull { group != null && it.exercise in group } ?: left.firstOrNull()
         }
 
+    /** Lo que falta, en el orden en que se hará: qué ejercicio y cuántas series le quedan. */
+    val upcoming: List<Pair<Int, Int>>
+        get() {
+            val left = order.filterNot(::isDone)
+            return (listOfNotNull(now) + left).map { it.exercise }.distinct().map { index -> index to left.count { it.exercise == index } }
+        }
+
     val exercise: WatchExercise? get() = now?.let { exercises[it.exercise] }
     val set: WatchSet? get() = now?.let { exercises[it.exercise].sets[it.set] }
     val isPaused: Boolean get() = pausedAt != null
@@ -70,7 +77,8 @@ data class WatchWorkout(
 
     fun seconds(now: Long): Long = ((pausedAt ?: now) - startedAt - pausedFor).coerceAtLeast(0) / 1000
 
-    fun restLeft(now: Long): Int = restUntil?.let { (((it - now) + 999) / 1000).toInt().coerceAtLeast(0) } ?: 0
+    /** En pausa el descanso también se para. */
+    fun restLeft(now: Long): Int = restUntil?.let { (((it - (pausedAt ?: now)) + 999) / 1000).toInt().coerceAtLeast(0) } ?: 0
 
     fun kilos(): Double = done.values.flatten().filter { it.type != WatchSet.WARMUP }.sumOf { it.weight * it.reps }
 

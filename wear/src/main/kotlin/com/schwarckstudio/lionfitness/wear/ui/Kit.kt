@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -51,12 +53,15 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.wear.R
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.delay
 
 // Las piezas del reloj. Las medidas son las del diseño, en una esfera de 480 puntos: [px] las lleva al tamaño de cada reloj.
@@ -85,6 +90,9 @@ class Look(val accent: Color) {
     val card = lerp(Color(0xFF0A0C14), accent, 0.2f)
     val skin = lerp(Color.Black, accent, 0.72f)
     val muscle = lerp(Color.Black, accent, 0.54f)
+
+    /** El color, casi apagado: [much] de cuánto queda. */
+    fun shade(much: Float) = lerp(Night, accent, much)
 }
 
 private val Night = Color(0xFF02040A)
@@ -108,10 +116,17 @@ private val Quicksand = FontFamily(
     Font(R.font.quicksand_variable, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700)))
 )
 
-/** Una cifra o un nombre en grande. */
+/** Una cifra o un nombre en grande. La letra pide de alto una vez y media su tamaño; aquí ocupa lo que se ve, para que lo de debajo quede cerca. */
 @Composable
-fun Big(text: String, size: Number, modifier: Modifier = Modifier, color: Color = Color.White, align: TextAlign = TextAlign.Center) =
-    BasicText(text, modifier, TextStyle(color, type(size), fontFamily = Anton, textAlign = align, lineHeight = type(size.toFloat() * 1.14f)), maxLines = 1, softWrap = false)
+fun Big(text: String, size: Number, modifier: Modifier = Modifier, color: Color = Color.White, align: TextAlign = TextAlign.Center) {
+    val tall = with(LocalDensity.current) { type(size.toFloat() * 1.14f).roundToPx() }
+    BasicText(
+        text, modifier.layout { measurable, limits ->
+            val placed = measurable.measure(limits.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+            layout(placed.width, tall) { placed.place(0, (tall - placed.height) / 2) }
+        }, TextStyle(color, type(size), fontFamily = Anton, textAlign = align), maxLines = 1, softWrap = false
+    )
+}
 
 @Composable
 fun Say(text: String, size: Number = 27, modifier: Modifier = Modifier, color: Color = Color.White, lines: Int = 1, align: TextAlign = TextAlign.Center) =
@@ -126,17 +141,32 @@ fun Dial(look: Look, background: Color, content: @Composable BoxScope.() -> Unit
     }
 }
 
-/** La hora, arriba del todo, como en las apps de Samsung. */
+/** El nombre de un ejercicio, entero: si es largo, más pequeño y en dos líneas. */
 @Composable
-fun BoxScope.Clock(instead: String? = null, top: Number = 26) {
-    val context = LocalContext.current
+fun Name(text: String, size: Number, fits: Int, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Start, color: Color = Color.White) =
+    if (text.length <= fits) Say(text, size, modifier, color, align = align) else Say(text, size.toFloat() * if (text.length <= fits * 1.2f) 0.86f else 0.78f, modifier, color, lines = if (text.length <= fits * 1.2f) 1 else 2, align = align)
+
+/** La hora, arriba del todo, como en las apps de Samsung. Con una lista debajo, se va con ella al bajar. */
+@Composable
+fun BoxScope.Clock(instead: String? = null, top: Number = 26, with: LazyListState? = null) {
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
             value = System.currentTimeMillis()
             delay(60_000 - value % 60_000)
         }
     }
-    Say(instead ?: remember(now) { android.text.format.DateFormat.getTimeFormat(context).format(Date(now)) }, 26, Modifier.align(Alignment.TopCenter).padding(top = px(top)))
+    Say(instead ?: hourOf(now), 26, Modifier.align(Alignment.TopCenter).graphicsLayer {
+        val gone = with?.let { if (it.firstVisibleItemIndex > 0) 1f else it.firstVisibleItemScrollOffset / (size.height * 2f) } ?: 0f
+        alpha = (1f - gone).coerceIn(0f, 1f)
+        translationY = -gone.coerceIn(0f, 1f) * size.height
+    }.padding(top = px(top)))
+}
+
+/** «7:45», sin «a. m.»: en la esfera no cabe y no hace falta. */
+@Composable
+fun hourOf(moment: Long): String {
+    val context = LocalContext.current
+    return remember(moment / 60_000) { SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(context)) "H:mm" else "h:mm", Locale.getDefault()).format(Date(moment)) }
 }
 
 @Composable
@@ -154,8 +184,8 @@ fun Figure(name: String, size: Number, color: Color = Color.White, modifier: Mod
     Canvas(modifier.size(px(size))) { with(painter) { draw(this@Canvas.size, colorFilter = ColorFilter.tint(color)) } }
 }
 
-/** «PressFlatBb» es el dibujo `fig_press_flat_bb`. */
-internal fun figureResource(name: String): String = "fig" + name.replace(Regex("(?<=[a-z0-9])(?=[A-Z])|(?=[A-Z][a-z])")) { "_" }.let { if (it.startsWith("_")) it else "_$it" }.lowercase()
+/** «PressFlatBb» es el dibujo `fig_press_flat_bb`, y «RowTBar», `fig_row_tbar`. */
+internal fun figureResource(name: String): String = "fig_" + name.replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), "_").lowercase()
 
 /** Un botón redondo. Se hunde un poco al tocarlo y responde con un toque en la muñeca. */
 @Composable

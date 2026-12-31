@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,6 +37,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.abs
 
 /** Lo que toca. Bajando: lo que lleva y cómo va la semana. */
 @Composable
@@ -43,13 +46,14 @@ fun HomeScreen(state: WatchUiState, look: Look, onStart: (WatchRoutine) -> Unit,
     if (plan == null || plan.routines.isEmpty()) return NoRoutines()
     val today = plan.today ?: return RoutinesScreen(state, onStart)
     Dial(look, look.accent) {
-        Rolling(top = 0) {
+        val list = rememberLazyListState()
+        Rolling(list, top = 0) {
             item {
                 Box(Modifier.fillMaxWidth().height(px(478))) {
-                    RoutineBody(today, look, Modifier.offset(px(210), px(56)).size(px(390), px(868)))
+                    RoutineBody(today, look, left = 222, wide = 390)
                     Column(Modifier.padding(start = px(54), top = px(102))) {
                         Say(stringResource(R.string.today_is), 27)
-                        Big(today.name, if (today.name.length > 9) 58 else 84, Modifier.width(px(330)), align = TextAlign.Start)
+                        RoutineName(today.name)
                         Say(pluralStringResource(R.plurals.sets, today.sets, today.sets), 27)
                         if (today.minutes > 0) Say(stringResource(R.string.minutes, today.minutes), 27)
                     }
@@ -63,8 +67,24 @@ fun HomeScreen(state: WatchUiState, look: Look, onStart: (WatchRoutine) -> Unit,
             item { WhatItHas(today) }
             item { Week(plan) }
         }
-        Clock()
+        Clock(with = list)
     }
+}
+
+/** El nombre de la rutina, sin pisar el cuerpo: los largos van en dos líneas. */
+@Composable
+private fun RoutineName(name: String) {
+    val lines = remember(name) { inTwo(name) }
+    val longest = lines.maxOf { it.length }
+    val size = if (longest <= 6 && lines.size == 1) 76 else if (longest <= 8) 56 else if (longest <= 11) 46 else 36
+    lines.forEach { Big(it, size, align = TextAlign.Start) }
+}
+
+/** Parte un nombre largo por el espacio que deja las dos mitades más parejas. */
+internal fun inTwo(name: String): List<String> {
+    if (name.length <= 9) return listOf(name)
+    val cut = name.indices.filter { name[it] == ' ' }.minByOrNull { abs(it * 2 - name.length + 1) } ?: return listOf(name)
+    return listOf(name.take(cut), name.drop(cut + 1))
 }
 
 @Composable
@@ -110,13 +130,14 @@ private fun Week(plan: WatchPlan) = Card {
 @Composable
 fun RoutinesScreen(state: WatchUiState, onStart: (WatchRoutine) -> Unit) = Dial(LocalLook.current, Color.Black) {
     val plan = state.plan
-    Rolling {
+    val list = rememberLazyListState()
+    Rolling(list) {
         item { Say(stringResource(R.string.routines), 29) }
         itemsIndexed(plan?.routines.orEmpty(), key = { _, routine -> routine.id }) { _, routine ->
-            RollingPill(routine.name, if (routine.id == plan?.todayId) stringResource(R.string.today_is) else ago(routine.lastDay), Color(routine.color), routine.figure, { onStart(routine) }, height = 100)
+            RollingPill(routine.name, if (routine.id == plan?.todayId) stringResource(R.string.today_one) else ago(routine.lastDay), Color(routine.color), routine.figure, { onStart(routine) }, height = 100)
         }
     }
-    Clock()
+    Clock(with = list)
 }
 
 @Composable

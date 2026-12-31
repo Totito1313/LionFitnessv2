@@ -6,9 +6,15 @@ import kotlin.math.sqrt
 /** Una lectura del acelerómetro del reloj, con la gravedad dentro, en m/s². */
 data class Motion(val millis: Long, val x: Float, val y: Float, val z: Float)
 
-/** Lo contado, y si se puede enseñar: un movimiento sin ritmo no son repeticiones. [quiet]: cuánto hace de la última, en milisegundos. */
-data class RepCount(val reps: Int, val isSure: Boolean, val quiet: Long = 0) {
-    companion object { val None = RepCount(0, false) }
+/** Lo contado, y si se puede enseñar: un movimiento sin ritmo no son repeticiones. [quiet]: cuánto hace de la última; [each]: lo que dura una. En milisegundos. */
+data class RepCount(val reps: Int, val isSure: Boolean, val quiet: Long = 0, val each: Long = 0) {
+    /** Si la serie ya se acabó. A quien va lento se le espera más: a media subida no ha terminado. */
+    val isOver: Boolean get() = isSure && quiet >= maxOf(LeastQuiet, each * 9 / 5)
+
+    companion object {
+        val None = RepCount(0, false)
+        private const val LeastQuiet = 4_000L
+    }
 }
 
 /**
@@ -39,7 +45,7 @@ object RepCounter {
         val swing = peaks.map { it.height }.median()
         if (swing < LeastSwing) return RepCount.None
         val alike = longestRun(peaks.filter { it.height >= swing * Alike && it.height <= swing / Alike })
-        return RepCount(alike.size, isSteady(alike, peaks.size) && looksAlike(motions, wave, alike), motions.last().millis - alike.last().millis)
+        return RepCount(alike.size, isSteady(alike, peaks.size) && looksAlike(motions, wave, alike), motions.last().millis - alike.last().millis, alike.zipWithNext { a, b -> (b.millis - a.millis).toDouble() }.median().toLong())
     }
 
     private class Peak(val millis: Long, val height: Double)
