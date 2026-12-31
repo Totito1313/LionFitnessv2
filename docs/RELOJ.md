@@ -88,7 +88,7 @@ Media base sirvió para afinar y la otra media para comprobar: con las personas 
 
 - **Widgets.** Seis (Lo que toca, Semana, Cuerpo, Kilos, Racha, Récord), en pequeño y grande. Una sola pieza de Glance sirve de widget en Wear OS 7 y de mosaico en los de antes; lo convierte el sistema. Van como
   una imagen que pinta `Painter`, la única manera de llevar allí las letras de la app; lo que dicen se escribe aparte, para TalkBack. `PainterTest` los pinta, y de ahí salen las vistas previas.
-- **Burbujas.** Son las complicaciones de Wear OS, el 1 × 1 del reloj, y valen en cualquier carátula: lo que toca, la semana y, para la carátula Cuerpo, el dibujo de hoy. En el descanso, la cuenta atrás.
+- **Burbujas.** Son las complicaciones de Wear OS, el 1 × 1 del reloj, y valen en cualquier carátula: lo que toca, la semana, una rutina concreta, que se elige al ponerla, y, para la carátula Cuerpo, el dibujo de hoy. En el descanso, la cuenta atrás.
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Hecha (`WorkoutService`) y vista en Wear OS 7. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
 - **Carátulas.** Cuerpo y Hierro, en Watch Face Format y con siete colores; Tablero y Cronógrafo están dibujadas y sin hacer. La de Cuerpo enciende los músculos de lo que toca hoy: el dibujo se lo da la app como

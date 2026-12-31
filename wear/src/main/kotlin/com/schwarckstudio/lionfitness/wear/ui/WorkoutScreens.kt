@@ -378,20 +378,24 @@ private fun Control(label: String, icon: androidx.compose.ui.graphics.vector.Ima
     }
 
 @Composable
-fun ExercisesScreen(workout: WatchWorkout, look: Look, onPick: (Int) -> Unit) = Dial(look, Color.Black) {
+fun ExercisesScreen(workout: WatchWorkout, look: Look, onPick: (Int) -> Unit, onAdd: () -> Unit, onMore: () -> Unit) = Dial(look, Color.Black) {
     val here = workout.now?.exercise ?: 0
     val list = rememberLazyListState(here)
     Rolling(list) {
         item { Say(stringResource(R.string.done_of, workout.name, workout.setsDone, workout.exercises.sumOf { it.sets.size }), 27, Modifier.rolls().width(px(350))) }
         exercisePills(workout, Slate, look, onPick)
+        workout.growing?.let { index ->
+            item { RollingPill(stringResource(R.string.one_more_set), workout.exercises[index].name, Veil, null, onMore, plate = StrongVeil, lead = { Glyph(UiIcons.Repeat, 38) }) }
+        }
+        item { RollingPill(stringResource(R.string.add_exercise), stringResource(R.string.add_exercise_detail), Veil, null, onAdd, plate = StrongVeil, lead = { Glyph(UiIcons.Plus, 38) }) }
     }
     Clock(with = list)
 }
 
 @Composable
-fun LeavingScreen(workout: WatchWorkout, look: Look, onFinish: () -> Unit, onStay: () -> Unit) = Dial(look, look.deep) {
+fun LeavingScreen(workout: WatchWorkout, look: Look, onFinish: () -> Unit, onStay: () -> Unit, onAdd: () -> Unit, onMore: () -> Unit) = Dial(look, look.deep) {
     val left = workout.exercises.sumOf { it.sets.size } - workout.setsDone
-    if (left == 0) return@Dial AllDone(workout, look, onFinish)
+    if (left == 0) return@Dial AllDone(workout, look, onFinish, onAdd, onMore)
     Column(Modifier.fillMaxSize().padding(top = px(104)), horizontalAlignment = Alignment.CenterHorizontally) {
         Say(stringResource(R.string.leave_title), 34, Modifier.width(px(380)))
         Say(
@@ -408,9 +412,9 @@ fun LeavingScreen(workout: WatchWorkout, look: Look, onFinish: () -> Unit, onSta
     Clock()
 }
 
-/** Todas las series hechas: el anillo se cierra y queda un solo botón. */
+/** Todas las series hechas: el anillo se cierra y queda terminar; a los lados, por si se quiere seguir, otra serie u otro ejercicio. */
 @Composable
-private fun BoxScope.AllDone(workout: WatchWorkout, look: Look, onFinish: () -> Unit) {
+private fun BoxScope.AllDone(workout: WatchWorkout, look: Look, onFinish: () -> Unit, onAdd: () -> Unit, onMore: () -> Unit) {
     val closed = remember { Animatable(0f) }
     LaunchedEffect(Unit) { closed.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) { edge(0f, 360f * closed.value, look.accent, 12f) }
@@ -418,8 +422,12 @@ private fun BoxScope.AllDone(workout: WatchWorkout, look: Look, onFinish: () -> 
         Name(stringResource(R.string.workout_done, workout.name), 30, 18, Modifier.width(px(350)), TextAlign.Center)
         val kilos = workout.kilos()
         Big(if (kilos > 0) grouped(kilos) else clock(remember { workout.seconds(System.currentTimeMillis()) }), 112, Modifier.padding(top = px(6)))
-        Say(if (kilos > 0) stringResource((if (Weigh.inPounds) R.string.pounds_in_sets else R.string.kilos_in_sets), workout.setsDone) else pluralStringResource(R.plurals.sets, workout.setsDone, workout.setsDone), 26, color = look.pale)
-        Round(115, Good, stringResource(R.string.finish), UiIcons.Check, 62, onFinish, Modifier.offset(y = px(18)), touch = Feel::done)
+        Say(pluralStringResource(if (kilos <= 0) R.plurals.sets else if (Weigh.inPounds) R.plurals.pounds_in_sets else R.plurals.kilos_in_sets, workout.setsDone, workout.setsDone), 26, color = look.pale)
+        Row(Modifier.offset(y = px(18)), Arrangement.spacedBy(px(16)), Alignment.CenterVertically) {
+            Round(78, StrongVeil, stringResource(R.string.one_more_set), UiIcons.Repeat, 36, onMore)
+            Round(115, Good, stringResource(R.string.finish), UiIcons.Check, 62, onFinish, touch = Feel::done)
+            Round(78, StrongVeil, stringResource(R.string.add_exercise), UiIcons.Plus, 36, onAdd)
+        }
     }
     Clock()
 }

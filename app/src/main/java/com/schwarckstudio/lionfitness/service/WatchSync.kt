@@ -20,7 +20,6 @@ import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseGoal
 import com.schwarckstudio.lionfitness.domain.logic.Module
 import com.schwarckstudio.lionfitness.domain.logic.WatchFacts
-import com.schwarckstudio.lionfitness.domain.logic.WatchReps
 import com.schwarckstudio.lionfitness.domain.logic.forWatch
 import com.schwarckstudio.lionfitness.domain.logic.kindOf
 import com.schwarckstudio.lionfitness.domain.logic.loadStep
@@ -57,7 +56,6 @@ import com.schwarckstudio.lionfitness.watch.PulseZone
 import com.schwarckstudio.lionfitness.watch.WatchDay
 import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchJson
-import com.schwarckstudio.lionfitness.watch.WatchMeasure
 import com.schwarckstudio.lionfitness.watch.WatchPast
 import com.schwarckstudio.lionfitness.watch.WatchPastLine
 import com.schwarckstudio.lionfitness.watch.WatchPaths
@@ -138,11 +136,7 @@ class WatchSync @Inject constructor(
         doing.associate { line ->
             val exercise = exercises.getExerciseById(line.exerciseId).first()
             val facts = factsOf(line.exerciseId, exercise, line.work, emptyList(), kit)
-            val (times, extra) = facts.load.forWatch(facts.bodyKg)
-            line.exerciseId to WatchExercise(
-                line.exerciseId, short[line.exerciseName] ?: line.exerciseName, facts.figure, WatchMeasure.valueOf(line.measure.name), facts.step, facts.bar, counts = exercise?.let(WatchReps::canCount) ?: false, parts = line.work.forWatch(), isBack = facts.isBack,
-                times = times, extra = extra, isEach = facts.load.times > 1, goalWeight = facts.goal?.weight ?: 0.0, goalReps = facts.goal?.reps ?: 0
-            )
+            line.exerciseId to facts.about(line.exerciseId, short[line.exerciseName] ?: line.exerciseName, line.measure, line.work)
         }
     }
 
@@ -238,10 +232,18 @@ class WatchSync @Inject constructor(
             sentAt = System.currentTimeMillis(), todayId = told.plans.next?.takeIf { it.daysAhead == 0 }?.what?.id, trained = told.trained, monday = told.monday.toEpochDay(),
             planned = told.plans.weekly.firstOrNull { it.isActive }?.week?.days?.count { it != null }?.takeIf { it > 0 }, restSeconds = settings.restTimerDuration.first(), plates = plates.sortedDescending(), recent = past(told, colors),
             week = weekOf(told, colors, form), stats = statsOf(told, colors, form), isPounds = settings.unitSystem.first() == Units.IMPERIAL, topPulse = PulseZone.topFor(users.profile.first().age),
+            recentExercises = lately(told, catalog, kit), freeColor = colors.RoutineFull.toArgb(),
             routines = routines.map { it to false }.plus(ready.map { it to true }).map { (look, isReady) ->
                 look.forWatch(look.colorIn(colors).toArgb(), figureOf(look), form == BodyForm.Female, bestSide(form, look.shape.focusFor(look.kind)) === BodyShapes.back(form), short, isReady) { facts.getValue(it) }
             }
         )
+    }
+
+    /** Lo último que se hizo, un ejercicio detrás de otro, para poder entrenar sin rutina desde el reloj. */
+    private fun lately(told: Told, catalog: Map<String, Exercise>, kit: Kit): List<WatchExercise> {
+        val done = told.reports.flatMap { it.exercises }.distinctBy { it.exerciseId }.filter { it.exerciseId in catalog && it.workingSets.isNotEmpty() }.take(LATELY)
+        val short = shortNames(done.mapNotNull { it.name })
+        return done.map { one -> factsOf(one.exerciseId, catalog[one.exerciseId], one.work, one.sets, kit).alone(one.exerciseId, short[one.name] ?: one.name.orEmpty(), one.measure, one.work) }
     }
 
     private companion object {
@@ -251,6 +253,8 @@ class WatchSync @Inject constructor(
         /** Lo que cabe de sobra en un envío: el sistema corta a los 100 KB. */
         const val MOST = 24
         const val PAST = 5
+        /** Los ejercicios sueltos que se llevan, además de los de las rutinas. */
+        const val LATELY = 20
         /** Las semanas de la gráfica de kilos. */
         const val WEEKS = 8
     }

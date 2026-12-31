@@ -74,7 +74,10 @@
     <string name="kilos_word">kilos</string>
     <plurals name="sets_more"><item quantity="one">%d more set</item><item quantity="other">%d more sets</item></plurals>
     <string name="last_set">Last set</string>
-    <string name="kilos_in_sets">kilos in %d sets</string>
+    <plurals name="kilos_in_sets">
+        <item quantity="one">kilos in %d set</item>
+        <item quantity="other">kilos in %d sets</item>
+    </plurals>
     <string name="start_time">Start the timer</string>
     <string name="timing_of">of %s</string>
     <string name="timing_hint">Tap when you finish</string>
@@ -198,5 +201,17 @@
     <string name="pounds">lb</string>
     <string name="pounds_each">lb each</string>
     <string name="pounds_word">pounds</string>
-    <string name="pounds_in_sets">pounds in %d sets</string>
+    <plurals name="pounds_in_sets">
+        <item quantity="one">pounds in %d set</item>
+        <item quantity="other">pounds in %d sets</item>
+    </plurals>
+    <string name="free_workout">Free workout</string>
+    <string name="free_detail">Pick as you go</string>
+    <string name="free_first">Which one first?</string>
+    <string name="add_exercise">Add exercise</string>
+    <string name="add_exercise_detail">From the ones you do</string>
+    <string name="add_none">They are all here already. Add others on your phone</string>
+    <string name="one_more_set">One more set</string>
+    <string name="bubble_routine">One routine</string>
+    <string name="bubble_which">Which routine?</string>
 </resources>

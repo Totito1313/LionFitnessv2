@@ -22,11 +22,13 @@ import com.schwarckstudio.lionfitness.watch.DoneOnWatch
 import com.schwarckstudio.lionfitness.watch.LiveEnd
 import com.schwarckstudio.lionfitness.watch.LiveLedger
 import com.schwarckstudio.lionfitness.watch.LiveSet
+import com.schwarckstudio.lionfitness.watch.LiveShape
 import com.schwarckstudio.lionfitness.watch.LiveWorkout
 import com.schwarckstudio.lionfitness.watch.PulseSoFar
 import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchJson
 import com.schwarckstudio.lionfitness.watch.WatchPaths
+import com.schwarckstudio.lionfitness.watch.WatchSet
 import com.schwarckstudio.lionfitness.watch.packed
 import com.schwarckstudio.lionfitness.watch.unpacked
 import com.schwarckstudio.lionfitness.watch.yields
@@ -135,6 +137,7 @@ class LiveLink @Inject constructor(
             // Primero lo que se acaba de tocar aquí, para que no se pise
             tell()
             val merged = ledger.remote(theirs) ?: return@withContext
+            grow(merged)
             manager.follow(merged)
             when {
                 merged.end == LiveEnd.Saved -> {
@@ -166,8 +169,12 @@ class LiveLink @Inject constructor(
             withContext(Dispatchers.Main.immediate) {
                 val state = manager.state.value
                 if (!state.isActive || state.sessionId != done.id) return@withContext false
-                val here = project(state)
                 val made = done.sets.map { LiveSet(it.exerciseId, it.number, true, it.weight, it.reps, it.seconds, it.meters, it.rpe, it.at, it.counted, it.pulse) }.associateBy { it.key }
+                // Lo que se añadió allí y no llegó a contarse aquí también es del entreno
+                grow(project(state).copy(
+                    shape = LiveShape(done.sets.groupBy { it.exerciseId }.map { (id, sets) -> WatchExercise(id, "", "", superset = sets.first().superset, sets = sets.map { WatchSet(it.number, it.type) }) }), sets = made.values.toList()
+                ))
+                val here = project(manager.state.value)
                 manager.follow(here.copy(sets = here.sets.map { set -> made[set.key]?.takeIf { !set.isDone } ?: set }))
                 if (done.averagePulse > 0) manager.measured(PulseSoFar(done.averagePulse.toLong(), 1, done.topPulse, done.zones.map { it * 1000 }), done.calories)
                 finish()
@@ -177,6 +184,12 @@ class LiveLink @Inject constructor(
                 true
             }
         }
+    }
+
+    /** Los ejercicios y las series que se añadieron en el reloj. */
+    private suspend fun grow(live: LiveWorkout) {
+        val here = manager.state.value.exercises.map { it.exerciseId }.toSet()
+        manager.grow(live, activeOf(live.copy(shape = LiveShape(live.shape.exercises.filter { it.id !in here }))))
     }
 
     /** Con el reloj apagado en Ajustes cada aparato va por su cuenta. */

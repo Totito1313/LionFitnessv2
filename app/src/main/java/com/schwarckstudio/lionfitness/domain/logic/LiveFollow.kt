@@ -60,18 +60,29 @@ fun List<ActiveWorkoutExercise>.following(live: LiveWorkout): Pair<List<ActiveWo
     return exercises to touched
 }
 
+/**
+ * Lo que se añadió en el reloj a mitad del entreno: las series de más y los ejercicios de [fresh] que aquí no estaban. Lo que ya había se queda como estaba, y los números los pone después [following].
+ */
+fun List<ActiveWorkoutExercise>.growing(live: LiveWorkout, fresh: List<ActiveWorkoutExercise>): List<ActiveWorkoutExercise> {
+    val told = live.shape.exercises.associateBy { it.id }
+    return map { exercise ->
+        val known = exercise.sets.map { it.setNumber }.toSet()
+        val more = told[exercise.exerciseId]?.sets.orEmpty().filter { it.number !in known }
+        if (more.isEmpty()) exercise else exercise.copy(sets = exercise.sets + more.map { it.toActive(exercise.exerciseId, null) })
+    } + fresh.filter { one -> none { it.exerciseId == one.exerciseId } }
+}
+
+private fun WatchSet.toActive(exerciseId: String, ask: LiveSet?) = ActiveWorkoutSet(
+    exerciseId = exerciseId, setNumber = number, type = SetType.entries.find { it.name == type } ?: SetType.NORMAL, weight = null, reps = null,
+    targetWeight = ask?.weight?.takeIf { it > 0 }, targetReps = asked, targetSeconds = ask?.seconds, targetMeters = ask?.meters, restSeconds = rest
+)
+
 /** Un ejercicio que empezó en el reloj, con lo que el teléfono sabe de él. Lo que pide la rutina va de objetivo; lo hecho lo pone después [following]. */
 fun WatchExercise.toActive(exercise: Exercise, sets: List<LiveSet>): ActiveWorkoutExercise {
     val planned = sets.associateBy { it.number }
     return ActiveWorkoutExercise(
         exerciseId = exercise.id, exerciseName = exercise.name, exerciseImageUrl = exercise.gifUrl, localMediaPath = exercise.localMediaPath, target = exercise.target, parts = exercise.parts, measure = exercise.measure,
         equipment = exercise.equipment, loadRule = exercise.loadRule, note = exercise.userNotes, supersetId = superset,
-        sets = this.sets.map { set ->
-            val ask = planned[set.number]
-            ActiveWorkoutSet(
-                exerciseId = exercise.id, setNumber = set.number, type = SetType.entries.find { it.name == set.type } ?: SetType.NORMAL, weight = null, reps = null,
-                targetWeight = ask?.weight?.takeIf { it > 0 }, targetReps = set.asked, targetSeconds = ask?.seconds, targetMeters = ask?.meters, restSeconds = set.rest
-            )
-        }
+        sets = this.sets.map { it.toActive(exercise.id, planned[it.number]) }
     )
 }

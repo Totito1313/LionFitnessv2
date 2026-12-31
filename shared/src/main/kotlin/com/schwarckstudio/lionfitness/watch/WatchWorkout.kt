@@ -136,6 +136,24 @@ data class WatchWorkout(
 
     fun jumpTo(exercise: Int): WatchWorkout = if (exercise in exercises.indices) copy(chosen = exercise, restUntil = null) else this
 
+    /** Añade un ejercicio al final. El que ya está no se repite: las series se buscan por su ejercicio. */
+    fun add(exercise: WatchExercise): WatchWorkout =
+        if (exercise.sets.isEmpty() || exercises.any { it.id == exercise.id }) this else copy(exercises = exercises + exercise.copy(superset = null))
+
+    /** El ejercicio al que se le añadiría una serie: el de la última hecha o, si no hay ninguna, el de ahora. */
+    val growing: Int? get() = last?.exercise ?: now?.exercise
+
+    /** Una serie más de ese ejercicio, con los números de la última que se hizo, y se va a ella. */
+    fun oneMore(exercise: Int): WatchWorkout {
+        val before = exercises.getOrNull(exercise)?.sets?.maxByOrNull { it.number } ?: return this
+        val made = done[exercise].orEmpty().maxByOrNull { it.number }
+        val next = before.copy(
+            number = before.number + 1, type = WatchSet.NORMAL, weight = made?.weight ?: before.weight, reps = made?.reps ?: before.reps, seconds = made?.seconds ?: before.seconds, meters = made?.meters ?: before.meters,
+            lastWeight = null, lastReps = null
+        )
+        return copy(exercises = exercises.replaced(exercise) { it.copy(sets = it.sets + next) }, chosen = exercise)
+    }
+
     /** Pasa al ejercicio siguiente que tenga algo pendiente; el de ahora se queda para el final. */
     fun skip(): WatchWorkout {
         val from = now?.exercise ?: return this
@@ -166,6 +184,10 @@ data class WatchWorkout(
 
         fun start(id: String, routine: WatchRoutine, restSeconds: Int, now: Long): WatchWorkout =
             WatchWorkout(id, routine.id.takeUnless { routine.isReady }, routine.name, routine.color, now, routine.exercises.filter { it.sets.isNotEmpty() }, restSeconds = restSeconds)
+
+        /** Sin rutina: empieza con un ejercicio y se van añadiendo. */
+        fun free(id: String, name: String, color: Int, first: WatchExercise, restSeconds: Int, now: Long): WatchWorkout =
+            WatchWorkout(id, null, name, color, now, listOf(first.copy(superset = null)), restSeconds = restSeconds)
     }
 }
 

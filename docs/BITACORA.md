@@ -12,7 +12,9 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Siempre encendida mientras se cuenta:** el número en grande, el aro de la meta y, antes de estar seguro, lo que cree llevar. La pantalla no se apaga desde que toca la serie.
 - **Pulso y zonas** (LF-706), en el reloj, en el teléfono y en el detalle del entreno (tabla 33).
 - **El reloj en el teléfono** (LF-717): su página en Ajustes, los mismos ajustes en los dos, el módulo para apagarlo y la píldora al entrenar.
-- **Seis widgets, dos burbujas y dos carátulas** (LF-708 a LF-710).
+- **Seis widgets, tres burbujas y dos carátulas** (LF-708 a LF-710). La app pone la carátula sola, con permiso; en el emulador se ve encendido lo que toca hoy y, entrenando, el músculo de la serie.
+- **Entreno libre en el reloj**, y otra serie u otro ejercicio a mitad de cualquiera. También lo ve el teléfono.
+- **Libras en el reloj**, si el teléfono está en libras.
 - **La invitación al reloj** al empezar (LF-718) y **las guías** de las dos apps (LF-719).
 - **Metas por ejercicio** (LF-716), en la ficha y en el reloj.
 - **Peso y grasa del reloj:** cómo se encienden, contado en Composición y en Ajustes › Reloj.
@@ -23,15 +25,16 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - Los widgets y el dibujo de la carátula son **imágenes que pinta la app**: es la única manera de llevar allí el cuerpo y las letras.
 - Las carátulas no salen en la versión de depuración: el reloj solo admite las que llevan el nombre de la app de verdad.
 
-**Dos fallos que cazó el emulador:** la guía del reloj cerraba la app si la cuenta empezaba con ella puesta, y en reposo lo contado volvía a cero al parar.
+**Lo que cazó el emulador:** la guía del reloj cerraba la app si la cuenta empezaba con ella puesta; en reposo lo contado volvía a cero al parar; la carátula Cuerpo salía sin cuerpo porque el tipo de su dibujo se llama
+`LARGE_IMAGE` en el manifiesto, no `PHOTO_IMAGE`; e Inicio decía «Ya completaste la semana» con días sin hacer.
 
 **Sin comprobar**
 - Todo lo que necesita los dos aparatos juntos: los ajustes que van y vienen, el pulso en el teléfono y la píldora con el reloj conectado.
-- Poner la carátula desde la app, la cuenta con peso de verdad, la batería y TalkBack en el reloj.
+- La cuenta con peso de verdad, la batería y TalkBack en el reloj.
 
 **Por dónde seguir**
 1. Probarlo en el S24 Ultra y el Watch9.
-2. Tablero y Cronógrafo, si el autor los aprueba. Entreno libre y libras en el reloj.
+2. Tablero y Cronógrafo, si el autor los aprueba.
 3. Oxígeno, pulso en reposo y sueño (LF-711).
 
 ## 31 de diciembre de 2026 · Empieza el reloj

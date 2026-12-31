@@ -55,6 +55,14 @@ class WatchPlansTest {
     }
 
     @Test
+    fun `on its own it asks for what was done last time, without the warm up`() {
+        val last = listOf(made(1, 40.0, 10, SetType.WARMUP), made(2, 60.0, 8), made(3, 62.5, 6))
+        val alone = WatchFacts(null, "PressFlatBb", last, 2.5, 20.0).alone("a", "Press", Measure.WEIGHT, BodyWork.ofMuscles(mapOf(Muscle.CHEST to 1f)))
+        assertEquals(listOf(Triple(1, 60.0, 8), Triple(2, 62.5, 6)), alone.sets.map { Triple(it.number, it.weight, it.reps) })
+        assertNull(alone.superset)
+    }
+
+    @Test
     fun `a big plan fits in one message`() {
         val one = watch(List(5) { asked(it + 1, 6, 8, 67.5) })
         val routine = one.copy(exercises = List(8) { one.exercises.single().copy(id = "lf_barbell_bench_press_medium_grip_$it") })

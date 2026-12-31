@@ -208,9 +208,16 @@ data class WatchPlan(
     val topPulse: Int = PulseZone.UsualTop,
     val stats: WatchStats = WatchStats(),
     /** La persona lee los pesos en libras. Aquí van siempre en kilos. */
-    val isPounds: Boolean = false
+    val isPounds: Boolean = false,
+    /** Los ejercicios que se hicieron hace menos, para el entreno libre: con las series y los números de la última vez. */
+    val recentExercises: List<WatchExercise> = emptyList(),
+    /** El color de un entreno sin rutina. */
+    val freeColor: Int = 0xFF2468F2.toInt()
 ) {
     val today: WatchRoutine? get() = routines.find { it.id == todayId }
+
+    /** Lo que se puede hacer sin preguntarle al teléfono: primero lo último que se hizo, luego lo que llevan las rutinas. */
+    val pickable: List<WatchExercise> get() = (recentExercises + routines.flatMap { it.exercises }).filter { it.sets.isNotEmpty() }.distinctBy { it.id }
 }
 
 /** Una serie hecha, como la guarda el teléfono. */

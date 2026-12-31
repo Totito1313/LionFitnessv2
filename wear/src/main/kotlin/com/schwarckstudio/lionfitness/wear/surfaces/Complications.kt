@@ -29,20 +29,20 @@ import java.time.Instant
 
 // Lo que LionFitness pone en cualquier carátula: el 1 × 1 del reloj.
 
-private fun plain(text: String) = PlainComplicationText.Builder(text).build()
+internal fun plain(text: String) = PlainComplicationText.Builder(text).build()
 
-private fun Context.open(): PendingIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+internal fun Context.open(): PendingIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-private fun Context.lion() = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_stat_lion)).build()
+internal fun Context.lion() = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_stat_lion)).build()
 
 internal fun weekSaid(context: Context, plan: WatchPlan?): String =
     plan?.week?.let { if (it.planned > 0) context.getString(R.string.your_week, it.done, it.planned) else context.getString(R.string.your_week_free) } ?: context.getString(R.string.widget_empty)
 
 /** Sin rutinas todavía: el cuerpo sin nada encendido, y la puerta a la app. */
-private fun nothingYet(context: Context) = AtAGlance(context.getString(R.string.app_name), context.getString(R.string.start), "", 0xFF2468F2.toInt(), emptyMap(), false, false)
+internal fun nothingYet(context: Context) = AtAGlance(context.getString(R.string.app_name), context.getString(R.string.start), "", 0xFF2468F2.toInt(), emptyMap(), false, false)
 
 /** Lo que se enseña al elegirla, antes de ponerla. */
-private fun sample(context: Context) = AtAGlance(
+internal fun sample(context: Context) = AtAGlance(
     context.getString(R.string.today_is), context.getString(R.string.sample_routine), "", 0xFF2468F2.toInt(), mapOf("CHEST_MIDDLE" to 1f, "CHEST_LOWER" to 1f, "CHEST_UPPER" to 1f, "DELT_FRONT" to 0.6f), false, false
 )
 

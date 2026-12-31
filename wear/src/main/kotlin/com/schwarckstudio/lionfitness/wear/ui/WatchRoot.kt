@@ -27,12 +27,13 @@ import com.schwarckstudio.lionfitness.wear.WatchApp
 import com.schwarckstudio.lionfitness.wear.WatchUiState
 import com.schwarckstudio.lionfitness.wear.WatchViewModel
 
-internal enum class Place { Home, Routines, About, Tuning, Faces, Past, Intro, Set, Edit, Counting, Timing, Effort, Rest, Fix, Controls, Exercises, Plates, Leaving, Summary }
+internal enum class Place { Home, Routines, About, Tuning, Faces, Past, Intro, Set, Edit, Counting, Timing, Effort, Rest, Fix, Controls, Exercises, Adding, Plates, Leaving, Summary }
 
 /** Lo que se ve sin los ajustes delante. */
 private fun WatchUiState.place(): Place = when {
     workout != null -> Place.valueOf(step.name)
     finished != null -> Place.Summary
+    isFreeing -> Place.Adding
     about != null -> Place.About
     isChoosing -> Place.Routines
     past != null -> Place.Past
@@ -56,6 +57,7 @@ private fun WatchUiState.beside(place: Place, way: Way): Place? {
         Place.Intro, Place.Set, Place.Counting, Place.Rest, Place.Effort -> Place.Controls
         Place.Edit, Place.Timing -> Place.Set
         Place.Fix, Place.Controls, Place.Exercises, Place.Plates -> training
+        Place.Adding -> if (workout != null) Place.Exercises else if (isChoosing) Place.Routines else Place.Home
     }
 }
 
@@ -87,6 +89,7 @@ fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
             Place.Home -> { activity?.finish(); Unit }
             Place.Routines -> model.choose(false)
             Place.About -> model.about(null)
+            Place.Adding -> if (workout != null) model.show(Step.Exercises) else model.free(false)
             Place.Tuning -> model.tune(false)
             Place.Faces -> seesFaces = false
             Place.Past -> model.look(null)
@@ -152,9 +155,10 @@ private fun Shown(place: Place, state: WatchUiState, look: Look, model: WatchVie
         Place.Rest -> if (workout != null) RestScreen(workout, look, onMove = model::moveRest, onGo = model::endRest, onFix = { model.show(Step.Fix) })
         Place.Fix -> if (workout != null) FixScreen(workout, look, model)
         Place.Controls -> if (workout != null) ControlsScreen(workout, state, look, model)
-        Place.Exercises -> if (workout != null) ExercisesScreen(workout, look, onPick = model::jumpTo)
+        Place.Exercises -> if (workout != null) ExercisesScreen(workout, look, onPick = model::jumpTo, onAdd = { model.show(Step.Adding) }, onMore = model::oneMore)
+        Place.Adding -> AddScreen(state.plan, workout, onAdd = model::add)
         Place.Plates -> if (workout != null) PlatesScreen(workout, state.plan, look, onClose = model::backToSet)
-        Place.Leaving -> if (workout != null) LeavingScreen(workout, look, onFinish = model::finish, onStay = model::atSet)
+        Place.Leaving -> if (workout != null) LeavingScreen(workout, look, onFinish = model::finish, onStay = model::atSet, onAdd = { model.show(Step.Adding) }, onMore = model::oneMore)
         Place.Summary -> state.finished?.let { SummaryScreen(it, state, look, onClose = model::close) }
     }
 }

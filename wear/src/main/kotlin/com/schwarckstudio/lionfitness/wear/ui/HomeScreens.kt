@@ -62,6 +62,7 @@ fun HomeScreen(state: WatchUiState, look: Look, onStart: (WatchRoutine) -> Unit,
     val today = plan.today ?: return RoutinesScreen(state, onStart, onOpen, onShelf, onTune)
     Dial(look, look.accent) {
         val list = rememberLazyListState()
+        val free = plan.freeRoutine()
         Rolling(list, top = 0) {
             item {
                 Box(Modifier.fillMaxWidth().height(px(478))) {
@@ -82,6 +83,9 @@ fun HomeScreen(state: WatchUiState, look: Look, onStart: (WatchRoutine) -> Unit,
             item { WhatItHas(today) }
             item { WeekCard(plan) { onShelf(Shelf.Week) } }
             if (plan.recent.isNotEmpty()) item { Recent(plan.recent, onPast) }
+            free?.let { free ->
+                item { RollingPill(free.name, stringResource(R.string.free_detail), look.deep, null, { onStart(free) }, plate = StrongVeil, lead = { Glyph(UiIcons.Plus, 38) }) }
+            }
             item { TunePill(look.deep, onTune) }
         }
         Clock(with = list)
@@ -216,6 +220,7 @@ fun RoutinesScreen(state: WatchUiState, onStart: (WatchRoutine) -> Unit, onOpen:
     val shelf = state.shelf
     val said = rememberShelfSaid(shelf)
     val shown = plan?.routines.orEmpty().filter { if (shelf == Shelf.Ready) it.isReady else !it.isReady && (shelf != Shelf.Favorites || it.isFavorite) }
+        .let { own -> if (shelf == Shelf.Mine) own + listOfNotNull(plan?.freeRoutine()) else own }
     if (shown.isNotEmpty() && shelf != Shelf.Week) {
         if (state.shelfLook == ShelfLook.Carousel) return CarouselScreen(shown, plan?.todayId, shelf, onOpen, onShelf, onTune, said)
         if (state.shelfLook == ShelfLook.Pages) return PagesScreen(shown, plan?.todayId, shelf, onStart, onOpen, onShelf, onTune, said)

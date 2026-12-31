@@ -75,7 +75,10 @@
     <string name="kilos_word">kilos</string>
     <plurals name="sets_more"><item quantity="one">%d serie más</item><item quantity="many">%d series más</item><item quantity="other">%d series más</item></plurals>
     <string name="last_set">Última serie</string>
-    <string name="kilos_in_sets">kilos en %d series</string>
+    <plurals name="kilos_in_sets">
+        <item quantity="one">kilos en %d serie</item>
+        <item quantity="other">kilos en %d series</item>
+    </plurals>
     <string name="start_time">Empezar el tiempo</string>
     <string name="timing_of">de %s</string>
     <string name="timing_hint">Toca al terminar</string>
@@ -199,5 +202,17 @@
     <string name="pounds">lb</string>
     <string name="pounds_each">lb c/u</string>
     <string name="pounds_word">libras</string>
-    <string name="pounds_in_sets">libras en %d series</string>
+    <plurals name="pounds_in_sets">
+        <item quantity="one">libras en %d serie</item>
+        <item quantity="other">libras en %d series</item>
+    </plurals>
+    <string name="free_workout">Entreno libre</string>
+    <string name="free_detail">Eliges sobre la marcha</string>
+    <string name="free_first">¿Por cuál empiezas?</string>
+    <string name="add_exercise">Añadir ejercicio</string>
+    <string name="add_exercise_detail">De los que ya haces</string>
+    <string name="add_none">Aquí ya están todos. Los demás se añaden en el teléfono</string>
+    <string name="one_more_set">Otra serie</string>
+    <string name="bubble_routine">Una rutina</string>
+    <string name="bubble_which">¿Qué rutina?</string>
 </resources>

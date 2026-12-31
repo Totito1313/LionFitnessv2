@@ -9,6 +9,7 @@ import com.schwarckstudio.lionfitness.watch.SetAt
 import com.schwarckstudio.lionfitness.watch.SetLook
 import com.schwarckstudio.lionfitness.watch.ShelfLook
 import com.schwarckstudio.lionfitness.watch.WatchBeat
+import com.schwarckstudio.lionfitness.watch.WatchExercise
 import com.schwarckstudio.lionfitness.watch.WatchLooks
 import com.schwarckstudio.lionfitness.watch.WatchPast
 import com.schwarckstudio.lionfitness.watch.WatchPlan
@@ -23,6 +24,7 @@ import com.schwarckstudio.lionfitness.wear.data.buzz
 import com.schwarckstudio.lionfitness.wear.data.nudge
 import com.schwarckstudio.lionfitness.wear.ui.Shelf
 import com.schwarckstudio.lionfitness.wear.ui.TimeStep
+import com.schwarckstudio.lionfitness.wear.ui.isFree
 import java.util.UUID
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -38,7 +40,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** En qué parte del entreno se está. */
-enum class Step { Intro, Set, Edit, Counting, Timing, Effort, Rest, Fix, Controls, Exercises, Plates, Leaving }
+enum class Step { Intro, Set, Edit, Counting, Timing, Effort, Rest, Fix, Controls, Exercises, Adding, Plates, Leaving }
 
 enum class Dialled { First, Reps }
 
@@ -66,6 +68,8 @@ data class WatchUiState(
     /** Las repeticiones que se ven las puso el reloj. */
     val isCounted: Boolean = false,
     val isChoosing: Boolean = false,
+    /** Eligiendo por qué ejercicio empieza un entreno libre. */
+    val isFreeing: Boolean = false,
     val shelf: Shelf = Shelf.Mine,
     /** El del historial que se está mirando. */
     val past: WatchPast? = null,
@@ -90,14 +94,14 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
     private var later: Job? = null
 
     private data class Local(
-        val step: Step = Step.Set, val dialled: Dialled = Dialled.First, val reps: Int = 0, val timedFrom: Long = 0, val isListening: Boolean = false, val maybe: Int = 0, val isTuning: Boolean = false, val about: WatchRoutine? = null, val isCounted: Boolean = false, val isChoosing: Boolean = false, val shelf: Shelf = Shelf.Mine, val past: WatchPast? = null,
+        val step: Step = Step.Set, val dialled: Dialled = Dialled.First, val reps: Int = 0, val timedFrom: Long = 0, val isListening: Boolean = false, val maybe: Int = 0, val isTuning: Boolean = false, val about: WatchRoutine? = null, val isCounted: Boolean = false, val isChoosing: Boolean = false, val isFreeing: Boolean = false, val shelf: Shelf = Shelf.Mine, val past: WatchPast? = null,
         val finished: DoneOnWatch? = null, val finishedFrom: WatchWorkout? = null
     )
 
     private val local = MutableStateFlow(Local())
     val state: StateFlow<WatchUiState> = combine(combine(store.plan, store.workout, local, store.waiting, looks.now) { plan, workout, here, waiting, looks ->
         WatchUiState(
-            plan, workout, here.step, here.dialled, here.reps, here.timedFrom, looks, sensor.exists, here.isListening, here.maybe, null, here.isTuning, here.about, here.isCounted, here.isChoosing, here.shelf, here.past, here.finished,
+            plan, workout, here.step, here.dialled, here.reps, here.timedFrom, looks, sensor.exists, here.isListening, here.maybe, null, here.isTuning, here.about, here.isCounted, here.isChoosing, here.isFreeing, here.shelf, here.past, here.finished,
             here.finishedFrom, isDelivered = here.finished != null && waiting.none { it.id == here.finished.id }
         )
     }, heart.beat) { state, beat -> state.copy(beat = beat) }.stateIn(viewModelScope, SharingStarted.Eagerly, WatchUiState(store.plan.value, store.workout.value, looks = looks.now.value))
@@ -134,7 +138,7 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
     private fun onMoved() {
         val workout = store.workout.value ?: return
         val step = local.value.step
-        if (step == Step.Controls || step == Step.Exercises || step == Step.Plates || step == Step.Fix) return
+        if (step == Step.Controls || step == Step.Exercises || step == Step.Adding || step == Step.Plates || step == Step.Fix) return
         val isSame = asked?.first == workout.now
         when {
             workout.now == null -> show(Step.Leaving)
@@ -145,7 +149,32 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
 
     fun choose(isOpen: Boolean, shelf: Shelf = Shelf.Mine) = local.update { it.copy(isChoosing = isOpen, shelf = shelf) }
 
-    fun start(routine: WatchRoutine) = change {
+    /** Abre o cierra la lista para empezar un entreno libre. */
+    fun free(isOpen: Boolean) = local.update { it.copy(isFreeing = isOpen) }
+
+    /** Empieza un entreno libre con ese ejercicio o, si ya se está entrenando, lo añade. */
+    fun add(exercise: WatchExercise) {
+        val before = store.workout.value
+        if (before == null) {
+            val plan = store.plan.value ?: return
+            change { WatchWorkout.free(UUID.randomUUID().toString(), getApplication<WatchApp>().getString(R.string.free_workout), plan.freeColor, exercise, plan.restSeconds, System.currentTimeMillis()) }
+            local.update { it.copy(isFreeing = false, isChoosing = false, about = null) }
+            return atSet()
+        }
+        change { it?.add(exercise) }
+        // Si ya no quedaba nada, es lo que toca; si no, se ve dónde quedó
+        if (before.now == null) atSet() else show(Step.Exercises)
+    }
+
+    /** Una serie más de lo que se acaba de hacer. El descanso en marcha sigue. */
+    fun oneMore() {
+        change { workout -> workout?.growing?.let(workout::oneMore) ?: workout }
+        if (store.workout.value?.restUntil != null) show(Step.Rest) else atSet()
+    }
+
+    fun start(routine: WatchRoutine) = if (routine.isFree) free(true) else begin(routine)
+
+    private fun begin(routine: WatchRoutine) = change {
         choose(false)
         about(null)
         WatchWorkout.start(UUID.randomUUID().toString(), routine, store.plan.value?.restSeconds ?: 90, System.currentTimeMillis())
@@ -353,8 +382,14 @@ class WatchViewModel(app: Application) : AndroidViewModel(app) {
 
     fun tune(isOpen: Boolean) = local.update { it.copy(isTuning = isOpen) }
 
+    /** Desde la carátula. Entrenando no se mueve nada: se ve el entreno. */
+    fun openRoutine(id: String) {
+        val routine = store.plan.value?.routines?.find { it.id == id } ?: return
+        if (store.workout.value == null) local.update { Local(about = routine) }
+    }
+
     /** Abre una rutina antes de empezarla, o la cierra con null. */
-    fun about(routine: WatchRoutine?) = local.update { it.copy(about = routine) }
+    fun about(routine: WatchRoutine?) = if (routine?.isFree == true) free(true) else local.update { it.copy(about = routine) }
 
     private fun thenSet(move: (WatchWorkout) -> WatchWorkout) {
         asked = null

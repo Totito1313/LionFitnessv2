@@ -9,6 +9,7 @@ import com.schwarckstudio.lionfitness.data.local.LionDatabase
 import com.schwarckstudio.lionfitness.data.local.ServerCatalog
 import com.schwarckstudio.lionfitness.data.local.WorkoutDraftStore
 import com.schwarckstudio.lionfitness.data.local.model.SetType
+import com.schwarckstudio.lionfitness.data.model.Measure
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepositoryImpl
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepositoryImpl
@@ -56,7 +57,8 @@ class LiveSharedTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val bench = "lf_barbell_bench_press_medium_grip"
     private val squat = "lf_barbell_squat"
-    private val shapes = listOf(bench, squat).associateWith { WatchExercise(it, it, "PressFlatBb") }
+    private val curl = "lf_barbell_curl"
+    private var shapes = listOf(bench, squat).associateWith { WatchExercise(it, it, "PressFlatBb") }
     private lateinit var db: LionDatabase
     private lateinit var exercises: ExerciseRepository
     private lateinit var workouts: WorkoutRepositoryImpl
@@ -107,6 +109,11 @@ class LiveSharedTest {
     }
 
     private fun follow(merged: LiveWorkout) {
+        val missing = merged.shape.exercises.filter { one -> manager.state.value.exercises.none { it.exerciseId == one.id } }
+        val fresh = missing.map { one -> one.toActive(runBlocking { exercises.getExerciseById(one.id).first()!! }, merged.sets.filter { it.exerciseId == one.id }) }
+        var grown = false
+        CoroutineScope(Dispatchers.Main).launch { manager.grow(merged, fresh); grown = true }
+        waitFor { grown }
         manager.follow(merged)
         shadowOf(Looper.getMainLooper()).idle()
         phoneBook.applied(here())
@@ -183,6 +190,23 @@ class LiveSharedTest {
         manager.openExercise(bench)
         phoneSays()
         assertEquals(1, watch!!.setsDone)
+    }
+
+    @Test
+    fun `an exercise and a set added on the watch are on the phone too, and are saved`() {
+        startOnPhone()
+        onWatch { it.complete(System.currentTimeMillis()).oneMore(0) }
+        assertEquals(listOf(1, 2, 3, 4), manager.state.value.exercises.first().sets.map { it.setNumber })
+        assertEquals("with the numbers of the last one", 60.0, manager.state.value.exercises.first().sets.last().toLog(Measure.WEIGHT).weight, 0.0)
+        shapes = shapes + (curl to WatchExercise(curl, "Curl", "PressFlatBb"))
+        onWatch { it.add(WatchExercise(curl, "Curl", "PressFlatBb", superset = "x", sets = listOf(WatchSet(1, weight = 12.0, reps = 10)))) }
+        assertEquals(listOf(bench, squat, curl), manager.state.value.exercises.map { it.exerciseId })
+        assertNull("nothing to answer", phoneBook.local(here()))
+        onWatch { it.jumpTo(2).complete(System.currentTimeMillis()) }
+        assertEquals(2, manager.state.value.completedSets)
+        val id = manager.state.value.sessionId!!
+        runBlocking { finish() }
+        assertEquals(mapOf(bench to 1, curl to 1), runBlocking { workouts.getSessionWithSets(id).first()!! }.sets.groupBy { it.exerciseId }.mapValues { it.value.size })
     }
 
     @Test

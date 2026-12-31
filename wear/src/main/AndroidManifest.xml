@@ -141,6 +141,24 @@
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
         </service>
 
+        <service android:name=".surfaces.RoutineComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/bubble_routine" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT,SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
+            <!-- Al ponerla se pregunta cuál -->
+            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="com.schwarckstudio.lionfitness.wear.PICK_ROUTINE" />
+        </service>
+
+        <activity android:name=".surfaces.PickRoutineActivity" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="com.schwarckstudio.lionfitness.wear.PICK_ROUTINE" />
+                <category android:name="android.support.wearable.complications.category.PROVIDER_CONFIG" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <service android:name=".surfaces.WeekComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/widget_week" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />

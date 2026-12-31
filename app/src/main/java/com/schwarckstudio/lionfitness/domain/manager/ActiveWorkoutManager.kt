@@ -15,6 +15,7 @@ import com.schwarckstudio.lionfitness.domain.logic.WorkoutOrder
 import com.schwarckstudio.lionfitness.domain.logic.adaptedRest
 import com.schwarckstudio.lionfitness.domain.logic.carriedFrom
 import com.schwarckstudio.lionfitness.domain.logic.following
+import com.schwarckstudio.lionfitness.domain.logic.growing
 import com.schwarckstudio.lionfitness.domain.logic.lastDone
 import com.schwarckstudio.lionfitness.domain.logic.previousFor
 import com.schwarckstudio.lionfitness.domain.model.ActiveWorkoutExercise
@@ -186,6 +187,13 @@ class ActiveWorkoutManager @Inject constructor(
         startGlobalTimer()
         follow(live)
         return true
+    }
+
+    /** Pone aquí lo que se añadió en el reloj: ejercicios y series. Va antes de [follow], que les pone los números. */
+    suspend fun grow(live: LiveWorkout, fresh: List<ActiveWorkoutExercise>) {
+        val known = fresh.map { withHistory(it) }
+        if (!_state.value.isActive || _state.value.sessionId != live.id) return
+        _state.update { it.copy(exercises = it.exercises.growing(live, known)) }
     }
 
     /** Pone aquí lo que se hizo en el reloj: series, números, descanso, pausa y por dónde se va. */

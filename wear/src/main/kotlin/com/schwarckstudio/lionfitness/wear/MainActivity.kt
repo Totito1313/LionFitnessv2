@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.wear
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -23,8 +24,19 @@ import kotlinx.coroutines.delay
 class MainActivity : ComponentActivity() {
     private val model: WatchViewModel by viewModels()
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openRoutine(intent)
+    }
+
+    /** Desde una burbuja: la rutina, abierta. */
+    private fun openRoutine(from: Intent) = from.getStringExtra(Routine)?.let(model::openRoutine) ?: Unit
+
+    companion object { const val Routine = "routine" }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) openRoutine(intent)
         setContent {
             val state by model.state.collectAsStateWithLifecycle()
             val isTraining = state.workout != null

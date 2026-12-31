@@ -78,13 +78,13 @@ import kotlinx.coroutines.delay
 /** «Hace 4 días, 6 240 kg» */
 @Composable
 internal fun WatchRoutine.lastSaid(isToday: Boolean): String? {
-    val said = if (isToday) stringResource(R.string.today_one) else if (isReady) null else ago(lastDay)
+    val said = if (isToday) stringResource(R.string.today_one) else if (isReady || isFree) null else ago(lastDay)
     return listOfNotNull(said, if (lastKilos > 0) "${grouped(lastKilos)} ${stringResource(Weigh.unit)}" else null).takeIf { it.isNotEmpty() }?.joinToString(", ")
 }
 
 /** «5 ejercicios, 55 min» */
 @Composable
-internal fun WatchRoutine.sizeSaid(): String = pluralStringResource(R.plurals.exercises, exercises.size, exercises.size).let { if (minutes > 0) "$it, ${stringResource(R.string.minutes, minutes)}" else it }
+internal fun WatchRoutine.sizeSaid(): String = if (isFree) stringResource(R.string.free_detail) else pluralStringResource(R.plurals.exercises, exercises.size, exercises.size).let { if (minutes > 0) "$it, ${stringResource(R.string.minutes, minutes)}" else it }
 
 /**
  * Lo que hay para elegir y los ajustes, arriba del todo. Es la misma barra, en el mismo sitio y con el mismo tamaño, en las tres maneras de ver las rutinas y en la semana: se pasa de una cosa
@@ -239,7 +239,7 @@ private fun Page(routine: WatchRoutine, isToday: Boolean, onStart: (WatchRoutine
         Box(Modifier.fillMaxSize().background(look.accent)) {
             RoutineBody(routine, look, left = 206, wide = 400)
             Column(Modifier.padding(start = px(54), top = px(128))) {
-                Say(if (isToday) stringResource(R.string.today_is) else if (routine.isReady) stringResource(R.string.shelf_ready) else ago(routine.lastDay), 25, align = TextAlign.Start)
+                if (!routine.isFree) Say(if (isToday) stringResource(R.string.today_is) else if (routine.isReady) stringResource(R.string.shelf_ready) else ago(routine.lastDay), 25, align = TextAlign.Start)
                 RoutineName(routine.name)
                 Say(if (routine.minutes > 0) stringResource(R.string.minutes, routine.minutes) else routine.sizeSaid(), 25, align = TextAlign.Start)
                 if (routine.lastKilos > 0) Say("${grouped(routine.lastKilos)} ${stringResource(Weigh.unit)}", 25, align = TextAlign.Start)

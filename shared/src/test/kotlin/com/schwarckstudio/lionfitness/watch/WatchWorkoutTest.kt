@@ -180,4 +180,36 @@ class WatchWorkoutTest {
         assertEquals(198.0, done.kilos, 0.0)
         assertEquals("one that comes from an older version is still counted as it was written", 99.0, done.copy(moved = null).kilos, 0.0)
     }
+
+    @Test
+    fun `a free workout grows with what is added, and never repeats an exercise`() {
+        val first = WatchWorkout.free("w", "Free", 0, exercise("bench", 1, "old"), 90, 1_000)
+        assertNull(first.routineId)
+        assertNull("alone it is no superset", first.exercise!!.superset)
+        val over = first.complete(10_000)
+        assertNull(over.now)
+        val more = over.add(exercise("fly", 2, "old"))
+        assertEquals(SetAt(1, 0), more.now)
+        assertNull(more.exercise!!.superset)
+        assertEquals(more, more.add(exercise("bench", 3)))
+        assertEquals(more, more.add(exercise("empty", 0)))
+    }
+
+    @Test
+    fun `one more set goes with the numbers of the last one done`() {
+        val over = workout(exercise("bench", 2), exercise("fly", 1)).with(weight = 70.0, reps = 5).complete(10_000).with(weight = 72.5, reps = 4).complete(20_000)
+        assertEquals(0, over.growing)
+        val more = over.oneMore(0)
+        assertEquals("it goes to it", SetAt(0, 2), more.now)
+        assertEquals(WatchSet(3, weight = 72.5, reps = 4), more.set)
+        assertEquals("and the rest goes on", over.restUntil, more.restUntil)
+        assertEquals(SetAt(1, 0), more.complete(30_000).now)
+        assertEquals(over, over.oneMore(9))
+    }
+
+    @Test
+    fun `what can be added on the watch starts with the latest, without repeats`() {
+        val plan = WatchPlan(0, listOf(WatchRoutine("r", "Push", 0, "PressFlatBb", exercises = listOf(exercise("bench"), exercise("fly"), exercise("none", 0)))), recentExercises = listOf(exercise("curl"), exercise("bench", 5)))
+        assertEquals(listOf("curl" to 3, "bench" to 5, "fly" to 3), plan.pickable.map { it.id to it.sets.size })
+    }
 }

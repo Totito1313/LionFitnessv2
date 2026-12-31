@@ -128,7 +128,7 @@ class Surfaces(private val app: WatchApp) {
                 Log.i("Surfaces", "Sin carrusel que poner al día", problem)
             }
         }
-        listOf(NextComplication::class.java, WeekComplication::class.java, BodyComplication::class.java).forEach { ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, it)).requestUpdateAll() }
+        listOf(NextComplication::class.java, WeekComplication::class.java, BodyComplication::class.java, RoutineComplication::class.java).forEach { ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, it)).requestUpdateAll() }
     }
 
     private companion object { const val Settles = 1_500L }
