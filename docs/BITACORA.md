@@ -38,18 +38,40 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Las listas ruedan como las de Samsung.** La curva está medida en sus Ajustes (`sizeAt`): la fila se encoge entera y solo al final, apoyada en el lado del centro; ni se estrecha por los lados ni se apaga.
 - Un VPN en el PC impedía ver el reloj por la red: al apagarlo apareció.
 
+**El mismo entreno en los dos (LF-705), en el S24 Ultra y el Watch9 del autor**
+- **Empezado en uno, aparece en el otro**, también con su app cerrada, con su tiempo y sus series. Completar, decir cuántas más se podían, saltar el descanso, deshacer, terminar y descartar pasan al otro en un
+  segundo o dos. Terminado en el reloj, el teléfono celebra a la vez y se guarda una sola vez.
+- Cada aparato escribe solo su mitad y junta la del otro (`LiveLedger`). La alternativa, que mandara quien empezó, se descartó: con el teléfono lejos dejaba al reloj sin poder tocar nada.
+- **Deshacer va hacia atrás** serie a serie, en el orden en que se hicieron. Antes solo quitaba la última.
+
+**El manejo del reloj, rehecho tras usarlo el autor**
+- **Gestos** (`Swiping`): deslizar vuelve en toda la app viendo lo que hay detrás, y en el entreno lleva a los controles; hacia el otro lado está la lista. Dejar pulsado abre los ajustes. El tema tenía apagado
+  el gesto del sistema, que solo sabe cerrar la app entera, y no había nada en su lugar.
+- **La serie se baja con el dedo:** meta, la última vez, las series una a una y el entreno entero. Arriba el bisel cambia el número; más abajo, mueve la lista. Los números se cambian con el dedo en `Step.Edit`.
+- **«Terminar» se mantiene pulsado** y se va llenando (`HoldPill`).
+- **El carrusel es el de Samsung**, medido fotograma a fotograma: un arco de radio 505, medallas de 203 y 168 puntos y 0,4 s por muesca. Las tres maneras de ver las rutinas comparten barra, sitio y tamaño.
+- **La serie** se ve con el cuerpo al lado o con un número; **las rutinas**, en tarjetas, en carrusel o una por pantalla (`Looks`). Hay favoritas, prearmadas, la semana y los últimos cinco entrenos.
+
+**Contar repeticiones, con grabaciones de verdad**
+- No contaba un press inclinado: miraba dos minutos seguidos, y coger las mancuernas tapa las olas de un press. Ahora mira hacia atrás en tramos cada vez más largos. En la simulación pasa de fallar 60 de 60 a 1.
+- De 16 grabaciones solo dos tenían movimiento. Aflojar el parecido entre repeticiones no las mejora y dobla los falsos positivos al hablar, así que se quedó estricto: hacen falta cuatro parecidas.
+
+**Todo en release.** Desaparece la variante `prueba`: se prueba lo que se publica, con su nombre. `scripts/armar_release.sh` arma y firma los dos.
+
+**Un fallo que no puede repetirse:** el reloj se soltó de ADB a mitad y su APK acabó instalado encima de la app del teléfono, que comparte paquete y firma. Los datos no se perdieron, pero como el número de versión del
+reloj es mayor hubo que subir el del teléfono para volver. Desde ahora se mira el modelo y el APK antes de instalar.
+
 **Una trampa:** en Compose, `lineHeight` no baja del alto natural de Anton (vez y media su tamaño). `Big` mide el texto y se queda con el alto que toca.
 
 **Sin comprobar**
-- Contar series de verdad: las versiones de prueba guardan el movimiento de cada una en `Android/data/…/files/motion`, sin sacarlo del reloj, para afinarlo.
-- Que un entreno del reloj llegue al historial del teléfono. La ida sí se ha visto; la vuelta solo tiene pruebas (`SaveWatchWorkoutTest`).
+- Contar series con peso. Con `-PkeepsMotion`, el reloj guarda el movimiento de cada una en `Android/data/…/files/motion`, sin sacarlo de él, para afinarlo.
 - La Now Bar de Samsung, TalkBack en el reloj y cuánta batería gasta un entreno.
 
 **Por dónde seguir**
-1. Un reloj de verdad: contar series reales y ver llegar el entreno al teléfono.
-2. Pulso y zonas (LF-706), manejar el entreno del teléfono (LF-705), widgets (LF-708), burbujas (LF-709) y carátulas (LF-710).
+1. Contar series con peso y ajustar `RepCounter`.
+2. Pulso y zonas (LF-706), widgets (LF-708), burbujas (LF-709) y carátulas (LF-710). Metas por ejercicio (LF-716).
 3. Entreno libre y libras en el reloj.
-4. Pendiente del autor: qué carátulas se quedan, y vincular su reloj.
+4. Pendiente del autor: qué carátulas se quedan.
 
 Los guiones para probar en el emulador y el plan de muestra están en `Documents/traspaso/artefacto/reloj/pruebas`.
 

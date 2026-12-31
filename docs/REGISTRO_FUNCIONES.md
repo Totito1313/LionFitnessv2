@@ -15,7 +15,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
 | 1 | La 1.0 en Google Play | LF-801 a LF-805 | El autor la probó en su teléfono: «la mayoría de las cosas funcionan muy bien». [Qué falta](PUBLICACION.md) |
-| 2 | Reloj | LF-701 a LF-713 | Ya hay un Galaxy Watch9 para probar. Va a la par que la prueba cerrada. [El plan](RELOJ.md) |
+| 2 | Reloj | LF-701 a LF-716 | Ya hay un Galaxy Watch9 para probar. Va a la par que la prueba cerrada. [El plan](RELOJ.md) |
 | 3 | Suscripción | LF-606 | Necesita la Play Console y los precios |
 
 ## 1xx · Entrenar
@@ -161,17 +161,19 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-701 | App de reloj, para todos los Galaxy Watch y los demás Wear OS | 🟡 | V1, Docs, Pedido | Se hace por partes, de LF-703 a LF-713. [El plan](RELOJ.md) y [cómo se ve](https://claude.ai/artifact/MBwm3xujJBuNTgKcuf4tyf) |
 | LF-702 | Widgets en la pantalla de inicio del teléfono: «Lo que toca» y «Tu semana» | 🟡 | Docs, Pedido | `PhoneSurfaces` y `PhoneArt`. Cambian de tamaño y con el tema, se ponen desde Ajustes › Inicio y barra y se renuevan a medianoche. Vistos en el lanzador del Pixel, emulado; falta un teléfono de otra marca Cinco más: kilos, fuerza, músculos, mes y racha, cada uno en tres tamaños. |
 | LF-703 | Reloj, base: módulo del reloj, módulo común y lo que se dicen con el teléfono | 🟡 | Docs | `:shared`, `:wear`, `WatchSync`, `WatchInbox` y `SaveWatchWorkoutUseCase`, con prueba. El plan llega a un Galaxy Watch9 de verdad; falta ver volver un entreno, y las libras |
-| LF-704 | Reloj: entrenar entero en él, también sin teléfono | 🟡 | Pedido | Lo que toca, rutinas, serie, contar, cronómetro, esfuerzo, descanso, discos, todo el entreno, controles y resumen. Sigue con la pantalla apagada: cuenta, avisa del descanso y se ve siempre encendida. Bisel por muescas, tacto y tics. Visto en un Galaxy Watch9 de verdad; faltan series reales, el entreno libre y las libras |
-| LF-705 | Reloj: ver y manejar el entreno que va en el teléfono | ⬜ | Pedido | Manda quien empezó el entreno |
+| LF-704 | Reloj: entrenar entero en él, también sin teléfono | 🟡 | Pedido | Lo que toca, rutinas, serie, contar, cronómetro, esfuerzo, descanso, discos, todo el entreno, controles y resumen. Sigue con la pantalla apagada: cuenta, avisa del descanso y se ve siempre encendida. Bisel por muescas, tacto y tics. En Ajustes se elige cómo se ve la serie (un número o el cuerpo) y las rutinas (tarjetas, carrusel o una por pantalla). Con favoritas, prearmadas, la semana y los últimos cinco entrenos. Visto en un Galaxy Watch9 de verdad; faltan series reales, el entreno libre y las libras |
+| LF-705 | Teléfono y reloj: el mismo entreno a la vez, empezado y seguido en cualquiera de los dos | 🟡 | Pedido | `LiveWorkout`, `LiveLedger` y un `LiveLink` en cada lado: cada dato lleva su hora y gana lo último. Visto entre un S24 Ultra y un Galaxy Watch9: empezar en cualquiera, series, esfuerzo, descanso, deshacer, terminar y descartar, también con la otra app cerrada. Falta un entreno largo de verdad. Con la app del teléfono cerrada, Android no deja poner su aviso fijo hasta que se abre |
 | LF-706 | Reloj: pulso y zonas durante el entreno | ⬜ | Pedido | Health Services, en cualquier marca |
 | LF-707 | Reloj: el entreno y el descanso en la Now Bar | 🟡 | Pedido | Publicada como notificación en vivo y *Ongoing Activity* (`WorkoutService`): Wear OS 7 la acepta y deja el león en la carátula. Falta ver si Samsung la enseña en su Now Bar |
 | LF-708 | Reloj: widgets Hoy, Semana, Cuerpo, Kilos, Racha y Récord, en tres tamaños | ⬜ | Pedido | De tarjeta entera en los relojes sin One UI 9 |
 | LF-709 | Reloj: burbujas para empezar una rutina desde la carátula | ⬜ | Pedido | Son complicaciones: valen en cualquier carátula |
 | LF-710 | Reloj: carátula propia: Tablero, Cronógrafo, Cuerpo y Hierro | ⬜ | Pedido | La app solo puede ponerla sola una vez |
 | LF-711 | Reloj: composición, oxígeno, pulso en reposo y sueño, de Samsung Health | ⬜ | Pedido | Llegan por Health Connect (LF-504): no se mide dos veces ni hace falta permiso de Samsung |
-| LF-712 | Reloj: contar las repeticiones con el movimiento | 🟡 | Pedido | `RepCounter` está, con prueba sobre movimientos simulados. Falta la pantalla y ajustarlo con series de verdad |
+| LF-712 | Reloj: contar las repeticiones con el movimiento | 🟡 | Pedido | `RepCounter` busca el tramo con ritmo y `RepTally` no olvida lo contado. Empieza solo al acabar el descanso, vibra con cada una y se corrige con el bisel. Afinado con las primeras grabaciones de un reloj; faltan series con peso |
 | LF-713 | Reloj: descanso que espera al pulso y cuánto costó el entreno | ⬜ | Propuesta | Se decide probándolo |
 | LF-714 | Teléfono: qué ejercicios sabe contar el reloj, y cuáles repeticiones contó | 🟡 | Pedido | `WatchReps` decide por el ejercicio; el distintivo sale en la ficha y en la lista, y el reloj pequeño junto a cada serie que contó (`countedByWatch`, tabla 32). Solo con un reloj con la app. Falta que el reloj las mande |
+| LF-715 | Reloj: pasar solo al descanso al llegar a la meta de la serie | 🟡 | Pedido | Como el «Cambio automático» de Samsung. En Ajustes, apagado de serie. Falta verlo con una serie de verdad |
+| LF-716 | Metas por ejercicio: a qué peso o repeticiones se quiere llegar, y cuánto falta | ⬜ | Pedido | En la ficha del ejercicio y en el reloj, bajo la serie. Hoy el reloj enseña la meta que pone la rutina |
 
 ## 8xx · Publicar y mantener
 

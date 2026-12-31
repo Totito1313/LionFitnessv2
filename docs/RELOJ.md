@@ -39,7 +39,9 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 - **El reloj no lleva base de datos.** Guarda tres cosas en archivos: el plan que le mandó el teléfono, el entreno en marcha y los terminados que faltan por entregar. Room sigue siendo la única verdad.
 - **Del teléfono al reloj:** las rutinas, la que toca hoy, el último peso de cada ejercicio, la semana y el aspecto. Va como dato que se queda: llega cuando el reloj aparece.
 - **Del reloj al teléfono:** el entreno entero. El reloj lo borra solo cuando el teléfono dice que lo guardó; si llega dos veces, se guarda una.
-- **Manda quien empezó.** Si el entreno se empieza en el teléfono, el reloj lo enseña y lo maneja; si se empieza en el reloj, es suyo hasta terminar.
+- **Un solo entreno para los dos** (LF-705). Se empieza y se termina en cualquiera. Cada aparato deja escrito lo suyo (`/watch/live/phone` y `/watch/live/watch`) y lee lo del otro: así ninguno pisa al otro.
+  Cada dato lleva su hora y **gana lo último**: cada serie por su lado, el descanso, la pausa y el ejercicio abierto. Una serie hecha solo se quita si alguien la deshizo después. Si uno guarda y el otro descarta,
+  se guarda. Lo que se tocó hace más de tres horas no se revive. Las reglas están en `LiveWorkout`, con prueba, y también con los dos tocando a la vez al azar.
 - **El entreno en marcha se guarda con cada serie**: si el reloj se apaga, al encender sigue donde estaba.
 - **El pulso** sale de Health Services en todas las marcas. El SDK de Samsung solo para lo que Health Services no da.
 
@@ -91,7 +93,7 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 | El contador se equivoca | Nunca guarda solo, y se puede apagar en los controles |
 | Las piezas de los widgets de Wear OS son versiones alfa | Van en su propio paquete dentro de `:wear`; la app no depende de ellas |
 | La batería, con el pulso y la pantalla encendida una hora | El pulso lo agrupa el sistema con la muñeca abajo, y la pantalla en reposo no lleva color ni segundos |
-| El reloj y el teléfono cambian lo mismo a la vez | Manda quien empezó; el otro pide, no escribe |
+| El reloj y el teléfono cambian lo mismo a la vez | Gana lo último, dato por dato, y una serie hecha no se pierde por llegar tarde |
 
 ## Fuentes
 
