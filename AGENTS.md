@@ -85,10 +85,11 @@ desinstalar y se pierden los datos de la prueba. La de publicar es otra (`LION_U
 ## Comandos
 
 ```bash
-./gradlew :shared:test :app:testDebugUnitTest :app:assembleDebug # todo
+./gradlew :shared:test :wear:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug # todo
 ./gradlew :app:testDebugUnitTest --tests '*LogSetTest*' # una clase
 ./gradlew :app:bundlePrueba :app:packagePruebaUniversalApk # el AAB de tienda y el APK que sale de él, para el teléfono
 ./gradlew :app:assemblePrueba                           # solo el APK, con firma release
+./gradlew :wear:assemblePrueba                          # el APK del reloj, con la misma firma que el del teléfono
 python3 scripts/build_exercise_catalog.py               # rehace el catálogo incluido
 python3 scripts/build_server_exercises.py               # nombres y repetidos del catálogo del servidor
 python3 scripts/capturas/capturas.py                    # todas las pantallas, en claro y oscuro

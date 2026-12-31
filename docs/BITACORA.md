@@ -26,6 +26,8 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Cronómetro** para lo que va por tiempo, y ahí no se pregunta cuántas más se podían.
 - **Arreglos:** la letra de las cifras empujaba los botones fuera de la esfera; seis figuras no se encontraban por su nombre (remo en T, elevaciones en Y); el agarre su**pino** se tomaba por hacer el pino y no contaba.
 
+- **LF-714 visto** en el teléfono emulado, en claro y en oscuro: el reloj pequeño en la lista y «Tu reloj cuenta las repeticiones» en la ficha. Falta ver el icono junto a una serie contada.
+
 **Una trampa:** en Compose, `lineHeight` no baja del alto natural de Anton (vez y media su tamaño). `Big` mide el texto y se queda con el alto que toca.
 
 **Sin comprobar**

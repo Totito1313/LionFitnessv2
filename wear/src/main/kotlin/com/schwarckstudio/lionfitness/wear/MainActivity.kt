@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -16,14 +17,13 @@ import com.schwarckstudio.lionfitness.wear.ui.WatchRoot
 class MainActivity : ComponentActivity() {
     private val model: WatchViewModel by viewModels()
 
-    /** Sin él se entrena igual; solo falta verlo desde la carátula. */
-    private val askToNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             val state by model.state.collectAsStateWithLifecycle()
             val isTraining = state.workout != null
+            // Sin él se entrena igual; solo falta verlo desde la carátula
+            val askToNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
             LaunchedEffect(isTraining) { if (isTraining && Build.VERSION.SDK_INT >= 33) askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS) }
             // A mitad de una serie se mira la cuenta: que no se atenúe. El resto del tiempo manda el reloj
             val isCounting = isTraining && (state.step == Step.Counting || state.step == Step.Timing)
