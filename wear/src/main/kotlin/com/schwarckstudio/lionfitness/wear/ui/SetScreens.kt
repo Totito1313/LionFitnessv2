@@ -104,7 +104,7 @@ fun SetScreen(workout: WatchWorkout, state: WatchUiState, look: Look, model: Wat
             Rolling(list, top = 0, hasBar = { !isOnTop }) {
                 item(key = "set") { Box(Modifier.fillMaxWidth().height(px(FirstPage))) { if (isByBody) ByBody(numbers, look, isWoman) else ByNumber(numbers, look, isWoman) } }
                 item(key = "goal") { AboutSet(numbers, workout) }
-                if (workout.pulse.count > 0) item(key = "pulse") { PulseCard(workout.pulse.average, workout.pulse.top, workout.pulse.zones.map { it / 1000 }, state.beat?.calories ?: 0) }
+                if (workout.pulse.count > 0) item(key = "pulse") { PulseCard(workout.pulse.average, workout.pulse.top, workout.pulse.zones.map { it / 1000 }, state.beat?.calories ?: 0, workout.pulse.line.since(workout.startedAt)) }
                 item(key = "all") { Say(stringResource(R.string.done_of, workout.name, workout.setsDone, workout.exercises.sumOf { it.sets.size }), 25, Modifier.rolls().width(px(350)).padding(top = px(10))) }
                 exercisePills(workout, if (isByBody) look.deep else Veil, look, model::jumpTo)
                 if (exercise.bar != null) item { RollingPill(stringResource(R.string.plates), stringResource(R.string.plates_detail), Veil, null, { model.show(Step.Plates) }, plate = StrongVeil, lead = { Glyph(UiIcons.Plates, 38) }) }

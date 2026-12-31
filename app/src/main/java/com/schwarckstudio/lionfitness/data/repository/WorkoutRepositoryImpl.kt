@@ -20,7 +20,7 @@ class WorkoutRepositoryImpl @Inject constructor(
 
     override suspend fun updateWorkout(session: WorkoutSessionEntity, sets: List<WorkoutSetEntity>, others: List<WorkoutSetEntity>) = workoutDao.updateWorkout(session, sets, others)
 
-    override suspend fun keepPulse(sessionId: String, average: Int, top: Int, zones: String?) = workoutDao.keepPulse(sessionId, average, top, zones)
+    override suspend fun keepPulse(sessionId: String, average: Int, top: Int, zones: String?, line: String?) = workoutDao.keepPulse(sessionId, average, top, zones, line)
 
     override suspend fun deleteSession(sessionId: String) {
         workoutDao.deleteSession(sessionId)

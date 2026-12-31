@@ -3,6 +3,29 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 31 de diciembre de 2026, tercera tanda · Los dos aparatos de verdad
+
+Probado en un S24 Ultra y un Galaxy Watch9 a la vez.
+
+**Hecho**
+- **La tarjeta del entreno no abría** (había que tocarla varias veces). Si el reloj descartaba un entreno, quedaba guardado que «se cerró fuera», y la pantalla de todos los siguientes se cerraba nada más abrirse. Ahora es un aviso que
+  se pierde si nadie está mirando (`closedElsewhere`), con prueba.
+- **La curva del pulso** (LF-706), en el detalle del entreno, en la hoja del reloj al entrenar y en el reloj. Se guarda resumida: nunca más de 120 tramos (`PulseLine`, tabla 35). A los entrenos en que no la midió LionFitness se la trae
+  Health Connect, si la persona dio el permiso del pulso.
+- **Widgets del teléfono** (LF-702) con el dibujo de los del reloj: píldora en una fila, tarjeta en dos o más. Nuevo, el último récord. Y la semana en píldora también en Inicio («Como en el reloj»).
+- **Widgets del reloj** (LF-708) a la medida real de la pantalla: el sistema da la medida sin el margen, y salían cortados.
+- **La cuenta** (LF-712): una cresta falsa al colocar el brazo tapaba a la primera repetición. En la base sube de 68 a 69 % exactas y pica menos en los descansos.
+- **Sueño, oxígeno, pulso al dormir, VO₂ y gasto en reposo** (LF-711), en Composición.
+
+**Sin comprobar**
+- Los widgets del teléfono puestos en su pantalla de inicio, y las burbujas en otra carátula.
+- Lo de Health Connect con datos de verdad: hace falta que la persona dé los permisos.
+- La cuenta con peso, la batería y TalkBack en el reloj.
+
+**Por dónde seguir**
+1. Subir el AAB del teléfono y el del reloj a la prueba cerrada.
+2. Tablero y Cronógrafo, si el autor los aprueba.
+
 ## 31 de diciembre de 2026, segunda tanda · El reloj, entero: pulso, widgets, carátulas y guías
 
 **Hecho**

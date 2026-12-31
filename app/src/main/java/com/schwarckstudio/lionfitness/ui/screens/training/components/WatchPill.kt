@@ -35,7 +35,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.watch.WatchLinkViewModel
 import com.schwarckstudio.lionfitness.ui.components.watch.WatchStatus
 import com.schwarckstudio.lionfitness.ui.components.watch.WatchTrainingRows
-import com.schwarckstudio.lionfitness.ui.components.watch.ZoneBars
+import com.schwarckstudio.lionfitness.ui.components.watch.PulseCards
 import com.schwarckstudio.lionfitness.ui.components.watch.color
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -78,9 +78,9 @@ fun WatchPill(state: ActiveWorkoutState, modifier: Modifier = Modifier, viewMode
     LionSheet({ isOpen = false }, title = stringResource(if (isShared) R.string.watch_together else R.string.watch_near), subtitle = stringResource(if (isShared) R.string.watch_together_note else R.string.watch_near_note)) {
         WatchStatus(watch, Modifier.padding(bottom = LionSpace.x14))
         val spent = PulseZone.entries.zip(state.heart.zones.ifEmpty { List(PulseZone.entries.size) { 0L } }).associate { (zone, millis) -> zone to millis / 1000 }
-        if (spent.values.any { it > 0 }) LionCard(Modifier.fillMaxWidth().padding(bottom = LionSpace.x10)) {
-            Text(stringResource(R.string.pulse_highest, state.heart.top), Modifier.padding(bottom = LionSpace.x10), LionTheme.colors.TextPrimary, style = LionType.title)
-            ZoneBars(spent)
+        if (state.heart.count > 0) {
+            val sets = state.exercises.flatMap { it.sets }.mapNotNull { set -> set.completedAt?.takeIf { set.isCompleted }?.let { it - state.startTime } }
+            PulseCards(state.heart.average, state.heart.top, state.heart.line.since(state.startTime), spent.takeIf { it.values.any { seconds -> seconds > 0 } }.orEmpty(), sets, Modifier.padding(bottom = LionSpace.x10))
         }
         LionCard(Modifier.fillMaxWidth()) { Column { WatchTrainingRows(looks, viewModel::use) } }
     }

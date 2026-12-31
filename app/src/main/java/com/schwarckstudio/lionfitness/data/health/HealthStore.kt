@@ -64,6 +64,9 @@ interface HealthStore {
 
     /** Null si nada midió el pulso en ese rato, o no hay permiso para saberlo. */
     suspend fun pulse(from: Instant, to: Instant): Pulse?
+
+    /** Cada lectura del pulso de ese rato, con su hora. Vacío si no hay ninguna o no hay permiso. */
+    suspend fun beats(from: Instant, to: Instant): List<Pair<Long, Int>>
 }
 
 @Singleton
@@ -138,13 +141,20 @@ class HealthConnectStore @Inject constructor(@ApplicationContext private val con
         return Pulse((beats[HeartRateRecord.BPM_AVG] ?: return null).toInt(), (beats[HeartRateRecord.BPM_MAX] ?: return null).toInt())
     }
 
+    override suspend fun beats(from: Instant, to: Instant): List<Pair<Long, Int>> {
+        if (!canRead(HeartRateRecord::class)) return emptyList()
+        return read(HeartRateRecord::class, TimeRangeFilter.between(from, to)).flatMap { it.samples }.map { it.time.toEpochMilli() to it.beatsPerMinute.toInt() }
+    }
+
     private suspend fun insert(records: List<Record>) = records.chunked(MOST_AT_ONCE).forEach { client.insertRecords(it) }
 
     /** Todo lo que no escribió esta app. */
-    private suspend fun <T : Record> read(type: KClass<T>, from: Instant): List<T> = buildList {
+    private suspend fun <T : Record> read(type: KClass<T>, from: Instant): List<T> = read(type, TimeRangeFilter.after(from))
+
+    private suspend fun <T : Record> read(type: KClass<T>, time: TimeRangeFilter): List<T> = buildList {
         var page: String? = null
         do {
-            val answer = client.readRecords(ReadRecordsRequest(type, TimeRangeFilter.after(from), pageToken = page))
+            val answer = client.readRecords(ReadRecordsRequest(type, time, pageToken = page))
             addAll(answer.records.filter { it.metadata.dataOrigin.packageName != context.packageName })
             page = answer.pageToken
         } while (page != null)

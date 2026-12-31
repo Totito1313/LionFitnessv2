@@ -544,7 +544,7 @@ fun SummaryScreen(done: DoneOnWatch, state: WatchUiState, look: Look, onClose: (
                 }
             }
         }
-        if (done.averagePulse > 0) item { PulseCard(done.averagePulse, done.topPulse, done.zones, done.calories) }
+        if (done.averagePulse > 0) item { PulseCard(done.averagePulse, done.topPulse, done.zones, done.calories, done.line.since(done.startedAt)) }
         item {
             Card {
                 Say(stringResource(R.string.what_you_did), 25, Modifier.rolls().fillMaxWidth(), align = TextAlign.Start)

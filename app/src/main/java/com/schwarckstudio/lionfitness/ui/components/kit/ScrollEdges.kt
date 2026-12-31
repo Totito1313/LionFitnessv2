@@ -4,6 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -68,6 +69,13 @@ fun Modifier.fadingEdges(grid: LazyGridState): Modifier = edges(vertical = true)
         else -> (last.offset.y + last.size.height - info.viewportEndOffset + info.afterContentPadding) / length
     }
     start to end
+}
+
+/** Las páginas: la que queda a un lado se pierde en el borde. */
+@Composable
+fun Modifier.fadingEdges(pager: PagerState): Modifier = edges(vertical = false) {
+    val at = pager.currentPage + pager.currentPageOffsetFraction
+    at to pager.pageCount - 1 - at
 }
 
 @Composable

@@ -69,7 +69,7 @@ fun WatchTrainingRows(looks: WatchLooks, onUse: (WatchLooks) -> Unit) {
 /** Cuánto se estuvo en cada zona, de la más fuerte a la más suave. [seconds], por zona. */
 @Composable
 fun ZoneBars(seconds: Map<PulseZone, Long>, modifier: Modifier = Modifier) {
-    val most = seconds.values.maxOrNull()?.takeIf { it > 0 } ?: return
+    val most = seconds.values.maxOrNull()?.coerceAtLeast(1) ?: return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         PulseZone.entries.reversed().forEach { zone ->
             val spent = seconds[zone] ?: 0

@@ -338,6 +338,14 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 34 a la 35: la curva del pulso de cada entreno. */
+    val MIGRATION_34_35 =
+            object : Migration(34, 35) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE workout_sessions ADD COLUMN pulseLine TEXT")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -363,6 +371,7 @@ object DatabaseMigrations {
                     MIGRATION_30_31,
                     MIGRATION_31_32,
                     MIGRATION_32_33,
-                    MIGRATION_33_34
+                    MIGRATION_33_34,
+                    MIGRATION_34_35
             )
 }

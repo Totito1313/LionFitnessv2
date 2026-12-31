@@ -40,6 +40,7 @@ import coil3.compose.AsyncImage
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.entity.ProgressPhotoEntity
 import com.schwarckstudio.lionfitness.domain.logic.ShareTopic
+import com.schwarckstudio.lionfitness.domain.logic.pulseLineOf
 import com.schwarckstudio.lionfitness.domain.logic.zonesOf
 import com.schwarckstudio.lionfitness.domain.model.toLook
 import com.schwarckstudio.lionfitness.domain.usecase.previousOf
@@ -65,7 +66,7 @@ import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
 import com.schwarckstudio.lionfitness.ui.components.navigation.barsPadding
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.BottomAction
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.MuscleFocusCard
-import com.schwarckstudio.lionfitness.ui.components.watch.ZoneBars
+import com.schwarckstudio.lionfitness.ui.components.watch.PulseCards
 import com.schwarckstudio.lionfitness.ui.components.workouts.HeavyCard
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportExercisePill
 import com.schwarckstudio.lionfitness.ui.components.workouts.ReportHero
@@ -84,7 +85,6 @@ import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.localWeight
 import com.schwarckstudio.lionfitness.util.text
 import com.schwarckstudio.lionfitness.util.toLocalDate
-import com.schwarckstudio.lionfitness.watch.PulseZone
 import java.io.File
 
 /** Un entreno guardado: cuánto se movió y qué se trabajó, y cada ejercicio con sus series junto a las de la vez anterior. */
@@ -136,7 +136,11 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
                 ReportExercisePill(exercise, previous?.exercises?.find { it.exerciseId == exercise.exerciseId }, previous?.startTime?.toLocalDate(), color, opensFirst = index < OpenAtFirst) { navigator.navigate(Screen.ExerciseDetail(exercise.exerciseId)) }
             }
             item { VisitCard(report.startTime, report.session.endTime ?: report.startTime, report.seconds) }
-            if (report.session.avgHeartRate > 0) item { PulseCard(report.session.avgHeartRate, report.session.maxHeartRate, zonesOf(report.session.pulseZones)) }
+            if (report.session.avgHeartRate > 0) item {
+                val line = remember(report.session.pulseLine) { pulseLineOf(report.session.pulseLine) }
+                val sets = remember(report) { report.exercises.flatMap { it.sets }.map { it.completedAt - report.session.startTime } }
+                PulseCards(report.session.avgHeartRate, report.session.maxHeartRate, line, zonesOf(report.session.pulseZones), sets, margin = LionTheme.tokens.topBar.side.dp)
+            }
             item { WorkoutFeeling(report.id) }
             if (report.volumeKg > 0) item { HeavyCard(report.volumeKg) }
             if (!report.session.note.isNullOrBlank()) item { LionCard(Modifier.fillMaxWidth()) { Text(report.session.note, style = LionType.body, color = LionTheme.colors.TextPrimary) } }
@@ -155,19 +159,6 @@ fun WorkoutDetailsScreen(workoutId: String, viewModel: WorkoutsViewModel = hiltV
 
 /** Los que se enseñan abiertos: con todos, un entreno de ocho no se acabaría nunca. */
 private const val OpenAtFirst = 2
-
-/** El pulso que midió el reloj mientras se entrenaba. */
-@Composable
-private fun PulseCard(average: Int, highest: Int, zones: Map<PulseZone, Long>) {
-    val header: @Composable RowScope.() -> Unit = {
-        PillHeader(stringResource(R.string.pulse_title), stringResource(R.string.pulse_highest, highest), stringResource(R.string.pulse_beats, average)) { IconCircle(UiIcons.HeartFilled, color = LionTheme.colors.NegativeText) }
-    }
-    if (zones.values.none { it > 0 }) return LionPill(header = header)
-    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(LionSpace.x12)) {
-        Row(Modifier.fillMaxWidth().padding(end = LionSpace.x6), verticalAlignment = Alignment.CenterVertically, content = header)
-        ZoneBars(zones, Modifier.padding(horizontal = LionSpace.x6).padding(top = LionSpace.x14, bottom = LionSpace.x6))
-    }
-}
 
 /** Las fotos de ese día. */
 @Composable

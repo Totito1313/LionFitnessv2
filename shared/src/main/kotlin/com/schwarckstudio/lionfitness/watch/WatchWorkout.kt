@@ -173,7 +173,7 @@ data class WatchWorkout(
     /** Para el historial; null si no se hizo ninguna serie: eso no es un entreno. */
     fun finish(now: Long, calories: Int = 0): DoneOnWatch? {
         if (setsDone == 0) return null
-        return DoneOnWatch(id, routineId, name, startedAt, now, seconds(now), done.toSortedMap().values.flatten(), pulse.average, pulse.top, calories, moved = kilos(), zones = pulse.zones.map { it / 1000 })
+        return DoneOnWatch(id, routineId, name, startedAt, now, seconds(now), done.toSortedMap().values.flatten(), pulse.average, pulse.top, calories, moved = kilos(), zones = pulse.zones.map { it / 1000 }, line = pulse.line)
     }
 
     private fun changing(at: SetAt, change: (WatchSet) -> WatchSet) =

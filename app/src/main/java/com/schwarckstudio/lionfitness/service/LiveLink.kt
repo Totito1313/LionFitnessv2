@@ -176,7 +176,7 @@ class LiveLink @Inject constructor(
                 ))
                 val here = project(manager.state.value)
                 manager.follow(here.copy(sets = here.sets.map { set -> made[set.key]?.takeIf { !set.isDone } ?: set }))
-                if (done.averagePulse > 0) manager.measured(PulseSoFar(done.averagePulse.toLong(), 1, done.topPulse, done.zones.map { it * 1000 }), done.calories)
+                if (done.averagePulse > 0) manager.measured(PulseSoFar(done.averagePulse.toLong(), 1, done.topPulse, done.zones.map { it * 1000 }, line = done.line), done.calories)
                 finish()
                 // Antes de que nadie lo olvide: que conste que se guardó
                 tell()

@@ -249,8 +249,23 @@ class MigrationTest {
 
         val db = open()
         assertEquals(listOf(121, 158, null), db.workoutDao().getAllSessions().first().single().let { listOf(it.avgHeartRate, it.maxHeartRate, it.pulseZones) })
-        db.workoutDao().keepPulse("w", 125, 160, "0,60,120,30,0")
+        db.workoutDao().keepPulse("w", 125, 160, "0,60,120,30,0", null)
         assertEquals(listOf(125, 160, "0,60,120,30,0"), db.workoutDao().getAllSessions().first().single().let { listOf(it.avgHeartRate, it.maxHeartRate, it.pulseZones) })
+        db.close()
+    }
+
+    @Test
+    fun version34KeepsItsWorkoutsAndTheirPulseHasNoLineYet() = runBlocking {
+        create(34) {
+            execSQL("INSERT INTO workout_sessions (id, name, startTime, endTime, source, totalCalories, avgHeartRate, maxHeartRate, totalVolumeKg, durationSeconds, pulseZones, isSynced, updatedAt) VALUES ('w', 'Empuje', 1, 2, 'PHONE', 0, 121, 158, 0, 0, '0,60,0,0,0', 0, 0)")
+        }
+
+        val db = open()
+        suspend fun kept() = db.workoutDao().getAllSessions().first().single().let { listOf(it.avgHeartRate, it.pulseZones, it.pulseLine) }
+        assertEquals(listOf(121, "0,60,0,0,0", null), kept())
+        db.workoutDao().keepPulse("w", 125, 160, "0,60,0,0,0", "0;5;110,130")
+        db.workoutDao().keepPulse("w", 126, 160, "0,70,0,0,0", null)
+        assertEquals("what does not bring a line does not erase it", listOf(126, "0,70,0,0,0", "0;5;110,130"), kept())
         db.close()
     }
 

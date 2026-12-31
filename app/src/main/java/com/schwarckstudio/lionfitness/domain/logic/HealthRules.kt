@@ -6,6 +6,8 @@ import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.model.BodyMetric
 import com.schwarckstudio.lionfitness.data.model.Vital
 import com.schwarckstudio.lionfitness.util.toLocalDate
+import com.schwarckstudio.lionfitness.watch.PulseLine
+import com.schwarckstudio.lionfitness.watch.PulseSoFar
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -80,5 +82,27 @@ fun workoutsToSend(sessions: List<WorkoutSessionEntity>, sent: Set<String>, sinc
 fun withoutPulse(sessions: List<WorkoutSessionEntity>, now: Long): List<WorkoutSessionEntity> =
     sessions.filter { it.avgHeartRate == 0 && it.maxHeartRate == 0 && (it.endTime ?: 0) > it.startTime && now - it.startTime < PULSE_PATIENCE }
 
+/** De qué entrenos falta la curva del pulso, desde [since]. */
+fun withoutPulseLine(sessions: List<WorkoutSessionEntity>, since: Long): List<WorkoutSessionEntity> =
+    sessions.filter { it.pulseLine == null && it.startTime >= since && (it.endTime ?: 0) > it.startTime }
+
+/**
+ * El entreno con la curva y las zonas que salen de las lecturas de otro aparato, cada una con su hora. Lo que ya se midió aquí no se toca. Null si
+ * son tan pocas que la curva habría que inventarla. [most]: el pulso máximo de la persona.
+ */
+fun WorkoutSessionEntity.heard(read: List<Pair<Long, Int>>, most: Int): WorkoutSessionEntity? {
+    val until = endTime ?: return null
+    val beats = read.filter { it.first in startTime..until }.sortedBy { it.first }.distinctBy { it.first }
+    if (beats.size < LEAST_BEATS || (until - startTime) / beats.size > FARTHEST_BEATS) return null
+    // Un tramo por lectura: con tramos más cortos que lo que tarda en medir, la curva saldría a trozos
+    val apart = beats.zipWithNext { a, b -> b.first - a.first }.sorted().let { it[it.size / 2] }
+    val step = ((apart + PulseLine.FirstStep - 1) / PulseLine.FirstStep).coerceAtLeast(1) * PulseLine.FirstStep
+    val line = beats.fold(PulseLine(step = step)) { line, (at, beat) -> line.plus(beat, at) }.saved(startTime) ?: return null
+    val zones = beats.fold(PulseSoFar()) { heart, (at, beat) -> heart.plus(beat, at, most) }.zones.map { it / 1000 }
+    return copy(pulseLine = line, pulseZones = pulseZones ?: zones.savedZones())
+}
+
+private const val LEAST_BEATS = 5
+private const val FARTHEST_BEATS = 2 * 60_000L
 private const val SAME = 0.05
 private const val PULSE_PATIENCE = 30L * 24 * 60 * 60_000

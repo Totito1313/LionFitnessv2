@@ -256,7 +256,9 @@ data class DoneOnWatch(
     /** Los kilos que se movieron, con lo que de verdad pesa cada ejercicio ([WatchExercise.moved]). */
     val moved: Double? = null,
     /** Los segundos en cada zona de pulso, de la primera a la última. Vacío, sin pulso. */
-    val zones: List<Long> = emptyList()
+    val zones: List<Long> = emptyList(),
+    /** La curva del pulso. Vacía, sin pulso o si viene de una versión que no la guardaba. */
+    val line: PulseLine = PulseLine()
 ) {
     val kilos: Double get() = moved ?: sets.filter { it.type != WatchSet.WARMUP }.sumOf { it.weight * it.reps }
 }

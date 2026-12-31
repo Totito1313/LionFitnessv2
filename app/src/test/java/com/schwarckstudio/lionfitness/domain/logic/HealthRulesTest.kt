@@ -58,6 +58,24 @@ class HealthRulesTest {
         assertEquals(listOf("recent"), withoutPulse(listOf(session("recent", recent, now), session("known", recent, now, pulse = 120), session("ancient", 1_000, 5_000)), now).map { it.id })
     }
 
+    @Test
+    fun `another watch's readings become the line of a workout, and what was measured here stays`() {
+        val start = 1_000_000L
+        val train = session("w", start, start + 10 * 60_000)
+        val read = (0..10).map { minute -> start + minute * 60_000L to 100 + minute * 5 } + (start - 60_000L to 60)
+        val heard = train.heard(read.shuffled(), most = 180)!!
+        assertEquals("0;60;100,105,110,115,120,125,130,135,140,145,150", heard.pulseLine)
+        assertEquals("the zones were already known", "0,1,2,3,4", train.copy(pulseZones = "0,1,2,3,4").heard(read, 180)!!.pulseZones)
+        assertEquals(listOf("w"), withoutPulseLine(listOf(train, heard.copy(id = "drawn"), session("old", 1, 2), session("running", start, null)), since = 10).map { it.id })
+    }
+
+    @Test
+    fun `a handful of readings is not a line`() {
+        val train = session("w", 0, 60 * 60_000)
+        assertEquals(null, train.heard((0..6).map { it * 10 * 60_000L to 120 }, 180))
+        assertEquals(null, train.heard(emptyList(), 180))
+    }
+
     private fun slept(day: LocalDate, fromHour: Int, hours: Int, awake: Long = 0, source: String = "Samsung Health") = at(day, fromHour).let { HealthSleep(it, it + hours * 3_600_000L, awake, source) }
     private fun read(vital: Vital, day: LocalDate, hour: Int, value: Double, source: String = "Samsung Health") = HealthReading(vital, at(day, hour), value, source)
 

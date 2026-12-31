@@ -27,6 +27,8 @@ data class WorkoutSessionEntity(
     val durationSeconds: Long = 0,
     /** Los segundos en cada zona de pulso, de la más suave a la más fuerte, separados por comas. Null: no se midió. */
     val pulseZones: String? = null,
+    /** La curva del pulso, como la escribe `PulseLine.saved`. Null: no se midió, o es de antes de guardarla. */
+    val pulseLine: String? = null,
 
     // --- Sync Status ---
     val isSynced: Boolean = false,

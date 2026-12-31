@@ -23,6 +23,7 @@ import com.schwarckstudio.lionfitness.domain.usecase.CompleteRoutineInPlanUseCas
 import com.schwarckstudio.lionfitness.domain.usecase.FinishWorkoutUseCase
 import com.schwarckstudio.lionfitness.watch.LiveLedger
 import com.schwarckstudio.lionfitness.watch.LiveWorkout
+import com.schwarckstudio.lionfitness.watch.PulseLine
 import com.schwarckstudio.lionfitness.watch.PulseSoFar
 import com.schwarckstudio.lionfitness.watch.WatchBeat
 import com.schwarckstudio.lionfitness.watch.WatchExercise
@@ -253,12 +254,15 @@ class LiveSharedTest {
         assertEquals(180, manager.state.value.liveStats.heartRate)
         assertEquals(90, manager.state.value.liveStats.calories)
         // El reloj, al terminar, manda la cuenta entera: es la que vale
+        val started = manager.state.value.startTime
+        manager.measured(PulseSoFar(142, 1, 181, listOf(0, 60_000, 300_000, 120_000, 5_000), line = PulseLine(started + 10_000, 5_000, listOf(120, 150, 181))), 210)
         manager.measured(PulseSoFar(142, 1, 181, listOf(0, 60_000, 300_000, 120_000, 5_000)), 210)
         manager.completeSet(bench, 0, Mark(60.0, 6), null)
         val id = manager.state.value.sessionId!!
         runBlocking { finish() }
         val saved = runBlocking { workouts.getSessionWithSets(id).first()!! }.session
         assertEquals(listOf(142, 181, "0,60,300,120,5", 210), listOf(saved.avgHeartRate, saved.maxHeartRate, saved.pulseZones, saved.totalCalories))
+        assertEquals("a watch that does not send its line does not erase it", "10;5;120,150,181", saved.pulseLine)
     }
 
     @Test

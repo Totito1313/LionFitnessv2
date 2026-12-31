@@ -34,8 +34,8 @@ interface WorkoutDao {
     @Update
     suspend fun updateSession(session: WorkoutSessionEntity)
 
-    @Query("UPDATE workout_sessions SET avgHeartRate = :average, maxHeartRate = :top, pulseZones = :zones WHERE id = :id")
-    suspend fun keepPulse(id: String, average: Int, top: Int, zones: String?)
+    @Query("UPDATE workout_sessions SET avgHeartRate = :average, maxHeartRate = :top, pulseZones = :zones, pulseLine = COALESCE(:line, pulseLine) WHERE id = :id")
+    suspend fun keepPulse(id: String, average: Int, top: Int, zones: String?, line: String?)
 
     @Update
     suspend fun updateSets(sets: List<WorkoutSetEntity>)

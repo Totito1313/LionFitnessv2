@@ -3,6 +3,7 @@ package com.schwarckstudio.lionfitness.domain.usecase
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSessionEntity
 import com.schwarckstudio.lionfitness.data.local.entity.WorkoutSetEntity
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.domain.logic.saved
 import com.schwarckstudio.lionfitness.domain.logic.savedZones
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutManager
 import com.schwarckstudio.lionfitness.domain.repository.WorkoutRepository
@@ -32,6 +33,7 @@ class FinishWorkoutUseCase @Inject constructor(
             avgHeartRate = state.heart.average,
             maxHeartRate = state.heart.top,
             pulseZones = state.heart.zones.map { it / 1000 }.savedZones(),
+            pulseLine = state.heart.line.saved(state.startTime),
             source = com.schwarckstudio.lionfitness.data.local.entity.DeviceSource.PHONE
         )
 

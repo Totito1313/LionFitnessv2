@@ -873,7 +873,7 @@ class ActiveWorkoutManager @Inject constructor(
     }
 
     /** El pulso del entreno entero, tal como lo midió el reloj. */
-    fun measured(pulse: PulseSoFar, calories: Int) = _state.update { if (it.isActive && pulse.count > 0) it.copy(heart = pulse, isWatchConnected = true, liveStats = it.liveStats.copy(calories = calories)) else it }
+    fun measured(pulse: PulseSoFar, calories: Int) = _state.update { if (it.isActive && pulse.count > 0) it.copy(heart = if (pulse.line.isDrawn) pulse else pulse.copy(line = it.heart.line), isWatchConnected = true, liveStats = it.liveStats.copy(calories = calories)) else it }
 
     private companion object {
         /** Lo que se tarda en cambiar los discos. */
