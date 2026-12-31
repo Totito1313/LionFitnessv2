@@ -522,7 +522,7 @@ private fun Fact(value: String, unit: String) = Column(horizontalAlignment = Ali
 
 /** Con la muñeca abajo: lo justo, en gris y sin fondos, que la pantalla sigue encendida. Cambia una vez por minuto, así que del descanso se dice a qué hora acaba. */
 @Composable
-fun AmbientScreen(workout: WatchWorkout, look: Look) = Dial(look, Color.Black) {
+fun AmbientScreen(workout: WatchWorkout, reps: Int?, look: Look) = Dial(look, Color.Black) {
     val grey = Color(0xFFB4B4BC)
     val until = workout.restUntil
     val at = workout.now
@@ -536,6 +536,10 @@ fun AmbientScreen(workout: WatchWorkout, look: Look) = Dial(look, Color.Black) {
     Column(Modifier.fillMaxSize().padding(top = px(76)), horizontalAlignment = Alignment.CenterHorizontally) {
         Name(workout.exercise?.name ?: workout.name, 30, 19, Modifier.width(px(330)), TextAlign.Center, grey)
         when {
+            reps != null -> {
+                Big("$reps", 150, Modifier.padding(top = px(6)), Color(0xFFE4E4E8))
+                Say(stringResource(R.string.reps), 30, color = grey)
+            }
             until != null -> {
                 Big(hourOf(until), 124, Modifier.padding(top = px(18)), Color(0xFFE4E4E8))
                 Say(stringResource(R.string.rest_until), 30, Modifier.padding(top = px(6)), grey)

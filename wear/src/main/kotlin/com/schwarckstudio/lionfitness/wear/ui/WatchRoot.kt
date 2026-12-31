@@ -27,7 +27,7 @@ fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
     val color = workout?.color ?: state.finishedFrom?.color ?: state.plan?.today?.color
     val look = remember(color) { Look(color?.let(::Color) ?: DefaultAccent) }
     val ambient = rememberAmbientModeManager()
-    if (workout != null && ambient?.currentAmbientMode is AmbientMode.Ambient) return AmbientScreen(workout, look)
+    if (workout != null && ambient?.currentAmbientMode is AmbientMode.Ambient) return AmbientScreen(workout, state.reps.takeIf { state.step == Step.Counting }, look)
     Crossfade(place, animationSpec = tween(180), label = "place") { here ->
         when (here) {
             Place.Home -> HomeScreen(state, look, onStart = model::start, onChoose = { model.choose(true) })

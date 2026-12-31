@@ -67,7 +67,7 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 - **Widgets.** Seis (Hoy, Semana, Cuerpo, Kilos, Racha, Récord), cada uno en burbuja (1×1), pequeño (2×1) y grande (2×2): la misma regla que en el teléfono. Una sola pieza de Glance sirve
   de widget en One UI 9 y de tarjeta a pantalla completa en los anteriores; lo convierte el sistema.
 - **Burbujas.** Son las complicaciones de Wear OS, así que valen en cualquier carátula: empezar lo de hoy, empezar una rutina concreta, la semana y los kilos.
-- **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Que Samsung enseñe ahí apps de otros está
+- **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Hecha (`WorkoutService`) y vista en Wear OS 7. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
 - **Carátula.** Cuerpo, Tablero, Hierro y Cronógrafo, en Watch Face Format. La de Cuerpo enciende los músculos de lo que toca hoy (el dibujo lo da la app como complicación, y cambia solo) y
   lleva el botón que arranca la sesión. Las burbujas y los arcos del borde son **huecos**: aceptan los datos de LionFitness o los de cualquier app, Samsung incluida (batería, tiempo, pasos, energía). La app trae una puesta y la activa con permiso **una sola vez**: después la elige la persona. Solo cabe una por app, así

@@ -19,20 +19,27 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - La carátula con forma de disco se descartó. Van Cuerpo (con lo que toca hoy), Tablero, Hierro y Cronógrafo, con huecos para datos de cualquier app.
 - El reloj del autor contestaba al *ping* y callaba en todos los puertos, así que no se pudo vincular por la red; Android Studio tampoco lo veía. Sin causa clara todavía.
 
-**Comprobado:** las pruebas de `:shared` (antes de sus últimos retoques); los dos lados compilan; y en un emulador de teléfono puesto a 480 × 480, con un plan de muestra, se vio lo que toca,
-las rutinas, la serie y la pregunta del esfuerzo.
+**Por la tarde, ya con el emulador de Wear OS 7 (480 × 480)**
+- **Un entreno entero de punta a punta:** lo que toca, serie, contar, esfuerzo, descanso, superserie, última serie, resumen. Cerrada a la fuerza a mitad, vuelve donde estaba.
+- **Con la pantalla apagada sigue** (`WorkoutService`): cuenta repeticiones, vibra al acabar el descanso, se ve siempre encendida y deja el león en la carátula para volver. En pausa deja dormir al reloj.
+- **Contar:** se le movió el acelerómetro como en una serie: 8 de 8, 6 de 6 y, apagada, 7 de 7. Tocar la pantalla ya no tira la cuenta, y a quien va lento se le espera más antes de darla por acabada.
+- **Cronómetro** para lo que va por tiempo, y ahí no se pregunta cuántas más se podían.
+- **Arreglos:** la letra de las cifras empujaba los botones fuera de la esfera; seis figuras no se encontraban por su nombre (remo en T, elevaciones en Y); el agarre su**pino** se tomaba por hacer el pino y no contaba.
 
-**Sin comprobar** (se paró a mitad a petición del autor)
-- Las pruebas nuevas no se han llegado a correr: `WatchStoreTest`, `WatchPlansTest`, `WatchRepsTest`, la migración a la 32 y la suite entera.
-- Descanso, discos, todo el entreno, controles, resumen y contar repeticiones, en pantalla. Nada en un reloj de verdad ni en el emulador de Wear OS.
-- El viaje entre teléfono y reloj, y los distintivos de LF-714 en el teléfono, en claro y en oscuro.
+**Una trampa:** en Compose, `lineHeight` no baja del alto natural de Anton (vez y media su tamaño). `Big` mide el texto y se queda con el alto que toca.
+
+**Sin comprobar**
+- Nada en un reloj de verdad. El contador solo ha visto movimientos simulados: la versión de desarrollo guarda cada serie en `files/motion-*.csv` para afinarlo con las de verdad.
+- El viaje entre dos aparatos. Las dos mitades tienen prueba (`WatchStoreTest`, `SaveWatchWorkoutTest`), pero nunca se han hablado.
+- La Now Bar de Samsung, TalkBack en el reloj y cuánta batería gasta un entreno.
 
 **Por dónde seguir**
-1. Correr esas pruebas y la suite. Luego, el emulador de Wear OS 7 de 480 × 480 que está instalando el autor («Galaxy Watch9 44mm»).
-2. Recorrer lo que falta. Los guiones y el plan de muestra están en `Documents/traspaso/artefacto/reloj/pruebas` (`plan.json` va en `files/` de la app).
-3. Por pulir: el cuerpo apagado detrás de la serie, que está en el diseño y no en el código; la hora sin «a. m.»; y que el nombre no roce el brazo en «Hoy».
-4. Después: el servicio que mantiene el entreno con la pantalla apagada, el pulso (LF-706) y la Now Bar (LF-707).
-5. Pendiente del autor: qué carátulas se quedan, y vincular su reloj.
+1. Un reloj de verdad: contar series reales y ver llegar el entreno al teléfono.
+2. Pulso y zonas (LF-706), manejar el entreno del teléfono (LF-705), widgets (LF-708), burbujas (LF-709) y carátulas (LF-710).
+3. Entreno libre y libras en el reloj.
+4. Pendiente del autor: qué carátulas se quedan, y vincular su reloj.
+
+Los guiones para probar en el emulador y el plan de muestra están en `Documents/traspaso/artefacto/reloj/pruebas`.
 
 ## 28 de diciembre de 2026, segunda tanda · Lo que pide Google para la 1.0, y la rutina que se abría con la anterior
 

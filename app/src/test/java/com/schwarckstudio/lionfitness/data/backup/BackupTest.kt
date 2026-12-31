@@ -181,6 +181,7 @@ class BackupTest {
                 it.execSQL("ALTER TABLE routine_sets DROP COLUMN percent")
                 it.execSQL("ALTER TABLE routine_exercise_cross_ref DROP COLUMN timing")
                 it.execSQL("ALTER TABLE workout_sets DROP COLUMN supersetId")
+                it.execSQL("ALTER TABLE workout_sets DROP COLUMN countedByWatch")
                 it.execSQL("DROP TABLE journal_entries")
                 it.execSQL("DROP TABLE progress_photos")
                 it.execSQL("DROP TABLE gym_visits")
