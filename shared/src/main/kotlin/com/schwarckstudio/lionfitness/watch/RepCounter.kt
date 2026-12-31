@@ -51,7 +51,7 @@ object RepCounter {
     private const val Apart = 0.68
     private const val Gap = 2.3
     /** Entre qué alturas está una repetición, si la de en medio mide 1. */
-    private const val Low = 0.63
+    private const val Low = 0.7
     private const val High = 2.75
     /** Lo que se le pide a la primera y a la última: parecerse, medir parecido y llegar a tiempo. */
     private const val LeastAlike = 0.46
@@ -60,6 +60,9 @@ object RepCounter {
     private const val EdgeHigh = 2.6
     private const val EdgeLate = 1.4
     private const val WholeEdge = 0.6
+    /** Lo que separa a dos valles si solo hay una repetición entre ellos, en repeticiones. */
+    private const val LeastUnseen = 0.6
+    private const val MostUnseen = 1.4
 
     fun count(motions: List<Motion>): RepCount {
         if (motions.size < 2 || motions.last().millis - motions.first().millis < 3_000) return RepCount.None
@@ -140,7 +143,10 @@ object RepCounter {
         if (reps.isEmpty()) return RepCount.None
         val pace = reps.zipWithNext { a, b -> (b - a).toDouble() }.median().takeIf { it > 0 } ?: each.toDouble()
         val isSure = reps.size >= FewestSure && rhythm.strength >= LeastRhythm
-        return RepCount(reps.size, isSure, (size - 1 - reps.last()) * Step, (pace * Step).toLong(), isLikely = isSure || reps.size >= FewestSure && rhythm.strength >= LeastLikely)
+        // Entre dos valles seguidos hubo una cresta, aunque no se viera
+        val other = if (reps === up) down else up
+        val unseen = other.zipWithNext().count { (a, b) -> a > reps.first() && b < reps.last() && b - a in (pace * LeastUnseen).toInt()..(pace * MostUnseen).toInt() && reps.none { it in a..b } }
+        return RepCount(reps.size + unseen, isSure, (size - 1 - reps.last()) * Step, (pace * Step).toLong(), isLikely = isSure || reps.size >= FewestSure && rhythm.strength >= LeastLikely)
     }
 
     /** Si la primera y la última miden algo parecido a las demás. */
@@ -157,7 +163,8 @@ object RepCounter {
         val near = tops.filter { it >= rhythm.from }
         if (near.size < 2) return near
         val height = near.map { prominence(whole, it, each) }.median()
-        val good = tops.filter { prominence(whole, it, each) in height * Low..height * High }
+        // Se vuelven a buscar entre las que sobresalen: el gesto de colocar el brazo deja una cresta que no es nada, y por estar cerca tapaba a la primera repetición
+        val good = crests(wave, each) { prominence(whole, it, each) in height * Low..height * High }
         // Los tramos sin saltos; el que vale es el que más pisa el rato en el que se vio el ritmo
         val runs = mutableListOf<MutableList<Int>>()
         for (top in good) {
@@ -183,9 +190,9 @@ object RepCounter {
         return run.subList(first, last + 1)
     }
 
-    private fun crests(wave: DoubleArray, each: Int): List<Int> {
+    private fun crests(wave: DoubleArray, each: Int, isGood: (Int) -> Boolean = { true }): List<Int> {
         val apart = (each * Apart).toInt().coerceAtLeast(1)
-        val tops = (1 until wave.size - 1).filter { wave[it] > 0 && wave[it] >= wave[it - 1] && wave[it] > wave[it + 1] }.sortedByDescending { wave[it] }
+        val tops = (1 until wave.size - 1).filter { wave[it] > 0 && wave[it] >= wave[it - 1] && wave[it] > wave[it + 1] && isGood(it) }.sortedByDescending { wave[it] }
         val kept = java.util.TreeSet<Int>()
         for (top in tops) {
             val before = kept.floor(top)

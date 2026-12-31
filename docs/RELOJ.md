@@ -68,20 +68,22 @@ además ya llega a los Watch6, 7 y 8. Trae widgets de dos tamaños y la notifica
 ### Cuánto acierta la cuenta
 
 Medido el 31-dic-2026 con [MM-Fit](https://mmfit.github.io/) (21 personas, relojes en las dos muñecas, 1.232 series con sus repeticiones anotadas) y con series del autor. Los datos no están en el repositorio.
-Media base sirvió para afinar y la otra media para comprobar: con las personas que no había visto, **67 % exactas y 90 % con una de diferencia**.
+Media base sirvió para afinar y la otra media para comprobar: con las personas que no había visto, **67 % exactas y 90 % con una de diferencia**. Con la base entera, tras el último cambio, 69 % y 93 %.
 
 | Ejercicio | Exactas | Con ±1 |
 |---|---|---|
-| Elevaciones laterales | 94 % | 99 % |
-| Remo con mancuernas | 91 % | 100 % |
-| Sentadilla | 82 % | 97 % |
-| Flexiones | 64 % | 87 % |
-| Press de hombro | 49 % | 94 % |
-| Abdominales | 48 % | 85 % |
-| Extensión de tríceps | 33 % | 81 % |
+| Elevaciones laterales | 96 % | 99 % |
+| Remo con mancuernas | 93 % | 100 % |
+| Sentadilla | 82 % | 98 % |
+| Flexiones | 68 % | 90 % |
+| Press de hombro | 49 % | 93 % |
+| Abdominales | 48 % | 88 % |
+| Extensión de tríceps | 34 % | 86 % |
 
 - El curl de esa base es alterno (cada muñeca hace la mitad), y así lo cuenta: cinco de cada diez.
-- En los descansos cuenta algo que no era en 20 de 1.160 ratos. Si pasa, la serie de verdad ocupa su sitio.
+- En los descansos cuenta algo que no era en 18 de 1.160 ratos. Si pasa, la serie de verdad ocupa su sitio.
+- La primera repetición se puede perder si sale pegada al gesto de colocar el brazo y este viene de casi media vuelta. Pedirle menos a esa primera hacía contar de más en flexiones y abdominales.
+- Fiarse antes, con cinco parecidas y un ritmo flojo, se probó y se dejó: en los descansos picaba el triple.
 - Las series del autor (press inclinado y laterales, de 10): 10, 10, 11 y 10.
 - La última repetición, llegando al fallo, puede tardar casi el doble: se admite hasta un 40 % más que las de en medio.
 

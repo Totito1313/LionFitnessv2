@@ -94,6 +94,26 @@ class RepCounterTest {
         counts(8, other)
     }
 
+    /** Laterales tal como los hizo el autor: el brazo viene de otro lado, y la primera sale pegada a ese gesto. */
+    @Test
+    fun `the first rep counts even right after bringing the arm over`() {
+        val got = listOf(100.0, 115.0).flatMap { from ->
+            (1..12).map { seed ->
+                val motions = Recorder(seed, 0.4).apply {
+                    fun at(degrees: Double) = (degrees / 180 * PI).let { add(g * cos(it), g * sin(it), 0.0) }
+                    repeat(4 * hz) { at(from) }
+                    repeat(hz) { step -> at(from * (1 + cos(PI * step / hz)) / 2) }
+                    repeat(9) { rep ->
+                        repeat((2.0 * hz).toInt()) { step -> at(70 * (1 - cos(2 * PI * step / (2.0 * hz))) / 2) }
+                        repeat(((1.3 + 0.5 * ((rep * 7 + seed) % 4) / 3) * hz).toInt()) { at(0.0) }
+                    }
+                }.motions
+                live(motions).reps
+            }
+        }
+        assertEquals(List(24) { 9 }, got)
+    }
+
     @Test
     fun `racking the bar is not a rep`() {
         val before = Recorder(5, 0.4).apply {
