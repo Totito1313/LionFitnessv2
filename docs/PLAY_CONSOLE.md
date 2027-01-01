@@ -165,6 +165,21 @@ Tipo `health` (`FOREGROUND_SERVICE_HEALTH`). Uso: **seguimiento de la actividad 
 
 Pide un vídeo: empezar una rutina, completar una serie, salir de la app, enseñar la notificación contando y volver.
 
+## El reloj
+
+Mismo paquete y misma llave que el teléfono; otro AAB, en otro canal.
+
+1. *Probar y publicar › Configuración avanzada › Formatos › Añadir formato › Wear OS*.
+2. Subir una captura del reloj (cuadrada, de 384 × 384 o más, solo la pantalla) y su AAB a un canal de prueba **de Wear OS**.
+3. Volver a esa página, apuntarse a Wear OS y aceptar su revisión.
+
+| Permiso del reloj | Por qué |
+|---|---|
+| `health.READ_HEART_RATE` (`BODY_SENSORS` hasta Wear OS 5) | La persona empieza un entreno y ve su pulso y su zona. Solo se mide mientras entrena |
+| `ACTIVITY_RECOGNITION` · `HIGH_SAMPLING_RATE_SENSORS` | Contar las repeticiones con el movimiento de la muñeca. El movimiento se mira al momento y no se guarda |
+| `FOREGROUND_SERVICE_HEALTH` | El entreno sigue con la pantalla apagada: cuenta, mide el pulso y avisa del descanso |
+| `PUSH_WATCH_FACES` · `SET_PUSHED_WATCH_FACE_AS_ACTIVE` | La persona elige una carátula de LionFitness en Ajustes y la app la pone. Lo pide en ese momento |
+
 ## Quién revisa lo denunciado
 
 Comunidad esconde sola lo que denuncian tres personas. Aun así alguien tiene que mirarlo: en Supabase, `public.reports` (Comunidad) y `private.flags` (respuestas de la IA y

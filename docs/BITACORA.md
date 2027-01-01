@@ -25,7 +25,7 @@ Probado en un S24 Ultra y un Galaxy Watch9 a la vez.
 - La cuenta con peso, la batería y TalkBack en el reloj.
 
 **Por dónde seguir**
-1. Subir el AAB del teléfono y el del reloj a la prueba cerrada.
+1. La política de privacidad de la web: no nombra el reloj ni el sueño, el oxígeno, el VO₂ y el gasto en reposo. Después, firmar los dos AAB y subirlos, cada uno a su canal ([cómo](PLAY_CONSOLE.md#el-reloj)).
 2. El repaso del autor de las nueve carátulas en la muñeca.
 
 ## 31 de diciembre de 2026, segunda tanda · El reloj, entero: pulso, widgets, carátulas y guías
