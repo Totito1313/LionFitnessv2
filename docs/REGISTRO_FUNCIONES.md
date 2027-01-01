@@ -15,7 +15,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | # | Bloque | Códigos | Por qué ahora |
 |---|---|---|---|
 | 1 | La 1.0 en Google Play | LF-801 a LF-805 | El autor la probó en su teléfono: «la mayoría de las cosas funcionan muy bien». [Qué falta](PUBLICACION.md) |
-| 2 | Reloj | LF-701 a LF-719 | Ya hay un Galaxy Watch9 para probar. Va a la par que la prueba cerrada. [El plan](RELOJ.md) |
+| 2 | Reloj | LF-701 a LF-720 | Ya hay un Galaxy Watch9 para probar. Va a la par que la prueba cerrada. [El plan](RELOJ.md) |
 | 3 | Suscripción | LF-606 | Necesita la Play Console y los precios |
 
 ## 1xx · Entrenar
@@ -136,7 +136,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-505 | Recuperar una copia al estrenar la app, sin pasar por Ajustes | ✅ | Repaso | En la primera pantalla del onboarding |
 | LF-503 | Traer el historial de Strong o Hevy | ✅ | Docs | `HistoryImport`: también desde Entrenos vacío. Lo que no se reconoce se pregunta |
 | LF-504 | Health Connect | 🟡 | Docs, Pedido | `HealthSync`: deja los entrenos, comparte peso y grasa en los dos sentidos y lee el pulso de cada entreno. Falta verlo con el permiso dado |
-| LF-506 | Entrenador con IA, con la que cada quien elija | 🟡 | Pedido | `ui/screens/trainer`: chat con Claude, ChatGPT, Gemini, OpenRouter u otra, con la clave de cada quien cifrada en el teléfono. Falta probarlo con una clave de verdad |
+| LF-506 | Entrenador con IA, con la que cada quien elija | 🧊 | Pedido | `ui/screens/trainer`: chat con Claude, ChatGPT, Gemini, OpenRouter u otra, con la clave de cada quien cifrada en el teléfono. **En espera** por decisión del autor: la versión de tienda no lo enseña (`AI_TRAINER` en `app/build.gradle.kts`; con `true` vuelve). «Contárselo a tu IA» sigue: solo copia un texto |
 | LF-507 | Un enlace para que otra IA lea los entrenos (servidor MCP) | 🟡 | Pedido | Función [`mcp`](../supabase/functions/mcp/index.ts), probada en el servidor. En la app, Compartir con tu IA, solo con la nube activa. El servidor propio de cada quien queda para más adelante |
 
 ## 6xx · Cuenta y servidor
@@ -145,10 +145,10 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 |---|---|---|---|---|
 | LF-600 | Usar la app sin cuenta | ✅ | Repaso | Al crear una, se lleva lo que ya se contó |
 | LF-601 | Esquema del servidor en el repo, con permisos por fila | ✅ | Repaso, Pedido | Aplicado, con cada cambio en [`supabase/migrations`](../supabase/migrations) |
-| LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | `SyncEngine` y `SupabaseCloud`, probados contra el servidor. Falta verlo entre dos teléfonos. [Cómo va](FASE_1.md) |
+| LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | `SyncEngine` y `SupabaseCloud`, probados contra el servidor. Falta verlo entre dos teléfonos: más adelante, por decisión del autor. [Cómo va](FASE_1.md) |
 | LF-603 | Recuperar la contraseña y borrar la cuenta | 🟡 | Repaso | Hechos los dos. El correo sale del servidor de Supabase, con tope: falta un SMTP propio |
 | LF-604 | Enlaces de compartir con la app cerrada | ✅ | App | Rutina, sala, gimnasio, amigo, ejercicio y puerta (`lionfitness://`) |
-| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos, la semana entre amigos, **retos en grupo** (gana quien más, o entre todos) y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). Falta usarlo entre personas de verdad |
+| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos, la semana entre amigos, **retos en grupo** (gana quien más, o entre todos) y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). **Hay que pulirla**, Amigos sobre todo: el autor la probó con otra persona y vio detalles que mejorar; los dirá |
 | LF-606 | Suscripción a la nube por Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | ⬜ | Docs, Pedido | Precios por decidir. [Cómo sería](FASE_1.md#3-suscripción) |
 | LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ✅ | Pedido | Página del gimnasio para el socio, y administración en Ajustes › Comunidad. [Cómo es](FASE_1.md#5-gimnasios) |
 | LF-608 | Comparar perfiles | 🧊 | Pedido | |
@@ -177,6 +177,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-717 | Teléfono: el reloj en Ajustes (cómo se ve, qué hace, si está cerca), indicador al entrenar y módulo para apagarlo | 🟡 | Pedido | `WatchCompanion` y `WatchLooks`: se cambia en cualquiera de los dos y vale lo último. La píldora del entreno enseña el pulso con su zona. Falta verlo con el reloj conectado |
 | LF-718 | Invitación al reloj la primera vez, con los dos aparatos dibujados entrenando a la vez | ✅ | Pedido | `TogetherArt`, `WatchMock` y `PhoneMock`: dibujados, con el color de la app. Es el paso `Watch` del comienzo |
 | LF-719 | Guías la primera vez que se llega a una pantalla: se oscurece todo menos lo que se cuenta | ✅ | Pedido | Teléfono: Inicio, entrenar, Progreso y Entrenos (`LionTour`). Reloj: inicio, serie y descanso, con el gesto animado (`Guide`). Se vuelven a pedir en Ajustes |
+| LF-720 | Reloj: lo que pide la revisión de Wear OS: fondo negro en Inicio, la serie y el resumen, y 48 dp en los botones de arriba de Rutinas | ⬜ | Repaso | [Requisitos](https://developer.android.com/docs/quality-guidelines/wear-app-quality) WO-V13 y WO-V2. Hoy van a todo color y miden 30 × 38 dp. No hace falta para la prueba interna; sí, antes de su revisión. Falta que el autor elija cómo |
 
 ## 8xx · Publicar y mantener
 
@@ -187,7 +188,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-801 | Firma propia, versión ligera e informes de fallos | 🟡 | Repaso | Informe que envía la persona (`FaultStore`) y número de versión que sube solo. Falta crear la llave de subida: la hace el autor, con `LION_UPLOAD_KEYSTORE` |
 | LF-802 | `targetSdk` 36 | ✅ | Repaso | Google Play lo exige a las apps nuevas |
 | LF-803 | Licencias de las animaciones, la letra y los datos | 🟡 | Repaso | Página de licencias hecha; iconos, letra y datos, en regla. **Las animaciones de ejercicios no tienen permiso** (son de Gym visual; la licencia MIT del repositorio del que salieron las deja fuera): la versión de tienda sale sin ellas (`EXERCISE_GIFS`) y enseña la figura |
-| LF-804 | Repaso con TalkBack en un teléfono | 🟡 | Repaso | Revisadas 25 pantallas con el árbol de accesibilidad: ningún botón sin nombre. Falta oírlo en un teléfono |
+| LF-804 | Repaso con TalkBack en un teléfono | 🧊 | Repaso | Revisadas 25 pantallas con el árbol de accesibilidad: ningún botón sin nombre. El autor decide no dedicarle más tiempo; los nombres de los botones se quedan |
 | LF-807 | Compose, Kotlin, Gradle, Haze y el resto, en su última versión | ✅ | Pedido | Salieron las librerías que nadie usaba |
 | LF-808 | Lo que Google pide dentro de la app: privacidad, condiciones, aviso de salud y denunciar a la IA | ✅ | Norma de Google Play | Enlaces en *Acerca de*, el acceso, Comunidad, gimnasios y Health Connect; «Denunciar» en las respuestas de la IA y en los avisos de un gimnasio (`private.flags`). Las tres páginas están en `schwarckdev.com/lionfitness` |
 | LF-805 | Limpiar la raíz del repo | ✅ | Repaso | Fuera el informe de Android Studio, los iconos y piezas viejos, el registro de un teléfono y lo que cada quien tiene en su IDE |

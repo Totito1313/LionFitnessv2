@@ -3,6 +3,30 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 31 de diciembre de 2026, cuarta tanda · Todo para Google Play
+
+**Hecho**
+- **Qué subir y dónde**, con los textos al día: la ficha con el reloj, las notas de la versión, los motivos de cada permiso y el reloj en su segmento ([`PLAY_CONSOLE.md`](PLAY_CONSOLE.md)). El autor tiene una guía con botones de copiar.
+- **Capturas del reloj** para la tienda, en su escritorio: ocho, y otras de repuesto. Son del emulador, con datos de muestra; la cuenta de repeticiones, moviendo su acelerómetro.
+- **La IA, en espera** (LF-506): la versión de tienda no la enseña. Lo decidió el autor.
+- **El vídeo del servicio en primer plano**, grabado con la versión final instalada de cero en un emulador.
+- **Las carátulas en reposo**, medidas: del 1 al 6 % de la pantalla.
+
+**Decidido por el autor**
+- El 31 y el 1 prueba la app de cero, con el reloj. La semana siguiente usa la de Google Play, en la prueba interna. Después, lo que haya notado.
+- Entre dos teléfonos y TalkBack: no hacen falta ahora. Comunidad y manada hay que pulirlas; dirá qué.
+
+**Visto de paso, sin tocar**
+- Al acabar las preguntas, «Cuerpo entero, tres veces» dice debajo «Cada músculo, una vez por semana», y antes, que tres días dan para dos o tres veces. O la cuenta o la frase están mal.
+
+**Sin comprobar**
+- La revisión de Google del reloj: pide fondo negro y botones más grandes (LF-720).
+- La app instalada desde Google Play: lleva otra firma y obliga a desinstalar la de ahora.
+
+**Por dónde seguir**
+1. Subir a la web la política de privacidad nueva, con su visto bueno.
+2. Su repaso de estos dos días.
+
 ## 31 de diciembre de 2026, tercera tanda · Los dos aparatos de verdad
 
 Probado en un S24 Ultra y un Galaxy Watch9 a la vez.

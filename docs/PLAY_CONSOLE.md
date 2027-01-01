@@ -1,6 +1,6 @@
 # Play Console: qué poner en cada sitio
 
-Las respuestas salen del código a 28 de diciembre de 2026. Si la app cambia lo que envía o los permisos que pide, se cambia aquí y en la
+Las respuestas salen del código a 31 de diciembre de 2026. Si la app cambia lo que envía o los permisos que pide, se cambia aquí y en la
 [política de privacidad](https://schwarckdev.com/lionfitness/privacidad/) antes de subir la versión.
 
 ## Crear la app
@@ -53,7 +53,12 @@ HAZLA TUYA
 
 EN COMPAÑÍA, SI QUIERES
 • Comparte un plan con un código, entrena a la vez que tus amigos y publica solo lo que tú elijas.
-• Pregunta a tu IA con tu propia clave.
+
+EN TU RELOJ (WEAR OS)
+• Entrena entero desde la muñeca, también sin el teléfono cerca, o sigue el mismo entreno en los dos.
+• Cuenta las repeticiones de muchos ejercicios con el movimiento y enseña tu pulso y su zona.
+• Mosaicos y complicaciones con lo que toca hoy, tu semana, tu racha y tu último récord.
+• Nueve carátulas propias, en relojes con Wear OS 6 o más nuevo.
 
 TUS DATOS
 Todo se guarda en tu teléfono. La cuenta es opcional y se borra desde la app. No hay anuncios ni herramientas de seguimiento.
@@ -98,12 +103,38 @@ MAKE IT YOURS
 
 TOGETHER, IF YOU LIKE
 • Share a plan with a code, train at the same time as your friends and post only what you choose.
-• Ask your AI with your own key.
+
+ON YOUR WATCH (WEAR OS)
+• Train entirely from your wrist, even without your phone nearby, or follow the same workout on both.
+• It counts reps from your movement on many exercises and shows your heart rate and its zone.
+• Tiles and complications with today’s workout, your week, your streak and your latest record.
+• Nine watch faces of our own, on watches with Wear OS 6 or newer.
 
 YOUR DATA
 Everything is kept on your phone. The account is optional and can be deleted from the app. There are no ads and no tracking tools.
 
 LionFitness is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Talk to a health professional before you start training or if something hurts.
+```
+
+## Notas de la versión
+
+Van en cada subida, en la casilla *Notas de la versión*, tal cual: las etiquetas dicen de qué idioma es cada una. Hasta 500 caracteres por idioma.
+
+```text
+<es-419>
+Primera versión de LionFitness.
+• Sabe qué toca hoy y te deja apuntar cada serie sin perder tiempo.
+• Progreso, récords y un mapa de tu cuerpo.
+• En el reloj: entrena desde la muñeca, con tu pulso y la cuenta de repeticiones.
+Cuéntanos qué falla o qué echas en falta: soporte@schwarckdev.com
+</es-419>
+<en-US>
+First version of LionFitness.
+• It knows today’s workout and lets you log every set without wasting time.
+• Progress, records and a map of your body.
+• On your watch: train from your wrist, with your heart rate and rep counting.
+Tell us what breaks or what you miss: soporte@schwarckdev.com
+</en-US>
 ```
 
 ## Imágenes
@@ -112,7 +143,8 @@ LionFitness is not a medical device and does not diagnose, treat, cure, or preve
 |---|---|
 | Ícono de 512 × 512 | [`tienda/icono-512.png`](tienda/icono-512.png) |
 | Gráfico de 1024 × 500 | [`tienda/grafico-es.png`](tienda/grafico-es.png) y [`tienda/grafico-en.png`](tienda/grafico-en.png) |
-| Capturas de teléfono, de 2 a 8 | Las monta el autor con el estudio de gráficos de su web, a partir de pantallas limpias de la versión de tienda con los datos de muestra. Sin las animaciones de los ejercicios |
+| Capturas de teléfono, de 2 a 8 | Las monta el autor con el estudio de gráficos de su web, a partir de pantallas limpias de la versión de tienda con los datos de muestra. Sin las animaciones de los ejercicios. Verticales, 9:16 |
+| Capturas del reloj, de 1 a 8 | En el escritorio del autor, `LionFitness capturas/reloj`: de la 01 a la 08. 480 × 480, sin marco, sin texto y sin transparencia, como pide Google |
 
 El ícono y el gráfico se rehacen con `python scripts/tienda/imagenes.py`, con el logo y el cuerpo que dibuja la app.
 
@@ -125,11 +157,11 @@ El ícono y el gráfico se rehacen con `python scripts/tienda/imagenes.py`, con 
 | Público objetivo | 16-17 y 18 o más. Ninguna franja de menores de 16: es lo que dicen las condiciones |
 | Clasificación (IARC) | «Todas las demás apps». Sin violencia, sexo, drogas ni apuestas. **Sí** hay interacción entre personas y contenido suyo. No comparte la ubicación. No vende bienes digitales en la 1.0 |
 | Noticias · gobierno · finanzas | No · no · ninguna |
-| Contenido generado con IA | Sí: el Entrenador, con la clave de cada persona. Cada respuesta tiene «Denunciar» sin salir de la app |
+| Contenido generado con IA | No: el Entrenador está en espera y la versión de tienda no lo enseña (`AI_TRAINER`). Si vuelve, aquí va «Sí»: cada respuesta tiene «Denunciar» sin salir de la app |
 
 ## Seguridad de los datos
 
-¿Recoge datos? **Sí.** ¿Los comparte? **No**: Supabase los guarda por encargo nuestro, y lo que va a un gimnasio, a un amigo o a una IA lo manda la persona.
+¿Recoge datos? **Sí.** ¿Los comparte? **No**: Supabase los guarda por encargo nuestro, y lo que va a un gimnasio o a un amigo lo manda la persona.
 ¿Viajan cifrados? **Sí.** ¿Se puede pedir que se borren? **Sí:** `https://schwarckdev.com/lionfitness/borrar-cuenta/`.
 
 | Tipo | Qué es | Obligatorio | Para qué |
@@ -138,7 +170,7 @@ El ícono y el gráfico se rehacen con `python scripts/tienda/imagenes.py`, con 
 | Correo electrónico | El de la cuenta | No | Funciones, gestión de la cuenta |
 | Identificadores de usuario | El número interno de la cuenta | No | Funciones, gestión de la cuenta |
 | Otra información personal | Sexo y edad del perfil | No | Funciones |
-| Información de salud | Peso, altura, grasa, medidas, molestias y energía | No | Funciones |
+| Información de salud | Peso, altura, grasa, medidas, molestias y energía, y el pulso de cada entreno. El sueño, el oxígeno, el VO₂ máximo y el gasto en reposo no: no salen del teléfono | No | Funciones |
 | Información de actividad física | Rutinas, entrenos, récords y visitas al gimnasio | No | Funciones |
 | Otro contenido de los usuarios | Publicaciones, comentarios, notas y retos | No | Funciones |
 | Diagnóstico e identificadores del dispositivo | Lo que recoge el lector de códigos de Google al escanear un QR ([su lista](https://developers.google.com/ml-kit/android-data-disclosure)) | No | Análisis |
@@ -179,6 +211,20 @@ Mismo paquete y misma llave que el teléfono; otro AAB, en otro canal.
 | `ACTIVITY_RECOGNITION` · `HIGH_SAMPLING_RATE_SENSORS` | Contar las repeticiones con el movimiento de la muñeca. El movimiento se mira al momento y no se guarda |
 | `FOREGROUND_SERVICE_HEALTH` | El entreno sigue con la pantalla apagada: cuenta, mide el pulso y avisa del descanso |
 | `PUSH_WATCH_FACES` · `SET_PUSHED_WATCH_FACE_AS_ACTIVE` | La persona elige una carátula de LionFitness en Ajustes y la app la pone. Lo pide en ese momento |
+
+## En inglés, para quien revisa
+
+| Dónde | Texto |
+|---|---|
+| Instrucciones de acceso | The whole app works without an account: on the first screen tap “Continue without an account” (“Seguir sin cuenta”). Only Community needs one. Use the test account below to open it. The watch app needs no account. |
+| READ_HEART_RATE | Shows the user their average and maximum heart rate and a heart rate chart for each workout. It is read only for the hours of that workout. If the user also turns on “Sleep, oxygen and fitness”, their average heart rate while asleep is shown too. |
+| READ_SLEEP, READ_OXYGEN_SATURATION, READ_VO2_MAX, READ_BASAL_METABOLIC_RATE | Only if the user turns on “Sleep, oxygen and fitness”. The Body section shows how they slept, their blood oxygen, VO2 max and resting energy, and how these change over time, so they can relate recovery to training. This data stays on the phone: it is not uploaded or shared. |
+| READ_WEIGHT, READ_BODY_FAT | Shows the measurements from the user’s scale in their body charts and in their weight goal. |
+| WRITE_WEIGHT, WRITE_BODY_FAT | Saves the measurements the user types in the app to Health Connect, so they do not have to enter them twice. |
+| WRITE_EXERCISE | Saves each finished workout to Health Connect with its name, start and end, so the user’s other apps can show it. |
+| Reloj: READ_HEART_RATE, BODY_SENSORS, ACTIVITY_RECOGNITION | On the watch, shows the user’s heart rate and zone during a workout they started, and counts repetitions from wrist movement. Heart rate is measured only during the workout. Movement is analysed on the watch as it happens and is not stored or sent. |
+| Servicio en primer plano: qué hace | The user starts a workout and the app keeps a notification with the current exercise, the set and the rest countdown, with buttons to complete the set or skip the rest. On the watch it also measures heart rate and counts repetitions. It starts and ends with the workout, and the user can finish it at any time. |
+| Servicio en primer plano: si se retrasa o se interrumpe | If it were deferred or interrupted, the end-of-rest alert would not arrive on time, and the user would lose the live countdown, the heart rate and the repetition count in the middle of a workout with the screen off. |
 
 ## Quién revisa lo denunciado
 

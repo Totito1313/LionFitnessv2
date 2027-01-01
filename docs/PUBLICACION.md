@@ -29,17 +29,18 @@ Qué falta para publicar, quién lo hace y en qué orden. Lo que exige Google se
 | # | Qué | Detalle |
 |---|---|---|
 | 1 | **Cambiar la política de privacidad de la web** | A 31 de diciembre no nombra el reloj (pulso y movimiento), ni el sueño, el oxígeno, el VO₂ máximo y el gasto en reposo que se leen de Health Connect. Va antes de enviar nada |
-| 2 | El vídeo del servicio en primer plano | Empezar una rutina, completar una serie, salir y enseñar la notificación contando |
+| 2 | El vídeo del servicio en primer plano | Hecho: en el escritorio del autor, `LionFitness para Play Store/Imágenes`. Falta que lo suba a YouTube como «no listado» y pegue el enlace |
 | 3 | Las capturas | Las monta el autor en su web. Las pantallas limpias están en su escritorio. Las del reloj, cuadradas, de 384 × 384 o más, sin marco ni texto |
-| 4 | Quién mira lo denunciado | Decidir quién y cada cuánto. Las condiciones dicen que se revisa |
-| 5 | La cuenta en la `release` | Registrarse, entrar, Google y recuperar la contraseña. Lo demás ya se probó: primer arranque, recuperar una copia y entrenar sin cuenta |
+| 4 | El reloj, para su revisión (LF-720) | Google pide fondo negro y botones de 48 dp: Inicio, la serie y el resumen van a todo color. En reposo, las nueve carátulas encienden del 1 al 6 % de la pantalla, y el tope es el 15 % |
+| 5 | Quién mira lo denunciado | Decidir quién y cada cuánto. Las condiciones dicen que se revisa |
+| 6 | La cuenta en la `release` | Registrarse, entrar, Google y recuperar la contraseña. Lo demás ya se probó: primer arranque, recuperar una copia y entrenar sin cuenta |
 
 ## Orden
 
 1. La política de privacidad y los dos AAB firmados.
 2. Crear la app en Play Console y rellenarla con [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md).
 3. Prueba interna: el autor y quien quiera, al momento.
-4. Prueba cerrada, 14 días con 12 personas o más. Mientras, lo que falle se arregla.
+4. Prueba cerrada, 14 días con 12 personas o más. Mientras, lo que falle se arregla. La **prueba abierta** (la beta a la que se apunta cualquiera) solo existe después, con el acceso a producción.
 5. Producción, por partes: primero al 20 % de la gente.
 
 El reloj (LF-701) va en la misma ficha, con el mismo paquete y la misma llave, pero **en su propio canal**: [cómo se añade](PLAY_CONSOLE.md#el-reloj). Google lo revisa aparte, así que puede ir a la par o después sin
