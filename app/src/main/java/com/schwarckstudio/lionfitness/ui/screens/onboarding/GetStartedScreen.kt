@@ -47,6 +47,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
 import com.schwarckstudio.lionfitness.ui.screens.bring.rememberBringHistory
 import com.schwarckstudio.lionfitness.ui.screens.settings.BackupTask
@@ -61,7 +62,7 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 /** Lo primero que se ve: a qué se viene. Empezar no pide cuenta; quien ya la usaba trae lo suyo. */
 @Composable
 fun GetStartedScreen(onStart: () -> Unit, onAccount: () -> Unit, onRestored: () -> Unit, viewModel: GetStartedViewModel = hiltViewModel()) {
-    val color = LionTheme.colors.RoutinePush
+    val color = LionTheme.colors.RoutinePush.asGround()
     val ink = LionTheme.colors.OnDark
     var asks by rememberSaveable { mutableStateOf(false) }
     LightStatusIcons(true)

@@ -2341,6 +2341,9 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_font">Letra</string>
     <string name="settings_font_note">Cada una, escrita con la suya</string>
+    <string name="settings_saver">Ahorro de batería</string>
+    <string name="settings_saver_note">Todo el fondo en negro: en tu pantalla, apagado. El tema, el fondo y el Frost vuelven como estaban al apagarlo</string>
+    <string name="find_saver">batería negro oled amoled ahorrar gastar oscuro</string>
     <string name="settings_less_motion">Menos animaciones</string>
     <string name="settings_opening">Animación al abrir</string>
     <string name="settings_opening_note">El león que ruge al entrar en la app</string>
@@ -3581,6 +3584,7 @@
     <string name="watch_shelf_cards">Tarjetas</string>
     <string name="watch_shelf_carousel">Carrusel</string>
     <string name="watch_shelf_pages">Una a una</string>
+    <string name="watch_saver_note">Fondo negro en todas las pantallas del reloj. Va aparte del ahorro del teléfono</string>
     <string name="watch_stays_on">Pantalla encendida</string>
     <string name="watch_stays_on_note">Mientras haces la serie</string>
     <string name="watch_feel">Cómo se siente</string>

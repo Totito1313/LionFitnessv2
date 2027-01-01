@@ -57,6 +57,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.screens.training.components.PosterPill
@@ -148,7 +149,7 @@ internal fun WorkoutPoster(post: PostedWorkout) {
     val work = remember(post) { post.work.toWork() }
     val color = routineColor(post.color, remember(work) { kindOf(listOf(work to 1)) })
     val ink = LionTheme.colors.OnDark
-    Box(Modifier.fillMaxWidth().clip(LionShapes.Card).background(color)) {
+    Box(Modifier.fillMaxWidth().poster(color, LionShapes.Card)) {
         Row(Modifier.fillMaxWidth().padding(LionSpace.x16), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                 Text(post.name, color = ink, style = LionType.section, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -166,7 +167,7 @@ internal fun WorkoutPoster(post: PostedWorkout) {
                     Text(pluralStringResource(R.plurals.profile_records, post.records, post.records), color = ink, style = LionType.secondary.copy(fontWeight = FontWeight.Bold))
                 }
             }
-            if (!work.isEmpty) PosterBodies(work, Modifier.height(LionSize.Tile * 1.8f))
+            if (!work.isEmpty) PosterBodies(work, Modifier.height(LionSize.Tile * 1.8f), tone = color)
         }
     }
 }
@@ -186,7 +187,7 @@ internal fun RecordPoster(post: PostedRecord) = Row(
 @Composable
 internal fun BadgePoster(post: PostedBadge) {
     val kind = BadgeKind.entries.find { it.name == post.badge } ?: return
-    Row(Modifier.fillMaxWidth().clip(LionShapes.Card).background(kind.color).padding(LionSpace.x16), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
+    Row(Modifier.fillMaxWidth().poster(kind.color, LionShapes.Card).padding(LionSpace.x16), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
         Icon(kind.icon, null, Modifier.size(LionSize.Large), LionTheme.colors.OnDark)
         Column {
             Text(kind.label, color = LionTheme.colors.OnDark, style = LionType.section)
@@ -215,7 +216,7 @@ internal fun RoutinePoster(post: PostedRoutine, onKeep: (() -> Unit)?) {
     val work = remember(post) { post.work.toWork() }
     val ink = LionTheme.colors.OnDark
     val color = routineColor(post.routine.color, remember(work) { kindOf(listOf(work to 1)) })
-    Column(Modifier.fillMaxWidth().clip(LionShapes.Card).background(color).padding(LionSpace.x16), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
+    Column(Modifier.fillMaxWidth().poster(color, LionShapes.Card).padding(LionSpace.x16), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                 Text(post.routine.name, color = ink, style = LionType.section, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -223,7 +224,7 @@ internal fun RoutinePoster(post: PostedRoutine, onKeep: (() -> Unit)?) {
                 Text(pluralStringResource(R.plurals.feed_exercises, exercises.size, exercises.size), color = ink, style = LionType.secondary.copy(fontWeight = FontWeight.Bold))
                 Text(exercises.sortedBy { it.orderIndex }.take(3).joinToString(", ") { it.exerciseName }, color = ink, style = LionType.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (!work.isEmpty) PosterBodies(work, Modifier.height(LionSize.Tile * 1.6f))
+            if (!work.isEmpty) PosterBodies(work, Modifier.height(LionSize.Tile * 1.6f), tone = color)
         }
         if (onKeep != null) PosterPill(onKeep, Modifier.fillMaxWidth(), filled = true) { on ->
             Icon(UiIcons.Save, null, Modifier.size(LionIcon.Row), on)

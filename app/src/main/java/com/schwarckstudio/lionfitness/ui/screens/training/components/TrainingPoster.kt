@@ -77,6 +77,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
 import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
@@ -84,6 +85,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.frostFill
 import com.schwarckstudio.lionfitness.ui.components.kit.frostPanel
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.components.kit.solid
 import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.trainingWaves
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.PosterButton
@@ -114,7 +116,7 @@ private val TitleReach = 250.dp
 @Composable
 fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() -> Float)?, modifier: Modifier = Modifier, covered: Dp = 0.dp, bare: Boolean = false, away: () -> Float = { 0f }) {
     val motion = LionTheme.tokens.motion
-    val color by animateColorAsState(tone, tween(motion.long), label = "poster")
+    val color by animateColorAsState(tone.asGround(), tween(motion.long), label = "poster")
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val height = LionTheme.tokens.poster.trainingBody.dp
     // Al saltar el descanso, el cuerpo se va por donde iba y no de golpe lleno
@@ -134,11 +136,11 @@ fun TrainingPoster(exercise: ActiveWorkoutExercise?, tone: Color, filled: (() ->
         ) { (id, resting) ->
             val work = remember(id) { exercise?.work ?: BodyWork() }
             when {
-                resting -> BodyPoster(work.takeIf { !it.isEmpty } ?: AnyBody, height * 0.62f, centerX = 0.76f, focusY = 0.9f, headroom = top + LionSpace.x40 * 2, filled = { level.floatValue })
-                !work.isEmpty -> BodyPoster(work, height, centerX = 0.56f, focusY = 0.38f, headroom = top)
+                resting -> BodyPoster(work.takeIf { !it.isEmpty } ?: AnyBody, height * 0.62f, centerX = 0.76f, focusY = 0.9f, headroom = top + LionSpace.x40 * 2, filled = { level.floatValue }, tone = tone)
+                !work.isEmpty -> BodyPoster(work, height, centerX = 0.56f, focusY = 0.38f, headroom = top, tone = tone)
                 exercise != null -> BigFigure(exercise)
                 // Aún no se sabe qué se va a trabajar
-                else -> BodyPoster(work, height * 0.7f, centerX = 0.76f, focusY = 0.9f, headroom = top + LionSpace.x40 * 3)
+                else -> BodyPoster(work, height * 0.7f, centerX = 0.76f, focusY = 0.9f, headroom = top + LionSpace.x40 * 3, tone = tone)
             }
         }
         // Encima van el nombre y el reloj: que un músculo en blanco no los deje sin leer
@@ -280,10 +282,9 @@ fun TrainingPanel(modifier: Modifier = Modifier, scrolls: Boolean = true, behind
 /** Una tarjeta sobre el cartel, del mismo material que las demás: lo de detrás es un color liso, así que no hay nada que desenfocar. */
 @Composable
 fun PosterCard(modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(LionSpace.x12), onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val color = if (LocalAppearance.current.frost) frostFill() else LionTheme.colors.CardBackground
     FrostInside {
         Column(
-            modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier).clip(LionShapes.RowPill).background(color).padding(contentPadding), content = content
+            modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide) else Modifier).then(if (LocalAppearance.current.frost) Modifier.clip(LionShapes.RowPill).background(frostFill()) else Modifier.solid(LionTheme.colors.CardBackground, LionShapes.RowPill)).padding(contentPadding), content = content
         )
     }
 }

@@ -67,6 +67,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionArea
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRadar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -487,7 +488,7 @@ private fun RowScope.MonthTold(label: String, value: String, change: Double?, mo
 @Composable
 private fun BoxScope.MonthPoster(month: String, now: MonthTotals, records: Int, change: Double?, last: String) {
     val ink = LionTheme.colors.OnDark
-    Box(Modifier.fillMaxSize().background(LionTheme.colors.RoutinePush)) {
+    Box(Modifier.fillMaxSize().poster(LionTheme.colors.RoutinePush, LionShapes.Card)) {
         BodyPoster(remember { BodyWork.ofMuscles(Muscle.entries.associateWith { 1f }) }, 640.dp, kind = RoutineKind.Push, centerX = 0.88f, focusY = 0.62f)
         Column(Modifier.fillMaxHeight().padding(Inside).fillMaxWidth(0.62f)) {
             if (change != null) Note(stringResource(if (change >= 0) R.string.widget_month_leads else R.string.widget_month_trails, last), color = ink)

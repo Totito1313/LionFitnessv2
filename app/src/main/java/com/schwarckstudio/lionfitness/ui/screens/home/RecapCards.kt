@@ -42,9 +42,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.text
-import com.schwarckstudio.lionfitness.ui.screens.statistics.background
+import com.schwarckstudio.lionfitness.ui.screens.statistics.tone
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -114,10 +115,10 @@ fun YearCard(year: YearRecap, size: BlockSize = BlockSize.Wide, onOpen: () -> Un
     val isSmall = size == BlockSize.Small
     val height = if (size == BlockSize.Wide) YearHeight * LocalDensity.current.fontScale.coerceIn(1f, 1.35f) else size.height()
     Box(
-        Modifier.fillMaxWidth().height(height).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(YearPage.Cover.background(year))
+        Modifier.fillMaxWidth().height(height).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).poster(YearPage.Cover.tone(year), LionShapes.Card)
             .semantics(mergeDescendants = true) {}
     ) {
-        BodyPoster(year.work, YearBody * if (isSmall) 0.7f else 1f, centerX = if (isSmall) 0.94f else 0.8f, focusY = if (size == BlockSize.Large) 0.42f else 0.5f)
+        BodyPoster(year.work, YearBody * if (isSmall) 0.7f else 1f, centerX = if (isSmall) 0.94f else 0.8f, focusY = if (size == BlockSize.Large) 0.42f else 0.5f, tone = YearPage.Cover.tone(year))
         Column(Modifier.fillMaxHeight().fillMaxWidth(if (isSmall) 0.86f else 0.68f).padding(if (isSmall) LionSpace.x14 else LionSpace.x18), verticalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(if (isSmall) R.string.block_year else R.string.year_cover), style = LionType.title.copy(fontWeight = FontWeight.Bold), color = ink)
             if (size == BlockSize.Large) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x2)) {

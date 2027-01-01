@@ -135,6 +135,8 @@
     <string name="pulse_top">highest</string>
     <string name="calories">calories</string>
     <string name="pulse_detail">And its zones</string>
+    <string name="saver">Black background</string>
+    <string name="saver_detail">Saves battery</string>
     <string name="stays_on">Stay awake</string>
     <string name="stays_on_detail">While you do the set</string>
     <string name="how_it_feels">How it feels</string>

@@ -236,7 +236,7 @@ fun PagesScreen(shown: List<WatchRoutine>, todayId: String?, shelf: Shelf, onSta
 private fun Page(routine: WatchRoutine, isToday: Boolean, onStart: (WatchRoutine) -> Unit, onOpen: (WatchRoutine) -> Unit) {
     val look = remember(routine.color) { Look(Color(routine.color)) }
     CompositionLocalProvider(LocalLook provides look) {
-        Box(Modifier.fillMaxSize().background(look.accent)) {
+        Box(Modifier.fillMaxSize().background(look.accent.asGround())) {
             RoutineBody(routine, look, left = 206, wide = 400)
             Column(Modifier.padding(start = px(54), top = px(128))) {
                 if (!routine.isFree) Say(if (isToday) stringResource(R.string.today_is) else if (routine.isReady) stringResource(R.string.shelf_ready) else ago(routine.lastDay), 25, align = TextAlign.Start)
@@ -302,6 +302,7 @@ fun TuningScreen(state: WatchUiState, onUse: (WatchLooks) -> Unit, onFaces: () -
     val hasFaces = remember { (context.applicationContext as WatchApp).faces.isPossible }
     Rolling(list, top = 70) {
         item { Say(stringResource(R.string.settings), 30, Modifier.rolls()) }
+        item { Switch(stringResource(R.string.saver), stringResource(R.string.saver_detail), UiIcons.Battery, now.saver, look) { onUse(now.copy(saver = !now.saver)) } }
         item { Section(R.string.set_looks) }
         item { Choice(stringResource(R.string.set_by_body), stringResource(R.string.set_by_body_detail), UiIcons.BodyShown, now.set == SetLook.Body, look) { onUse(now.copy(set = SetLook.Body)) } }
         item { Choice(stringResource(R.string.set_by_number), stringResource(R.string.set_by_number_detail), UiIcons.BigNumber, now.set == SetLook.Number, look) { onUse(now.copy(set = SetLook.Number)) } }

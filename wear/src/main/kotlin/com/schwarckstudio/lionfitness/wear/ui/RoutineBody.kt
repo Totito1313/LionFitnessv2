@@ -80,7 +80,7 @@ fun BodyBehind(exercise: WatchExercise, routine: WatchRoutine?, look: Look, modi
 @Composable
 fun Medal(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, color: Color, size: Number, modifier: Modifier = Modifier) {
     val look = remember(color) { Look(color) }
-    Canvas(modifier.size(px(size)).clip(CircleShape).background(color).clearAndSetSemantics { }) { closeUp(parts, isWoman, isBack, look, center, this.size.width) }
+    Canvas(modifier.size(px(size)).plate(color, CircleShape).clearAndSetSemantics { }) { closeUp(parts, isWoman, isBack, look, center, this.size.width) }
 }
 
 /** El cuerpo entero, de pie, con su centro en [x] y [tall] de alto desde [top]. */

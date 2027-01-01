@@ -175,6 +175,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
     fun setLessMotion(on: Boolean) = change { setLessMotion(on) }
+    fun setBatterySaver(on: Boolean) = change { setBatterySaver(on) }
     fun setOpening(on: Boolean) = change { setShowsOpening(on) }
     fun setBar(kilos: Double) = change { setBarWeight(kilos) }
     fun setPlates(plates: Set<Double>) = change { setAvailablePlates(plates) }

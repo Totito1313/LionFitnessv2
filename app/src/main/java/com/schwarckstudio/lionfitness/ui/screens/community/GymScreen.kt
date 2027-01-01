@@ -61,6 +61,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarMenuItem
@@ -139,7 +140,7 @@ private fun MembershipCard(membership: Membership, mine: MyGym) {
     val state = membership.state(today)
     val color = mine.color()
     val ink = LionTheme.colors.OnDark
-    Box(Modifier.fillMaxWidth().clip(LionShapes.Card).background(color)) {
+    Box(Modifier.fillMaxWidth().poster(color, LionShapes.Card)) {
         Icon(UiIcons.Gym, null, Modifier.align(Alignment.CenterEnd).offset(x = LionSpace.x24).size(LionSize.Tile * 1.9f), ink.copy(alpha = LionVeil.Light))
         Column(Modifier.fillMaxWidth().padding(LionSpace.x20).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             Text(membership.plan ?: stringResource(R.string.gym_membership), color = ink, style = LionType.title)

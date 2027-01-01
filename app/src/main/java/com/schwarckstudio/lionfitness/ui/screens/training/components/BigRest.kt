@@ -53,10 +53,13 @@ import com.schwarckstudio.lionfitness.domain.logic.Stillness
 import com.schwarckstudio.lionfitness.domain.logic.shortName
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LionVeil
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.util.clockText
 import com.schwarckstudio.lionfitness.util.text
@@ -116,8 +119,10 @@ fun BigRest(isShown: Boolean, state: ActiveWorkoutState, color: Color, onLeave: 
             beat.animateTo(1f, spring(motion.popDamping, motion.popStiffness))
         }
         val said = "${stringResource(R.string.train_rest_title)}, $clock"
+        // En negro, lo que sube es el color de la rutina: un velo blanco no se vería
+        val water = if (LocalAppearance.current.saver) color.copy(alpha = LionVeil.Medium) else ink.copy(alpha = 0.16f)
         Box(
-            Modifier.fillMaxSize().background(color).drawBehind { drawRect(ink.copy(alpha = 0.16f), Offset(0f, size.height * (1 - passed)), Size(size.width, size.height * passed)) }
+            Modifier.fillMaxSize().background(color.asGround()).drawBehind { drawRect(water, Offset(0f, size.height * (1 - passed)), Size(size.width, size.height * passed)) }
                 .pressable(onLeave, scaleDown = 1f, onClickLabel = stringResource(R.string.content_desc_close)).semantics(mergeDescendants = true) { contentDescription = said }.safeDrawingPadding().padding(LionSpace.x20),
             contentAlignment = Alignment.Center
         ) {

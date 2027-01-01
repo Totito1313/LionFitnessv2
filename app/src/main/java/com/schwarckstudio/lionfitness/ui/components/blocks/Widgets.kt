@@ -89,7 +89,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSparkline
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
+import com.schwarckstudio.lionfitness.ui.components.kit.edged
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
 import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
@@ -606,7 +609,7 @@ private fun WeekCapsule(week: List<Boolean>, today: Int, plan: List<RoutineLook?
     val made = week.count { it }
     Column(
         Modifier.fillMaxWidth().height(BlockSize.Wide.height()).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(lerp(colors.Ink, accent, 0.64f), lerp(colors.Ink, accent, 0.3f)))).padding(vertical = LionSpace.x10),
+            .background(Brush.linearGradient(listOf(lerp(colors.Ink, accent, 0.64f).asGround(), lerp(colors.Ink, accent, 0.3f).asGround()))).edged(CircleShape, accent).padding(vertical = LionSpace.x10),
         Arrangement.SpaceBetween, Alignment.CenterHorizontally
     ) {
         Text(stringResource(R.string.week_capsule, if (asked > 0) stringResource(R.string.log_of, made, asked) else made.toString()), style = LionType.control.copy(fontWeight = FontWeight.Bold), color = colors.OnDark, maxLines = 1)
@@ -642,7 +645,7 @@ private fun DayPill(letter: String, routine: RoutineLook?, isDone: Boolean, isTo
     val isFull = isDone || isToday && routine == null
     val ground = if (isDone) routine?.color ?: colors.SuccessFill else if (isToday && routine == null) colors.TextPrimary else colors.Cell
     val ink = if (isDone) colors.OnDark else if (isToday && routine == null) colors.Background else if (isToday) colors.TextPrimary else colors.TextSecondary
-    Box(modifier.clip(LionShapes.Pill).background(ground).then(if (isToday && !isFull) Modifier.border(1.5.dp, colors.TextPrimary, LionShapes.Pill) else Modifier).semantics(mergeDescendants = true) { routine?.let { contentDescription = "$letter, ${it.name}" } }, Alignment.TopCenter) {
+    Box((if (isDone) modifier.poster(ground, LionShapes.Pill) else modifier.clip(LionShapes.Pill).background(ground)).then(if (isToday && !isFull) Modifier.border(1.5.dp, colors.TextPrimary, LionShapes.Pill) else Modifier).semantics(mergeDescendants = true) { routine?.let { contentDescription = "$letter, ${it.name}" } }, Alignment.TopCenter) {
         if (routine != null && routine.kind != RoutineKind.Other) BodyPill(routine.shape, ground, Modifier.fillMaxSize().padding(top = LionSpace.x16), resting = !isDone, kind = routine.kind)
         else Box(Modifier.fillMaxSize().padding(top = LionSpace.x14), Alignment.Center) { if (isDone) Icon(UiIcons.Check, null, tint = ink, modifier = Modifier.size(LionIcon.Tiny)) else Box(Modifier.size(LionSpace.x6).clip(CircleShape).background(ink)) }
         Text(letter, Modifier.padding(top = LionSpace.x2), ink, style = LionType.caption.copy(fontWeight = FontWeight.Bold), maxLines = 1)
@@ -743,8 +746,8 @@ internal fun PosterCell(size: BlockSize, routine: RoutineLook, note: String, onS
     val ink = LionTheme.colors.OnDark
     val isSmall = size == BlockSize.Small
     val move = rememberPosterMove(routine, BodyPose(if (isSmall) 330.dp else 420.dp, if (isSmall) 0.86f else 0.76f, 0.5f, corner = LionTheme.tokens.card.radius.dp))
-    Box(Modifier.travels(routine, move).fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
-        BodyPoster(routine.shape, move.pose, kind = routine.kind, isMoving = move.isMoving)
+    Box(Modifier.travels(routine, move).fillMaxWidth().height(size.height()).pressable(onOpen, scaleDown = LionTheme.tokens.motion.pressWide).poster(routine.color, LionShapes.Card)) {
+        BodyPoster(routine.shape, move.pose, kind = routine.kind, isMoving = move.isMoving, tone = routine.color)
         Column(Modifier.staysWith(move).padding(horizontal = LionSpace.x14, vertical = LionSpace.x10)) {
             Text(note, style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink, maxLines = 1)
             Headline(routine.name, Modifier.fillMaxWidth(if (size == BlockSize.Small) 0.68f else 0.6f), ink, if (size == BlockSize.Small) LionType.tile else LionType.figure)

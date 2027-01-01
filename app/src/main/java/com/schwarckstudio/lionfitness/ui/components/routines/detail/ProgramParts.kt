@@ -59,6 +59,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.OpenArrow
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingHorizontalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
+import com.schwarckstudio.lionfitness.ui.components.kit.solid
 import com.schwarckstudio.lionfitness.ui.components.routines.planSubtitle
 import com.schwarckstudio.lionfitness.ui.screens.routines.ProgramPhaseUi
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
@@ -112,7 +113,7 @@ private fun PlanPill(week: ProgramWeek, modifier: Modifier, onOpen: (id: String)
     val colors = LionTheme.colors
     if (week.planId == null) return Text(stringResource(R.string.program_week_free), modifier.padding(horizontal = LionSpace.x4), colors.TextSecondary, style = LionType.secondary)
     Row(
-        modifier.fillMaxWidth().pressable({ onOpen(week.planId) }, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Pill).background(colors.CardBackground).heightIn(min = LionSpace.touch).padding(horizontal = LionSpace.x14),
+        modifier.fillMaxWidth().pressable({ onOpen(week.planId) }, scaleDown = LionTheme.tokens.motion.pressWide).solid(colors.CardBackground, LionShapes.Pill).heightIn(min = LionSpace.touch).padding(horizontal = LionSpace.x14),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)
     ) {
         Icon(UiIcons.Calendar, null, tint = colors.TextPrimary, modifier = Modifier.size(LionIcon.Row))
@@ -132,12 +133,12 @@ private fun WeekLine(week: ProgramWeek, item: ProgramItem, kilos: WeekKilos?, op
     // Al elegirla en el cartel puede quedar fuera de la pantalla
     LaunchedEffect(open) { if (open && !wasOpen) view.bringIntoView(); wasOpen = open }
     val state = stringResource(if (open) R.string.kit_open else R.string.kit_closed)
-    Column(Modifier.fillMaxWidth().bringIntoViewRequester(view).then(if (open) Modifier.clip(LionShapes.RowPill).background(colors.CardBackground) else Modifier)) {
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(view).then(if (open) Modifier.solid(colors.CardBackground, LionShapes.RowPill) else Modifier)) {
         Row(
             Modifier.fillMaxWidth().pressable(onToggle, scaleDown = LionTheme.tokens.motion.pressWide).semantics(mergeDescendants = true) { stateDescription = state }.heightIn(min = LionSize.Row).padding(LionSpace.x8),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(LionSize.Medium).clip(CircleShape).background(if (isNow) colors.TextPrimary else if (open) colors.Cell else colors.CardBackground), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(LionSize.Medium).solid(if (isNow) colors.TextPrimary else if (open) colors.Cell else colors.CardBackground, CircleShape), contentAlignment = Alignment.Center) {
                 Text(week.number.toString(), style = LionType.stat, color = if (isNow) colors.CardBackground else colors.TextPrimary)
             }
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x10)) {

@@ -67,6 +67,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalCardDepth
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.StatCell
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
+import com.schwarckstudio.lionfitness.ui.components.kit.solid
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.PosterBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -211,6 +213,7 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
     val scroll = rememberScrollState()
     val tokens = LionTheme.tokens
     val panel = LionTheme.colors.CardBackground
+    val ground = poster.color.asGround()
     val corners = tokens.poster.radius.dp.let { RoundedCornerShape(topStart = it, topEnd = it) }
     val barBottom = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + tokens.topBar.height.dp
     val posterHeight = remember { mutableIntStateOf(0) }
@@ -223,15 +226,15 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
         val screen = constraints.maxHeight
         Layout(
             content = {
-                Box(Modifier.travels(poster.look, move).background(poster.color)) {
+                Box(Modifier.travels(poster.look, move).background(ground)) {
                     if (poster.imageUrl != null) {
                         AsyncImage(poster.imageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(LionTheme.colors.Ink.copy(alpha = LionVeil.Medium), LionTheme.colors.Ink.copy(alpha = 0.7f)))))
                     } else if (poster.body?.isEmpty == false) {
-                        if (poster.touch != null) TouchPoster(poster.body, move.pose, poster.touch, kind = poster.kind, isMoving = move.isMoving)
-                        else BodyPoster(poster.body, move.pose, kind = poster.kind, isMoving = move.isMoving)
+                        if (poster.touch != null) TouchPoster(poster.body, move.pose, poster.touch, kind = poster.kind, tone = poster.color, isMoving = move.isMoving)
+                        else BodyPoster(poster.body, move.pose, kind = poster.kind, isMoving = move.isMoving, tone = poster.color)
                         // Lo escrito va a la izquierda: que un músculo en blanco no lo deje sin leer
-                        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to poster.color, 0.38f to poster.color.copy(alpha = LionVeil.Dense), 0.62f to poster.color.copy(alpha = 0f))))
+                        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to ground, 0.38f to ground.copy(alpha = LionVeil.Dense), 0.62f to ground.copy(alpha = 0f))))
                         if (poster.touch != null) PosterButton(
                             UiIcons.Turn, stringResource(R.string.detail_turn_body), poster.onTurn, Modifier.align(Alignment.BottomEnd).staysWith(move).padding(end = LionSpace.x14, bottom = tokens.poster.radius.dp + LionSpace.x14)
                         )
@@ -243,7 +246,7 @@ private fun BoxScope.PosterPage(poster: DetailPoster, bar: PosterBar, bottomButt
                 val rise: GraphicsLayerScope.() -> Float = { (screen - posterHeight.intValue).toFloat() }
                 CompositionLocalProvider(LocalCardDepth provides 1) {
                     Column(
-                        (if (poster.look != null) Modifier.risesOver(move, distance = rise) else Modifier).clip(corners).background(panel).then(if (poster.look != null) Modifier.waitsInside(move, rise) else Modifier)
+                        (if (poster.look != null) Modifier.risesOver(move, distance = rise) else Modifier).solid(panel, corners).then(if (poster.look != null) Modifier.waitsInside(move, rise) else Modifier)
                             .padding(horizontal = LionSpace.x18).padding(top = LionSpace.x20),
                         verticalArrangement = Arrangement.spacedBy(DetailSpacing)
                     ) {

@@ -101,6 +101,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTooltip
 import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -172,7 +173,7 @@ fun RecommendScreen(muscle: Muscle?, viewModel: RecommendViewModel = hiltViewMod
 private fun Poster(
     state: RecommendUiState, draft: RoutineDraft, plan: CoachPlan, look: RoutineLook, bar: PosterBar, onWish: (CoachWish.() -> CoachWish) -> Unit, onExercise: (Int) -> Unit, onAdd: () -> Unit, button: @Composable () -> Unit
 ) {
-    val color by animateColorAsState(look.color, tween(LionTheme.tokens.motion.medium), label = "poster")
+    val color by animateColorAsState(look.color.asGround(), tween(LionTheme.tokens.motion.medium), label = "poster")
     val scroll = rememberScrollState()
     val barBottom = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + LionTheme.tokens.topBar.height.dp
     val barPx = with(LocalDensity.current) { barBottom.roundToPx() }
@@ -182,7 +183,7 @@ private fun Poster(
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Box(Modifier.onSizeChanged { words = it.height }) {
                 Box(Modifier.matchParentSize()) {
-                    BodyPoster(look.shape, LionTheme.tokens.poster.body.dp, kind = look.kind, centerX = 0.8f, focusY = 0.52f, headroom = barBottom + LionSpace.x8)
+                    BodyPoster(look.shape, LionTheme.tokens.poster.body.dp, kind = look.kind, centerX = 0.8f, focusY = 0.52f, headroom = barBottom + LionSpace.x8, tone = look.color)
                     // Lo escrito va a la izquierda, y por abajo el cuerpo se va antes de llegar a los minutos
                     Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to color, 0.38f to color.copy(alpha = LionVeil.Dense), 0.66f to color.copy(alpha = 0f))))
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.62f to color.copy(alpha = 0f), 0.94f to color)))

@@ -41,6 +41,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonSize
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.workouts.displayName
 import com.schwarckstudio.lionfitness.ui.screens.body.label
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -88,7 +89,7 @@ internal fun MuscleAdviceWidget(size: BlockSize, look: BlockLook?, muscle: Muscl
                 } else Note(stringResource(R.string.widget_advice_month), lines = 2)
             }
         }
-        else -> Box(Modifier.fillMaxSize().background(kind.color)) {
+        else -> Box(Modifier.fillMaxSize().poster(kind.color, LionShapes.Card)) {
             val ink = LionTheme.colors.OnDark
             BodyPoster(work, if (isWide) 520.dp else 340.dp, kind = kind, centerX = if (isWide) 0.78f else 0.76f, focusY = 0.5f)
             Column(Modifier.fillMaxHeight().padding(horizontal = LionSpace.x16, vertical = if (isWide) LionSpace.x10 else LionSpace.x14).fillMaxWidth(if (isWide) 0.56f else 0.62f)) {

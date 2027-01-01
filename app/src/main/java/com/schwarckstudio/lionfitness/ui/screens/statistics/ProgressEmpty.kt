@@ -38,7 +38,7 @@ internal fun ProgressEmpty(padding: PaddingValues, onStart: () -> Unit) {
         EmptyPoster(
             stringResource(R.string.stats_empty_title), stringResource(R.string.stats_empty_message), colors.RoutinePull, Modifier.padding(bottom = LionSpace.x4),
             button = { LionButton(stringResource(R.string.workouts_empty_start), onStart, Modifier.fillMaxWidth(0.72f), icon = UiIcons.Play, tone = colors.OnDark) }
-        ) { BodyPoster(BodyWork(), LionTheme.tokens.poster.body.dp, centerX = 0.84f, focusY = 0.5f) }
+        ) { BodyPoster(BodyWork(), LionTheme.tokens.poster.body.dp, centerX = 0.84f, focusY = 0.5f, tone = colors.RoutinePull) }
         ListLabel(stringResource(R.string.stats_empty_what))
         Promise(UiIcons.Trend, colors.RoutinePush, R.string.stats_strength, R.string.stats_empty_strength)
         Promise(UiIcons.Weight, colors.RoutineCore, R.string.report_volume, R.string.stats_empty_kilos)

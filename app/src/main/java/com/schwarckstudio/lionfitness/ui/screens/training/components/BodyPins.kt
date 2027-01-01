@@ -75,7 +75,7 @@ fun BodyPins(exercises: List<ActiveWorkoutExercise>, current: ActiveWorkoutExerc
     val form = LocalBodyForm.current
     val side = remember(form, current.exerciseId) { current.work.main().let { main -> listOf(BodyShapes.front(form), BodyShapes.back(form)).maxBy { it.shownOf(main) } } }
     val pins = remember(exercises.map { it.exerciseId }, side) { pinsOf(exercises, side) }
-    val ink = posterColors()
+    val ink = posterColors(color)
     val helper = LionTheme.tokens.poster.helper
     val motion = LionTheme.tokens.motion
     val planned = remember(exercises.map { it.exerciseId }) { exercises.flatMap { it.work.main() }.toSet() }

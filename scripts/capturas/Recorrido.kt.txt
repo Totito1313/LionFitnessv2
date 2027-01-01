@@ -55,14 +55,20 @@ abstract class Tour(private val dark: Boolean) {
         compose.mainClock.autoAdvance = false
         // Lo que cambió otro recorrido no se queda para este
         runBlocking { compose.activity.settingsRepository.restore(com.schwarckstudio.lionfitness.data.repository.SettingsSnapshot()) }
+        // Los servicios de Google no arrancan aquí y la app apunta el fallo: su aviso taparía la pantalla
+        compose.activity.getSharedPreferences("faults", 0).edit().putLong("seen", Long.MAX_VALUE).commit()
         nav = LionNavigator(Screen.Settings)
         compose.runOnUiThread {
             compose.activity.setContent {
                 val look by androidx.compose.runtime.remember { compose.activity.settingsRepository.appearance }.collectAsState(Appearance())
                 val tokens by androidx.compose.runtime.remember { compose.activity.settingsRepository.design }.collectAsState(DesignTokens())
                 val form by androidx.compose.runtime.remember { compose.activity.settingsRepository.bodyForm }.collectAsState(null)
-                androidx.compose.runtime.CompositionLocalProvider(com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm provides BodyForm.of(form, null)) {
-                    LionFitnessTheme(darkTheme = dark, appearance = look, tokens = tokens) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.schwarckstudio.lionfitness.ui.components.exercises.LocalBodyForm provides BodyForm.of(form, null),
+                    // Las guías de la primera vez, ya vistas: se ponen delante de lo que se quiere mirar
+                    com.schwarckstudio.lionfitness.ui.components.kit.LocalHints provides com.schwarckstudio.lionfitness.ui.components.kit.Hints(object : Set<String> by emptySet() { override fun contains(element: String) = true }) {}
+                ) {
+                    LionFitnessTheme(darkTheme = dark, appearance = if (System.getenv("AHORRO") == null) look else look.copy(saver = true), tokens = tokens) {
                         Surface(Modifier.fillMaxSize(), color = LionTheme.colors.Background) { LionFitnessNavHost(nav) }
                     }
                 }

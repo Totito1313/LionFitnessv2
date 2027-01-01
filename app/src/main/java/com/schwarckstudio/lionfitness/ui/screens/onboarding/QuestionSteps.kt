@@ -93,6 +93,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSlider
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionWheel
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -158,7 +159,7 @@ private fun GoalCard(goal: Goal, isChosen: Boolean, modifier: Modifier, onClick:
     val ring by animateColorAsState(if (isChosen) LionTheme.colors.Primary else Color.Transparent, label = "goalRing")
     val ink = LionTheme.colors.OnDark
     Box(
-        modifier.border(RingLine, ring, RoundedCornerShape(CardRound + RingGap + RingLine)).padding(RingGap + RingLine).height(GoalTall).clip(RoundedCornerShape(CardRound)).background(goal.color)
+        modifier.border(RingLine, ring, RoundedCornerShape(CardRound + RingGap + RingLine)).padding(RingGap + RingLine).height(GoalTall).poster(goal.color, RoundedCornerShape(CardRound))
             .pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, role = Role.RadioButton).semantics(mergeDescendants = true) { selected = isChosen }
     ) {
         GoalDrawing(goal, goal.color, Modifier.fillMaxSize())
@@ -356,7 +357,7 @@ private fun DayStrip(day: Int, kind: SessionKind?, on: Boolean, modifier: Modifi
     val fill by animateColorAsState(if (kind != null) kind.tone.color else LionTheme.colors.CardBackground, label = "dayStrip")
     val said = listOfNotNull(weekDayName(day), kind?.label).joinToString(", ")
     Box(
-        modifier.height(DayTall).clip(RoundedCornerShape(DayRound)).background(fill).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide)
+        modifier.height(DayTall).poster(fill, RoundedCornerShape(DayRound)).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide)
             .clearAndSetSemantics { contentDescription = said; selected = on; role = Role.Checkbox; onClick { onClick(); true } }
     ) {
         // El cuerpo llega hasta arriba y la letra va encima: cortado por debajo de ella parecía roto

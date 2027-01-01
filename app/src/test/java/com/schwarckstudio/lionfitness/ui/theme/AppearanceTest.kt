@@ -36,6 +36,29 @@ class AppearanceTest {
         }
     }
 
+    @Test
+    fun `saving battery turns every surface off and keeps what was chosen for later`() {
+        for (accent in Accent.entries) for (reach in AccentReach.entries) {
+            val colors = lionColors(true, Appearance(accent = accent, accentReach = reach, saver = true)).onBlack()
+            for (surface in listOf(colors.Background, colors.CardBackground, colors.Sheet, colors.Menu, colors.Island, colors.Dock)) assertEquals("$accent $reach", Color.Black, surface)
+            for (text in listOf(colors.TextPrimary, colors.TextSecondary, colors.TextTertiary, colors.AccentText)) assertTrue("$accent $reach", contrastRatio(text, colors.CardBackground) >= 4.5f)
+        }
+        val chosen = Appearance(backdrop = Backdrop.Aurora, backdropMoves = true, backdropTrains = true, frost = true, edges = EdgeStyle.Blur, lessMotion = true)
+        val saving = chosen.copy(saver = true)
+        assertEquals(Backdrop.Clean, saving.inEffect.backdrop)
+        assertTrue(listOf(saving.inEffect.backdropMoves, saving.inEffect.backdropTrains, saving.inEffect.frost).none { it })
+        assertEquals("the rest stays as it was", chosen.copy(saver = true, backdrop = Backdrop.Clean, backdropMoves = false, backdropTrains = false, frost = false), saving.inEffect)
+        assertEquals("turned off, everything is back", chosen, saving.copy(saver = false).inEffect)
+    }
+
+    @Test
+    fun `black on black every surface has an edge`() {
+        val tokens = DesignTokens().onBlack()
+        assertTrue(tokens.card.border >= 1f && tokens.card.borderOpacity >= tokens.veil.light && tokens.menu.border >= 1f && tokens.island.border >= 1f)
+        val own = DesignTokens(card = CardTokens(border = 3f, borderOpacity = 0.5f)).onBlack()
+        assertEquals("a wider edge set by hand is kept", 3f to 0.5f, own.card.border to own.card.borderOpacity)
+    }
+
     private val anyColour = (0..345 step 15).flatMap { hue -> listOf(0f, 0.35f, 1f).flatMap { s -> listOf(0.1f, 0.5f, 1f).map { v -> Hsv(hue.toFloat(), s, v).toColor() } } }
 
     @Test

@@ -35,6 +35,7 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.DoneBadge
 import com.schwarckstudio.lionfitness.ui.components.exercises.RoutineMedal
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.navigation.KeepPoster
 import com.schwarckstudio.lionfitness.ui.components.routines.daysAheadText
@@ -62,9 +63,9 @@ fun WeekPanes(week: PlanWeek, isActive: Boolean, onOpen: (routineId: String) -> 
             Box(
                 Modifier.weight(if (routine != null) 1f else RestWidth).fillMaxHeight()
                     .then(if (routine != null) Modifier.pressable({ onOpen(routine.id) }) else Modifier)
-                    .clip(LionShapes.Card).background(routine?.color ?: LionTheme.colors.Cell).semantics(mergeDescendants = true) { contentDescription = label }
+                    .then(if (routine != null) Modifier.poster(routine.color, LionShapes.Card) else Modifier.clip(LionShapes.Card).background(LionTheme.colors.Cell)).semantics(mergeDescendants = true) { contentDescription = label }
             ) {
-                if (routine != null && routine.kind != RoutineKind.Other) BodyPoster(routine.shape, height * 1.02f, kind = routine.kind, focusY = 1f, headroom = LionSpace.x28)
+                if (routine != null && routine.kind != RoutineKind.Other) BodyPoster(routine.shape, height * 1.02f, kind = routine.kind, focusY = 1f, headroom = LionSpace.x28, tone = routine.color)
                 else if (routine != null) Icon(UiIcons.Heart, null, tint = LionTheme.colors.OnDark, modifier = Modifier.align(Alignment.Center).size(LionIcon.Large))
                 val ink = if (routine != null) LionTheme.colors.OnDark else LionTheme.colors.TextSecondary
                 Box(

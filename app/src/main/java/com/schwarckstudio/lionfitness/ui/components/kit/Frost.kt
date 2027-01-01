@@ -117,7 +117,7 @@ internal fun frostFill(): Color = LionTheme.colors.CardBackground.copy(alpha = f
 @Composable
 fun Modifier.frostFloating(shape: Shape, source: HazeState? = LocalFrostSource.current, solid: Color = LionTheme.colors.Menu): Modifier {
     val fill = frostFloatingColor(source, solid)
-    if (!LocalAppearance.current.frost || source == null || !LionTheme.blurEnabled) return clip(shape).background(fill)
+    if (!LocalAppearance.current.frost || source == null || !LionTheme.blurEnabled) return solid(fill, shape)
     val tokens = LionTheme.tokens.frost
     return clip(shape).blurBehind(source, LionTheme.colors.Background, tokens.blur.dp, tint = fill, grain = tokens.grain).frostBorder(shape)
 }
@@ -183,7 +183,7 @@ fun Modifier.frostPanel(
     shape: Shape, solid: Color = LionTheme.colors.Sheet, elevation: Dp = LionTheme.tokens.sheet.shadow.dp, source: HazeState? = LocalFrostSource.current
 ): Modifier {
     val base = shadow(elevation, shape, clip = false).clip(shape)
-    if (!LocalAppearance.current.frost) return base.background(solid)
+    if (!LocalAppearance.current.frost) return base.solid(solid, shape)
     // Sin nada que desenfocar detrás, casi opaca: con el relleno de una tarjeta se leería lo de debajo como a través de un cristal
     if (source == null || !LionTheme.blurEnabled) return base.background(LionTheme.colors.CardBackground.copy(alpha = NoBlurAlpha))
     val fill = frostPanelColor(solid)
@@ -211,7 +211,7 @@ private fun Modifier.frostBorder(shape: Shape): Modifier {
  */
 @Composable
 fun Modifier.frostControl(shape: Shape, solid: Color = LionTheme.colors.Neutral, base: Color? = null): Modifier {
-    if (!LocalAppearance.current.frost) return clip(shape).background(base ?: solid)
+    if (!LocalAppearance.current.frost) return solid(base ?: solid, shape)
     val tint = LionTheme.tokens.frost.tint
     if (base != null) return clip(shape).background(base.copy(alpha = frostAlpha(FrostLevel.Control, tint))).frostBorder(shape)
     val level = frostLevelAt(FrostLevel.Control, LocalCardDepth.current)

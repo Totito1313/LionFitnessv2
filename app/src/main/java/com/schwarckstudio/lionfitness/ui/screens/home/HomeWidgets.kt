@@ -40,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.components.blocks.Widget
 import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.iconGesture
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -87,7 +88,7 @@ private fun ActionCells(size: BlockSize, actions: List<Quick>) = Widget(size, nu
                     val meaning = stringResource(quick.meaning)
                     val source = remember { MutableInteractionSource() }
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().pressable(quick.act, source = source).clip(LionShapes.Cell).background(if (isLarge) quick.color else LionTheme.colors.Cell)
+                        Modifier.weight(1f).fillMaxHeight().pressable(quick.act, source = source).then(if (isLarge) Modifier.poster(quick.color, LionShapes.Cell) else Modifier.clip(LionShapes.Cell).background(LionTheme.colors.Cell))
                             .clearAndSetSemantics { contentDescription = meaning; role = Role.Button; onClick { quick.act(); true } }.padding(if (isLarge) LionSpace.x14 else 0.dp),
                         contentAlignment = if (isLarge) Alignment.TopStart else Alignment.Center
                     ) {

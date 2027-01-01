@@ -245,7 +245,7 @@ private fun RoutineRow(routine: WatchRoutine, isToday: Boolean, onClick: () -> U
     val feel = LocalFeel.current
     val color = Color(routine.color)
     Row(
-        Modifier.rolls().width(px(RowWide)).height(px(132)).clip(CircleShape).background(if (isToday) color else lerp(Color(0xFF0B0C11), color, 0.34f)).clickable(role = Role.Button) { feel?.tap(); onClick() }.padding(start = px(14), end = px(30)),
+        Modifier.rolls().width(px(RowWide)).height(px(132)).plate(if (isToday) color else lerp(Color(0xFF0B0C11), color, 0.34f), CircleShape, if (isToday) color else lerp(Color.Black, color, 0.5f)).clickable(role = Role.Button) { feel?.tap(); onClick() }.padding(start = px(14), end = px(30)),
         Arrangement.spacedBy(px(15)), Alignment.CenterVertically
     ) {
         Medal(routine.parts, routine.isWoman, routine.isBack, color, 104, Modifier.border(px(4), Color.White.copy(alpha = 0.16f), CircleShape))

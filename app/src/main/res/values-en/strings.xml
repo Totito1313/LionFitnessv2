@@ -2252,6 +2252,9 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_font">Font</string>
     <string name="settings_font_note">Each one written in itself</string>
+    <string name="settings_saver">Battery saver</string>
+    <string name="settings_saver_note">Every background in black: on your screen, switched off. Theme, backdrop and Frost come back as they were when you turn it off</string>
+    <string name="find_saver">battery black oled amoled save power dark</string>
     <string name="settings_less_motion">Less motion</string>
     <string name="settings_opening">Opening animation</string>
     <string name="settings_opening_note">The lion that roars when you open the app</string>
@@ -3475,6 +3478,7 @@
     <string name="watch_shelf_cards">Cards</string>
     <string name="watch_shelf_carousel">Carousel</string>
     <string name="watch_shelf_pages">One by one</string>
+    <string name="watch_saver_note">Black background on every watch screen. Separate from the phone’s saver</string>
     <string name="watch_stays_on">Screen on</string>
     <string name="watch_stays_on_note">While you do the set</string>
     <string name="watch_feel">How it feels</string>

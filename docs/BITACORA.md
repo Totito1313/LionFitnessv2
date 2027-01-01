@@ -11,6 +11,9 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **La IA, en espera** (LF-506): la versión de tienda no la enseña. Lo decidió el autor.
 - **El vídeo del servicio en primer plano**, grabado con la versión final instalada de cero en un emulador.
 - **Las carátulas en reposo**, medidas: del 1 al 6 % de la pantalla.
+- **La política de privacidad nueva**, en la web, con el visto bueno del autor.
+- **Ahorro de batería** (LF-944): todo el fondo en negro. El color de cada rutina pasa del cartel al cuerpo y al borde. En el reloj
+  también, con su propio interruptor, y el descanso es un anillo en vez de llenar la pantalla.
 
 **Decidido por el autor**
 - El 31 y el 1 prueba la app de cero, con el reloj. La semana siguiente usa la de Google Play, en la prueba interna. Después, lo que haya notado.
@@ -24,8 +27,8 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - La app instalada desde Google Play: lleva otra firma y obliga a desinstalar la de ahora.
 
 **Por dónde seguir**
-1. Subir a la web la política de privacidad nueva, con su visto bueno.
-2. Su repaso de estos dos días.
+1. Su repaso de estos dos días.
+2. Medir el ahorro de batería en su teléfono y en su reloj, y decidir si en el reloj va encendido de fábrica: es lo que pide Google (LF-720).
 
 ## 31 de diciembre de 2026, tercera tanda · Los dos aparatos de verdad
 

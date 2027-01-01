@@ -258,16 +258,19 @@ private fun RestRing(left: Int, total: Int, color: Color) = Canvas(Modifier.fill
     edge(8f, 8f + 344f * (left / total.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f), color, 10f)
 }
 
-/** El descanso llena la esfera de abajo arriba. Llena, el servicio vibra y se vuelve a la serie. */
+/** El descanso llena la esfera de abajo arriba; ahorrando batería, es un anillo que se vacía. Al acabar, el servicio vibra y se vuelve a la serie. */
 @Composable
 fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: () -> Unit, onFix: () -> Unit) = Dial(look, look.middle) {
     val now = ticking()
     val until = workout.restUntil
     val left = workout.restLeft(now)
     val full = if (until == null) 1f else 1f - ((until - (workout.pausedAt ?: now)) / (workout.restTotal.coerceAtLeast(1) * 1000f)).coerceIn(0f, 1f)
-    Canvas(Modifier.fillMaxSize()) { drawRect(look.accent, Offset(0f, size.height * (1 - full)), Size(size.width, size.height * full)) }
+    if (LocalSaver.current) RestRing(left, workout.restTotal, look.accent)
+    else Canvas(Modifier.fillMaxSize()) { drawRect(look.accent, Offset(0f, size.height * (1 - full)), Size(size.width, size.height * full)) }
     val list = rememberLazyListState()
-    Rolling(list, top = 0) {
+    // La barra iría justo encima del anillo: hasta que no se baja, no sale
+    val saves = LocalSaver.current
+    Rolling(list, top = 0, hasBar = { !saves || list.canScrollBackward }) {
         item {
             Column(Modifier.fillMaxWidth().height(px(462)).padding(top = px(68)), horizontalAlignment = Alignment.CenterHorizontally) {
                 val made = workout.lastDone?.takeIf { it.reps > 0 }
@@ -276,7 +279,7 @@ fun RestScreen(workout: WatchWorkout, look: Look, onMove: (Int) -> Unit, onGo: (
                     val said = if (made.weight > 0) "${made.weight.asWeight()} ${stringResource(Weigh.unit)} × ${made.reps}" else "${made.reps} ${stringResource(R.string.reps)}"
                     val label = stringResource(R.string.fix_last, said)
                     Row(
-                        Modifier.height(px(50)).clip(CircleShape).background(look.deep).clickable(role = Role.Button) { feel?.tap(); onFix() }.semantics { contentDescription = label }.padding(start = px(22), end = px(18)),
+                        Modifier.height(px(50)).plate(look.deep, CircleShape).clickable(role = Role.Button) { feel?.tap(); onFix() }.semantics { contentDescription = label }.padding(start = px(22), end = px(18)),
                         Arrangement.spacedBy(px(9)), Alignment.CenterVertically
                     ) {
                         Say(said, 25, Modifier.clearAndSetSemantics { })

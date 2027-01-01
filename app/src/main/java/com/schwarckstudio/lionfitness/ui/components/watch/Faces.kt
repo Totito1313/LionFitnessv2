@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.components.watch
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -26,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
@@ -41,7 +43,8 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.exercises.drawBody
 import com.schwarckstudio.lionfitness.ui.components.exercises.heat
 import com.schwarckstudio.lionfitness.ui.components.exercises.main
-import com.schwarckstudio.lionfitness.ui.components.exercises.posterColors
+import com.schwarckstudio.lionfitness.ui.components.exercises.over
+import com.schwarckstudio.lionfitness.ui.components.exercises.posterColorsIn
 import com.schwarckstudio.lionfitness.ui.components.exercises.windowOn
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
@@ -68,11 +71,12 @@ private val Pressed = BodyWork.ofMuscles(mapOf(Muscle.CHEST to 1f, Muscle.DELTS 
 private val Pulled = BodyWork.ofMuscles(mapOf(Muscle.LATS to 1f, Muscle.BICEPS to 0.5f))
 private val Legs = BodyWork.ofMuscles(mapOf(Muscle.QUADS to 1f, Muscle.GLUTES to 0.5f))
 
-/** El torso o las piernas, con lo que se trabaja en blanco. */
+/** El torso o las piernas, con lo que se trabaja en blanco. Con [tone], el cuerpo trae ese color: detrás no lo hay. */
 @Composable
-private fun Figure(work: BodyWork, modifier: Modifier = Modifier) {
+private fun Figure(work: BodyWork, modifier: Modifier = Modifier, tone: Color? = null) {
     val form = LocalBodyForm.current
-    val colors = posterColors()
+    // El ahorro del teléfono no le llega al reloj: el suyo lo dice quien lo dibuja
+    val colors = posterColorsIn(LionTheme.colors, LionTheme.tokens.poster).let { if (tone != null) it.over(tone) else it }
     val heat = work.heat()
     Canvas(modifier.drawnOnce()) {
         val side = BodyShapes.front(form)
@@ -93,14 +97,14 @@ private fun Edge(parts: Int, done: Int, side: Dp, color: Color) = Canvas(Modifie
     }
 }
 
-/** La serie en el reloj, en cualquiera de sus dos formas. [beats] a 0: sin pulso. */
+/** La serie en el reloj, en cualquiera de sus dos formas. [beats] a 0: sin pulso. Con [saver], como se ve ahorrando batería. */
 @Composable
-internal fun BoxScope.SetFace(look: SetLook, reps: Int, goal: Int, beats: Int, side: Dp, isDone: Boolean = false) {
+internal fun BoxScope.SetFace(look: SetLook, reps: Int, goal: Int, beats: Int, side: Dp, isDone: Boolean = false, saver: Boolean = false) {
     val colors = LionTheme.colors
     val tone = RoutineKind.Push.color
     val pale = lerp(tone, colors.OnDark, 0.6f)
-    Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(tone, lerp(tone, colors.Ink, 0.55f)))))
-    if (look == SetLook.Body) Figure(Pressed, Modifier.align(Alignment.CenterStart).offset(x = side * -0.13f).size(side * 0.78f, side))
+    Box(Modifier.matchParentSize().background(if (saver) SolidColor(colors.Ink) else Brush.verticalGradient(listOf(tone, lerp(tone, colors.Ink, 0.55f)))))
+    if (look == SetLook.Body) Figure(Pressed, Modifier.align(Alignment.CenterStart).offset(x = side * -0.13f).size(side * 0.78f, side), tone.takeIf { saver })
     Edge(goal, reps, side, pale)
     Row(Modifier.align(Alignment.TopCenter).padding(top = side * 0.09f), Arrangement.spacedBy(side * 0.025f), Alignment.CenterVertically) {
         DrawnText("10:24", side * 0.07f, colors.OnDark)
@@ -142,17 +146,18 @@ internal fun BoxScope.RestFace(left: Int, total: Int, beats: Int, side: Dp) {
 
 /** Cómo se eligen las rutinas en el reloj. */
 @Composable
-internal fun BoxScope.ShelfFace(look: ShelfLook, side: Dp) {
+internal fun BoxScope.ShelfFace(look: ShelfLook, side: Dp, saver: Boolean = false) {
     val colors = LionTheme.colors
+    val line = side * 0.008f
     val kinds = listOf(RoutineKind.Push to Pressed, RoutineKind.Pull to Pulled, RoutineKind.Legs to Legs)
     val names = listOf(R.string.balance_push, R.string.balance_pull, R.string.watch_art_legs).map { stringResource(it) }
     when (look) {
         ShelfLook.Cards -> Column(Modifier.align(Alignment.Center), Arrangement.spacedBy(side * 0.03f), Alignment.CenterHorizontally) {
             kinds.forEachIndexed { index, (kind, work) ->
                 Row(
-                    Modifier.size(side * if (index == 1) 0.86f else 0.72f, side * if (index == 1) 0.29f else 0.24f).clip(CircleShape).background(kind.color).padding(side * 0.03f), Arrangement.spacedBy(side * 0.04f), Alignment.CenterVertically
+                    Modifier.size(side * if (index == 1) 0.86f else 0.72f, side * if (index == 1) 0.29f else 0.24f).clip(CircleShape).background(if (saver) colors.Ink else kind.color).then(if (saver) Modifier.border(line, kind.color, CircleShape) else Modifier).padding(side * 0.03f), Arrangement.spacedBy(side * 0.04f), Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(side * if (index == 1) 0.23f else 0.18f).clip(CircleShape).background(colors.OnDark.copy(alpha = 0.18f))) { Figure(work, Modifier.matchParentSize()) }
+                    Box(Modifier.size(side * if (index == 1) 0.23f else 0.18f).clip(CircleShape).background(if (saver) colors.Ink else colors.OnDark.copy(alpha = 0.18f))) { Figure(work, Modifier.matchParentSize(), kind.color.takeIf { saver }) }
                     DrawnText(names[index], side * if (index == 1) 0.1f else 0.08f, colors.OnDark)
                 }
             }
@@ -161,14 +166,16 @@ internal fun BoxScope.ShelfFace(look: ShelfLook, side: Dp) {
             // Las medallas van por un arco: la del centro, grande
             listOf(Triple(-0.36f, 0.16f, 0.24f), Triple(0f, -0.04f, 0.46f), Triple(0.36f, 0.16f, 0.24f)).forEachIndexed { index, (x, y, big) ->
                 val (kind, work) = kinds[(index + 2) % 3]
-                Box(Modifier.align(Alignment.Center).offset(side * x, side * y).size(side * big).clip(CircleShape).background(kind.color)) { Figure(work, Modifier.matchParentSize()) }
+                Box(Modifier.align(Alignment.Center).offset(side * x, side * y).size(side * big).clip(CircleShape).background(if (saver) colors.Ink else kind.color).then(if (saver) Modifier.border(line, kind.color, CircleShape) else Modifier)) { Figure(work, Modifier.matchParentSize(), kind.color.takeIf { saver }) }
             }
             DrawnText(names[0], side * 0.12f, colors.OnDark, Modifier.align(Alignment.BottomCenter).padding(bottom = side * 0.14f))
         }
         ShelfLook.Pages -> {
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(RoutineKind.Push.color, lerp(RoutineKind.Push.color, colors.Ink, 0.5f)))))
-            Figure(Pressed, Modifier.align(Alignment.TopCenter).size(side))
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 0.8f to lerp(RoutineKind.Push.color, colors.Ink, 0.5f))))
+            val tone = RoutineKind.Push.color
+            val low = if (saver) colors.Ink else lerp(tone, colors.Ink, 0.5f)
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(if (saver) colors.Ink else tone, low))))
+            Figure(Pressed, Modifier.align(Alignment.TopCenter).size(side), tone.takeIf { saver })
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 0.8f to low)))
             DrawnText(names[0], side * 0.15f, colors.OnDark, Modifier.align(Alignment.BottomCenter).padding(bottom = side * 0.16f), isFigure = true)
         }
     }

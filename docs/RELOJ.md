@@ -97,6 +97,7 @@ Media base sirvió para afinar y la otra media para comprobar: con las personas 
   corto, texto largo» (mirado en un Watch9).
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Hecha (`WorkoutService`) y vista en Wear OS 7. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
+- **Fondo negro** (`WatchLooks.saver`): ahorra batería en la pantalla OLED. El color de la rutina se queda en el cuerpo y en los bordes, y el descanso es un anillo. Se pone en los Ajustes del reloj o desde el teléfono.
 - **Carátulas.** Nueve, elegidas por el autor entre las del [lienzo](https://claude.ai/artifact/L1vrdy9fKT8KkErWkyWgcG): Cuerpo, Tablero, Hierro, Profundidad, Silueta, Anillos, Semana, Mes y Órbita, en Watch Face Format y con siete
   colores. **Ninguna lleva el logo de la app**, ni el reloj lo enseña al entrenar (es una barra). Una de agujas se hizo y se quitó. Estallido, Lista y Pulso se descartaron, y de las tres Órbitas quedó la de la hora en grande.
   - Cuerpo, Tablero y Silueta tienen huecos en el borde como los de Samsung, un arco o unas rayitas que se llenan, y cada corona de Anillos es otro: valen los de cualquier app.

@@ -31,12 +31,14 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,6 +84,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberReveal
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
@@ -107,6 +110,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalMotionEnabled
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.util.appLocale
@@ -146,8 +150,9 @@ fun YearScreen(year: Int) {
 }
 
 /** El color de cada página. El del ejercicio es el suyo en toda la app. */
+/** El color de una página, aunque se pinte en negro: el del cuerpo que lleva. */
 @Composable
-internal fun YearPage.background(year: YearRecap): Color = when (this) {
+internal fun YearPage.tone(year: YearRecap): Color = when (this) {
     YearPage.Cover, YearPage.Days -> RoutineKind.Push.color
     YearPage.Workouts, YearPage.Streak -> RoutineKind.Legs.color
     YearPage.Kilos -> RoutineKind.Full.color
@@ -175,7 +180,10 @@ internal fun YearStory(year: YearRecap, onClose: () -> Unit) {
     var isHeld by remember { mutableStateOf(false) }
     var isSharing by remember { mutableStateOf(false) }
     val passed = remember { Animatable(0f) }
-    val colors = pages.map { it.background(year) }
+    // Lo que se comparte sale con sus colores aunque se esté ahorrando batería: se ponen mientras se saca la imagen
+    val look = LocalAppearance.current.let { if (isSharing) it.copy(saver = false) else it }
+    val tones = pages.map { it.tone(year) }
+    val colors = if (look.saver) tones.map { it.asGround() } else tones
     // Con el lector de pantalla no pasa sola: no daría tiempo a oírla
     val isSpoken = remember { context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true }
     val runs = LocalMotionEnabled.current && !isSpoken
@@ -199,6 +207,7 @@ internal fun YearStory(year: YearRecap, onClose: () -> Unit) {
         isSharing = true
         scope.launch {
             try {
+                withFrameNanos { }
                 context.shareImage(capture.image(), name)
             } catch (stopped: CancellationException) {
                 // Pedirla y que no llegue también se cancela así: solo se calla si la pantalla se fue
@@ -212,7 +221,7 @@ internal fun YearStory(year: YearRecap, onClose: () -> Unit) {
         }
     }
     Box(Modifier.fillMaxSize()) {
-        HorizontalPager(
+        CompositionLocalProvider(LocalAppearance provides look) { HorizontalPager(
             pager,
             Modifier.fillMaxSize().capturedBy(capture).drawBehind {
                 val at = pager.currentPage + pager.currentPageOffsetFraction
@@ -224,7 +233,7 @@ internal fun YearStory(year: YearRecap, onClose: () -> Unit) {
                     onTap = { turn(if (it.x < size.width * BackSide) -1 else 1) }
                 )
             }
-        ) { index -> Page(pages[index], year) }
+        ) { index -> Page(pages[index], year) } }
         // Lo de encima no sale en la imagen
         val away by animateFloatAsState(if (isHeld) 0f else 1f, tween(LionTheme.tokens.motion.medium), label = "yearControls")
         val ink = LionTheme.colors.OnDark
@@ -322,10 +331,10 @@ private fun Page(page: YearPage, year: YearRecap) {
     val ink = LionTheme.colors.OnDark
     when (page) {
         YearPage.Cover -> Box(Modifier.fillMaxSize()) {
-            BodyPoster(year.work, CoverBody, focusY = 0.56f, headroom = TopRoom)
+            BodyPoster(year.work, CoverBody, focusY = 0.56f, headroom = TopRoom, tone = page.tone(year))
             // El cuerpo llega hasta lo escrito: el color lo tapa poco a poco
             val isLow = LocalConfiguration.current.screenHeightDp < LowScreen
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (isLow) 0.14f else 0.28f) to Color.Transparent, (if (isLow) 0.4f else 0.5f) to page.background(year))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient((if (isLow) 0.14f else 0.28f) to Color.Transparent, (if (isLow) 0.4f else 0.5f) to page.tone(year).asGround())))
             Frame(stringResource(R.string.year_cover), stringResource(R.string.year_cover_line), { Giant(year.year.toString()) }) {}
         }
         YearPage.Workouts -> Frame(
@@ -348,7 +357,7 @@ private fun Page(page: YearPage, year: YearRecap) {
             { Giant(year.weekday.first.getDisplayName(TextStyle.FULL_STANDALONE, appLocale).replaceFirstChar { it.uppercase() }) }
         ) { YearDots(year, ink) }
         YearPage.Exercise -> year.favourite?.let { (exercise, sets) ->
-            Frame(stringResource(R.string.year_exercise), pluralStringResource(R.plurals.year_sets, sets, sets), { Named(exercise.displayName()) }) { BodyPoster(exercise.work, PageBody, focusY = 0.5f) }
+            Frame(stringResource(R.string.year_exercise), pluralStringResource(R.plurals.year_sets, sets, sets), { Named(exercise.displayName()) }) { BodyPoster(exercise.work, PageBody, focusY = 0.5f, tone = page.tone(year)) }
         }
         YearPage.Lift -> year.lift?.let { lift ->
             val change = lift.change ?: 0.0
@@ -365,7 +374,7 @@ private fun Page(page: YearPage, year: YearRecap) {
             ) {
                 // En un año se trabaja todo: encendido entero no diría cuáles son los que más
                 val most = remember(year) { year.muscles.associate { it.first to 1f }.let { BodyWork(it, loose = it) } }
-                BodyPoster(most, PageBody, focusY = 0.5f)
+                BodyPoster(most, PageBody, focusY = 0.5f, tone = page.tone(year))
             }
         }
         YearPage.Streak -> Frame(stringResource(R.string.year_streak), stringResource(R.string.year_streak_line), { Number(year.streak.toDouble()) }) { YearWeeks(year, ink) }

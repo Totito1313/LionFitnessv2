@@ -101,7 +101,7 @@ fun RollingPill(
 ) {
     val feel = LocalFeel.current
     Row(
-        Modifier.rolls().width(px(RowWide)).height(px(height)).clip(CircleShape).background(color).clickable(role = Role.Button) { feel?.tap(); onClick() }.padding(start = px(13), end = px(30)),
+        Modifier.rolls().width(px(RowWide)).height(px(height)).plate(color, CircleShape).clickable(role = Role.Button) { feel?.tap(); onClick() }.padding(start = px(13), end = px(30)),
         Arrangement.spacedBy(px(15)), Alignment.CenterVertically
     ) {
         Box(Modifier.size(px(height.toFloat() - 26)).background(plate, CircleShape), Alignment.Center) { if (lead != null) lead() else if (figure != null) Figure(figure, height.toFloat() * 0.5f, tint) }
@@ -119,7 +119,7 @@ internal const val RowWide = 452
 /** Una tarjeta de las que van debajo de la primera pantalla. No encoge ella, sino cada línea de dentro. */
 @Composable
 fun Card(color: Color = LocalLook.current.card, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.width(px(RowWide)).clip(RoundedCornerShape(px(56))).background(color).then(modifier).padding(horizontal = px(34), vertical = px(20)), content = content)
+    Column(Modifier.width(px(RowWide)).plate(color, RoundedCornerShape(px(56))).then(modifier).padding(horizontal = px(34), vertical = px(20)), content = content)
 
 /** Una línea dentro de una tarjeta: su dibujo, qué es y cuánto. */
 @Composable

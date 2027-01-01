@@ -109,7 +109,7 @@ fun WatchRoot(state: WatchUiState, model: WatchViewModel) {
     val arrivals = remember { Arrivals() }
     val arrival = remember(place) { arrivals.next() }
     val top = state.plan?.topPulse ?: PulseZone.UsualTop
-    CompositionLocalProvider(LocalFeel provides rememberFeel(), LocalPulse provides state.beat?.takeIf { workout != null }?.let { Pulse(it.beats, top) }) {
+    CompositionLocalProvider(LocalFeel provides rememberFeel(), LocalSaver provides state.looks.saver, LocalPulse provides state.beat?.takeIf { workout != null }?.let { Pulse(it.beats, top) }) {
         val tours = (LocalContext.current.applicationContext as WatchApp).tours
         val seen by tours.seen.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize()) {

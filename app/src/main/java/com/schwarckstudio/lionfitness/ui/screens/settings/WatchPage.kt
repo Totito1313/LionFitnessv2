@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,6 +64,9 @@ internal fun WatchPage(viewModel: WatchLinkViewModel = hiltViewModel()) {
     var showsShelf by rememberSaveable { mutableStateOf(false) }
     if (watch == null) return NoWatch()
     WatchHead(watch, looks, showsShelf, viewModel)
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
+        LionSwitchRow(stringResource(R.string.settings_saver), looks.saver, { viewModel.use(looks.copy(saver = it)) }, icon = UiIcons.Battery, subtitle = stringResource(R.string.watch_saver_note))
+    }
     LionGroup(stringResource(R.string.watch_set)) {
         LionTabs(listOf(stringResource(R.string.watch_set_body), stringResource(R.string.watch_set_number)), if (looks.set == SetLook.Body) 0 else 1, { showsShelf = false; viewModel.use(looks.copy(set = if (it == 0) SetLook.Body else SetLook.Number)) }, Modifier.padding(vertical = LionSpace.x8))
     }
@@ -98,7 +102,7 @@ private fun WatchHead(watch: WatchNow?, looks: WatchLooks, showsShelf: Boolean, 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
         WatchMock(HeadWatch) { glass ->
             Crossfade(if (showsShelf) looks.shelf else looks.set, Modifier.matchParentSize(), tween(LionTheme.tokens.motion.short), label = "face") { face ->
-                Box(Modifier.fillMaxSize()) { if (face is ShelfLook) ShelfFace(face, glass) else SetFace(face as SetLook, 7, 10, 128, glass) }
+                Box(Modifier.fillMaxSize()) { if (face is ShelfLook) ShelfFace(face, glass, looks.saver) else SetFace(face as SetLook, 7, 10, 128, glass, saver = looks.saver) }
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {

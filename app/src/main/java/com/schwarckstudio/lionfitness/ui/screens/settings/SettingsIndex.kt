@@ -83,6 +83,7 @@ internal enum class GymSheet { Plates, Gear }
 /** Todo lo que se puede cambiar, para encontrarlo sin saber en qué página está. [words]: de qué otras maneras lo llama la gente. */
 internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int, val section: SettingsSection? = null, val screen: Screen? = null, val sheet: GymSheet? = null) {
     Theme(R.string.settings_theme, R.string.find_theme, SettingsSection.Look),
+    Saver(R.string.settings_saver, R.string.find_saver, SettingsSection.Look),
     AccentColor(R.string.settings_accent, R.string.find_accent, SettingsSection.Look),
     AccentPlace(R.string.settings_accent_reach, R.string.find_accent, SettingsSection.Look),
     BackdropKind(R.string.settings_backdrop, R.string.find_backdrop, SettingsSection.Look),
@@ -106,6 +107,7 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
     KeepAwake(R.string.settings_keep_screen, R.string.find_screen, SettingsSection.Training),
     Company(R.string.settings_backdrop_trains, R.string.find_backdrop, SettingsSection.Training),
     WatchLook(R.string.watch_set, R.string.find_watch, SettingsSection.Watch),
+    WatchSaver(R.string.settings_saver, R.string.find_saver, SettingsSection.Watch),
     WatchShelf(R.string.watch_shelf, R.string.find_watch, SettingsSection.Watch),
     WatchCounts(R.string.watch_counts, R.string.find_watch, SettingsSection.Watch),
     WatchPulse(R.string.watch_pulse, R.string.find_watch, SettingsSection.Watch),

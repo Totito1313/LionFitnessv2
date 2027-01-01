@@ -55,6 +55,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalLionColors
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
 import kotlin.math.roundToInt
@@ -70,7 +71,8 @@ internal fun StoryPage(
     val ink = rememberShareInk(look, own)
     val words = shareWords(data)
     val spoken = words.plain()
-    CompositionLocalProvider(LocalLionColors provides ink.colors) {
+    // Lo que se comparte sale igual se ahorre batería o no
+    CompositionLocalProvider(LocalLionColors provides ink.colors, LocalAppearance provides LocalAppearance.current.copy(saver = false)) {
         Layout(
             content = {
                 items.forEach { item -> key(item.id) { Box { StoryThing(item, data, look, words, ink.panel) } } }

@@ -64,6 +64,8 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSwitchRow
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.navigation.LightStatusIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -116,7 +118,7 @@ internal fun ColumnScope.PlanStep(plan: FirstPlan?) {
 private fun PlanPoster(plan: FirstPlan) {
     val ink = LionTheme.colors.OnDark
     val kind = plan.sessions.firstOrNull { it.kind.tone == RoutineKind.Pull }?.kind ?: SessionKind.UpperB
-    Box(Modifier.fillMaxWidth().height(PosterTall).clip(RoundedCornerShape(LionTheme.tokens.poster.radius.dp)).background(kind.tone.color)) {
+    Box(Modifier.fillMaxWidth().height(PosterTall).poster(kind.tone.color, RoundedCornerShape(LionTheme.tokens.poster.radius.dp))) {
         BodyPoster(kind.work, PlanBody, Modifier.fillMaxSize(), kind.tone, centerX = 0.76f, focusY = 0.5f)
         Column(Modifier.fillMaxHeight().padding(LionSpace.x20)) {
             Text(stringResource(R.string.start_plan_kicker), style = LionType.body.copy(fontWeight = FontWeight.Bold), color = ink)
@@ -164,7 +166,7 @@ internal fun ColumnScope.NoticesStep(plan: FirstPlan?) {
 private fun LockScreen(session: PlannedSession?) {
     val locale = appLocale
     val ink = LionTheme.colors.OnDark
-    val tone = (session?.kind?.tone ?: RoutineKind.Push).color
+    val tone = (session?.kind?.tone ?: RoutineKind.Push).color.asGround()
     val line = session?.draft?.exercises?.firstOrNull()
     val said = stringResource(R.string.start_notices_sample)
     Box(
@@ -219,7 +221,7 @@ internal fun ReadyStep(state: OnboardingUiState, exits: OnboardingExits) {
     val now = state.sessionOn(today)
     val next = now ?: state.sessionAfter(today)
     val kind = next?.kind ?: SessionKind.UpperA
-    val color = kind.tone.color
+    val color = kind.tone.color.asGround()
     val ink = LionTheme.colors.OnDark
     LightStatusIcons(true)
     Box(Modifier.fillMaxSize().background(color)) {

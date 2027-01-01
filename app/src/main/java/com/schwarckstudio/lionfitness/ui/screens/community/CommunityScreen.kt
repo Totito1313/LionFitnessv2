@@ -69,6 +69,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberCodeScanner
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
@@ -202,7 +203,7 @@ private fun CommunityTile(icon: ImageVector, title: String, note: String, color:
     // Crece con la letra del teléfono: con la grande, la nota no cabía
     val side = TileWidth * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)
     Column(
-        Modifier.width(side).height(side * 0.86f).pressable(onClick).then(if (color != null) Modifier.clip(shape).background(color) else Modifier.frostControl(shape, colors.CardBackground)).padding(LionSpace.x14)
+        Modifier.width(side).height(side * 0.86f).pressable(onClick).then(if (color != null) Modifier.poster(color, shape) else Modifier.frostControl(shape, colors.CardBackground)).padding(LionSpace.x14)
             .semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.SpaceBetween
     ) {
         Icon(icon, null, Modifier.size(LionIcon.Large), if (color != null) ink else colors.AccentText)

@@ -24,6 +24,7 @@ import com.schwarckstudio.lionfitness.domain.logic.kind
 import com.schwarckstudio.lionfitness.domain.manager.ActiveWorkoutState
 import com.schwarckstudio.lionfitness.ui.components.exercises.routineColor
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -45,8 +46,7 @@ fun TrainingActivePill(state: ActiveWorkoutState, ownColor: String?, onClick: ()
             .pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = stringResource(R.string.train_pill_open), haptic = { tap() })
             .islandShadow()
             .height(LionTheme.tokens.island.rowHeight.dp)
-            .clip(CircleShape)
-            .background(routineColor(ownColor, kind))
+            .poster(routineColor(ownColor, kind), CircleShape)
             .padding(start = LionSpace.x8, end = LionSpace.x18),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -110,8 +110,8 @@ private fun TrainingPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         LionSwitchRow(stringResource(R.string.settings_keep_screen), state.keepScreenOn, viewModel::setKeepScreenOn, icon = UiIcons.Eye, subtitle = stringResource(R.string.settings_keep_screen_note))
         RowDivider()
         LionSwitchRow(
-            stringResource(R.string.settings_backdrop_trains), state.appearance.backdropTrains, viewModel::setBackdropTrains, icon = UiIcons.Layers, subtitle = stringResource(R.string.settings_backdrop_trains_note),
-            enabled = state.appearance.backdrop != Backdrop.Clean
+            stringResource(R.string.settings_backdrop_trains), state.appearance.inEffect.backdropTrains, viewModel::setBackdropTrains, icon = UiIcons.Layers, subtitle = stringResource(R.string.settings_backdrop_trains_note),
+            enabled = state.appearance.inEffect.backdrop != Backdrop.Clean
         )
     }
 }

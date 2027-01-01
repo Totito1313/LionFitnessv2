@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -59,12 +60,14 @@ import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEasing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.theme.LionColors
 import com.schwarckstudio.lionfitness.ui.theme.LionIcons
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionVeil
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.PosterTokens
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.markOf
@@ -102,10 +105,16 @@ val RoutineLook.color: Color @Composable @ReadOnlyComposable get() = routineColo
 /** El mismo, aclarado lo justo para teñir un músculo sobre una tarjeta. */
 val RoutineLook.tint: Color @Composable @ReadOnlyComposable get() = LionTheme.colors.markOf(color, 3.4f)
 
-/** Los colores del cuerpo sobre un color vivo: la silueta lo oscurece y lo que se trabaja va en blanco. */
+/**
+ * Los colores del cuerpo sobre un cartel de color [tone]: la silueta lo oscurece y lo que se trabaja va en blanco. Ahorrando batería el cartel es
+ * negro, y el cuerpo se queda con el mismo color que se le veía: ya no lo pone lo de detrás.
+ */
 @Composable
 @ReadOnlyComposable
-internal fun posterColors(): BodyColors = posterColorsIn(LionTheme.colors, LionTheme.tokens.poster)
+internal fun posterColors(tone: Color): BodyColors = posterColorsIn(LionTheme.colors, LionTheme.tokens.poster).let { if (LocalAppearance.current.saver) it.over(tone) else it }
+
+/** Los mismos, ya mezclados con el color del cartel: para dibujarlo sin él detrás. */
+internal fun BodyColors.over(tone: Color): BodyColors = skin.compositeOver(tone).let { BodyColors(it, muscle.compositeOver(it), worked, fiber) }
 
 internal fun posterColorsIn(colors: LionColors, poster: PosterTokens) = BodyColors(colors.Ink.copy(alpha = poster.silhouette), colors.Ink.copy(alpha = poster.muscle), colors.OnDark, Color.Transparent)
 
@@ -151,10 +160,10 @@ fun BodyMedal(work: BodyWork, color: Color, modifier: Modifier = Modifier, size:
     val focus = rememberFocus(work, kind)
     val side = rememberSide(work, focus)
     val window = remember(side, focus) { side.windowOn(focus) }
-    val ink = if (resting) restingColors() else posterColors()
+    val ink = if (resting) restingColors() else posterColors(color)
     val helper = LionTheme.tokens.poster.helper
     // Con capa propia no se vuelven a trazar los músculos al desplazar una lista
-    Canvas(modifier.size(size).drawnOnce().clip(shape).background(if (resting) LionTheme.colors.Cell else color)) {
+    Canvas(modifier.size(size).drawnOnce().filled(color, shape, resting)) {
         drawBody(side, window, ink, fibers = false) { work.strength(it, helper) }
     }
 }
@@ -165,12 +174,16 @@ fun BodyPill(work: BodyWork, color: Color, modifier: Modifier, resting: Boolean 
     val focus = rememberFocus(work, kind)
     val side = rememberSide(work, focus)
     val window = remember(side, focus) { side.windowOn(focus) }
-    val ink = if (resting) restingColors() else posterColors()
+    val ink = if (resting) restingColors() else posterColors(color)
     val helper = LionTheme.tokens.poster.helper
-    Canvas(modifier.drawnOnce().clip(LionShapes.Pill).background(if (resting) LionTheme.colors.Cell else color)) {
+    Canvas(modifier.drawnOnce().filled(color, LionShapes.Pill, resting)) {
         drawBody(side, window, ink, fibers = false) { work.strength(it, helper) }
     }
 }
+
+/** El relleno de un círculo o una píldora: su color o, sin hacer, el de una celda. */
+@Composable
+private fun Modifier.filled(color: Color, shape: Shape, resting: Boolean): Modifier = if (resting) clip(shape).background(LionTheme.colors.Cell) else poster(color, shape)
 
 /** El círculo de una rutina: la figura que eligió la persona o, si no eligió, lo que trabaja. [isDone] le pone la marca de hecha. */
 @Composable
@@ -179,7 +192,7 @@ fun RoutineMedal(routine: RoutineLook, modifier: Modifier = Modifier, size: Dp =
     Box(modifier) {
         when {
             figure != null -> FigureCircle(figure, routine.color, size, resting)
-            routine.kind == RoutineKind.Other -> Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else routine.color), Alignment.Center) {
+            routine.kind == RoutineKind.Other -> Box(Modifier.size(size).filled(routine.color, CircleShape, resting), Alignment.Center) {
                 Icon(if (routine.exercises.isEmpty()) UiIcons.Barbell else UiIcons.Heart, null, tint = if (resting) LionTheme.colors.TextSecondary else LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.5f))
             }
             else -> BodyMedal(routine.shape, routine.color, size = size, resting = resting, kind = routine.kind)
@@ -205,7 +218,7 @@ fun ExerciseMark(name: String, work: BodyWork, color: Color, modifier: Modifier 
     Box(modifier) {
         when {
             figure != null -> FigureCircle(figure.drawable, color, size, resting)
-            work.isEmpty -> Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else color), Alignment.Center) {
+            work.isEmpty -> Box(Modifier.size(size).filled(color, CircleShape, resting), Alignment.Center) {
                 Icon(UiIcons.Heart, null, tint = if (resting) LionTheme.colors.TextPrimary else LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.5f))
             }
             else -> BodyMedal(work, color, size = size, resting = resting)
@@ -215,7 +228,7 @@ fun ExerciseMark(name: String, work: BodyWork, color: Color, modifier: Modifier 
 
 @Composable
 private fun FigureCircle(drawable: Int, color: Color, size: Dp, resting: Boolean) {
-    Box(Modifier.size(size).clip(CircleShape).background(if (resting) LionTheme.colors.Cell else color), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).filled(color, CircleShape, resting), contentAlignment = Alignment.Center) {
         Icon(painterResource(drawable), null, tint = if (resting) LionTheme.colors.TextPrimary else LionTheme.colors.OnDark, modifier = Modifier.size(size * 0.64f))
     }
 }
@@ -238,11 +251,13 @@ fun RoutineMiniBody(routine: RoutineLook, modifier: Modifier = Modifier, resting
  * El cuerpo a tamaño de cartel sobre un color vivo, por el lado que mejor enseña [work]. Mide [height] de la cabeza a los pies: lo que
  * no quepa queda fuera. Lo que se trabaja cae a [focusY] de la altura de la pieza sin que la cabeza baje de [headroom], y el eje del
  * cuerpo a [centerX] de su ancho. Con [filled] se llena de blanco desde los pies, de 0 a 1. [isKept] apagado, quien lo usa ya lo guarda dibujado.
+ * [tone] es el color del cartel: si no es el de su [kind], hay que decirlo.
  */
 @Composable
 fun BodyPoster(
-    work: BodyWork, height: Dp, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null, isKept: Boolean = filled == null
-) = BodyPoster(work, { BodyPose(height, centerX, focusY, headroom) }, modifier, kind, filled, isKept)
+    work: BodyWork, height: Dp, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, centerX: Float = 0.5f, focusY: Float = 0.4f, headroom: Dp = 0.dp, filled: (() -> Float)? = null, isKept: Boolean = filled == null,
+    tone: Color = kind.color
+) = BodyPoster(work, { BodyPose(height, centerX, focusY, headroom) }, modifier, kind, filled, isKept, tone = tone)
 
 /** Dónde va el cuerpo en un cartel, como lo cuenta [BodyPoster], y cuánto se redondea su esquina. */
 @Immutable
@@ -255,11 +270,12 @@ fun lerp(from: BodyPose, to: BodyPose, share: Float) = BodyPose(
 /** El mismo, con una [pose] que puede ir cambiando: se lee al dibujar. Mientras [isMoving], el cuerpo ya va dibujado y solo se mueve. */
 @Composable
 fun BodyPoster(
-    work: BodyWork, pose: () -> BodyPose, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, filled: (() -> Float)? = null, isKept: Boolean = filled == null, isMoving: () -> Boolean = { false }
+    work: BodyWork, pose: () -> BodyPose, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, filled: (() -> Float)? = null, isKept: Boolean = filled == null, isMoving: () -> Boolean = { false },
+    tone: Color = kind.color
 ) {
     val main = rememberFocus(work, kind)
     val side = rememberSide(work, main)
-    val ink = posterColors()
+    val ink = posterColors(tone)
     val helper = LionTheme.tokens.poster.helper
     val white = LionTheme.colors.OnDark
     val print = rememberBodyPrint(side, ink, work)
@@ -358,10 +374,10 @@ private const val Untrained = 0.4f
 
 /** Un [BodyPoster] que se toca: cada músculo responde, el elegido se queda encendido y el cuerpo se da la vuelta. */
 @Composable
-fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, isMoving: () -> Boolean = { false }) {
+fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier: Modifier = Modifier, kind: RoutineKind = RoutineKind.Full, tone: Color = kind.color, isMoving: () -> Boolean = { false }) {
     val form = LocalBodyForm.current
     val motion = LionTheme.tokens.motion
-    val ink = posterColors()
+    val ink = posterColors(tone)
     val helper = LionTheme.tokens.poster.helper
     val best = rememberSide(work, rememberFocus(work, kind))
     val main = rememberFocus(work, kind)
@@ -402,7 +418,7 @@ fun TouchPoster(work: BodyWork, pose: () -> BodyPose, touch: BodyTouch, modifier
 
 /** El cuerpo entero de una rutina en blanco, para una rejilla sobre un cartel. Dale altura en [modifier]. */
 @Composable
-fun RoutinePosterBody(routine: RoutineLook, modifier: Modifier = Modifier) = WorkedBody(routine.shape, posterColors(), modifier, routine.kind)
+fun RoutinePosterBody(routine: RoutineLook, modifier: Modifier = Modifier) = WorkedBody(routine.shape, posterColors(routine.color), modifier, routine.kind)
 
 /** El cuerpo entero, por el lado que mejor enseña [work], con los colores que se le den. Dale altura en [modifier]. */
 @Composable
@@ -416,10 +432,10 @@ internal fun WorkedBody(work: BodyWork, colors: BodyColors, modifier: Modifier =
 
 /** De frente y de espaldas sobre un color vivo, en pequeño: en blanco [work], y a medias lo de [also]. Dale altura en [modifier]. */
 @Composable
-fun PosterBodies(work: BodyWork, modifier: Modifier = Modifier, also: BodyWork? = null, onCard: Boolean = false) {
+fun PosterBodies(work: BodyWork, modifier: Modifier = Modifier, also: BodyWork? = null, onCard: Boolean = false, tone: Color = RoutineKind.Full.color) {
     val form = LocalBodyForm.current
     // En una tarjeta de color claro, el blanco del cartel no se vería
-    val ink = if (onCard) cardColors() else posterColors()
+    val ink = if (onCard) cardColors() else posterColors(tone)
     val helper = LionTheme.tokens.poster.helper
     val most = MusclePart.entries.maxOf { work.shade(it) }.coerceAtLeast(1f)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(LionSpace.x4)) {

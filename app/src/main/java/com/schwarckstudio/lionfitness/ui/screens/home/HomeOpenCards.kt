@@ -44,6 +44,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionPageDots
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
 import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
@@ -140,8 +141,8 @@ private fun OpenPoster(
     val corner = LionTheme.tokens.poster.radius.dp
     val bold = LionType.body.copy(fontWeight = FontWeight.Bold)
     val move = rememberPosterMove(routine.takeIf { travels }, cardPose(LionTheme.tokens.poster.body.dp, corner = corner))
-    Box((if (travels) modifier.travels(routine, move) else modifier).clip(RoundedCornerShape(corner)).background(color)) {
-        DayBody(routine, move.pose, move.isMoving)
+    Box((if (travels) modifier.travels(routine, move) else modifier).poster(color, RoundedCornerShape(corner))) {
+        DayBody(routine, color, move.pose, move.isMoving)
         Column(Modifier.staysWith(move).fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14)) {
             Text(kicker, style = bold, color = ink, maxLines = 1)
             BasicText(title, Modifier.fillMaxWidth(0.76f), LionType.display.copy(color = ink), maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(LionType.section.fontSize, LionType.display.fontSize))

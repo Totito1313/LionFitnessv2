@@ -148,7 +148,7 @@ fun BodyMeasurementsScreen(isMeasuring: Boolean, onMeasuringChange: (Boolean) ->
                 EmptyPoster(
                     stringResource(R.string.body_empty_title), stringResource(R.string.body_empty_message), LionTheme.colors.RoutineCore,
                     button = { LionButton(stringResource(R.string.body_log), { onMeasuringChange(true) }, Modifier.fillMaxWidth(0.72f), icon = UiIcons.Plus, tone = LionTheme.colors.OnDark) }
-                ) { BodyPoster(BodyWork(), LionTheme.tokens.poster.body.dp, centerX = 0.84f, focusY = 0.5f) }
+                ) { BodyPoster(BodyWork(), LionTheme.tokens.poster.body.dp, centerX = 0.84f, focusY = 0.5f, tone = LionTheme.colors.RoutineCore) }
             } else LionCard(Modifier.fillMaxWidth(), onClick = { opened = BodyMetric.WEIGHT }) {
                 if (hasHistory) MetricChart(BodyMetric.WEIGHT, weights, selected, state.goal) { selected = it } else MetricHistory(BodyMetric.WEIGHT, weights)
             }

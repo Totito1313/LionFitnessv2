@@ -65,6 +65,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.SectionTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.navigation.BottomBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.ConfigureTopBar
 import com.schwarckstudio.lionfitness.ui.components.navigation.TopBarAction
@@ -163,7 +164,7 @@ private fun ExerciseHeader(exercise: Exercise) {
 @Composable
 private fun FigurePoster(name: String, color: Color, figureModifier: Modifier) {
     val figure = remember(name) { exerciseFigure(name) } ?: return
-    Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(LionShapes.Card).background(color), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().aspectRatio(1.6f).poster(color, LionShapes.Card), contentAlignment = Alignment.Center) {
         Icon(painterResource(figure.drawable), null, Modifier.fillMaxHeight(0.72f).aspectRatio(1f).then(figureModifier), LionTheme.colors.OnDark)
     }
 }

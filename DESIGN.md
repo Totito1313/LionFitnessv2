@@ -70,6 +70,13 @@ verdoso. Nunca cambia lo que se entiende por su color: bien, mal, aviso, récord
 es el color de fábrica (`AccentTones.behind`): al quitarlo, cada rutina vuelve al suyo. Una pantalla no pregunta por esto: usa `Chart`,
 `RoutineLook.color`… y le llega ya resuelto.
 
+**Ahorro de batería** (Ajustes › Aspecto): todo el fondo en negro, que en una pantalla OLED está apagado, y el mismo diseño. Fondo, tarjetas, hojas,
+menús e isla van en negro (`onBlack`) y se distinguen por un borde fino; un cartel (`Modifier.poster(color, shape)`) pasa su color al borde y al
+cuerpo que lleva (`posterColors(tone)`); y se quitan el resplandor y el desenfoque (`Appearance.inEffect`). Lo que dice algo por su color (gráficas,
+barras, discos, botones) se queda igual. Una pieza nueva rellena de color usa `poster` o `asGround`, y una lisa, `solid`: `background(color)` a secas
+se quedaría encendida. Lo que se comparte y los widgets del teléfono no cambian. El reloj tiene su interruptor y las mismas
+reglas con sus piezas (`Dial`, `Modifier.plate`, `asGround`): lo blanco, que es lo que se toca, se queda blanco.
+
 El oscuro es negro puro, así que también sirve a pantallas OLED. Los `*Text` cumplen contraste AA sobre la tarjeta;
 los `Accent*` son para rellenos e iconos.
 

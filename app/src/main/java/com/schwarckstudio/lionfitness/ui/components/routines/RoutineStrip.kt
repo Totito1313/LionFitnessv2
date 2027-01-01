@@ -30,6 +30,8 @@ import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPose
 import com.schwarckstudio.lionfitness.ui.components.exercises.BodyPoster
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.navigation.rememberPosterMove
 import com.schwarckstudio.lionfitness.ui.components.navigation.staysWith
 import com.schwarckstudio.lionfitness.ui.components.navigation.travels
@@ -50,12 +52,12 @@ import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 fun RoutineStrip(routine: RoutineLook, line: String?, modifier: Modifier = Modifier, big: Boolean = false, tag: String? = null, travels: Boolean = false) {
     val colors = LionTheme.colors
     val poster = LionTheme.tokens.poster
-    val color = routine.color
+    val color = routine.color.asGround()
     val height = if (big) poster.strip.dp else poster.strip.dp * SmallStrip
     val corner = (LionTheme.tokens.card.pillRadius - 8).coerceAtLeast(0f).dp
     val move = rememberPosterMove(routine.takeIf { travels }, BodyPose(poster.body.dp * if (big) 1f else SmallStrip, 0.72f, 0.5f, corner = corner))
-    Box((if (travels) modifier.travels(routine, move) else modifier).fillMaxWidth().heightIn(min = height).clip(RoundedCornerShape(corner)).background(color)) {
-        Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, move.pose, kind = routine.kind, isMoving = move.isMoving) }
+    Box((if (travels) modifier.travels(routine, move) else modifier).fillMaxWidth().heightIn(min = height).poster(routine.color, RoundedCornerShape(corner))) {
+        Box(Modifier.matchParentSize()) { BodyPoster(routine.shape, move.pose, kind = routine.kind, isMoving = move.isMoving, tone = routine.color) }
         // El nombre va a la izquierda: que un músculo en blanco no lo deje sin leer. El color llega hasta donde llegue el nombre
         var named by remember(routine.name) { mutableFloatStateOf(0f) }
         Box(

@@ -91,10 +91,12 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionDropdownMenuItem
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.Mask
 import com.schwarckstudio.lionfitness.ui.components.kit.PagerSync
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.drawnOnce
 import com.schwarckstudio.lionfitness.ui.components.kit.lionPagerFling
 import com.schwarckstudio.lionfitness.ui.components.kit.position
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.tourSpot
 import com.schwarckstudio.lionfitness.ui.components.kit.TourSpot
@@ -231,8 +233,8 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
     // Una rutina puede tocar dos días: solo viaja la carta del que se mira
     val move = rememberPosterMove(plan.days[day].takeIf { isChosen }, cardPose(LionTheme.tokens.poster.body.dp, corner = corner))
     val travelling = if (isChosen) modifier.travels(plan.days[day], move) else modifier
-    Box(travelling.clip(RoundedCornerShape(corner)).background(color)) {
-        DayBody(plan.days[day], move.pose, move.isMoving)
+    Box(travelling.poster(color, RoundedCornerShape(corner))) {
+        DayBody(plan.days[day], color, move.pose, move.isMoving)
         DayWords(plan, day, actions, Modifier.staysWith(move).fillMaxSize().padding(start = LionSpace.x22, end = LionSpace.x14, top = LionSpace.x18, bottom = LionSpace.x14), LionType.display, travels = isChosen)
         if (plan.completed[day] && plan.days[day] != null) Box(Modifier.align(Alignment.TopEnd).padding(LionSpace.x16).size(LionSize.Medium).clip(CircleShape).background(LionTheme.colors.OnDark), contentAlignment = Alignment.Center) {
             Icon(UiIcons.Check, null, tint = LionTheme.colors.Ink, modifier = Modifier.size(LionIcon.Large))
@@ -241,11 +243,11 @@ private fun DayCard(plan: TodayPlan, day: Int, actions: DayActions, modifier: Mo
 }
 
 /**
- * El cuerpo de una carta, que se apaga hacia lo escrito. [aside] es lo corrida que va la carta, de -1 a 1: el lado por el que se junta con la
+ * El cuerpo de una carta de color [tone], que se apaga hacia lo escrito. [aside] es lo corrida que va la carta, de -1 a 1: el lado por el que se junta con la
  * de al lado se desvanece, para que la figura no quede cortada a cuchillo.
  */
 @Composable
-internal fun BoxScope.DayBody(routine: RoutineLook?, pose: () -> BodyPose, isMoving: () -> Boolean = { false }, aside: (() -> Float)? = null) {
+internal fun BoxScope.DayBody(routine: RoutineLook?, tone: Color, pose: () -> BodyPose, isMoving: () -> Boolean = { false }, aside: (() -> Float)? = null) {
     Box(
         Modifier.matchParentSize().then(
             if (aside == null) Modifier else Modifier.graphicsLayer { compositingStrategy = if (aside() == 0f) CompositingStrategy.Auto else CompositingStrategy.Offscreen }.drawWithContent {
@@ -266,8 +268,8 @@ internal fun BoxScope.DayBody(routine: RoutineLook?, pose: () -> BodyPose, isMov
                 drawRect(Brush.horizontalGradient(0.2f to Mask.copy(alpha = 0.18f), 0.72f to Mask), blendMode = BlendMode.DstIn)
             }
         ) {
-            if (routine != null) BodyPoster(routine.shape, pose, kind = routine.kind, isKept = false, isMoving = isMoving)
-            else BodyPoster(BodyWork(), { pose().copy(focusY = 0.4f) }, isKept = false)
+            if (routine != null) BodyPoster(routine.shape, pose, kind = routine.kind, isKept = false, isMoving = isMoving, tone = tone)
+            else BodyPoster(BodyWork(), { pose().copy(focusY = 0.4f) }, isKept = false, tone = tone)
         }
     }
 }
@@ -381,7 +383,7 @@ private fun DeckCard(plan: TodayPlan, day: Int, place: Int, isFront: Boolean, he
     val depth = if (isFront) WeekDays else WeekDays - 1 - step - (if (isShown) 0 else 1)
     Box(
         Modifier.offset { IntOffset(0, y.roundToPx()) }.zIndex(depth.toFloat()).fillMaxWidth().height(height)
-            .then(if (isShown || isMoving) Modifier.shadow(LionSpace.x8, shape, clip = false).clip(shape).background(plan.colorOf(day)) else Modifier)
+            .then(if (isShown || isMoving) Modifier.shadow(LionSpace.x8, shape, clip = false).poster(plan.colorOf(day), shape) else Modifier)
     ) {
         if (isFront || isMoving) Box(Modifier.fillMaxSize().graphicsLayer { alpha = open.value }) { DayCard(plan, day, actions, Modifier.fillMaxSize(), isChosen = isFront) }
         if (!isFront && isShown) Row(
@@ -415,7 +417,8 @@ private fun Modifier.sheetBelow(radius: Dp): Modifier = clipToBounds().drawWithC
 /** El póster entero: el color del día llega hasta arriba y a los lados, con la semana encima. Lo demás de Inicio asoma en una hoja debajo. */
 @Composable
 private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions: DayActions, top: Dp, isFirst: Boolean, title: String?, modifier: Modifier) {
-    val colors = (0 until WeekDays).map { plan.colorOf(it) }
+    val tones = (0 until WeekDays).map { plan.colorOf(it) }
+    val colors = tones.map { it.asGround() }
     val pager = rememberPagerState(day) { WeekDays }
     val radius = LionTheme.tokens.poster.radius.dp
     val above = if (isFirst) top else 0.dp
@@ -436,7 +439,7 @@ private fun FullPoster(plan: TodayPlan, day: Int, onDay: (Int) -> Unit, actions:
     ) {
         DayPager(day, onDay, Modifier.fillMaxWidth(), PaddingValues(), pager) { shown ->
             Box(Modifier.fillMaxWidth().height(height + above)) {
-                DayBody(plan.days[shown], cardPose(LionTheme.tokens.poster.body.dp * 1.35f, 0.62f, above + LionSpace.x10).let { pose -> { pose } }) { pager.position - shown }
+                DayBody(plan.days[shown], tones[shown], cardPose(LionTheme.tokens.poster.body.dp * 1.35f, 0.62f, above + LionSpace.x10).let { pose -> { pose } }) { pager.position - shown }
                 DayWords(
                     plan, shown, actions, Modifier.fillMaxSize().padding(start = LionSpace.x20, end = LionSpace.x16, top = above + LionSize.Tile + LionSpace.x40, bottom = if (isFirst) radius + LionSpace.x14 else LionSpace.x16), LionType.hero
                 )

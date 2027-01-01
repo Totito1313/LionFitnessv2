@@ -217,6 +217,12 @@ data class EdgeTokens(
 
 enum class CardShadow { None, Soft, Medium }
 
+/** Negro sobre negro, lo único que dice dónde acaba una superficie es su borde: lo llevan todas. */
+fun DesignTokens.onBlack(): DesignTokens = copy(
+    card = card.copy(border = card.border.coerceAtLeast(1f), borderOpacity = card.borderOpacity.coerceAtLeast(veil.light), shadow = CardShadow.None),
+    menu = menu.copy(border = menu.border.coerceAtLeast(1f)), island = island.copy(border = island.border.coerceAtLeast(1f))
+)
+
 @Immutable
 @Serializable
 data class CardTokens(

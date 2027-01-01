@@ -28,7 +28,7 @@ Qué falta para publicar, quién lo hace y en qué orden. Lo que exige Google se
 
 | # | Qué | Detalle |
 |---|---|---|
-| 1 | **Cambiar la política de privacidad de la web** | A 31 de diciembre no nombra el reloj (pulso y movimiento), ni el sueño, el oxígeno, el VO₂ máximo y el gasto en reposo que se leen de Health Connect. Va antes de enviar nada |
+| 1 | La política de privacidad de la web | Hecha el 31 de diciembre: cuenta el reloj (pulso y movimiento), el sueño, el oxígeno, el VO₂ máximo y el gasto en reposo |
 | 2 | El vídeo del servicio en primer plano | Hecho: en el escritorio del autor, `LionFitness para Play Store/Imágenes`. Falta que lo suba a YouTube como «no listado» y pegue el enlace |
 | 3 | Las capturas | Las monta el autor en su web. Las pantallas limpias están en su escritorio. Las del reloj, cuadradas, de 384 × 384 o más, sin marco ni texto |
 | 4 | El reloj, para su revisión (LF-720) | Google pide fondo negro y botones de 48 dp: Inicio, la serie y el resumen van a todo color. En reposo, las nueve carátulas encienden del 1 al 6 % de la pantalla, y el tope es el 15 % |

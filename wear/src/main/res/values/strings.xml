@@ -136,6 +136,8 @@
     <string name="pulse_top">el más alto</string>
     <string name="calories">calorías</string>
     <string name="pulse_detail">Y sus zonas</string>
+    <string name="saver">Fondo negro</string>
+    <string name="saver_detail">Ahorra batería</string>
     <string name="stays_on">Sin apagarse</string>
     <string name="stays_on_detail">Mientras haces la serie</string>
     <string name="how_it_feels">Cómo se siente</string>

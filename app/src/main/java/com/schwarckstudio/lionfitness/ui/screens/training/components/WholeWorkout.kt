@@ -71,6 +71,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionIconButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRing
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.orderActions
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
@@ -161,7 +162,8 @@ fun WholeWorkout(state: ActiveWorkoutState, current: ActiveWorkoutExercise, show
             }
         }
         // La lista se pierde en el color antes de llegar a la barra: lo escrito debajo de ella se tiene que leer
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BarRoom * 0.9f).background(Brush.verticalGradient(0f to color.copy(alpha = 0f), 0.7f to color.copy(alpha = 0.92f), 1f to color)))
+        val ground = color.asGround()
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BarRoom * 0.9f).background(Brush.verticalGradient(0f to ground.copy(alpha = 0f), 0.7f to ground.copy(alpha = 0.92f), 1f to ground)))
         LiveBar(state, current, shownSet, color, actions, workout)
     }
 }

@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.components.routines.creation
 
+import com.schwarckstudio.lionfitness.ui.components.kit.solid
 import com.schwarckstudio.lionfitness.util.appLocale
 import com.schwarckstudio.lionfitness.util.text
 import androidx.compose.animation.core.animateFloatAsState
@@ -134,7 +135,7 @@ private fun WeekLine(number: Int, plan: WeeklyOption, monday: LocalDate?, week: 
     var open by remember { mutableStateOf(false) }
     val colors = LionTheme.colors
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().pressable({ open = true }, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Pill).background(colors.CardBackground).heightIn(min = WeekHeight).padding(horizontal = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().pressable({ open = true }, scaleDown = LionTheme.tokens.motion.pressWide).solid(colors.CardBackground, LionShapes.Pill).heightIn(min = WeekHeight).padding(horizontal = LionSpace.x4), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(LionSize.Medium).clip(CircleShape).background(colors.Cell), contentAlignment = Alignment.Center) { Text(number.toString(), style = LionType.stat, color = colors.TextPrimary) }
             Column(Modifier.weight(1f).padding(horizontal = LionSpace.x10)) {
                 Text(plan.name, style = LionType.title, color = colors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

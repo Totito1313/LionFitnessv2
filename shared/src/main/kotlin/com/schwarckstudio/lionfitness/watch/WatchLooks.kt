@@ -28,6 +28,8 @@ data class WatchLooks(
     val sounds: Boolean = true,
     /** Los toques en la muñeca al girar y al tocar. Los avisos del descanso y de cada repetición se notan siempre. */
     val touch: Boolean = true,
+    /** Ahorro de batería: todo el fondo en negro, que en la pantalla del reloj está apagado. */
+    val saver: Boolean = false,
     val stamp: Long = 0
 ) {
     fun newer(other: WatchLooks?): WatchLooks = if (other == null || other.stamp <= stamp) this else other

@@ -89,6 +89,7 @@ import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
 import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 import com.schwarckstudio.lionfitness.ui.theme.LionType
+import com.schwarckstudio.lionfitness.ui.theme.LocalAppearance
 import com.schwarckstudio.lionfitness.ui.theme.LocalLionColors
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.ui.theme.parseHexColor
@@ -158,7 +159,7 @@ private fun Pieces(
             index < possible.size -> {
                 val piece = possible[index]
                 PieceTile(piece.label, ink.accent, isUsed = piece in used, { StoryItem(0, piece, scale = if (piece == SharePiece.Body) 0.7f else 1f) }, editor, whereOnPage, isTrash, onDone) {
-                    CompositionLocalProvider(LocalLionColors provides ink.colors) { StoryPiece(piece, data, tileLook, words, ink.panel) }
+                    CompositionLocalProvider(LocalLionColors provides ink.colors, LocalAppearance provides LocalAppearance.current.copy(saver = false)) { StoryPiece(piece, data, tileLook, words, ink.panel) }
                 }
             }
             index == possible.size -> ActionTile(stringResource(R.string.share_text_piece), onWrite) { Text("Aa", style = LionType.headline, color = LionTheme.colors.TextPrimary) }

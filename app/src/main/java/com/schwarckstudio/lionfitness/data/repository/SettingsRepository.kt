@@ -92,6 +92,10 @@ interface SettingsRepository {
     /** Sin rebotes ni olas, aunque el teléfono sí tenga animaciones. */
     val lessMotion: Flow<Boolean>
     suspend fun setLessMotion(enabled: Boolean)
+
+    /** Ahorro de batería: todo el fondo en negro. */
+    val batterySaver: Flow<Boolean>
+    suspend fun setBatterySaver(enabled: Boolean)
     /** El león que ruge al abrir la app desde su ícono. */
     val showsOpening: Flow<Boolean>
     suspend fun setShowsOpening(enabled: Boolean)
@@ -325,6 +329,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val FROST = booleanPreferencesKey("frost")
         val BACKDROP_TRAINS = booleanPreferencesKey("backdrop_trains")
         val LESS_MOTION = booleanPreferencesKey("less_motion")
+        val BATTERY_SAVER = booleanPreferencesKey("battery_saver")
         val SHOWS_OPENING = booleanPreferencesKey("shows_opening")
         val REMINDER = intPreferencesKey("reminder")
         val REST_ADAPTS = booleanPreferencesKey("rest_adapts")
@@ -500,6 +505,7 @@ class SettingsRepositoryImpl @Inject constructor(
     override val weightGoal: Flow<Double?> = settings.map { it[Keys.WEIGHT_GOAL] }
     override val frost: Flow<Boolean> = settings.map { it[Keys.FROST] ?: true }
     override val lessMotion: Flow<Boolean> = settings.map { it[Keys.LESS_MOTION] ?: false }
+    override val batterySaver: Flow<Boolean> = settings.map { it[Keys.BATTERY_SAVER] ?: false }
     override val reminder: Flow<Int?> = settings.map { it[Keys.REMINDER] }.distinctUntilChanged()
 
     override val restAdapts: Flow<Boolean> = settings.map { it[Keys.REST_ADAPTS] ?: true }.distinctUntilChanged()
@@ -526,6 +532,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setLessMotion(enabled: Boolean) {
         dataStore.edit { it[Keys.LESS_MOTION] = enabled }
+    }
+
+    override suspend fun setBatterySaver(enabled: Boolean) {
+        dataStore.edit { it[Keys.BATTERY_SAVER] = enabled }
     }
 
     override suspend fun setReminder(minutes: Int?) {

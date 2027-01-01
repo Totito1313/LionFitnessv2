@@ -107,6 +107,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.MotionSession
 import com.schwarckstudio.lionfitness.ui.components.kit.Tour
 import com.schwarckstudio.lionfitness.ui.components.kit.bleed
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberStagger
 import com.schwarckstudio.lionfitness.ui.components.kit.staggerIn
@@ -371,8 +372,8 @@ private fun OpenCards(state: HomeUiState, today: LocalDate, navigator: LionNavig
 private fun RoutineTile(routine: RoutineLook, onClick: () -> Unit, onStart: () -> Unit) {
     KeepPoster(routine)
     val ink = LionTheme.colors.OnDark
-    Box(Modifier.size(width = TileWidth, height = TileHeight * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(routine.color)) {
-        BodyPoster(routine.shape, TileBody, kind = routine.kind, centerX = 0.78f, focusY = 0.5f)
+    Box(Modifier.size(width = TileWidth, height = TileHeight * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)).pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).poster(routine.color, LionShapes.Card)) {
+        BodyPoster(routine.shape, TileBody, kind = routine.kind, centerX = 0.78f, focusY = 0.5f, tone = routine.color)
         Column(Modifier.fillMaxSize().padding(LionSpace.x14)) {
             BasicText(routine.name, Modifier.fillMaxWidth(0.82f), LionType.section.copy(color = ink), maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(LionType.title.fontSize, LionType.section.fontSize))
             routine.minutes.takeIf { it > 0 }?.let { Text("$it min", style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink) }

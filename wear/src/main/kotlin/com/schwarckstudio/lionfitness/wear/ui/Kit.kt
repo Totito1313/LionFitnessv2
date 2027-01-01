@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -30,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,11 +39,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.layout
@@ -142,12 +146,28 @@ fun Big(text: String, size: Number, modifier: Modifier = Modifier, color: Color 
 fun Say(text: String, size: Number = 27, modifier: Modifier = Modifier, color: Color = Color.White, lines: Int = 1, align: TextAlign = TextAlign.Center) =
     BasicText(text, modifier, TextStyle(color, type(size), FontWeight.Bold, fontFamily = Quicksand, textAlign = align, lineHeight = type(size.toFloat() * 1.22f)), maxLines = lines, overflow = TextOverflow.Ellipsis)
 
+/** El ahorro de batería: todo fondo es negro, y su color se queda en el cuerpo y en los bordes. */
+val LocalSaver = staticCompositionLocalOf { false }
+
+/** El color de un fondo o, ahorrando, negro. */
+@Composable
+fun Color.asGround(): Color = if (LocalSaver.current) Color.Black else this
+
+/** Una píldora, una tarjeta o un círculo de su [color]. Ahorrando, negro con el borde de ese color; lo blanco, que es lo que se toca, se queda. */
+@Composable
+fun Modifier.plate(color: Color, shape: Shape, tone: Color = color): Modifier = clip(shape).then(
+    if (!LocalSaver.current || color.luminance() > 0.6f) Modifier.background(color) else Modifier.background(Color.Black).border(px(3), if (tone == color && color.isDim) StrongVeil else tone, shape)
+)
+
+/** Un gris o un velo: sobre negro no se ve dónde acaba. */
+private val Color.isDim: Boolean get() = alpha < 1f || luminance() < 0.05f
+
 /** La esfera entera, con su color de fondo. */
 @Composable
 fun Dial(look: Look, background: Color, content: @Composable BoxScope.() -> Unit) = BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), Alignment.Center) {
     val side = minOf(maxWidth, maxHeight)
     CompositionLocalProvider(LocalSide provides side, LocalLook provides look) {
-        Box(Modifier.size(side).clip(CircleShape).background(background), content = content)
+        Box(Modifier.size(side).clip(CircleShape).background(background.asGround()), content = content)
     }
 }
 
@@ -251,6 +271,7 @@ fun Round(size: Number, color: Color, label: String, onClick: () -> Unit, modifi
     val feel = LocalFeel.current
     Box(
         modifier.size(px(size)).graphicsLayer { scaleX = sunk; scaleY = sunk }.clip(CircleShape).background(color)
+            .then(if (LocalSaver.current && color.isDim) Modifier.border(px(2), StrongVeil, CircleShape) else Modifier)
             .clickable(finger, null, role = Role.Button) { feel?.let(touch); onClick() }
             .semantics { contentDescription = label },
         Alignment.Center, content = content

@@ -75,6 +75,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.ListLabel
 import com.schwarckstudio.lionfitness.ui.components.kit.RowDivider
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
 import com.schwarckstudio.lionfitness.ui.components.kit.lionBackdrop
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
 import com.schwarckstudio.lionfitness.ui.screens.admin.EdgeOptions
@@ -132,14 +133,20 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         Choice.Body -> ChoiceSheet(stringResource(R.string.settings_body_form), listOf(null) + BodyForm.entries, state.bodyForm, { bodyFormText(it) }, { choosing = null }, viewModel::setBodyForm)
         null -> Unit
     }
+    LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
+        LionSwitchRow(stringResource(R.string.settings_saver), look.saver, viewModel::setBatterySaver, icon = UiIcons.Battery, subtitle = stringResource(R.string.settings_saver_note))
+    }
     LionCard(Modifier.fillMaxWidth()) {
-        CardLabel(stringResource(R.string.settings_theme))
-        LionTabs(ThemeMode.entries.map { stringResource(it.label) }, state.themeMode.ordinal, { viewModel.setTheme(ThemeMode.entries[it]) })
-        Spacer(Modifier.height(LionSpace.x16))
+        // Ahorrando, el tema, el fondo y el Frost no mandan: no se enseña un mando que no cambia nada
+        if (!look.saver) {
+            CardLabel(stringResource(R.string.settings_theme))
+            LionTabs(ThemeMode.entries.map { stringResource(it.label) }, state.themeMode.ordinal, { viewModel.setTheme(ThemeMode.entries[it]) })
+            Spacer(Modifier.height(LionSpace.x16))
+        }
         CardLabel(stringResource(R.string.settings_accent), look.accentLabel)
         AccentDots(look, viewModel::setAccent) { choosing = Choice.Accent }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+    if (!look.saver) Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         ListLabel(stringResource(R.string.settings_backdrop), note = look.backdrop.label)
         LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = LionSpace.x14)) {
             BackdropRow(look.backdrop, viewModel::setBackdrop)
@@ -165,8 +172,10 @@ internal fun LookPage(state: SettingsUiState, viewModel: SettingsViewModel) {
         RowDivider()
         LionRow(stringResource(R.string.settings_edges), icon = UiIcons.UpDown, subtitle = look.edges.label, onClick = { choosing = Choice.Edges })
         RowDivider()
-        LionSwitchRow(stringResource(R.string.settings_frost), look.frost, viewModel::setFrost, icon = UiIcons.Layers, subtitle = stringResource(R.string.settings_frost_note))
-        RowDivider()
+        if (!look.saver) {
+            LionSwitchRow(stringResource(R.string.settings_frost), look.frost, viewModel::setFrost, icon = UiIcons.Layers, subtitle = stringResource(R.string.settings_frost_note))
+            RowDivider()
+        }
         LionSwitchRow(stringResource(R.string.settings_less_motion), look.lessMotion, viewModel::setLessMotion, icon = UiIcons.Bolt, subtitle = stringResource(R.string.settings_less_motion_note))
         RowDivider()
         // Con menos animaciones tampoco sale: que no parezca encendida
@@ -325,7 +334,7 @@ private fun FigureSheet(selected: FigureDrop, onSelect: (FigureDrop) -> Unit, on
         val ink = LionTheme.colors.OnDark
         val again = stringResource(R.string.settings_figures_again)
         Column(
-            Modifier.fillMaxWidth().pressable({ round++ }, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = again).clip(LionShapes.Card).background(LionTheme.colors.RoutinePush)
+            Modifier.fillMaxWidth().pressable({ round++ }, scaleDown = LionTheme.tokens.motion.pressWide, onClickLabel = again).poster(LionTheme.colors.RoutinePush, LionShapes.Card)
                 .padding(horizontal = LionSpace.x22, vertical = LionSpace.x18)
         ) {
             Text(stringResource(R.string.settings_figures_sample), style = LionType.title, color = ink)

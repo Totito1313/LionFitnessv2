@@ -122,8 +122,13 @@ data class Appearance(
     val backdropTrains: Boolean = true,
     /** Nada rebota, entra ni ondea: lo mismo que quitar las animaciones del teléfono, solo en la app. */
     val lessMotion: Boolean = false,
-    val figures: FigureDrop = FigureDrop.Iron
+    val figures: FigureDrop = FigureDrop.Iron,
+    /** Ahorro de batería: todo el fondo en negro ([onBlack]). Manda sobre el tema, el fondo y el Frost sin cambiar lo elegido: al apagarlo, vuelve. */
+    val saver: Boolean = false
 ) {
+    /** Lo que de verdad se ve: ahorrando, sin resplandor, sin nada que se mueva detrás y sin desenfocar. */
+    val inEffect: Appearance get() = if (!saver) this else copy(backdrop = Backdrop.Clean, backdropMoves = false, backdropTrains = false, frost = false)
+
     val accentLabel: String get() = if (ownAccent == null) accent.label else inLanguage("Propio", "Your own")
 
     /** El acento del modo. El propio se aclara o se oscurece lo justo: elegido a ojo en un tema, en el otro podría no verse. */
@@ -141,7 +146,7 @@ val SettingsRepository.appearance: Flow<Appearance>
         look.copy(edges = EdgeStyle.from(edges), titleFont = TitleFont.from(title), bodyFont = BodyFont.from(body))
     }.combine(combine(ownAccent, accentReach, backdropTrains, ::Triple)) { look, (own, reach, trains) ->
         look.copy(ownAccent = own?.let(::parseHexColor), accentReach = AccentReach.from(reach), backdropTrains = trains)
-    }.combine(combine(lessMotion, figureDrop, ::Pair)) { look, (less, figures) -> look.copy(lessMotion = less, figures = FigureDrop.from(figures)) }
+    }.combine(combine(lessMotion, figureDrop, batterySaver, ::Triple)) { look, (less, figures, saver) -> look.copy(lessMotion = less, figures = FigureDrop.from(figures), saver = saver) }
 
 val LocalAppearance = compositionLocalOf { Appearance() }
 

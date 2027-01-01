@@ -67,7 +67,7 @@ fun EmptyPage(icon: ImageVector, title: String, message: String, color: Color = 
 @Composable
 fun EmptyPoster(title: String, message: String, color: Color, modifier: Modifier = Modifier, button: (@Composable () -> Unit)? = null, art: @Composable BoxScope.() -> Unit) {
     val ink = LionTheme.colors.OnDark
-    Box(modifier.fillMaxWidth().heightIn(min = PosterLeast).clip(RoundedCornerShape(LionTheme.tokens.poster.radius.dp)).background(color)) {
+    Box(modifier.fillMaxWidth().heightIn(min = PosterLeast).poster(color, RoundedCornerShape(LionTheme.tokens.poster.radius.dp))) {
         Box(Modifier.matchParentSize(), content = art)
         // Repartido y no con un peso: un peso se queda con todo el alto que haya, y el cartel taparía la pantalla
         Column(

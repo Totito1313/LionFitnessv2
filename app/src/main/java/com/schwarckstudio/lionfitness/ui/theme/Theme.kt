@@ -42,8 +42,13 @@ fun LionFitnessTheme(
     appearance: Appearance = Appearance(),
     tokens: DesignTokens = DesignTokens(),
     content: @Composable () -> Unit
-) {
-    val colors = remember(darkTheme, appearance.accent, appearance.ownAccent, appearance.accentReach, tokens.colors) { lionColors(darkTheme, appearance, tokens.colors) }
+) = Painted(darkTheme || appearance.saver, remember(appearance) { appearance.inEffect }, remember(tokens, appearance.saver) { if (appearance.saver) tokens.onBlack() else tokens }, content)
+
+@Composable
+private fun Painted(darkTheme: Boolean, appearance: Appearance, tokens: DesignTokens, content: @Composable () -> Unit) {
+    val colors = remember(darkTheme, appearance.accent, appearance.ownAccent, appearance.accentReach, appearance.saver, tokens.colors) {
+        lionColors(darkTheme, appearance, tokens.colors).let { if (appearance.saver) it.onBlack() else it }
+    }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -57,7 +62,7 @@ fun LionFitnessTheme(
         LocalAppearance provides appearance,
         LocalEdgeColor provides Color.Unspecified,
         // Antes de Android 12 el teléfono no sabe desenfocar
-        LocalBlurEnabled provides (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S),
+        LocalBlurEnabled provides (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !appearance.saver),
         LocalMotionEnabled provides (systemAllowsMotion() && !appearance.lessMotion)
     ) {
         MaterialTheme(remember(colors, darkTheme) { colors.toMaterialScheme(darkTheme) }, typography = materialTypography(), content = content)
@@ -89,6 +94,9 @@ fun lionColors(dark: Boolean, look: Appearance, overrides: ColorOverrides = Colo
     val palette = (if (dark) DarkLionColors else LightLionColors).withAccent(accent)
     return (if (look.accentReach == AccentReach.Everywhere) palette.withAccentEverywhere() else palette).withOverrides(own)
 }
+
+/** Todas las superficies en negro: en una pantalla OLED, apagadas. Los controles y las celdas conservan su gris, que es lo que dice qué se toca. */
+fun LionColors.onBlack(): LionColors = Color.Black.let { copy(Background = it, CardBackground = it, Sheet = it, Menu = it, Island = it, Dock = it) }
 
 /**
  * Todos los roles de Material salen de los tokens. Los que se dejaban sin definir tomaban el

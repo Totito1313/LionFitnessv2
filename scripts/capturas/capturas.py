@@ -3,6 +3,7 @@
 
     python3 scripts/capturas/capturas.py                 # todas, en build/capturas/claro y /oscuro
     python3 scripts/capturas/capturas.py --solo D1,D2    # solo las que empiezan así
+    python3 scripts/capturas/capturas.py --ahorro        # con el ahorro de batería: solo en oscuro, que es como se ve
 
 Los pasos están en `pasos.kt.txt`: un tramo por cada `//--`, y en cada tramo los pasos van en orden (D2 toca algo
 que dejó abierto D1, así que `--solo D2` sin D1 falla). Un tramo que empieza por `//EMPTY` corre sin datos.
@@ -23,13 +24,13 @@ TMP = RAIZ / "app/src/test/java/com/schwarckstudio/lionfitness/tmp"
 RESULTADOS = RAIZ / "app/build/test-results/testDebugUnitTest"
 
 
-def clases(pasos: str) -> str:
+def clases(pasos: str, ahorro: bool) -> str:
     """Dos clases de prueba (claro y oscuro) por cada tramo."""
     kotlin = ""
     for i, tramo in enumerate(pasos.split("//--\n")):
         vacio = str(tramo.startswith("//EMPTY")).lower()
         kotlin += f"private fun pasos{i}(t: Tour): List<Pair<String, () -> Unit>> = with(t) {{ listOf(\n{tramo}\n) }}\n"
-        for tema, oscuro in (("Claro", "false"), ("Oscuro", "true")):
+        for tema, oscuro in (("Claro", "false"), ("Oscuro", "true"))[ahorro:]:
             kotlin += (
                 "@RunWith(RobolectricTestRunner::class)\n@GraphicsMode(GraphicsMode.Mode.NATIVE)\n"
                 '@Config(sdk = [35], qualifiers = "es-rES-w411dp-h891dp-xhdpi")\n'
@@ -43,12 +44,15 @@ def main() -> int:
     opciones = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     opciones.add_argument("--salida", default=str(RAIZ / "build/capturas"))
     opciones.add_argument("--solo", help="prefijos separados por comas: B1,F1")
+    opciones.add_argument("--ahorro", action="store_true", help="con el ahorro de batería encendido")
     args = opciones.parse_args()
 
     salida = pathlib.Path(args.salida).resolve()
     pasos = (AQUI / "pasos.kt.txt").read_text(encoding="utf-8")
     base = (AQUI / "Recorrido.kt.txt").read_text(encoding="utf-8")
     entorno = {**os.environ, "CAPTURAS": str(salida)}
+    if args.ahorro:
+        entorno["AHORRO"] = "1"
     if args.solo:
         entorno["SOLO"] = args.solo
 
@@ -57,7 +61,7 @@ def main() -> int:
     gradle = [str(RAIZ / "gradlew.bat")] if os.name == "nt" else ["sh", str(RAIZ / "gradlew")]
     TMP.mkdir(parents=True, exist_ok=True)
     try:
-        (TMP / "Recorrido.kt").write_text(base.replace("//PASOS\n", clases(pasos)), encoding="utf-8")
+        (TMP / "Recorrido.kt").write_text(base.replace("//PASOS\n", clases(pasos, args.ahorro)), encoding="utf-8")
         codigo = subprocess.run(
             [*gradle, ":app:testDebugUnitTest", "--rerun", "--tests", "*Recorrido*", "--console=plain", "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8"],
             cwd=RAIZ, env=entorno,

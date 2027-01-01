@@ -40,6 +40,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
 import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.PillTitle
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
 import com.schwarckstudio.lionfitness.ui.theme.LionSpace
@@ -141,7 +142,7 @@ fun BadgePill(badge: Badge, modifier: Modifier = Modifier, onClick: () -> Unit) 
 fun NearestBadge(badge: Badge, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val ink = LionTheme.colors.OnDark
     val next = badge.next ?: return
-    Box(modifier.fillMaxWidth().pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).clip(LionShapes.Card).background(badge.kind.color).semantics(mergeDescendants = true) {}) {
+    Box(modifier.fillMaxWidth().pressable(onClick, scaleDown = LionTheme.tokens.motion.pressWide).poster(badge.kind.color, LionShapes.Card).semantics(mergeDescendants = true) {}) {
         Icon(badge.kind.icon, null, Modifier.align(Alignment.CenterEnd).offset(x = GhostOut).size(GhostSize), ink.copy(alpha = 0.26f))
         Column(Modifier.padding(horizontal = LionSpace.x20, vertical = LionSpace.x18).fillMaxWidth(0.76f)) {
             Text(stringResource(R.string.badge_nearest), style = LionType.secondary.copy(fontWeight = FontWeight.Bold), color = ink)

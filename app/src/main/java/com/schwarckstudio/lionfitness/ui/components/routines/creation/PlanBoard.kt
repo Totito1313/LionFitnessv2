@@ -74,8 +74,10 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionProgressBar
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingEdges
+import com.schwarckstudio.lionfitness.ui.components.kit.poster
 import com.schwarckstudio.lionfitness.ui.components.kit.pressable
 import com.schwarckstudio.lionfitness.ui.components.kit.rememberLionHaptics
+import com.schwarckstudio.lionfitness.ui.components.kit.solid
 import com.schwarckstudio.lionfitness.ui.components.routines.detail.color as goalColor
 import com.schwarckstudio.lionfitness.ui.theme.LionIcon
 import com.schwarckstudio.lionfitness.ui.theme.LionSize
@@ -170,7 +172,7 @@ private fun DayCapsule(day: Int, routines: List<RoutineLook>, drag: PlanDrag, on
     LionBadge(routines.size.takeIf { it > 1 }?.toString(), color = colors.Cta) {
         Box(
             Modifier.graphicsLayer { scaleX = grows; scaleY = grows }.onGloballyPositioned { drag.days[day] = it.boundsInWindow() }.fillMaxWidth().height(CapsuleHeight).then(if (first != null) Modifier.planDrag(drag, first, day, onDrop) else Modifier)
-                .pressable(onClick).clip(shape).background(if (isOver) dash.copy(alpha = LionVeil.Soft) else first?.color ?: colors.Cell).semantics { contentDescription = description }
+                .pressable(onClick).then(if (!isOver && first != null) Modifier.poster(first.color, shape) else Modifier.clip(shape).background(if (isOver) dash.copy(alpha = LionVeil.Soft) else colors.Cell)).semantics { contentDescription = description }
                 .drawBehind { if (isOver) drawOutline(shape.createOutline(size, layoutDirection, this), dash, style = Stroke(2.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx())))) },
             contentAlignment = Alignment.Center
         ) {
@@ -194,7 +196,7 @@ fun RoutineTray(routines: List<RoutineLook>, placed: Set<String>, drag: PlanDrag
 
 @Composable
 private fun RoutineToken(routine: RoutineLook, modifier: Modifier = Modifier) = Row(
-    modifier.clip(LionShapes.Pill).background(LionTheme.colors.CardBackground).height(TokenHeight).padding(start = LionSpace.x8, end = LionSpace.x18), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)
+    modifier.solid(LionTheme.colors.CardBackground, LionShapes.Pill).height(TokenHeight).padding(start = LionSpace.x8, end = LionSpace.x18), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x10)
 ) {
     RoutineMedal(routine, size = LionSize.Medium)
     Text(routine.name, style = LionType.title, color = LionTheme.colors.TextPrimary, maxLines = 1)

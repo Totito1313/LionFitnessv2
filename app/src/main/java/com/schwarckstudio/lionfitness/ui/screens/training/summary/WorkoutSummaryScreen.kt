@@ -88,6 +88,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionSplitButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTag
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalFrostSource
 import com.schwarckstudio.lionfitness.ui.components.kit.LocalPosterSource
+import com.schwarckstudio.lionfitness.ui.components.kit.asGround
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
 import com.schwarckstudio.lionfitness.ui.components.kit.frostControl
 import com.schwarckstudio.lionfitness.ui.components.kit.frostSource
@@ -163,7 +164,8 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
     val navigator = LocalNavigator.current
     val kind = remember(report) { kindOf(report.exercises.map { it.work to it.workingSets.size }) }
     val shape = remember(report) { report.exercises.map { it.work }.strongest() }
-    val color = routineColor(report.ownColor, kind)
+    val tone = routineColor(report.ownColor, kind)
+    val color = tone.asGround()
     val pages = SummaryPage.entries.filter { page ->
         when (page) {
             SummaryPage.Total -> true
@@ -179,7 +181,7 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
     val sheets = remember { HazeState() }
     CompositionLocalProvider(LocalPosterSource provides poster, LocalFrostSource provides sheets) { Box(Modifier.fillMaxSize().background(color)) {
         Box(Modifier.fillMaxSize().hazeSource(poster).frostSource(sheets).background(color)) {
-        if (!shape.isEmpty) BodyPoster(shape, LionTheme.tokens.poster.trainingBody.dp * 0.78f, kind = kind, centerX = 0.94f, focusY = 0.42f, headroom = LionSpace.x40 * 3)
+        if (!shape.isEmpty) BodyPoster(shape, LionTheme.tokens.poster.trainingBody.dp * 0.78f, kind = kind, centerX = 0.94f, focusY = 0.42f, headroom = LionSpace.x40 * 3, tone = tone)
         // La cifra llega hasta el cuerpo: que el blanco de un músculo no se coma el último número
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to color, 0.5f to color.copy(alpha = 0.7f), 0.8f to color.copy(alpha = 0f))))
         // Desde la segunda página hay más que leer: el cuerpo se queda en el fondo
@@ -217,7 +219,7 @@ private fun SummaryPoster(report: WorkoutReport, previous: WorkoutReport?, badge
             val scope = rememberCoroutineScope()
             val isRoomy = LocalConfiguration.current.screenHeightDp > RoomForWeek * LocalDensity.current.fontScale
             AnimatedVisibility(isRoomy && week.isNotEmpty() && pages[pager.currentPage] == SummaryPage.Total) {
-                WeekCard(week, color, Modifier.padding(start = LionSpace.x10, end = LionSpace.x10, bottom = LionSpace.x8)) { scope.launch { pager.animateScrollToPage(pages.indexOf(SummaryPage.Week)) } }
+                WeekCard(week, tone, Modifier.padding(start = LionSpace.x10, end = LionSpace.x10, bottom = LionSpace.x8)) { scope.launch { pager.animateScrollToPage(pages.indexOf(SummaryPage.Week)) } }
             }
             // Los que entrenan contigo, por dónde van
             PackStrip(Modifier.padding(bottom = LionSpace.x4))
