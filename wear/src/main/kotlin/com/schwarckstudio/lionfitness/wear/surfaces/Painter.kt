@@ -388,7 +388,7 @@ class Painter(private val context: Context) {
     /** Los músculos de la semana, de frente y de espaldas. */
     fun musclesBubble(plan: WatchPlan): Bitmap = bubble(lookOf(plan)) {
         val isWoman = plan.routines.firstOrNull()?.isWoman == true
-        for ((x, isBack) in listOf(68f to false, 132f to true)) standing(plan.stats.body, isWoman, isBack, lookOf(plan), x, 26f, 168f)
+        for ((x, isBack) in listOf(68f to false, 132f to true)) standing(plan.stats.body, isWoman, isBack, Look(lookOf(plan).accent.vivid()), x, 26f, 168f)
     }
 
     /** El icono de un hueco del borde, que la carátula tiñe a su gusto. */
@@ -399,13 +399,16 @@ class Painter(private val context: Context) {
         icon(vector, Offset((GlyphWide - wide) / 2, (GlyphWide - vector.viewportHeight * grown) / 2), wide, Color.White)
     }
 
+    /** El mismo color con luz bastante para dibujar un cuerpo sobre negro: con un azul o un verde muy oscuros no se vería. */
+    private fun Color.vivid(): Color = maxOf(red, green, blue).let { if (it >= Brightest || it == 0f) this else Color(red / it * Brightest, green / it * Brightest, blue / it * Brightest) }
+
     private fun lookOf(plan: WatchPlan) = Look(Color((plan.today ?: plan.routines.firstOrNull())?.color ?: 0xFF2468F2.toInt()))
 
     // Los dibujos de nuestras carátulas
 
     /** El cuerpo de «Cuerpo»: lo que toca, a la derecha y sobre nada. Se apaga por los cuatro lados: por ahí van la hora, los días, el borde y el botón. */
     fun face(glance: AtAGlance): Bitmap = paint(Size(450f, 450f)) {
-        val look = Look(Color(glance.color))
+        val look = Look(Color(glance.color).vivid())
         drawIntoCanvas { canvas ->
             canvas.saveLayer(Rect(Offset.Zero, size), Paint())
             closeUp(glance.parts, glance.isWoman, glance.isBack, look, Offset(304f, 236f), 330f, look.shade(0.44f), look.shade(0.3f), least = 330f)
@@ -432,7 +435,7 @@ class Painter(private val context: Context) {
     /** El cuerpo entero de «Silueta», con la semana encendida: cuanto más se trabajó, más blanco. Del lado que más enseñe. */
     fun figure(plan: WatchPlan?): Bitmap = paint(Size(FigureWide * 2, FigureTall * 2)) {
         withTransform({ scale(2f, 2f, Offset.Zero) }) {
-            val look = if (plan == null) Look(Color(0xFF2468F2)) else lookOf(plan)
+            val look = if (plan == null) Look(Color(0xFF2468F2)) else Look(lookOf(plan).accent.vivid())
             val parts = plan?.stats?.body.orEmpty()
             val isWoman = plan?.routines?.firstOrNull()?.isWoman == true
             // La luz de detrás, alta y estrecha: redonda se cortaría contra los lados
@@ -445,13 +448,13 @@ class Painter(private val context: Context) {
 
     /** El fondo de «Profundidad»: la luz del color de hoy, por detrás de la hora. */
     fun depth(glance: AtAGlance): Bitmap = paint(Size(450f, 450f)) {
-        val look = Look(Color(glance.color))
+        val look = Look(Color(glance.color).vivid())
         drawCircle(Brush.radialGradient(0f to look.accent, 0.5f to look.shade(0.52f), 1f to Night, center = Offset(225f, 160f), radius = 300f), 225f, Offset(225f, 225f))
     }
 
     /** Y el cuerpo, por delante de la hora: la cabeza la tapa. */
     fun depthBody(glance: AtAGlance): Bitmap = paint(Size(450f, 450f)) {
-        val look = Look(Color(glance.color))
+        val look = Look(Color(glance.color).vivid())
         drawIntoCanvas { canvas ->
             canvas.saveLayer(Rect(Offset.Zero, size), Paint())
             figured(glance.parts, glance.isWoman, glance.isBack, 225f, 104f, 334f, look.shade(0.46f), look.shade(0.32f), Color.White)
@@ -550,6 +553,7 @@ class Painter(private val context: Context) {
         /** Lo que miden las burbujas: más que ningún hueco, para que no salgan borrosas. */
         const val BubbleWide = 240f
         private const val GlyphWide = 48f
+        private const val Brightest = 0.8f
         /** El hueco de abajo de «Tablero», en el lienzo de 450 de la carátula. */
         const val BoardWide = 258f
         const val BoardTall = 88f

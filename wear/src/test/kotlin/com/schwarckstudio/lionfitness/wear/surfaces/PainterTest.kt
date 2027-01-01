@@ -59,6 +59,11 @@ class PainterTest {
         }
         val painter = Painter(context)
         for ((name, image) in mapOf("depth" to painter.depth(glance), "depth_body" to painter.depthBody(glance), "iron" to painter.iron(glance))) { image.kept("face_$name"); assertTrue("$name is blank", image.colours() > 10) }
+        // Con un color muy oscuro el cuerpo también se ve: sin nada encendido, y aun así no se confunde con el negro
+        val navy = full.copy(routines = listOf(push.copy(color = 0xFF0A2F6B.toInt())), stats = WatchStats())
+        val figure = Painter(context).figure(navy).apply { kept("face_figure_navy") }
+        val bodyPixel = figure.getPixel(figure.width / 2, figure.height * 3 / 10)
+        assertTrue("the body is lost in the dark", maxOf(bodyPixel shr 16 and 255, bodyPixel shr 8 and 255, bodyPixel and 255) > 90)
         // Un mes que no es este no se enseña como si lo fuera
         assertTrue(Painter(context).month(full.copy(stats = full.stats.copy(heatMonth = 1))).sameAs(Painter(context).month(full.copy(stats = full.stats.copy(heat = emptyList())))))
     }
