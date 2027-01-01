@@ -122,11 +122,20 @@ bienestar, no medicina: no se puede presentar como diagnóstico. Para relojes de
 
 ## Cuánto cuesta
 
-Medido: un entreno de 24 series ocupa unos 4 KB. Cuatro por semana, con lo demás, es alrededor de **1 MB por persona y año**.
+Medido el 31 de diciembre de 2026 en la propia base, con índices y cuatro entrenos de 24 series por semana: **de 1 a 1,5 MB por persona y año** con la nube encendida.
+
+| Por persona y año | MB |
+|---|---|
+| Entrenos, con ejercicios de la app | 0,36 desde el teléfono; 0,45 con el pulso del reloj |
+| Entrenos, con la mitad de los ejercicios del servidor | 0,69 y 0,89: cada entreno se lleva la ficha entera de esos ejercicios |
+| Medidas, diario, semanas y rutinas | 0,18 |
+| La cuenta y sus sesiones (estimado) | 0,2 |
+
+Sin la nube, una cuenta son unos 0,2 MB al año, más lo que publique en Comunidad. Sin cuenta no ocupa nada: solo baja el catálogo una vez, unos 250 KB.
 
 | | Gratis | De pago |
 |---|---|---|
-| Supabase | 500 MB: unas 500 personas durante un año. Se pausa tras una semana sin uso | 25 $ al mes, 8 GB: unas 8.000. No se pausa |
+| Supabase | 500 MB, 60 ya ocupados entre este proyecto y el de la web: de 300 a 400 personas con nube durante un año. Se pausa tras una semana sin uso | 25 $ al mes, 8 GB: de 5.000 a 8.000. No se pausa |
 | Cloudflare | 100.000 peticiones al día. Una sala de cuatro gasta unas 20: miles de entrenos en grupo al día | Desde 5 $ al mes |
 | Google Play | | Su comisión por cada venta: calcular con un 15 % y mirar la vigente del país |
 
