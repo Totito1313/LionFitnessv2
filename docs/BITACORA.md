@@ -28,7 +28,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 
 **Por dónde seguir**
 1. Su repaso de estos dos días.
-2. Medir el ahorro de batería en su teléfono y en su reloj, y decidir si en el reloj va encendido de fábrica: es lo que pide Google (LF-720).
+2. Medir el ahorro de batería en su teléfono y en su reloj. En el reloj el fondo negro viene apagado, por decisión suya (LF-720).
 
 ## 31 de diciembre de 2026, tercera tanda · Los dos aparatos de verdad
 
