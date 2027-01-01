@@ -12,7 +12,7 @@ OUT = pathlib.Path(os.environ.get('LION_FACES_OUT') or ROOT / 'wear' / 'src' / '
 APP = 'com.schwarckstudio.lionfitness'
 # De qué app salen sus datos. Con la de depuración se pueden mirar en un emulador: LION_FACES_SOURCE=com.schwarckstudio.lionfitness.debug
 SOURCE = os.environ.get('LION_FACES_SOURCE') or APP
-VERSION = 2
+VERSION = 5
 # Las mismas que los acentos de la app: el fondo, el claro de los segundos y las rayas, y el hondo de las burbujas
 TONES = [('blue', 'Azul', 'Blue', '#2468F2'), ('green', 'Verde', 'Green', '#24833F'), ('red', 'Rojo', 'Red', '#C72F5E'), ('orange', 'Naranja', 'Orange', '#C2560A'), ('teal', 'Turquesa', 'Teal', '#0B7C67'), ('purple', 'Morado', 'Purple', '#8A3BC9'), ('white', 'Hueso', 'Bone', '#8C8F98')]
 
@@ -90,12 +90,13 @@ def spot(angle, far):
     return 225 + far * math.sin(math.radians(angle)), 225 - far * math.cos(math.radians(angle))
 
 
-def curved(angle, wide, size, what, color='#FFFFFFFF'):
-    """Un texto que sigue el borde, con el centro en ese ángulo. Por abajo se le da la vuelta para que no quede boca abajo."""
+def curved(angle, wide, size, what, color='#FFFFFFFF', pattern='%s', extra=''):
+    """Un texto que sigue el borde, con el centro en ese ángulo. [what]: lo que pone, o varias cosas separadas por una barra. Por abajo se le da la vuelta para que no quede boca abajo."""
     below = 100 < angle < 260
     far = (207 + size * .36) if below else (207 - size * .36)
     start, end, turn = (angle + wide / 2, angle - wide / 2, 'COUNTER_CLOCKWISE') if below else (angle - wide / 2, angle + wide / 2, 'CLOCKWISE')
-    return f'<PartText x="0" y="0" width="450" height="450"><TextCircular centerX="225" centerY="225" width="{far * 2}" height="{far * 2}" startAngle="{start}" endAngle="{end}" direction="{turn}" align="CENTER" ellipsis="TRUE"><Font family="quicksand" size="{size}" weight="BOLD" color="{color}"><Template>%s<Parameter expression="{what}" /></Template></Font></TextCircular></PartText>'
+    template = f'<Template>{pattern}' + ''.join(f'<Parameter expression="{one}" />' for one in what.split('|')) + '</Template>'
+    return f'<PartText x="0" y="0" width="450" height="450">{extra}<TextCircular centerX="225" centerY="225" width="{far * 2}" height="{far * 2}" startAngle="{start}" endAngle="{end}" direction="{turn}" align="CENTER" ellipsis="TRUE"><Font family="quicksand" size="{size}" weight="BOLD" color="{color}">{template}</Font></TextCircular></PartText>'
 
 
 def arched(first, last):
@@ -112,7 +113,7 @@ def edge(slot, name, sign, a0, a1, text, policy, ticks=0):
         return one(a1, 66, '') + one(a0 + 1, 255, f'<Transform target="endAngle" value="{a0} + {share} * {a1 - a0}" />')
     def lines(share):
         return ''.join(f'<PartDraw x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5" angle="{a0 + (a1 - a0) * k / (ticks - 1):.1f}"><Transform target="alpha" value="({share} * {ticks - 1} &gt;= {k}) ? 255 : 72" /><RoundRectangle x="222" y="8" width="6" height="20" cornerRadiusX="3" cornerRadiusY="3"><Fill color="{PALE}" /></RoundRectangle></PartDraw>' for k in range(ticks))
-    first, last = sign - 6, text + 12
+    first, last = min(sign - 6, a0 - 4, text - 12), max(sign + 6, a1 + 4, text + 12)
     fill = lines if ticks else arc
     group = lambda what: f'<Group name="edge{slot}" x="0" y="0" width="450" height="450">{HIDE}{what}</Group>'
     return f'''<ComplicationSlot slotId="{slot}" displayName="{name}" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE GOAL_PROGRESS SHORT_TEXT EMPTY">{policy}{arched(first, last)}
@@ -129,8 +130,9 @@ def bar(slot, x, y, w, h, policy, name):
 <PartText x="0" y="0" width="{w}" height="{h}" alpha="0"><Variant mode="AMBIENT" target="alpha" value="170" /><Text align="CENTER" ellipsis="TRUE" maxLines="1"><Font family="quicksand" size="{h * .4}" weight="BOLD" color="#FFFFFFFF"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication>''' for kind in ('LONG_TEXT', 'SHORT_TEXT')) + '</ComplicationSlot>'
 
 
-def picture(slot, name, x, y, w, h, who, bounds):
-    """Un hueco que llena la app con un dibujo suyo. Lo que caiga fuera de [bounds] se recorta, y lo de dentro responde al toque."""
+def picture(slot, name, x, y, w, h, who, bounds=None):
+    """Un hueco que llena la app con un dibujo suyo. Lo que caiga fuera de [bounds] se recorta, y lo de dentro responde al toque; sin ellos, el hueco entero."""
+    bounds = bounds or f'<BoundingBox x="0" y="0" width="{w}" height="{h}" />'
     return f'''<ComplicationSlot slotId="{slot}" displayName="{name}" x="{x}" y="{y}" width="{w}" height="{h}" supportedTypes="PHOTO_IMAGE EMPTY">{source(who, "PHOTO_IMAGE", "EMPTY", "EMPTY")}{bounds}
 <Complication type="PHOTO_IMAGE"><PartImage x="0" y="0" width="{w}" height="{h}">{HIDE}<Image resource="[COMPLICATION.PHOTO_IMAGE]" /></PartImage></Complication></ComplicationSlot>'''
 
@@ -150,10 +152,12 @@ def ours(who, kind='SMALL_IMAGE', system='STEP_COUNT', system_kind='SHORT_TEXT')
 
 
 def body():
-    """Enciende los músculos de lo que toca hoy y cambia sola cada día: el dibujo se lo da la app como una complicación con foto. Arriba, los días de la semana."""
+    """Enciende los músculos de lo que toca hoy y cambia sola cada día: el dibujo se lo da la app como una complicación con foto. Arriba, los días de la semana; abajo, a los lados del centro, que es de Wear OS, la fecha y el tiempo."""
     return (sunset() + picture(0, 'slot_body', 0, 0, 450, 450, 'BodyComplication', '<BoundingBox x="196" y="60" width="204" height="270" />') + picture(5, 'slot_days', 0, 0, 450, 450, 'DaysComplication', arched(308, 412)) + clock('hh', 74, 92, 180, 114, 102, '#FFFFFFFF', 'START', 190) + clock('mm', 74, 200, 180, 114, 102, PALE, 'START', 150)
             + edge(3, 'slot_edge_left', 224, 232, 288, 299, ours('KilosGauge', 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE')) + edge(4, 'slot_edge_right', 61, 69, 121, 133, BATTERY, 13)
-            + bar(1, 113, 334, 224, 60, ours('NextComplication', 'LONG_TEXT', 'NEXT_EVENT', 'LONG_TEXT'), 'slot_bar') + day(150, 400, 150, 28, 22))
+            + bar(1, 113, 334, 224, 60, ours('NextComplication', 'LONG_TEXT', 'NEXT_EVENT', 'LONG_TEXT'), 'slot_bar')
+            + curved(201, 30, 21, '[DAY_OF_WEEK_S]|[DAY]', PALE, '%s %s', '<Variant mode="AMBIENT" target="alpha" value="150" />')
+            + curved(158, 26, 21, '[WEATHER.TEMPERATURE]', PALE, '%s°', f'{HIDE}<Transform target="alpha" value="[WEATHER.IS_AVAILABLE] ? 255 : 0" />'))
 
 
 def board():
@@ -161,36 +165,67 @@ def board():
     ghost = f'<PartText x="264" y="158" width="126" height="104">{HIDE}<Text align="START"><Font family="anton" size="82" color="#00000000"><Outline width="2" color="{PALE}"><Template>:%s<Parameter expression="[SECOND_Z]" /></Template></Outline></Font></Text></PartText>'
     return (sunset(.35) + clock('hh:mm', 56, 158, 210, 104, 82, '#FFFFFFFF', 'END', 200) + ghost + day(150, 134, 150, 28, 22)
             + edge(0, 'slot_top_left', 262, 270, 332, 345, ours('WeekGauge', 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE')) + edge(1, 'slot_top_right', 13, 21, 68, 81, ours('KilosGauge', 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE'), 12)
-            + edge(2, 'slot_bottom_right', 99, 108, 156, 169, ours('StreakGauge', 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE')) + edge(3, 'slot_bottom_left', 192, 200, 238, 249, BATTERY, 10)
+            + edge(2, 'slot_bottom_right', 99, 107, 143, 157, ours('StreakGauge', 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE')) + edge(3, 'slot_bottom_left', 192, 200, 238, 249, BATTERY, 10)
             + bubble(4, 91, 56, 80, ours('MusclesComplication'), 'slot_left') + bubble(5, 183, 32, 84, ours('NextComplication'), 'slot_middle', MAIN) + bubble(6, 279, 56, 80, ours('RecordComplication'), 'slot_right')
             + picture(7, 'slot_board', 96, 270, 258, 88, 'BoardComplication', '<BoundingBox x="0" y="0" width="258" height="88" />'))
 
 
-def hand(turn, long, back, wide, color, edge_color, name, hide=''):
-    """Una aguja: una barra redonda que gira con el centro de la esfera, con su borde oscuro para que se lea sobre lo de debajo."""
-    line = lambda w, l, c: f'<RoundRectangle x="{225 - w / 2}" y="{225 - l}" width="{w}" height="{l + back}" cornerRadiusX="{w / 2}" cornerRadiusY="{w / 2}"><Fill color="{c}" /></RoundRectangle>'
-    return f'<Group name="{name}" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">{hide}<Transform target="angle" value="{turn}" /><PartDraw x="0" y="0" width="450" height="450">{line(wide + 6, long + 3, edge_color) if edge_color else ""}{line(wide, long, color)}</PartDraw></Group>'
-
-
-def chrono():
-    """De agujas, con la semana, la racha y los kilos en tres relojes pequeños."""
-    marks = ''.join(f'<PartDraw x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5" angle="{k * 6}"><RoundRectangle x="{225 - w / 2}" y="4" width="{w}" height="{h}" cornerRadiusX="{w / 2}" cornerRadiusY="{w / 2}"><Fill color="{c}" /></RoundRectangle></PartDraw>' for k in range(60) for w, h, c in [(6, 24, '#FFFFFFFF') if k % 5 == 0 else (3, 13, '#99FFFFFF')])
-    disc = lambda side, c: f'<Ellipse x="{225 - side / 2}" y="{225 - side / 2}" width="{side}" height="{side}"><Fill color="{c}" /></Ellipse>'
-    lion = '<PartImage x="203" y="58" width="44" height="44"><Variant mode="AMBIENT" target="alpha" value="150" /><Image resource="lion" /></PartImage>'
-    dot = f'<PartDraw x="0" y="0" width="450" height="450">{HIDE}{disc(24, PALE)}{disc(9, "#FF08090C")}</PartDraw>'
-    return (f'<PartDraw x="0" y="0" width="450" height="450">{HIDE}{disc(450, MAIN)}{disc(386, "#FF08090C")}</PartDraw><Group name="marks" x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="110" />{marks}</Group>' + lion + day(150, 104, 150, 28, 22, color='#FFFFFFFF')
-            + bubble(0, 72, 172, 106, ours('WeekComplication'), 'slot_left') + bubble(1, 272, 172, 106, ours('StreakComplication'), 'slot_right') + bubble(2, 172, 274, 106, ours('KilosComplication'), 'slot_bottom')
-            + hand('[HOUR_0_11_MINUTE] * 30', 104, 0, 13, '#FFFFFFFF', '#FF08090C', 'hour') + hand('[MINUTE_SECOND] * 6', 158, 0, 10, '#FFFFFFFF', '#FF08090C', 'minute') + hand('[SECOND] * 6', 178, 38, 4, PALE, None, 'second', HIDE) + dot)
-
-
 def iron():
-    """La hora en grande y dos burbujas."""
-    return (ticks() + seconds() + clock('hh', 85, 34, 280, 190, 172, '#FFFFFFFF', quiet=200) + clock('mm', 85, 212, 280, 190, 172, PALE, quiet=150)
-            + bubble(0, 34, 183, 84, ours('NextComplication'), 'slot_left', MAIN) + bubble(1, 332, 183, 84, ours('WeekComplication'), 'slot_right'))
+    """La hora en grande y, por dentro de los números, el cuerpo de lo que toca: va debajo, y encima una capa negra con los números recortados. En reposo, o sin dibujo, se ven los números de siempre."""
+    hour = lambda color, quiet=None: clock('hh', 85, 24, 280, 212, 196, color, quiet=quiet)
+    minute = lambda color, quiet=None: clock('mm', 85, 214, 280, 212, 196, color, quiet=quiet)
+    hole = lambda y, what: f'<PartText x="85" y="{y}" width="280" height="212" blendMode="DST_OUT"><Text align="CENTER"><Font family="anton" size="196" color="#FFFFFFFF"><Template>%s<Parameter expression="{what}" /></Template></Font></Text></PartText>'
+    # Con algo de transparencia el grupo se pinta aparte y se posa entero: si no, los números borrarían también el cuerpo
+    cut = (f'<Group name="cut" x="0" y="0" width="450" height="450" alpha="254">{HIDE}<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450"><Fill color="#FF000000" /></Rectangle></PartDraw>'
+           + hole(24, '[IS_24_HOUR_MODE] ? [HOUR_0_23_Z] : [HOUR_1_12_Z]') + hole(214, '[MINUTE_Z]') + '</Group>')
+    return (hour('#FFFFFFFF', 200) + minute(PALE, 150) + picture(2, 'slot_body', 0, 0, 450, 450, 'IronComplication', '<BoundingBox x="85" y="20" width="280" height="410" />') + cut
+            + ticks() + seconds() + bubble(0, 30, 186, 78, ours('NextComplication'), 'slot_left', MAIN) + bubble(1, 342, 186, 78, ours('WeekComplication'), 'slot_right'))
 
 
-FACES = {'body': ('LionFitness Cuerpo', 'LionFitness Body', body), 'board': ('LionFitness Tablero', 'LionFitness Board', board), 'chrono': ('LionFitness Cronógrafo', 'LionFitness Chronograph', chrono), 'iron': ('LionFitness Hierro', 'LionFitness Iron', iron)}
-WORDS = {'tone': ('Color', 'Colour'), 'slot_body': ('El cuerpo de hoy', 'Today’s body'), 'slot_bar': ('Abajo', 'Bottom'), 'slot_left': ('Izquierda', 'Left'), 'slot_right': ('Derecha', 'Right'), 'slot_middle': ('Centro', 'Middle'), 'slot_bottom': ('Abajo', 'Bottom'), 'slot_board': ('Los kilos', 'Weight'), 'slot_days': ('Los días', 'The days'), 'slot_edge_left': ('Borde izquierdo', 'Left edge'), 'slot_edge_right': ('Borde derecho', 'Right edge'), 'slot_top_left': ('Borde, arriba a la izquierda', 'Edge, top left'), 'slot_top_right': ('Borde, arriba a la derecha', 'Edge, top right'), 'slot_bottom_right': ('Borde, abajo a la derecha', 'Edge, bottom right'), 'slot_bottom_left': ('Borde, abajo a la izquierda', 'Edge, bottom left')} | {f'tone_{n}': (es, en) for n, es, en, _ in TONES}
+def depth():
+    """La hora detrás de ti: primero la luz, encima los números y, delante, el cuerpo."""
+    return (picture(0, 'slot_light', 0, 0, 450, 450, 'DepthComplication') + clock('hh:mm', 35, 58, 380, 184, 150, '#FFFFFFFF', quiet=190) + picture(1, 'slot_body', 0, 0, 450, 450, 'DepthBodyComplication', '<BoundingBox x="40" y="90" width="370" height="330" />')
+            + day(150, 26, 150, 28, 21, color='#FFFFFFFF') + bar(2, 126, 352, 198, 56, ours('NextComplication', 'LONG_TEXT', 'NEXT_EVENT', 'LONG_TEXT'), 'slot_bar'))
+
+
+def figure():
+    """Tu semana entera en un cuerpo, con la hora a los lados."""
+    return (picture(0, 'slot_body', 133, 20, 184, 410, 'FigureComplication') + clock('hh', 22, 140, 124, 130, 108, '#FFFFFFFF', quiet=190) + clock('mm', 304, 140, 124, 130, 108, PALE, quiet=150) + day(26, 262, 116, 28, 21, color='#FFFFFFFF')
+            + edge(1, 'slot_bottom_left', 205, 213, 240, 252, ours('KilosGauge', 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE')) + edge(2, 'slot_bottom_right', 110, 118, 145, 157, ours('WeekGauge', 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE')))
+
+
+def ring(slot, name, far, tone, policy):
+    """Una corona entera: se cierra al llegar a lo suyo. El icono va en las doce y la cifra, donde acaba la vuelta, hasta que lo lleno llega a ella."""
+    def one(end, alpha, move): return f'<PartDraw x="0" y="0" width="450" height="450" alpha="{alpha}"><Arc centerX="225" centerY="225" width="{far * 2}" height="{far * 2}" startAngle="0" endAngle="{end}">{move}<Stroke color="{tone}" thickness="23" cap="ROUND" /></Arc></PartDraw>'
+    def full(share):
+        size = 17
+        text = far - size * .36
+        said = f'<PartText x="0" y="0" width="450" height="450"><Transform target="alpha" value="{share} &lt; 0.84 ? 255 : 0" /><TextCircular centerX="225" centerY="225" width="{text * 2}" height="{text * 2}" startAngle="312" endAngle="352" direction="CLOCKWISE" align="END" ellipsis="TRUE"><Font family="quicksand" size="{size}" weight="BOLD" color="#FFFFFFFF"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></TextCircular></PartText>'
+        return one(360, 56, '') + one(1, 255, f'<Transform target="endAngle" value="{share} * 360" />') + said + icon(225 - 9, 225 - far - 9, 18, '#FF0A0C12')
+    group = lambda what: f'<Group name="ring{slot}" x="0" y="0" width="450" height="450">{HIDE}{what}</Group>'
+    return f'''<ComplicationSlot slotId="{slot}" displayName="{name}" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE GOAL_PROGRESS EMPTY">{policy}<BoundingArc centerX="225" centerY="225" width="{far * 2 + 25}" height="{far * 2 + 25}" startAngle="0" endAngle="359.99" thickness="26" direction="CLOCKWISE" />
+''' + ''.join(f'<Complication type="{kind}">{group(full(share))}</Complication>' for kind, share in FILLS) + '</ComplicationSlot>'
+
+
+def rings():
+    """Lo que llevas de la semana, cerrándose: días, series y kilos. Cada corona es un hueco: valen también las de otras apps."""
+    whole = lambda who: ours(who, 'RANGED_VALUE', 'WATCH_BATTERY', 'RANGED_VALUE')
+    return (ring(0, 'slot_outside', 207, '#FFFFFFFF', whole('WeekGauge')) + ring(1, 'slot_middle', 180, PALE, whole('SetsGauge')) + ring(2, 'slot_inside', 153, MAIN, whole('KilosGauge'))
+            + day(150, 140, 150, 28, 22, color='#FFB9BCC5') + clock('hh:mm', 95, 164, 260, 122, 98, '#FFFFFFFF', quiet=200) + bubble(3, 196, 292, 58, ours('NextComplication'), 'slot_bottom', MAIN))
+
+
+def week():
+    """Siete píldoras, tan altas como los kilos de cada día."""
+    return sunset() + clock('hh:mm', 85, 44, 280, 112, 92, '#FFFFFFFF', quiet=200) + picture(0, 'slot_days', 50, 164, 350, 222, 'PillsComplication') + day(150, 388, 150, 28, 21)
+
+
+def month():
+    """El calendario del mes, en calor."""
+    return sunset() + clock('hh:mm', 85, 36, 280, 112, 92, '#FFFFFFFF', quiet=200) + picture(0, 'slot_month', 66, 150, 318, 232, 'MonthComplication')
+
+
+FACES = {'body': ('LionFitness Cuerpo', 'LionFitness Body', body), 'board': ('LionFitness Tablero', 'LionFitness Board', board), 'iron': ('LionFitness Hierro', 'LionFitness Iron', iron), 'depth': ('LionFitness Profundidad', 'LionFitness Depth', depth), 'figure': ('LionFitness Silueta', 'LionFitness Silhouette', figure), 'rings': ('LionFitness Anillos', 'LionFitness Rings', rings), 'week': ('LionFitness Semana', 'LionFitness Week', week), 'month': ('LionFitness Mes', 'LionFitness Month', month)}
+WORDS = {'tone': ('Color', 'Colour'), 'slot_body': ('El cuerpo de hoy', 'Today’s body'), 'slot_bar': ('Abajo', 'Bottom'), 'slot_left': ('Izquierda', 'Left'), 'slot_right': ('Derecha', 'Right'), 'slot_middle': ('Centro', 'Middle'), 'slot_bottom': ('Abajo', 'Bottom'), 'slot_board': ('Los kilos', 'Weight'), 'slot_days': ('Los días', 'The days'), 'slot_light': ('La luz', 'The light'), 'slot_month': ('El mes', 'The month'), 'slot_outside': ('La de fuera', 'Outer'), 'slot_inside': ('La de dentro', 'Inner'), 'slot_edge_left': ('Borde izquierdo', 'Left edge'), 'slot_edge_right': ('Borde derecho', 'Right edge'), 'slot_top_left': ('Borde, arriba a la izquierda', 'Edge, top left'), 'slot_top_right': ('Borde, arriba a la derecha', 'Edge, top right'), 'slot_bottom_right': ('Borde, abajo a la derecha', 'Edge, bottom right'), 'slot_bottom_left': ('Borde, abajo a la izquierda', 'Edge, bottom left')} | {f'tone_{n}': (es, en) for n, es, en, _ in TONES}
 
 
 def run(*args):
@@ -205,7 +240,7 @@ def make(name, tools):
     here = WORK / name
     shutil.rmtree(here, ignore_errors=True)
     for folder in ('raw', 'xml', 'font', 'drawable-nodpi', 'values', 'values-es'): (here / 'res' / folder).mkdir(parents=True)
-    face = f'<WatchFace width="450" height="450" clipShape="CIRCLE"><Metadata key="CLOCK_TYPE" value="{"ANALOG" if name == "chrono" else "DIGITAL"}" /><Metadata key="PREVIEW_TIME" value="10:08:36" />{colours()}<Scene backgroundColor="#FF000000">{scene()}</Scene></WatchFace>'
+    face = f'<WatchFace width="450" height="450" clipShape="CIRCLE"><Metadata key="CLOCK_TYPE" value="DIGITAL" /><Metadata key="PREVIEW_TIME" value="10:08:36" />{colours()}<Scene backgroundColor="#FF000000">{scene()}</Scene></WatchFace>'
     # Sin sangrías: los espacios que hubiera dentro de un texto se dibujarían. Y el formato solo admite enteros para el sitio y el tamaño
     face = re.sub(r'\b(x|y|width|height|cornerRadius|outlinePadding)="(-?[\d.]+)"', lambda m: f'{m[1]}="{round(float(m[2]))}"', face)
     (here / 'res/raw/watchface.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n' + face, encoding='utf-8')
@@ -213,7 +248,6 @@ def make(name, tools):
     fonts = ROOT / 'app/src/main/res/font'
     shutil.copy(fonts / 'anton_regular.ttf', here / 'res/font/anton.ttf'); shutil.copy(fonts / 'quicksand_variable.ttf', here / 'res/font/quicksand.ttf')
     shutil.copy(pathlib.Path(__file__).parent / f'preview_{name}.png', here / 'res/drawable-nodpi/preview.png')
-    shutil.copy(pathlib.Path(__file__).parent / 'lion.png', here / 'res/drawable-nodpi/lion.png')
     for folder, which, title in (('values', 1, en), ('values-es', 0, es)):
         (here / f'res/{folder}/strings.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>' + ''.join(f'<string name="{k}">{v[which]}</string>' for k, v in WORDS.items()) + f'<string name="name">{title}</string></resources>\n', encoding='utf-8')
     package = f'{APP}.watchfacepush.{name}'
@@ -223,7 +257,7 @@ def make(name, tools):
     <uses-feature android:name="android.hardware.type.watch" />
     <application android:label="@string/name" android:hasCode="false">
         <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
-        <property android:name="com.google.wear.watchface.format.version" android:value="2" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="{4 if name == "iron" else 2}" />
     </application>
 </manifest>
 ''', encoding='utf-8')
@@ -243,6 +277,6 @@ def make(name, tools):
 
 
 if __name__ == '__main__':
-    for one in FACES: make(one, sys.argv[1:6])
+    for one in os.environ.get('LION_FACES_ONLY', ' '.join(FACES)).split(): make(one, sys.argv[1:6])
     # La app compara esta con la que tiene puesta el reloj, y la cambia si es más nueva
     (OUT / 'version.txt').write_text(str(VERSION), encoding='utf-8')

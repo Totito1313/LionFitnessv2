@@ -226,6 +226,12 @@
     <string name="gauge_kilos">Weight, as an arc</string>
     <string name="gauge_streak">Streak, as an arc</string>
     <string name="face_board">Board</string>
-    <string name="face_chrono">Chronograph</string>
     <string name="face_days_slot">The days of the week</string>
+    <string name="face_depth">Depth</string>
+    <string name="face_figure">Silhouette</string>
+    <string name="face_rings">Rings</string>
+    <string name="face_week">Week</string>
+    <string name="face_month">Month</string>
+    <string name="gauge_sets">Sets, as an arc</string>
+    <plurals name="workouts"><item quantity="one">%d workout</item><item quantity="other">%d workouts</item></plurals>
 </resources>

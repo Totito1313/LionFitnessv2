@@ -2,8 +2,10 @@ package com.schwarckstudio.lionfitness.wear.surfaces
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -21,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorNode
@@ -44,13 +47,16 @@ import com.schwarckstudio.lionfitness.wear.ui.Anton
 import com.schwarckstudio.lionfitness.wear.ui.Coal
 import com.schwarckstudio.lionfitness.wear.ui.Gold
 import com.schwarckstudio.lionfitness.wear.ui.Look
+import com.schwarckstudio.lionfitness.wear.ui.Night
 import com.schwarckstudio.lionfitness.wear.ui.Quicksand
 import com.schwarckstudio.lionfitness.wear.ui.StrongVeil
 import com.schwarckstudio.lionfitness.wear.ui.Weigh
 import com.schwarckstudio.lionfitness.wear.ui.asWeight
 import com.schwarckstudio.lionfitness.wear.ui.closeUp
+import com.schwarckstudio.lionfitness.wear.ui.figured
 import com.schwarckstudio.lionfitness.wear.ui.grouped
 import com.schwarckstudio.lionfitness.wear.ui.heavy
+import com.schwarckstudio.lionfitness.wear.ui.seenFromBehind
 import com.schwarckstudio.lionfitness.wear.ui.standing
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -318,7 +324,8 @@ class Painter(private val context: Context) {
     fun medal(glance: AtAGlance): Bitmap = bubble(Look(Color(glance.color))) {
         val look = Look(Color(glance.color))
         drawRect(look.accent, Offset.Zero, Size(200f, 200f))
-        closeUp(glance.parts, glance.isWoman, glance.isBack, look, Offset(100f, 100f), 200f)
+        // Un solo músculo de cerca no se reconoce: se deja ver el cuerpo de alrededor. Y con la serie debajo, sube para que no lo tape
+        closeUp(glance.parts, glance.isWoman, glance.isBack, look, Offset(100f, if (glance.mark.isEmpty()) 100f else 78f), 200f, least = 215f)
         if (glance.mark.isEmpty()) return@bubble
         drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to look.shade(0.3f), startY = 84f, endY = 136f), Offset(0f, 84f), Size(200f, 116f))
         centred(glance.mark, 146f, 66f, isFigure = true, wide = 130f)
@@ -422,6 +429,102 @@ class Painter(private val context: Context) {
         centred(day.getDisplayName(DayStyle.NARROW, Locale.getDefault()), at.y, 19f, if (isDone) Coal else if (isToday) look.pale else Color.White.copy(alpha = if (one != null) 1f else 0.6f), wide = 30f, x = at.x)
     }
 
+    /** El cuerpo entero de «Silueta», con la semana encendida: cuanto más se trabajó, más blanco. Del lado que más enseñe. */
+    fun figure(plan: WatchPlan?): Bitmap = paint(Size(FigureWide * 2, FigureTall * 2)) {
+        withTransform({ scale(2f, 2f, Offset.Zero) }) {
+            val look = if (plan == null) Look(Color(0xFF2468F2)) else lookOf(plan)
+            val parts = plan?.stats?.body.orEmpty()
+            val isWoman = plan?.routines?.firstOrNull()?.isWoman == true
+            // La luz de detrás, alta y estrecha: redonda se cortaría contra los lados
+            withTransform({ scale(1f, FigureTall / FigureWide, Offset.Zero) }) {
+                drawCircle(Brush.radialGradient(listOf(look.shade(0.4f), look.shade(0.4f).copy(alpha = 0f)), Offset(FigureWide / 2, FigureWide / 2), FigureWide / 2), FigureWide / 2, Offset(FigureWide / 2, FigureWide / 2))
+            }
+            standing(parts, isWoman, seenFromBehind(parts, isWoman), look, FigureWide / 2, 4f, FigureTall - 8f)
+        }
+    }
+
+    /** El fondo de «Profundidad»: la luz del color de hoy, por detrás de la hora. */
+    fun depth(glance: AtAGlance): Bitmap = paint(Size(450f, 450f)) {
+        val look = Look(Color(glance.color))
+        drawCircle(Brush.radialGradient(0f to look.accent, 0.5f to look.shade(0.52f), 1f to Night, center = Offset(225f, 160f), radius = 300f), 225f, Offset(225f, 225f))
+    }
+
+    /** Y el cuerpo, por delante de la hora: la cabeza la tapa. */
+    fun depthBody(glance: AtAGlance): Bitmap = paint(Size(450f, 450f)) {
+        val look = Look(Color(glance.color))
+        drawIntoCanvas { canvas ->
+            canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+            figured(glance.parts, glance.isWoman, glance.isBack, 225f, 104f, 334f, look.shade(0.46f), look.shade(0.32f), Color.White)
+            drawRect(Brush.verticalGradient(0.72f to Color.Black, 0.92f to Color.Transparent), blendMode = BlendMode.DstIn)
+            canvas.restore()
+        }
+    }
+
+    /** Lo que se ve por dentro de los números de «Hierro»: claro entero, para que se lean, con el cuerpo dibujado encima. */
+    fun iron(glance: AtAGlance): Bitmap = paint(Size(450f, 450f)) {
+        val look = Look(Color(glance.color))
+        val skin = lerp(Color.White, look.accent, 0.62f)
+        drawRect(skin)
+        figured(glance.parts, glance.isWoman, glance.isBack, 225f, -40f, 480f, lerp(Color.White, look.accent, 0.7f), lerp(Color.White, look.accent, 0.92f), Color.White)
+    }
+
+    /** El mes de «Mes»: un cuadro por día, más claro cuanto más se movió, y el de hoy con aro. Encima, cuántos entrenos van. */
+    fun month(plan: WatchPlan?): Bitmap = paint(Size(MonthWide * 2, MonthTall * 2)) {
+        withTransform({ scale(2f, 2f, Offset.Zero) }) {
+            val look = if (plan == null) Look(Color(0xFF2468F2)) else lookOf(plan)
+            val today = LocalDate.now()
+            // De otro mes no se pinta nada: el teléfono aún no ha mandado el de ahora
+            val heat = plan?.stats?.takeIf { it.heatMonth == today.year * 12 + today.monthValue }?.heat.orEmpty()
+            val name = today.month.getDisplayName(DayStyle.FULL_STANDALONE, Locale.getDefault()).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+            val trained = heat.count { it > 0 }
+            centred("$name, ${context.resources.getQuantityString(R.plurals.workouts, trained, trained)}", 13f, 22f, look.pale, wide = MonthWide - 20f, x = MonthWide / 2)
+            val first = today.withDayOfMonth(1).dayOfWeek.value - 1
+            val step = MonthWide / 7
+            val rows = (first + today.lengthOfMonth() + 6) / 7
+            val tall = (MonthTall - 36f) / rows
+            for (day in 1..today.lengthOfMonth()) {
+                val at = first + day - 1
+                val cell = Rect(Offset(at % 7 * step + 3f, 36f + at / 7 * tall + 2.5f), Size(step - 6f, tall - 5f))
+                val level = heat.getOrElse(day - 1) { 0 }
+                val round = CornerRadius(12f)
+                drawRoundRect(if (level > 0) look.pale.copy(alpha = 0.25f + 0.1875f * level) else Color.White.copy(alpha = if (day > today.dayOfMonth) 0.05f else 0.1f), cell.topLeft, cell.size, round)
+                if (day != today.dayOfMonth) continue
+                drawRoundRect(Color.White, cell.topLeft, cell.size, round, style = Stroke(3.5f))
+                centred("$day", cell.center.y, 19f, if (level > 2) Coal else Color.White, wide = step, x = cell.center.x)
+            }
+        }
+    }
+
+    /** Los siete días de «Semana»: una píldora por día, tan alta como sus kilos, con el cuerpo de lo que se hizo o de lo que toca. */
+    fun pills(plan: WatchPlan?): Bitmap = paint(Size(PillsWide * 2, PillsTall * 2)) {
+        withTransform({ scale(2f, 2f, Offset.Zero) }) {
+            val look = if (plan == null) Look(Color(0xFF2468F2)) else lookOf(plan)
+            val isWoman = plan?.routines?.firstOrNull()?.isWoman == true
+            val days = plan?.week?.days ?: List(7) { null }
+            val most = days.maxOf { it?.kilos ?: 0.0 }.coerceAtLeast(1.0)
+            val step = PillsWide / 7
+            val wide = step * 0.9f
+            val ground = PillsTall - 30f
+            DayOfWeek.entries.forEachIndexed { index, day ->
+                val one = days.getOrNull(index)
+                val isToday = day == LocalDate.now().dayOfWeek
+                val tall = if (one == null) wide else ground * (0.62f + 0.38f * (one.kilos / most).toFloat())
+                val pill = Rect(Offset(step * (index + 0.5f) - wide / 2, ground - tall), Size(wide, tall))
+                val tone = Look(Color(one?.color ?: 0xFF1B1D23.toInt()))
+                drawIntoCanvas { canvas ->
+                    canvas.saveLayer(pill, Paint().apply { alpha = if (one == null || one.isDone || isToday) 1f else 0.5f })
+                    clipPath(Path().apply { addRoundRect(RoundRect(pill, CornerRadius(wide / 2))) }) {
+                        drawRect(if (one == null) Color(0xFF1B1D23) else if (one.isDone) tone.accent else tone.shade(0.4f), pill.topLeft, pill.size)
+                        if (one != null) closeUp(one.parts, isWoman, one.isBack, tone, Offset(pill.center.x, pill.center.y + 4f), wide * 1.7f, least = 190f)
+                    }
+                    canvas.restore()
+                }
+                if (isToday) drawRoundRect(Color.White, pill.topLeft, pill.size, CornerRadius(wide / 2), style = Stroke(3f))
+                centred(day.getDisplayName(DayStyle.NARROW, Locale.getDefault()), ground + 17f, 19f, if (isToday) Color.White else look.pale, wide = step, x = step * (index + 0.5f))
+            }
+        }
+    }
+
     /** Los kilos de cada semana, para la mitad de abajo de «Tablero». */
     fun board(plan: WatchPlan?): Bitmap = paint(Size(BoardWide * 2, BoardTall * 2)) {
         withTransform({ scale(2f, 2f, Offset.Zero) }) {
@@ -450,5 +553,12 @@ class Painter(private val context: Context) {
         /** El hueco de abajo de «Tablero», en el lienzo de 450 de la carátula. */
         const val BoardWide = 258f
         const val BoardTall = 88f
+        /** Y los de «Silueta», «Mes» y «Semana». */
+        const val FigureWide = 184f
+        const val FigureTall = 410f
+        const val MonthWide = 318f
+        const val MonthTall = 232f
+        const val PillsWide = 350f
+        const val PillsTall = 222f
     }
 }

@@ -126,7 +126,7 @@ class WorkoutService : Service() {
         val status = Status.Builder().addTemplate("#what# #time#").addPart("what", Status.TextPart(getString(if (until != null) R.string.resting else R.string.training))).addPart(
             "time", if (until != null) Status.TimerPart(sinceBoot + until - now) else if (workout.isPaused) Status.StopwatchPart(began, sinceBoot) else Status.StopwatchPart(began)
         ).build()
-        OngoingActivity.Builder(this, Id, builder).setStaticIcon(R.drawable.ic_stat_lion).setTouchIntent(open).setStatus(status).build().apply(this)
+        OngoingActivity.Builder(this, Id, builder).setStaticIcon(R.drawable.ic_barbell).setTouchIntent(open).setStatus(status).build().apply(this)
         return builder.build()
     }
 

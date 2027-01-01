@@ -16,7 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Las carátulas que vienen con la app. Se arman con `scripts/caratulas`; el nombre es el de su archivo y no se cambia. */
-enum class Face(val file: String) { Body("body"), Board("board"), Chrono("chrono"), Iron("iron") }
+enum class Face(val file: String) { Body("body"), Board("board"), Iron("iron"), Depth("depth"), Figure("figure"), Rings("rings"), Week("week"), Month("month") }
 
 /** Cómo quedó: puesta en la muñeca, guardada para elegirla a mano, o ni una cosa ni la otra. */
 enum class FaceDone { Worn, Kept, Failed }
@@ -45,12 +45,12 @@ class Faces(private val context: Context) {
         }
     } ?: FaceDone.Failed
 
-    /** Si la que guarda el reloj es de una versión anterior de la app, pone la nueva en su sitio: sigue puesta y con sus huecos. */
+    /** Si la que guarda el reloj es de una versión anterior de la app, pone la nueva en su sitio: sigue puesta y con sus huecos. Una que ya no existe deja paso a la primera. */
     suspend fun refresh() = calmly { manager ->
         val mine = manager.listWatchFaces().installedWatchFaceDetails.firstOrNull() ?: return@calmly
-        val face = Face.entries.find { it.owner == mine.packageName } ?: return@calmly
+        val face = Face.entries.find { it.owner == mine.packageName }
         val latest = context.assets.open("faces/version.txt").use { it.readBytes().decodeToString().trim().toLong() }
-        if (mine.versionCode < latest) put(manager, face, mine.slotId)
+        if (face == null || mine.versionCode < latest) put(manager, face ?: Face.entries.first(), mine.slotId)
     }
 
     /** Guarda [face] en el reloj, en el sitio de otra ([slot]) o en uno nuevo. */

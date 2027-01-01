@@ -37,8 +37,16 @@ import com.schwarckstudio.lionfitness.wear.data.FaceDone
 import com.schwarckstudio.lionfitness.wear.data.Faces
 import kotlinx.coroutines.launch
 
-private val Face.title: Int get() = when (this) { Face.Body -> R.string.face_body; Face.Board -> R.string.face_board; Face.Chrono -> R.string.face_chrono; Face.Iron -> R.string.face_iron }
-private val Face.picture: Int get() = when (this) { Face.Body -> R.drawable.face_body; Face.Board -> R.drawable.face_board; Face.Chrono -> R.drawable.face_chrono; Face.Iron -> R.drawable.face_iron }
+private val Face.title: Int
+    get() = when (this) {
+        Face.Body -> R.string.face_body; Face.Board -> R.string.face_board; Face.Iron -> R.string.face_iron; Face.Depth -> R.string.face_depth
+        Face.Figure -> R.string.face_figure; Face.Rings -> R.string.face_rings; Face.Week -> R.string.face_week; Face.Month -> R.string.face_month
+    }
+private val Face.picture: Int
+    get() = when (this) {
+        Face.Body -> R.drawable.face_body; Face.Board -> R.drawable.face_board; Face.Iron -> R.drawable.face_iron; Face.Depth -> R.drawable.face_depth
+        Face.Figure -> R.drawable.face_figure; Face.Rings -> R.drawable.face_rings; Face.Week -> R.drawable.face_week; Face.Month -> R.drawable.face_month
+    }
 
 /** Las carátulas de la app. Tocar una la pone. */
 @Composable

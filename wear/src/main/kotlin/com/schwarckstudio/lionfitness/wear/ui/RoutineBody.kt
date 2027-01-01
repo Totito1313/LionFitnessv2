@@ -98,6 +98,28 @@ internal fun DrawScope.standing(parts: Map<String, Float>, isWoman: Boolean, isB
     }
 }
 
+/** El cuerpo entero con los colores que se pidan y la coronilla en [top]. [wide]: lo que mide de ancho, aunque se salga por abajo. */
+internal fun DrawScope.figured(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, x: Float, top: Float, wide: Float, skin: Color, muscle: Color, lit: Color) {
+    val body = (if (isWoman) woman else man).let { if (isBack) it.second else it.first }
+    val whole = body.silhouette.getBounds()
+    val grown = wide / whole.width
+    withTransform({ translate(x - whole.center.x * grown, top - whole.top * grown); scale(grown, grown, Offset.Zero) }) {
+        drawPath(body.silhouette, skin)
+        body.pieces.forEach { (part, path) ->
+            drawPath(path, muscle)
+            val level = parts[part] ?: 0f
+            if (level > 0f) drawPath(path, lit, alpha = level)
+        }
+    }
+}
+
+/** Si lo trabajado se ve mejor de espaldas: lo que no sale de frente pesa más. */
+internal fun seenFromBehind(parts: Map<String, Float>, isWoman: Boolean): Boolean {
+    val (front, back) = if (isWoman) woman else man
+    fun shown(body: DrawnBody) = body.pieces.map { it.first }.toSet().sumOf { (parts[it] ?: 0f).toDouble() }
+    return shown(back) > shown(front)
+}
+
 /** El cuerpo de cerca: lo que trabaja, en blanco y centrado en [at], ocupando [wide]. Con [least] a 330 no se acerca más por ser un músculo pequeño: se ve siempre del mismo tamaño. */
 internal fun DrawScope.closeUp(parts: Map<String, Float>, isWoman: Boolean, isBack: Boolean, look: Look, at: Offset, wide: Float, skin: Color = look.skin, muscle: Color = look.muscle, least: Float = 150f) {
     val body = (if (isWoman) woman else man).let { if (isBack) it.second else it.first }

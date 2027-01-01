@@ -93,14 +93,17 @@ Media base sirvió para afinar y la otra media para comprobar: con las personas 
   una imagen que pinta `Painter`, la única manera de llevar allí las letras de la app; lo que dicen se escribe aparte, para TalkBack. `PainterTest` los pinta, y de ahí salen las vistas previas.
 - **Burbujas.** Son las complicaciones de Wear OS, el 1 × 1 del reloj, y valen en cualquier carátula: lo que toca, una rutina concreta (que se elige al ponerla), la semana, los kilos, la racha, el último récord y los músculos.
   **Son una imagen y nunca un texto corto** (`Bubble`): si se ofrece también el texto, casi todas las carátulas lo prefieren y lo pintan a su manera, y la misma burbuja cambiaba de una a otra. Para los huecos del borde y los
-  anillos hay otras tres que se llenan (`Gauge`): la semana, los kilos y la racha.
+  anillos hay otras cuatro que se llenan (`Gauge`): la semana, las series, los kilos y la racha. En las de Samsung, los huecos redondos piden «icono, texto corto, imagen», en ese orden, y los del borde, «lo que se llena, texto
+  corto, texto largo» (mirado en un Watch9).
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Hecha (`WorkoutService`) y vista en Wear OS 7. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
-- **Carátulas.** Cuerpo, Tablero, Cronógrafo y Hierro, en Watch Face Format y con siete colores. Las dos primeras tienen huecos en el borde, como las de Samsung: un arco o unas rayitas que se llenan, con su icono y su cifra
-  siguiendo la curva, y valen los de cualquier app. Lo que el formato no sabe dibujar (el cuerpo, los días, la gráfica de kilos) lo pinta la app y lo da como una complicación con foto (`Scene`). Se arman con
-  `scripts/caratulas`; al subir `VERSION`, la app cambia sola la que el reloj tenga puesta (`Faces.refresh`). Lo que se salga de los límites de un hueco, el reloj lo recorta.
-  complicación, y por eso cambia sola. Las burbujas son **huecos**: aceptan los datos de LionFitness o los de cualquier app, Samsung incluida. `scripts/caratulas/caratulas.py` las escribe, las arma, las firma y las pasa por el
-  validador de Google; el resultado va en `wear/src/main/assets/faces`. La app guarda **una** en el reloj y la pone en la muñeca con permiso **una sola vez**: después la elige la persona.
+- **Carátulas.** Ocho, elegidas por el autor entre las del [lienzo](https://claude.ai/artifact/L1vrdy9fKT8KkErWkyWgcG): Cuerpo, Tablero, Hierro, Profundidad, Silueta, Anillos, Semana y Mes, en Watch Face Format y con siete
+  colores. **Ninguna lleva el logo de la app**, ni el reloj lo enseña al entrenar (es una barra). Una de agujas se hizo y se quitó. Órbita se está puliendo; Estallido, Lista y Pulso se descartaron.
+  - Cuerpo, Tablero y Silueta tienen huecos en el borde como los de Samsung, un arco o unas rayitas que se llenan, y cada corona de Anillos es otro: valen los de cualquier app.
+  - Lo que el formato no sabe dibujar (el cuerpo, los días, las gráficas) lo pinta la app y lo da como una complicación con foto (`Scene`). Lo que se salga de los límites de un hueco, el reloj lo recorta.
+  - En Hierro el cuerpo va debajo y, encima, una capa negra con los números recortados: mezclar el hueco entero solo vale desde Wear OS 7.
+  - Abajo, en el centro, Wear OS pone el icono de lo que esté en marcha: ahí no va nada que haga falta leer.
+  - Se arman con `scripts/caratulas`; al subir `VERSION`, la app cambia sola la que el reloj tenga guardada (`Faces.refresh`).
 
 ## Fases
 
@@ -109,7 +112,7 @@ Media base sirvió para afinar y la otra media para comprobar: con las personas 
 | 1. Base | `:shared`, `:wear`, el plan que viaja y el entreno que vuelve | Las pruebas cubren ida, vuelta, repetido y reloj apagado a mitad |
 | 2. Entrenar | Hoy, rutinas, serie, contar repeticiones, esfuerzo, descanso, discos, resumen, siempre encendida, sin teléfono; manejar el del teléfono; pulso | Un entreno entero en el reloj, sin teléfono, aparece igual en el historial |
 | 3. Fuera de la app | Now Bar, seis widgets en tres tamaños, burbujas | Se ven en un Watch9 y en un Watch6 |
-| 4. Carátula | Tablero, Cronógrafo, Cuerpo, Hierro y sus versiones en reposo | La app la pone y pasa el validador de Google |
+| 4. Carátula | Ocho, con sus versiones en reposo | La app la pone y pasa el validador de Google |
 | 5. Tu cuerpo | Composición, oxígeno, pulso en reposo y sueño que ya mide Samsung Health | Una medición en el reloj aparece en la app sin escribir nada |
 | 6. Afinar | Descanso que espera al pulso, cuánto costó el entreno | Se decide probándolo |
 

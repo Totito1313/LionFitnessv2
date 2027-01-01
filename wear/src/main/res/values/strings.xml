@@ -227,6 +227,12 @@
     <string name="gauge_kilos">Kilos, en arco</string>
     <string name="gauge_streak">Racha, en arco</string>
     <string name="face_board">Tablero</string>
-    <string name="face_chrono">Cronógrafo</string>
     <string name="face_days_slot">Los días de la semana</string>
+    <string name="face_depth">Profundidad</string>
+    <string name="face_figure">Silueta</string>
+    <string name="face_rings">Anillos</string>
+    <string name="face_week">Semana</string>
+    <string name="face_month">Mes</string>
+    <string name="gauge_sets">Series, en arco</string>
+    <plurals name="workouts"><item quantity="one">%d entreno</item><item quantity="many">%d entrenos</item><item quantity="other">%d entrenos</item></plurals>
 </resources>

@@ -13,6 +13,7 @@ import com.schwarckstudio.lionfitness.watch.WatchSet
 import com.schwarckstudio.lionfitness.watch.WatchStats
 import com.schwarckstudio.lionfitness.watch.WatchWeek
 import java.io.File
+import java.time.LocalDate
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -44,6 +45,23 @@ class PainterTest {
 
     private fun Bitmap.kept(name: String) = apply { File("build/widgets").apply { mkdirs() }.resolve("$name.png").outputStream().use { compress(Bitmap.CompressFormat.PNG, 100, it) } }
     private fun Bitmap.colours(): Int = (0 until width step 8).flatMap { x -> (0 until height step 8).map { getPixel(x, it) } }.toSet().size
+
+    @Test
+    fun `each watch face gets its picture, also with nothing trained yet`() {
+        val today = LocalDate.now()
+        val heat = List(today.lengthOfMonth()) { if (it + 1 > today.dayOfMonth || it % 7 in listOf(1, 4, 6)) 0 else 1 + it * 5 % 4 }
+        val full = plan.copy(stats = plan.stats.copy(heat = heat, heatMonth = today.year * 12 + today.monthValue))
+        val glance = glanceOf(context, plan, null)!!
+        for ((which, one) in listOf("" to full, "_none" to null)) {
+            val painter = Painter(context)
+            val pictures = mapOf("figure" to painter.figure(one), "month" to painter.month(one), "pills" to painter.pills(one), "board" to painter.board(one))
+            for ((name, image) in pictures) { image.kept("face_$name$which"); assertTrue("$name$which is blank", image.colours() > 3) }
+        }
+        val painter = Painter(context)
+        for ((name, image) in mapOf("depth" to painter.depth(glance), "depth_body" to painter.depthBody(glance), "iron" to painter.iron(glance))) { image.kept("face_$name"); assertTrue("$name is blank", image.colours() > 10) }
+        // Un mes que no es este no se enseña como si lo fuera
+        assertTrue(Painter(context).month(full.copy(stats = full.stats.copy(heatMonth = 1))).sameAs(Painter(context).month(full.copy(stats = full.stats.copy(heat = emptyList())))))
+    }
 
     @Test
     fun `each bubble is an image of its own, the same for every watch face`() {

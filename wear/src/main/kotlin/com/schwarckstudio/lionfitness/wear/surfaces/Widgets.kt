@@ -147,7 +147,8 @@ class Surfaces(private val app: WatchApp) {
 
     private val complications = listOf(
         NextComplication::class.java, RoutineComplication::class.java, WeekComplication::class.java, KilosComplication::class.java, StreakComplication::class.java, RecordComplication::class.java, MusclesComplication::class.java,
-        BodyComplication::class.java, DaysComplication::class.java, BoardComplication::class.java, WeekGauge::class.java, KilosGauge::class.java, StreakGauge::class.java
+        BodyComplication::class.java, DaysComplication::class.java, BoardComplication::class.java, FigureComplication::class.java,
+        DepthComplication::class.java, DepthBodyComplication::class.java, IronComplication::class.java, MonthComplication::class.java, PillsComplication::class.java, WeekGauge::class.java, SetsGauge::class.java, KilosGauge::class.java, StreakGauge::class.java
     )
 
     private companion object { const val Settles = 1_500L }

@@ -16,6 +16,8 @@ import com.schwarckstudio.lionfitness.data.model.MusclePart
 import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.domain.logic.HeatBy
+import com.schwarckstudio.lionfitness.domain.logic.dayHeat
 import com.schwarckstudio.lionfitness.domain.logic.BodyWork
 import com.schwarckstudio.lionfitness.domain.logic.ExerciseGoal
 import com.schwarckstudio.lionfitness.domain.logic.Module
@@ -67,6 +69,7 @@ import com.schwarckstudio.lionfitness.watch.packed
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -184,8 +187,8 @@ class WatchSync @Inject constructor(
             if (made != null) {
                 val kind = kindOf(made.exercises.map { it.work to it.workingSets.size })
                 val shape = made.exercises.map { it.work }.strongest()
-                WatchDay(made.name, (toneIn(colors, made.ownColor) ?: kind.colorIn(colors)).toArgb(), shape.forWatch(), bestSide(form, shape.focusFor(kind)) === BodyShapes.back(form), made.exercises.size, (made.seconds / 60).toInt(), true)
-            } else planned?.let { look -> WatchDay(look.name, look.colorIn(colors).toArgb(), look.shape.forWatch(), bestSide(form, look.shape.focusFor(look.kind)) === BodyShapes.back(form), look.exercises.size, look.minutes) }
+                WatchDay(made.name, (toneIn(colors, made.ownColor) ?: kind.colorIn(colors)).toArgb(), shape.forWatch(), bestSide(form, shape.focusFor(kind)) === BodyShapes.back(form), made.exercises.size, (made.seconds / 60).toInt(), true, made.volumeKg)
+            } else planned?.let { look -> WatchDay(look.name, look.colorIn(colors).toArgb(), look.shape.forWatch(), bestSide(form, look.shape.focusFor(look.kind)) === BodyShapes.back(form), look.exercises.size, look.minutes, kilos = look.last?.kilos ?: look.plannedKilos) }
         }
         val week = (0L..6L).flatMap { done[told.monday.plusDays(it)].orEmpty() }
         return WatchWeek(days, active?.name, active?.lead?.name, active?.lead?.week ?: 0, active?.lead?.weeks ?: 0, week.sumOf { it.volumeKg }, week.sumOf { it.workingSets }, week.sumOf { (it.seconds / 60).toInt() })
@@ -208,7 +211,13 @@ class WatchSync @Inject constructor(
                     made.name.orEmpty(), best.weight, best.reps, best.seconds, broken.startTime.toLocalDate().toEpochDay(), made.work.forWatch(), bestSide(form, made.work.main()) === BodyShapes.back(form),
                     (toneIn(colors, broken.ownColor) ?: kindOf(broken.exercises.map { it.work to it.workingSets.size }).colorIn(colors)).toArgb()
                 )
-            }
+            },
+            sets = (WEEKS - 1 downTo 0).map { ago -> byWeek[told.monday.minusWeeks(ago.toLong())].orEmpty().sumOf { it.workingSets } },
+            heat = LocalDate.now().let { today ->
+                val heat = dayHeat(told.reports.groupBy { it.startTime.toLocalDate() }.filterKeys { YearMonth.from(it) == YearMonth.from(today) }, HeatBy.Volume)
+                (1..today.lengthOfMonth()).map { heat[today.withDayOfMonth(it)] ?: 0 }
+            },
+            heatMonth = LocalDate.now().let { it.year * 12 + it.monthValue }
         )
     }
 

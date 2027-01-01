@@ -145,7 +145,9 @@ data class WatchRoutine(
 /** Un día de la semana: lo que se hizo o, si aún no, lo que toca. */
 @Serializable
 data class WatchDay(
-    val name: String, val color: Int, val parts: Map<String, Float> = emptyMap(), val isBack: Boolean = false, val exercises: Int = 0, val minutes: Int = 0, val isDone: Boolean = false
+    val name: String, val color: Int, val parts: Map<String, Float> = emptyMap(), val isBack: Boolean = false, val exercises: Int = 0, val minutes: Int = 0, val isDone: Boolean = false,
+    /** Los que se movieron o, si aún no toca, los de la última vez. */
+    val kilos: Double = 0.0
 )
 
 /** La semana entera, de lunes a domingo; null es descanso. Con el nombre de la rutina semanal que se sigue y, si la pone un programa, cuál y por dónde va. */
@@ -166,7 +168,13 @@ data class WatchStats(
     val kilos: List<Double> = emptyList(),
     /** Cuánto se trabajó cada músculo esta semana, comparado con el que más: de 0 a 1. */
     val body: Map<String, Float> = emptyMap(),
-    val record: WatchRecord? = null
+    val record: WatchRecord? = null,
+    /** Las series de cada semana, de la más vieja a esta. */
+    val sets: List<Int> = emptyList(),
+    /** Lo que se movió cada día del mes de [heatMonth], del uno en adelante: 0, nada; 4, lo que más. */
+    val heat: List<Int> = emptyList(),
+    /** De qué mes es [heat], en meses desde el año cero: el reloj puede pasar de mes antes de que el teléfono le mande otro. */
+    val heatMonth: Int = 0
 )
 
 /** La última marca que se superó. [day], en días desde 1970. */

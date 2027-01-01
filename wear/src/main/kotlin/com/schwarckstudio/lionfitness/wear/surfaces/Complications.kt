@@ -44,7 +44,8 @@ internal fun plain(text: String) = PlainComplicationText.Builder(text).build()
 
 internal fun Context.open(): PendingIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-internal fun Context.lion() = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_stat_lion)).build()
+/** El icono de los huecos que llevan texto: la carátula es de quien la lleva, sin logo de la app. */
+internal fun Context.play() = MonochromaticImage.Builder(Icon.createWithBitmap(Painter(this).glyph(UiIcons.Play))).build()
 
 internal fun weekSaid(context: Context, plan: WatchPlan?): String =
     plan?.week?.let { if (it.planned > 0) context.getString(R.string.your_week, it.done, it.planned) else context.getString(R.string.your_week_free) } ?: context.getString(R.string.widget_empty)
@@ -94,8 +95,8 @@ internal fun Context.bubbleOf(type: ComplicationType, shown: Shown, tap: Pending
     val left: ComplicationText? = shown.restUntil?.let { TimeDifferenceComplicationText.Builder(TimeDifferenceStyle.STOPWATCH, CountDownTimeReference(Instant.ofEpochMilli(it))).build() }
     return when (type) {
         ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(image, said).setTapAction(tap).build()
-        ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(left ?: plain(shown.text), said).setTitle(plain(shown.label)).setMonochromaticImage(lion()).setSmallImage(image).setTapAction(tap).build()
-        ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(left ?: plain(shown.text.take(ShortMost)), said).setMonochromaticImage(lion()).setSmallImage(image).setTapAction(tap).build()
+        ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(left ?: plain(shown.text), said).setTitle(plain(shown.label)).setMonochromaticImage(play()).setSmallImage(image).setTapAction(tap).build()
+        ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(left ?: plain(shown.text.take(ShortMost)), said).setMonochromaticImage(play()).setSmallImage(image).setTapAction(tap).build()
         else -> null
     }
 }
@@ -164,6 +165,36 @@ class BoardComplication : Scene() {
     override fun paint(plan: WatchPlan?) = Painter(this).board(plan) to "${getString(R.string.this_week)}, ${grouped(plan?.stats?.kilos?.lastOrNull() ?: 0.0)} ${getString(Weigh.unit)}"
 }
 
+/** El cuerpo entero con la semana, para «Silueta». */
+class FigureComplication : Scene() {
+    override fun paint(plan: WatchPlan?) = Painter(this).figure(plan) to "${getString(R.string.widget_body)}, ${getString(R.string.this_week)}"
+}
+
+/** La luz de detrás de la hora, en «Profundidad». */
+class DepthComplication : Scene() {
+    override fun paint(plan: WatchPlan?) = (glanceOf(this, plan, (application as WatchApp).store.workout.value) ?: nothingYet(this)).let { Painter(this).depth(it) to "${it.label}, ${it.title}" }
+}
+
+/** Y el cuerpo de delante. */
+class DepthBodyComplication : Scene() {
+    override fun paint(plan: WatchPlan?) = (glanceOf(this, plan, (application as WatchApp).store.workout.value) ?: nothingYet(this)).let { Painter(this).depthBody(it) to "${it.label}, ${it.title}" }
+}
+
+/** Lo que se ve por dentro de los números de «Hierro». */
+class IronComplication : Scene() {
+    override fun paint(plan: WatchPlan?) = (glanceOf(this, plan, (application as WatchApp).store.workout.value) ?: nothingYet(this)).let { Painter(this).iron(it) to "${it.label}, ${it.title}" }
+}
+
+/** El mes en calor, para «Mes». */
+class MonthComplication : Scene() {
+    override fun paint(plan: WatchPlan?) = Painter(this).month(plan) to getString(R.string.face_month)
+}
+
+/** Los siete días en píldoras, para «Semana». */
+class PillsComplication : Scene() {
+    override fun paint(plan: WatchPlan?) = Painter(this).pills(plan) to weekSaid(this, plan)
+}
+
 /** Algo que se llena: para los huecos del borde, y los anillos de las demás carátulas. */
 abstract class Gauge : SuspendingComplicationDataSourceService() {
     /** Cuánto se lleva y de cuánto; su cifra, corta; su icono, y cómo se lee. */
@@ -190,6 +221,14 @@ class WeekGauge : Gauge() {
         val done = plan.week?.done ?: 0
         val asked = maxOf(plan.week?.planned ?: 0, done)
         return Level(done.toFloat(), asked.toFloat(), "$done/$asked", UiIcons.Week, weekSaid(this, plan))
+    }
+}
+
+/** Las series de la semana, contra la que más. */
+class SetsGauge : Gauge() {
+    override fun level(plan: WatchPlan): Level {
+        val now = plan.week?.sets ?: 0
+        return Level(now.toFloat(), maxOf(plan.stats.sets.maxOrNull() ?: 0, now).toFloat(), "$now", UiIcons.Repeat, "$now ${resources.getQuantityString(R.plurals.sets_word, now)}")
     }
 }
 
