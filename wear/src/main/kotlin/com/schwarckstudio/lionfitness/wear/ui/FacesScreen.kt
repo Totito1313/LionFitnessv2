@@ -40,12 +40,12 @@ import kotlinx.coroutines.launch
 private val Face.title: Int
     get() = when (this) {
         Face.Body -> R.string.face_body; Face.Board -> R.string.face_board; Face.Iron -> R.string.face_iron; Face.Depth -> R.string.face_depth
-        Face.Figure -> R.string.face_figure; Face.Rings -> R.string.face_rings; Face.Week -> R.string.face_week; Face.Month -> R.string.face_month
+        Face.Figure -> R.string.face_figure; Face.Rings -> R.string.face_rings; Face.Week -> R.string.face_week; Face.Month -> R.string.face_month; Face.Orbit -> R.string.face_orbit
     }
 private val Face.picture: Int
     get() = when (this) {
         Face.Body -> R.drawable.face_body; Face.Board -> R.drawable.face_board; Face.Iron -> R.drawable.face_iron; Face.Depth -> R.drawable.face_depth
-        Face.Figure -> R.drawable.face_figure; Face.Rings -> R.drawable.face_rings; Face.Week -> R.drawable.face_week; Face.Month -> R.drawable.face_month
+        Face.Figure -> R.drawable.face_figure; Face.Rings -> R.drawable.face_rings; Face.Week -> R.drawable.face_week; Face.Month -> R.drawable.face_month; Face.Orbit -> R.drawable.face_orbit
     }
 
 /** Las carátulas de la app. Tocar una la pone. */

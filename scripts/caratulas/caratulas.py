@@ -224,7 +224,21 @@ def month():
     return sunset() + clock('hh:mm', 85, 36, 280, 112, 92, '#FFFFFFFF', quiet=200) + picture(0, 'slot_month', 66, 150, 318, 232, 'MonthComplication')
 
 
-FACES = {'body': ('LionFitness Cuerpo', 'LionFitness Body', body), 'board': ('LionFitness Tablero', 'LionFitness Board', board), 'iron': ('LionFitness Hierro', 'LionFitness Iron', iron), 'depth': ('LionFitness Profundidad', 'LionFitness Depth', depth), 'figure': ('LionFitness Silueta', 'LionFitness Silhouette', figure), 'rings': ('LionFitness Anillos', 'LionFitness Rings', rings), 'week': ('LionFitness Semana', 'LionFitness Week', week), 'month': ('LionFitness Mes', 'LionFitness Month', month)}
+def orbit():
+    """La hora en grande y los minutos dando la vuelta por el borde, con el botón de lo que toca."""
+    whole = 'x="0" y="0" width="450" height="450"'
+    glow = f'<PartDraw {whole}>{HIDE}<Ellipse {whole}><Fill color="{DUSK}" /></Ellipse><Ellipse {whole}><Fill color="#FF000000"><RadialGradient centerX="225" centerY="196" radius="300" colors="#00000000 #FF000000" positions="0 0.94" /></Fill></Ellipse></PartDraw>'
+    def circle(end, alpha, thick, quiet, move=''): return f'<PartDraw {whole} alpha="{alpha}">{quiet}<Arc centerX="225" centerY="225" width="380" height="380" startAngle="0" endAngle="{end}">{move}<Stroke color="{PALE}" thickness="{thick}" cap="ROUND" /></Arc></PartDraw>'
+    way = circle(360, 44, 3, '') + circle(1, 255, 9, HIDE, '<Transform target="endAngle" value="[MINUTE] * 6" />')
+    disc = lambda side, color: f'<Ellipse x="{35 - side / 2}" y="{35 - side / 2}" width="{side}" height="{side}"><Fill color="{color}" /></Ellipse>'
+    # Abajo, en el centro, Wear OS pone su icono al entrenar: esos cinco minutos la bola va por dentro, para que no los tape
+    ball = (f'<Group name="ball" x="190" y="0" width="70" height="70" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="0 - [MINUTE] * 6" /><Transform target="y" value="([MINUTE] &gt;= 28 &amp;&amp; [MINUTE] &lt;= 32) ? 38 : 0" />'
+            f'<PartDraw x="0" y="0" width="70" height="70">{disc(70, "#FF000000")}{disc(58, "#FFFFFFFF")}</PartDraw><PartText x="0" y="12" width="70" height="46"><Text align="CENTER"><Font family="anton" size="31" color="#FF101114"><Template>%s<Parameter expression="[MINUTE_Z]" /></Template></Font></Text></PartText></Group>')
+    minute = f'<Group name="minute" {whole} pivotX="0.5" pivotY="0.5"><Variant mode="AMBIENT" target="alpha" value="170" /><Transform target="angle" value="[MINUTE] * 6" />{ball}</Group>'
+    return (glow + way + clock('h', 85, 64, 280, 184, 160, '#FFFFFFFF', quiet=200) + day(150, 246, 150, 28, 22) + bar(0, 129, 288, 192, 54, ours('NextComplication', 'LONG_TEXT', 'NEXT_EVENT', 'LONG_TEXT'), 'slot_bar') + minute)
+
+
+FACES = {'body': ('LionFitness Cuerpo', 'LionFitness Body', body), 'board': ('LionFitness Tablero', 'LionFitness Board', board), 'iron': ('LionFitness Hierro', 'LionFitness Iron', iron), 'depth': ('LionFitness Profundidad', 'LionFitness Depth', depth), 'figure': ('LionFitness Silueta', 'LionFitness Silhouette', figure), 'rings': ('LionFitness Anillos', 'LionFitness Rings', rings), 'week': ('LionFitness Semana', 'LionFitness Week', week), 'month': ('LionFitness Mes', 'LionFitness Month', month), 'orbit': ('LionFitness Órbita', 'LionFitness Orbit', orbit)}
 WORDS = {'tone': ('Color', 'Colour'), 'slot_body': ('El cuerpo de hoy', 'Today’s body'), 'slot_bar': ('Abajo', 'Bottom'), 'slot_left': ('Izquierda', 'Left'), 'slot_right': ('Derecha', 'Right'), 'slot_middle': ('Centro', 'Middle'), 'slot_bottom': ('Abajo', 'Bottom'), 'slot_board': ('Los kilos', 'Weight'), 'slot_days': ('Los días', 'The days'), 'slot_light': ('La luz', 'The light'), 'slot_month': ('El mes', 'The month'), 'slot_outside': ('La de fuera', 'Outer'), 'slot_inside': ('La de dentro', 'Inner'), 'slot_edge_left': ('Borde izquierdo', 'Left edge'), 'slot_edge_right': ('Borde derecho', 'Right edge'), 'slot_top_left': ('Borde, arriba a la izquierda', 'Edge, top left'), 'slot_top_right': ('Borde, arriba a la derecha', 'Edge, top right'), 'slot_bottom_right': ('Borde, abajo a la derecha', 'Edge, bottom right'), 'slot_bottom_left': ('Borde, abajo a la izquierda', 'Edge, bottom left')} | {f'tone_{n}': (es, en) for n, es, en, _ in TONES}
 
 

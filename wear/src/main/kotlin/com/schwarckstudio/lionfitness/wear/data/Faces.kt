@@ -16,7 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Las carátulas que vienen con la app. Se arman con `scripts/caratulas`; el nombre es el de su archivo y no se cambia. */
-enum class Face(val file: String) { Body("body"), Board("board"), Iron("iron"), Depth("depth"), Figure("figure"), Rings("rings"), Week("week"), Month("month") }
+enum class Face(val file: String) { Body("body"), Board("board"), Iron("iron"), Depth("depth"), Figure("figure"), Rings("rings"), Week("week"), Month("month"), Orbit("orbit") }
 
 /** Cómo quedó: puesta en la muñeca, guardada para elegirla a mano, o ni una cosa ni la otra. */
 enum class FaceDone { Worn, Kept, Failed }

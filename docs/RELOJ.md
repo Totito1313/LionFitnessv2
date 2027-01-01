@@ -97,12 +97,12 @@ Media base sirvió para afinar y la otra media para comprobar: con las personas 
   corto, texto largo» (mirado en un Watch9).
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Hecha (`WorkoutService`) y vista en Wear OS 7. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
-- **Carátulas.** Ocho, elegidas por el autor entre las del [lienzo](https://claude.ai/artifact/L1vrdy9fKT8KkErWkyWgcG): Cuerpo, Tablero, Hierro, Profundidad, Silueta, Anillos, Semana y Mes, en Watch Face Format y con siete
-  colores. **Ninguna lleva el logo de la app**, ni el reloj lo enseña al entrenar (es una barra). Una de agujas se hizo y se quitó. Órbita se está puliendo; Estallido, Lista y Pulso se descartaron.
+- **Carátulas.** Nueve, elegidas por el autor entre las del [lienzo](https://claude.ai/artifact/L1vrdy9fKT8KkErWkyWgcG): Cuerpo, Tablero, Hierro, Profundidad, Silueta, Anillos, Semana, Mes y Órbita, en Watch Face Format y con siete
+  colores. **Ninguna lleva el logo de la app**, ni el reloj lo enseña al entrenar (es una barra). Una de agujas se hizo y se quitó. Estallido, Lista y Pulso se descartaron, y de las tres Órbitas quedó la de la hora en grande.
   - Cuerpo, Tablero y Silueta tienen huecos en el borde como los de Samsung, un arco o unas rayitas que se llenan, y cada corona de Anillos es otro: valen los de cualquier app.
   - Lo que el formato no sabe dibujar (el cuerpo, los días, las gráficas) lo pinta la app y lo da como una complicación con foto (`Scene`). Lo que se salga de los límites de un hueco, el reloj lo recorta.
   - En Hierro el cuerpo va debajo y, encima, una capa negra con los números recortados: mezclar el hueco entero solo vale desde Wear OS 7.
-  - Abajo, en el centro, Wear OS pone el icono de lo que esté en marcha: ahí no va nada que haga falta leer.
+  - Abajo, en el centro, Wear OS pone el icono de lo que esté en marcha: ahí no va nada que haga falta leer. En Órbita, la bola de los minutos pasa por dentro del 28 al 32 por eso.
   - Se arman con `scripts/caratulas`; al subir `VERSION`, la app cambia sola la que el reloj tenga guardada (`Faces.refresh`).
 
 ## Fases
@@ -112,7 +112,7 @@ Media base sirvió para afinar y la otra media para comprobar: con las personas 
 | 1. Base | `:shared`, `:wear`, el plan que viaja y el entreno que vuelve | Las pruebas cubren ida, vuelta, repetido y reloj apagado a mitad |
 | 2. Entrenar | Hoy, rutinas, serie, contar repeticiones, esfuerzo, descanso, discos, resumen, siempre encendida, sin teléfono; manejar el del teléfono; pulso | Un entreno entero en el reloj, sin teléfono, aparece igual en el historial |
 | 3. Fuera de la app | Now Bar, seis widgets en tres tamaños, burbujas | Se ven en un Watch9 y en un Watch6 |
-| 4. Carátula | Ocho, con sus versiones en reposo | La app la pone y pasa el validador de Google |
+| 4. Carátula | Nueve, con sus versiones en reposo | La app la pone y pasa el validador de Google |
 | 5. Tu cuerpo | Composición, oxígeno, pulso en reposo y sueño que ya mide Samsung Health | Una medición en el reloj aparece en la app sin escribir nada |
 | 6. Afinar | Descanso que espera al pulso, cuánto costó el entreno | Se decide probándolo |
 

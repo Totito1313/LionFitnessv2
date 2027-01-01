@@ -234,4 +234,5 @@
     <string name="face_month">Month</string>
     <string name="gauge_sets">Sets, as an arc</string>
     <plurals name="workouts"><item quantity="one">%d workout</item><item quantity="other">%d workouts</item></plurals>
+    <string name="face_orbit">Orbit</string>
 </resources>
