@@ -31,5 +31,6 @@ class WatchApp : Application() {
         super.onCreate()
         scope.launch { store.plan.collect { Weigh.inPounds = it?.isPounds == true } }
         scope.launch { Surfaces(this@WatchApp).follow() }
+        scope.launch { faces.refresh() }
     }
 }

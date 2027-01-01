@@ -91,10 +91,14 @@ Media base sirvió para afinar y la otra media para comprobar: con las personas 
 
 - **Widgets.** Seis (Lo que toca, Semana, Cuerpo, Kilos, Racha, Récord), en pequeño y grande. Una sola pieza de Glance sirve de widget en Wear OS 7 y de mosaico en los de antes; lo convierte el sistema. Van como
   una imagen que pinta `Painter`, la única manera de llevar allí las letras de la app; lo que dicen se escribe aparte, para TalkBack. `PainterTest` los pinta, y de ahí salen las vistas previas.
-- **Burbujas.** Son las complicaciones de Wear OS, el 1 × 1 del reloj, y valen en cualquier carátula: lo que toca, la semana, una rutina concreta, que se elige al ponerla, y, para la carátula Cuerpo, el dibujo de hoy. En el descanso, la cuenta atrás.
+- **Burbujas.** Son las complicaciones de Wear OS, el 1 × 1 del reloj, y valen en cualquier carátula: lo que toca, una rutina concreta (que se elige al ponerla), la semana, los kilos, la racha, el último récord y los músculos.
+  **Son una imagen y nunca un texto corto** (`Bubble`): si se ofrece también el texto, casi todas las carátulas lo prefieren y lo pintan a su manera, y la misma burbuja cambiaba de una a otra. Para los huecos del borde y los
+  anillos hay otras tres que se llenan (`Gauge`): la semana, los kilos y la racha.
 - **Now Bar.** La misma notificación en vivo del teléfono, publicada desde el reloj; en Wear OS 6 y anteriores, *Ongoing Activity*. Hecha (`WorkoutService`) y vista en Wear OS 7. Que Samsung enseñe ahí apps de otros está
   **por comprobar en un reloj**: no lo documenta. Si no, el entreno sigue accesible desde el icono de la carátula.
-- **Carátulas.** Cuerpo y Hierro, en Watch Face Format y con siete colores; Tablero y Cronógrafo están dibujadas y sin hacer. La de Cuerpo enciende los músculos de lo que toca hoy: el dibujo se lo da la app como
+- **Carátulas.** Cuerpo, Tablero, Cronógrafo y Hierro, en Watch Face Format y con siete colores. Las dos primeras tienen huecos en el borde, como las de Samsung: un arco o unas rayitas que se llenan, con su icono y su cifra
+  siguiendo la curva, y valen los de cualquier app. Lo que el formato no sabe dibujar (el cuerpo, los días, la gráfica de kilos) lo pinta la app y lo da como una complicación con foto (`Scene`). Se arman con
+  `scripts/caratulas`; al subir `VERSION`, la app cambia sola la que el reloj tenga puesta (`Faces.refresh`). Lo que se salga de los límites de un hueco, el reloj lo recorta.
   complicación, y por eso cambia sola. Las burbujas son **huecos**: aceptan los datos de LionFitness o los de cualquier app, Samsung incluida. `scripts/caratulas/caratulas.py` las escribe, las arma, las firma y las pasa por el
   validador de Google; el resultado va en `wear/src/main/assets/faces`. La app guarda **una** en el reloj y la pone en la muñeca con permiso **una sola vez**: después la elige la persona.
 

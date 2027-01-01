@@ -3,7 +3,6 @@ package com.schwarckstudio.lionfitness.wear.surfaces
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Icon
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,11 +19,6 @@ import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
-import androidx.wear.watchface.complications.data.LongTextComplicationData
-import androidx.wear.watchface.complications.data.ShortTextComplicationData
-import androidx.wear.watchface.complications.data.SmallImage
-import androidx.wear.watchface.complications.data.SmallImageComplicationData
-import androidx.wear.watchface.complications.data.SmallImageType
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
@@ -63,23 +57,17 @@ class RoutineComplication : SuspendingComplicationDataSourceService() {
         return dataOf(request.complicationType, AtAGlance(getString(R.string.start_word), routine.name, "", routine.color, routine.parts, routine.isWoman, routine.isBack), routine)
     }
 
-    override fun getPreviewData(type: ComplicationType): ComplicationData? = dataOf(type, sample(this), null)
+    override fun getPreviewData(type: ComplicationType): ComplicationData? = samplePlan(this).routines.first().let { dataOf(type, AtAGlance(getString(R.string.start_word), it.name, "", it.color, it.parts, false, false), null) }
 
     override fun onComplicationDeactivated(complicationInstanceId: Int) {
         Picked(this)[complicationInstanceId] = null
     }
 
     private fun dataOf(type: ComplicationType, glance: AtAGlance, routine: WatchRoutine?): ComplicationData? {
-        val said = plain("${glance.label}, ${glance.title}")
         val tap = if (routine == null) open() else PendingIntent.getActivity(
             this, routine.id.hashCode(), Intent(this, MainActivity::class.java).putExtra(MainActivity.Routine, routine.id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        return when (type) {
-            ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(SmallImage.Builder(Icon.createWithBitmap(Painter(this).medal(glance, 120)), SmallImageType.PHOTO).build(), said).setTapAction(tap).build()
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(glance.title.take(7)), said).setMonochromaticImage(lion()).setTapAction(tap).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain(glance.title), said).setTitle(plain(glance.label)).setMonochromaticImage(lion()).setTapAction(tap).build()
-            else -> null
-        }
+        return bubbleOf(type, Shown(Painter(this).medal(glance), glance.label, glance.title), tap)
     }
 }
 

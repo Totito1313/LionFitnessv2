@@ -20,5 +20,10 @@ object Weigh {
     fun shown(kilos: Double): Double = if (inPounds) kilos / Pound else kilos
 }
 
+/** Muchos kilos en poco sitio: «11,9» y toneladas; o, en libras, miles. */
+internal fun heavy(kilos: Double): Pair<String, Int> = Weigh.shown(kilos).let {
+    if (it < 1_000) "${it.roundToInt()}" to Weigh.unit else ((it / 100).roundToInt() / 10.0).short() to if (Weigh.inPounds) R.string.thousand_pounds else R.string.tonnes
+}
+
 /** Un peso, como se lee: de medio en medio en libras, que los discos no bajan de ahí. */
 internal fun Double.asWeight(): String = if (Weigh.inPounds) ((Weigh.shown(this) * 2).roundToInt() / 2.0).short() else short()

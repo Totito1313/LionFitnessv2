@@ -37,6 +37,9 @@ import com.schwarckstudio.lionfitness.wear.data.FaceDone
 import com.schwarckstudio.lionfitness.wear.data.Faces
 import kotlinx.coroutines.launch
 
+private val Face.title: Int get() = when (this) { Face.Body -> R.string.face_body; Face.Board -> R.string.face_board; Face.Chrono -> R.string.face_chrono; Face.Iron -> R.string.face_iron }
+private val Face.picture: Int get() = when (this) { Face.Body -> R.drawable.face_body; Face.Board -> R.drawable.face_board; Face.Chrono -> R.drawable.face_chrono; Face.Iron -> R.drawable.face_iron }
+
 /** Las carátulas de la app. Tocar una la pone. */
 @Composable
 fun FacesScreen(look: Look) = Dial(look, Color.Black) {
@@ -71,8 +74,8 @@ fun FacesScreen(look: Look) = Dial(look, Color.Black) {
                     Modifier.rolls().clickable(role = Role.Button) { feel?.tap(); if (faces.isAllowed) wear(face) else { asked = face; ask.launch(Faces.Permission) } }.padding(vertical = px(8)),
                     Arrangement.spacedBy(px(8)), Alignment.CenterHorizontally
                 ) {
-                    Image(painterResource(if (face == Face.Body) R.drawable.face_body else R.drawable.face_iron), null, Modifier.size(px(270)).clip(CircleShape).border(px(if (worn == face) 7 else 3), if (worn == face) Color.White else Color.White.copy(alpha = 0.26f), CircleShape))
-                    Say(stringResource(if (face == Face.Body) R.string.face_body else R.string.face_iron), 30)
+                    Image(painterResource(face.picture), null, Modifier.size(px(270)).clip(CircleShape).border(px(if (worn == face) 7 else 3), if (worn == face) Color.White else Color.White.copy(alpha = 0.26f), CircleShape))
+                    Say(stringResource(face.title), 30)
                 }
             }
         }

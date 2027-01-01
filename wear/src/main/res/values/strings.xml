@@ -217,4 +217,16 @@
     <string name="bubble_which">¿Qué rutina?</string>
     <string name="kilos_moved">Kilos movidos</string>
     <string name="pounds_moved">Libras movidas</string>
+    <string name="week_word">semana</string>
+    <string name="tonnes">t</string>
+    <string name="thousand_pounds">mil lb</string>
+    <string name="weeks_short">sem</string>
+    <string name="bubble_kilos">Kilos de la semana</string>
+    <string name="face_board_slot">Los kilos, semana a semana</string>
+    <string name="gauge_week">Tu semana, en arco</string>
+    <string name="gauge_kilos">Kilos, en arco</string>
+    <string name="gauge_streak">Racha, en arco</string>
+    <string name="face_board">Tablero</string>
+    <string name="face_chrono">Cronógrafo</string>
+    <string name="face_days_slot">Los días de la semana</string>
 </resources>

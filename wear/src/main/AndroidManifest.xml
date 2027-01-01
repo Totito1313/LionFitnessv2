@@ -132,11 +132,12 @@
             <meta-data android:name="tiles_schema_minor_version" android:value="600" />
         </service>
 
+        <!-- Solo imagen y texto largo: con texto corto cada carátula la pintaría a su manera. Ver Bubble -->
         <service android:name=".surfaces.NextComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/widget_next" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
-            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,LONG_TEXT,SMALL_IMAGE" />
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT" />
             <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
         </service>
@@ -145,7 +146,7 @@
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
-            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT,SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT" />
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
             <!-- Al ponerla se pregunta cuál -->
             <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="com.schwarckstudio.lionfitness.wear.PICK_ROUTINE" />
@@ -163,7 +164,43 @@
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
-            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT,LONG_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.KilosComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/bubble_kilos" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.StreakComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/widget_streak" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.RecordComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/widget_record" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.MusclesComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/widget_body" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SMALL_IMAGE,LONG_TEXT" />
             <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
         </service>
@@ -173,6 +210,51 @@
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
             <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="LARGE_IMAGE" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.DaysComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/face_days_slot" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="LARGE_IMAGE" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.BoardComplication" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/face_board_slot" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="LARGE_IMAGE" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.WeekGauge" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/gauge_week" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.KilosGauge" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/gauge_kilos" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT" />
+            <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
+        </service>
+
+        <service android:name=".surfaces.StreakGauge" android:exported="true" android:icon="@drawable/ic_stat_lion" android:label="@string/gauge_streak" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT" />
             <!-- Avisa la app cuando cambia algo; cada seis horas, por si pasó de día -->
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="21600" />
         </service>

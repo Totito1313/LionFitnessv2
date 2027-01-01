@@ -38,21 +38,26 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.schwarckstudio.lionfitness.ui.theme.UiIcons
 import com.schwarckstudio.lionfitness.watch.WatchPlan
+import com.schwarckstudio.lionfitness.watch.WatchWeek
 import com.schwarckstudio.lionfitness.wear.R
 import com.schwarckstudio.lionfitness.wear.ui.Anton
 import com.schwarckstudio.lionfitness.wear.ui.Coal
 import com.schwarckstudio.lionfitness.wear.ui.Gold
 import com.schwarckstudio.lionfitness.wear.ui.Look
 import com.schwarckstudio.lionfitness.wear.ui.Quicksand
+import com.schwarckstudio.lionfitness.wear.ui.StrongVeil
 import com.schwarckstudio.lionfitness.wear.ui.Weigh
 import com.schwarckstudio.lionfitness.wear.ui.asWeight
 import com.schwarckstudio.lionfitness.wear.ui.closeUp
 import com.schwarckstudio.lionfitness.wear.ui.grouped
+import com.schwarckstudio.lionfitness.wear.ui.heavy
 import com.schwarckstudio.lionfitness.wear.ui.standing
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Dibuja los widgets con lo mismo que las pantallas: el cuerpo, los colores y las letras. Van como una imagen, que es la única manera de llevar allí las letras de la app; lo que dicen se
@@ -289,24 +294,145 @@ class Painter(private val context: Context) {
         say(said, Wide / 2, room.tall / 2 + 10f, fitting(said, 24f, 370f, false, 0.7f), look.pale, centred = true, wide = 370f)
     }
 
-    /** La rutina en un círculo, para las complicaciones con imagen. */
-    fun medal(glance: AtAGlance, wide: Int): Bitmap = paint(Size(wide.toFloat(), wide.toFloat())) {
-        val look = Look(Color(glance.color))
-        clipPath(Path().apply { addOval(Rect(Offset.Zero, size)) }) {
-            drawRect(look.accent)
-            closeUp(glance.parts, glance.isWoman, glance.isBack, look, center, size.width)
+    // Las burbujas de la carátula. Son imágenes, y no textos con un icono, para que se vean igual en cualquiera: también en las de Samsung
+
+    /** Un círculo de 200 de lado, pintado a [BubbleWide]. */
+    private fun bubble(look: Look, draw: DrawScope.() -> Unit): Bitmap = paint(Size(BubbleWide, BubbleWide)) {
+        withTransform({ scale(BubbleWide / 200f, BubbleWide / 200f, Offset.Zero) }) {
+            val all = Rect(0f, 0f, 200f, 200f)
+            clipPath(Path().apply { addOval(all) }) {
+                drawRect(Brush.linearGradient(listOf(look.middle, look.deep), all.topLeft, all.bottomRight), all.topLeft, all.size)
+                draw()
+            }
         }
     }
 
-    /** El cuerpo de lo que toca, a la derecha y sobre nada: es el fondo de la carátula «Cuerpo». Se apaga por donde va la hora y por abajo. */
+    /** Un texto con el centro en [y], que se encoge antes de cortarse. */
+    private fun DrawScope.centred(text: String, y: Float, size: Float, color: Color = Color.White, isFigure: Boolean = false, wide: Float = 150f, x: Float = 100f) {
+        val style = TextStyle(color, fitting(text, size, wide, isFigure).sp, if (isFigure) FontWeight.Normal else FontWeight.Bold, fontFamily = if (isFigure) Anton else Quicksand)
+        val laid = words.measure(text, style, softWrap = false, maxLines = 1)
+        drawText(laid, topLeft = Offset(x - laid.size.width / 2f, y - laid.size.height / 2f))
+    }
+
+    /** Una rutina: el cuerpo, con lo que trabaja encendido. Entrenando, por qué serie se va. */
+    fun medal(glance: AtAGlance): Bitmap = bubble(Look(Color(glance.color))) {
+        val look = Look(Color(glance.color))
+        drawRect(look.accent, Offset.Zero, Size(200f, 200f))
+        closeUp(glance.parts, glance.isWoman, glance.isBack, look, Offset(100f, 100f), 200f)
+        if (glance.mark.isEmpty()) return@bubble
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to look.shade(0.3f), startY = 84f, endY = 136f), Offset(0f, 84f), Size(200f, 116f))
+        centred(glance.mark, 146f, 66f, isFigure = true, wide = 130f)
+    }
+
+    /** La semana: un trozo de anillo por entreno, los hechos encendidos. */
+    fun weekBubble(plan: WatchPlan): Bitmap = bubble(lookOf(plan)) {
+        val look = lookOf(plan)
+        val week = plan.week
+        val done = week?.done ?: 0
+        val asked = maxOf(week?.planned ?: 0, done, 1)
+        val gap = if (asked == 1) 0f else 15f
+        val step = 360f / asked
+        repeat(asked) { drawArc(if (it < done) look.pale else StrongVeil, -90f + step * it + gap / 2, step - gap, false, Offset(16f, 16f), Size(168f, 168f), style = Stroke(16f, cap = StrokeCap.Round)) }
+        centred("$done/$asked", 92f, 68f, isFigure = true, wide = 116f)
+        centred(context.getString(R.string.week_word), 141f, 25f, look.pale, wide = 104f)
+    }
+
+    /** Los kilos de esta semana y, debajo, los de las de antes. */
+    fun kilosBubble(plan: WatchPlan): Bitmap = bubble(lookOf(plan)) {
+        val look = lookOf(plan)
+        val (figure, unit) = heavy(plan.stats.kilos.lastOrNull() ?: 0.0)
+        centred(figure, 68f, 64f, isFigure = true, wide = 132f)
+        bars(plan.stats.kilos.takeLast(6), Rect(46f, 112f, 154f, 156f), look)
+        centred(context.getString(unit), 174f, 22f, look.pale, wide = 70f)
+    }
+
+    private fun DrawScope.bars(weeks: List<Double>, area: Rect, look: Look) {
+        val most = weeks.maxOrNull()?.takeIf { it > 0 } ?: return
+        val step = area.width / weeks.size
+        weeks.forEachIndexed { index, kilos ->
+            val x = area.left + step * (index + 0.5f)
+            val wide = step * 0.58f
+            val high = maxOf(wide, (area.height * kilos / most).toFloat())
+            drawLine(if (index == weeks.lastIndex) Color.White else look.pale.copy(alpha = 0.55f), Offset(x, area.bottom - wide / 2), Offset(x, area.bottom - high + wide / 2), wide, StrokeCap.Round)
+        }
+    }
+
+    /** Las semanas seguidas. */
+    fun streakBubble(plan: WatchPlan): Bitmap = bubble(lookOf(plan)) {
+        val weeks = plan.stats.streak
+        icon(UiIcons.Flame, Offset(52f, 20f), 82f, if (weeks > 0) Gold else lookOf(plan).muscle)
+        centred("$weeks", 142f, 66f, isFigure = true, wide = 120f)
+    }
+
+    /** La última marca superada. */
+    fun recordBubble(plan: WatchPlan): Bitmap = bubble(lookOf(plan)) {
+        val made = plan.stats.record
+        icon(UiIcons.Trophy, Offset(61f, 20f), 64f, if (made != null) Gold else lookOf(plan).muscle)
+        val (figure, word) = when {
+            made == null -> "0" to ""
+            made.weight > 0 -> made.weight.asWeight() to "${context.getString(Weigh.unit)} × ${made.reps}"
+            made.reps > 0 -> "${made.reps}" to context.getString(R.string.reps)
+            else -> "${made.seconds ?: 0}" to context.getString(R.string.seconds_short)
+        }
+        centred(figure, 114f, 56f, isFigure = true, wide = 140f)
+        centred(word, 157f, 25f, lookOf(plan).pale, wide = 110f)
+    }
+
+    /** Los músculos de la semana, de frente y de espaldas. */
+    fun musclesBubble(plan: WatchPlan): Bitmap = bubble(lookOf(plan)) {
+        val isWoman = plan.routines.firstOrNull()?.isWoman == true
+        for ((x, isBack) in listOf(68f to false, 132f to true)) standing(plan.stats.body, isWoman, isBack, lookOf(plan), x, 26f, 168f)
+    }
+
+    /** El icono de un hueco del borde, que la carátula tiñe a su gusto. */
+    fun glyph(vector: ImageVector): Bitmap = paint(Size(GlyphWide, GlyphWide)) {
+        // Entero aunque sea más alto que ancho
+        val grown = GlyphWide * 0.94f / maxOf(vector.viewportWidth, vector.viewportHeight)
+        val wide = vector.viewportWidth * grown
+        icon(vector, Offset((GlyphWide - wide) / 2, (GlyphWide - vector.viewportHeight * grown) / 2), wide, Color.White)
+    }
+
+    private fun lookOf(plan: WatchPlan) = Look(Color((plan.today ?: plan.routines.firstOrNull())?.color ?: 0xFF2468F2.toInt()))
+
+    // Los dibujos de nuestras carátulas
+
+    /** El cuerpo de «Cuerpo»: lo que toca, a la derecha y sobre nada. Se apaga por los cuatro lados: por ahí van la hora, los días, el borde y el botón. */
     fun face(glance: AtAGlance): Bitmap = paint(Size(450f, 450f)) {
         val look = Look(Color(glance.color))
         drawIntoCanvas { canvas ->
             canvas.saveLayer(Rect(Offset.Zero, size), Paint())
-            closeUp(glance.parts, glance.isWoman, glance.isBack, look, Offset(328f, 208f), 372f, look.shade(0.44f), look.shade(0.3f), least = 330f)
-            drawRect(Brush.horizontalGradient(0.43f to Color.Transparent, 0.62f to Color.Black), blendMode = BlendMode.DstIn)
-            drawRect(Brush.verticalGradient(0.66f to Color.Black, 0.86f to Color.Transparent), blendMode = BlendMode.DstIn)
+            closeUp(glance.parts, glance.isWoman, glance.isBack, look, Offset(304f, 236f), 330f, look.shade(0.44f), look.shade(0.3f), least = 330f)
+            drawRect(Brush.horizontalGradient(0.44f to Color.Transparent, 0.58f to Color.Black, 0.79f to Color.Black, 0.88f to Color.Transparent), blendMode = BlendMode.DstIn)
+            drawRect(Brush.verticalGradient(0.15f to Color.Transparent, 0.22f to Color.Black, 0.6f to Color.Black, 0.73f to Color.Transparent), blendMode = BlendMode.DstIn)
             canvas.restore()
+        }
+    }
+
+    /** Los siete días por el borde de arriba de «Cuerpo»: llenos los hechos, con aro los que tocan y el de hoy, más claro. */
+    fun days(week: WatchWeek, color: Int): Bitmap = paint(Size(450f, 450f)) { daysAround(week, Look(Color(color))) }
+
+    private fun DrawScope.daysAround(week: WatchWeek, look: Look) = DayOfWeek.entries.forEachIndexed { index, day ->
+        val angle = Math.toRadians(-45.0 + index * 15.0)
+        val at = Offset(225f + 200f * sin(angle).toFloat(), 225f - 200f * cos(angle).toFloat())
+        val isToday = day == LocalDate.now().dayOfWeek
+        val one = week.days.getOrNull(index)
+        val isDone = one?.isDone == true
+        if (isDone) drawCircle(Color.White, 17f, at)
+        if (isToday || !isDone) drawCircle(if (isToday) look.pale else Color.White.copy(alpha = if (one != null) 0.6f else 0.22f), if (isDone) 20f else 16f, at, style = Stroke(if (isToday) 4f else 2.5f))
+        centred(day.getDisplayName(DayStyle.NARROW, Locale.getDefault()), at.y, 19f, if (isDone) Coal else if (isToday) look.pale else Color.White.copy(alpha = if (one != null) 1f else 0.6f), wide = 30f, x = at.x)
+    }
+
+    /** Los kilos de cada semana, para la mitad de abajo de «Tablero». */
+    fun board(plan: WatchPlan?): Bitmap = paint(Size(BoardWide * 2, BoardTall * 2)) {
+        withTransform({ scale(2f, 2f, Offset.Zero) }) {
+            val look = if (plan == null) Look(Color(0xFF2468F2)) else lookOf(plan)
+            val weeks = plan?.stats?.kilos.orEmpty()
+            val now = grouped(weeks.lastOrNull() ?: 0.0)
+            say(context.getString(R.string.this_week), 0f, 0f, 21f, look.pale, wide = 150f)
+            val wide = words.measure(now, TextStyle(fontSize = 21f.sp, fontWeight = FontWeight.Bold, fontFamily = Quicksand)).size.width + words.measure(" ${context.getString(Weigh.unit)}", TextStyle(fontSize = 21f.sp, fontWeight = FontWeight.Bold, fontFamily = Quicksand)).size.width
+            say("$now ${context.getString(Weigh.unit)}", BoardWide - wide - 1f, 0f, 21f, wide = wide + 4f)
+            repeat(3) { drawRect(Color.White.copy(alpha = 0.08f), Offset(0f, 32f + it * 19f), Size(BoardWide, 10f)) }
+            bars(weeks, Rect(0f, 32f, BoardWide, BoardTall), look)
         }
     }
 
@@ -318,5 +444,11 @@ class Painter(private val context: Context) {
         /** Lo que miden en ese reloj. En los demás se pinta a lo que pidan. */
         val Small = Size(459f, 180f)
         val Large = Size(459f, 333f)
+        /** Lo que miden las burbujas: más que ningún hueco, para que no salgan borrosas. */
+        const val BubbleWide = 240f
+        private const val GlyphWide = 48f
+        /** El hueco de abajo de «Tablero», en el lienzo de 450 de la carátula. */
+        const val BoardWide = 258f
+        const val BoardTall = 88f
     }
 }

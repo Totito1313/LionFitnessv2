@@ -12,7 +12,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /** Lo que se cuenta fuera de la app, en un vistazo: lo que toca o, entrenando, por dónde se va. Lo mismo en los widgets y en las complicaciones. */
-class AtAGlance(val label: String, val title: String, val detail: String, val color: Int, val parts: Map<String, Float>, val isWoman: Boolean, val isBack: Boolean, val restUntil: Long? = null, val isTraining: Boolean = false)
+class AtAGlance(val label: String, val title: String, val detail: String, val color: Int, val parts: Map<String, Float>, val isWoman: Boolean, val isBack: Boolean, val restUntil: Long? = null, val isTraining: Boolean = false,
+    /** Entrenando, la serie por la que se va: «2/4». */
+    val mark: String = ""
+)
 
 /** Null: no hay ninguna rutina que contar. */
 fun glanceOf(context: Context, plan: WatchPlan?, workout: WatchWorkout?): AtAGlance? {
@@ -31,7 +34,7 @@ fun glanceOf(context: Context, plan: WatchPlan?, workout: WatchWorkout?): AtAGla
         }
         return AtAGlance(
             exercise?.name ?: workout.name, if (at != null) context.getString(R.string.set_of, at.set + 1, workout.exercises[at.exercise].sets.size) else context.getString(R.string.all_done), detail, workout.color,
-            exercise?.parts.orEmpty(), plan?.routines?.firstOrNull()?.isWoman == true, exercise?.isBack == true, rest, true
+            exercise?.parts.orEmpty(), plan?.routines?.firstOrNull()?.isWoman == true, exercise?.isBack == true, rest, true, at?.let { "${it.set + 1}/${workout.exercises[it.exercise].sets.size}" }.orEmpty()
         )
     }
     if (plan == null) return null

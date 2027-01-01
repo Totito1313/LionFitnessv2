@@ -16,7 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Las carátulas que vienen con la app. Se arman con `scripts/caratulas`; el nombre es el de su archivo y no se cambia. */
-enum class Face(val file: String) { Body("body"), Iron("iron") }
+enum class Face(val file: String) { Body("body"), Board("board"), Chrono("chrono"), Iron("iron") }
 
 /** Cómo quedó: puesta en la muñeca, guardada para elegirla a mano, o ni una cosa ni la otra. */
 enum class FaceDone { Worn, Kept, Failed }
@@ -34,12 +34,7 @@ class Faces(private val context: Context) {
     suspend fun wear(face: Face): FaceDone = calmly { manager ->
         val mine = manager.listWatchFaces().installedWatchFaceDetails.firstOrNull()
         val wasWorn = mine != null && manager.isWatchFaceActive(mine.packageName)
-        val token = context.assets.open("faces/${face.file}.txt").use { it.readBytes().decodeToString().trim() }
-        val slot = withContext(Dispatchers.IO) {
-            val copy = File(context.cacheDir, "${face.file}.apk")
-            context.assets.open("faces/${face.file}.apk").use { from -> copy.outputStream().use { from.copyTo(it) } }
-            ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY)
-        }.use { apk -> if (mine == null) manager.addWatchFace(apk, token) else manager.updateWatchFace(mine.slotId, apk, token) }
+        val slot = put(manager, face, mine?.slotId)
         if (wasWorn) return@calmly FaceDone.Worn
         try {
             if (isAllowed) manager.setWatchFaceAsActive(slot.slotId)
@@ -49,6 +44,25 @@ class Faces(private val context: Context) {
             FaceDone.Kept
         }
     } ?: FaceDone.Failed
+
+    /** Si la que guarda el reloj es de una versión anterior de la app, pone la nueva en su sitio: sigue puesta y con sus huecos. */
+    suspend fun refresh() = calmly { manager ->
+        val mine = manager.listWatchFaces().installedWatchFaceDetails.firstOrNull() ?: return@calmly
+        val face = Face.entries.find { it.owner == mine.packageName } ?: return@calmly
+        val latest = context.assets.open("faces/version.txt").use { it.readBytes().decodeToString().trim().toLong() }
+        if (mine.versionCode < latest) put(manager, face, mine.slotId)
+    }
+
+    /** Guarda [face] en el reloj, en el sitio de otra ([slot]) o en uno nuevo. */
+    @RequiresApi(33)
+    private suspend fun put(manager: WatchFacePushManager, face: Face, slot: String?): WatchFacePushManager.WatchFaceDetails {
+        val token = context.assets.open("faces/${face.file}.txt").use { it.readBytes().decodeToString().trim() }
+        return withContext(Dispatchers.IO) {
+            val copy = File(context.cacheDir, "${face.file}.apk")
+            context.assets.open("faces/${face.file}.apk").use { from -> copy.outputStream().use { from.copyTo(it) } }
+            ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY)
+        }.use { apk -> if (slot == null) manager.addWatchFace(apk, token) else manager.updateWatchFace(slot, apk, token) }
+    }
 
     private val Face.owner get() = "$Owner.watchfacepush.$file"
 

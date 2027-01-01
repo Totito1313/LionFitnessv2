@@ -216,4 +216,16 @@
     <string name="bubble_which">Which routine?</string>
     <string name="kilos_moved">Kilos moved</string>
     <string name="pounds_moved">Pounds moved</string>
+    <string name="week_word">week</string>
+    <string name="tonnes">t</string>
+    <string name="thousand_pounds">k lb</string>
+    <string name="weeks_short">wk</string>
+    <string name="bubble_kilos">Weight this week</string>
+    <string name="face_board_slot">Weight, week by week</string>
+    <string name="gauge_week">Your week, as an arc</string>
+    <string name="gauge_kilos">Weight, as an arc</string>
+    <string name="gauge_streak">Streak, as an arc</string>
+    <string name="face_board">Board</string>
+    <string name="face_chrono">Chronograph</string>
+    <string name="face_days_slot">The days of the week</string>
 </resources>

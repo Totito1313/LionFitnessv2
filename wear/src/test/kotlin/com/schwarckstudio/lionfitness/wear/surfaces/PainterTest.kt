@@ -46,6 +46,22 @@ class PainterTest {
     private fun Bitmap.colours(): Int = (0 until width step 8).flatMap { x -> (0 until height step 8).map { getPixel(x, it) } }.toSet().size
 
     @Test
+    fun `each bubble is an image of its own, the same for every watch face`() {
+        val painter = Painter(context)
+        val training = AtAGlance("Press de banca", "Serie 2 de 4", "", Blue, chest, false, false, isTraining = true, mark = "2/4")
+        val bubbles = mapOf(
+            "next" to painter.medal(glanceOf(context, plan, null)!!), "training" to painter.medal(training), "week" to painter.weekBubble(plan), "kilos" to painter.kilosBubble(plan), "streak" to painter.streakBubble(plan),
+            "record" to painter.recordBubble(plan), "muscles" to painter.musclesBubble(plan), "none" to painter.recordBubble(plan.copy(stats = WatchStats()))
+        )
+        for ((name, image) in bubbles) {
+            image.kept("bubble_$name")
+            assertEquals(Painter.BubbleWide.toInt(), image.width)
+            assertTrue("$name is blank", image.colours() > 20)
+            assertEquals("$name fills its circle and nothing else", listOf(0, 255), listOf(image.getPixel(2, 2) ushr 24, image.getPixel(120, 8) ushr 24))
+        }
+    }
+
+    @Test
     fun `each widget is painted at the size the watch asks for`() {
         val painter = Painter(context)
         val glance = glanceOf(context, plan, null)
@@ -57,7 +73,8 @@ class PainterTest {
             }
         }
         painter.face(glance!!).kept("face")
-        painter.medal(glance, 120).kept("medal")
+        painter.days(plan.week!!, Blue).kept("days")
+        painter.board(plan).kept("board")
         painter.next(null, Painter.Large).kept("empty")
     }
 

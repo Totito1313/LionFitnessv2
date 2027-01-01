@@ -16,6 +16,8 @@ Probado en un S24 Ultra y un Galaxy Watch9 a la vez.
 - **Widgets del reloj** (LF-708) a la medida real de la pantalla: el sistema da la medida sin el margen, y salían cortados.
 - **La cuenta** (LF-712): una cresta falsa al colocar el brazo tapaba a la primera repetición. En la base sube de 68 a 69 % exactas y pica menos en los descansos.
 - **Sueño, oxígeno, pulso al dormir, VO₂ y gasto en reposo** (LF-711), en Composición.
+- **Las burbujas, iguales en toda carátula** (LF-709): ofrecían también texto corto, y casi todas lo preferían a la imagen. Cuatro más: kilos, racha, récord y músculos.
+- **Tablero y Cronógrafo** (LF-710), y huecos en el borde como los de las carátulas de Samsung, también en Cuerpo.
 
 **Sin comprobar**
 - Los widgets del teléfono puestos en su pantalla de inicio, y las burbujas en otra carátula.
@@ -24,7 +26,7 @@ Probado en un S24 Ultra y un Galaxy Watch9 a la vez.
 
 **Por dónde seguir**
 1. Subir el AAB del teléfono y el del reloj a la prueba cerrada.
-2. Tablero y Cronógrafo, si el autor los aprueba.
+2. El visto bueno del autor a las cuatro carátulas, y verlas en su reloj.
 
 ## 31 de diciembre de 2026, segunda tanda · El reloj, entero: pulso, widgets, carátulas y guías
 
