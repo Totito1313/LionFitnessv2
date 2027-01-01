@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.TipPeriod
 import com.schwarckstudio.lionfitness.ui.components.coach.AdviceCard
@@ -58,8 +59,10 @@ fun CoachScreen(viewModel: CoachViewModel = hiltViewModel()) {
             LionEmpty(UiIcons.Sparkle, stringResource(R.string.coach_empty_title), stringResource(R.string.coach_empty_message))
         }
         LionRowGroup(null) {
-            LionRow(stringResource(R.string.trainer_title), icon = UiIcons.Sparkle, subtitle = stringResource(R.string.trainer_note), onClick = { navigator.navigate(Screen.Trainer) })
-            RowDivider()
+            if (BuildConfig.AI_TRAINER) {
+                LionRow(stringResource(R.string.trainer_title), icon = UiIcons.Sparkle, subtitle = stringResource(R.string.trainer_note), onClick = { navigator.navigate(Screen.Trainer) })
+                RowDivider()
+            }
             LionRow(stringResource(R.string.guide_title), icon = UiIcons.Heart, subtitle = stringResource(R.string.guide_row_note), onClick = { hasGuide = true })
         }
     }

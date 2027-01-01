@@ -22,6 +22,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import com.schwarckstudio.lionfitness.BuildConfig
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BlockPage
 import com.schwarckstudio.lionfitness.domain.logic.Module
@@ -137,9 +138,9 @@ internal enum class Setting(@StringRes val title: Int, @StringRes val words: Int
 internal fun FoundSettings(query: String, onOpen: (Setting) -> Unit) {
     val names = Setting.entries.associateWith { stringResource(it.title) }
     val words = Setting.entries.associateWith { stringResource(it.words) }
-    // Lo apagado en Funciones tampoco se encuentra
+    // Lo apagado en Funciones, y lo que esta versión no enseña, tampoco se encuentra
     val hasWatch = Module.Watch.isOn
-    val found = remember(query, names, hasWatch) { matching(Setting.entries.filter { hasWatch || it.section != SettingsSection.Watch }, query, { names.getValue(it) }, { words.getValue(it) }) }
+    val found = remember(query, names, hasWatch) { matching(Setting.entries.filter { (hasWatch || it.section != SettingsSection.Watch) && (BuildConfig.AI_TRAINER || it != Setting.Trainer) }, query, { names.getValue(it) }, { words.getValue(it) }) }
     if (found.isEmpty()) return LionCard(Modifier.fillMaxWidth()) { LionEmpty(UiIcons.Search, stringResource(R.string.settings_not_found, query.trim()), stringResource(R.string.settings_not_found_note)) }
     LionCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = LionSpace.x16, vertical = LionSpace.x6)) {
         found.forEachIndexed { index, setting ->

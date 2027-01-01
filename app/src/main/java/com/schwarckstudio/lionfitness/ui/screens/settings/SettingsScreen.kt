@@ -116,7 +116,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 
 @Composable
 private fun Sections(state: SettingsUiState, onOpen: (Screen) -> Unit, onTours: () -> Unit, onSheet: (GymSheet) -> Unit) {
-    val unseen = LocalHints.current.seen?.let { seen -> News.entries.count { it.key !in seen } } ?: 0
+    val unseen = LocalHints.current.seen?.let { seen -> News.shown.count { it.key !in seen } } ?: 0
     Column(Modifier.padding(top = LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x18)) {
         LionGroup(stringResource(R.string.settings_title)) {
             val shown = SettingsSection.entries.filter { it != SettingsSection.Watch || Module.Watch.isOn }

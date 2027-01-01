@@ -29,6 +29,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("Boolean", "EXERCISE_GIFS", "true")
+        buildConfigField("Boolean", "AI_TRAINER", "true")
         buildConfigField("String", "SUPABASE_URL", "\"https://piwqnjuzludqpsmevxjc.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_J5bc25BPVJ5jKlNE6oZSPA_riPifFpv\"")
     }
@@ -52,6 +53,8 @@ android {
             isShrinkResources = true
             // Las animaciones de los ejercicios no se publican hasta tener permiso de su dueño (LF-803)
             buildConfigField("Boolean", "EXERCISE_GIFS", "false")
+            // El Entrenador con IA, en espera por decisión del autor (LF-506): con «true» vuelve a verse
+            buildConfigField("Boolean", "AI_TRAINER", "false")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

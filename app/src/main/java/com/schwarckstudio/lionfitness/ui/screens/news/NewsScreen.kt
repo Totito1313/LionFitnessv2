@@ -74,6 +74,11 @@ enum class News(@StringRes val title: Int, @StringRes val text: Int, val icon: I
     Recommend(R.string.news_recommend, R.string.news_recommend_text, UiIcons.Bolt, RoutineKind.Other, Screen.Recommend());
 
     val key: String get() = "news_$name"
+
+    companion object {
+        /** Las que enseña esta versión. */
+        val shown: List<News> = entries.filter { BuildConfig.AI_TRAINER || it != Ai }
+    }
 }
 
 /** Lo nuevo de esta versión. Cada cosa se abre desde aquí: se entiende antes probándola que leyéndola. */
@@ -83,11 +88,11 @@ fun NewsScreen() {
     val hints by rememberUpdatedState(LocalHints.current)
     ConfigureTopBar(stringResource(R.string.nav_news), onBackClick = { navigator.back() })
     // Lo que estaba sin ver al entrar sigue señalado hasta salir
-    val fresh = remember { News.entries.filter { it.key !in hints.seen.orEmpty() }.toSet() }
+    val fresh = remember { News.shown.filter { it.key !in hints.seen.orEmpty() }.toSet() }
     DisposableEffect(Unit) { onDispose { fresh.forEach { hints.onSeen(it.key) } } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(barsPadding(BottomBar.None)), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
         ListLabel(stringResource(R.string.news_version, BuildConfig.VERSION_NAME))
-        News.entries.forEach { news ->
+        News.shown.forEach { news ->
             LionPill(onClick = { if (news.screen.destination == null) navigator.navigate(news.screen) else navigator.replaceAll(news.screen) }) {
                 LionBadge(null, dot = news in fresh) { IconCircle(news.icon, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = news.kind.color) }
                 Column(Modifier.weight(1f).padding(horizontal = LionSpace.x14)) {
