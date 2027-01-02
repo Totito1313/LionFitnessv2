@@ -12,6 +12,7 @@ Las respuestas salen del código a 31 de diciembre de 2026. Si la app cambia lo 
 | App o juego · precio | App · gratis |
 | Paquete | `com.schwarckstudio.lionfitness`. No se puede cambiar después |
 | Categoría | Salud y bienestar |
+| Etiquetas | *Entrenamiento*, *Salud y fitness* y *Seguimiento de actividad*. Las demás de salud (dieta, perder peso, sueño, yoga, meditación) no describen la app. Cinco como máximo, de la lista de Google |
 | Correo · web | `soporte@schwarckdev.com` · `https://schwarckdev.com/lionfitness/` |
 | Política de privacidad | `https://schwarckdev.com/lionfitness/privacidad/` |
 | Firma | La de Google Play. La llave de subida es la de `LION_UPLOAD_KEYSTORE` |
