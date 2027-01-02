@@ -39,7 +39,7 @@ data class PhoneGlance(
     val strengthChange: Double? = null,
     /** Lo que se ha trabajado esta semana. */
     val work: BodyWork = BodyWork(),
-    val date: LocalDate = LocalDate.EPOCH,
+    val date: LocalDate = LocalDate.ofEpochDay(0),
     /** Lo que se movió cada día de este mes, de 1 a 4. */
     val heat: Map<LocalDate, Int> = emptyMap(),
     /** Las series y los minutos de esta semana. */

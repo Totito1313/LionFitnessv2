@@ -3,6 +3,28 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 2 de enero de 2027 · Empieza la 1.1: repaso del código y Comunidad en dibujos
+
+**Hecho**
+- **Google Play, con el autor:** los datos de inicio de sesión para el revisor, la seguridad de los datos por CSV, las funciones de salud, las etiquetas y el servicio en primer plano ([`PLAY_CONSOLE.md`](PLAY_CONSOLE.md)).
+- **Los idiomas en Google Play.** La tienda instala solo el del teléfono, y la app deja elegir otro: pasar a inglés con el teléfono en español no habría hecho nada. Con el APK no se ve, porque lleva los dos. Arreglado en
+  `app/build.gradle.kts` (`bundle { language }`); falta en la 1.0 que ya está firmada.
+- **Android 13**, en un emulador y con la versión que se sube: preguntas, entreno, guardarlo y resumen, sin un cierre.
+- **Comunidad en dibujos:** siete pantallas, ocho hojas y la publicación, con tres versiones de cada una, en claro y en oscuro: https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9. Cada persona es su ejercicio sobre su color, en vez de
+  una inicial. Al código solo pasa lo que elija el autor.
+
+**Encontrado en el repaso, sin tocar**
+- Al acabar las preguntas dice «Cada músculo, una vez por semana» en un plan de tres días de cuerpo entero: `timesEach` cuenta el músculo grande que menos sale.
+- Las imágenes de los widgets del reloj miden 459 × 333, y el analizador las pide cuadradas y de 384 o más. Hay que mirar cómo salen al elegirlos.
+- El ícono de la app no cambia con los colores del teléfono: el dibujo está (`ic_launcher_monochrome`), pero no está puesto.
+- Comunidad hace cuatro preguntas seguidas al servidor cada vez que se abre, y los avisos llegan cada tres horas.
+- El reloj tiene 4 archivos de pruebas para 6.000 líneas; el teléfono, 149.
+- Once sitios miden la pantalla con `Configuration.screenHeightDp`, que se equivoca en pantalla partida.
+
+**Por dónde seguir**
+1. Lo que elija del lienzo de Comunidad, y su repaso de cómo se entienden el reloj y el teléfono.
+2. Lo de arriba.
+
 ## 31 de diciembre de 2026, cuarta tanda · Todo para Google Play
 
 **Hecho**

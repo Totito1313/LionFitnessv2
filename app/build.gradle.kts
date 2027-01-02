@@ -63,6 +63,8 @@ android {
             signingConfig = signingConfigs.findByName("upload")
         }
     }
+    // El idioma se elige dentro de la app: sin esto Google Play solo instala el del teléfono, y al pasar a inglés no estarían los textos
+    bundle { language { enableSplit = false } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
