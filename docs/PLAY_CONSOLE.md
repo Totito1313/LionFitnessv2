@@ -173,7 +173,10 @@ El ícono y el gráfico se rehacen con `python scripts/tienda/imagenes.py`, con 
 | Información de salud | Peso, altura, grasa, medidas, molestias y energía, y el pulso de cada entreno. El sueño, el oxígeno, el VO₂ máximo y el gasto en reposo no: no salen del teléfono | No | Funciones |
 | Información de actividad física | Rutinas, entrenos, récords y visitas al gimnasio | No | Funciones |
 | Otro contenido de los usuarios | Publicaciones, comentarios, notas y retos | No | Funciones |
+| Otras acciones | Rugidos, retos a los que se apunta, favoritos, bloqueos y denuncias | No | Funciones |
 | Diagnóstico e identificadores del dispositivo | Lo que recoge el lector de códigos de Google al escanear un QR ([su lista](https://developers.google.com/ml-kit/android-data-disclosure)) | No | Análisis |
+
+Se rellena con *Importar desde CSV*: se exporta el formulario vacío, se pone `true` o `false` en la tercera columna y se vuelve a subir. Ningún tipo se trata de forma temporal y todos son opcionales. Cuentas: usuario y contraseña, y OAuth.
 
 No se recogen: ubicación, contactos, fotos, audio, archivos, historial de navegación ni datos de pago. Las fotos no salen del teléfono.
 
