@@ -36,13 +36,14 @@ val SupplementPlanEntity.minutes: List<Int> get() = times.split(',').mapNotNull 
 fun SupplementPlanEntity.isOn(day: LocalDate): Boolean = day.toEpochDay() >= startedOn && days shr (day.dayOfWeek.value - 1) and 1 == 1
 
 /** Una toma que toca ese día. [intake]: si ya se hizo. */
-data class Dose(val plan: SupplementPlanEntity, val minute: Int, val intake: SupplementIntakeEntity?) {
+data class Dose(val plan: SupplementPlanEntity, val day: LocalDate, val minute: Int, val intake: SupplementIntakeEntity?) {
     val isTaken: Boolean get() = intake != null
+    val at: LocalDateTime get() = day.atStartOfDay().plusMinutes(minute.toLong())
 }
 
 fun dosesOn(day: LocalDate, plans: List<SupplementPlanEntity>, intakes: List<SupplementIntakeEntity>): List<Dose> {
     val done = intakes.filter { it.day == day.toEpochDay() }.associateBy { it.planId to it.minute }
-    return plans.filter { it.isOn(day) }.flatMap { plan -> plan.minutes.map { Dose(plan, it, done[plan.id to it]) } }.sortedWith(compareBy({ it.minute }, { it.plan.name.lowercase() }))
+    return plans.filter { it.isOn(day) }.flatMap { plan -> plan.minutes.map { Dose(plan, day, it, done[plan.id to it]) } }.sortedWith(compareBy({ it.minute }, { it.plan.name.lowercase() }))
 }
 
 /** Lo que se tomó ese día y ya no está en ningún plan: también cuenta. */
@@ -55,15 +56,14 @@ fun looseOn(day: LocalDate, plans: List<SupplementPlanEntity>, intakes: List<Sup
 fun nextReminder(now: LocalDateTime, plans: List<SupplementPlanEntity>, intakes: List<SupplementIntakeEntity>): LocalDateTime? {
     val asked = plans.filter { it.remind }
     return (0L..7L).firstNotNullOfOrNull { ahead ->
-        val day = now.toLocalDate().plusDays(ahead)
-        dosesOn(day, asked, intakes).filterNot { it.isTaken }.map { day.atStartOfDay().plusMinutes(it.minute.toLong()) }.firstOrNull { it > now }
+        dosesOn(now.toLocalDate().plusDays(ahead), asked, intakes).filterNot { it.isTaken }.map { it.at }.firstOrNull { it > now }
     }
 }
 
-/** De lo que hay que avisar al sonar: lo que tocaba en el último rato y sigue sin tomarse. */
-fun dueAt(now: LocalDateTime, plans: List<SupplementPlanEntity>, intakes: List<SupplementIntakeEntity>, within: Int = 30): List<Dose> {
-    val minute = now.hour * 60 + now.minute
-    return dosesOn(now.toLocalDate(), plans.filter { it.remind }, intakes).filter { !it.isTaken && it.minute in minute - within..minute }
+/** De lo que hay que avisar al sonar: lo que tocaba desde [since], la hora para la que se puso la alarma, y sigue sin tomarse. Android puede hacerla sonar tarde, hasta pasada la medianoche. */
+fun dueSince(since: LocalDateTime, now: LocalDateTime, plans: List<SupplementPlanEntity>, intakes: List<SupplementIntakeEntity>): List<Dose> {
+    val asked = plans.filter { it.remind }
+    return listOf(now.toLocalDate().minusDays(1), now.toLocalDate()).flatMap { dosesOn(it, asked, intakes) }.filter { !it.isTaken && it.at in since..now }
 }
 
 /** Las hechas y las que tocaban en los últimos [days] días. Las de hoy que aún no llegan no cuentan, ni las que se pasaron el día que se apuntó: quizá ya era tarde. */

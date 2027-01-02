@@ -53,11 +53,20 @@ class SupplementsTest {
     }
 
     @Test
-    fun `when it rings it tells only what was due just now`() {
-        val plans = listOf(creatine, coffee)
-        assertEquals(listOf("creatine"), dueAt(today.atTime(9, 4), plans, emptyList()).map { it.plan.id })
-        assertEquals(emptyList<Dose>(), dueAt(today.atTime(9, 4), plans, listOf(creatine.took(today, 540))))
-        assertEquals(emptyList<Dose>(), dueAt(today.atTime(12, 0), plans, emptyList()))
+    fun `when it rings it tells what was due since the time it was set for`() {
+        val plans = listOf(creatine, coffee, plan("silent", 1.0, "g", "540", remind = false))
+        fun due(hour: Int, minute: Int, intakes: List<SupplementIntakeEntity> = emptyList()) = dueSince(today.atTime(9, 0), today.atTime(hour, minute), plans, intakes).map { it.plan.id }
+        assertEquals(listOf("creatine"), due(9, 4))
+        assertEquals("an hour late it still tells", listOf("creatine"), due(10, 0))
+        assertEquals("already taken", emptyList<String>(), due(9, 4, listOf(creatine.took(today, 540))))
+    }
+
+    @Test
+    fun `a dose before midnight is told when the alarm arrives the next day`() {
+        val night = plan("magnesium", 200.0, "mg", "1430")
+        val due = dueSince(today.atTime(23, 50), today.plusDays(1).atTime(0, 20), listOf(night), emptyList())
+        assertEquals("the dose belongs to the day it was due", listOf(today to 1430), due.map { it.day to it.minute })
+        assertEquals(emptyList<Dose>(), dueSince(today.atTime(23, 50), today.plusDays(1).atTime(0, 20), listOf(night), listOf(night.took(today, 1430))))
     }
 
     @Test

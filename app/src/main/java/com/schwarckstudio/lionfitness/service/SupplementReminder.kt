@@ -12,7 +12,7 @@ import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.dao.SupplementDao
 import com.schwarckstudio.lionfitness.data.local.entity.SupplementIntakeEntity
 import com.schwarckstudio.lionfitness.data.local.entity.SupplementPlanEntity
-import com.schwarckstudio.lionfitness.domain.logic.dueAt
+import com.schwarckstudio.lionfitness.domain.logic.dueSince
 import com.schwarckstudio.lionfitness.domain.logic.nextReminder
 import com.schwarckstudio.lionfitness.domain.model.DoseUnit
 import com.schwarckstudio.lionfitness.util.AppLanguage
@@ -25,27 +25,33 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
-/** El aviso de lo que se toma. Solo hay una alarma puesta, la de la próxima toma; al sonar avisa de todas las de ese rato y pone la siguiente. */
+/**
+ * El aviso de lo que se toma, siempre el de la próxima toma; al sonar avisa de todas las de ese rato y pone el siguiente.
+ * Son dos alarmas a la misma hora porque ninguna basta: una llega en diez minutos pero espera si el teléfono duerme, y la otra lo despierta pero puede tardar una hora. La que suena antes mueve las dos.
+ */
 @Singleton
 class SupplementReminder @Inject constructor(@ApplicationContext private val context: Context, private val dao: SupplementDao) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
     suspend fun schedule() {
         val now = LocalDateTime.now()
-        val next = nextReminder(now, dao.getPlans().first(), taken(now.toLocalDate())) ?: return alarms.cancel(ring())
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), ring())
+        val next = nextReminder(now, dao.getPlans().first(), taken(now.toLocalDate())) ?: return listOf(ID, ID_IDLE).forEach { alarms.cancel(ring(it, now)) }
+        val at = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        alarms.setWindow(AlarmManager.RTC_WAKEUP, at, TEN_MINUTES, ring(ID, next))
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring(ID_IDLE, next))
     }
 
-    suspend fun remind() {
+    suspend fun remind(intent: Intent) {
         val now = LocalDateTime.now()
-        val due = dueAt(now, dao.getPlans().first(), taken(now.toLocalDate()))
+        val since = intent.getStringExtra(SINCE)?.let(LocalDateTime::parse) ?: now.minusMinutes(30)
+        val due = dueSince(since, now, dao.getPlans().first(), taken(now.toLocalDate().minusDays(1)))
         if (due.isEmpty()) return
         val words = AppLanguage.wrap(context)
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, words.getString(R.string.supp_channel), NotificationManager.IMPORTANCE_DEFAULT))
         val texts = due.map { words.getString(R.string.supp_dose, it.plan.name, it.plan.amountText(words)) }
         val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val done = Intent(context, ReminderReceiver::class.java).setAction(ACTION_TAKEN).putExtra(DAY, now.toLocalDate().toEpochDay()).putExtra(DOSES, due.map { "${it.minute} ${it.plan.id}" }.toTypedArray())
+        val done = Intent(context, ReminderReceiver::class.java).setAction(ACTION_TAKEN).putExtra(DOSES, due.map { "${it.day.toEpochDay()} ${it.minute} ${it.plan.id}" }.toTypedArray())
         manager.notify(
             ID, Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_lion).setColor(context.getColor(R.color.notification_accent)).setCategory(Notification.CATEGORY_REMINDER)
                 .setContentTitle(texts.singleOrNull() ?: words.resources.getQuantityString(R.plurals.supp_due, due.size, due.size)).apply { if (texts.size > 1) setContentText(texts.joinToString()) }
@@ -60,27 +66,28 @@ class SupplementReminder @Inject constructor(@ApplicationContext private val con
 
     /** El botón del aviso: apunta lo que decía, aunque se pulse más tarde. */
     suspend fun take(intent: Intent) {
-        val day = intent.getLongExtra(DAY, LocalDate.now().toEpochDay())
         val plans = dao.getPlans().first().associateBy { it.id }
         intent.getStringArrayExtra(DOSES).orEmpty().forEach { dose ->
-            val (minute, id) = dose.split(' ', limit = 2)
-            plans[id]?.let { dao.save(it.taken(day, minute.toInt())) }
+            val (day, minute, id) = dose.split(' ', limit = 3)
+            plans[id]?.let { dao.save(it.taken(day.toLong(), minute.toInt())) }
         }
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
 
-    private suspend fun taken(today: LocalDate) = dao.getIntakes(today.toEpochDay()).first()
+    private suspend fun taken(from: LocalDate) = dao.getIntakes(from.toEpochDay()).first()
 
-    private fun ring(): PendingIntent =
-        PendingIntent.getBroadcast(context, ID, Intent(context, ReminderReceiver::class.java).setAction(ACTION_RING), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun ring(id: Int, at: LocalDateTime): PendingIntent =
+        PendingIntent.getBroadcast(context, id, Intent(context, ReminderReceiver::class.java).setAction(ACTION_RING).putExtra(SINCE, at.toString()), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     companion object {
         const val ACTION_RING = "com.schwarckstudio.lionfitness.SUPPLEMENT"
         const val ACTION_TAKEN = "com.schwarckstudio.lionfitness.SUPPLEMENT_TAKEN"
         private const val CHANNEL = "supplements"
-        private const val DAY = "day"
+        private const val SINCE = "since"
         private const val DOSES = "doses"
         private const val ID = 9
+        private const val ID_IDLE = 10
+        private const val TEN_MINUTES = 10 * 60_000L
     }
 }
 

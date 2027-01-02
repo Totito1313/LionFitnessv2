@@ -8,6 +8,7 @@ En revisión. Nadie la ve todavía: falta que un entrenador certificado, y para 
 - **Aparte, 51 medicinas y sustancias sin aprobar:** péptidos, GLP-1, hormonas, SARMs, esteroides y otras.
 - **Hoy:** lo que toca, por hora, con su casilla; cómo va la semana, y un aviso si se pasa del tope diario (cafeína, vitamina D, vitamina E, té verde, magnesio y zinc).
 - **Apuntar:** cantidad, unidad (g, mg, mcg, ml, UI, cápsulas o cazos), hasta seis horas, qué días y aviso, que se marca desde la notificación. También algo propio que no esté en el catálogo.
+- **El aviso no es al minuto:** Android reserva las alarmas exactas para despertadores y calendarios. Se ponen dos a la misma hora, una que llega en diez minutos y otra que despierta un teléfono en reposo, aunque puede tardar una hora.
 - Se guarda en Room (`supplement_plans` y `supplement_intakes`) y no sale del teléfono: no sube a la nube ni lo ve Comunidad.
 
 ## Reglas
