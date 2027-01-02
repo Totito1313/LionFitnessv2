@@ -153,7 +153,7 @@ El ícono y el gráfico se rehacen con `python scripts/tienda/imagenes.py`, con 
 | Pregunta | Respuesta |
 |---|---|
 | Anuncios | No |
-| Acceso a la app | Parte necesita cuenta. Al revisor: «Toca "Seguir sin cuenta" para usar toda la app. Comunidad y la nube piden cuenta: esta es la de prueba», con un correo y una contraseña **creados solo para eso** |
+| Datos de inicio de sesión (antes, «Acceso a la app») | Sí: Comunidad pide cuenta; el resto va sin ella. El texto, más abajo, en inglés. El correo y la contraseña, **de una cuenta creada solo para eso**: en Supabase, *Authentication › Users › Add user*, con *Auto Confirm User*, que así no hay que confirmar ningún correo |
 | Público objetivo | 16-17 y 18 o más. Ninguna franja de menores de 16: es lo que dicen las condiciones |
 | Clasificación (IARC) | «Todas las demás apps». Sin violencia, sexo, drogas ni apuestas. **Sí** hay interacción entre personas y contenido suyo. No comparte la ubicación. No vende bienes digitales en la 1.0 |
 | Noticias · gobierno · finanzas | No · no · ninguna |
@@ -216,7 +216,7 @@ Mismo paquete y misma llave que el teléfono; otro AAB, en otro canal.
 
 | Dónde | Texto |
 |---|---|
-| Instrucciones de acceso | The whole app works without an account: on the first screen tap “Continue without an account” (“Seguir sin cuenta”). Only Community needs one. Use the test account below to open it. The watch app needs no account. |
+| Datos de inicio de sesión | Most of the app works without an account: tap "Get started" and answer or skip the questions. To sign in: on the first screen tap "I've used it before" > "I have an account", enter the email and password above and tap "Sign in". Please do not use Google sign-in. No code or email confirmation is needed. Only Community needs the account: open the menu (last tab) > Community > "Join Community". There are no payments or subscriptions. The Wear OS app needs no account. |
 | READ_HEART_RATE | Shows the user their average and maximum heart rate and a heart rate chart for each workout. It is read only for the hours of that workout. If the user also turns on “Sleep, oxygen and fitness”, their average heart rate while asleep is shown too. |
 | READ_SLEEP, READ_OXYGEN_SATURATION, READ_VO2_MAX, READ_BASAL_METABOLIC_RATE | Only if the user turns on “Sleep, oxygen and fitness”. The Body section shows how they slept, their blood oxygen, VO2 max and resting energy, and how these change over time, so they can relate recovery to training. This data stays on the phone: it is not uploaded or shared. |
 | READ_WEIGHT, READ_BODY_FAT | Shows the measurements from the user’s scale in their body charts and in their weight goal. |
