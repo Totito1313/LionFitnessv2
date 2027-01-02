@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.domain.logic
 
 import com.schwarckstudio.lionfitness.data.model.Muscle
 import com.schwarckstudio.lionfitness.data.model.MuscleGroup
+import com.schwarckstudio.lionfitness.domain.model.WorkoutReport
 
 /** De qué va una rutina, por lo que más trabaja. Cada una tiene su color en toda la app: así se reconoce sin leer. */
 enum class RoutineKind {
@@ -27,6 +28,8 @@ val RoutineKind.face: Set<Muscle>
         RoutineKind.Push -> setOf(Muscle.CHEST, Muscle.DELTS)
         else -> sides.find { it.first == this }?.second ?: Muscle.entries.toSet()
     }
+
+val WorkoutReport.kind: RoutineKind get() = kindOf(exercises.map { it.work to it.workingSets.size })
 
 /** De qué lado es un músculo suelto, para darle su color. */
 fun kindOf(muscle: Muscle): RoutineKind = sides.find { muscle in it.second }?.first ?: RoutineKind.Other

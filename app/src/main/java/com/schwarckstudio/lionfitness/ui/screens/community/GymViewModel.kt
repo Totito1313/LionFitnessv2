@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.community
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -30,7 +31,7 @@ import kotlinx.coroutines.launch
 
 data class GymsUiState(
     val isLoading: Boolean = true, val hasAccount: Boolean = false, val gyms: List<MyGym> = emptyList(), val shares: Map<String, GymShare> = emptyMap(), val muted: Set<String> = emptySet(),
-    val isWorking: Boolean = false, @StringRes val problem: Int? = null
+    val isWorking: Boolean = false, @StringRes val problem: Int? = null, val isPulled: Boolean = false
 )
 
 @get:StringRes
@@ -52,22 +53,35 @@ class GymViewModel @Inject constructor(
     private val flags: FlagRepository
 ) : ViewModel() {
     private val work = MutableStateFlow(false to null as Int?)
+    private val pulled = MutableStateFlow(false)
 
-    val state: StateFlow<GymsUiState> = combine(repository.gyms, settings.gymShares, settings.gymsMuted, auth.sessionStatus, work) { gyms, shares, muted, signedIn, (isWorking, problem) ->
+    val state: StateFlow<GymsUiState> = combine(repository.gyms, settings.gymShares, settings.gymsMuted, auth.hasAccount, work) { gyms, shares, muted, signedIn, (isWorking, problem) ->
         GymsUiState(false, signedIn, gyms, shares, muted, isWorking, problem)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GymsUiState())
+    }.combine(pulled) { state, isPulled -> state.copy(isPulled = isPulled) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GymsUiState())
 
     init {
         refresh()
     }
 
-    /** Sin conexión no se dice nada: se ve lo que ya había. */
-    fun refresh() {
+    private var refreshedAt = 0L
+
+    /** Al volver a la pantalla: si hace poco que se preguntó, no se pregunta otra vez. */
+    fun refreshIfOld() {
+        if (SystemClock.elapsedRealtime() - refreshedAt > FRESH) refresh()
+    }
+
+    /** Sin conexión no se dice nada, porque se ve lo que ya había; salvo a quien tiró de la página para ponerla al día. */
+    fun refresh(isPulled: Boolean = false) {
+        pulled.value = isPulled
+        refreshedAt = SystemClock.elapsedRealtime()
         viewModelScope.launch {
             try {
                 repository.refresh()
             } catch (e: GymException) {
                 Log.i("Gyms", "Sin poner al día: ${e.problem}")
+                if (isPulled) work.value = false to e.problem.text
+            } finally {
+                pulled.value = false
             }
         }
     }
@@ -113,5 +127,9 @@ class GymViewModel @Inject constructor(
                 false to R.string.gym_problem_failed
             }
         }
+    }
+
+    private companion object {
+        const val FRESH = 30_000L
     }
 }

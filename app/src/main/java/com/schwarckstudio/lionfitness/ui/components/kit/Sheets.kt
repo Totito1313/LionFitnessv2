@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.components.kit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -144,7 +145,7 @@ fun LionSheetCard(
             if (title != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = tokens.sheet.padding.dp).padding(bottom = LionSpace.x12),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(

@@ -81,16 +81,16 @@ fun PackStrip(modifier: Modifier = Modifier, viewModel: PackViewModel = hiltView
             }
             // Con uno solo hay sitio para decir también en qué está
             if (pack.mates.isNotEmpty()) PosterPill({ if (viewModel.roar()) { haptics.roar(); toasts.show(LionToast(sent, LionTone.Accent, UiIcons.Roar)) } }, description = stringResource(R.string.pack_roar)) { ink -> Icon(UiIcons.Roar, null, Modifier.size(LionIcon.Row), ink) }
-            pack.mates.forEach { mate -> key(mate.status.id) { MatePill(mate, now, isTurn = mate == turn, isFull = pack.mates.size == 1) { isOpen = true } } }
+            pack.mates.forEach { mate -> key(mate.status.id) { MatePill(mate, now, isTurn = mate == turn, isFull = pack.mates.size == 1, state.names) { isOpen = true } } }
         }
     }
 }
 
 @Composable
-private fun MatePill(mate: PackMate, now: Long, isTurn: Boolean, isFull: Boolean, onClick: () -> Unit) = PosterPill(onClick, onClickLabel = stringResource(R.string.pack_see), filled = isTurn) { ink ->
+private fun MatePill(mate: PackMate, now: Long, isTurn: Boolean, isFull: Boolean, names: Map<String, String>, onClick: () -> Unit) = PosterPill(onClick, onClickLabel = stringResource(R.string.pack_see), filled = isTurn) { ink ->
     Initial(mate, ink, if (isTurn) LionTheme.colors.OnDark else LionTheme.colors.CardBackground, LionSize.Small)
     Text(mate.shownName(), color = ink, style = LionType.control.copy(fontWeight = FontWeight.Bold), maxLines = 1)
-    Text(if (isTurn) stringResource(R.string.pack_turn) else mate.told(now, isFull), color = ink, style = LionType.control, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(if (isTurn) stringResource(R.string.pack_turn) else mate.told(now, isFull, names), color = ink, style = LionType.control, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Su inicial en un círculo. */
@@ -105,9 +105,9 @@ internal fun SameIcon() = IconCircle(UiIcons.Barbell, color = LionTheme.colors.O
 @Composable
 internal fun PackMate.shownName(): String = status.name.ifBlank { stringResource(R.string.pack_nameless) }
 
-/** «Serie 2 de 4», «Descansa 0:45», «Terminó». Con [full], también el ejercicio. */
+/** «Serie 2 de 4», «Descansa 0:45», «Terminó». Con [full], también el ejercicio, como se llama aquí si está en [names]. */
 @Composable
-internal fun PackMate.told(now: Long, full: Boolean): String {
+internal fun PackMate.told(now: Long, full: Boolean, names: Map<String, String>): String {
     if (isSilent(now)) return stringResource(R.string.pack_silent)
     val left = restLeft(now)
     val doing = when (status.mood) {
@@ -117,7 +117,7 @@ internal fun PackMate.told(now: Long, full: Boolean): String {
         PackMood.Done -> return pluralStringResource(R.plurals.pack_done, status.done, status.done)
         PackMood.Waiting, PackMood.Gone -> return stringResource(R.string.pack_not_yet)
     }
-    return if (full) listOfNotNull(status.exercise, doing).joinToString(" · ") else doing
+    return if (full) listOfNotNull(status.exerciseId?.let(names::get) ?: status.exercise, doing).joinToString(" · ") else doing
 }
 
 /** Lo último que levantó. */

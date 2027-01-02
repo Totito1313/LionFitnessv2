@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.GYM_LINK
@@ -74,6 +76,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionMiniBars
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPickerField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRefresh
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionSpinner
@@ -82,6 +85,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionTabs
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTextField
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTimeWheel
 import com.schwarckstudio.lionfitness.ui.components.kit.LionTone
+import com.schwarckstudio.lionfitness.ui.components.kit.LocalToasts
 import com.schwarckstudio.lionfitness.ui.components.kit.PillHeader
 import com.schwarckstudio.lionfitness.ui.components.kit.QrCard
 import com.schwarckstudio.lionfitness.ui.components.kit.fadingVerticalScroll
@@ -112,6 +116,10 @@ private enum class AdminTab(@StringRes val label: Int, val isFor: (GymRole) -> B
 @Composable
 fun GymAdminScreen(gymId: String, viewModel: GymAdminViewModel = hiltViewModel()) {
     LaunchedEffect(gymId) { viewModel.open(gymId) }
+    LifecycleResumeEffect(gymId) {
+        viewModel.reloadIfOld()
+        onPauseOrDispose {}
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     ProblemToast(state.problem, viewModel::problemShown)
@@ -123,13 +131,13 @@ fun GymAdminScreen(gymId: String, viewModel: GymAdminViewModel = hiltViewModel()
     val tab = tabs[at.coerceAtMost(tabs.lastIndex)]
     Column(Modifier.fillMaxSize().padding(top = barsPadding().calculateTopPadding())) {
         if (tabs.size > 1) LionTabs(tabs.map { stringResource(it.label) }, tabs.indexOf(tab), { at = it }, Modifier.padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x10))
-        if (state.isOffline) LionAlert(stringResource(R.string.gym_problem_offline), Modifier.padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x10), tone = LionTone.Warning, action = stringResource(R.string.exercises_retry), onAction = viewModel::reload)
-        when (tab) {
+        if (state.isOffline) LionAlert(stringResource(R.string.gym_problem_offline), Modifier.padding(horizontal = LionSpace.x16).padding(bottom = LionSpace.x10), tone = LionTone.Warning, action = stringResource(R.string.exercises_retry), onAction = { viewModel.reload() })
+        LionRefresh(state.isPulled, { viewModel.reload(isPulled = true) }, below = false) { when (tab) {
             AdminTab.Members -> MembersTab(state, role, viewModel)
             AdminTab.Posts -> PostsTab(mine, state.goers, state.isWorking, viewModel)
             AdminTab.Training -> TrainingTab(state.training)
             AdminTab.Page -> PageTab(mine.gym, state.isWorking, viewModel)
-        }
+        } }
     }
 }
 
@@ -209,6 +217,9 @@ private fun MemberCard(member: Membership, role: GymRole?, isOwner: Boolean, isW
         }
         val code = member.joinCode
         if (member.userId == null && code != null) {
+            val toasts = LocalToasts.current
+            val joined = stringResource(R.string.gym_member_joined, member.name)
+            LaunchedEffect(member.id) { viewModel.watchCode(member.id) { toasts.show(joined, LionTone.Success) } }
             Text(stringResource(R.string.gym_member_code), color = LionTheme.colors.TextPrimary, style = LionType.title)
             QrCard(GYM_LINK + code, spokenCode(code), stringResource(R.string.gym_member_qr), draw = viewModel::qrOf)
             Text(stringResource(R.string.gym_member_code_note), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
@@ -359,20 +370,23 @@ private fun PageTab(gym: Gym, isWorking: Boolean, viewModel: GymAdminViewModel) 
 /** Los colores de las rutinas valen también aquí: sobre todos se lee el blanco. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun GymColors(chosen: String?, onChoose: (String) -> Unit) = with(LionTheme.colors) {
+internal fun GymColors(chosen: String?, onChoose: (String) -> Unit) {
     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(LionSpace.x10), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
-        listOf(
-            RoutinePush to R.string.share_blue, RoutinePull to R.string.share_purple, RoutineLegs to R.string.share_orange, RoutineCore to R.string.share_green, RoutineFull to R.string.share_pink, RoutineRed to R.string.color_red,
-            RoutineOchre to R.string.color_ochre, RoutineOlive to R.string.color_olive, RoutineCyan to R.string.color_cyan, RoutineIndigo to R.string.color_indigo, RoutineGraphite to R.string.color_graphite
-        ).forEach { (shown, name) ->
-            // Lo ven los demás: el color de verdad, aunque aquí el acento vaya en todo
-            val color = tones?.behind(shown) ?: shown
-            val hex = color.toHex()
+        colorChoices().forEach { (hex, color, name) ->
             val isChosen = hex.equals(chosen, ignoreCase = true)
             val label = stringResource(name)
             Box(
                 Modifier.size(LionSize.Large).pressable({ onChoose(hex) }, role = Role.RadioButton).semantics { contentDescription = label; selected = isChosen }.background(color, CircleShape), Alignment.Center
-            ) { if (isChosen) Icon(UiIcons.Check, null, Modifier.size(LionIcon.Large), OnDark) }
+            ) { if (isChosen) Icon(UiIcons.Check, null, Modifier.size(LionIcon.Large), LionTheme.colors.OnDark) }
         }
     }
+}
+
+/** Cada color con el que se ve a alguien o a un gimnasio: cómo se guarda, cómo se pinta y su nombre. Lo ven los demás: es el de verdad, aunque aquí el acento vaya en todo. */
+@Composable
+internal fun colorChoices(): List<Triple<String, Color, Int>> = with(LionTheme.colors) {
+    listOf(
+        RoutinePush to R.string.share_blue, RoutinePull to R.string.share_purple, RoutineLegs to R.string.share_orange, RoutineCore to R.string.share_green, RoutineFull to R.string.share_pink, RoutineRed to R.string.color_red,
+        RoutineOchre to R.string.color_ochre, RoutineOlive to R.string.color_olive, RoutineCyan to R.string.color_cyan, RoutineIndigo to R.string.color_indigo, RoutineGraphite to R.string.color_graphite
+    ).map { (shown, name) -> (tones?.behind(shown) ?: shown).let { Triple(it.toHex(), it, name) } }
 }

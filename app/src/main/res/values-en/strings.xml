@@ -439,7 +439,8 @@
     </plurals>
     <string name="plans_scan">Scan a shared QR</string>
     <string name="plans_scan_invalid">That code isn\'t from LionFitness</string>
-    <string name="plans_scan_failed">Couldn\'t open the camera</string>
+    <string name="scan_failed">The camera could not be opened. Type the code</string>
+    <string name="scan_preparing">Getting the camera ready. It opens by itself</string>
     <string name="plans_new">Create from scratch</string>
     <string name="plans_in_use">In use</string>
     <string name="plans_favorite">Favorite</string>
@@ -3010,6 +3011,7 @@
     <string name="gym_member_paused_note">Does not count as expired and gets no reminders</string>
     <string name="gym_member_delete">Remove member</string>
     <string name="gym_member_code">Their code</string>
+    <string name="gym_member_joined">%1$s is in</string>
     <string name="gym_member_qr">Code to join the gym</string>
     <string name="gym_member_code_note">They read it from Community, on their phone. It works only once.</string>
     <string name="gym_members_none">No members yet</string>
@@ -3228,6 +3230,8 @@
     <string name="feed_write">Share something</string>
     <string name="feed_write_hint">How did it go today?</string>
     <string name="feed_settings">Community settings</string>
+    <string name="feed_delete_sure">Are you sure?</string>
+    <string name="challenge_nobody_yet">Nobody has scored yet</string>
     <string name="feed_enter_title">See how your people train</string>
     <string name="feed_enter_note">Workouts, records and routines from your friends and your gym. You decide what you share.</string>
     <string name="feed_enter">Join Community</string>
@@ -3400,6 +3404,8 @@
     <string name="challenge_nobody">Nobody got to train</string>
     <string name="challenge_won">%1$s won</string>
     <string name="challenge_won_me">You won!</string>
+    <string name="challenge_tied">It was a tie between %1$s</string>
+    <string name="challenge_tied_me">You tied with %1$s</string>
     <string name="challenge_by">Started by %1$s</string>
     <string name="challenge_leave">Leave the challenge</string>
     <string name="challenge_delete">Delete the challenge</string>

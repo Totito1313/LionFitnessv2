@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.BadgeKind
-import com.schwarckstudio.lionfitness.domain.logic.kindOf
+import com.schwarckstudio.lionfitness.domain.logic.kindTold
 import com.schwarckstudio.lionfitness.domain.model.FeedItem
 import com.schwarckstudio.lionfitness.domain.model.FriendWeek
 import com.schwarckstudio.lionfitness.domain.model.Person
@@ -79,16 +80,20 @@ import com.schwarckstudio.lionfitness.util.weighed
 import com.schwarckstudio.lionfitness.util.weightWord
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.delay
 
 /** Lo que se puede hacer con una publicación. */
-internal class FeedActions(val onRoar: (FeedItem) -> Unit, val onComments: (FeedItem) -> Unit, val onMenu: (FeedItem) -> Unit, val onKeep: (PostedRoutine) -> Unit, val onGym: (id: String) -> Unit, val onGo: (FeedItem) -> Unit)
+internal class FeedActions(val onRoar: (FeedItem) -> Unit, val onComments: (FeedItem) -> Unit, val onMenu: (FeedItem) -> Unit, val onKeep: (PostedRoutine) -> Unit, val onGym: (id: String) -> Unit, val onGo: (FeedItem) -> Unit, val nameOf: NameOf)
+
+/** Cómo se llama aquí un ejercicio que otro contó en su idioma. Si este teléfono no lo conoce, como lo contó. */
+internal typealias NameOf = (id: String, told: String) -> String
 
 /** Una publicación: quién, qué cuenta y, debajo, el rugido y los comentarios. */
 @Composable
 internal fun FeedCard(item: FeedItem, actions: FeedActions, modifier: Modifier = Modifier) = LionCard(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
     val gym = item.gym
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (item.isFromGym && gym != null) IconCircle(UiIcons.Gym, Modifier.pressable({ actions.onGym(gym.id) }), LionTheme.colors.OnDark, LionSize.Medium, gym.tint()) else item.author?.let { Avatar(it, LionSize.Medium) }
+    Row(if (item.isFromGym && gym != null) Modifier.fillMaxWidth().pressable({ actions.onGym(gym.id) }) else Modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (item.isFromGym && gym != null) IconCircle(UiIcons.Gym, Modifier, LionTheme.colors.OnDark, LionSize.Medium, gym.tint()) else item.author?.let { Avatar(it, LionSize.Medium) }
         Column(Modifier.weight(1f).padding(horizontal = LionSpace.x12)) {
             Text(if (item.isFromGym) gym?.name.orEmpty() else item.author?.name.orEmpty(), color = LionTheme.colors.TextPrimary, style = LionType.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(gym?.name?.takeIf { !item.isFromGym }, item.time?.let { ago(it) }).joinToString(" · "), color = LionTheme.colors.TextSecondary, style = LionType.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -99,9 +104,9 @@ internal fun FeedCard(item: FeedItem, actions: FeedActions, modifier: Modifier =
     else {
         item.body?.let { Text(it, color = LionTheme.colors.TextPrimary, style = LionType.body) }
         item.workout?.let { WorkoutPoster(it) }
-        item.record?.let { RecordPoster(it) }
+        item.record?.let { RecordPoster(it, actions.nameOf) }
         item.badge?.let { BadgePoster(it) }
-        item.routine?.let { RoutinePoster(it) { actions.onKeep(it) } }
+        item.routine?.let { RoutinePoster(it, actions.nameOf) { actions.onKeep(it) } }
         Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
             val haptics = rememberLionHaptics()
             FootPill(UiIcons.Roar, item.roars, stringResource(R.string.feed_roar), item.roared) { if (!item.roared) haptics.roar(); actions.onRoar(item) }
@@ -147,7 +152,7 @@ private fun GymSaid(item: FeedItem, onGo: () -> Unit) {
 @Composable
 internal fun WorkoutPoster(post: PostedWorkout) {
     val work = remember(post) { post.work.toWork() }
-    val color = routineColor(post.color, remember(work) { kindOf(listOf(work to 1)) })
+    val color = routineColor(post.color, remember(post) { kindTold(post.kind, work) })
     val ink = LionTheme.colors.OnDark
     Box(Modifier.fillMaxWidth().poster(color, LionShapes.Card)) {
         Row(Modifier.fillMaxWidth().padding(LionSpace.x16), verticalAlignment = Alignment.CenterVertically) {
@@ -173,13 +178,13 @@ internal fun WorkoutPoster(post: PostedWorkout) {
 }
 
 @Composable
-internal fun RecordPoster(post: PostedRecord) = Row(
+internal fun RecordPoster(post: PostedRecord, nameOf: NameOf = { _, told -> told }) = Row(
     Modifier.fillMaxWidth().clip(LionShapes.Card).background(LionTheme.colors.GoldText.copy(alpha = LionVeil.Soft)).padding(LionSpace.x16), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x14)
 ) {
     Icon(UiIcons.Trophy, null, Modifier.size(LionSize.Medium), LionTheme.colors.GoldText)
     Column {
         Text("${post.kilos.weighed()} × ${post.reps}", color = LionTheme.colors.TextPrimary, style = LionType.headline)
-        Text(stringResource(R.string.feed_record, post.exercise), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
+        Text(stringResource(R.string.feed_record, nameOf(post.exerciseId, post.exercise)), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
     }
 }
 
@@ -212,17 +217,17 @@ private const val MostInWeek = 5
 
 /** Una rutina que alguien pasa. Con [onKeep], se puede guardar. */
 @Composable
-internal fun RoutinePoster(post: PostedRoutine, onKeep: (() -> Unit)?) {
+internal fun RoutinePoster(post: PostedRoutine, nameOf: NameOf = { _, told -> told }, onKeep: (() -> Unit)?) {
     val work = remember(post) { post.work.toWork() }
     val ink = LionTheme.colors.OnDark
-    val color = routineColor(post.routine.color, remember(work) { kindOf(listOf(work to 1)) })
+    val color = routineColor(post.routine.color, remember(post) { kindTold(post.kind, work) })
     Column(Modifier.fillMaxWidth().poster(color, LionShapes.Card).padding(LionSpace.x16), verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
                 Text(post.routine.name, color = ink, style = LionType.section, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val exercises = post.routine.exercises
                 Text(pluralStringResource(R.plurals.feed_exercises, exercises.size, exercises.size), color = ink, style = LionType.secondary.copy(fontWeight = FontWeight.Bold))
-                Text(exercises.sortedBy { it.orderIndex }.take(3).joinToString(", ") { it.exerciseName }, color = ink, style = LionType.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(exercises.sortedBy { it.orderIndex }.take(3).joinToString(", ") { nameOf(it.exerciseId, it.exerciseName) }, color = ink, style = LionType.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (!work.isEmpty) PosterBodies(work, Modifier.height(LionSize.Tile * 1.6f), tone = color)
         }
@@ -245,7 +250,9 @@ internal fun PostGym.tint(): Color = color?.let(::parseHexColor) ?: LionTheme.co
 /** «Hace 5 minutos», «Ayer». */
 @Composable
 internal fun ago(time: Instant): String {
-    if (Duration.between(time, Instant.now()) < Duration.ofMinutes(1)) return stringResource(R.string.feed_now)
+    // Con la pantalla abierta también pasa el tiempo
+    val minute by produceState(0) { while (true) { delay(60_000L); value++ } }
     val locale = appLocale
-    return remember(time, locale) { time.agoText(locale) }
+    val told = remember(time, locale, minute) { if (Duration.between(time, Instant.now()) < Duration.ofMinutes(1)) null else time.agoText(locale) }
+    return told ?: stringResource(R.string.feed_now)
 }

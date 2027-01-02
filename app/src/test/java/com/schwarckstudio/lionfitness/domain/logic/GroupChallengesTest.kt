@@ -47,6 +47,15 @@ class GroupChallengesTest {
     fun `a challenge without anyone training has no winner`() = assertNull(challenge("days", ana.copy(value = 0), me.copy(value = 0)).leader())
 
     @Test
+    fun `a tie shares the place and the win`() {
+        val tied = challenge("days", ana.copy(value = 3), me.copy(value = 3), ChallengePerson("l", "Leo", value = 1, place = 3))
+        assertEquals("the server numbers them by who joined first", listOf(1, 1, 3), tied.top.map(tied::placeOf))
+        assertEquals(listOf("Ana", "Yo"), tied.leaders().map { it.name })
+        assertEquals("with nobody started nobody leads", emptyList<ChallengePerson>(), challenge("days", ana.copy(value = 0)).leaders())
+        assertEquals("out of sight, the place the server says", 40, challenge("kilos", ana, me.copy(place = 40)).let { it.placeOf(it.me!!) })
+    }
+
+    @Test
     fun `it can still be told for two days after the end`() {
         val one = challenge("days")
         assertEquals(4, one.daysLeft(TODAY))

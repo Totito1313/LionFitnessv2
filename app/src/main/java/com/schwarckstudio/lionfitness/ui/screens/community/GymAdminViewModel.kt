@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.community
 
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -19,6 +20,8 @@ import com.schwarckstudio.lionfitness.util.QrCodeGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +32,7 @@ import kotlinx.coroutines.launch
 
 /** [members] y [training], null hasta que llegan: no se guardan en el teléfono. */
 data class GymAdminUiState(
-    val mine: MyGym? = null, val members: List<Membership>? = null, val roles: Map<String, GymRole> = emptyMap(), val training: List<SharedTraining>? = null, val goers: Map<String, Int> = emptyMap(), val isWorking: Boolean = false, val isOffline: Boolean = false,
+    val mine: MyGym? = null, val members: List<Membership>? = null, val roles: Map<String, GymRole> = emptyMap(), val training: List<SharedTraining>? = null, val goers: Map<String, Int> = emptyMap(), val isWorking: Boolean = false, val isOffline: Boolean = false, val isPulled: Boolean = false,
     @StringRes val problem: Int? = null
 )
 
@@ -40,15 +43,26 @@ class GymAdminViewModel @Inject constructor(private val repository: GymRepositor
 
     val state: StateFlow<GymAdminUiState> = combine(repository.gyms, gymId, own) { gyms, id, own -> own.copy(mine = gyms.find { it.gym.id == id }) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GymAdminUiState())
 
+    /** Cada vez que se abre se pregunta: en recepción la gente entra mientras se mira otra cosa. */
     fun open(id: String) {
-        if (gymId.value == id) return
+        if (gymId.value != id) own.value = GymAdminUiState()
         gymId.value = id
         reload()
     }
 
-    fun reload() {
+    private var reloading: Job? = null
+    private var reloadedAt = 0L
+
+    /** Al volver a la pantalla: si hace poco que se preguntó, no se pregunta otra vez. */
+    fun reloadIfOld() {
+        if (reloadedAt != 0L && SystemClock.elapsedRealtime() - reloadedAt > FRESH) reload()
+    }
+
+    fun reload(isPulled: Boolean = false) {
         val id = gymId.value ?: return
-        viewModelScope.launch {
+        if (reloading?.isActive == true) return
+        own.update { it.copy(isPulled = isPulled) }
+        reloading = viewModelScope.launch {
             try {
                 repository.refresh()
                 val role = repository.myRole(id) ?: return@launch
@@ -62,6 +76,24 @@ class GymAdminViewModel @Inject constructor(private val repository: GymRepositor
                 if (role.seesTraining) repository.training(id).let { training -> own.update { it.copy(training = training) } }
             } catch (e: GymException) {
                 own.update { it.copy(isOffline = true) }
+            } finally {
+                reloadedAt = SystemClock.elapsedRealtime()
+                own.update { it.copy(isPulled = false) }
+            }
+        }
+    }
+
+    /** Mientras se enseña el código de alguien, mira si ya lo leyó. */
+    suspend fun watchCode(memberId: String, onJoined: () -> Unit) {
+        repeat(WATCHES) {
+            delay(WATCH_EVERY)
+            try {
+                if (repository.hasJoined(memberId)) {
+                    reloadMembers()
+                    return onJoined()
+                }
+            } catch (e: GymException) {
+                Log.i("Gyms", "Sin saber si lo leyó: ${e.problem}")
             }
         }
     }
@@ -113,5 +145,11 @@ class GymAdminViewModel @Inject constructor(private val repository: GymRepositor
             }
             own.update { it.copy(isWorking = false, problem = problem) }
         }
+    }
+
+    private companion object {
+        const val FRESH = 30_000L
+        const val WATCH_EVERY = 4_000L
+        const val WATCHES = 45
     }
 }

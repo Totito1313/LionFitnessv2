@@ -19,9 +19,9 @@ import com.schwarckstudio.lionfitness.ui.theme.LionTheme
 /** Tirar de una lista para ponerla al día. El aviso baja por debajo de la barra de arriba, no por encima. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LionRefresh(isRefreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun LionRefresh(isRefreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, below: Boolean = true, content: @Composable () -> Unit) {
     val state = rememberPullToRefreshState()
-    val under = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + LionTheme.tokens.topBar.height.dp
+    val under = if (below) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + LionTheme.tokens.topBar.height.dp else 0.dp
     PullToRefreshBox(isRefreshing, onRefresh, modifier.fillMaxSize(), state, indicator = {
         PullToRefreshDefaults.Indicator(state, isRefreshing, Modifier.align(Alignment.TopCenter).padding(top = under), containerColor = LionTheme.colors.Menu, color = LionTheme.colors.AccentText)
     }) { Box(Modifier.fillMaxSize()) { content() } }

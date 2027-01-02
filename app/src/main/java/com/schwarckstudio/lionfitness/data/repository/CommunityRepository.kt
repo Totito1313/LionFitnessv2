@@ -69,8 +69,7 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
 
     val state: Flow<CommunityState> = saved.onStart { load() }.filterNotNull()
 
-    val hasAccount: Boolean get() = auth.currentUserOrNull() != null
-    private fun me(): String = auth.currentUserOrNull()?.id ?: throw CommunityException(CommunityProblem.NoAccount)
+    private fun me(): String = auth.currentUserOrNull()?.id ?: throw CommunityException(if (auth.isSignedOut) CommunityProblem.NoAccount else CommunityProblem.Offline)
 
     private suspend fun load() = lock.withLock {
         if (saved.value != null) return@withLock
@@ -109,8 +108,8 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
     suspend fun forget() = keep { CommunityState() }
 
     suspend fun refresh() {
-        if (!hasAccount) return forget()
-        val who = asking { postgrest.rpc("my_community").data }.let { if (it.isBlank() || it == "null") null else json.decodeFromString<CommunityMe>(it) }
+        if (auth.isSignedOut) return forget()
+        val who = whoAmI()
         val feed = page(null)
         val week = if (who == null) emptyList() else asking { json.decodeFromString<List<FriendWeek>>(postgrest.rpc("community_week", buildJsonObject { put("since", LocalDate.now().with(DayOfWeek.MONDAY).atStartOfDay(ZoneId.systemDefault()).toInstant().toString()) }).data) }
         val challenges = if (who == null) emptyList() else challenges()
@@ -118,10 +117,22 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
         keep { it.copy(me = who, feed = feed, hasMore = feed.size >= PAGE, week = week, challenges = challenges, told = if (who == null) null else it.told ?: Instant.now().toString()) }
     }
 
+    private suspend fun whoAmI(): CommunityMe? = asking { postgrest.rpc("my_community").data }.let { if (it.isBlank() || it == "null") null else json.decodeFromString<CommunityMe>(it) }
+
+    /** Los amigos que se han añadido desde la última vez, por su nombre. Una sola pregunta y pequeña: es para mientras se enseña el código. */
+    suspend fun newFriends(): List<String> {
+        val before = state.first().me ?: return emptyList()
+        val now = whoAmI() ?: return emptyList()
+        val new = now.friends.filter { one -> before.friends.none { it.id == one.id } }
+        // Ya se ha dicho aquí: que no llegue después también como aviso
+        if (new.isNotEmpty()) keep { it.copy(me = now, told = Instant.now().toString()) }
+        return new.map { it.name }
+    }
+
     /** Lo que otros han hecho con lo mío y aún no se ha avisado. Al pedirlo se da por avisado. */
     suspend fun news(): List<CommunityNews> {
         val now = state.first()
-        if (!hasAccount || now.me == null || !now.alerts) return emptyList()
+        if (auth.isSignedOut || now.me == null || !now.alerts) return emptyList()
         val since = now.told ?: Instant.now().toString()
         val all = asking { json.decodeFromString<List<CommunityNews>>(postgrest.rpc("community_news", buildJsonObject { put("since", since) }).data) }
         all.maxOfOrNull { it.at }?.let { last -> keep { it.copy(told = last) } }
@@ -176,6 +187,8 @@ class CommunityRepository @Inject constructor(@ApplicationContext private val co
     suspend fun addFriend(code: String): String {
         val name = asking { postgrest.rpc("add_friend", buildJsonObject { put("code", code) }).decodeAs<String>() }
         refresh()
+        // Lo acaba de hacer uno mismo: no hace falta avisarle
+        seen()
         return name
     }
 

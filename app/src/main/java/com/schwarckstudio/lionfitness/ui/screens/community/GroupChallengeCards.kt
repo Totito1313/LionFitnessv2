@@ -1,5 +1,6 @@
 package com.schwarckstudio.lionfitness.ui.screens.community
 
+import android.icu.text.ListFormatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,9 @@ import com.schwarckstudio.lionfitness.domain.logic.ChallengePhase
 import com.schwarckstudio.lionfitness.domain.logic.ChallengeSpan
 import com.schwarckstudio.lionfitness.domain.logic.daysLeft
 import com.schwarckstudio.lionfitness.domain.logic.leader
+import com.schwarckstudio.lionfitness.domain.logic.leaders
 import com.schwarckstudio.lionfitness.domain.logic.phase
+import com.schwarckstudio.lionfitness.domain.logic.placeOf
 import com.schwarckstudio.lionfitness.domain.model.ChallengePerson
 import com.schwarckstudio.lionfitness.domain.model.GroupChallenge
 import com.schwarckstudio.lionfitness.domain.model.GroupMetric
@@ -101,6 +104,10 @@ internal fun GroupChallengeCard(challenge: GroupChallenge, isWorking: Boolean, o
         if (challenge.goal != null) Together(challenge, metric)
         else if (phase == ChallengePhase.Over) Text(challenge.outcome(), color = LionTheme.colors.TextPrimary, style = LionType.body.copy(fontWeight = FontWeight.Bold))
         if (challenge.goal == null && challenge.leader() != null) Ranking(challenge, metric, ShownInCard)
+        // Recién lanzado no hay a quién poner: se dice quién está y que aún no ha empezado nadie
+        else if (challenge.goal == null && challenge.joined && phase == ChallengePhase.On) Text(
+            listOf(pluralStringResource(R.plurals.challenge_people, challenge.people, challenge.people), stringResource(R.string.challenge_nobody_yet)).joinToString(". "), color = LionTheme.colors.TextSecondary, style = LionType.secondary
+        )
         if (!challenge.joined && phase != ChallengePhase.Over) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
             LionButton(stringResource(R.string.event_go), onJoin, icon = UiIcons.Plus, enabled = !isWorking)
             Text(pluralStringResource(R.plurals.challenge_people, challenge.people, challenge.people), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
@@ -128,8 +135,10 @@ private fun Ranking(challenge: GroupChallenge, metric: GroupMetric, most: Int) {
     val first = challenge.top.sortedBy { it.place }.take(most)
     val shown = first + listOfNotNull(challenge.me?.takeIf { me -> first.none { it.mine } })
     val best = (challenge.leader()?.value ?: 0).coerceAtLeast(1)
+    // Con todos a cero no hay primero ni segundo
+    val hasStarted = challenge.leader() != null
     Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
-        shown.forEach { one: ChallengePerson -> PersonBar(one.person, one.mine, metric.told(one.value.toLong()), one.value.toFloat() / best, one.place) }
+        shown.forEach { one: ChallengePerson -> PersonBar(one.person, one.mine, metric.told(one.value.toLong()), one.value.toFloat() / best, challenge.placeOf(one).takeIf { hasStarted }) }
     }
 }
 
@@ -247,11 +256,16 @@ private fun GroupChallenge.timeText(today: LocalDate): String = when (phase(toda
 private fun GroupChallenge.outcome(): String = when {
     goal != null -> stringResource(if (total >= goal) R.string.challenge_reached else R.string.challenge_missed)
     leader() == null -> stringResource(R.string.challenge_nobody)
+    leaders().size > 1 -> leaders().let { tied ->
+        val names = ListFormatter.getInstance(appLocale).format(tied.filterNot { it.mine }.take(MostNames).map { it.name })
+        stringResource(if (tied.any { it.mine }) R.string.challenge_tied_me else R.string.challenge_tied, names)
+    }
     leader()?.mine == true -> stringResource(R.string.challenge_won_me)
     else -> stringResource(R.string.challenge_won, leader()?.name.orEmpty())
 }
 
 private const val ShownInCard = 3
+private const val MostNames = 3
 private const val UsualSteps = 4
 private const val MostSteps = 100
 private const val MostGyms = 2

@@ -599,10 +599,11 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         Screen.GetStarted -> GetStartedScreen(
             onStart = { navigator.replaceAll(Screen.Onboarding) }, onAccount = { navigator.replaceAll(Screen.Login) }, onRestored = { navigator.replaceAll(Screen.Home) }
         )
-        Screen.Login -> LoginScreen(onDone = { navigator.replaceAll(Screen.AuthRouter) })
+        // Quien entró desde Comunidad o Ajustes vuelve allí; quien empieza por aquí, a la bienvenida
+        Screen.Login -> LoginScreen(onDone = { navigator.replace(Screen.AuthRouter) })
         Screen.AuthRouter -> AuthRouterScreen(
             onOnboarding = { navigator.replaceAll(Screen.Onboarding) },
-            onWelcome = { navigator.replaceAll(Screen.WelcomeBack) },
+            onWelcome = { if (!navigator.back()) navigator.replaceAll(Screen.WelcomeBack) },
             onLogin = { navigator.replaceAll(Screen.Login) }
         )
         Screen.Onboarding -> {

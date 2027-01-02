@@ -79,12 +79,12 @@ data class PostedWork(val parts: Map<String, Float> = emptyMap(), val muscles: M
     }
 }
 
-/** Un entreno contado: lo que cabe de un vistazo. Las notas, las molestias y cada serie se quedan en casa. */
+/** Un entreno contado: lo que cabe de un vistazo. Las notas, las molestias y cada serie se quedan en casa. [kind]: de qué va, para que lleve el mismo color que en el teléfono de su dueño. */
 @Serializable
-data class PostedWorkout(val name: String, val minutes: Int, val sets: Int, val kilos: Int = 0, val records: Int = 0, val color: String? = null, val work: PostedWork = PostedWork())
+data class PostedWorkout(val name: String, val minutes: Int, val sets: Int, val kilos: Int = 0, val records: Int = 0, val color: String? = null, val work: PostedWork = PostedWork(), val kind: String? = null)
 
 @Serializable
-data class PostedRoutine(val routine: RoutineExportDto, val work: PostedWork = PostedWork())
+data class PostedRoutine(val routine: RoutineExportDto, val work: PostedWork = PostedWork(), val kind: String? = null)
 
 @Serializable
 data class PostedRecord(@SerialName("exercise_id") val exerciseId: String, val exercise: String, val kilos: Double, val reps: Int)

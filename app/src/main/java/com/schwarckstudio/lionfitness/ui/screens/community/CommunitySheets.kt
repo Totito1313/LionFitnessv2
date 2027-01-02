@@ -66,10 +66,12 @@ import kotlinx.coroutines.launch
 
 /** Cómo le ven a uno: un nombre y un color. Es también la puerta: aquí se dice qué se ve y qué no antes de entrar. */
 @Composable
-internal fun EnterSheet(state: CommunityUiState, viewModel: CommunityViewModel, onDismiss: () -> Unit) {
+internal fun EnterSheet(state: CommunityUiState, viewModel: CommunityViewModel, onDismiss: () -> Unit, onEntered: () -> Unit = onDismiss) {
     val me = state.me
-    var name by rememberSaveable { mutableStateOf(me?.name.orEmpty()) }
-    var color by rememberSaveable { mutableStateOf(me?.color) }
+    var name by rememberSaveable { mutableStateOf(me?.name ?: state.ownName) }
+    val choices = colorChoices()
+    // Con uno ya puesto: si no, toda la gente que no elige sale del mismo color
+    var color by rememberSaveable { mutableStateOf(me?.color ?: choices[(name.hashCode() and Int.MAX_VALUE) % choices.size].first) }
     LionSheet(onDismiss, title = stringResource(if (me == null) R.string.feed_enter else R.string.feed_look), subtitle = stringResource(R.string.feed_look_note)) {
         Column(verticalArrangement = Arrangement.spacedBy(LionSpace.x14)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(LionSpace.x12)) {
@@ -81,7 +83,7 @@ internal fun EnterSheet(state: CommunityUiState, viewModel: CommunityViewModel, 
                 Text(stringResource(R.string.feed_rules), color = LionTheme.colors.TextSecondary, style = LionType.secondary)
                 LegalNote(R.string.legal_accept_community, style = LionType.secondary)
             }
-            LionButton(stringResource(if (me == null) R.string.feed_enter_go else R.string.common_save), { viewModel.enter(name, color, onDismiss) }, Modifier.fillMaxWidth(), enabled = name.trim().length >= 2, loading = state.isWorking)
+            LionButton(stringResource(if (me == null) R.string.feed_enter_go else R.string.common_save), { viewModel.enter(name, color, onEntered) }, Modifier.fillMaxWidth(), enabled = name.trim().length >= 2, loading = state.isWorking)
         }
     }
 }
@@ -109,7 +111,7 @@ internal fun WriteSheet(gyms: List<MyGym>, viewModel: CommunityViewModel, first:
             when (val one = attached) {
                 is Attachment.Workout -> WorkoutPoster(one.post)
                 is Attachment.Record -> RecordPoster(one.post)
-                is Attachment.Routine -> RoutinePoster(one.post, null)
+                is Attachment.Routine -> RoutinePoster(one.post, onKeep = null)
                 is Attachment.Badge -> BadgePoster(one.post)
                 null -> FlowRow(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
                     if (picking) toTell.routines.forEach { (id, name) -> LionChip(name, false, { scope.launch { attached = viewModel.routineToTell(id); picking = false } }) }
@@ -151,7 +153,7 @@ fun TellSheet(workoutId: String? = null, routineId: String? = null, badge: Badge
     when {
         state.isLoading || gym.isLoading || first == null -> Unit
         !state.hasAccount -> LionSheet(onDismiss, title = stringResource(R.string.feed_enter_title), subtitle = stringResource(R.string.gym_needs_account)) { LionButton(stringResource(R.string.kit_done), onDismiss, Modifier.fillMaxWidth()) }
-        state.me == null -> EnterSheet(state, viewModel) {}
+        state.me == null -> EnterSheet(state, viewModel, onDismiss, onEntered = {})
         else -> WriteSheet(gym.gyms, viewModel, first, onDismiss = onDismiss)
     }
 }
@@ -161,6 +163,8 @@ fun TellSheet(workoutId: String? = null, routineId: String? = null, badge: Badge
 internal fun CommentsSheet(item: FeedItem, state: CommunityUiState, viewModel: CommunityViewModel, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     var reporting by remember { mutableStateOf<PostComment?>(null) }
+    // Borrar pide dos toques: el primero pregunta
+    var dropping by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(item.id) { viewModel.openComments(item.id) }
     reporting?.let { ReportSheet(state.isWorking, { reason -> viewModel.report(item.id, it.id, reason) { reporting = null; viewModel.openComments(item.id) } }) { reporting = null } }
     LionSheet(onDismiss, title = stringResource(R.string.feed_comments), subtitle = item.author?.name, scrolls = false) {
@@ -177,8 +181,9 @@ internal fun CommentsSheet(item: FeedItem, state: CommunityUiState, viewModel: C
                     }
                     val isMineToDrop = comment.removable
                     Text(
-                        stringResource(if (isMineToDrop) R.string.common_delete else R.string.feed_report), Modifier.pressable({ if (isMineToDrop) viewModel.deleteComment(item.id, comment.id) else reporting = comment }).padding(LionSpace.x6),
-                        LionTheme.colors.TextTertiary, style = LionType.caption.copy(fontWeight = FontWeight.Bold)
+                        stringResource(if (!isMineToDrop) R.string.feed_report else if (dropping == comment.id) R.string.feed_delete_sure else R.string.common_delete),
+                        Modifier.pressable({ if (!isMineToDrop) reporting = comment else if (dropping == comment.id) viewModel.deleteComment(item.id, comment.id) else dropping = comment.id }).padding(LionSpace.x6),
+                        if (dropping == comment.id) LionTheme.colors.NegativeText else LionTheme.colors.TextTertiary, style = LionType.caption.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             }
@@ -237,6 +242,8 @@ internal fun FriendsSheet(me: CommunityMe, isWorking: Boolean, viewModel: Commun
     val added = stringResource(R.string.friends_added, "%s")
     val add = { text: String -> viewModel.addFriend(text) { name -> code = ""; toasts.show(added.replace("%s", name), LionTone.Success) } }
     val scan = rememberCodeScanner { read -> if (read.startsWith(FRIEND_LINK)) add(read.removePrefix(FRIEND_LINK)) else toasts.show(notOurs, LionTone.Warning) }
+    // Quien enseña su código se entera de que alguien lo leyó
+    LaunchedEffect(Unit) { viewModel.watchFriends { name -> toasts.show(added.replace("%s", name), LionTone.Success) } }
     leaving?.let { person ->
         LionSheet({ leaving = null }, title = person.name) {
             LionRow(stringResource(R.string.friends_remove), icon = UiIcons.Close, subtitle = stringResource(R.string.friends_remove_note), onClick = { viewModel.removeFriend(person.id, false) { leaving = null } })
@@ -270,7 +277,7 @@ fun FriendInvite(code: String, viewModel: CommunityViewModel = hiltViewModel(), 
     LaunchedEffect(state.hasAccount) { viewModel.refresh() }
     ProblemToast(state.problem, viewModel::problemShown)
     if (state.isLoading) return
-    if (state.hasAccount && state.me == null) return EnterSheet(state, viewModel) {}
+    if (state.hasAccount && state.me == null) return EnterSheet(state, viewModel, onDismiss, onEntered = {})
     LionSheet(onDismiss, title = stringResource(R.string.friends_invite), subtitle = stringResource(if (state.hasAccount) R.string.friends_invite_note else R.string.gym_needs_account)) {
         if (state.hasAccount) LionButton(stringResource(R.string.friends_add), { viewModel.addFriend(code) { name -> toasts.show(added.replace("%s", name), LionTone.Success); onDismiss() } }, Modifier.fillMaxWidth(), loading = state.isWorking)
         else LionButton(stringResource(R.string.kit_done), onDismiss, Modifier.fillMaxWidth())

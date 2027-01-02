@@ -1,6 +1,7 @@
 package com.schwarckstudio.lionfitness.ui.screens.community
 
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -11,10 +12,14 @@ import com.schwarckstudio.lionfitness.data.repository.CommunityException
 import com.schwarckstudio.lionfitness.data.repository.CommunityProblem
 import com.schwarckstudio.lionfitness.data.repository.CommunityRepository
 import com.schwarckstudio.lionfitness.data.repository.CommunityState
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.RoutinesRepository
+import com.schwarckstudio.lionfitness.data.repository.UserRepository
+import com.schwarckstudio.lionfitness.data.repository.isSignedOut
 import com.schwarckstudio.lionfitness.domain.logic.Pack
 import com.schwarckstudio.lionfitness.domain.logic.postOf
 import com.schwarckstudio.lionfitness.domain.logic.recordsOf
+import com.schwarckstudio.lionfitness.domain.logic.toldExercises
 import com.schwarckstudio.lionfitness.domain.manager.ChallengeTeller
 import com.schwarckstudio.lionfitness.domain.model.GroupMetric
 import com.schwarckstudio.lionfitness.domain.model.PostComment
@@ -32,18 +37,21 @@ import com.schwarckstudio.lionfitness.domain.usecase.sharing.SaveSharedRoutineUs
 import com.schwarckstudio.lionfitness.util.QrCodeGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.auth.Auth
-import io.github.jan.supabase.auth.status.SessionStatus
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,7 +72,11 @@ data class ToTell(val workout: PostedWorkout? = null, val records: List<PostedRe
 data class CommunityUiState(
     val isLoading: Boolean = true, val hasAccount: Boolean = false, val community: CommunityState = CommunityState(), val isWorking: Boolean = false, val isRefreshing: Boolean = false, val isPulled: Boolean = false, @StringRes val problem: Int? = null,
     /** Los comentarios de la publicación abierta. Null mientras llegan. */
-    val comments: List<PostComment>? = null
+    val comments: List<PostComment>? = null,
+    /** Cómo me llamo en mi perfil: lo que se propone al entrar. */
+    val ownName: String = "",
+    /** Cómo se llaman aquí los ejercicios de lo que otros cuentan, por su id. */
+    val names: Map<String, String> = emptyMap()
 ) {
     val me get() = community.me
 }
@@ -72,14 +84,18 @@ data class CommunityUiState(
 @HiltViewModel
 class CommunityViewModel @Inject constructor(
     private val repository: CommunityRepository, private val getReports: GetWorkoutReportsUseCase, private val getLooks: GetRoutineLooksUseCase, private val routines: RoutinesRepository, private val saveRoutine: SaveSharedRoutineUseCase,
-    private val challenges: ChallengeTeller, private val qr: QrCodeGenerator, auth: Auth
+    private val challenges: ChallengeTeller, private val qr: QrCodeGenerator, auth: Auth, users: UserRepository, exercises: ExerciseRepository
 ) : ViewModel() {
     private data class Work(val isWorking: Boolean = false, val isRefreshing: Boolean = false, val isPulled: Boolean = false, val problem: Int? = null, val comments: List<PostComment>? = null)
 
     private val work = MutableStateFlow(Work())
 
-    val state: StateFlow<CommunityUiState> = combine(repository.state, auth.sessionStatus.map { it is SessionStatus.Authenticated }, work) { community, hasAccount, work ->
-        CommunityUiState(false, hasAccount, community, work.isWorking, work.isRefreshing, work.isPulled, work.problem, work.comments)
+    private val ownName = users.profile.map { it.displayName.orEmpty().trim().substringBefore(' ') }.distinctUntilChanged()
+
+    private val names = exercises.namesOf(repository.state.map { it.feed.toldExercises() }).onStart { emit(emptyMap()) }
+
+    val state: StateFlow<CommunityUiState> = combine(repository.state, auth.sessionStatus.map { !it.isSignedOut }.distinctUntilChanged(), work, ownName, names) { community, hasAccount, work, ownName, names ->
+        CommunityUiState(false, hasAccount, community, work.isWorking, work.isRefreshing, work.isPulled, work.problem, work.comments, ownName, names)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CommunityUiState())
 
     val toTell: StateFlow<ToTell> = combine(getReports(), getLooks()) { reports, looks ->
@@ -88,13 +104,14 @@ class CommunityViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ToTell())
 
     /** Sin conexión no se dice nada, porque se ve lo que ya había; salvo a quien tiró de la lista para ponerla al día. */
-    fun refresh(isPulled: Boolean = false) {
-        if (work.value.isRefreshing) return
+    fun refresh(isPulled: Boolean = false): Job? {
+        if (work.value.isRefreshing) return null
         work.update { it.copy(isRefreshing = true, isPulled = isPulled) }
-        viewModelScope.launch {
+        return viewModelScope.launch {
             try {
                 repository.refresh()
                 repository.seen()
+                refreshedAt = SystemClock.elapsedRealtime()
                 challenges.tell()
             } catch (e: CommunityException) {
                 Log.i("Community", "Sin poner al día: ${e.problem}")
@@ -103,6 +120,13 @@ class CommunityViewModel @Inject constructor(
                 work.update { it.copy(isRefreshing = false, isPulled = false) }
             }
         }
+    }
+
+    private var refreshedAt = 0L
+
+    /** Al volver a la pantalla: si hace poco que se preguntó, no se pregunta otra vez. */
+    fun refreshIfOld() {
+        if (refreshedAt != 0L && SystemClock.elapsedRealtime() - refreshedAt > FRESH) refresh()
     }
 
     fun more() {
@@ -116,6 +140,19 @@ class CommunityViewModel @Inject constructor(
             } finally {
                 work.update { it.copy(isRefreshing = false) }
             }
+        }
+    }
+
+    suspend fun isIn(): Boolean = repository.state.first().me != null
+
+    /** Mientras se enseña el código, pregunta cada poco si alguien lo leyó, para decírselo a quien lo enseña. A los tres minutos lo deja: nadie espera tanto con el teléfono en la mano. */
+    suspend fun watchFriends(onNew: (name: String) -> Unit) = repeat(WATCHES) {
+        delay(WATCH_EVERY)
+        if (work.value.isWorking) return@repeat
+        try {
+            repository.newFriends().forEach(onNew)
+        } catch (e: CommunityException) {
+            Log.i("Community", "Sin saber si lo leyeron: ${e.problem}")
         }
     }
 
@@ -169,7 +206,7 @@ class CommunityViewModel @Inject constructor(
     suspend fun routineToTell(id: String): Attachment.Routine? {
         val routine = routines.getRoutineWithExercises(id).first() ?: return null
         val plan = ExportMapper.mapToExportDto(routine, routines.getRoutineExercisesDetails(id).first(), routines.getRoutineSets(id).first())
-        return Attachment.Routine(PostedRoutine(Pack.bare(plan), PostedWork.of(getLooks().first().byId[id]?.shape ?: return null)))
+        return Attachment.Routine(getLooks().first().byId[id]?.let { PostedRoutine(Pack.bare(plan), PostedWork.of(it.shape), it.kind.name) } ?: return null)
     }
 
     suspend fun workoutToTell(id: String): Attachment.Workout? = getReports().first().find { it.id == id }?.let { report: WorkoutReport -> Attachment.Workout(postOf(report)) }
@@ -215,6 +252,9 @@ class CommunityViewModel @Inject constructor(
         /** De más atrás ya no es noticia. */
         const val RECENT = 3 * 24 * 60 * 60_000L
         const val MOST_ROUTINES = 12
+        const val WATCH_EVERY = 4_000L
+        const val FRESH = 60_000L
+        const val WATCHES = 45
     }
 }
 

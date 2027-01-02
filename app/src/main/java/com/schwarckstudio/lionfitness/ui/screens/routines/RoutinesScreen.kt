@@ -32,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.schwarckstudio.lionfitness.MainViewModel
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.ReadyRoutine
@@ -42,6 +41,7 @@ import com.schwarckstudio.lionfitness.domain.model.RoutineLook
 import com.schwarckstudio.lionfitness.domain.model.SUGGESTION
 import com.schwarckstudio.lionfitness.ui.components.coach.RecommendRow
 import com.schwarckstudio.lionfitness.ui.components.exercises.color
+import com.schwarckstudio.lionfitness.ui.components.kit.rememberCodeScanner
 import com.schwarckstudio.lionfitness.ui.components.kit.IconCircle
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButton
 import com.schwarckstudio.lionfitness.ui.components.kit.LionButtonStyle
@@ -325,14 +325,7 @@ internal fun scanSharedPlan(): () -> Unit {
     val mainViewModel = hiltViewModel<MainViewModel>(context as ComponentActivity)
     val toasts = LocalToasts.current
     val notOurs = stringResource(R.string.plans_scan_invalid)
-    val failed = stringResource(R.string.plans_scan_failed)
-    return {
-        GmsBarcodeScanning.getClient(context).startScan()
-            .addOnSuccessListener { code ->
-                val link = code.rawValue.orEmpty()
-                if (link.startsWith(SHARE_LINK)) mainViewModel.handleShareDeepLink(link.removePrefix(SHARE_LINK))
-                else toasts.show(notOurs, LionTone.Warning)
-            }
-            .addOnFailureListener { toasts.show(failed, LionTone.Warning) }
+    return rememberCodeScanner { link ->
+        if (link.startsWith(SHARE_LINK)) mainViewModel.handleShareDeepLink(link.removePrefix(SHARE_LINK)) else toasts.show(notOurs, LionTone.Warning)
     }
 }

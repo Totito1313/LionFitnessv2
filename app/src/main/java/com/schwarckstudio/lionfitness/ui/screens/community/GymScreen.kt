@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.model.GymPost
@@ -50,6 +51,7 @@ import com.schwarckstudio.lionfitness.ui.components.kit.LionCard
 import com.schwarckstudio.lionfitness.ui.components.kit.LionConfirmSheet
 import com.schwarckstudio.lionfitness.ui.components.kit.LionEmpty
 import com.schwarckstudio.lionfitness.ui.components.kit.LionPill
+import com.schwarckstudio.lionfitness.ui.components.kit.LionRefresh
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRow
 import com.schwarckstudio.lionfitness.ui.components.kit.LionRowGroup
 import com.schwarckstudio.lionfitness.ui.components.kit.LionShapes
@@ -93,6 +95,10 @@ fun GymScreen(gymId: String, viewModel: GymViewModel = hiltViewModel()) {
     var showing by rememberSaveable { mutableStateOf(false) }
     var reading by remember { mutableStateOf<GymPost?>(null) }
     val isMuted = gymId in state.muted
+    LifecycleResumeEffect(gymId) {
+        viewModel.refreshIfOld()
+        onPauseOrDispose {}
+    }
     ProblemToast(state.problem, viewModel::problemShown)
     ConfigureTopBar(
         mine?.gym?.name ?: stringResource(R.string.gym_mine), onBackClick = { navigator.back() },
@@ -117,7 +123,7 @@ fun GymScreen(gymId: String, viewModel: GymViewModel = hiltViewModel()) {
 
     val now = remember(mine) { Instant.now() }
     val events = remember(mine) { mine.events(now) }
-    Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(barsPadding()), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+    LionRefresh(state.isPulled, { viewModel.refresh(isPulled = true) }) { Column(Modifier.fillMaxSize().fadingVerticalScroll().padding(barsPadding()), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
         mine.membership?.let { MembershipCard(it, mine) }
         if (mine.staff != null) LionPill(onClick = { navigator.navigate(Screen.GymAdmin(gymId)) }) {
             PillHeader(stringResource(R.string.gym_manage), stringResource(R.string.gym_manage_note, mine.staff!!.label.lowercase())) { IconCircle(UiIcons.Settings, color = LionTheme.colors.OnDark, size = LionSize.Thumb, background = mine.color()) }
@@ -131,7 +137,7 @@ fun GymScreen(gymId: String, viewModel: GymViewModel = hiltViewModel()) {
             PillHeader(stringResource(R.string.gym_share), state.shares[gymId]?.told() ?: stringResource(R.string.gym_share_nothing)) { IconCircle(UiIcons.Eye, color = LionTheme.colors.InfoText, size = LionSize.Thumb) }
         }
         About(mine)
-    }
+    } }
 }
 
 @Composable
@@ -145,9 +151,9 @@ private fun MembershipCard(membership: Membership, mine: MyGym) {
         Column(Modifier.fillMaxWidth().padding(LionSpace.x20).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(LionSpace.x4)) {
             Text(membership.plan ?: stringResource(R.string.gym_membership), color = ink, style = LionType.title)
             val left = membership.daysLeft(today)?.takeIf { state == MembershipState.Active || state == MembershipState.EndsSoon }
-            if (left != null) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
-                Text(left.toString(), color = ink, style = LionType.clock, maxLines = 1)
-                Text(pluralStringResource(R.plurals.gym_days_word, left), Modifier.padding(bottom = LionSpace.x14), ink, style = LionType.headline)
+            if (left != null) Row(horizontalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+                Text(left.toString(), Modifier.alignByBaseline(), ink, style = LionType.clock, maxLines = 1)
+                Text(pluralStringResource(R.plurals.gym_days_word, left), Modifier.alignByBaseline(), ink, style = LionType.headline)
             } else Text(stringResource(when (state) { MembershipState.Paused -> R.string.gym_state_paused; MembershipState.Ended -> R.string.gym_ended_short; else -> R.string.gym_state_open_short }), color = ink, style = LionType.hero, maxLines = 1)
             Text(membership.told(today, counts = false), color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
             if (state == MembershipState.EndsSoon || state == MembershipState.Ended) Text(stringResource(R.string.gym_renew), color = ink, style = LionType.secondary)

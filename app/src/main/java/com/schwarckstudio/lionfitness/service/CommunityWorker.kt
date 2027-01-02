@@ -88,7 +88,7 @@ class CommunityWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 NewsKind.Roar -> (if (news.many > 1) words.resources.getQuantityString(R.plurals.news_roars, news.many - 1, news.who, news.many - 1) else words.getString(R.string.news_roar, news.who)) to news.title.orEmpty()
                 NewsKind.Friend -> words.getString(R.string.friends_added, news.who) to words.getString(R.string.news_friend_text)
                 NewsKind.Joined -> (if (news.many > 1) words.resources.getQuantityString(R.plurals.news_joined, news.many - 1, news.who, news.many - 1) else words.getString(R.string.news_joined_one, news.who)) to news.title.orEmpty()
-                NewsKind.Over -> words.getString(R.string.news_over, news.title.orEmpty()) to (if (news.who.isEmpty()) words.getString(R.string.news_over_text) else if (news.who == me) words.getString(R.string.challenge_won_me) else words.getString(R.string.challenge_won, news.who))
+                NewsKind.Over -> words.getString(R.string.news_over, news.title.orEmpty()) to (if (news.who.isEmpty()) words.getString(R.string.news_over_text) else if (news.many > 1) words.getString(R.string.challenge_tied, news.who) else if (news.who == me) words.getString(R.string.challenge_won_me) else words.getString(R.string.challenge_won, news.who))
                 null -> return
             }
             // Los rugidos de una misma publicación se juntan en un solo aviso

@@ -458,7 +458,8 @@
     </plurals>
     <string name="plans_scan">Escanear un QR compartido</string>
     <string name="plans_scan_invalid">Ese código no es de LionFitness</string>
-    <string name="plans_scan_failed">No se pudo abrir la cámara</string>
+    <string name="scan_failed">No se pudo abrir la cámara. Escribe el código</string>
+    <string name="scan_preparing">Preparando la cámara. Se abre sola</string>
     <string name="plans_new">Crear desde cero</string>
     <string name="plans_in_use">En uso</string>
     <string name="plans_favorite">Favorita</string>
@@ -3115,6 +3116,7 @@
     <string name="gym_member_paused_note">No cuenta como vencida ni se le avisa</string>
     <string name="gym_member_delete">Dar de baja</string>
     <string name="gym_member_code">Su código</string>
+    <string name="gym_member_joined">%1$s ya está dentro</string>
     <string name="gym_member_qr">Código para unirse al gimnasio</string>
     <string name="gym_member_code_note">Que lo lea desde Comunidad, en su teléfono. Vale una sola vez.</string>
     <string name="gym_members_none">Aún no hay socios</string>
@@ -3333,6 +3335,8 @@
     <string name="feed_write">Contar algo</string>
     <string name="feed_write_hint">¿Qué tal hoy?</string>
     <string name="feed_settings">Ajustes de Comunidad</string>
+    <string name="feed_delete_sure">¿Seguro?</string>
+    <string name="challenge_nobody_yet">Aún no ha sumado nadie</string>
     <string name="feed_enter_title">Mira cómo entrena tu gente</string>
     <string name="feed_enter_note">Entrenos, récords y rutinas de tus amigos y de tu gimnasio. Tú decides qué cuentas.</string>
     <string name="feed_enter">Entrar en Comunidad</string>
@@ -3505,6 +3509,8 @@
     <string name="challenge_nobody">Nadie llegó a entrenar</string>
     <string name="challenge_won">Ganó %1$s</string>
     <string name="challenge_won_me">¡Ganaste!</string>
+    <string name="challenge_tied">Empate entre %1$s</string>
+    <string name="challenge_tied_me">Empataste con %1$s</string>
     <string name="challenge_by">Lo lanzó %1$s</string>
     <string name="challenge_leave">Salir del reto</string>
     <string name="challenge_delete">Borrar el reto</string>

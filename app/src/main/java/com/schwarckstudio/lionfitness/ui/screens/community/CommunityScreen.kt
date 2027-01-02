@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.domain.logic.FeedFilter
@@ -102,7 +104,22 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     // La publicación con la que se está haciendo algo, por su id
     var open by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(state.hasAccount) { viewModel.refresh(); gyms.refresh() }
+    // Lo que se iba a hacer antes de tener que entrar: se sigue por ahí
+    var after by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.hasAccount) {
+        gyms.refresh()
+        viewModel.refresh()?.join()
+        if (state.hasAccount && sheet == null) after?.let { next ->
+            val isReady = next == JOIN_GYM || viewModel.isIn()
+            sheet = if (isReady) next.takeIf { it != ENTER } else ENTER
+            if (isReady) after = null
+        }
+    }
+    // Al volver a la app, lo que haya pasado mientras tanto
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshIfOld()
+        onPauseOrDispose {}
+    }
     ProblemToast(state.problem, viewModel::problemShown)
     ProblemToast(gym.problem, gyms::problemShown)
     ConfigureTopBar(
@@ -111,7 +128,7 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
         menuItems = listOf(TopBarMenuItem(stringResource(R.string.feed_settings), { navigator.navigate(Screen.SettingsPage(SettingsSection.Community)) }, UiIcons.Settings))
     )
     if (state.isLoading || gym.isLoading) return
-    val close = { sheet = null; open = null }
+    val close = { sheet = null; open = null; after = null }
     var filter by rememberSaveable { mutableStateOf(FeedFilter.All) }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -119,7 +136,7 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
     when (sheet) {
         JOIN_GYM -> JoinSheet(gym.isWorking, { code -> gyms.join(code) { close(); viewModel.refresh(); navigator.navigate(Screen.Gym(it)) } }, close)
         PACK -> PackSheet(close)
-        ENTER -> EnterSheet(state, viewModel, close)
+        ENTER -> EnterSheet(state, viewModel, close, onEntered = { sheet = after?.takeIf { it != ENTER }; open = null; after = null })
         FRIENDS -> state.me?.let { FriendsSheet(it, state.isWorking, viewModel, close) }
         WRITE -> WriteSheet(gym.gyms, viewModel, onPosted = { scope.launch { list.animateScrollToItem(0) } }, onDismiss = close)
         COMMENTS -> if (item != null) CommentsSheet(item, state, viewModel, close)
@@ -131,9 +148,14 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
     val toasts = LocalToasts.current
     val actions = FeedActions(
         onRoar = { if (state.me == null) sheet = ENTER else viewModel.roar(it.id, !it.roared) }, onComments = { open = it.id; sheet = COMMENTS }, onMenu = { open = it.id; sheet = MENU },
-        onKeep = { post -> viewModel.keepRoutine(post) { toasts.show(saved, LionTone.Success); navigator.navigate(Screen.RoutineDetail(it)) } }, onGym = { navigator.navigate(Screen.Gym(it)) }, onGo = { viewModel.go(it.id, !it.goes) }
+        onKeep = { post -> viewModel.keepRoutine(post) { toasts.show(saved, LionTone.Success); navigator.navigate(Screen.RoutineDetail(it)) } }, onGym = { navigator.navigate(Screen.Gym(it)) }, onGo = { viewModel.go(it.id, !it.goes) },
+        nameOf = { id, told -> state.names[id] ?: told }
     )
-    val withAccount = { next: String -> if (!state.hasAccount) navigator.navigate(Screen.Login) else sheet = if (state.me == null && next != JOIN_GYM) ENTER else next }
+    val withAccount = { next: String ->
+        val isReady = state.hasAccount && (state.me != null || next == JOIN_GYM)
+        if (isReady) sheet = next else after = next
+        if (!state.hasAccount) navigator.navigate(Screen.Login) else if (!isReady) sheet = ENTER
+    }
     val hasGym = state.community.feed.any { it.gym != null }
     val hasFriends = !state.me?.friends.isNullOrEmpty()
     val shown = remember(state.community.feed, filter) { state.community.feed.from(filter) }
@@ -145,7 +167,7 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
         if (me != null) item(key = "write") { WritePill(me.person) { sheet = WRITE } }
         else item(key = "enter") {
             EmptyPoster(stringResource(R.string.feed_enter_title), stringResource(R.string.feed_enter_note), LionTheme.colors.RoutineCyan, button = {
-                PosterPill({ if (state.hasAccount) sheet = ENTER else navigator.navigate(Screen.Login) }, filled = true) { ink ->
+                PosterPill({ if (state.hasAccount) sheet = ENTER else { after = ENTER; navigator.navigate(Screen.Login) } }, filled = true) { ink ->
                     Text(stringResource(if (state.hasAccount) R.string.feed_enter else R.string.gym_sign_in), color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold))
                 }
             }) { PosterArt(UiIcons.Community) }
@@ -208,8 +230,10 @@ private fun CommunityTile(icon: ImageVector, title: String, note: String, color:
     ) {
         Icon(icon, null, Modifier.size(LionIcon.Large), if (color != null) ink else colors.AccentText)
         Column {
-            Text(title, color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(note, color = if (color != null) ink else colors.TextSecondary, style = LionType.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Hay sitio para tres renglones entre los dos
+            var used by remember(title) { mutableIntStateOf(1) }
+            Text(title, color = ink, style = LionType.body.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = { used = it.lineCount })
+            Text(note, color = if (color != null) ink else colors.TextSecondary, style = LionType.caption, maxLines = 3 - used, overflow = TextOverflow.Ellipsis)
         }
     }
 }

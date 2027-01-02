@@ -43,6 +43,12 @@ fun GroupChallenge.withMine(value: Int): GroupChallenge {
 /** Quien va por delante. Nadie, si aún no ha entrenado nadie. */
 fun GroupChallenge.leader() = top.minByOrNull { it.place }?.takeIf { it.value > 0 }
 
+/** Quienes van primeros: más de uno si empatan. El servidor los numera por orden de llegada, y eso no le da la victoria a nadie. */
+fun GroupChallenge.leaders(): List<ChallengePerson> = leader()?.let { best -> top.filter { it.value == best.value }.sortedBy { it.place } }.orEmpty()
+
+/** El puesto de alguien: quien lleva lo mismo comparte puesto. De quien no cabe entre los primeros solo se sabe el que dice el servidor. */
+fun GroupChallenge.placeOf(person: ChallengePerson): Int = if (person.place > top.size) person.place else 1 + top.count { it.value > person.value }
+
 /** Hasta cuándo dura un reto que empieza hoy. */
 enum class ChallengeSpan {
     Week, Seven, Thirty, Month;

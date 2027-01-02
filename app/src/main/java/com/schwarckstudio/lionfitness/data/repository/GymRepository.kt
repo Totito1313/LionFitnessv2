@@ -62,8 +62,6 @@ class GymRepository @Inject constructor(
     /** Los míos, con lo último que se supo de ellos. */
     val gyms: Flow<List<MyGym>> = saved.onStart { load() }.filterNotNull()
 
-    val hasAccount: Boolean get() = auth.currentUserOrNull() != null
-
     private suspend fun load() = lock.withLock {
         if (saved.value != null) return@withLock
         saved.value = withContext(Dispatchers.IO) {
@@ -98,7 +96,7 @@ class GymRepository @Inject constructor(
     suspend fun forget() = keep(emptyList())
 
     suspend fun refresh() {
-        if (!hasAccount) return forget()
+        if (auth.isSignedOut) return forget()
         keep(asking { postgrest.rpc("my_gyms").decodeAs<List<MyGym>>() })
     }
 
@@ -131,7 +129,7 @@ class GymRepository @Inject constructor(
 
     /** Pone al día lo que ya se quiso enseñar. Se llama tras entrenar y una vez al día. */
     suspend fun sendShares() {
-        if (!hasAccount) return
+        if (auth.isSignedOut) return
         val mine = gyms.first().mapNotNull { it.takeIf { one -> one.membership != null }?.gym?.id }.toSet()
         settings.gymShares.first().filterKeys { it in mine }.forEach { (gymId, share) -> send(gymId, share) }
     }
@@ -187,6 +185,9 @@ class GymRepository @Inject constructor(
     suspend fun members(gymId: String): List<Membership> =
         asking { postgrest.from("gym_members").select { filter { eq("gym_id", gymId) }; order("expires_on", Order.ASCENDING, nullsFirst = false) }.decodeList<Membership>() }
 
+    /** Si ya se leyó el código de esa ficha: la cuenta que entró, o null. Una pregunta pequeña, para mientras se enseña. */
+    suspend fun hasJoined(memberId: String): Boolean = asking { postgrest.from("gym_members").select(Columns.list("id", "user_id")) { filter { eq("id", memberId) } }.decodeSingleOrNull<Membership>() }?.userId != null
+
     suspend fun saveMember(gymId: String, member: Membership) {
         val body = buildJsonObject {
             put("name", member.name.trim()); put("plan", member.plan.clean()); put("expires_on", member.expiresOn); put("paused", member.paused)
@@ -210,7 +211,7 @@ class GymRepository @Inject constructor(
     suspend fun training(gymId: String): List<SharedTraining> =
         asking { postgrest.from("gym_shares").select(Columns.list("user_id", "name", "summary", "updated_at")) { filter { eq("gym_id", gymId) }; order("name", Order.ASCENDING) }.decodeList<SharedTraining>() }
 
-    private fun me(): String = auth.currentUserOrNull()?.id ?: throw GymException(GymProblem.NoAccount)
+    private fun me(): String = auth.currentUserOrNull()?.id ?: throw GymException(if (auth.isSignedOut) GymProblem.NoAccount else GymProblem.Offline)
 
     private fun String?.clean(): String? = this?.trim()?.ifEmpty { null }
 

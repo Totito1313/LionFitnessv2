@@ -17,7 +17,12 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -39,6 +44,12 @@ class ExerciseRepository @Inject constructor(
     }
 
     /** El catálogo entero, en cualquier idioma: para ponerle nombre a lo que ya se entrenó. */
+    /** Cómo se llaman en este teléfono los ejercicios de [ids]. Para lo que cuenta otra persona, que puede venir en otro idioma. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun namesOf(ids: Flow<Set<String>>): Flow<Map<String, String>> = ids.distinctUntilChanged().flatMapLatest { asked ->
+        if (asked.isEmpty()) flowOf(emptyMap()) else exerciseDao.getAllExercises().map { all -> all.filter { it.id in asked }.associate { it.id to it.toDomain().name } }
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
     fun getAllExercises(): Flow<List<Exercise>> = exerciseDao.getAllExercises().map { list -> list.map { it.toDomain() } }
 
     fun getExerciseById(id: String): Flow<Exercise?> {
