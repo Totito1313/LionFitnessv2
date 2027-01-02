@@ -91,7 +91,8 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 when (intent.action) {
                     TrainingReminder.ACTION_RING -> reminder.remind()
-                    SupplementReminder.ACTION_RING -> needs.supplements().remind(intent)
+                    // Avisa y pone la siguiente en schedule(), aquí abajo
+                    SupplementReminder.ACTION_RING -> Unit
                     SupplementReminder.ACTION_TAKEN -> needs.supplements().take(intent)
                     // Otro día u otra hora: lo de fuera de la app también cambia
                     else -> needs.surfaces().refresh()

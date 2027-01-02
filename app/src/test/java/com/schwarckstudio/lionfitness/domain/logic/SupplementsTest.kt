@@ -59,6 +59,7 @@ class SupplementsTest {
         assertEquals(listOf("creatine"), due(9, 4))
         assertEquals("an hour late it still tells", listOf("creatine"), due(10, 0))
         assertEquals("already taken", emptyList<String>(), due(9, 4, listOf(creatine.took(today, 540))))
+        assertEquals("the phone was off all day", listOf("coffee"), due(23, 0))
     }
 
     @Test

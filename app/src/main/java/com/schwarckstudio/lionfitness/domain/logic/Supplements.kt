@@ -60,10 +60,14 @@ fun nextReminder(now: LocalDateTime, plans: List<SupplementPlanEntity>, intakes:
     }
 }
 
-/** De lo que hay que avisar al sonar: lo que tocaba desde [since], la hora para la que se puso la alarma, y sigue sin tomarse. Android puede hacerla sonar tarde, hasta pasada la medianoche. */
+/** Lo que tocaba hace más que esto ya no se avisa: el teléfono pudo estar apagado días. */
+private const val TOO_LATE_HOURS = 12L
+
+/** De lo que hay que avisar: lo que tocaba desde [since], la hora para la que se puso la alarma, y sigue sin tomarse. Android puede hacerla sonar tarde, hasta pasada la medianoche. */
 fun dueSince(since: LocalDateTime, now: LocalDateTime, plans: List<SupplementPlanEntity>, intakes: List<SupplementIntakeEntity>): List<Dose> {
     val asked = plans.filter { it.remind }
-    return listOf(now.toLocalDate().minusDays(1), now.toLocalDate()).flatMap { dosesOn(it, asked, intakes) }.filter { !it.isTaken && it.at in since..now }
+    val from = maxOf(since, now.minusHours(TOO_LATE_HOURS))
+    return listOf(now.toLocalDate().minusDays(1), now.toLocalDate()).flatMap { dosesOn(it, asked, intakes) }.filter { !it.isTaken && it.at in from..now }
 }
 
 /** Las hechas y las que tocaban en los últimos [days] días. Las de hoy que aún no llegan no cuentan, ni las que se pasaron el día que se apuntó: quizá ya era tarde. */

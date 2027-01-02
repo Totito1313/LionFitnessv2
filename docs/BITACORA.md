@@ -12,8 +12,8 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Play Console, con el autor:** Play Integrity y cómo se instala la prueba cerrada en el reloj ([`PLAY_CONSOLE.md`](PLAY_CONSOLE.md)).
 
 **Comprobado en un emulador con Android 14:** apuntar, el aviso a su hora, marcarlo desde la notificación y la ficha, en claro y en oscuro. Salieron dos fallos, ya corregidos: buscar con un apartado puesto decía que no existía, y el primer día contaba
-como olvidada una hora que ya había pasado. Después, con la release armada con `-Previsar` y en inglés, salió otro: un aviso que Android retrasara más de media hora no decía nada, y uno de las 23:50 se perdía al cambiar de día. Ahora la alarma
-lleva la hora para la que se puso y avisa de todo lo que tocaba desde entonces.
+como olvidada una hora que ya había pasado. Después, con la release armada con `-Previsar` y en inglés, salió otro: una toma se quedaba sin aviso si Android retrasaba la alarma más de media hora, si era justo antes de
+medianoche, o si otra cosa despertaba a la app antes (el recordatorio de entrenar a la misma hora). Ahora la app guarda para qué hora estaba puesta, y quien llegue primero avisa, una sola vez.
 
 **Sin comprobar**
 - De cada estudio se leyó la conclusión del resumen, no el artículo. La situación legal, solo en EE. UU., Reino Unido y Australia.

@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.edit
 import com.schwarckstudio.lionfitness.MainActivity
 import com.schwarckstudio.lionfitness.R
 import com.schwarckstudio.lionfitness.data.local.dao.SupplementDao
@@ -24,26 +25,33 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * El aviso de lo que se toma, siempre el de la próxima toma; al sonar avisa de todas las de ese rato y pone el siguiente.
  * Son dos alarmas a la misma hora porque ninguna basta: una llega en diez minutos pero espera si el teléfono duerme, y la otra lo despierta pero puede tardar una hora. La que suena antes mueve las dos.
+ *
+ * Se guarda para qué hora están puestas. Quien llegue primero pasada esa hora, sea la alarma, otro recordatorio o abrir la app, avisa; si no, al poner la siguiente se perdería la que venía con retraso.
  */
 @Singleton
 class SupplementReminder @Inject constructor(@ApplicationContext private val context: Context, private val dao: SupplementDao) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val saved = context.getSharedPreferences("supplement_reminder", Context.MODE_PRIVATE)
+    private val oneAtATime = Mutex()
 
-    suspend fun schedule() {
+    suspend fun schedule() = oneAtATime.withLock {
         val now = LocalDateTime.now()
-        val next = nextReminder(now, dao.getPlans().first(), taken(now.toLocalDate())) ?: return listOf(ID, ID_IDLE).forEach { alarms.cancel(ring(it, now)) }
+        saved.getString(SET_FOR, null)?.let(LocalDateTime::parse)?.takeIf { it <= now }?.let { remind(it, now) }
+        val next = nextReminder(now, dao.getPlans().first(), taken(now.toLocalDate()))
+        saved.edit { putString(SET_FOR, next?.toString()) }
+        if (next == null) return@withLock listOf(ID, ID_IDLE).forEach { alarms.cancel(ring(it)) }
         val at = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        alarms.setWindow(AlarmManager.RTC_WAKEUP, at, TEN_MINUTES, ring(ID, next))
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring(ID_IDLE, next))
+        alarms.setWindow(AlarmManager.RTC_WAKEUP, at, TEN_MINUTES, ring(ID))
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ring(ID_IDLE))
     }
 
-    suspend fun remind(intent: Intent) {
-        val now = LocalDateTime.now()
-        val since = intent.getStringExtra(SINCE)?.let(LocalDateTime::parse) ?: now.minusMinutes(30)
+    private suspend fun remind(since: LocalDateTime, now: LocalDateTime) {
         val due = dueSince(since, now, dao.getPlans().first(), taken(now.toLocalDate().minusDays(1)))
         if (due.isEmpty()) return
         val words = AppLanguage.wrap(context)
@@ -76,14 +84,14 @@ class SupplementReminder @Inject constructor(@ApplicationContext private val con
 
     private suspend fun taken(from: LocalDate) = dao.getIntakes(from.toEpochDay()).first()
 
-    private fun ring(id: Int, at: LocalDateTime): PendingIntent =
-        PendingIntent.getBroadcast(context, id, Intent(context, ReminderReceiver::class.java).setAction(ACTION_RING).putExtra(SINCE, at.toString()), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun ring(id: Int): PendingIntent =
+        PendingIntent.getBroadcast(context, id, Intent(context, ReminderReceiver::class.java).setAction(ACTION_RING), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     companion object {
         const val ACTION_RING = "com.schwarckstudio.lionfitness.SUPPLEMENT"
         const val ACTION_TAKEN = "com.schwarckstudio.lionfitness.SUPPLEMENT_TAKEN"
         private const val CHANNEL = "supplements"
-        private const val SINCE = "since"
+        private const val SET_FOR = "set_for"
         private const val DOSES = "doses"
         private const val ID = 9
         private const val ID_IDLE = 10
