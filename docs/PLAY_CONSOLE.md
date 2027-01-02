@@ -182,7 +182,7 @@ No se recogen: ubicación, contactos, fotos, audio, archivos, historial de naveg
 
 ## Declaración de apps de salud
 
-Funciones: **actividad y forma física** y **control del peso**. No es un producto sanitario.
+Funciones: **Actividad y forma física**, **Nutrición y control del peso** (metas de peso, kilocalorías de una fase, proteína) y **Gestión del sueño**, porque con `READ_SLEEP` enseña cuánto durmió y cómo ha ido, y lo declarado tiene que cuadrar con los permisos. De *Medicina*, ninguna: no es un producto sanitario.
 
 | Permiso de Health Connect | Por qué |
 |---|---|
