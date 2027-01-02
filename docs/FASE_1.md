@@ -105,6 +105,17 @@ dónde va cada quien. Los pesos de uno se enseñan solo si quiere. No hace falta
 - **Se puede denunciar y bloquear.** Lo denunciado deja de verse al momento; con tres denuncias se esconde a todos hasta que se revise. Google Play lo exige.
 - Los permisos los decide el servidor: qué ve cada quien sale de `community_feed`, no de la app.
 
+### 6.1 Lo que cambia en la 1.1
+
+Elegido por el autor el 2 de enero de 2027, y dibujado en [el lienzo](https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9) (páginas 10 a 91). Falta su visto bueno para programarlo.
+
+- **Círculo cerrado.** Dos puertas: los amigos, por QR, enlace o código, y la gente del gimnasio que enciende que la vean. No hay buscador ni lista de usuarios.
+- **Con el QR delante se añaden al momento; por enlace o código, hay que aceptar.** Es una propuesta: hoy el código añade sin preguntar.
+- **Los entrenos se cuentan solos a los 15 minutos de terminarlos**, si la persona lo elige. La primera vez se pregunta. Cambia la regla de arriba de que no se cuenta nada solo.
+- **«Quizá los conoces»** sale del gimnasio, de la manada y de amigos en común. Los contactos, con el selector de Android, que no pide permiso: Google Play restringe `READ_CONTACTS` desde octubre de 2026.
+- **Mensajes entre amigos.** Propuesta: 30 días en el servidor, y en el teléfono se quedan.
+- **Menos consultas:** una sola al abrir, con lo nuevo, en vez de cuatro; avisos push en vez de preguntar cada tres horas; y la gente del gimnasio de 30 en 30, solo al entrar en su lista.
+
 ## 7. Reloj Samsung
 
 > El plan al día está en [`RELOJ.md`](RELOJ.md).

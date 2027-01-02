@@ -3,6 +3,27 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 2 de enero de 2027, segunda tanda · Comunidad elegida y Suplementos en revisión
+
+**Hecho**
+- **Comunidad, todo junto:** con lo que eligió el autor, 42 pantallas y hojas seguidas, en claro y en oscuro, enlazadas para recorrerlas ([el lienzo](https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9), páginas 10 a 91). [Lo decidido](FASE_1.md#61-lo-que-cambia-en-la-11).
+- **Suplementos** (LF-434): catálogo, tomas y avisos, con 180 estudios de PubMed y las páginas de AIS, EFSA, FDA, USADA, DEA y NHS ([cómo es](SUPLEMENTOS.md)). La hoja para el profesional: https://claude.ai/artifact/LryEgMfbPzTSBd1Uu6FNcD.
+- **La base de datos pasa a la 36**, con su migración y su prueba.
+- **Play Console, con el autor:** Play Integrity y cómo se instala la prueba cerrada en el reloj ([`PLAY_CONSOLE.md`](PLAY_CONSOLE.md)).
+
+**Comprobado en un emulador con Android 14:** apuntar, el aviso a su hora, marcarlo desde la notificación y la ficha, en claro y en oscuro. Salieron dos fallos, ya corregidos: buscar con un apartado puesto decía que no existía, y el primer día contaba
+como olvidada una hora que ya había pasado.
+
+**Sin comprobar**
+- De cada estudio se leyó la conclusión del resumen, no el artículo. La situación legal, solo en EE. UU., Reino Unido y Australia.
+- Los avisos con el teléfono horas en reposo: pueden llegar unos minutos tarde.
+- La prueba cerrada en el reloj del autor.
+
+**Por dónde seguir**
+1. El visto bueno del autor al recorrido de Comunidad. Después, primero el servidor (solicitudes, visibilidad, una sola consulta) y luego las pantallas.
+2. Lo que diga el profesional de Suplementos.
+3. Su repaso de cómo se entienden el reloj y el teléfono, y lo encontrado en el repaso de abajo.
+
 ## 2 de enero de 2027 · Empieza la 1.1: repaso del código y Comunidad en dibujos
 
 **Hecho**

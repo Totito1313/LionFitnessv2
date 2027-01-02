@@ -65,6 +65,7 @@ Cada versión final, y cada tanda de cambios que haya que probar, termina con lo
 
 - **`scripts/armar_release.sh`** los arma como Google Play (R8, código y recursos, perfil base, sacados del AAB) y los firma. Lo que R8 no puede quitar está en `app/proguard-rules.pro`.
 - **Sin cuenta** se entra con «Seguir sin cuenta», como cualquiera.
+- **Lo que está en revisión** (Suplementos, LF-434) no va en lo que sube a Google Play. Con `scripts/armar_release.sh salida -Previsar` sale «LionFitness Revisión», que se instala al lado de la de la tienda.
 - **Subidos a GitHub** (*Releases*, como versión previa) o a Drive, y con el enlace en el mensaje final. Si la sesión no
   tiene permiso para crear *releases*, se mandan los archivos por el chat.
 - **Al instalar por ADB, mirar antes a qué aparato va.** El teléfono y el reloj comparten paquete y firma: Android deja poner la app del reloj encima de la del teléfono sin avisar, y como su
@@ -95,6 +96,7 @@ python3 scripts/build_exercise_catalog.py               # rehace el catálogo in
 python3 scripts/build_server_exercises.py               # nombres y repetidos del catálogo del servidor
 python3 scripts/capturas/capturas.py                    # todas las pantallas, en claro y oscuro
 java scripts/figuras/Figuras.java                       # redibuja las figuras de los ejercicios
+python3 scripts/suplementos/arma.py                     # rehace las fichas de suplementos
 ```
 
 En cada push, GitHub Actions corre lo mismo y deja el APK en la pestaña *Actions*.

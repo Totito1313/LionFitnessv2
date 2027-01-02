@@ -1,0 +1,43 @@
+# Lo que comparten las sustancias de una misma clase. e efectos, c quién no debe usarla. español || inglés
+@pep
+e: Lo que se vende por internet puede llevar otra cosa, bacterias o metales. Infecciones donde se pincha. || What is sold online may contain something else, bacteria or metals. Infections at the injection site.
+c: Cáncer, actual o pasado, embarazo, lactancia y menores. || Current or past cancer, pregnancy, breastfeeding and minors.
+@gh
+e: Retención de agua, dolor de articulaciones, más azúcar en la sangre. Con años, no se sabe si alimenta tumores. || Water retention, joint pain, higher blood sugar. Over years, it is not known whether it feeds tumors.
+c: Cáncer, actual o pasado, diabetes, apnea del sueño, embarazo y menores con huesos en crecimiento. || Current or past cancer, diabetes, sleep apnea, pregnancy and minors whose bones are growing.
+@glp
+e: Pérdida de músculo junto con la grasa. Al dejarla, el peso suele volver. || Muscle loss along with fat. When stopped, weight usually returns.
+c: Cáncer medular de tiroides o su antecedente familiar, pancreatitis, embarazo y trastornos de la conducta alimentaria. || Medullary thyroid cancer or a family history of it, pancreatitis, pregnancy and eating disorders.
+@ins
+e: Bajadas de azúcar graves, falta de potasio, más grasa. || Severe blood sugar lows, low potassium, more fat.
+c: Toda persona sin diabetes y sin un médico que la siga. || Anyone without diabetes and without a doctor following them.
+@sarm
+e: Daño del hígado, infarto, ictus, infertilidad y testículos más pequeños, según la FDA. Apagan la testosterona propia. De 44 productos analizados, solo la mitad llevaba un SARM. || Liver damage, heart attack, stroke, infertility and smaller testicles, according to the FDA. They shut down your own testosterone. Of 44 products tested, only half contained a SARM.
+c: Hígado, corazón, colesterol alto, embarazo, búsqueda de un hijo y menores. || Liver or heart disease, high cholesterol, pregnancy, trying for a child, and minors.
+@cel
+e: Nadie ha comprobado que sea segura en personas. || Nobody has shown it is safe in people.
+c: Todo el mundo. || Everyone.
+@aas
+e: Triple riesgo de infarto y casi nueve veces más de enfermedad del músculo del corazón. Infertilidad, pecho, acné, caída del pelo, cambios de ánimo y dependencia. En mujeres, voz grave y vello, que no se van. || Triple the risk of heart attack and nearly nine times more heart muscle disease. Infertility, breast growth, acne, hair loss, mood changes and dependence. In women, a deeper voice and facial hair, which do not go away.
+c: Corazón, tensión, coágulos, cáncer de próstata o de mama, apnea, embarazo, búsqueda de un hijo y menores: cierran el crecimiento. || Heart disease, blood pressure, clots, prostate or breast cancer, sleep apnea, pregnancy, trying for a child, and minors: they stop growth.
+@aas17
+e: Los de pastilla castigan además el hígado y hunden el colesterol bueno. Comparten lo demás: triple riesgo de infarto, infertilidad, pecho, cambios de ánimo y, en mujeres, voz grave y vello que no se van. || The pill forms also punish the liver and crush good cholesterol. They share the rest: triple the risk of heart attack, infertility, breast growth, mood changes and, in women, a deeper voice and facial hair that do not go away.
+c: Hígado, corazón, tensión, coágulos, cáncer de próstata o de mama, embarazo, búsqueda de un hijo y menores: cierran el crecimiento. || Liver or heart disease, blood pressure, clots, prostate or breast cancer, pregnancy, trying for a child, and minors: they stop growth.
+@est
+e: Falta de potasio, calambres, insomnio, corazón más grande. || Low potassium, cramps, insomnia, enlarged heart.
+c: Corazón, tensión, tiroides, diabetes, embarazo y junto con otros estimulantes. || Heart disease, blood pressure, thyroid, diabetes, pregnancy and alongside other stimulants.
+@tir
+e: Pulso rápido, sudor, insomnio, ansiedad. || Fast heartbeat, sweating, insomnia, anxiety.
+c: Corazón, huesos frágiles y toda persona con la tiroides sana. || Heart disease, brittle bones and anyone with a healthy thyroid.
+@vet
+e: Fiebre, sudor, pulso muy rápido, muerte. || Fever, sweating, very fast heartbeat, death.
+c: Todo el mundo. || Everyone.
+@fer
+e: Cambian todo el equilibrio de hormonas. || They shift the whole hormone balance.
+c: Coágulos, hígado, embarazo y toda persona sin un médico que haga análisis. || Clots, liver disease, pregnancy and anyone without a doctor running blood tests.
+@epo
+e: Tensión alta, dolor de cabeza. || High blood pressure, headache.
+c: Tensión alta, coágulos, cáncer. || High blood pressure, clots, cancer.
+@diu
+e: Deshidratación y fallo del riñón. || Dehydration and kidney failure.
+c: Riñón, corazón, gota, embarazo y toda persona sin receta. || Kidney or heart disease, gout, pregnancy and anyone without a prescription.

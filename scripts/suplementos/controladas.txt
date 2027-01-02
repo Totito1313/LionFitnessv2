@@ -1,0 +1,351 @@
+# Sustancias que no son suplementos. Información, sin cantidades ni para qué objetivo.
+# @id grupo estado(aprobada: es o fue medicina para una enfermedad, estudio: solo en estudios, animales: sin estudios útiles en personas) antidopaje(2 prohibida, 0 permitida, 3 hay que consultarla) clase referencias
+# n nombre, a otros nombres, q qué es, s para qué se ha estudiado y qué se vio, e riesgos propios, l situación legal. español || inglés
+@bpc157 peptidos estudio 2 pep 42885452 40756949 40131143 fda_bulk fr_pep usada27
+n: BPC-157 || BPC-157
+a: body protection compound
+q: Un trozo de proteína hecho en laboratorio, inspirado en el jugo del estómago. || A lab-made protein fragment inspired by stomach juice.
+s: En animales acelera la curación de tendones. En personas solo hay unos pocos estudios pequeños y sin grupo de comparación. La revisión de 2026 pide no usarlo fuera de un ensayo. || In animals it speeds tendon healing. In people there are only a few small studies with no comparison group. The 2026 review asks not to use it outside a trial.
+e: No se conocen a largo plazo. La FDA avisa de reacciones de defensa e impurezas. || Long-term effects are unknown. The FDA warns of immune reactions and impurities.
+l: No está aprobado en ningún país grande. En EE. UU., desde diciembre de 2026, una farmacia puede prepararlo con receta mientras se decide; eso no es una aprobación. || Not approved in any major country. In the US, since December 2026, a pharmacy may prepare it with a prescription while a decision is made; that is not an approval.
+@tb500 peptidos animales 2 pep 22962027 34346165 fda_bulk fr_pep usada27
+n: TB-500 || TB-500
+a: timosina beta-4, thymosin beta-4
+q: Un fragmento de la timosina beta-4, una proteína de la reparación de tejidos. || A fragment of thymosin beta-4, a tissue repair protein.
+s: La proteína entera se ha probado en voluntarios sanos para usarla en infartos. Del fragmento que se vende no hay ni un estudio en personas. || The whole protein has been tested in healthy volunteers for use in heart attacks. Of the fragment being sold there is not a single human study.
+e: No se conocen. || Unknown.
+l: Sin aprobar. Incluido en la misma tolerancia de EE. UU. que el BPC-157. || Not approved. Included in the same US tolerance as BPC-157.
+@cjc1295 peptidos estudio 2 gh 16352683 28400207 fda_bulk usada27
+n: CJC-1295 || CJC-1295
+a: DAC, mod GRF
+q: Copia alargada de la señal que pide hormona de crecimiento. || A long-lasting copy of the signal that calls for growth hormone.
+s: En adultos sanos sube la hormona de crecimiento y el IGF-1 durante días. No se ha demostrado que dé músculo ni fuerza. || In healthy adults it raises growth hormone and IGF-1 for days. It has not been shown to build muscle or strength.
+e: La FDA recoge subida del pulso y bajadas de tensión. || The FDA records a faster heart rate and drops in blood pressure.
+l: Sin aprobar. || Not approved.
+@ipamorelina peptidos estudio 2 gh 25331030 28400207 fda_bulk usada27
+n: Ipamorelina || Ipamorelin
+q: Imita a la grelina, la hormona del hambre, para liberar hormona de crecimiento. || It mimics ghrelin, the hunger hormone, to release growth hormone.
+s: Se probó para despertar el intestino tras una operación y no ganó al placebo. || It was tested to restart the gut after surgery and did not beat placebo.
+e: La FDA cita efectos graves, incluso una muerte, al darla en vena. || The FDA cites serious effects, including a death, when given by vein.
+l: Sin aprobar. || Not approved.
+@ghrp peptidos estudio 2 gh 28400207 usada27 ais_d
+n: GHRP-2 y GHRP-6 || GHRP-2 and GHRP-6
+a: pralmorelina, hexarelina
+q: Péptidos que liberan hormona de crecimiento. || Peptides that release growth hormone.
+s: Suben la hormona durante un rato. Se han usado para comprobar si la hipófisis funciona. || They raise the hormone for a while. They have been used to check whether the pituitary works.
+e: Mucha hambre, retención de agua y más cortisol. || Strong hunger, water retention and more cortisol.
+l: Sin aprobar para deporte ni para estética en ningún sitio. || Not approved for sport or looks anywhere.
+@sermorelina peptidos aprobada 2 gh 18031173 18046908
+n: Sermorelina || Sermorelin
+a: GHRH 1-29
+q: El principio de la señal natural de la hormona de crecimiento. || The first stretch of the natural growth hormone signal.
+s: Fue medicina para niños con falta de hormona de crecimiento. Se retiró de la venta. || It was a medicine for children lacking growth hormone. It was withdrawn from sale.
+e: Dolor donde se pincha, rubor, dolor de cabeza. || Pain at the injection site, flushing, headache.
+l: Solo con receta donde se prepara. || Prescription only where it is prepared.
+@tesamorelina peptidos aprobada 2 gh 41545261 28832410
+n: Tesamorelina || Tesamorelin
+a: Egrifta
+q: Otra copia de la señal de la hormona de crecimiento. || Another copy of the growth hormone signal.
+s: Medicina para la grasa del vientre en personas con VIH. Baja la grasa de dentro, no la de debajo de la piel. || A medicine for belly fat in people with HIV. It lowers deep fat, not the fat under the skin.
+e: Dolor de articulaciones y músculos, hormigueo, reacción en la piel. || Joint and muscle pain, tingling, skin reaction.
+l: Con receta en EE. UU., solo para eso. || Prescription in the US, only for that use.
+@aod9604 peptidos estudio 2 pep fda_bulk usada27
+n: AOD-9604 || AOD-9604
+q: La punta final de la hormona de crecimiento. || The tail end of growth hormone.
+s: Se probó para adelgazar y su desarrollo se abandonó. || It was tested for weight loss and its development was dropped.
+e: La FDA tiene avisos de efectos graves, sin causa clara. || The FDA has reports of serious effects, without a clear cause.
+l: Sin aprobar. || Not approved.
+@igf1 peptidos aprobada 2 gh 18376417 20443773 33434161 usada27
+n: IGF-1 || IGF-1
+a: mecasermina, LR3, Increlex
+q: La hormona que cumple las órdenes de la hormona de crecimiento. || The hormone that carries out growth hormone's orders.
+s: Medicina para niños con una falta grave y rara de IGF-1. || A medicine for children with a severe, rare lack of IGF-1.
+e: Bajadas de azúcar peligrosas. Crecimiento de órganos y posible impulso a tumores. || Dangerous blood sugar drops. Organ growth and a possible push to tumors.
+l: Con receta. La versión LR3 que se vende es de laboratorio, no para personas. || Prescription. The LR3 version on sale is for labs, not for people.
+@pegmgf peptidos animales 2 gh fda_bulk 18353722
+n: PEG-MGF || PEG-MGF
+a: factor de crecimiento mecánico
+q: Variante del IGF-1 que aparece al dañarse el músculo. || A variant of IGF-1 that appears when muscle is damaged.
+s: Sin estudios en personas. || No human studies.
+e: No se conocen. || Unknown.
+l: Sin aprobar. || Not approved.
+@ghkcu peptidos estudio 3 pep 26236730 fda_bulk
+n: GHK-Cu || GHK-Cu
+a: péptido de cobre, copper peptide
+q: Un péptido unido a cobre que lleva la sangre. || A copper-bound peptide found in blood.
+s: En crema se usa en cosmética para la piel. Inyectado casi no hay datos en personas. || As a cream it is used in skin cosmetics. Injected, there is almost no human data.
+e: Inyectado, riesgo de reacción de defensa. || Injected, risk of an immune reaction.
+l: La crema es un cosmético. Inyectado, sin aprobar. || The cream is a cosmetic. Injected, not approved.
+@melanotan peptidos animales 2 pep fda_bulk
+n: Melanotan II || Melanotan II
+a: péptido del bronceado, tanning peptide
+q: Imita a la hormona que oscurece la piel. || It mimics the hormone that darkens skin.
+s: Se vende para broncearse. No llegó a ser medicina. || Sold for tanning. It never became a medicine.
+e: La FDA cita melanoma, inflamación del cerebro, erecciones de horas y crisis de tensión. Oscurece los lunares. || The FDA cites melanoma, brain swelling, hours-long erections and blood pressure crises. It darkens moles.
+l: Sin aprobar. Varias autoridades avisan de no usarlo. || Not approved. Several authorities warn against using it.
+@motsc peptidos animales 2 pep 36761202 33473109 fda_bulk fr_pep
+n: MOTS-c || MOTS-c
+q: Péptido que fabrican las mitocondrias al hacer ejercicio. || A peptide the mitochondria make during exercise.
+s: En ratones viejos mejora la capacidad de correr. En personas no se ha probado dándolo como producto. || In old mice it improves running capacity. It has not been tested in people as a product.
+e: No se conocen. || Unknown.
+l: Sin aprobar. Incluido en la tolerancia de EE. UU. de 2026. || Not approved. Included in the 2026 US tolerance.
+@elamipretida peptidos aprobada 3 pep 41260682 37268435 fda_elam
+n: Elamipretida (SS-31) || Elamipretide (SS-31)
+a: Forzinity, SS-31
+q: Péptido que protege las mitocondrias. || A peptide that protects mitochondria.
+s: Aprobada en 2025 en EE. UU. para el síndrome de Barth, una enfermedad muy rara. En otra enfermedad del músculo no funcionó. || Approved in the US in 2025 for Barth syndrome, a very rare disease. In another muscle disease it did not work.
+e: Reacción donde se pincha. || Reaction at the injection site.
+l: Con receta, solo para esa enfermedad. || Prescription, only for that disease.
+@semax peptidos estudio 3 pep fda_bulk fr_pep
+n: Semax || Semax
+q: Péptido ruso inspirado en una hormona del estrés. || A Russian peptide inspired by a stress hormone.
+s: Se usa en Rusia tras un ictus. Fuera de allí faltan estudios de calidad. || Used in Russia after a stroke. Elsewhere, quality studies are missing.
+e: Poco conocidos. || Poorly known.
+l: Medicina en Rusia. Sin aprobar en EE. UU. ni en la Unión Europea. || A medicine in Russia. Not approved in the US or the European Union.
+@dsip peptidos estudio 2 pep 1299794 fda_bulk
+n: DSIP || DSIP
+a: emideltida, péptido del sueño delta
+q: Péptido que se pensó que daba sueño profundo. || A peptide thought to bring deep sleep.
+s: En insomnio crónico el efecto fue débil, y sus autores no le vieron utilidad. || In chronic insomnia the effect was weak, and its authors saw little use for it.
+e: Poco conocidos. || Poorly known.
+l: Sin aprobar. El comité de la FDA votó en contra en 2026. || Not approved. The FDA committee voted against it in 2026.
+@epitalon peptidos animales 2 pep 40141333 fda_bulk fr_pep
+n: Epitalon || Epitalon
+a: epithalon
+q: Péptido corto que se vende contra el envejecimiento. || A short peptide sold against aging.
+s: En células alarga los telómeros. Eso no demuestra que alargue la vida de nadie. || In cells it lengthens telomeres. That does not show it lengthens anyone's life.
+e: No se conocen. || Unknown.
+l: Sin aprobar. Incluido en la tolerancia de EE. UU. de 2026. || Not approved. Included in the 2026 US tolerance.
+@kpv peptidos animales 2 pep 18092346 fda_bulk fr_pep
+n: KPV || KPV
+q: Tres aminoácidos de una hormona que calma la inflamación. || Three amino acids from a hormone that calms inflammation.
+s: En ratones mejora la colitis. En personas, nada. || In mice it improves colitis. In people, nothing.
+e: No se conocen. || Unknown.
+l: Sin aprobar. Incluido en la tolerancia de EE. UU. de 2026. || Not approved. Included in the 2026 US tolerance.
+@semaglutida adelgazar aprobada 0 glp 33567185 39719170 fda_glp usada27
+n: Semaglutida || Semaglutide
+a: Ozempic, Wegovy, GLP-1
+q: Imita a una hormona del intestino que quita el hambre. || It mimics a gut hormone that curbs hunger.
+s: Medicina para la diabetes y la obesidad. En el estudio principal se perdió un 15 % del peso en 68 semanas. Parte de lo que se pierde es músculo. || A medicine for diabetes and obesity. The main trial saw 15% of body weight lost in 68 weeks. Part of what is lost is muscle.
+e: Náuseas, vómitos, piedras en la vesícula, pancreatitis. || Nausea, vomiting, gallstones, pancreatitis.
+l: Con receta. La FDA avisa de copias falsas o mal dosificadas. || Prescription. The FDA warns of fake or wrongly dosed copies.
+@tirzepatida adelgazar aprobada 0 glp 35658024 39719170 fda_glp
+n: Tirzepatida || Tirzepatide
+a: Mounjaro, Zepbound
+q: Imita a dos hormonas del intestino a la vez. || It mimics two gut hormones at once.
+s: Medicina para la diabetes y la obesidad. Se perdió entre un 15 y un 21 % del peso en 72 semanas. || A medicine for diabetes and obesity. Between 15 and 21% of body weight was lost in 72 weeks.
+e: Los mismos que la semaglutida. || The same as semaglutide.
+l: Con receta. || Prescription.
+@retatrutida adelgazar estudio 2 glp 37366315 42810372 drugs_reta
+n: Retatrutida || Retatrutide
+a: triple agonista
+q: Imita a tres hormonas a la vez. || It mimics three hormones at once.
+s: Da una pérdida de peso grande en los ensayos. Aún está en estudio. || It brings large weight loss in trials. It is still being studied.
+e: Náuseas, vómitos y pulso más rápido. || Nausea, vomiting and a faster heart rate.
+l: No aprobada a finales de 2026. Lo que se vende por internet no es la medicina. || Not approved as of late 2026. What is sold online is not the medicine.
+@mk677 hormonas estudio 2 gh 18981485 21067829 28400207 fda_bulk usada27
+n: MK-677 || MK-677
+a: ibutamoren, Nutrobal
+q: Pastilla que imita a la hormona del hambre. No es un SARM. || A pill that mimics the hunger hormone. It is not a SARM.
+s: En personas mayores dio un kilo más de masa magra en un año, sin más fuerza ni mejor función. || In older adults it gave one more kilo of lean mass in a year, with no more strength or better function.
+e: Sube el azúcar, retiene agua y da hambre. Un ensayo se paró por insuficiencia cardiaca. || It raises blood sugar, holds water and causes hunger. One trial was stopped over heart failure.
+l: Sin aprobar. || Not approved.
+@hgh hormonas aprobada 2 gh 18347346 17227934 29932857
+n: Hormona de crecimiento || Growth hormone
+a: HGH, somatropina, GH
+q: La hormona que hace crecer. || The hormone of growth.
+s: Medicina para quien no la fabrica. En gente sana da masa magra, sobre todo agua, pero no más fuerza. || A medicine for people who do not make it. In healthy people it adds lean mass, mostly water, but not strength.
+e: Hinchazón, dolor de articulaciones, túnel carpiano, diabetes. A la larga crecen manos, mandíbula y corazón. || Swelling, joint pain, carpal tunnel, diabetes. Long term, hands, jaw and heart grow.
+l: Con receta. En EE. UU. es delito darla para otros fines. || Prescription. In the US it is a crime to supply it for other purposes.
+@insulina hormonas aprobada 2 ins 22777326 18376417 usada27
+n: Insulina || Insulin
+q: La hormona que mete el azúcar en las células. || The hormone that moves sugar into cells.
+s: Salva la vida a quien tiene diabetes. En el gimnasio se usa a escondidas; más de la mitad de esos usuarios tuvo bajadas de azúcar. || It saves the lives of people with diabetes. In gyms it is used in secret; more than half of those users had blood sugar lows.
+e: Un error puede matar en horas: sudor, confusión, coma. || One mistake can kill within hours: sweating, confusion, coma.
+l: Con receta en casi todos los países. || Prescription in most countries.
+@ostarina sarms estudio 2 sarm 22031847 23499390 34368386 fda_sarm
+n: Ostarina || Ostarine
+a: enobosarm, MK-2866, GTx-024
+q: El SARM más estudiado. || The most studied SARM.
+s: Se probó contra la pérdida de músculo en cáncer y en mayores. Da algo de masa magra, sin llegar a ser medicina. || Tested against muscle loss in cancer and older adults. It adds some lean mass, but never became a medicine.
+e: Casos de hepatitis. || Cases of hepatitis.
+l: Sin aprobar. || Not approved.
+@ligandrol sarms estudio 2 sarm 22459616 fda_sarm
+n: Ligandrol || Ligandrol
+a: LGD-4033
+q: SARM en pastilla. || A SARM in pill form.
+s: Tres semanas en hombres sanos: más masa magra, y menos testosterona propia y colesterol bueno. || Three weeks in healthy men: more lean mass, and less of their own testosterone and good cholesterol.
+e: Casos de daño del hígado. || Cases of liver damage.
+l: Sin aprobar. || Not approved.
+@rad140 sarms estudio 2 sarm 36561105 36978171 fda_sarm
+n: RAD-140 || RAD-140
+a: testolone
+q: SARM pensado para el cáncer de mama. || A SARM designed for breast cancer.
+s: En personas solo se ha probado en cáncer. || In people it has only been tested in cancer.
+e: Varios casos publicados de hígado dañado en hombres jóvenes. || Several published cases of liver damage in young men.
+l: Sin aprobar. || Not approved.
+@andarina sarms animales 2 sarm 20355219 ais_d
+n: Andarina || Andarine
+a: S-4
+q: Uno de los primeros SARM. || One of the first SARMs.
+s: Estudios en ratas. Su desarrollo se dejó. || Studies in rats. Its development was dropped.
+e: Visión amarillenta y peor de noche, según sus usuarios. || Yellow tint and worse night vision, according to users.
+l: Sin aprobar. || Not approved.
+@s23 sarms animales 2 sarm 18772237
+n: S-23 || S-23
+q: SARM muy potente. || A very potent SARM.
+s: En ratas dejó sin espermatozoides a los machos: se estudiaba como anticonceptivo. || In rats it left males without sperm: it was studied as a contraceptive.
+e: Infertilidad mientras se usa, en animales. || Infertility while in use, in animals.
+l: Sin aprobar. || Not approved.
+@yk11 sarms animales 2 sarm fda_sarm
+n: YK-11 || YK-11
+q: Un esteroide que se vende como SARM. || A steroid sold as a SARM.
+s: Solo estudios en células. || Only studies in cells.
+e: No se conocen. || Unknown.
+l: Sin aprobar. || Not approved.
+@cardarina sarms estudio 2 cel usada_gw sia_gw
+n: Cardarina || Cardarine
+a: GW501516, GW1516, Endurobol
+q: No es un SARM. Cambia cómo el músculo usa la grasa. || Not a SARM. It changes how muscle uses fat.
+s: Se estudió para el colesterol. Se abandonó al aparecer cánceres en los animales. || Studied for cholesterol. Dropped when cancers appeared in the animals.
+e: Cáncer en varios órganos en animales. || Cancer in several organs in animals.
+l: Prohibida para cualquier uso en Australia. Sin aprobar en ningún país. || Banned for any use in Australia. Not approved in any country.
+@sr9009 sarms animales 2 cel 31127047
+n: SR9009 || SR9009
+a: stenabolic
+q: No es un SARM. Toca el reloj interno de las células. || Not a SARM. It acts on the cells' internal clock.
+s: En ratones mejora la resistencia. En células también hace cosas que no se esperaban. || In mice it improves endurance. In cells it also does things nobody expected.
+e: No se conocen en personas. || Unknown in people.
+l: Sin aprobar. || Not approved.
+@testosterona esteroides aprobada 2 aas 8637535 29562364 37326322 dea nhs
+n: Testosterona || Testosterone
+a: enantato, cipionato, propionato, undecanoato, TRT
+q: La hormona masculina principal. Los demás esteroides son copias modificadas. || The main male hormone. Other steroids are modified copies.
+s: Medicina para hombres que no fabrican suficiente. En dosis muy por encima de lo natural da músculo y fuerza, con un precio para el cuerpo. || A medicine for men who do not make enough. At doses far above natural it adds muscle and strength, at a cost to the body.
+e: Espesa la sangre. En el ensayo grande hubo más arritmias, coágulos en el pulmón y daño del riñón. || It thickens the blood. The large trial saw more arrhythmias, lung clots and kidney injury.
+l: Con receta. || Prescription.
+@nandrolona esteroides aprobada 2 aas 16494628 dea
+n: Nandrolona || Nandrolone
+a: Deca-Durabolin, 19-nor
+q: Copia de la testosterona con menos efecto en la piel y el pelo. || A testosterone copy with less effect on skin and hair.
+s: Se usó en la pérdida de peso por VIH y en la anemia del riñón. || Used for HIV weight loss and kidney anemia.
+e: Falta de deseo y erección que dura meses. || Loss of desire and erection lasting months.
+l: Con receta donde existe. || Prescription where available.
+@trembolona esteroides animales 2 aas 38887114 20138077 dea
+n: Trembolona || Trenbolone
+q: Esteroide de uso en ganado. || A steroid used in cattle.
+s: Nunca se aprobó para personas. Lo que se sabe viene de animales. || Never approved for people. What is known comes from animals.
+e: Sus usuarios cuentan sudor de noche, insomnio y agresividad. || Users report night sweats, insomnia and aggression.
+l: Solo veterinaria. || Veterinary only.
+@boldenona esteroides animales 2 aas dea
+n: Boldenona || Boldenone
+a: Equipoise
+q: Esteroide para caballos. || A steroid for horses.
+s: Sin estudios útiles en personas. || No useful human studies.
+e: Espesa mucho la sangre. || It thickens the blood a lot.
+l: Solo veterinaria. || Veterinary only.
+@drostanolona esteroides aprobada 2 aas 5536155 dea
+n: Drostanolona || Drostanolone
+a: Masteron
+q: Derivado de la DHT. || A DHT derivative.
+s: Se usó hace décadas en cáncer de mama avanzado. || Used decades ago in advanced breast cancer.
+e: Caída del pelo, próstata, colesterol. || Hair loss, prostate, cholesterol.
+l: Retirada. || Withdrawn.
+@metenolona esteroides aprobada 2 aas 7467606 dea
+n: Metenolona || Metenolone
+a: Primobolan
+q: Derivado de la DHT, en pastilla o inyección. || A DHT derivative, as pill or injection.
+s: Se usó en anemias graves. || Used in severe anemia.
+e: Colesterol, hormonas propias apagadas. Es de los más falsificados. || Cholesterol, own hormones shut down. Among the most counterfeited.
+l: Con receta en pocos países. || Prescription in few countries.
+@oxandrolona esteroides aprobada 2 aas17 41023744 fr_oxa dea
+n: Oxandrolona || Oxandrolone
+a: Anavar, Oxandrin
+q: Esteroide en pastilla. || A steroid pill.
+s: Ayudó a recuperar peso a personas con quemaduras graves, sin salvar más vidas. || It helped people with severe burns regain weight, without saving more lives.
+e: Daño del hígado: 19 % frente a 5 % en adultos con quemaduras. || Liver damage: 19% versus 5% in adults with burns.
+l: EE. UU. le retiró la aprobación en 2023, por seguridad o eficacia. || The US withdrew its approval in 2023, for safety or effectiveness reasons.
+@oximetolona esteroides aprobada 2 aas17 12646793 dea
+n: Oximetolona || Oxymetholone
+a: Anadrol
+q: Esteroide en pastilla muy potente. || A very potent steroid pill.
+s: Para anemias graves y la pérdida de peso por VIH. || For severe anemia and HIV weight loss.
+e: De los más duros con el hígado. Retiene mucha agua y sube la tensión. || Among the hardest on the liver. It holds a lot of water and raises blood pressure.
+l: Con receta donde existe. || Prescription where available.
+@estanozolol esteroides aprobada 2 aas17 25707325 17765757 dea
+n: Estanozolol || Stanozolol
+a: Winstrol
+q: Esteroide en pastilla o inyección. || A steroid as pill or injection.
+s: Se usó para prevenir el angioedema hereditario. || Used to prevent hereditary angioedema.
+e: Hunde el colesterol bueno. Tumores de hígado con años de uso. Dolor de articulaciones. || It crushes good cholesterol. Liver tumors after years of use. Joint pain.
+l: Retirado en muchos países. || Withdrawn in many countries.
+@metandienona esteroides aprobada 2 aas17 61389 7018798 dea
+n: Metandienona || Metandienone
+a: Dianabol, metandrostenolona
+q: El primer esteroide en pastilla popular en el deporte. || The first steroid pill popular in sport.
+s: En los setenta se vio más peso, parte de él agua. || In the seventies it showed more weight, part of it water.
+e: Hígado, tensión alta, pecho. || Liver, high blood pressure, breast growth.
+l: Retirada en casi todo el mundo. || Withdrawn almost everywhere.
+@fluoximesterona esteroides aprobada 2 aas17 dea
+n: Fluoximesterona || Fluoxymesterone
+a: Halotestin
+q: Esteroide en pastilla muy androgénico. || A strongly androgenic steroid pill.
+s: Se usó en falta de testosterona y en cáncer de mama. || Used for low testosterone and breast cancer.
+e: Agresividad, hígado, colesterol. || Aggression, liver, cholesterol.
+l: Retirada o en desuso. || Withdrawn or out of use.
+@clenbuterol otros aprobada 2 est 37062796 24580525
+n: Clenbuterol || Clenbuterol
+a: clen
+q: Medicina para el asma en algunos países y para caballos. || An asthma medicine in some countries, and for horses.
+s: No hay pruebas de que mejore el rendimiento en personas. || No evidence that it improves performance in people.
+e: Temblor, taquicardia, infarto en gente joven. Hay muertes. || Tremor, fast heartbeat, heart attack in young people. There are deaths.
+l: Sin aprobar para personas en EE. UU. || Not approved for people in the US.
+@t3 otros aprobada 0 tir 36963754
+n: Hormona tiroidea (T3, T4) || Thyroid hormone (T3, T4)
+a: liotironina, levotiroxina, Cytomel
+q: Marca el ritmo del cuerpo. || It sets the body's pace.
+s: Medicina para quien tiene la tiroides lenta. En quien la tiene bien, quema también músculo. || A medicine for an underactive thyroid. In people with a healthy thyroid it burns muscle too.
+e: Arritmias, huesos frágiles y una tiroides propia parada. || Arrhythmia, brittle bones and your own thyroid shut down.
+l: Con receta. || Prescription.
+@dnp otros animales 2 vet 21739343 33021407
+n: DNP || DNP
+a: dinitrofenol, 2,4-dinitrophenol
+q: Un producto químico industrial. Es un veneno. || An industrial chemical. It is a poison.
+s: Se vendió para adelgazar en los años treinta y se prohibió por las muertes. || Sold for weight loss in the thirties and banned because of the deaths.
+e: El cuerpo se sobrecalienta hasta morir. No hay antídoto. || The body overheats to death. There is no antidote.
+l: Ilegal para consumo humano. || Illegal for human consumption.
+@hcg otros aprobada 2 fer 24636400
+n: hCG || hCG
+a: gonadotropina coriónica
+q: La hormona del embarazo. En hombres despierta los testículos. || The pregnancy hormone. In men it wakes up the testicles.
+s: Medicina para la fertilidad. Los médicos la usan a veces al tratar a quien dejó los esteroides. No adelgaza. || A fertility medicine. Doctors sometimes use it when treating people who stopped steroids. It does not cause weight loss.
+e: Pecho, hinchazón, coágulos. || Breast growth, swelling, clots.
+l: Con receta. En el deporte, prohibida en hombres. || Prescription. In sport, banned in men.
+@serms otros aprobada 2 fer 24636400 24524927
+n: Tamoxifeno y clomifeno || Tamoxifen and clomiphene
+a: Nolvadex, Clomid, PCT, SERM
+q: Bloquean el estrógeno en unas partes del cuerpo y en otras no. || They block estrogen in some parts of the body but not in others.
+s: Medicinas para el cáncer de mama y la fertilidad. Lo de «terapia posciclo» se basa en poca evidencia: recuperar las hormonas es cosa de un endocrino. || Medicines for breast cancer and fertility. “Post-cycle therapy” rests on little evidence: recovering hormones is a job for an endocrinologist.
+e: Coágulos, vista borrosa, cambios de ánimo. || Clots, blurred vision, mood changes.
+l: Con receta. || Prescription.
+@aromatasa otros aprobada 2 fer 19820017
+n: Inhibidores de la aromatasa || Aromatase inhibitors
+a: anastrozol, letrozol, exemestano, Arimidex
+q: Impiden que la testosterona pase a estrógeno. || They stop testosterone turning into estrogen.
+s: Medicinas para el cáncer de mama. En hombres mayores debilitaron el hueso. || Medicines for breast cancer. In older men they weakened bone.
+e: Dolor de articulaciones, colesterol, huesos frágiles. || Joint pain, cholesterol, brittle bones.
+l: Con receta. || Prescription.
+@epo otros aprobada 2 epo 28669689
+n: EPO || EPO
+a: eritropoyetina
+q: La hormona que fabrica glóbulos rojos. || The hormone that makes red blood cells.
+s: Medicina para la anemia del riñón. En ciclistas entrenados mejoró la prueba de laboratorio, pero no la carrera. || A medicine for kidney anemia. In trained cyclists it improved the lab test, but not the race.
+e: Sangre espesa, trombos, infarto. || Thick blood, clots, heart attack.
+l: Con receta. || Prescription.
+@diureticos otros aprobada 2 diu usada27
+n: Diuréticos || Diuretics
+a: furosemida, hidroclorotiazida, espironolactona
+q: Hacen orinar agua y sales. || They make you pass water and salts.
+s: Medicinas para la tensión y el corazón. En el culturismo se usan para verse más seco. || Medicines for blood pressure and the heart. In bodybuilding they are used to look drier.
+e: Calambres, desmayo y paro del corazón por falta de potasio. || Cramps, fainting and cardiac arrest from low potassium.
+l: Con receta. || Prescription.

@@ -6,6 +6,8 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.schwarckstudio.lionfitness.data.model.Vital
+import com.schwarckstudio.lionfitness.data.local.entity.SupplementIntakeEntity
+import com.schwarckstudio.lionfitness.data.local.entity.SupplementPlanEntity
 import com.schwarckstudio.lionfitness.data.local.entity.VitalEntity
 import com.schwarckstudio.lionfitness.data.local.entity.BodyMeasurementEntity
 import com.schwarckstudio.lionfitness.data.local.entity.GymVisitEntity
@@ -281,6 +283,22 @@ class MigrationTest {
         db.vitalDao().save(listOf(night.copy(value = 7.8)))
         assertEquals(listOf(7.5, 7.8), db.vitalDao().getAll().first().map { it.value })
         assertEquals("it stays on the phone", emptyList<Any>(), db.syncDao().getChanges(100).filter { it.kind == "vital" })
+        db.close()
+    }
+
+    @Test
+    fun version35KeepsItsMeasurementsAndCanKeepWhatIsTaken() = runBlocking {
+        create(35) { execSQL("INSERT INTO body_measurements (metric, day, value, source) VALUES ('WEIGHT', 20000, 80.5, 'Samsung Health')") }
+
+        val db = open()
+        assertEquals(listOf(80.5), db.bodyDao().getAll().first().map { it.value })
+        val plan = SupplementPlanEntity("p", "creatina", "Creatina", 5.0, "g", "540", 127, true, 20_000)
+        db.supplementDao().save(plan)
+        db.supplementDao().save(SupplementIntakeEntity("p 20001 540", "p", "creatina", "Creatina", 5.0, "g", 20_001, 540, 1))
+        db.supplementDao().deletePlan("p")
+        assertEquals(emptyList<Any>(), db.supplementDao().getPlans().first())
+        assertEquals("what was taken stays", listOf(5.0), db.supplementDao().getIntakes(20_000).first().map { it.amount })
+        assertEquals("it stays on the phone", emptyList<Any>(), db.syncDao().getChanges(100).filter { "supplement" in it.kind })
         db.close()
     }
 

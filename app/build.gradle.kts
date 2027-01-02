@@ -9,6 +9,7 @@ plugins {
 // La llave con la que se sube a Google Play solo la tiene quien publica, y se da con variables de entorno: el repo es público.
 // Sin ella la release sale sin firmar. Para instalarla en un teléfono la firma scripts/armar_release.sh.
 val uploadKeystore = System.getenv("LION_UPLOAD_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+val isReview = providers.gradleProperty("revisar").isPresent
 // Google Play pide un número que siempre suba: el de cambios guardados sube solo
 val changes = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.map { it.trim().toInt() }
 
@@ -59,8 +60,18 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (isReview) applicationIdSuffix = ".revision"
             // Sin su llave sale sin firmar: mejor que firmada con otra y enterarse en Google Play
             signingConfig = signingConfigs.findByName("upload")
+        }
+    }
+    // Suplementos (LF-434) está en revisión: sus fichas solo van en la app de depuración y en la release que se arma con -Previsar para que un
+    // profesional las mire, que se instala aparte y con otro nombre. Lo que sube a Google Play no las trae, ni enseña la entrada
+    sourceSets {
+        getByName("debug").assets.srcDir("src/review/assets")
+        if (isReview) getByName("release") {
+            assets.srcDir("src/review/assets")
+            res.srcDir("src/review/res")
         }
     }
     // El idioma se elige dentro de la app: sin esto Google Play solo instala el del teléfono, y al pasar a inglés no estarían los textos

@@ -209,6 +209,13 @@ Mismo paquete y misma llave que el teléfono; otro AAB, en otro canal.
 2. Subir una captura del reloj (cuadrada, de 384 × 384 o más, solo la pantalla) y su AAB a un canal de prueba **de Wear OS**.
 3. Volver a esa página, apuntarse a Wear OS y aceptar su revisión.
 
+Para instalar la prueba cerrada en el reloj: ese canal tiene su propia lista de testers y su propio enlace, distintos de los del teléfono, y el reloj no sale en «más dispositivos» hasta que Google aprueba la app para Wear OS. Quien está en la prueba
+interna no recibe la cerrada. Si el reloj ya tiene una instalada a mano, hay que quitarla antes: lleva otra firma.
+
+## Play Integrity
+
+Se deja sin activar: las casillas no hacen nada si la app y el servidor no piden y comprueban la señal. Cuando haya suscripción, interesan la licencia de Play y la integridad de la app y del dispositivo.
+
 | Permiso del reloj | Por qué |
 |---|---|
 | `health.READ_HEART_RATE` (`BODY_SENSORS` hasta Wear OS 5) | La persona empieza un entreno y ve su pulso y su zona. Solo se mide mientras entrena |

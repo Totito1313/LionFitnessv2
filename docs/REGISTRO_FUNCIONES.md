@@ -125,6 +125,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-431 | Retos e insignias con lo que está más cerca arriba y cada insignia en su tarjeta | 🟡 | Pedido | Lo que está más cerca en cartel, los retos del mes en barras y cada insignia en su píldora, con el nivel en un globo |
 | LF-432 | Resumen de la semana, los domingos y hasta el lunes, con una sola cosa que mejorar | 🟡 | Pedido | `WeekRecap` y su bloque en Inicio: entrenos, kilos, récords y el músculo que más lejos quedó de su meta, con botón para hacerle una rutina |
 | LF-433 | «Tu año»: hasta diez páginas que se deslizan y se comparten | 🟡 | Pedido | `YearRecap` y `YearScreen`. En Inicio del 15 de diciembre al 15 de enero; siempre en Progreso › Todo. Pide ocho entrenos en el año Cuándo sale en Inicio se elige: nunca, a final de año o siempre. |
+| LF-434 | Suplementos: catálogo con sus fuentes, lo que se toma cada día y avisos | 🟡 | Pedido | 73 suplementos y, aparte, 51 medicinas y sustancias sin aprobar. En revisión por un profesional: no va en lo que sube a Google Play. [Cómo es](SUPLEMENTOS.md) |
 
 ## 5xx · Tus datos
 
@@ -148,10 +149,10 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-602 | Todo se guarda primero en el teléfono y luego sube solo a la nube | 🟡 | Docs, Pedido | `SyncEngine` y `SupabaseCloud`, probados contra el servidor. Falta verlo entre dos teléfonos: más adelante, por decisión del autor. [Cómo va](FASE_1.md) |
 | LF-603 | Recuperar la contraseña y borrar la cuenta | 🟡 | Repaso | Hechos los dos. El correo sale del servidor de Supabase, con tope: falta un SMTP propio |
 | LF-604 | Enlaces de compartir con la app cerrada | ✅ | App | Rutina, sala, gimnasio, amigo, ejercicio y puerta (`lionfitness://`) |
-| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos, la semana entre amigos, **retos en grupo** (gana quien más, o entre todos) y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). **Hay que pulirla**, Amigos sobre todo: el autor la probó con otra persona y vio detalles que mejorar. Para la 1.1, [tres versiones de cada pantalla](https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9): falta elegir |
+| LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos, la semana entre amigos, **retos en grupo** (gana quien más, o entre todos) y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). **Hay que pulirla**, Amigos sobre todo: el autor la probó con otra persona y vio detalles que mejorar. Para la 1.1 el autor eligió, y está dibujado junto y enlazado en [el lienzo](https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9), páginas 10 a 91: falta su visto bueno para programarlo. [Lo decidido](FASE_1.md#61-lo-que-cambia-en-la-11) |
 | LF-606 | Suscripción a la nube por Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | ⬜ | Docs, Pedido | Precios por decidir. [Cómo sería](FASE_1.md#3-suscripción) |
 | LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ✅ | Pedido | Página del gimnasio para el socio, y administración en Ajustes › Comunidad. [Cómo es](FASE_1.md#5-gimnasios) |
-| LF-608 | Comparar perfiles | 🧊 | Pedido | |
+| LF-608 | Comparar perfiles | ⬜ | Pedido | Dibujado para la 1.1: el marcador y, debajo, los rangos músculo a músculo (pantalla 45 de [el lienzo](https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9)) |
 | LF-609 | Entrena en manada: a la vez con otras personas, entrando con un QR, por servidor o sin internet | 🟡 | Pedido | Sala con QR o código por Supabase Realtime, sin cuenta, y rugido para animar. Falta sin internet (Nearby) y entre dos personas de verdad. [Cómo es](FASE_1.md#4-entrena-en-manada) |
 
 ## 7xx · Reloj y pantalla de inicio

@@ -2,6 +2,7 @@ package com.schwarckstudio.lionfitness.ui.screens.admin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.schwarckstudio.lionfitness.data.local.SupplementCatalog
 import com.schwarckstudio.lionfitness.data.repository.SettingsRepository
 import com.schwarckstudio.lionfitness.data.repository.SettingsSnapshot
 import com.schwarckstudio.lionfitness.domain.logic.CoachRules
@@ -49,7 +50,10 @@ data class AdminUiState(
 
 /** Cada cambio se guarda y la app entera lo muestra en el momento. */
 @HiltViewModel
-class AdminViewModel @Inject constructor(private val settings: SettingsRepository) : ViewModel() {
+class AdminViewModel @Inject constructor(private val settings: SettingsRepository, supplements: SupplementCatalog) : ViewModel() {
+    /** Lo que está en revisión solo se abre donde vienen sus datos. */
+    val hasSupplements: Boolean = supplements.isHere
+
     /** Lo que se está moviendo: el deslizador no puede esperar a que se escriba en el teléfono. */
     private val edited = MutableStateFlow<DesignTokens?>(null)
 

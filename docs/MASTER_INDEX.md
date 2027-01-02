@@ -8,6 +8,7 @@
 | [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md) | Qué hay, qué falta y en qué orden | **Vigente: es el plan** |
 | [`FASE_1.md`](FASE_1.md) | La nube, la suscripción, la manada, los gimnasios y el reloj: cómo, en qué orden y cuánto cuesta | Vigente |
 | [`RELOJ.md`](RELOJ.md) | La app del reloj: qué trae cada Galaxy Watch, cómo está hecha, sensores y fases | **Vigente: es el plan del reloj** |
+| [`SUPLEMENTOS.md`](SUPLEMENTOS.md) | El catálogo de suplementos y lo que se toma: reglas, dónde se ve y qué falta para publicarlo | En revisión por un profesional |
 | [`PUBLICACION.md`](PUBLICACION.md) | Lo que falta para la 1.0 en Google Play, quién lo hace y en qué orden | Vigente |
 | [`PLAY_CONSOLE.md`](PLAY_CONSOLE.md) | La ficha en español e inglés y qué contestar en cada formulario de Play Console | Vigente |
 | [`BITACORA.md`](BITACORA.md) | Qué se hizo en cada sesión | Vigente |

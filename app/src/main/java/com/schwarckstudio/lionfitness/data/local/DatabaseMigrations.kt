@@ -346,6 +346,16 @@ object DatabaseMigrations {
                 }
             }
 
+    /** De la 35 a la 36: lo que se toma y las tomas hechas. */
+    val MIGRATION_35_36 =
+            object : Migration(35, 36) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `supplement_plans` (`id` TEXT NOT NULL, `substanceId` TEXT, `name` TEXT NOT NULL, `amount` REAL NOT NULL, `unit` TEXT NOT NULL, `times` TEXT NOT NULL, `days` INTEGER NOT NULL, `remind` INTEGER NOT NULL, `startedOn` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `supplement_intakes` (`id` TEXT NOT NULL, `planId` TEXT, `substanceId` TEXT, `name` TEXT NOT NULL, `amount` REAL NOT NULL, `unit` TEXT NOT NULL, `day` INTEGER NOT NULL, `minute` INTEGER NOT NULL, `takenAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+                    db.execSQL("CREATE INDEX IF NOT EXISTS `index_supplement_intakes_day` ON `supplement_intakes` (`day`)")
+                }
+            }
+
     /** Lista de todas las migraciones disponibles */
     val ALL_MIGRATIONS =
             arrayOf(
@@ -372,6 +382,7 @@ object DatabaseMigrations {
                     MIGRATION_31_32,
                     MIGRATION_32_33,
                     MIGRATION_33_34,
-                    MIGRATION_34_35
+                    MIGRATION_34_35,
+                    MIGRATION_35_36
             )
 }

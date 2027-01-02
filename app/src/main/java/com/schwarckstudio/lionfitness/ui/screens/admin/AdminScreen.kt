@@ -83,14 +83,15 @@ fun AdminScreen(pageName: String?, viewModel: AdminViewModel = hiltViewModel()) 
         verticalArrangement = Arrangement.spacedBy(LionSpace.x22)
     ) {
         if (!state.ready) return@Column
-        if (page == null) AdminIndex(state, { navigator.navigate(Screen.Admin(it.name)) }, { navigator.navigate(Screen.Settings) })
+        if (page == null) AdminIndex(state, { navigator.navigate(Screen.Admin(it.name)) }, { navigator.navigate(Screen.Settings) }, if (viewModel.hasSupplements) ({ navigator.navigate(Screen.Supplements) }) else null)
         else AdminPageContent(page, state, viewModel)
     }
 }
 
 @Composable
-private fun AdminIndex(state: AdminUiState, onOpen: (AdminPage) -> Unit, onSettings: () -> Unit) {
+private fun AdminIndex(state: AdminUiState, onOpen: (AdminPage) -> Unit, onSettings: () -> Unit, onSupplements: (() -> Unit)?) {
     LionRowGroup(null) { AdminRow(AdminTexts.inSettings, AdminTexts.inSettingsNote, UiIcons.Heart, settingsChanges(state.look), onSettings) }
+    if (onSupplements != null) LionRowGroup(AdminTexts.inTrial) { AdminRow(AdminTexts.supplements, AdminTexts.supplementsNote, UiIcons.Capsule, 0, onSupplements) }
     AdminSection.entries.forEach { section ->
         LionRowGroup(section.title) {
             AdminPage.entries.filter { it.section == section }.forEachIndexed { index, page ->

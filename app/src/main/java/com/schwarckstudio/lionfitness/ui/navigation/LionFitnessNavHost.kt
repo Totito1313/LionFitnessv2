@@ -166,6 +166,8 @@ import com.schwarckstudio.lionfitness.ui.screens.share.ShareScreen
 import com.schwarckstudio.lionfitness.ui.screens.sharing.ImportSheet
 import com.schwarckstudio.lionfitness.ui.screens.statistics.StatisticsScreen
 import com.schwarckstudio.lionfitness.ui.screens.statistics.YearScreen
+import com.schwarckstudio.lionfitness.ui.screens.supplements.SubstanceScreen
+import com.schwarckstudio.lionfitness.ui.screens.supplements.SupplementsScreen
 import com.schwarckstudio.lionfitness.ui.screens.tools.ToolsScreen
 import com.schwarckstudio.lionfitness.ui.screens.trainer.TrainerScreen
 import com.schwarckstudio.lionfitness.ui.screens.training.ActiveTrainingScreen
@@ -209,7 +211,7 @@ private val Screen.aura: Aura
         is Screen.CreateRoutine, is Screen.CreateWeeklyRoutine, is Screen.CreateProgram -> Aura.Routines
         Screen.Exercises, is Screen.ExerciseSelection, is Screen.ExerciseDetail, Screen.CreateCustomExercise -> Aura.Exercises
         Screen.Muscles, Screen.BodyMeasurements -> Aura.Body
-        Screen.Settings, is Screen.SettingsPage, Screen.Profile, Screen.News, Screen.License, Screen.Credits, Screen.TrashBin, Screen.Island, is Screen.Admin -> Aura.Settings
+        Screen.Settings, is Screen.SettingsPage, Screen.Profile, Screen.News, Screen.License, Screen.Credits, Screen.TrashBin, Screen.Island, is Screen.Admin, Screen.Supplements, is Screen.Substance -> Aura.Settings
         is Screen.Customize -> when (page) {
             BlockPage.Home -> Aura.Home
             BlockPage.Progress -> Aura.Statistics
@@ -644,6 +646,8 @@ private fun ScreenContent(screen: Screen, navigator: LionNavigator) {
         is Screen.Recommend -> RecommendScreen(screen.muscle)
         is Screen.ReadyRoutines -> ReadyRoutinesScreen(screen.open)
         is Screen.Admin -> AdminScreen(screen.page)
+        Screen.Supplements -> SupplementsScreen()
+        is Screen.Substance -> SubstanceScreen(screen.id)
 
         Screen.Exercises -> ExercisesScreen()
         is Screen.ExerciseSelection -> ExercisesScreen(isSelectionMode = true, replacing = screen.replacing, exclude = screen.exclude)

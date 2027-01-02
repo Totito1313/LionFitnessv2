@@ -79,6 +79,7 @@ class ReminderReceiver : BroadcastReceiver() {
     @InstallIn(SingletonComponent::class)
     interface Needs {
         fun reminder(): TrainingReminder
+        fun supplements(): SupplementReminder
         fun surfaces(): PhoneSurfaces
     }
 
@@ -88,10 +89,15 @@ class ReminderReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                if (intent.action == TrainingReminder.ACTION_RING) reminder.remind()
+                when (intent.action) {
+                    TrainingReminder.ACTION_RING -> reminder.remind()
+                    SupplementReminder.ACTION_RING -> needs.supplements().remind()
+                    SupplementReminder.ACTION_TAKEN -> needs.supplements().take(intent)
+                    // Otro día u otra hora: lo de fuera de la app también cambia
+                    else -> needs.surfaces().refresh()
+                }
                 reminder.schedule()
-                // Otro día u otra hora: lo de fuera de la app también cambia
-                if (intent.action != TrainingReminder.ACTION_RING) needs.surfaces().refresh()
+                needs.supplements().schedule()
             } finally {
                 pending.finish()
             }

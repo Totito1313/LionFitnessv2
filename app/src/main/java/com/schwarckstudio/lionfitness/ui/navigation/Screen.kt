@@ -113,6 +113,10 @@ sealed interface Screen {
     /** Qué bloques lleva Inicio, Progreso o Cuerpo. */
     @Serializable data class Customize(val page: BlockPage) : Screen
 
+    /** Lo que se toma y el catálogo de suplementos. En revisión: solo se llega desde Administración. */
+    @Serializable data object Supplements : Screen
+    @Serializable data class Substance(val id: String) : Screen
+
     /** Administración; con [page], una de sus páginas. */
     @Serializable data class Admin(val page: String? = null) : Screen
     @Serializable data object Exercises : Screen

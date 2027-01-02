@@ -1,0 +1,659 @@
+# @id grupo evidencia unidad antidopaje(0 permitido, 1 riesgo de contaminación, 2 prohibido) referencias
+# n nombre, a otros nombres, q qué es, s qué dice la ciencia, d cuánto se ha estudiado, t cuándo, e efectos, c quién debe tener cuidado. español || inglés
+@whey proteina 4 g 0 28698222 28642676 ais_a
+n: Proteína de suero (whey) || Whey protein
+a: suero de leche, concentrado, aislado, isolate, hidrolizada
+q: Proteína de la leche que se digiere rápido. Es comida en polvo: sirve cuando no llegas con lo que comes. || Fast-digesting milk protein. It is food in powder form, useful when meals fall short.
+s: Con entrenamiento de fuerza, sumar proteína da algo más de músculo y fuerza. El beneficio se frena al llegar a unos 1,6 g por kilo de peso al día, contando toda la comida. || With strength training, extra protein adds a little more muscle and strength. The benefit levels off at about 1.6 g per kg of body weight a day, counting all food.
+d: 20 a 40 g por toma, hasta completar la proteína del día || 20 to 40 g per serving, to complete the day's protein
+t: A cualquier hora. Importa el total del día más que el minuto exacto. || Any time. The daily total matters more than the exact minute.
+e: Gases o pesadez si no toleras la lactosa. El aislado tiene menos. || Gas or bloating if you do not tolerate lactose. Isolate has less of it.
+c: Alergia a la leche. Con enfermedad del riñón, consulta antes de subir la proteína. || Milk allergy. With kidney disease, ask before raising protein.
+@caseina proteina 3 g 0 30895177 28642676
+n: Caseína || Casein
+a: caseína micelar, micellar casein
+q: La otra proteína de la leche. Se digiere despacio, durante horas. || The other milk protein. It digests slowly, over hours.
+s: Antes de dormir sube la construcción de músculo durante la noche. A la larga, si la proteína del día es la misma, no hay pruebas firmes de que gane a las demás. || Before bed it raises overnight muscle building. Long term, with equal daily protein, there is no firm evidence that it beats the others.
+d: 30 a 40 g || 30 to 40 g
+t: Antes de dormir || Before bed
+e: Llena mucho. Puede caer pesada. || Very filling. It can sit heavy.
+c: Alergia a la leche. || Milk allergy.
+@vegetal proteina 4 g 0 29722584 33670701 33383165
+n: Proteína vegetal || Plant protein
+a: soja, guisante, arroz, soy, pea, rice
+q: De soja, guisante, arroz o mezclas. || From soy, pea, rice or blends.
+s: La de soja da resultados parecidos a la de suero en fuerza. En gente joven, la de origen animal da unos 400 g más de masa magra. La soja no baja la testosterona ni sube los estrógenos en hombres. || Soy gives results similar to whey for strength. In younger adults, animal protein adds about 400 g more lean mass. Soy does not lower testosterone or raise estrogen in men.
+d: 20 a 40 g por toma. Si es de una sola planta, mejor en la parte alta. || 20 to 40 g per serving. If it comes from a single plant, aim for the high end.
+t: A cualquier hora || Any time
+e: Gases en algunas personas. || Gas in some people.
+c: Alergia a la soja o a las legumbres. || Soy or legume allergy.
+@eaa proteina 3 g 0 37800468
+n: Aminoácidos esenciales (EAA) || Essential amino acids (EAA)
+a: EAA
+q: Los nueve aminoácidos que el cuerpo no fabrica. || The nine amino acids the body cannot make.
+s: Ponen en marcha la construcción de músculo. Si ya comes suficiente proteína completa, añaden poco. || They switch on muscle building. If you already eat enough complete protein, they add little.
+d: 6 a 15 g || 6 to 15 g
+t: Alrededor del entreno, o entre comidas bajas en proteína || Around training, or between low-protein meals
+e: Sabor amargo. Náuseas con dosis altas en ayunas. || Bitter taste. Nausea with large doses on an empty stomach.
+c: Fenilcetonuria. || Phenylketonuria.
+@bcaa proteina 1 g 0 28852372 33741748 ais_c
+n: BCAA || BCAA
+a: ramificados, leucina isoleucina valina, branched-chain amino acids
+q: Tres de los nueve aminoácidos esenciales. || Three of the nine essential amino acids.
+s: Solos no bastan para construir músculo: faltan los otros seis. Con proteína suficiente en la dieta no aportan nada medible. || On their own they are not enough to build muscle: the other six are missing. With enough dietary protein they add nothing measurable.
+d: Se venden 5 a 10 g. Un batido de suero ya los trae. || Sold as 5 to 10 g. A whey shake already contains them.
+t: Sin un momento demostrado || No proven timing
+e: Raros con dosis habituales. || Rare at usual doses.
+c: Enfermedad de la orina con olor a jarabe de arce. || Maple syrup urine disease.
+@leucina proteina 2 g 0 35845777 33741748
+n: Leucina || Leucine
+a: L-leucina
+q: El aminoácido que da la señal de construir músculo. || The amino acid that signals muscle building.
+s: La señal sola no basta. Puede ayudar a personas mayores con poca proteína, sobre todo junto con vitamina D. En jóvenes que comen bien no se ve ganancia. || The signal alone is not enough. It may help older adults with low protein intake, mostly alongside vitamin D. Young people who eat well see no gain.
+d: 2 a 3 g por comida || 2 to 3 g per meal
+t: Con comidas bajas en proteína || With low-protein meals
+e: Molestias de estómago. || Stomach upset.
+c: Diabetes con insulina: puede mover la glucosa. || Diabetes on insulin: it can shift glucose.
+@colageno proteina 3 g 0 34491424 41900537 ais_b
+n: Colágeno || Collagen
+a: péptidos de colágeno, colágeno hidrolizado, gelatina
+q: La proteína de tendones, piel y cartílago. || The protein of tendons, skin and cartilage.
+s: Con vitamina C y entrenamiento pesado puede reforzar los tendones y aliviar el dolor de articulaciones. Para el músculo es peor que otras proteínas. || With vitamin C and heavy training it may strengthen tendons and ease joint pain. For muscle it is worse than other proteins.
+d: 15 a 30 g, con 50 mg o más de vitamina C || 15 to 30 g, with 50 mg or more of vitamin C
+t: Cerca de una hora antes de entrenar || About an hour before training
+e: Pesadez leve. || Mild bloating.
+c: Alergia al pescado o a la res, según de dónde venga. || Fish or beef allergy, depending on the source.
+@glutamina proteina 1 g 0 29784526
+n: Glutamina || Glutamine
+a: L-glutamina
+q: El aminoácido más abundante del cuerpo. || The most abundant amino acid in the body.
+s: En personas sanas que entrenan no mejora el músculo, el rendimiento ni las defensas. || In healthy people who train it does not improve muscle, performance or immunity.
+d: Se venden 5 a 10 g || Sold as 5 to 10 g
+t: Sin un momento demostrado || No proven timing
+e: Raros. || Rare.
+c: Enfermedad del hígado o del riñón. || Liver or kidney disease.
+@hmb proteina 2 g 0 39699070 31868817 ais_c
+n: HMB || HMB
+a: beta-hidroxi beta-metilbutirato, hydroxymethylbutyrate
+q: Una sustancia que sale de la leucina. || A compound made from leucine.
+s: Las revisiones no se ponen de acuerdo. En quien ya entrena y come suficiente proteína el efecto es pequeño o nulo. Puede frenar la pérdida de músculo al estar inmóvil o en personas mayores. || Reviews disagree. In trained people with enough protein the effect is small or nil. It may slow muscle loss during immobility or in older adults.
+d: 3 g al día, unos 38 mg por kilo || 3 g a day, about 38 mg per kg
+t: Repartido en tres tomas, al menos dos semanas || Split into three servings, for at least two weeks
+e: Raros. || Rare.
+c: Embarazo y lactancia: no hay datos. || Pregnancy and breastfeeding: no data.
+@gainer proteina 2 g 1 37914977 ais_a
+n: Ganador de peso (gainer) || Mass gainer
+a: mass gainer, subidor de peso
+q: Mucho carbohidrato con algo de proteína. || A lot of carbohydrate with some protein.
+s: Solo ayuda a comer más. En un estudio pequeño, comer mucho de más dio sobre todo grasa. || It only helps you eat more. In a small study, a large surplus mostly added fat.
+d: Lo justo para subir despacio de peso || Just enough to gain weight slowly
+t: Entre comidas || Between meals
+e: Hinchazón y grasa de más. Mucho azúcar en algunos. || Bloating and extra fat. Some are high in sugar.
+c: Diabetes o prediabetes. || Diabetes or prediabetes.
+@creatina rendimiento 4 g 0 28615996 33557850 41199218 39074168 ais_a
+n: Creatina monohidrato || Creatine monohydrate
+a: creapure, creatine
+q: Reserva de energía rápida del músculo. Está en la carne y el pescado, en poca cantidad. || The muscle's quick energy reserve. Found in meat and fish, in small amounts.
+s: Lo más estudiado que hay. Da más repeticiones, fuerza y masa magra. En personas sanas no daña el riñón: sube la creatinina del análisis, que no es lo mismo. || The most studied of all. It gives more reps, strength and lean mass. In healthy people it does not harm the kidneys: it raises blood creatinine, which is not the same thing.
+d: 3 a 5 g al día. Para llenar antes: 20 g al día en cuatro tomas, de 5 a 7 días. || 3 to 5 g a day. To load faster: 20 g a day in four servings for 5 to 7 days.
+t: A cualquier hora, todos los días, también los de descanso || Any time, every day, rest days included
+e: Uno o dos kilos más de agua dentro del músculo. Diarrea si tomas mucha de golpe. || One or two kilos of extra water inside the muscle. Diarrhea if you take a lot at once.
+c: Enfermedad del riñón. Avisa a tu médico antes de un análisis. || Kidney disease. Tell your doctor before a blood test.
+@creatinaotras rendimiento 2 g 1 39545789 21424716 35268011
+n: Otras creatinas || Other creatines
+a: HCl, clorhidrato, Kre-Alkalyn, etil éster, nitrato, tamponada, buffered
+q: Creatina unida a otra cosa. Cuesta más. || Creatine bound to something else. It costs more.
+s: Ninguna ha ganado al monohidrato. La HCl dio el mismo resultado, sin ventaja. || None has beaten monohydrate. HCl gave the same result, with no advantage.
+d: La que lleve la etiqueta; muchas traen menos creatina de la que hace falta || As labeled; many contain less creatine than needed
+t: A diario || Daily
+e: Como los del monohidrato. || As with monohydrate.
+c: Enfermedad del riñón. || Kidney disease.
+@cafeina rendimiento 4 mg 0 33388079 28438661 28334840 efsa_caf ais_a
+n: Cafeína || Caffeine
+a: café, anhidra, caffeine
+q: Estimulante. Bloquea la señal de cansancio. || A stimulant. It blocks the tiredness signal.
+s: Mejora la resistencia, la fuerza y la velocidad un poco, en casi todo el mundo. Dosis más altas no dan más, solo más molestias. || It improves endurance, strength and speed slightly, in almost everyone. Higher doses do not give more, only more side effects.
+d: 3 a 6 mg por kilo. Hay efecto desde unos 2. Como tope, 400 mg al día sumando todo. || 3 to 6 mg per kg. There is an effect from about 2. As a ceiling, 400 mg a day from all sources.
+t: Una hora antes. Lejos de la noche: quita sueño durante horas. || One hour before. Keep it away from night: it disrupts sleep for hours.
+e: Nervios, palpitaciones, insomnio, dolor de cabeza al dejarla. || Jitters, palpitations, insomnia, headache when you stop.
+c: Embarazo: máximo 200 mg al día. Arritmias, tensión alta o ansiedad. No la midas a ojo en polvo puro: una cucharada puede matar. || Pregnancy: 200 mg a day at most. Arrhythmia, high blood pressure or anxiety. Never eyeball pure powder: a tablespoon can kill.
+@preentreno rendimiento 3 g 1 30089501 30646238 ais_d
+n: Preentreno || Pre-workout
+a: pre workout, pump, NO booster
+q: Mezcla: casi siempre cafeína, beta-alanina, citrulina y sabor. || A blend: usually caffeine, beta-alanine, citrulline and flavor.
+s: Funciona por la cafeína y por lo que lleve en cantidad suficiente. Muchos esconden cuánto hay de cada cosa. || It works because of the caffeine and whatever is present in a sufficient amount. Many hide how much of each they contain.
+d: Mira cuántos mg de cafeína trae y súmalos a los del día || Check its mg of caffeine and add them to the day's total
+t: 30 a 60 minutos antes || 30 to 60 minutes before
+e: Hormigueo, nervios, insomnio, náuseas. || Tingling, jitters, insomnia, nausea.
+c: Corazón, tensión o ansiedad. Es de lo que más aparece contaminado con estimulantes prohibidos: busca un sello de laboratorio. || Heart, blood pressure or anxiety. Among the products most often contaminated with banned stimulants: look for a lab seal.
+@betaalanina rendimiento 4 g 0 26175657 ais_a
+n: Beta-alanina || Beta-alanine
+a: carnosina, carnosine, CarnoSyn
+q: Sube la carnosina, que frena el ardor del músculo. || It raises carnosine, which slows muscle burn.
+s: Mejora un poco los esfuerzos de uno a cuatro minutos: series largas, remo, 400 a 1.500 metros. En series cortas y pesadas casi no se nota. || Slightly improves efforts of one to four minutes: long sets, rowing, 400 to 1,500 meters. Barely noticeable in short heavy sets.
+d: 4 a 6 g al día, al menos cuatro semanas || 4 to 6 g a day, for at least four weeks
+t: Repartida, 0,8 a 1,6 g por toma. La hora da igual. || Split, 0.8 to 1.6 g per serving. Time of day does not matter.
+e: Hormigueo en la piel. Es inofensivo y baja si la repartes. || Skin tingling. It is harmless and eases if you split it.
+c: Embarazo y lactancia: no hay datos. || Pregnancy and breastfeeding: no data.
+@bicarbonato rendimiento 4 g 0 34503527 ais_a
+n: Bicarbonato de sodio || Sodium bicarbonate
+a: baking soda, NaHCO3
+q: El de la cocina. Reduce la acidez de la sangre en esfuerzos duros. || The kitchen kind. It reduces blood acidity during hard efforts.
+s: Ayuda en esfuerzos intensos de 30 segundos a 12 minutos. || It helps in intense efforts of 30 seconds to 12 minutes.
+d: 0,2 a 0,3 g por kilo || 0.2 to 0.3 g per kg
+t: De una a tres horas antes, con agua y algo de comida || One to three hours before, with water and some food
+e: Náuseas, diarrea y gases, a menudo fuertes. Pruébalo antes en un entreno normal. || Nausea, diarrhea and gas, often strong. Try it first in a normal session.
+c: Tensión alta, corazón o riñón, por su sodio. || High blood pressure, heart or kidney disease, because of its sodium.
+@citrulina rendimiento 3 g 0 34010809
+n: Citrulina || Citrulline
+a: citrulina malato, L-citrulina, citrulline malate
+q: Aminoácido que el cuerpo convierte en arginina y óxido nítrico. || An amino acid the body turns into arginine and nitric oxide.
+s: Da unas tres repeticiones más repartidas en el entreno, de media. El efecto es pequeño y no sale en todos los estudios. || About three more reps across the workout, on average. The effect is small and not seen in every study.
+d: 6 a 8 g de citrulina malato || 6 to 8 g of citrulline malate
+t: 40 a 60 minutos antes || 40 to 60 minutes before
+e: Molestias de estómago leves. || Mild stomach upset.
+c: Medicinas para la tensión o para la erección. || Blood pressure or erection medicines.
+@arginina rendimiento 1 g 0 34965876 34967840
+n: Arginina || Arginine
+a: L-arginina, AAKG
+q: Aminoácido que forma óxido nítrico. || An amino acid that forms nitric oxide.
+s: Se destruye en gran parte en el intestino. Baja un poco la tensión, pero no mejora el rendimiento de forma fiable. || Much of it is broken down in the gut. It lowers blood pressure a little, but does not reliably improve performance.
+d: Estudios con 3 a 9 g || Studies used 3 to 9 g
+t: Sin un momento demostrado || No proven timing
+e: Diarrea con dosis altas. || Diarrhea at high doses.
+c: Infarto reciente, herpes, o medicinas para la tensión. || Recent heart attack, herpes, or blood pressure medicines.
+@remolacha rendimiento 4 ml 0 35604567 40085422 ais_a
+n: Remolacha (nitratos) || Beetroot (nitrates)
+a: betabel, beet juice, nitrato, nitrate
+q: Zumo o polvo rico en nitratos. También la rúcula y la espinaca. || Juice or powder rich in nitrates. So are arugula and spinach.
+s: Abarata el esfuerzo y alarga el tiempo hasta agotarte. Se nota más en quien no es de élite. || It makes effort cheaper and extends time to exhaustion. More noticeable in non-elite athletes.
+d: 8 a 16 mmol de nitrato (500 a 1.000 mg), uno o dos botes concentrados de 70 ml || 8 to 16 mmol of nitrate (500 to 1,000 mg), one or two concentrated 70 ml shots
+t: Dos o tres horas antes. Sin enjuague bucal: mata las bacterias que lo activan. || Two to three hours before. No mouthwash: it kills the bacteria that activate it.
+e: Orina y heces rojas. No es sangre. || Red urine and stool. It is not blood.
+c: Tensión baja o piedras de oxalato en el riñón. || Low blood pressure or oxalate kidney stones.
+@taurina rendimiento 3 g 0 29546641 40852891
+n: Taurina || Taurine
+a: bebida energética
+q: Aminoácido que llevan las bebidas energéticas. || An amino acid found in energy drinks.
+s: Una sola toma mejora un poco la resistencia. En fuerza hay menos datos. || A single serving slightly improves endurance. There is less data on strength.
+d: 1 a 6 g || 1 to 6 g
+t: Una a dos horas antes || One to two hours before
+e: Raros. || Rare.
+c: Ojo si viene en una bebida con mucha cafeína. || Careful when it comes in a drink with a lot of caffeine.
+@betaina rendimiento 3 g 0 39514262
+n: Betaína || Betaine
+a: trimetilglicina, TMG
+q: Está en la remolacha y el trigo. Ayuda a las células a retener agua. || Found in beets and wheat. It helps cells hold water.
+s: Con una semana o más sube un poco la fuerza, sobre todo en pierna. || After a week or more it slightly raises strength, mostly in the legs.
+d: 2,5 g al día || 2.5 g a day
+t: A diario || Daily
+e: Molestias de estómago. Puede subir el colesterol LDL con dosis altas. || Stomach upset. High doses can raise LDL cholesterol.
+c: Colesterol alto. || High cholesterol.
+@tirosina rendimiento 2 g 0 ais_c
+n: Tirosina || Tyrosine
+a: L-tirosina, NALT
+q: Aminoácido con el que se fabrican dopamina y adrenalina. || The amino acid used to make dopamine and adrenaline.
+s: Puede ayudar a pensar mejor con frío, sueño o estrés. No mejora el rendimiento físico. || It may help thinking under cold, sleep loss or stress. It does not improve physical performance.
+d: Los estudios usan 100 a 150 mg por kilo || Studies use 100 to 150 mg per kg
+t: Una hora antes || One hour before
+e: Náuseas, dolor de cabeza. || Nausea, headache.
+c: Tiroides, melanoma, antidepresivos IMAO o levodopa. || Thyroid disease, melanoma, MAOI antidepressants or levodopa.
+@atp rendimiento 2 mg 0 38535745
+n: ATP oral || Oral ATP
+a: Peak ATP, adenosina trifosfato
+q: La moneda de energía de la célula, en cápsula. || The cell's energy currency, in a capsule.
+s: Un puñado de estudios pequeños ven algo más de fuerza máxima. Falta que lo repitan otros laboratorios. || A handful of small studies see slightly more maximal strength. Other labs still need to confirm it.
+d: 400 mg al día || 400 mg a day
+t: 30 minutos antes, en ayunas || 30 minutes before, on an empty stomach
+e: Raros. || Rare.
+c: Gota. || Gout.
+@fosfatidico rendimiento 2 mg 0 24959196 27803633
+n: Ácido fosfatídico || Phosphatidic acid
+a: Mediator, PA
+q: Una grasa que participa en la señal de crecer. || A fat involved in the growth signal.
+s: Un estudio vio más músculo y otro no encontró diferencias claras. || One study saw more muscle and another found no clear difference.
+d: 750 mg al día || 750 mg a day
+t: Repartido alrededor del entreno || Split around training
+e: Raros. || Rare.
+c: Alergia a la soja. || Soy allergy.
+@glicerol rendimiento 3 g 0 31891914 ais_a
+n: Glicerol || Glycerol
+a: glicerina, hiperhidratación
+q: Retiene agua en el cuerpo. || It holds water in the body.
+s: Sirve para empezar más hidratado una prueba larga con calor. Para el gimnasio no hace falta. || Useful to start a long event in the heat better hydrated. Not needed for the gym.
+d: 1,2 g por kilo, con unos 25 ml de agua por kilo || 1.2 g per kg, with about 25 ml of water per kg
+t: Una a dos horas antes de la prueba || One to two hours before the event
+e: Náuseas, dolor de cabeza, más peso. || Nausea, headache, extra weight.
+c: Corazón, riñón o tensión alta. || Heart or kidney disease, or high blood pressure.
+@cetonas rendimiento 1 g 0 35042186
+n: Cetonas exógenas || Exogenous ketones
+a: ésteres de cetona, BHB, ketone esters
+q: El combustible que fabrica el cuerpo en ayunas, en bebida. || The fuel the body makes when fasting, as a drink.
+s: No mejoran la resistencia. || They do not improve endurance.
+d: Se venden 10 a 30 g || Sold as 10 to 30 g
+t: Sin un momento demostrado || No proven timing
+e: Molestias fuertes de estómago. Saben mal. || Strong stomach upset. They taste bad.
+c: Diabetes tipo 1. || Type 1 diabetes.
+@teanina rendimiento 3 mg 0 35111479 18681988
+n: Teanina || L-theanine
+a: L-teanina, té verde
+q: Aminoácido del té. || An amino acid from tea.
+s: Con cafeína mejora la atención y suaviza los nervios. Del rendimiento físico se sabe poco. || With caffeine it improves attention and softens the jitters. Little is known about physical performance.
+d: 100 a 200 mg, con cafeína || 100 to 200 mg, with caffeine
+t: Con el café || With your coffee
+e: Raros. || Rare.
+c: Medicinas para la tensión. || Blood pressure medicines.
+@alfagpc rendimiento 2 mg 0 39683633 29042830
+n: Alfa-GPC || Alpha-GPC
+a: colina, choline
+q: Una fuente de colina que llega al cerebro. || A choline source that reaches the brain.
+s: Puede ayudar a la concentración. En fuerza y potencia los estudios son pocos y se contradicen. || It may help focus. On strength and power, studies are few and contradictory.
+d: 200 a 600 mg || 200 to 600 mg
+t: 30 a 60 minutos antes || 30 to 60 minutes before
+e: Dolor de cabeza, mareo. || Headache, dizziness.
+c: Medicinas para el alzhéimer. || Alzheimer's medicines.
+@carbohidratos energia 4 g 0 24791914 35215506 ais_a
+n: Carbohidratos (gel, bebida) || Carbohydrates (gel, drink)
+a: maltodextrina, dextrosa, ciclodextrina, gel, isotónica, sports drink
+q: Azúcar rápido para no quedarse sin combustible. || Fast sugar so you do not run out of fuel.
+s: Clave en esfuerzos largos. En un entreno de pesas de hasta unas diez series por músculo, si ya comiste, no cambia nada. || Key in long efforts. In a weights session of up to about ten sets per muscle, if you have eaten, it changes nothing.
+d: 30 a 60 g por hora a partir de una hora. Hasta 90 g por hora pasadas las dos y media. || 30 to 60 g per hour beyond one hour. Up to 90 g per hour past two and a half.
+t: Durante el esfuerzo || During the effort
+e: Estómago revuelto si no lo practicas. Caries. || Upset stomach if you have not practiced. Tooth decay.
+c: Diabetes. || Diabetes.
+@electrolitos energia 4 mg 0 ais_a 26102445
+n: Electrolitos || Electrolytes
+a: sodio, potasio, sales, suero oral, sodium
+q: Las sales que se van con el sudor, sobre todo sodio. || The salts lost in sweat, mainly sodium.
+s: Útiles si sudas más de una o dos horas o hace mucho calor. En una hora de gimnasio basta con agua y comida. || Useful if you sweat for more than one or two hours or in strong heat. For an hour at the gym, water and food are enough.
+d: 300 a 600 mg de sodio por hora en esfuerzos largos || 300 to 600 mg of sodium per hour in long efforts
+t: Durante y después || During and after
+e: Sed y retención si te pasas. || Thirst and water retention if you overdo it.
+c: Tensión alta, riñón o corazón. Beber agua sin parar también es peligroso: bebe según la sed. || High blood pressure, kidney or heart disease. Drinking water nonstop is also dangerous: drink to thirst.
+@pepinillo energia 2 ml 0 ais_b
+n: Jugo de pepinillo || Pickle juice
+a: salmuera, mostaza, calambres, cramps
+q: Salmuera ácida. Actúa en la boca y la garganta, no por sus sales. || Sour brine. It acts in the mouth and throat, not through its salts.
+s: Puede cortar antes un calambre. Hay pocos estudios. || It may cut a cramp short. There are few studies.
+d: Un trago, unos 60 ml || One gulp, about 60 ml
+t: Al empezar el calambre || When the cramp starts
+e: Acidez. || Heartburn.
+c: Tensión alta o reflujo. || High blood pressure or reflux.
+@vitd salud 3 mcg 0 38828931 37841405 efsa_ul ais_a
+n: Vitamina D || Vitamin D
+a: D3, colecalciferol, cholecalciferol, UI, IU
+q: La fabrica la piel con el sol. Hace falta para huesos y músculo. || Made by the skin in sunlight. Needed for bones and muscle.
+s: Corrige una falta. Si ya tienes suficiente, no da más fuerza. || It corrects a shortage. If you already have enough, it does not add strength.
+d: 15 a 20 mcg al día (600 a 800 UI). Tope, 100 mcg (4.000 UI) salvo indicación médica. || 15 to 20 mcg a day (600 to 800 IU). Ceiling, 100 mcg (4,000 IU) unless a doctor says otherwise.
+t: Con una comida que lleve grasa || With a meal that contains fat
+e: En exceso sube el calcio: náuseas, piedras, daño del riñón. || Too much raises calcium: nausea, stones, kidney damage.
+c: Sarcoidosis, piedras de riñón, calcio alto. || Sarcoidosis, kidney stones, high calcium.
+@omega3 salud 3 g 0 39810703 34612056 38777432
+n: Omega-3 || Omega-3
+a: aceite de pescado, EPA, DHA, fish oil, krill
+q: Grasas del pescado azul y las algas. || Fats from oily fish and algae.
+s: Puede mejorar la fuerza en personas mayores y la recuperación. No hace crecer el músculo. Comer pescado azul dos veces por semana también vale. || It may improve strength in older adults and recovery. It does not grow muscle. Eating oily fish twice a week also works.
+d: 1 a 3 g al día de EPA y DHA sumados, no de aceite || 1 to 3 g a day of EPA plus DHA combined, not of oil
+t: Con comida || With food
+e: Eructos a pescado, diarrea. Por encima de 1 g al día sube el riesgo de fibrilación auricular. || Fishy burps, diarrhea. Above 1 g a day the risk of atrial fibrillation goes up.
+c: Arritmias, anticoagulantes o alergia al pescado. || Arrhythmia, blood thinners or fish allergy.
+@magnesio salud 2 mg 0 32956536 33865376 efsa_ul ais_c
+n: Magnesio || Magnesium
+a: citrato, bisglicinato, óxido, glycinate
+q: Mineral de los frutos secos, legumbres y verduras. || A mineral from nuts, legumes and greens.
+s: Corrige una falta. No quita los calambres ni mejora el rendimiento si ya tienes suficiente. Para dormir, las pruebas son flojas. || It corrects a shortage. It does not stop cramps or improve performance if you already have enough. For sleep, the evidence is weak.
+d: 100 a 250 mg al día en suplemento. El tope europeo es 250 mg y el de EE. UU., 350, sin contar la comida. || 100 to 250 mg a day from supplements. The European ceiling is 250 mg and the US one 350, not counting food.
+t: Con comida || With food
+e: Diarrea, sobre todo el óxido. || Diarrhea, mostly with oxide.
+c: Enfermedad del riñón. Separarlo dos horas de antibióticos y de la tiroides. || Kidney disease. Keep it two hours apart from antibiotics and thyroid medicine.
+@zinc salud 2 mg 0 36577241 ais_a ods_zn
+n: Zinc || Zinc
+a: gluconato, picolinato
+q: Mineral de la carne, el marisco y las legumbres. || A mineral from meat, shellfish and legumes.
+s: Si te falta, corregirlo normaliza la testosterona. Si no te falta, no la sube. || If you are low, correcting it normalizes testosterone. If you are not, it does not raise it.
+d: 8 a 11 mg al día contando la comida. Tope, 40 mg. || 8 to 11 mg a day counting food. Ceiling, 40 mg.
+t: Con comida || With food
+e: Náuseas. Meses de dosis altas dejan sin cobre. || Nausea. Months of high doses deplete copper.
+c: Separarlo de antibióticos y del hierro. || Keep it apart from antibiotics and iron.
+@zma salud 1 mg 0 18500945
+n: ZMA || ZMA
+a: zinc magnesio B6
+q: Zinc, magnesio y vitamina B6. || Zinc, magnesium and vitamin B6.
+s: En personas que entrenan no cambió las hormonas, la fuerza ni el músculo. || In people who train it changed neither hormones, strength nor muscle.
+d: Se venden 30 mg de zinc con 450 de magnesio: pasa del tope de suplemento || Sold as 30 mg of zinc with 450 of magnesium: above the supplement ceiling
+t: Sin un momento demostrado || No proven timing
+e: Diarrea, sueños intensos. || Diarrhea, vivid dreams.
+c: Los mismos que el zinc y el magnesio. || The same as zinc and magnesium.
+@hierro salud 4 mg 0 39536912 29792778 ais_a
+n: Hierro || Iron
+a: sulfato ferroso, bisglicinato, ferritina, anemia
+q: Lleva el oxígeno en la sangre. || It carries oxygen in the blood.
+s: Con falta de hierro comprobada, mejora la resistencia. Sin falta, no sirve y puede dañar. || With proven iron deficiency it improves endurance. Without it, it does nothing and can do harm.
+d: Solo con un análisis. En deportistas con falta se estudiaron unos 100 mg al día o en días alternos. || Only with a blood test. In athletes with a deficiency, about 100 mg a day or on alternate days was studied.
+t: En ayunas y con vitamina C. Lejos del café, el té y la leche. || On an empty stomach with vitamin C. Away from coffee, tea and milk.
+e: Estreñimiento, heces negras, náuseas. || Constipation, black stool, nausea.
+c: Hemocromatosis. Fuera del alcance de los niños: una sobredosis mata. || Hemochromatosis. Keep away from children: an overdose kills.
+@calcio salud 2 mg 0 39937345 ais_a
+n: Calcio || Calcium
+a: carbonato, citrato
+q: El mineral del hueso. || The bone mineral.
+s: Mejor de la comida. Los suplementos apenas evitan fracturas y pueden dar piedras en el riñón. || Better from food. Supplements barely prevent fractures and can cause kidney stones.
+d: Lo que falte hasta 1.000 mg al día contando la comida || Whatever is missing to reach 1,000 mg a day counting food
+t: En tomas de 500 mg o menos, con comida || In servings of 500 mg or less, with food
+e: Estreñimiento, piedras. || Constipation, stones.
+c: Piedras de riñón, calcio alto o medicinas para la tiroides. || Kidney stones, high calcium or thyroid medicine.
+@multi salud 2 u 0 35727271
+n: Multivitamínico || Multivitamin
+a: vitaminas y minerales
+q: Un poco de casi todo. || A little of almost everything.
+s: No hay pruebas de que evite el cáncer ni los infartos en gente sana. Puede cubrir huecos si comes poco o mal. || No evidence that it prevents cancer or heart attacks in healthy people. It can cover gaps if you eat little or poorly.
+d: Una al día, cerca del 100 % de lo recomendado || One a day, close to 100% of the recommended amounts
+t: Con comida || With food
+e: Náuseas en ayunas. || Nausea on an empty stomach.
+c: Embarazo: que no pase de vitamina A. Fumadores: evita el betacaroteno. || Pregnancy: avoid excess vitamin A. Smokers: avoid beta-carotene.
+@b12 salud 4 mcg 0 38794680
+n: Vitamina B12 || Vitamin B12
+a: cianocobalamina, metilcobalamina, vegano
+q: Solo está en alimentos de origen animal. || Found only in animal foods.
+s: Imprescindible si eres vegano. Si no te falta, no da energía. || Essential if you are vegan. If you are not low, it does not give energy.
+d: 50 a 100 mcg al día, o 2.000 mcg por semana, en dieta vegana || 50 to 100 mcg a day, or 2,000 mcg a week, on a vegan diet
+t: A cualquier hora || Any time
+e: Raros. || Rare.
+c: Si tomas metformina u omeprazol mucho tiempo, pide un análisis. || If you take metformin or omeprazole long term, ask for a blood test.
+@vitc salud 2 mg 0 37417662 ais_b
+n: Vitamina C || Vitamin C
+a: ácido ascórbico
+q: Antioxidante de frutas y verduras. || An antioxidant from fruit and vegetables.
+s: Dosis altas a diario pueden frenar lo que ganas entrenando. Con fruta y verdura sobra. || High daily doses may blunt training gains. Fruit and vegetables cover it.
+d: 75 a 90 mg al día, con la comida || 75 to 90 mg a day, from food
+t: A cualquier hora || Any time
+e: Más de 1 g: diarrea y piedras en el riñón. || Above 1 g: diarrhea and kidney stones.
+c: Piedras de riñón o exceso de hierro. || Kidney stones or iron overload.
+@vite salud 1 mg 0 15537682 36283241 efsa_ul ais_c
+n: Vitamina E || Vitamin E
+a: tocoferol
+q: Antioxidante de aceites y frutos secos. || An antioxidant from oils and nuts.
+s: No mejora el rendimiento. Con vitamina C frenó la fuerza y el músculo del tren superior. A 400 UI o más, el metaanálisis vio más muertes. || It does not improve performance. With vitamin C it blunted upper-body strength and muscle. At 400 IU or more, the meta-analysis saw more deaths.
+d: 15 mg al día, con la comida || 15 mg a day, from food
+t: Con comida || With food
+e: Sangrado con dosis altas. || Bleeding at high doses.
+c: Anticoagulantes o antes de una operación. || Blood thinners or before surgery.
+@k2 salud 2 mcg 0 36033779
+n: Vitamina K2 || Vitamin K2
+a: MK-7, menaquinona
+q: Ayuda a fijar el calcio en el hueso. || It helps fix calcium in bone.
+s: En mujeres con osteoporosis tras la menopausia mejoró algo el hueso. En gente joven y sana no hay datos útiles. || In women with postmenopausal osteoporosis it improved bone slightly. In young healthy people there is no useful data.
+d: 90 a 180 mcg al día de MK-7 || 90 to 180 mcg a day of MK-7
+t: Con comida con grasa || With a meal containing fat
+e: Raros. || Rare.
+c: Anticoagulantes como la warfarina: no la tomes sin tu médico. || Blood thinners such as warfarin: do not take it without your doctor.
+@probioticos salud 2 u 0 31864419 ais_a
+n: Probióticos || Probiotics
+a: lactobacillus, bifidobacterium
+q: Bacterias vivas que ayudan al intestino. || Live bacteria that help the gut.
+s: Algunas cepas acortan los resfriados y las molestias de estómago al viajar. Cada cepa es distinta. || Some strains shorten colds and stomach trouble when traveling. Each strain is different.
+d: Mil millones o más al día de la cepa estudiada || One billion or more a day of the studied strain
+t: A diario, desde dos semanas antes || Daily, from two weeks before
+e: Gases los primeros días. || Gas for the first few days.
+c: Defensas muy bajas. || Severely weakened immunity.
+@psyllium salud 4 g 0 30239559
+n: Psyllium || Psyllium
+a: fibra, ispágula, plantago, fiber
+q: Fibra que forma un gel. || A fiber that forms a gel.
+s: Baja el colesterol LDL y ayuda a ir al baño. || It lowers LDL cholesterol and helps regularity.
+d: Unos 10 g al día || About 10 g a day
+t: Con un vaso grande de agua, lejos de las medicinas || With a large glass of water, away from medicines
+e: Gases al empezar. || Gas at first.
+c: Dificultad para tragar u obstrucción del intestino. || Trouble swallowing or bowel obstruction.
+@coq10 salud 2 mg 0 41457257
+n: Coenzima Q10 || Coenzyme Q10
+a: ubiquinol, ubiquinona
+q: Participa en la energía de la célula. || It takes part in the cell's energy.
+s: Sube en la sangre, pero en el rendimiento el efecto es pequeño y poco fiable. || It rises in the blood, but the effect on performance is small and unreliable.
+d: 100 a 300 mg al día || 100 to 300 mg a day
+t: Con comida con grasa || With a meal containing fat
+e: Molestias de estómago. || Stomach upset.
+c: Anticoagulantes. || Blood thinners.
+@melatonina salud 3 mg 0 23691095
+n: Melatonina || Melatonin
+a: sueño, jet lag, sleep
+q: La hormona que avisa de que es de noche. || The hormone that signals night.
+s: Te duermes unos siete minutos antes de media. Sirve más para el jet lag que para el insomnio. || You fall asleep about seven minutes sooner on average. More useful for jet lag than for insomnia.
+d: 0,5 a 3 mg. Más no es mejor. || 0.5 to 3 mg. More is not better.
+t: Una hora antes de dormir || One hour before bed
+e: Somnolencia al día siguiente, sueños intensos. || Next-day drowsiness, vivid dreams.
+c: Embarazo, epilepsia, enfermedades autoinmunes o anticoagulantes. En algunos países es medicina con receta. || Pregnancy, epilepsy, autoimmune disease or blood thinners. Prescription-only in some countries.
+@glucosamina salud 2 mg 0 29980200
+n: Glucosamina y condroitina || Glucosamine and chondroitin
+a: articulaciones, artrosis, joints
+q: Piezas del cartílago. || Building blocks of cartilage.
+s: En artrosis, la condroitina alivia algo el dolor. En articulaciones sanas no protege. || In osteoarthritis, chondroitin eases pain somewhat. In healthy joints it does not protect.
+d: 1.500 mg de glucosamina y 800 a 1.200 mg de condroitina al día || 1,500 mg of glucosamine and 800 to 1,200 mg of chondroitin a day
+t: Con comida, tres meses para juzgar || With food, three months to judge
+e: Acidez, náuseas. || Heartburn, nausea.
+c: Alergia al marisco, anticoagulantes o diabetes. || Shellfish allergy, blood thinners or diabetes.
+@curcumina salud 2 mg 0 37408367 36252717 ais_b
+n: Cúrcuma (curcumina) || Turmeric (curcumin)
+a: piperina, curcumin
+q: Lo amarillo del curry, concentrado. || The yellow in curry, concentrated.
+s: Para las agujetas el efecto no llega a ser claro. || For muscle soreness the effect is not clear enough.
+d: 500 a 1.000 mg al día en los estudios || 500 to 1,000 mg a day in studies
+t: Con comida || With food
+e: Hay casos de daño grave del hígado, más con pimienta negra. || There are cases of severe liver damage, more often with black pepper.
+c: Hígado, vesícula o anticoagulantes. Para si la piel se pone amarilla o la orina oscura. || Liver or gallbladder disease, or blood thinners. Stop if your skin turns yellow or urine turns dark.
+@cereza salud 3 ml 0 33440334 41701327 ais_b
+n: Cereza ácida || Tart cherry
+a: Montmorency, guinda
+q: Zumo rico en antioxidantes vegetales. || Juice rich in plant antioxidants.
+s: Ayuda a recuperar fuerza y a tener menos agujetas tras un esfuerzo muy duro. || It helps recover strength and eases soreness after a very hard effort.
+d: 30 ml de concentrado dos veces al día || 30 ml of concentrate twice a day
+t: Desde cuatro días antes hasta dos después de competir || From four days before to two after competing
+e: Diarrea. Lleva azúcar. || Diarrhea. It contains sugar.
+c: Diabetes. || Diabetes.
+@nac salud 1 mg 0 28102488
+n: NAC || NAC
+a: N-acetilcisteína, acetylcysteine
+q: Medicina para los mocos que también es antioxidante. || A mucus medicine that is also an antioxidant.
+s: No se recomienda para rendir: los resultados no se repiten. || Not recommended for performance: results do not repeat.
+d: Los estudios usan 1.200 a 5.000 mg || Studies use 1,200 to 5,000 mg
+t: Sin un momento demostrado || No proven timing
+e: Náuseas, diarrea. || Nausea, diarrhea.
+c: Asma o nitroglicerina. || Asthma or nitroglycerin.
+@ala salud 2 mg 0 28295905 ais_c
+n: Ácido alfa-lipoico || Alpha-lipoic acid
+a: ALA
+q: Antioxidante que fabrica el cuerpo. || An antioxidant the body makes.
+s: Poco más de un kilo menos, y por poco tiempo. No mejora el rendimiento. || Slightly over one kilo less, short term. It does not improve performance.
+d: 300 a 1.200 mg al día || 300 to 1,200 mg a day
+t: En ayunas || On an empty stomach
+e: Náuseas, sarpullido. Puede bajar el azúcar. || Nausea, rash. It can lower blood sugar.
+c: Diabetes con medicación o tiroides. || Diabetes on medication, or thyroid disease.
+@msm salud 2 g 0 42941743 23013531
+n: MSM || MSM
+a: metilsulfonilmetano
+q: Una fuente de azufre. || A sulfur source.
+s: Estudios pequeños ven algo menos de dolor de articulaciones. A largo plazo no se sabe. || Small studies see slightly less joint pain. Long term is unknown.
+d: 1 a 6 g al día || 1 to 6 g a day
+t: Con comida || With food
+e: Molestias de estómago. || Stomach upset.
+c: Anticoagulantes. || Blood thinners.
+@quercetina salud 1 mg 0 21606866
+n: Quercetina || Quercetin
+a: flavonoide
+q: Antioxidante de la cebolla y la manzana. || An antioxidant from onions and apples.
+s: Mejora la resistencia tan poco que no se nota. || It improves endurance so little you would not notice.
+d: Estudios con 1.000 mg al día || Studies used 1,000 mg a day
+t: Sin un momento demostrado || No proven timing
+e: Dolor de cabeza. || Headache.
+c: Riñón o antibióticos quinolonas. || Kidney disease or quinolone antibiotics.
+@ashwagandha plantas 3 mg 0 33670194 26609282 42367407 bfr_ash
+n: Ashwagandha || Ashwagandha
+a: Withania somnifera, KSM-66, ginseng indio
+q: Raíz de la medicina india. || A root from Indian medicine.
+s: Algo más de fuerza y de músculo en estudios pequeños. Falta confirmarlo en deportistas. || Slightly more strength and muscle in small studies. It still needs confirming in athletes.
+d: 300 a 600 mg al día de extracto de raíz || 300 to 600 mg a day of root extract
+t: Con comida, hasta tres meses || With food, for up to three months
+e: Sueño, diarrea. Casos de daño del hígado. || Drowsiness, diarrhea. Cases of liver damage.
+c: Embarazo, tiroides, hígado o enfermedad autoinmune. Dinamarca la prohibió en 2023 y Alemania la desaconseja. || Pregnancy, thyroid, liver or autoimmune disease. Denmark banned it in 2023 and Germany advises against it.
+@rhodiola plantas 2 mg 0 35464040 41080184
+n: Rhodiola || Rhodiola
+a: Rhodiola rosea, raíz dorada
+q: Planta de zonas frías. || A plant from cold regions.
+s: Puede reducir el cansancio y las agujetas. Los estudios son cortos y muy distintos entre sí. || It may reduce fatigue and soreness. Studies are short and very different from each other.
+d: 200 a 600 mg al día de extracto || 200 to 600 mg a day of extract
+t: Por la mañana o una hora antes || In the morning or one hour before
+e: Nervios, insomnio, boca seca. || Jitters, insomnia, dry mouth.
+c: Trastorno bipolar o antidepresivos. || Bipolar disorder or antidepressants.
+@ginseng plantas 1 mg 0 27822924
+n: Ginseng || Ginseng
+a: Panax ginseng, coreano, rojo
+q: Raíz asiática. || An Asian root.
+s: No hay pruebas de que mejore el rendimiento. || No evidence that it improves performance.
+d: 200 a 400 mg al día de extracto || 200 to 400 mg a day of extract
+t: Por la mañana || In the morning
+e: Insomnio, dolor de cabeza. || Insomnia, headache.
+c: Anticoagulantes, diabetes o tensión alta. || Blood thinners, diabetes or high blood pressure.
+@cordyceps plantas 2 g 0 41829950 15118196
+n: Cordyceps || Cordyceps
+a: hongo, mushroom, militaris, sinensis
+q: Un hongo de la medicina china. || A fungus from Chinese medicine.
+s: Estudios pequeños y mal controlados. Una prueba en ciclistas entrenados no vio nada. || Small, poorly controlled studies. One trial in trained cyclists saw nothing.
+d: 1 a 3 g al día || 1 to 3 g a day
+t: A diario, semanas || Daily, for weeks
+e: Molestias de estómago. || Stomach upset.
+c: Enfermedad autoinmune o anticoagulantes. || Autoimmune disease or blood thinners.
+@tribulus plantas 1 mg 1 40219032 37697053 ais_d
+n: Tribulus || Tribulus
+a: Tribulus terrestris, potenciador de testosterona, testosterone booster
+q: Planta que se vende para subir la testosterona. || A plant sold to raise testosterone.
+s: No la sube de forma fiable en hombres sanos. || It does not reliably raise it in healthy men.
+d: Se venden 250 a 1.500 mg || Sold as 250 to 1,500 mg
+t: Sin un momento demostrado || No proven timing
+e: Molestias de estómago. || Stomach upset.
+c: Riñón, próstata o hígado. Riesgo alto de contaminación con hormonas. || Kidney, prostate or liver disease. High risk of contamination with hormones.
+@fenogreco plantas 2 mg 1 20979623 37697053
+n: Fenogreco || Fenugreek
+a: alholva, Testofen
+q: Semilla de cocina. || A kitchen seed.
+s: Un estudio vio algo más de fuerza. En la testosterona los resultados no coinciden. || One study saw slightly more strength. On testosterone, results do not match.
+d: 500 a 600 mg al día de extracto || 500 to 600 mg a day of extract
+t: Con comida || With food
+e: Olor a jarabe de arce en el sudor, gases. || Maple syrup smell in sweat, gas.
+c: Embarazo, diabetes, anticoagulantes o alergia al cacahuete. || Pregnancy, diabetes, blood thinners or peanut allergy.
+@tongkat plantas 2 mg 1 36013514 16567029
+n: Tongkat Ali || Tongkat Ali
+a: Eurycoma longifolia, longjack
+q: Raíz del sudeste asiático. || A root from Southeast Asia.
+s: Sube algo la testosterona, más en quien la tiene baja. No está demostrado que eso dé músculo. || It raises testosterone somewhat, more in those who are low. It is not shown to build muscle.
+d: 200 a 400 mg al día de extracto || 200 to 400 mg a day of extract
+t: Por la mañana || In the morning
+e: Insomnio, irritabilidad. Se han visto productos con mercurio. || Insomnia, irritability. Some products contained mercury.
+c: Cáncer de próstata o de mama, corazón, hígado o riñón. || Prostate or breast cancer, heart, liver or kidney disease.
+@maca plantas 2 g 1 20691074 ais_d
+n: Maca || Maca
+a: Lepidium meyenii
+q: Raíz de los Andes. || A root from the Andes.
+s: Puede subir un poco el deseo sexual. No cambia la testosterona ni el rendimiento. || It may slightly raise sexual desire. It does not change testosterone or performance.
+d: 1,5 a 3 g al día || 1.5 to 3 g a day
+t: Con comida || With food
+e: Molestias de estómago. || Stomach upset.
+c: Tiroides. || Thyroid disease.
+@ecdisterona plantas 2 mg 1 31123801 38732627 usada27
+n: Ecdisterona y turkesterona || Ecdysterone and turkesterone
+a: 20-hidroxiecdisona, beta-ecdisterona, Ajuga
+q: Hormonas de insectos y plantas. || Insect and plant hormones.
+s: Un solo estudio de diez semanas vio más fuerza con ecdisterona. De la turkesterona casi no hay estudios en personas. || A single ten-week study saw more strength with ecdysterone. Turkesterone has almost no human studies.
+d: Sin una cantidad establecida. Muchos botes traen mucho menos de lo que dicen. || No established amount. Many bottles contain far less than claimed.
+t: Sin un momento demostrado || No proven timing
+e: Poco conocidos. || Poorly known.
+c: Deportistas con controles: el antidopaje la vigila en 2027, aunque no la prohíbe. || Tested athletes: anti-doping monitors it in 2027, though it is not banned.
+@carnitina grasa 2 g 0 32359762 34959912 ais_b
+n: L-carnitina || L-carnitine
+a: carnitina, LCLT
+q: Lleva la grasa a donde se quema, dentro de la célula. || It carries fat to where it is burned inside the cell.
+s: Algo más de un kilo menos en personas con sobrepeso. En el resto, casi nada. || Slightly over one kilo less in overweight people. In others, almost nothing.
+d: 2 g al día || 2 g a day
+t: Con comida || With food
+e: Olor a pescado, diarrea. || Fishy odor, diarrhea.
+c: Epilepsia, tiroides o anticoagulantes. || Epilepsy, thyroid disease or blood thinners.
+@teverde grasa 2 mg 0 23235664 32140423 efsa_cat
+n: Té verde (extracto) || Green tea extract
+a: EGCG, catequinas
+q: Las catequinas del té, concentradas. || Tea catechins, concentrated.
+s: La pérdida de peso es tan pequeña que no importa. || The weight loss is too small to matter.
+d: Menos de 800 mg de EGCG al día. Mejor la taza. || Under 800 mg of EGCG a day. The cup is better.
+t: Con comida, nunca en ayunas || With food, never on an empty stomach
+e: Daño del hígado con extractos fuertes. || Liver damage with strong extracts.
+c: Hígado, embarazo o falta de hierro. || Liver disease, pregnancy or iron deficiency.
+@sinefrina grasa 1 mg 1 36235672 ais_d
+n: Sinefrina || Synephrine
+a: naranja amarga, bitter orange, Citrus aurantium
+q: Estimulante de la naranja amarga. || A stimulant from bitter orange.
+s: No hace perder peso, y sube el pulso y la tensión. || It does not cause weight loss, and it raises heart rate and blood pressure.
+d: Se venden 10 a 50 mg || Sold as 10 to 50 mg
+t: Sin un momento demostrado || No proven timing
+e: Palpitaciones, tensión alta, dolor de cabeza. || Palpitations, high blood pressure, headache.
+c: Corazón, tensión, ansiedad o embarazo. Peor con cafeína. || Heart disease, blood pressure, anxiety or pregnancy. Worse with caffeine.
+@yohimbina grasa 2 mg 1 17214405 26391406 yoh
+n: Yohimbina || Yohimbine
+a: yohimbe, Pausinystalia
+q: Estimulante de la corteza del yohimbe. || A stimulant from yohimbe bark.
+s: Un estudio en futbolistas vio menos grasa. Casi no hay más. || One study in soccer players saw less fat. There is little else.
+d: Sin una cantidad segura: solo 2 de 49 marcas decían bien cuánto llevan || No safe amount: only 2 of 49 brands stated their content correctly
+t: Sin un momento demostrado || No proven timing
+e: Ansiedad, taquicardia, tensión muy alta. || Anxiety, fast heartbeat, very high blood pressure.
+c: Corazón, riñón, ansiedad, depresión o antidepresivos. La corteza está prohibida en alimentos en la Unión Europea. || Heart or kidney disease, anxiety, depression or antidepressants. The bark is banned in foods in the European Union.
+@cla grasa 1 g 0 37671495
+n: CLA || CLA
+a: ácido linoleico conjugado, conjugated linoleic acid
+q: Grasa de la leche y la carne de res. || A fat from milk and beef.
+s: En los estudios buenos no quita grasa. || In the good studies it does not reduce fat.
+d: 3 a 6 g al día || 3 to 6 g a day
+t: Con comida || With food
+e: Diarrea. Puede empeorar el azúcar y el hígado graso. || Diarrhea. It may worsen blood sugar and fatty liver.
+c: Diabetes o hígado graso. || Diabetes or fatty liver.
+@garcinia grasa 1 mg 1 41262061 35710615
+n: Garcinia cambogia || Garcinia cambogia
+a: HCA, ácido hidroxicítrico
+q: Fruta asiática. || An Asian fruit.
+s: No adelgaza de forma que importe, y ha causado daño grave del hígado. || It does not cause meaningful weight loss, and it has caused severe liver damage.
+d: No recomendable || Not advisable
+t: Ninguno || None
+e: Hepatitis, náuseas. || Hepatitis, nausea.
+c: Todos, y más con problemas de hígado o con antidepresivos. || Everyone, more so with liver disease or antidepressants.
+@glucomanano grasa 2 g 0 25701331 33976376
+n: Glucomanano || Glucomannan
+a: konjac
+q: Fibra que se hincha con agua. || A fiber that swells with water.
+s: Llena. Puede ayudar a bajar algo de peso a corto plazo, pero los estudios no coinciden. || It fills you up. It may help lose a little weight short term, but studies disagree.
+d: 1 g tres veces al día || 1 g three times a day
+t: 30 minutos antes de comer, con uno o dos vasos de agua || 30 minutes before eating, with one or two glasses of water
+e: Gases. En seco puede atragantar. || Gas. Taken dry it can choke you.
+c: Dificultad para tragar o medicinas para el azúcar. || Trouble swallowing or blood sugar medicines.
+@capsaicina grasa 2 mg 0 41505853
+n: Capsaicina || Capsaicin
+a: capsinoides, chile, cayena
+q: Lo que pica del chile. || The heat in chili.
+s: Una toma antes de entrenar puede dar alguna repetición más. Para adelgazar, casi nada. || One serving before training may give a few more reps. For weight loss, almost nothing.
+d: 12 mg || 12 mg
+t: 45 minutos antes || 45 minutes before
+e: Ardor de estómago. || Heartburn.
+c: Gastritis, reflujo o úlcera. || Gastritis, reflux or ulcer.
+@berberina grasa 2 mg 0 36941490
+n: Berberina || Berberine
+a: Berberis
+q: Compuesto de varias plantas. || A compound from several plants.
+s: Baja algo el colesterol y el azúcar. No es «el Ozempic natural»: el peso apenas cambia. || It lowers cholesterol and blood sugar somewhat. It is not “nature's Ozempic”: weight barely changes.
+d: 500 mg dos o tres veces al día || 500 mg two or three times a day
+t: Con comida || With food
+e: Estreñimiento, diarrea, náuseas. || Constipation, diarrhea, nausea.
+c: Embarazo, lactancia y bebés: peligrosa. Choca con muchas medicinas. || Pregnancy, breastfeeding and babies: dangerous. It interacts with many medicines.
+@dhea grasa 1 mg 2 23824417 ais_d
+n: DHEA || DHEA
+a: dehidroepiandrosterona, prohormona, prohormone
+q: Hormona que el cuerpo convierte en testosterona y estrógenos. || A hormone the body turns into testosterone and estrogen.
+s: En hombres mayores cambia muy poco el cuerpo. En jóvenes no da músculo. || In older men it changes the body very little. In young people it does not build muscle.
+d: Sin una cantidad recomendada || No recommended amount
+t: Ninguno || None
+e: Acné, caída de pelo, vello y voz grave en mujeres. || Acne, hair loss, facial hair and a deeper voice in women.
+c: Cánceres sensibles a hormonas, embarazo o menores. Prohibida en el deporte, y medicina o sustancia controlada en muchos países. || Hormone-sensitive cancers, pregnancy or minors. Banned in sport, and a medicine or controlled substance in many countries.

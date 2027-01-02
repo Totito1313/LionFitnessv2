@@ -39,6 +39,7 @@ import com.schwarckstudio.lionfitness.service.GymWorker
 import com.schwarckstudio.lionfitness.service.Knock
 import com.schwarckstudio.lionfitness.service.LiveLink
 import com.schwarckstudio.lionfitness.service.PhoneSurfaces
+import com.schwarckstudio.lionfitness.service.SupplementReminder
 import com.schwarckstudio.lionfitness.service.TrainingReminder
 import com.schwarckstudio.lionfitness.service.WatchCompanion
 import com.schwarckstudio.lionfitness.service.WatchInbox
@@ -84,6 +85,7 @@ class MainViewModel @Inject constructor(
     private val catalog: com.schwarckstudio.lionfitness.data.local.BundledCatalog,
     private val routines: RoutinesRepository,
     private val reminder: TrainingReminder,
+    private val supplements: SupplementReminder,
     private val surfaces: PhoneSurfaces,
     private val wearable: WearableManager,
     private val watch: WatchSync,
@@ -347,6 +349,7 @@ class MainViewModel @Inject constructor(
             if (workoutManager.restore() && !cameForElse) _openWorkout.value = true
         }
         viewModelScope.launch { settingsRepository.reminder.collect { reminder.schedule() } }
+        viewModelScope.launch { supplements.schedule() }
         // Los ejercicios que vienen con la app, en su idioma; si ya están puestos no toca nada
         viewModelScope.launch {
             settingsRepository.language.distinctUntilChanged().collect { catalog.install(it) }
