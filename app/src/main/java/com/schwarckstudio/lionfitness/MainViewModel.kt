@@ -70,9 +70,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Lo que se espera a Inicio, como mucho, antes de enseñarlo como esté. */
 private const val LAUNCH_PATIENCE = 1_200L
+
+/** Lo que se espera a saber si hay una sesión. Leerla del teléfono son milésimas. */
+private const val SESSION_PATIENCE = 1_000L
 
 /** Lo que tarda un entreno en estar guardado, de sobra. */
 private const val SAVED_BY = 2_000L
@@ -360,15 +364,9 @@ class MainViewModel @Inject constructor(
             if (isFirstRun) {
                 _startDestination.value = Screen.GetStarted
             } else {
-                awaitSession()
-
-                // Check for active session
-                val session = authRepository.getCurrentUser()
-                _startDestination.value = if (session != null || settingsRepository.isGuest.first()) {
-                    Screen.Home
-                } else {
-                    Screen.Login
-                }
+                // Sin saberlo a tiempo es que hay una sesión que renovar y no hay internet: se entra, y ya se renovará
+                val isKnown = withTimeoutOrNull(SESSION_PATIENCE) { awaitSession() } != null
+                _startDestination.value = if (!isKnown || authRepository.getCurrentUser() != null || settingsRepository.isGuest.first()) Screen.Home else Screen.Login
             }
 
             // Inicio avisa cuando tiene sus datos: quitar antes la de carga deja ver un hueco negro. Pero nadie se queda esperando por ella
@@ -381,7 +379,7 @@ class MainViewModel @Inject constructor(
         _isLoading.value = false
     }
 
-    /** Supabase tarda un momento en leer la sesión guardada: antes de eso parece que no hay cuenta. */
+    /** Supabase tarda un momento en leer la sesión guardada: antes de eso parece que no hay cuenta. Si además caducó, la renueva antes de decir nada, y con señal pero sin internet eso son veinte segundos. */
     private suspend fun awaitSession() {
         authRepository.initialSessionStatus.filter { it !is SessionStatus.Initializing }.first()
     }

@@ -5,8 +5,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 interface AuthRepository {
+    /** La cuenta de este teléfono. Sigue siendo la misma sin internet, aunque su sesión haya caducado. */
     val currentUser: Flow<UserInfo?>
+    /** Si hay una sesión al día con la que hablar con el servidor. */
     val sessionStatus: Flow<Boolean>
+    /** Si hay una cuenta, se pueda hablar ahora con el servidor o no. */
+    val hasAccount: Flow<Boolean>
     val initialSessionStatus: Flow<io.github.jan.supabase.auth.status.SessionStatus>
 
     suspend fun signUp(email: String, password: String, fullName: String): Result<Unit>

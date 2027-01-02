@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -19,13 +20,13 @@ class AuthRepositoryImpl @Inject constructor(
     private val auth: Auth
 ) : AuthRepository {
 
-    override val currentUser: Flow<UserInfo?> = auth.sessionStatus.map {
-        auth.currentUserOrNull()
-    }
+    override val currentUser: Flow<UserInfo?> = auth.sessionStatus.map { auth.knownUser() }.distinctUntilChanged()
 
     override val sessionStatus: Flow<Boolean> = auth.sessionStatus.map {
         it is SessionStatus.Authenticated
     }
+
+    override val hasAccount: Flow<Boolean> = auth.sessionStatus.map { !it.isSignedOut }.distinctUntilChanged()
 
     override val initialSessionStatus: Flow<SessionStatus> = auth.sessionStatus
 
@@ -93,7 +94,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getCurrentUser(): UserInfo? {
-        return auth.currentUserOrNull()
+        return auth.knownUser()
     }
 
     override suspend fun loginWithGoogle() {

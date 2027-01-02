@@ -78,7 +78,7 @@ class CloudRepository @Inject constructor(
     /** Una vuelta entera: qué plan tiene, bajar y subir. */
     suspend fun sync(): CloudOutcome {
         auth.awaitInitialization()
-        val account = auth.currentUserOrNull()?.id ?: return CloudOutcome.NoPlan.also { last.value = null }
+        val account = auth.currentUserOrNull()?.id ?: return if (auth.isSignedOut) CloudOutcome.NoPlan.also { last.value = null } else CloudOutcome.Offline.also { last.value = it }
         running.value = true
         val outcome = try {
             val plan = postgrest.from("entitlements").select().decodeSingleOrNull<Entitlement>()?.toPlan()

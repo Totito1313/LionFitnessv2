@@ -102,6 +102,7 @@ class GuestProfileTest {
         override suspend fun changePassword(password: String) = Unit
         override val currentUser: Flow<UserInfo?> = account
         override val sessionStatus: Flow<Boolean> = account.map { it != null }
+        override val hasAccount: Flow<Boolean> = account.map { it != null }
         override val initialSessionStatus: Flow<SessionStatus> = emptyFlow()
         override suspend fun signUp(email: String, password: String, fullName: String) = Result.success(Unit)
         override suspend fun signIn(email: String, password: String) = Result.success(Unit)
