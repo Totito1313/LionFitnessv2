@@ -108,7 +108,7 @@ data class GymSummary(
 )
 
 @Serializable
-data class GymRecord(val exercise: String, val kilos: Double, val reps: Int, val day: String)
+data class GymRecord(val exercise: String, val kilos: Double, val reps: Int, val day: String, @SerialName("exercise_id") val exerciseId: String? = null)
 
 /** Lo de un socio que quiso enseñarlo. */
 @Serializable

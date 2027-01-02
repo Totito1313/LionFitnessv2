@@ -107,7 +107,7 @@ fun CommunityScreen(viewModel: CommunityViewModel = hiltViewModel(), gyms: GymVi
     // Lo que se iba a hacer antes de tener que entrar: se sigue por ahí
     var after by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(state.hasAccount) {
-        gyms.refresh()
+        gyms.refreshIfOld()
         viewModel.refresh()?.join()
         if (state.hasAccount && sheet == null) after?.let { next ->
             val isReady = next == JOIN_GYM || viewModel.isIn()

@@ -27,7 +27,7 @@ fun gymSummary(reports: List<WorkoutReport>, share: GymShare, today: LocalDate):
         days = if (share.days) weeks.map { week -> byWeek[week].orEmpty().map { it.startTime.toLocalDate() }.distinct().size } else null,
         volume = if (share.volume) weeks.map { week -> byWeek[week].orEmpty().sumOf { it.volumeKg }.roundToInt() } else null,
         records = if (share.records) reports.filter { it.startTime.toLocalDate() >= weeks.first() }.sortedByDescending { it.startTime }
-            .flatMap { report -> report.exercises.mapNotNull { one -> one.record?.takeIf { it.weight > 0 }?.let { GymRecord(one.name.orEmpty(), it.weight, it.reps, report.startTime.toLocalDate().toString()) } } }.take(GYM_RECORDS) else null,
+            .flatMap { report -> report.exercises.mapNotNull { one -> one.record?.takeIf { it.weight > 0 }?.let { GymRecord(one.name.orEmpty(), it.weight, it.reps, report.startTime.toLocalDate().toString(), one.exerciseId) } } }.take(GYM_RECORDS) else null,
         lastDay = if (share.days) reports.maxOfOrNull { it.startTime }?.toLocalDate()?.toString() else null
     )
 }

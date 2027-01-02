@@ -39,7 +39,7 @@ internal fun CommunityPage(viewModel: CommunityViewModel = hiltViewModel(), gyms
     val gym by gyms.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     var sheet by rememberSaveable { mutableStateOf<CommunitySheet?>(null) }
-    LaunchedEffect(state.hasAccount) { viewModel.refresh(); gyms.refresh() }
+    LaunchedEffect(state.hasAccount) { viewModel.refresh(); gyms.refreshIfOld() }
     ProblemToast(state.problem, viewModel::problemShown)
     ProblemToast(gym.problem, gyms::problemShown)
     if (state.isLoading || gym.isLoading) return

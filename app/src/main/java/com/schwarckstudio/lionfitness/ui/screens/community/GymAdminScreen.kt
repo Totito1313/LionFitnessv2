@@ -135,7 +135,7 @@ fun GymAdminScreen(gymId: String, viewModel: GymAdminViewModel = hiltViewModel()
         LionRefresh(state.isPulled, { viewModel.reload(isPulled = true) }, below = false) { when (tab) {
             AdminTab.Members -> MembersTab(state, role, viewModel)
             AdminTab.Posts -> PostsTab(mine, state.goers, state.isWorking, viewModel)
-            AdminTab.Training -> TrainingTab(state.training)
+            AdminTab.Training -> TrainingTab(state.training, state.names)
             AdminTab.Page -> PageTab(mine.gym, state.isWorking, viewModel)
         } }
     }
@@ -313,14 +313,14 @@ private fun PostEditor(post: GymPost, isWorking: Boolean, onSave: (GymPost) -> U
 // Lo que los socios quieren enseñar
 
 @Composable
-private fun TrainingTab(training: List<SharedTraining>?) = LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
+private fun TrainingTab(training: List<SharedTraining>?, names: Map<String, String>) = LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(), verticalArrangement = Arrangement.spacedBy(LionSpace.x8)) {
     if (training == null) return@LazyColumn
     if (training.isEmpty()) item(key = "empty") { LionEmpty(UiIcons.Eye, stringResource(R.string.gym_training_none), stringResource(R.string.gym_training_none_note)) }
-    items(training, key = { it.userId }) { TrainingCard(it) }
+    items(training, key = { it.userId }) { TrainingCard(it, names) }
 }
 
 @Composable
-private fun TrainingCard(one: SharedTraining) = LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
+private fun TrainingCard(one: SharedTraining, names: Map<String, String>) = LionCard(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LionSpace.x10)) {
     val summary = one.summary
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -340,7 +340,7 @@ private fun TrainingCard(one: SharedTraining) = LionCard(Modifier.fillMaxWidth()
     summary.volume?.lastOrNull()?.let { Text(stringResource(R.string.gym_training_volume, it.toDouble().weightWords()), color = LionTheme.colors.TextPrimary, style = LionType.body) }
     summary.records?.take(3)?.forEach { record ->
         Row {
-            Text(record.exercise, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body)
+            Text(record.exerciseId?.let(names::get) ?: record.exercise, Modifier.weight(1f), LionTheme.colors.TextPrimary, style = LionType.body)
             Text(Mark(record.kilos, record.reps).text(), color = LionTheme.colors.GoldText, style = LionType.number.copy(fontWeight = FontWeight.Bold))
         }
     }

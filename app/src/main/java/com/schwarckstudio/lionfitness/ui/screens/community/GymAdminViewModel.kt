@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.schwarckstudio.lionfitness.R
+import com.schwarckstudio.lionfitness.data.repository.ExerciseRepository
 import com.schwarckstudio.lionfitness.data.repository.GymException
 import com.schwarckstudio.lionfitness.data.repository.GymRepository
 import com.schwarckstudio.lionfitness.domain.logic.GYM_LINK
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,15 +36,19 @@ import kotlinx.coroutines.launch
 /** [members] y [training], null hasta que llegan: no se guardan en el teléfono. */
 data class GymAdminUiState(
     val mine: MyGym? = null, val members: List<Membership>? = null, val roles: Map<String, GymRole> = emptyMap(), val training: List<SharedTraining>? = null, val goers: Map<String, Int> = emptyMap(), val isWorking: Boolean = false, val isOffline: Boolean = false, val isPulled: Boolean = false,
+    /** Cómo se llaman aquí los ejercicios que enseñan los socios, por su id. */
+    val names: Map<String, String> = emptyMap(),
     @StringRes val problem: Int? = null
 )
 
 @HiltViewModel
-class GymAdminViewModel @Inject constructor(private val repository: GymRepository, private val qr: QrCodeGenerator) : ViewModel() {
+class GymAdminViewModel @Inject constructor(private val repository: GymRepository, private val qr: QrCodeGenerator, exercises: ExerciseRepository) : ViewModel() {
     private val gymId = MutableStateFlow<String?>(null)
     private val own = MutableStateFlow(GymAdminUiState())
 
-    val state: StateFlow<GymAdminUiState> = combine(repository.gyms, gymId, own) { gyms, id, own -> own.copy(mine = gyms.find { it.gym.id == id }) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GymAdminUiState())
+    val state: StateFlow<GymAdminUiState> = combine(
+        repository.gyms, gymId, own, exercises.namesOf(own.map { state -> state.training.orEmpty().flatMap { it.summary.records.orEmpty() }.mapNotNull { it.exerciseId }.toSet() }).onStart { emit(emptyMap()) }
+    ) { gyms, id, own, names -> own.copy(mine = gyms.find { it.gym.id == id }, names = names) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GymAdminUiState())
 
     /** Cada vez que se abre se pregunta: en recepción la gente entra mientras se mira otra cosa. */
     fun open(id: String) {
