@@ -9,7 +9,7 @@ Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUN
 - **Google Play, con el autor:** los datos de inicio de sesión para el revisor, la seguridad de los datos por CSV, las funciones de salud, las etiquetas y el servicio en primer plano ([`PLAY_CONSOLE.md`](PLAY_CONSOLE.md)).
 - **Los idiomas en Google Play.** La tienda instala solo el del teléfono, y la app deja elegir otro: pasar a inglés con el teléfono en español no habría hecho nada. Con el APK no se ve, porque lleva los dos. Arreglado en
   `app/build.gradle.kts` (`bundle { language }`); falta en la 1.0 que ya está firmada.
-- **Android 13**, en un emulador y con la versión que se sube: preguntas, entreno, guardarlo y resumen, sin un cierre.
+- **Android 13**, en un emulador y con la versión que se sube: preguntas, entreno, guardarlo, resumen, Inicio y Comunidad, sin un cierre. Con `-gpu swiftshader_indirect` el que se cae al llegar a Inicio es el emulador: hay que usar `-gpu host`.
 - **Comunidad en dibujos:** siete pantallas, ocho hojas y la publicación, con tres versiones de cada una, en claro y en oscuro: https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9. Cada persona es su ejercicio sobre su color, en vez de
   una inicial. Al código solo pasa lo que elija el autor.
 
