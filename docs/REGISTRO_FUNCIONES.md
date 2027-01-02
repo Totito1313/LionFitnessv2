@@ -125,7 +125,7 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-431 | Retos e insignias con lo que está más cerca arriba y cada insignia en su tarjeta | 🟡 | Pedido | Lo que está más cerca en cartel, los retos del mes en barras y cada insignia en su píldora, con el nivel en un globo |
 | LF-432 | Resumen de la semana, los domingos y hasta el lunes, con una sola cosa que mejorar | 🟡 | Pedido | `WeekRecap` y su bloque en Inicio: entrenos, kilos, récords y el músculo que más lejos quedó de su meta, con botón para hacerle una rutina |
 | LF-433 | «Tu año»: hasta diez páginas que se deslizan y se comparten | 🟡 | Pedido | `YearRecap` y `YearScreen`. En Inicio del 15 de diciembre al 15 de enero; siempre en Progreso › Todo. Pide ocho entrenos en el año Cuándo sale en Inicio se elige: nunca, a final de año o siempre. |
-| LF-434 | Suplementos: catálogo con sus fuentes, lo que se toma cada día y avisos | 🟡 | Pedido | 73 suplementos y, aparte, 51 medicinas y sustancias sin aprobar. En revisión por un profesional: no va en lo que sube a Google Play. [Cómo es](SUPLEMENTOS.md) |
+| LF-434 | Suplementos: catálogo con sus fuentes, lo que se toma cada día y avisos | 🟡 | Pedido | 73 suplementos y, aparte, 51 medicinas y sustancias sin aprobar. En revisión por un profesional: no va en lo que sube a Google Play. [Cómo es](SUPLEMENTOS.md). Al autor no le convence cómo se ve: [tres diseños completos](https://claude.ai/artifact/EMRJM3xtG39weqdTBtjQuB), páginas 1 a 3, y falta elegir |
 
 ## 5xx · Tus datos
 
@@ -151,9 +151,14 @@ Para qué sirve cada cosa y las ideas que aún no tienen código están en [`MAE
 | LF-604 | Enlaces de compartir con la app cerrada | ✅ | App | Rutina, sala, gimnasio, amigo, ejercicio y puerta (`lionfitness://`) |
 | LF-605 | Comunidad: feed, amigos, retos y clasificaciones | 🟡 | Docs | Feed con amigos y gimnasio, rugidos, comentarios, insignias, eventos, la semana entre amigos, **retos en grupo** (gana quien más, o entre todos) y avisos; denunciar y bloquear ([cómo es](FASE_1.md#6-comunidad)). **Hay que pulirla**, Amigos sobre todo: el autor la probó con otra persona y vio detalles que mejorar. Para la 1.1 el autor eligió, y está dibujado junto y enlazado en [el lienzo](https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9), páginas 10 a 91: falta su visto bueno para programarlo. [Lo decidido](FASE_1.md#61-lo-que-cambia-en-la-11) |
 | LF-606 | Suscripción a la nube por Google Play: mensual, trimestral, anual y para siempre, con prueba gratis | ⬜ | Docs, Pedido | Precios por decidir. [Cómo sería](FASE_1.md#3-suscripción) |
-| LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ✅ | Pedido | Página del gimnasio para el socio, y administración en Ajustes › Comunidad. [Cómo es](FASE_1.md#5-gimnasios) |
+| LF-607 | Gimnasios: su ficha y su marca, avisos y consejos, y administración propia y oculta | ✅ | Pedido | Página del gimnasio para el socio, y administración en Ajustes › Comunidad. [Cómo es](FASE_1.md#5-gimnasios). Probado entre dos teléfonos el 2 de enero de 2027 |
 | LF-608 | Comparar perfiles | ⬜ | Pedido | Dibujado para la 1.1: el marcador y, debajo, los rangos músculo a músculo (pantalla 45 de [el lienzo](https://claude.ai/artifact/5MdTAUoDpEp2kZRW9x42E9)) |
 | LF-609 | Entrena en manada: a la vez con otras personas, entrando con un QR, por servidor o sin internet | 🟡 | Pedido | Sala con QR o código por Supabase Realtime, sin cuenta, y rugido para animar. Falta sin internet (Nearby) y entre dos personas de verdad. [Cómo es](FASE_1.md#4-entrena-en-manada) |
+| LF-610 | El gimnasio, con su marca: rótulo, sello, color, horario por días y días sueltos | ⬜ | Pedido | Hoy el horario es un texto y solo se elige el color. [Tres versiones dibujadas](https://claude.ai/artifact/EMRJM3xtG39weqdTBtjQuB), páginas 4 y 5: falta elegir |
+| LF-611 | Avisos del gimnasio al momento | ⬜ | Pedido | Hoy llegan cuando la app pregunta: al abrirla o cada doce horas. Al momento hace falta Firebase, y una cuenta del autor |
+| LF-612 | Las máquinas del gimnasio: cuáles hay, cuánto cargan y cuáles tienen NFC | ⬜ | Pedido | Va con LF-610. De ahí salen la insignia de NFC y la lista para la IA |
+| LF-613 | Conoce a tu entrenador, y rutinas de la casa | ⬜ | Pedido | Va con LF-610 |
+| LF-614 | Al exportar a la IA, las máquinas y accesorios del gimnasio de uno | ⬜ | Pedido | Necesita LF-612. El socio lo enciende |
 
 ## 7xx · Reloj y pantalla de inicio
 

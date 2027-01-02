@@ -3,6 +3,28 @@
 Qué se hizo en cada sesión, qué quedó sin comprobar y por dónde seguir. La más reciente, arriba.
 Los estados de cada función se llevan en [`REGISTRO_FUNCIONES.md`](REGISTRO_FUNCIONES.md); aquí va lo que no cabe allí.
 
+## 2 de enero de 2027, tercera tanda · Comunidad y gimnasio entre dos teléfonos
+
+**Hecho**
+- **Comunidad, la manada y el gimnasio, de punta a punta** en dos emuladores a la vez (Android 17 en español y 16 en inglés), con cuentas de prueba: amistad y sala leyendo el QR con la cámara, publicar, rugir, comentar, retos, denunciar, bloquear, entrenar
+  juntos, dar de alta un gimnasio, socios, avisos, eventos, lo que enseña un socio, papeles y salir. En el servidor, lo que ve y lo que puede hacer quien no es nadie: nada.
+- **Arreglado, lo grave:** con cuenta, señal y sin internet, la app **no abría**: esperaba a renovar la sesión, que caduca cada hora (un teléfono estuvo cinco minutos y medio en la apertura). Después creía que no había cuenta: perfil de invitado, y sin
+  carné del gimnasio. Ahora entra al segundo y la cuenta se lee de la sesión guardada (`Account.kt`).
+- **Arreglado, lo demás:** la administración del gimnasio no se ponía al día hasta reiniciar la app; quien enseñaba un QR no se enteraba de que lo leyeron; el lector de QR, en un teléfono nuevo, decía que no había cámara cuando aún se estaba bajando; los
+  ejercicios de otra persona salían en su idioma; una rutina compartida cambiaba de color; un empate en un reto lo ganaba quien se apuntó antes; a quien añadía a alguien le llegaba un aviso de lo que acababa de hacer.
+- **Servidor:** dos migraciones, los empates y quien deja un gimnasio, que ya no cuenta en sus eventos ni en sus retos.
+- **Dibujos:** tres diseños completos de Suplementos y tres del gimnasio, para el socio y para quien lo lleva ([el lienzo](https://claude.ai/artifact/EMRJM3xtG39weqdTBtjQuB)).
+
+**Cuidado con esto:** la versión 288, la de la prueba cerrada, no abre en ese caso. Hay que subir otra.
+
+**Sin comprobar**
+- El QR del gimnasio con la cámara (se escribió el código) y todo lo anterior en un teléfono de verdad: lo hará el autor.
+- Las cuentas de prueba siguen en el servidor, con el dominio `prueba.lionfitness.test`, hasta que termine.
+
+**Por dónde seguir**
+1. Lo que elija el autor de los dos lienzos.
+2. Una versión nueva para la prueba cerrada.
+
 ## 2 de enero de 2027, segunda tanda · Comunidad elegida y Suplementos en revisión
 
 **Hecho**

@@ -26,6 +26,10 @@ release armada con `-Previsar`, que se instala aparte como «LionFitness Revisi�
 Google Play no admite apps que promuevan sustancias sin aprobar, sea cual sea su situación legal ([su norma](https://support.google.com/googleplay/android-developer/answer/16679511)). Informar no es promover, pero quien
 revise puede no verlo así: las 51 sustancias son el riesgo. Lo prudente es publicar solo los suplementos.
 
+## Cómo se verá
+
+El diseño programado es provisional. Hay tres completos en [el lienzo](https://claude.ai/artifact/EMRJM3xtG39weqdTBtjQuB): A, el estante; B, tu día; C, el pastillero. Al código pasa el que elija el autor.
+
 ## Cómo se cambia un texto
 
 1. Se corrige en `scripts/suplementos/suplementos.txt`, `controladas.txt` o `clases.txt`, en español y en inglés. Las fuentes: un número de PubMed (en `estudios.json`) o una clave de `fuentes.json`.
